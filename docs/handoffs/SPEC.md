@@ -8,6 +8,8 @@ Five people fit in the pottery class. The teacher wants three seats left after t
 
 ### Find mistakes in all four reports
 
+The combined check for [PR #204](https://github.com/blasto333/blasto/pull/204) used Blasto `443ae5c`, Spec `b021583`, AI `9f61988`. All 68 paired tests and 14 fresh website observations passed. The unpacked Linux build passed the four-report test and both comparison checks.
+
 All three streams started at `df608a26f5caadb1a5b52885840e47c22fcbd4fa`. In [the new exercise](../../spec/README.md#find-mistakes-in-all-four-reports), `node spec/check-website.mjs --reports "$work" --tour both` gives nine passes and five failures (exit 4). The cart fails `free`, the greeting fails `override` and both builds fail `one-guide`. Only WASI fails `two-guides`. Run `node spec/check-website.mjs --compare-tour "$work"` to see `one-guide` in `sameFailure` and `two-guides` in `different`.
 
 The tests check the same IDs alone and in a group. A stray ID at the end of the greeting report skips all four greetings. Putting the native report in the WASI slot skips those three bookings and hides both comparison lists. Each invalid group exits 1 and keeps the other failures visible. The summaries omit paths, inputs and answers. The existing checkers handled these cases without changes. Replaying copies cannot establish when a build ran.
