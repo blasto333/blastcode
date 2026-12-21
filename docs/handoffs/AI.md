@@ -22,6 +22,18 @@ With a release build from source and the `wasm32-wasip1` target, run `node websi
 
 All site HTML now has Blasto source. The [reference](../../website/docs.blasto) consumes the combined Markdown on standard input. Run `node website/build-docs.mjs` before the tests. Compare the full reference, code samples and contents with scripts off. Test copying code and the guide with scripts on. The [blog build](../../website/README.md#build-the-blog-from-local-d1) can also take the matching export directly from Blasto’s local D1 preview. The site requires no database credentials.
 
+### Review a disconnected build service
+
+With Blasto and Spec on main `5335921e1b5a2939c081e815b56ba4de672330d3`, compare `node ai/vibe.mjs steakhouse@3 build` with `node ai/vibe.mjs steakhouse@4 build`. The [fourth sample](../../ai/vibe-steakhouse-4.json) shows Bitrise as disconnected. The build label disappears. The menu preview and site keep their own references. Only the status changes in the prompt, from 182 to 185 UTF-8 bytes including the newline.
+
+All five inventories now require `buildStatus` alongside the existing reply headers. The recommended and disconnected Bitrise inventories have identical connections and scopes. Renumbering either file or both together failed. In a separate CLI check, 67 stale or malformed pairs each failed in both the whole and build views without partial output or private text in errors. All four valid controls passed. A matching header cannot authenticate copied topics.
+
+In [six fresh handwritten trials](../../ai/test-vibe.mjs), silence matched three preferences and missed two account questions and one timing question. Testing the same topics as recommendations showed one wanted question, one correct silence, one miss and three unwanted questions. Keep [the choice](../../ai/QUESTIONS.md#restaurant) with the owner. No model, account setup or build service ran.
+
+On Linux with Rust 1.88.0 and Node 24.22.3, `cargo build --release --locked --offline`, `node ai/test-vibe.mjs`, `node ai/test.mjs`, `node ai/test-define.mjs`, `node ai/evaluate.mjs`, `node ai/test-explain.mjs`, `node ai/test-inspect.mjs`, `node ai/test-steps.mjs` and `node ai/check-workstreams.mjs` passed. All 15 supported Blasto app and target pairs matched. A local Node hook checked the emitted browser and Worker hosts and ran the fixed source templates with local Wasm.
+
+Next, try expired access. Check that a stale label cannot stand in for a working connection. **For Blasto**, can the runner identify a skipped stage without naming a service? **For Spec**, can a reviewer distinguish a skipped build from one awaiting approval?
+
 ### Review a connected build service
 
 With Blasto and Spec at `2100750a5326e94dd6fc4b7deb1bf2bf8a5b8741`, compare `node ai/vibe.mjs steakhouse@2 build` and `node ai/vibe.mjs steakhouse@3 build`. The [third sample](../../ai/vibe-steakhouse-3.json) lists Bitrise with an app label. The account question disappears. The prompt changes from 184 to 182 UTF-8 bytes including the newline and matches the shop prompt exactly. Only the connection status changes in the prompt.
@@ -32,7 +44,7 @@ In [six new handwritten trials](../../ai/test-vibe.mjs), silence helped three ti
 
 On Linux with Rust 1.88.0 and Node 24.22.3, `cargo build --release --locked --offline`, `node ai/test-vibe.mjs`, `node ai/test.mjs`, `node ai/test-define.mjs`, `node ai/evaluate.mjs`, `node ai/test-explain.mjs`, `node ai/test-inspect.mjs`, `node ai/test-steps.mjs` and `node ai/check-workstreams.mjs` passed. All 15 supported Blasto app and target pairs matched. A local Node hook checked the emitted Worker and browser hosts against the fixed templates and ran those templates with local Wasm.
 
-Next, try a disconnected service. Check that old labels disappear and that the reviewer never treats a lost connection as a request to sign up. **For Blasto**, can the runner identify a skipped stage without showing its private label? **For Spec**, how should a reviewer distinguish a skipped build from an unapproved one?
+The [disconnected sample](#review-a-disconnected-build-service) follows this check.
 
 ### Try a different mobile build service
 

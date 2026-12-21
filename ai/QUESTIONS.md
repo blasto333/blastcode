@@ -21,5 +21,6 @@ The [one-arrival example](room-addition.json) is a draft for reviewing a change.
 ## Restaurant
 
 - **Restaurant owner · [Mobile builds](README.md#review-an-apps-services).** Once the service is connected, should the assistant ask when you want a build or wait until you bring it up? Each build still needs your approval.
+- **Restaurant owner · [Lost connection](vibe-steakhouse-4.json).** Would you want a question about an existing build account, or just the status? Only you can decide whether to reconnect or sign up.
 
 After a decision, draft a separate candidate and compare it with the trusted baseline. Review the decision before changing the app. A successful test cannot grant approval.

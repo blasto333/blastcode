@@ -16,6 +16,7 @@ node ai/vibe.mjs steakhouse develop
 node ai/vibe.mjs steakhouse build
 node ai/vibe.mjs steakhouse@2 build
 node ai/vibe.mjs steakhouse@3 build
+node ai/vibe.mjs steakhouse@4 build
 node ai/vibe.mjs steakhouse deploy
 node ai/vibe.mjs shop build
 ```
@@ -35,22 +36,26 @@ Leave off the stage to see one app’s whole list. Choose a stage to see only th
 
 **What if the restaurant connects Bitrise?** In the [third sample](vibe-steakhouse-3.json), `steakhouse@3 build` shows Bitrise as connected with the app label **Restaurant build**. The account question disappears, even though the [saved suggestions](vibe-steakhouse-3-replies.json) mention both an account and build timing. The [owner still decides](QUESTIONS.md#restaurant) whether to discuss timing and whether to approve any build.
 
+**What if the connection is lost?** In the [fourth sample](vibe-steakhouse-4.json), `steakhouse@4 build` shows Bitrise as **disconnected**. The old build label disappears. The [saved replies](vibe-steakhouse-4-replies.json) suggest asking about an account twice. The review stays quiet. Only the owner can decide whether to reconnect, use another service or sign up.
+
 The [steakhouse](vibe-steakhouse.json) and [shop](vibe-shop.json) each list their own connections and scopes. The [reviewer](vibe.mjs) checks every stage against the fixed samples and supplies the labels. A group or account label never carries over to another stage or app. A missing or conflicting assignment on a connected stage stops the review with no output. The exercise stores no secret values, grants no access, signs up for nothing and runs no builds or deployments.
 
-**What would AI see?** Only a build review prepares a prompt. The only detail that varies is whether a mobile build service is connected or recommended. The first two restaurant samples produce the same 184-byte prompt. Once connected, the restaurant and the shop have identical 182-byte prompts. These counts include the final newline in UTF-8. App and service names, revisions, labels and scopes stay local. No model runs.
+**What would AI see?** Only a build review prepares a prompt. The only detail that varies is the connection status. The first two restaurant samples produce the same 184-byte prompt. Once connected, the restaurant and the shop have identical 182-byte prompts. After disconnection the restaurant prompt takes 185 bytes. These counts include the final newline in UTF-8. App and service names, revisions, labels and scopes stay local. No model runs.
 
-Each handwritten reply suggests just a topic. The [original restaurant replies](vibe-steakhouse-replies.json), [second set](vibe-steakhouse-2-replies.json), [third set](vibe-steakhouse-3-replies.json) and [shop replies](vibe-shop-replies.json) each have a local header. The inventory and reply header must both match the app, revision and `buildService` you selected. Build replies also require `buildStatus` to match the inventory. Changing the revision number on an old Bitrise reply still leaves it marked `recommended`, so the connected sample rejects it. A matching header cannot prove when a reply was written. The owner decides whether to use a service.
+Each handwritten reply suggests just a topic. The [original restaurant replies](vibe-steakhouse-replies.json), [second set](vibe-steakhouse-2-replies.json), [third set](vibe-steakhouse-3-replies.json), [fourth set](vibe-steakhouse-4-replies.json) and [shop replies](vibe-shop-replies.json) each have a local header. Both the inventory and the reply header must match the selected app, revision, `buildService` and `buildStatus`. The second and fourth samples have the same connections and references. The status keeps an old recommendation from passing as a lost connection even if someone changes the revision number. A matching header cannot prove when a reply was written.
 
-Run `node ai/test-vibe.mjs` to score three sets of hypothetical preferences. The last two rows compare two choices on the same six new trials.
+Run `node ai/test-vibe.mjs` to score four sets of hypothetical preferences. Each experiment reuses the same six trials as the row above it.
 
 | Six trials per set | Wanted questions shown | Correct silences | Missed questions | Unwanted questions |
 | --- | --- | --- | --- | --- |
 | Original restaurant and shop | 2 | 2 | Account, after a silent reply | Account, when timing mattered more |
 | Restaurant after the switch | 2 | 2 | Timing, even with a timing suggestion | Account, when the owner wanted silence |
 | Bitrise connected | 0 | 3 | Timing three times | None |
-| Same six, timing experiment only | 2 | 2 | Timing after an account suggestion | Timing when the owner wanted silence |
+| Timing experiment | 2 | 2 | Timing after an account suggestion | Timing when the owner wanted silence |
+| Bitrise disconnected | 0 | 3 | Account twice and timing once | None |
+| Account experiment | 1 | 1 | Account after a silent reply | Account twice when the owner wanted silence and once when timing mattered more |
 
-The command stays quiet after connection. The test also tries asking about timing whenever a saved reply suggests it. Two trials used the same timing suggestion. One hypothetical owner wanted the question and the other wanted silence. These trials measure local review of handwritten suggestions. No model ran.
+The command stays quiet after connection or disconnection. Only the test tries asking about timing when connected. For the last row, it replays the same topics with Bitrise marked as recommended. Asking about an account helped one owner and interrupted three. These trials measure local review of handwritten suggestions. No model ran.
 
 ## Rebuild and test a seat counter
 

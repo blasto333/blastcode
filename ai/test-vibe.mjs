@@ -41,7 +41,8 @@ function checkViews(app, title, rows, bytes, questions) {
   const result = run(app);
   assert.ok(result.status === 0 && !result.stderr && same(JSON.parse(result.stdout), whole.view));
   assert.ok(whole.prompt.endsWith("\n") && Buffer.byteLength(whole.prompt) === bytes && bytes <= 512);
-  assert.ok(!/steakhouse|shop|AWS|Codemagic|Bitrise|Cloudflare|Alder|Ember|Menu|Dining|Restaurant|Catalog|group|label|revision|PRIVATE/i.test(whole.prompt));
+  assert.doesNotMatch(whole.prompt, /steakhouse|shop|AWS|Codemagic|Bitrise|Cloudflare|Alder|Ember|Menu|Dining|Restaurant|Catalog/i);
+  assert.doesNotMatch(whole.prompt, /group|label|revision|PRIVATE|credential|secret|token|sign ?up|approv/i);
   return whole;
 }
 
@@ -69,14 +70,15 @@ function checkFailures() {
       .map(bad => ({ replies: [...saved.replies, bad] })),
   ]) invalid(inventory, { ...saved, ...edit });
   for (const args of [[], ["../PRIVATE"], ["__proto__"], ["shop", "PRIVATE"],
-    ["steakhouse", "build", "PRIVATE"], ["shop@2", "build"], ["steakhouse@4"], ["steakhouse@2", "PRIVATE"]]) {
+    ["steakhouse", "build", "PRIVATE"], ["shop@2", "build"], ["steakhouse@5"], ["steakhouse@2", "PRIVATE"]]) {
     const result = run(...args);
     assert.ok(result.status === 1 && result.stdout === "" && result.stderr.trim());
   }
 
   // Neither an app nor a broader scope can fill in a missing reference.
   for (const [app, file] of [
-    ["steakhouse", "vibe-steakhouse.json"], ["steakhouse@3", "vibe-steakhouse-3.json"], ["shop", "vibe-shop.json"],
+    ["steakhouse", "vibe-steakhouse.json"], ["steakhouse@3", "vibe-steakhouse-3.json"],
+    ["steakhouse@4", "vibe-steakhouse-4.json"], ["shop", "vibe-shop.json"],
   ]) {
     const data = local(file);
     for (const { stage } of data.secretReferences) {
@@ -87,6 +89,13 @@ function checkFailures() {
   }
 }
 
+function rejectPair(selection, data, replies) {
+  for (const stage of ["build", undefined]) {
+    assert.throws(() => rehearse(selection, stage, data, replies),
+      error => !/PRIVATE|Restaurant build/.test(error.message));
+  }
+}
+
 function checkSwitchFailures() {
   const first = local("vibe-steakhouse.json");
   const second = local("vibe-steakhouse-2.json");
@@ -94,14 +103,19 @@ function checkSwitchFailures() {
   const current = local("vibe-steakhouse-2-replies.json");
   const third = local("vibe-steakhouse-3.json");
   const connected = local("vibe-steakhouse-3-replies.json");
+  const fourth = local("vibe-steakhouse-4.json");
+  const disconnected = local("vibe-steakhouse-4-replies.json");
   for (const [selection, inventory, saved, other, stale] of [
     ["steakhouse@2", second, current, first, old],
     ["steakhouse", first, old, second, current],
     ["steakhouse@3", third, connected, second, current],
     ["steakhouse@2", second, current, third, connected],
+    ["steakhouse@4", fourth, disconnected, third, connected],
+    ["steakhouse@3", third, connected, fourth, disconnected],
+    ["steakhouse@4", fourth, disconnected, second, current],
+    ["steakhouse@2", second, current, fourth, disconnected],
   ]) {
-    const reject = (data, replies) => assert.throws(() => rehearse(selection, "build", data, replies),
-      error => !error.message.includes("PRIVATE"));
+    const reject = (data, replies) => rejectPair(selection, data, replies);
     reject(other, stale); // A matching pair cannot select its own revision.
     reject(other, saved);
     reject(inventory, stale);
@@ -109,13 +123,17 @@ function checkSwitchFailures() {
     // Bumping the revision cannot carry over an old service or connection status.
     reject({ ...other, revision: inventory.revision }, saved);
     reject(inventory, { ...stale, revision: saved.revision });
+    reject({ ...other, revision: inventory.revision }, { ...stale, revision: saved.revision });
     const missingStatus = { ...saved };
     delete missingStatus.buildStatus;
     reject(inventory, missingStatus);
-    reject(inventory, { ...saved, buildStatus: "PRIVATE" });
+    const missingInventoryStatus = { ...inventory };
+    delete missingInventoryStatus.buildStatus;
+    reject(missingInventoryStatus, saved);
     reject(inventory, { ...saved, approved: true });
     reject(inventory, { ...saved, replies: [{ topic: "schedule", approved: true }] });
-    for (const change of [{ revision: other.revision }, { buildService: "PRIVATE" }, { app: "shop" }]) {
+    for (const change of [{ revision: other.revision }, { buildService: "PRIVATE" },
+      { buildStatus: "PRIVATE" }, { app: "shop" }]) {
       reject({ ...inventory, ...change }, saved);
       reject(inventory, { ...saved, ...change });
     }
@@ -123,8 +141,17 @@ function checkSwitchFailures() {
       { approved: true }, { answer: "PRIVATE" }]) {
       reject(inventory, { ...saved, replies: [...saved.replies, { topic: "existing", ...extra }] });
     }
-    assert.throws(() => rehearse(selection, undefined, inventory, stale));
     assert.throws(() => rehearse(selection, "develop", other));
+  }
+  // Even with current headers, reject a leftover connection or reference.
+  for (const extra of [{ connections: third.connections }, { secretReferences: third.secretReferences },
+    { label: "Restaurant build" }, { credential: "PRIVATE" }]) {
+    rejectPair("steakhouse@4", { ...fourth, ...extra }, disconnected);
+  }
+  for (const bad of [{ topic: "signup" }, { topic: "existing", approved: true },
+    { topic: "none", label: "Restaurant build" }, { topic: "none", credential: "PRIVATE" }]) {
+    const replies = [...disconnected.replies, bad];
+    rejectPair("steakhouse@4", fourth, { ...disconnected, replies });
   }
   const [preview, build, site] = third.secretReferences;
   for (const extra of [{ scope: "group" }, { scope: "account" }, { label: "Shop build" }, { value: "PRIVATE" }]) {
@@ -186,6 +213,27 @@ function checkConnectedTrials() {
     "Saved suggestions", reviewed.join(", "), "Timing experiment", askTiming.join(", "));
 }
 
+function checkDisconnectedTrials() {
+  const saved = local("vibe-steakhouse-4-replies.json");
+  const trials = [
+    [saved, null],
+    [saved, "existing"],
+    [topics(saved, "none", "schedule"), null],
+    [topics(saved, "existing", "none"), null],
+    [topics(saved, "schedule", "existing"), "schedule"],
+    [topics(saved, "none"), "existing"],
+  ];
+  const reviewed = score(trials.map(([reply, wanted]) => ["steakhouse@4", reply, wanted]), switchedQuestion);
+  // Compare the same topics under the recommendation rule in the test only.
+  const recommended = local("vibe-steakhouse-2-replies.json");
+  const account = score(trials.map(([{ replies }, wanted]) =>
+    ["steakhouse@2", { ...recommended, replies }, wanted]), switchedQuestion);
+  assert.deepEqual(reviewed, ["quiet", "missed", "quiet", "quiet", "missed", "missed"]);
+  assert.deepEqual(account, ["wrong", "asked", "quiet", "wrong", "wrong", "missed"]);
+  console.log("After disconnecting. Prompt bytes", Buffer.byteLength(rehearse("steakhouse@4", "build").prompt),
+    "Saved suggestions", reviewed.join(", "), "Recommendation rule", account.join(", "));
+}
+
 export function checkVibe() {
   const first = checkSteakhouse("steakhouse", "Codemagic", question);
   const switched = checkSteakhouse("steakhouse@2", "Bitrise", switchedQuestion);
@@ -202,6 +250,14 @@ export function checkVibe() {
   ], 182, []);
   assert.equal(connected.prompt, switched.prompt.replace("recommended.", "connected."));
   assert.equal(connected.prompt, second.prompt);
+  const disconnected = checkViews("steakhouse@4", "Alder & Ember", [
+    ["develop", "Menu preview", "Cloudflare", "connected", "group", "Menu preview"],
+    ["build", "Mobile build", "Bitrise", "disconnected"],
+    ["deploy", "Restaurant site", "Cloudflare", "connected", "app", "Dining site"],
+  ], 185, []);
+  assert.equal(disconnected.prompt, connected.prompt.replace("connected.", "disconnected."));
+  assert.deepEqual(rehearse("steakhouse@3"), connected);
+  assert.deepEqual(rehearse("steakhouse@4"), disconnected);
   assert.deepEqual(rehearse("steakhouse@2"), switched);
   assert.deepEqual(rehearse("steakhouse"), first);
   checkFailures();
@@ -232,6 +288,7 @@ export function checkVibe() {
   console.log("After the mobile build switch. Prompt bytes", Buffer.byteLength(switched.prompt),
     "Saved suggestions", after.join(", "));
   checkConnectedTrials();
+  checkDisconnectedTrials();
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) checkVibe();
