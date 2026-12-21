@@ -403,6 +403,22 @@ node spec/check-website.mjs --reports "$reports" --restaurant blasto-native
 
 Expect 19 passes and exit 0. Without `--restaurant`, the helper skips the restaurant rules. A skipped build means there was no check. A failed `pending` example means the program allowed a build in the example without approval. Neither outcome grants permission to start a real build.
 
+### Check both restaurant test builds
+
+Did either version allow a private build too soon? Use the [saved restaurant reports](#include-the-restaurant) to check the same rule twice.
+
+```sh
+rule=website/spec/growth-build.json
+target/release/blasto spec check "$rule" --results "$reports/blasto-native-build.json" --target blasto-native \
+  --also "$rule" --results "$reports/blasto-wasi-build.json" --target blasto-wasi
+```
+
+Expect four passes per target (exit 0). In a fresh folder, copy just the native build report. Change `actual` for `pending` to 1 in that copy and set `reports` to the new folder. Repeat the check.
+
+The native report fails `pending`. All four WASI examples are skipped because the file is missing (exit 1). Copy in the original WASI report and those four pass. The native failure remains (exit 4). Restore the native file to pass all eight again.
+
+The [offline test](test.mjs) also switches the targets. A stale final input hides the earlier failure in that report. If the restaurant showed Reserve before verifying a link, `unchecked` still fails in the separate Reserve report, even when the build report for that target is missing.
+
 ### Run a checker directly
 
 For the same five rules with just two sample reports, run the Node 24 reference checker.

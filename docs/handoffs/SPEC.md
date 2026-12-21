@@ -6,6 +6,16 @@
 
 Five people fit in the pottery class. The teacher wants three seats left after two arrivals. Someone can implement that in Blasto or another language. Both should pass the same examples. When someone asks about the fifth arrival, keep the question open until the teacher answers.
 
+### Check both restaurant test builds
+
+[PR #226](https://github.com/blasto333/blasto/pull/226) · Local branch `codex/stream-spec-build-pair`. Tested offline with Blasto and AI at base `2054a58e4c26e8edacd9d9982d67eef6f0ff5674`.
+
+[Check the native and WASI build reports together](../../spec/README.md#check-both-restaurant-test-builds). When either file is missing, all four examples for that target are skipped (exit 1). The other target still fails `pending`. A separate Reserve report for the missing target still fails `unchecked`. A stale final input hides the earlier `pending` failure until that report is valid again. Restoring the missing file and the original inputs gives seven passes and one failure (exit 4). Correcting the early build gives eight passes (exit 0). Both checkers matched the individual results in both orders. Neither needed changes.
+
+Linux, Node 24.22.3, Python 3.12.14 and the base release binary. Passed `node --test spec/test.mjs` (54), `BLASTO_SPEC_TEST_CLI=target/release/blasto node --test spec/test.mjs` (75), the walkthrough and `git diff --check`. A separate replay with reversed rows covered 36 individual results and 72 groups in six orders, including wrong targets and out-of-range inputs. Both checkers agreed. The group summaries omitted paths, inputs and answers. Synthetic reports cannot establish which app ran. Python matched both pottery examples. The class revision and three proposals still need review (exit 3).
+
+**For Blasto** — do fresh native and WASI measurements pass all eight build examples together? **For AI** — can the explanation identify a failed `unchecked` example even when the same target has no build report? **Next for Spec** — check all six restaurant reports alongside the cart and greeting in one group. Try a stale Reserve report on one target and a failed build on the other. Keep video playback open.
+
 ### Restore a stale cart and a missing Reserve report
 
 [Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-spec-stale-cart) · Local work on `codex/stream-spec-stale-cart`. Tested with Blasto and AI at base `652e0fd82e35f39ebe09f9733fc01e41d46511fe`.

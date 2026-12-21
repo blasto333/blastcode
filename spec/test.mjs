@@ -721,6 +721,44 @@ test("all five website drafts keep their own results, failures and skipped examp
   assert.deepEqual(invalid.slice(3), [wrong[1], wrong[0]]);
 });
 
+test("native and WASI test builds keep pending and unchecked failures visible with one build missing", () => {
+  const { reports: [, , reserve, build] } = websiteDrafts();
+  reserve.results.find(row => row.id === "unchecked").actual = 1;
+  const saveBuild = report => write(report, "private-build-" + report.target + ".json");
+  const targets = ["blasto-native", "blasto-wasi"];
+  for (const [target, other] of [targets, targets.toReversed()]) {
+    const early = structuredClone({ ...build, target });
+    early.results.find(row => row.id === "pending").actual = 1;
+    const first = website("growth-build", saveBuild(early), target);
+    const second = website("growth-build", saveBuild({ ...build, target: other }), other);
+    const link = website("growth-reserve", write({ ...reserve, target: other }, "private-link.json"), other);
+    const pending = singleWebsiteCheck(4, first);
+    const unchecked = singleWebsiteCheck(4, link);
+    assert.deepEqual(pending.failed, ["pending"]);
+    assert.deepEqual(unchecked.failed, ["unchecked"]);
+
+    rmSync(second[2]);
+    const missing = singleWebsiteCheck(1, second);
+    checkBothOrders(1, [first, second], [pending, missing]);
+    checkBothOrders(1, [first, second, link], [pending, missing, unchecked]);
+
+    // A stale last input hides the earlier failure on this target only.
+    const stale = structuredClone(early);
+    stale.results.at(-1).inputs.approved = 0;
+    saveBuild(stale);
+    const invalid = singleWebsiteCheck(1, first);
+    checkBothOrders(1, [first, second, link], [invalid, missing, unchecked]);
+
+    saveBuild({ ...build, target: other });
+    const matched = singleWebsiteCheck(0, second);
+    checkBothOrders(1, [first, second], [invalid, matched]);
+    saveBuild(early);
+    checkBothOrders(4, [first, second], [pending, matched]);
+    saveBuild({ ...build, target });
+    checkBothOrders(0, [first, second], [singleWebsiteCheck(0, first), matched]);
+  }
+});
+
 test("eight reports keep cart, tour and restaurant failures separate as missing or invalid reports return", () => {
   const { rules: [offline, greeting, reserve, build, table], reports, saveReport } = websiteDrafts();
   const browser = website("cart", "website/cart-results.json", "blasto-browser");
