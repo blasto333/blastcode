@@ -6,6 +6,16 @@
 
 Five people fit in the pottery class. The teacher wants three seats left after two arrivals. Someone can implement that in Blasto or another language. Both should pass the same examples. When someone asks about the fifth arrival, keep the question open until the teacher answers.
 
+### Check a small feature
+
+Built from main `91a404de831779bc040a541ae84bd0322287ce7e` with Blasto and AI at that commit, the [source preview](../../spec/README.md#check-three-shop-rules) extends `--also` to two through eight trusted single-call specs. From the root, try `target/release/blasto spec check spec/catalog.json --also spec/shop.json --also spec/cart.json`. All eight examples are skipped until you supply reports. The Python walkthrough passed all eight. Leaving out the discount report passed six and skipped two. A wrong discount failed only the shop’s `empty` example. The cart’s `empty` still passed.
+
+The CLI validates the whole command first. Choose paths and targets yourself. The version 1 summary keeps command order. Invalid files or reports take priority (1), then mismatches (4), then a mix of matching and omitted reports (2). With valid files, exit 0 means every report matched or all were omitted. Plans, baseline reviews, proposals and ordered actions stay separate. A group checks each rule independently. It cannot show whether checkout connects them correctly.
+
+Linux, Rust 1.88.0, Node 24.22.3 and Python 3.13.5. Passed `cargo build --release --locked --offline`, `cargo fmt --check`, `cargo clippy --release --locked --offline --test spec_cli --bin blasto -- -D warnings`, `cargo test --release --locked --offline --test spec_cli` (15), `node --test spec/test.mjs` (37) and `BLASTO_SPEC_TEST_CLI=target/release/blasto node --test spec/test.mjs` (43). The website cart validation and paired sample output matched the original bytes. A separate local sweep compared all 125 combinations of matching, omitted, wrong and invalid reports and missing files across the three rules with individual checks. Filenames, inputs and answers stayed out of summaries. The class candidate and all three proposals still returned 3.
+
+**Next for Blasto** — check the repeated option and the eight-file limit in packaged builds. **Next for AI and the website** — can fresh browser and Worker measurements be saved locally for replay with the same two drafts? Keep open decisions separate. Select a rule by its operation and revision in a trusted spec. A shared helper or an example ID alone cannot identify the rule.
+
 ### Check the two website drafts together
 
 This [source preview](../../spec/README.md#check-both-website-rules-together) builds on main `5ceb9b40576c9482b4b1e91e5be30158f6566347` with Blasto and AI at that commit. Rebuild this branch with `cargo build --release --locked` to use `--also` for two single-call specs. Run `target/release/blasto spec check website/spec/cart.json --also website/spec/greeting.json` from the repository root. Both drafts validate and eight examples stay skipped. Supply a measured report and an explicit target after each path to check all eight. No spec, report or decision format changed.

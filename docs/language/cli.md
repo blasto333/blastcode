@@ -25,15 +25,15 @@ target/release/blasto spec check website/spec/cart.json
 
 Expect `{"examples":4,"state":"valid"}`. That checks the rules file. To check an app, measure it separately. Try the saved class report with `target/release/blasto spec check spec/room.json --results spec/room-results-v2.json --target python`. Both examples should match.
 
-To check two files together, use `--also` once with two single-call specs (versions 1–3).
+Use `--also FILE` for each additional rule, up to eight trusted single-call specs in all (versions 1–3). Try the two rules for this website.
 
 ```sh
 target/release/blasto spec check website/spec/cart.json --also website/spec/greeting.json
 ```
 
-Expect `valid` with all eight examples listed as `skipped`. To check [both sample reports](https://github.com/blasto333/blasto/tree/main/spec#check-both-website-rules-together), add `--results REPORT --target ID` after each file. Each rule lists the examples that passed, failed or were skipped.
+Expect `valid` with all eight examples listed as `skipped`. To check [both sample reports](https://github.com/blasto333/blasto/tree/main/spec#check-both-website-rules-together), add `--results REPORT --target ID` after each file. Each rule lists the examples that passed, failed or were skipped. For a longer example, [check three shop rules](https://github.com/blasto333/blasto/tree/main/spec#check-three-shop-rules) with a separate report for each.
 
-For one file, add `--plan` to get inputs without answers or `--against BASE` to review a change. Read [the Spec guide](https://github.com/blasto333/blasto/tree/main/spec) for comparisons, questions and steps. The checker prints JSON. Exit 0 means valid or matched, 1 invalid, 2 partial (one report matched and the other was omitted), 3 review needed and 4 mismatch. No app, compiler toolchain or model runs during a check.
+For one file, add `--plan` to get inputs without answers or `--against BASE` to review a change. Read [the Spec guide](https://github.com/blasto333/blasto/tree/main/spec) for comparisons, questions and steps. The checker prints JSON. Exit 0 means valid or matched, 1 invalid, 2 partial (some reports were omitted and the rest matched), 3 review needed and 4 mismatch. No app, compiler toolchain or model runs during a check.
 
 ## Try the guest list
 
