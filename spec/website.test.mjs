@@ -6,6 +6,7 @@ import { join, resolve } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { agreedSummary } from "./check-website.mjs";
+import { checkRiders } from "./check-riders.mjs";
 import cart from "./website/cart-results.json" with { type: "json" };
 import greeting from "./website/greeting-results.json" with { type: "json" };
 import cartSpec from "../website/spec/cart.json" with { type: "json" };
@@ -353,6 +354,57 @@ test("disagreement on the exit code or a single ID withholds both summaries", ()
     assert.match(result.reply.message, /disagree/);
     assert.doesNotMatch(JSON.stringify(result), /private|passed|skipped/);
   }
+});
+
+test("one guide rides out and both ride back, with the same guests and assignments", () => {
+  const ids = ["no-guides-riding", "one-guide-riding", "both-guides-riding"];
+  const read = target => readFileSync(join(root, "spec/website/tour-riders-" + target + ".json"), "utf8");
+  const native = read("blasto-native");
+  const wasi = read("blasto-wasi");
+  function compare(code, a, b) {
+    const result = checkRiders(a, b);
+    assert.equal(result.code, code);
+    const { checks, state } = result.summary;
+    assert.equal(state, { 0: "examples-match", 1: "invalid", 4: "mismatch" }[code]);
+    assert.doesNotMatch(JSON.stringify(result), /private|expected|actual|inputs|guests|assigned|\.json/);
+    assert.deepEqual(checks.map(row => row.target), ["python", "blasto-native", "blasto-wasi"]);
+    assert.deepEqual(checks[0].passed, ids);
+    return checks;
+  }
+  const reversed = JSON.parse(wasi);
+  reversed.results.reverse();
+  const matches = compare(0, native, JSON.stringify(reversed));
+  for (const row of matches) assert.deepEqual(row.passed, ids);
+
+  const copied = JSON.parse(native);
+  const [, outward, back] = copied.results;
+  back.actual = outward.actual;
+  const wrong = compare(4, JSON.stringify(copied), wasi);
+  assert.deepEqual(wrong[1].failed, [back.id]);
+  assert.deepEqual(wrong[2], matches[2]);
+
+  const swapped = JSON.parse(wasi);
+  const [, first, last] = swapped.results;
+  [first.actual, last.actual] = [last.actual, first.actual];
+  const both = compare(4, JSON.stringify(copied), JSON.stringify(swapped));
+  assert.deepEqual(both[1], wrong[1]);
+  assert.deepEqual(both[2].failed, [back.id, outward.id]);
+
+  // Invalidating the last row must hide earlier passes but preserve the other target's failure.
+  last.inputs.riding = first.inputs.riding;
+  const stale = compare(1, JSON.stringify(copied), JSON.stringify(swapped));
+  assert.deepEqual(stale[1], wrong[1]);
+  assert.deepEqual(stale[2].skipped, ids);
+  assert.deepEqual(stale[2].passed, []);
+  assert.deepEqual(stale[2].failed, []);
+  // The same valid JSON, padded to the file limit and one byte beyond it.
+  const atLimit = wasi + " ".repeat(65536 - Buffer.byteLength(wasi));
+  assert.deepEqual(compare(4, JSON.stringify(copied), atLimit), wrong);
+  assert.deepEqual(compare(1, JSON.stringify(copied), atLimit + " "), stale);
+  const mixed = compare(1, wasi, native);
+  assert.deepEqual(mixed.slice(1).map(row => row.skipped), [ids, ids]);
+  const malformed = compare(1, "{private", wasi.replace(/"actual"\s*:/, '"actual": 0, "actual":'));
+  assert.deepEqual(malformed, mixed);
 });
 
 function cartFolder(report) {

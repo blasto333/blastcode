@@ -6,6 +6,16 @@
 
 Five people fit in the pottery class. The teacher wants three seats left after two arrivals. Someone can implement that in Blasto or another language. Both should pass the same examples. When someone asks about the fifth arrival, keep the question open until the teacher answers.
 
+### Check the return trip
+
+With all three streams starting at `cfc156bfa4b20b2d085fbbe6ea94246e1405163d`, [one guide rides out and both ride back](../../spec/README.md#check-the-return-trip). The same four guests and two assigned guides need five seats out and six back. Python and fresh native and WASI measurements of [the website calculation](../../website/tour-riders.blasto) matched all three examples, including four seats when neither guide rides. The [offline helper](../../spec/check-riders.mjs) takes native and WASI report text in that order. It checks both against the same draft as Python and returns only the grouped summary and exit code.
+
+Copying the outward total failed only `both-guides-riding` (4). Swapping the totals failed both legs. A stale final input or a 65,537-byte report skipped all three cases on that target (1) and left a separate wrong count visible. The same valid JSON padded to 65,536 bytes passed. A local sweep checked 49 pairs of reordered, wrong, stale and invalid reports. The reference and native checkers agreed on individual and grouped outcomes. Paths, inputs and answers stayed out of the grouped summaries. The class revision and three proposals still need review (3).
+
+Linux, Rust 1.88.0, Node 24.22.3 and Python 3.13.5 with the existing source build. Passed `node --test spec/test.mjs` (44), `BLASTO_SPEC_TEST_CLI=target/release/blasto node --test spec/test.mjs` (59), `node website/test-tour.mjs` and `node website/test-reports.mjs` with sample reports. The Spec tests replay saved measurements. A target label cannot prove how a report was made.
+
+**For AI and the website** — pass both fresh reports to the helper during the combined offline check. **For Blasto** — can a missing return count stop the calculation before a total appears? **Next for Spec** — test a return trip whose rider count is still unknown. Keep it distinct from zero, which means no guide rides. The draft covers independent calls only. The original tour, owner decisions and video playback question are unchanged.
+
 ### Count only the guides on board
 
 Four guests and two assigned guides need **five seats** if only one guide rides. Starting from shared base `485ed987ceeb6de8fcc4a236ab0f6a73757fa25f`, [this draft](../../spec/tour-riders.json) separates `assigned` from `riding`. It uses version 2, operation `tour.riders.seats.v1`, revision 1. The original website tour keeps its two inputs and three decisions.
