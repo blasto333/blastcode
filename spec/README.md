@@ -184,6 +184,14 @@ Expect **15 passes and 3 failures** in the group. The first cart fails `free`, W
 
 In the browser copy, change the input price for `four` from 7 to 8. Run the original commands again. Both exit 1. The group skips all four browser examples, including `empty`. The offline and WASI failures stay visible. The comparison hides `different` until both cart reports are valid.
 
+#### What if both carts charge for the free item?
+
+Replace the browser copy with your edited offline cart. In the five-report command above, change the greeting path to `"$offline/greeting-results.json"` and leave that file missing.
+
+Expect **11 passes, 3 failures and 4 skipped examples**. Both carts fail `free`. Only WASI fails `one-guide`. The missing report makes the group invalid (exit 1) and skips all four greetings. Run the cart comparison again. Both carts made the same mistake, so `different` is empty even though the comparison exits 4.
+
+Now shorten the greeting part of the group to `--also website/spec/greeting.json`. The same four greetings stay skipped. With no greeting report requested, the three failures determine the exit code (4).
+
 ### Check both builds when the greeting report is missing
 
 You can still tell whether both builds missed the guide. Copy the cart and tour reports into a fresh folder. Leave out `greeting-results.json`.

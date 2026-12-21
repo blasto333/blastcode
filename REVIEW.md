@@ -140,6 +140,8 @@ The browser and Worker tests require the native checker for all eight [draft web
 
 ## Check a feature with several rules
 
+On `d229261`, [two carts charged for a free item](spec/README.md#what-if-both-carts-charge-for-the-free-item) in copies of test reports. The WASI tour also miscounted a guide. Both checkers identified all three errors while skipping four greetings. A requested file was missing (exit 1). Omitting it deliberately kept the mismatches visible (exit 4). The reference passed 50 tests and the paired suite passed 71. Repeating the check with copies of fresh measurements from offline and Chromium carts, the greeting and both tours gave the same results in three orders. A comparison between two carts can miss a shared mistake. Check each against its own examples.
+
 When running just three [website tests](spec/test.mjs) on Node 24.22.3, the last test could lose its temporary report folder. Registering the optional website tests synchronously keeps cleanup after the tests. With the compiled checker, `node --test --test-name-pattern="missing cart price|tour seats, cart totals|assigned guides" spec/test.mjs` passed all three with `BLASTO_SPEC_TEST_CLI=target/release/blasto`. The full paired suite passed 61 checks. No checker behavior changed.
 
 On base `bf80022`, [the missing cart price](spec/README.md#find-a-missed-seat-when-the-cart-report-is-incomplete) invalidated the cart report while the greeting had no report. Both checkers skipped those eight examples and still showed the missed tour seat. They agreed on 96 groups in all six rule orders using copies of saved reports.
