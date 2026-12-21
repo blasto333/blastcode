@@ -431,7 +431,7 @@ function checkTwoCarts(browserFailure) {
   for (const [i, args] of rules.entries()) {
     assert.deepEqual(checks[i], singleWebsiteCheck(checks[i].failed.length ? 4 : 0, args));
   }
-  return { rules, checks, browser, browserFile };
+  return { rules, checks, offline, browser, browserFile };
 }
 
 test("two carts on the same target keep separate results beside the greeting and both tours", () => {
@@ -757,8 +757,8 @@ test("eight reports keep cart, tour and restaurant failures separate as missing 
   checkBothOrders(4, rules, wrong);
 });
 
-test("eight reports keep both cart failures visible when Reserve and build reports are swapped", () => {
-  const { rules: firstFive, checks } = checkTwoCarts("empty");
+function eightReportsWithFailures() {
+  const { rules: firstFive, checks, offline, browser } = checkTwoCarts("empty");
   const { rules: [, , reserve, build, table], reports, saveReport } = websiteDrafts();
   const [, , reserveReport, buildReport] = reports;
   const rules = [...firstFive, reserve, build, table];
@@ -767,6 +767,11 @@ test("eight reports keep both cart failures visible when Reserve and build repor
   const expected = [...checks, singleWebsiteCheck(0, reserve),
     singleWebsiteCheck(4, build), singleWebsiteCheck(0, table)];
   assert.deepEqual(expected[6].failed, ["pending"]);
+  return { rules, expected, offline, browser, reserve, build, reserveReport, buildReport, saveReport };
+}
+
+test("eight reports keep both cart failures visible when Reserve and build reports are swapped", () => {
+  const { rules, expected, reserve, build, reserveReport, buildReport, saveReport } = eightReportsWithFailures();
   checkBothOrders(4, rules, expected);
 
   // Keep both paths fixed. The same target and row count cannot identify a rule.
@@ -791,6 +796,30 @@ test("eight reports keep both cart failures visible when Reserve and build repor
   checkBothOrders(1, rules, expected.with(6, badBuild));
   saveReport(3);
   checkBothOrders(4, rules, expected);
+});
+
+test("eight reports keep the other cart and pending failures visible with a stale cart and missing Reserve", () => {
+  const { rules, expected, offline, browser, reserve, saveReport } = eightReportsWithFailures();
+  for (const [index, report] of [[0, offline], [4, browser]]) {
+    const cart = rules[index];
+    const saveCart = data => writeFileSync(cart[2], JSON.stringify(data));
+    const stale = structuredClone(report);
+    stale.results.at(-1).inputs.price = 54321;
+    saveCart(stale);
+    rmSync(reserve[2]);
+    const invalid = singleWebsiteCheck(1, cart);
+    const missing = expected.with(5, singleWebsiteCheck(1, reserve));
+    checkBothOrders(1, rules, missing.with(index, invalid));
+
+    // Restore each file on its own before restoring both at the same paths.
+    saveCart(report);
+    checkBothOrders(1, rules, missing);
+    saveCart(stale);
+    saveReport(2);
+    checkBothOrders(1, rules, expected.with(index, invalid));
+    saveCart(report);
+    checkBothOrders(4, rules, expected);
+  }
 });
 
 test("validate all group options first and isolate unreadable or unsupported rules", () => {

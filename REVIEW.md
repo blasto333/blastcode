@@ -148,6 +148,8 @@ The browser and Worker tests require the native checker for all eight [draft web
 
 ## Check a feature with several rules
 
+On `652e0fd`, [one stale cart and a missing Reserve report](spec/README.md#restore-a-stale-cart-and-a-missing-reserve-report) left eight examples unchecked. The other cart, the WASI tour and the restaurant’s `pending` example still failed. Restoring either report left only the other four examples skipped. Both checkers matched individual results in either order. All 53 standalone and 74 paired tests passed with synthetic restaurant reports. Next, compare the build rule on native and WASI.
+
 On `a38c793`, [swapping Reserve and build reports](spec/README.md#swap-the-reserve-and-build-reports) skipped eight examples while both cart failures and the WASI failure stayed visible. Restoring either report left four examples skipped. Restoring both exposed all four failures. The two checkers agreed on the individual results and the group in both orders. The 52 standalone and 73 paired tests passed with synthetic restaurant reports. Next, try a stale cart alongside a missing restaurant report.
 
 On `12684f1`, [eight reports](spec/README.md#check-all-eight-reports) covered 29 examples. A missing greeting and a bad final build ID left eight unchecked. Repairing the ID exposed the build failure alongside the offline cart and WASI tour failures. Both checkers agreed with individual checks in both orders. The 51 standalone and 72 paired tests passed. The restaurant results are synthetic.
