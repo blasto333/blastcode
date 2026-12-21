@@ -39,6 +39,20 @@ node website/test-tour.mjs
 
 Expect `Blasto Spec checked 3 tour examples on native and WASI.` These checks cover seat counts. They don’t reserve a bus, check payment or call AI. [Try the saved fix separately](../../docs/CHANGE_REVIEW.md).
 
+### How many guides ride?
+
+Four guests visit a museum. Two guides work the trip, but one meets them there. Counting everyone on the staff list books six seats. Counting only tickets books four. **Book five seats** for the four guests and the guide who rides.
+
+The [second draft](../../spec/tour-riders.json) records both guides assigned to the trip and how many ride. The [Blasto program](../tour-riders.blasto) asks you to check the numbers if more guides ride than were assigned. Otherwise it passes the number riding to the same seat calculation the homepage uses.
+
+With the source build above, run the program from the repository root. The last three numbers mean guests, guides assigned and guides riding.
+
+```sh
+target/release/blasto run website/tour-riders.blasto -- 4 2 1
+```
+
+Expect `5`. Change the last number to `0` or `2` to see `4` or `6`. Leaving it out is an error. The tour test above checks all three trips on native and WASI. The original `--tour` reports still cover only the first draft.
+
 ## Check the Reserve link and a private build
 
 In [the story](https://blasto.dev/blog/the-last-table/), Jo adds **Reserve** to the restaurant’s website, then to both mobile apps. The [first rule](growth-reserve.json) hides the link until Jo checks that it opens Alder & Ember on OpenTable. A replacement link needs a fresh check. OpenTable handles the reservation and confirmation.

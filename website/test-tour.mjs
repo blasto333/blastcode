@@ -31,6 +31,51 @@ function measure(target, run) {
   tourReports[target] = data;
 }
 
+// The original exercise knows only about guides who ride. This one also
+// knows how many guides work the trip. Keep the two report shapes separate.
+function checkRiders() {
+  const cases = [["no-guides-riding", 0], ["one-guide-riding", 1], ["both-guides-riding", 2]];
+  const guides = { min: 0, max: 2, unit: "guides" };
+  const native = join(cwd, process.platform === "win32" ? "riders.exe" : "riders");
+  copyFileSync(join(root, "website/tour-riders.blasto"), join(cwd, "tour-riders.blasto"));
+  blasto("build", "tour-riders.blasto", "-o", native);
+  blasto("build", "tour-riders.blasto", "--target", "wasm32-wasip1", "-o", "riders.wasm");
+
+  for (const [target, command, ...prefix] of [
+    ["blasto-native", native],
+    ["blasto-wasi", process.execPath, "--no-warnings", join(root, "tests/wasi.mjs"), "riders.wasm"],
+  ]) {
+    const run = (...args) => execFileSync(command, [...prefix, ...args], options);
+    const results = cases.map(([id, riding]) => {
+      const output = run("4", "2", String(riding));
+      assert.match(output, /^[0-9]+\n$/);
+      return { id, inputs: { guests: 4, assigned: 2, riding }, actual: Number(output) };
+    });
+    const report = {
+      version: 2, operation: "tour.riders.seats.v1", revision: 1, target,
+      inputs: { guests: { min: 0, max: 4, unit: "guests" }, assigned: guides, riding: guides },
+      output: { min: 0, max: 6, unit: "seats" },
+      results,
+    };
+    writeFileSync(join(cwd, "riders-" + target + ".json"), JSON.stringify(report), { flag: "wx" });
+
+    // Vary the guest count too, so a fixed four plus the guides cannot pass.
+    assert.equal(run("2", "1", "1"), "3\n");
+    assert.equal(run("4", "1", "2"), "Check how many guides are riding.\n");
+    for (const args of [["4", "2"], ["4", "2", "unknown"]]) {
+      const failed = spawnSync(command, [...prefix, ...args], options);
+      assert.equal(failed.status, 2, failed.stderr);
+      assert.equal(failed.stdout, "");
+    }
+  }
+  const checked = blasto("spec", "check", join(root, "spec/tour-riders.json"),
+    "--compare", "blasto-native", "riders-blasto-native.json", "blasto-wasi", "riders-blasto-wasi.json");
+  assert.deepEqual(JSON.parse(checked), {
+    state: "examples-match", examples: 3, sourceTarget: "blasto-native", candidateTarget: "blasto-wasi",
+  });
+  console.log("Blasto Spec checked 3 guide arrangements on native and WASI.");
+}
+
 try {
   // Counting only guests must fail both examples with guides.
   const original = spawnSync(compiler, ["test", join(root, "examples/repair/seats.blasto"),
@@ -60,6 +105,7 @@ function main(guests: u32, staff: u32): void {
     state: "examples-match", examples: 3, sourceTarget: "blasto-native", candidateTarget: "blasto-wasi",
   });
   console.log("Blasto Spec checked 3 tour examples on native and WASI.");
+  checkRiders();
 } finally {
   rmSync(cwd, { recursive: true, force: true });
 }
