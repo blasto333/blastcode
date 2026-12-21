@@ -992,6 +992,31 @@ function main(): void {
 
 **Source preview after 0.5.0.** With `leftovers(25, 10, 0)`, native and WASI command-line programs report `remainder by zero in leftovers at line 4, column 10`. That points to the `%=` for small packs. With `leftovers(25, 0, 4)`, the first `%=` fails on line 3.
 
+### Count loose apples at two shops
+
+The two shops have one fewer loose apple between them. The east shop gained seven apples and the west shop lost five. With packs of three, that leaves one extra loose apple in the east and two fewer in the west.
+
+```blasto
+function looseChange(east: i8, west: i8, pack: i8): i16 {
+    const first = east % pack;
+    let second = west;
+    second %= pack;
+    return i16(first) + i16(second);
+}
+
+function main(): void {
+    console.log(looseChange(7, -5, 3));
+}
+```
+
+```output
+-1
+```
+
+Use a positive pack size. Each shop’s change fits in `i8`. Adding the remainders as `i16` leaves room for both.
+
+**Source preview after 0.5.0.** Try `looseChange(4, -128, -1)`. Dividing −128 by −1 would give 128, outside the `i8` range. Blasto stops even though the remainder would be zero. Native and WASI command-line programs report `remainder overflow in looseChange at line 4, column 12` at `%=`. With `looseChange(-128, 4, -1)`, the first `%` fails on line 2, column 24. A zero pack size gives `remainder by zero` at that first `%`.
+
 ### Find the multiplication that overflowed
 
 Two crates hold 24 apples. Each crate has four bags, and each bag has three apples.

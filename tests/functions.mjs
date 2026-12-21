@@ -401,10 +401,34 @@ function main(apples: u32, large: u32, small: u32): void {
     [['25', '0', 'private-input'], 2, 'expected argument small: u32'],
   ])
 
+  // Each shop records a signed change. Only its own remainder can overflow.
+  source('private-stock.blasto', `export function looseChange(east: i8, west: i8, pack: i8): i16 {
+    const first = east % pack;
+    let second = west;
+    second %= pack;
+    return i16(first) + i16(second);
+}`.replaceAll('\n', '\r\n'))
+  source('loose.blasto', `import { looseChange } from "./private-stock.blasto";
+function main(east: i8, west: i8, pack: i8): void {
+    console.log(looseChange(east, west, pack));
+}`)
+  checkCalculation('loose', [
+    [['7', '-5', '3'], 0, '-1'],
+    [['126', '126', '127'], 0, '252'],
+    [['-128', '-128', '3'], 0, '-4'],
+    [['-127', '127', '-1'], 0, '0'],
+    [['-128', '4', '-1'], 1, 'remainder overflow in looseChange at line 2, column 24'],
+    [['4', '-128', '-1'], 1, 'remainder overflow in looseChange at line 4, column 12'],
+    [['-128', '4', '0'], 1, 'remainder by zero in looseChange at line 2, column 24'],
+    [['-128', '4'], 2, 'expected argument pack: i8'],
+    [['-128', '4', ''], 2, 'expected argument pack: i8'],
+    [['-128', '4', 'private-input'], 2, 'expected argument pack: i8'],
+  ])
+
   // If a % b gives zero, %= fails. If b is zero, % fails first.
   source('remainders.blasto', `function main(start: i8, a: i8, b: i8): void {
     let rounds = 0;
-    for (let n = start; n > 1; n // %= 1
+    for (let n = start; n > 1 || n < -1; n // %= 1
         %= a % b) { rounds++; }
     console.log(rounds);
 }`)
@@ -413,6 +437,9 @@ function main(apples: u32, large: u32, small: u32): void {
     [['1', '0', '0'], 0, '0'],
     [['8', '4', '2'], 1, 'remainder by zero in main at line 4, column 9'],
     [['8', '4', '0'], 1, 'remainder by zero in main at line 4, column 14'],
+    [['1', '-128', '-1'], 0, '0'],
+    [['-128', '-1', '2'], 1, 'remainder overflow in main at line 4, column 9'],
+    [['-128', '-128', '-1'], 1, 'remainder overflow in main at line 4, column 14'],
   ])
 
   // Count the bags before the apples. A final zero cannot undo an earlier overflow.
