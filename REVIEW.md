@@ -48,6 +48,8 @@ The original homepage used a pottery waiting list to connect the tools. The tour
 
 [Daily updates](website/README.md#daily-updates) are reviewed public notes, distinct from private progress reports. The first three dates use [the cart](https://github.com/blasto333/blasto/pull/4), [TypeScript-style syntax](https://github.com/blasto333/blasto/pull/129) and [the seat counter](https://github.com/blasto333/blasto/pull/147). Blasto renders the page and RSS from one input. Each date has a stable link. No runtime requests, tracking scripts or subscription accounts are needed.
 
+The December 21 [update](website/updates.json) uses [Spec #187](https://github.com/blasto333/blasto/pull/187) to show why a four-seat total still needs a confirmed guide count. The source preview names the missing count and leaves the decision to the tour operator. `node website/test-updates.mjs` passed. `prepareUpdates` returned December 21 in New York and preserved all three earlier entries.
+
 Check the order, time zone boundaries, rejected input, escaping and native/WASI output in the docs suite. Compare all five headers. Local Chromium checks covered 17 widths from 320 to 1600 pixels, the update links, class exercise, repair walkthrough and browser demo. The existing release commands and workflow files are unchanged.
 
 ## Rebuild a seat counter and test it independently
