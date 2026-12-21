@@ -9,6 +9,7 @@ import { checker as compiler } from "./spec/check.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 export const tourReports = {};
+export const riderReports = {};
 const cwd = mkdtempSync(join(tmpdir(), "blasto-tour-"));
 const options = { cwd, encoding: "utf8" };
 const blasto = (...args) => execFileSync(compiler, args, options);
@@ -57,7 +58,9 @@ function checkRiders() {
       output: { min: 0, max: 6, unit: "seats" },
       results,
     };
-    writeFileSync(join(cwd, "riders-" + target + ".json"), JSON.stringify(report), { flag: "wx" });
+    const data = JSON.stringify(report);
+    writeFileSync(join(cwd, "riders-" + target + ".json"), data, { flag: "wx" });
+    riderReports[target] = data;
 
     // Vary the guest count too, so a fixed four plus the guides cannot pass.
     assert.equal(run("2", "1", "1"), "3\n");
