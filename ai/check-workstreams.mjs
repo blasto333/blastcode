@@ -12,6 +12,7 @@ import { checkCatalog } from "./check-catalog.mjs";
 import { checkFocus } from "./check-focus.mjs";
 import { checkRegeneration } from "./check-regeneration.mjs";
 import { checkShop } from "./check-shop.mjs";
+import { checkTour } from "./test-tour.mjs";
 import { checkVibe } from "./test-vibe.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -226,6 +227,7 @@ function checkWrongCount(spec, reports) {
 
 try {
   checkFocus();
+  checkTour();
   checkVibe();
   checkRegeneration();
   for (const [name, script, aiPrefix, fixturePrefix] of [

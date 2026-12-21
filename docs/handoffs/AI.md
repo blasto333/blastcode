@@ -4,9 +4,17 @@
 
 ## Homepage and public guides
 
-The [homepage](../../website/home.blasto) follows the same trip as the repair walkthrough. A guide rides free but still needs a seat. Compare [three groups](../../website/spec/tour.json) against the actual calculation with `node website/test-tour.mjs`. The public question is illustrative. The [class exercise](../../ai/README.md) remains the offline example of selecting a saved question. The two examples serve different purposes.
+The [homepage](../../website/home.blasto) follows the same trip as the repair walkthrough. A guide rides free but still needs a seat. Compare [three groups](../../website/spec/tour.json) against the actual calculation with `node website/test-tour.mjs`.
 
-Next, check whether the assistant can surface the difference between riders and paid tickets from a short description. Include a case where the guide meets the group on site and one where the owner already decided. Keep answers out of the question prompt. See [the plan](../../PLAN.md#from-a-missing-rule-to-a-checked-change).
+### Ask about the guide
+
+The AI branch `codex/stream-ai-tour-question` adds this exercise to the shared Blasto and Spec base on `main` at `a16b5e4b396bc54c3eb7555cba57c3458b648471`. With the new exercise in your checkout, `node ai/tour.mjs open` asks **Does the guide ride on the same bus?** Try `onsite`, `decided` or `deferred` for silence. The [offline exercise](../../ai/README.md#ask-about-a-tour) uses one saved suggestion. The owner’s choice stays local. The 236-byte UTF-8 prompt includes the final newline and no seat totals. Check with `node ai/tour.mjs --prompt`.
+
+With Node 24, `node ai/test-tour.mjs`, `node ai/test.mjs`, `node ai/test-define.mjs` and `node ai/evaluate.mjs` passed. On eight handwritten trials, following every suggested field gave one wanted question, one miss and six wrong topics or interruptions. After review there was one wanted question, four correct silences, two misses and one interruption. The misses came from a paid ticket suggestion and a silent reply. This tests a fixed review rule. No model ran and no owner decision changed.
+
+Next, try a trip where only one of two guides rides. **For Blasto**, can the app count only the guides who ride? **For Spec**, can examples distinguish guides assigned to a trip from guides on board? Keep the number of riders out of the question prompt. See [the plan](../../PLAN.md#from-a-missing-rule-to-a-checked-change).
+
+### Earlier website checks
 
 On `b3f8c88` with the site changes, the seven AI suites, combined workstream checks and 67 guide programs passed. The original seat calculation missed the guide on two of three trips. The separate saved fix passed all three examples on native and WASI builds. No model ran.
 
@@ -88,7 +96,7 @@ With Rust 1.88 and Node 24.22.3 on Linux, `cargo build --release --locked --offl
 
 The [origin story](../../GOALS.md#how-blasto-started) links the dinner idea and Serhii’s influence to the [six-model experiment](../../benchmarks/open-model/typescript/). Keep the origin note near the end of the README and [homepage](https://blasto.dev/#story). Keep the longer story in the goals and docs aligned. The one-page PDF focuses on the business rule. The seven extra programs compiled after two language changes but still failed their tests. This was a replay of the same model replies.
 
-The [homepage](../../website/home.blasto) shows how counting paid tickets can miss a guide. Keep the assistant question illustrative, describe Blasto Vibe as a planned self-hosted workspace for a user’s own Cloudflare account or Docker host and check the status of all three projects. The [daily updates guide](../../website/README.md#daily-updates) explains how [one public source](../../website/updates.json) produces HTML and RSS. Run the [website checks](../../website/README.md#build-the-demos-and-documentation) on the latest source compiler. Check the shared navigation and date links on phones and desktops. Compare the HTML and RSS. Keep private status mail separate.
+The [homepage](../../website/home.blasto) shows how counting paid tickets can miss a guide. Link the [offline question](../../ai/README.md#ask-about-a-tour), describe Blasto Vibe as a planned self-hosted workspace for a user’s own Cloudflare account or Docker host and check the status of all three projects. The [daily updates guide](../../website/README.md#daily-updates) explains how [one public source](../../website/updates.json) produces HTML and RSS. Run the [website checks](../../website/README.md#build-the-demos-and-documentation) on the latest source compiler. Check the shared navigation and date links on phones and desktops. Compare the HTML and RSS. Keep private status mail separate.
 
 On `2b600cd`, the [offline rebuild](../../ai/README.md#rebuild-and-test-a-seat-counter) uses the compiled Spec plan and a separate assumption. The builder sees no examples or old implementation. Native and WASI runs matched both saved cases even for a broken pair counter. The independent table caught counts 1, 3 and 5. No teacher decision changed. Run `node ai/check-regeneration.mjs` or the full workstream check. Next agree with Spec on a portable rule format and with Blasto on a second implementation and changed-capacity test. Keep checks independent of generation.
 

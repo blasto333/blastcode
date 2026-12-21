@@ -2,7 +2,9 @@
 
 ## Follow one business rule from question to repair
 
-The [tour example](website/spec/README.md#check-the-tour-booking) connects the homepage, quick start, one-page PDF and repair guide. The guide rides free but needs a seat. The AI question illustrates what we want to build. The three [examples](website/spec/tour.json) are written by a person. Blasto calculates the counts when we build the page. Switching groups changes the visible result without sending data or calling a model.
+The [tour example](website/spec/README.md#check-the-tour-booking) connects the homepage, quick start, one-page PDF and repair guide. The guide rides free but needs a seat. The three [examples](website/spec/tour.json) are written by a person. Blasto calculates the counts when we build the page. Switching groups changes the visible result without sending data or calling a model.
+
+On base `a16b5e4`, [the offline assistant](ai/README.md#ask-about-a-tour) used one fixed booking and an earlier trip with no guide. The prompt used 236 UTF-8 bytes including the final newline. It contained no seat totals or review decisions. On eight handwritten trials, `node ai/test-tour.mjs` showed one wanted question, stayed quiet correctly four times, missed two questions and interrupted once. It rejected stale replies and replies with answers or approval fields separately. No model ran. We still need to test a booking where only some guides ride.
 
 On base `b3f8c88` the guest-only implementation failed both groups with guides. The [saved suggestion](docs/CHANGE_REVIEW.md) passed the two original tests and the separate two-guide case on native and WASI builds. We checked all three corrected counts against the spec on both targets. The class example stays in the guides, where zero remaining seats and the decision to offer a waiting list are separate.
 
