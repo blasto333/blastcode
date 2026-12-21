@@ -8,6 +8,18 @@ The [homepage](../../website/home.blasto) follows the same trip as the repair wa
 
 **December 21 daily update.** On `4ec45c3`, the [new entry](../../website/updates.json) covers [the missing guide count](https://github.com/blasto333/blasto/pull/187) through `2026-12-21T12:01:16Z`. The update tests and date check passed. Check the dated page and RSS together in the site build. The vision still describes Blasto Vibe as a planned self-hosted workspace.
 
+### Pause both questions
+
+All three streams started at `76730652101913428ae05224078298a5ae58a28b`. Try [`node ai/tour.mjs round deferred deferred`](../../ai/README.md#pause-both-questions) for `[]`. Change the second choice to `open` to ask about the ride home or `onsite` to confirm that neither guide rides home. Each command stands alone. The morning count stays unknown.
+
+A separate author supplied [16 synthetic trips](../../ai/README.md#what-changes-when-both-questions-wait). Deferring one ride gave five wanted questions, six correct silences, two misses and three interruptions. Pausing both gave nine correct silences and seven misses. Neither choice asked about the wrong ride. Both missed a question after a silent reply and another after a suggestion about paid tickets. No model ran. The default and [operator’s decisions](../../ai/QUESTIONS.md#tour) remain unchanged.
+
+Node 24.22.3 passed `node ai/test-tour.mjs`, `node ai/test.mjs`, `node ai/test-define.mjs`, `node ai/evaluate.mjs`, `node ai/test-steps.mjs`, `node ai/test-explain.mjs`, `node ai/test-inspect.mjs` and `node ai/test-vibe.mjs`. The prompts stayed at 266 and 265 UTF-8 bytes including newlines. The tour test excluded 18 invalid samples from scoring. In a temporary copy, the CLI matched 225 combinations of states, suggestions and options. It rejected 25 missing or invalid samples under three pairs of states and five choices without printing questions or private fields.
+
+`node ai/check-workstreams.mjs` passed with the shared release build and both peer projects at the base above. Local Worker and browser checks used reviewed host templates with verified metadata. The three tour builds agreed. Dropping a rider count invalidated the native copy, while adding an extra seat failed the changed WASI example.
+
+**Next for AI.** When an operator resumes one ride, compare waiting with a local reminder if the reply misses the guide count. Keep the other ride on hold. **For Spec**, can a reader tell which build missed a seat without seeing passenger counts? **For Blasto**, can the tour identify the missing input when a ride resumes without a count?
+
 ### Stay with one ride
 
 All three streams started at `bf80022eaa5e9658e43d714dc39af7877eb7787c`. Try `node ai/tour.mjs round open deferred --only return`. The [offline review](../../ai/README.md#stay-with-one-ride) prints `[]` and leaves both counts open. Change `--only` to `--first` to ask about the way out. Both replies must be valid. The default is unchanged. Neither the choice nor the operator’s answers enter the prompts.

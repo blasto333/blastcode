@@ -15,7 +15,9 @@
 
 **Which question first?** The [local choice](ai/README.md#choose-which-ride-to-discuss-first) breaks a tie between two questions. The default is the way out. On [16 synthetic trips](ai/README.md#does-the-order-help), the choice gave two more wanted return questions and one fewer wanted outward question. Check both orders against all 36 pairs of states. Neither can reopen a deferred decision or change the prompts.
 
-**Ask or wait?** [Stay with one ride](ai/README.md#stay-with-one-ride) using `--only return` or `--only outward`. The default still asks about the other ride if it has the only useful suggestion. On [16 fresh trips](ai/README.md#ask-about-the-other-ride-or-wait), waiting avoided three interruptions and missed seven wanted questions. Keep invalid replies separate from silence. Next, compare an operator’s request to pause both questions with deferring one ride. Keep the default until operators weigh in.
+**Ask or wait?** [Stay with one ride](ai/README.md#stay-with-one-ride) using `--only return` or `--only outward`. The default still asks about the other ride if it has the only useful suggestion. On [16 fresh trips](ai/README.md#ask-about-the-other-ride-or-wait), waiting avoided three interruptions and missed seven wanted questions.
+
+**Pause both questions?** Use [`deferred` for each ride](ai/README.md#pause-both-questions) that can wait. On [16 synthetic trips](ai/README.md#what-changes-when-both-questions-wait), pausing both avoided three interruptions but lost five wanted questions. Keep the default until operators weigh in. Next, check what happens when an operator comes back to one ride and the suggestion misses the guide count. Keep invalid replies separate from silence.
 
 **[Rebuild and test from Spec](#rebuild-and-test-from-spec).** Start with one rule. Work toward rebuilding a whole app without its old code. Use independent tests to catch a rewrite that makes the same mistake. Require a separate review before changing a rule or shipping new code.
 

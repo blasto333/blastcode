@@ -5,6 +5,7 @@ These are questions to bring to the people who use the app. All examples here ar
 ## Tour
 
 - **Tour operator · [The ride back](README.md#the-ride-back).** Imagine you [choose the return trip first](README.md#choose-which-ride-to-discuss-first) and the suggestion for that trip is about paid tickets. Would you want a question about the way out instead, or should the assistant wait? The [offline test](README.md#ask-about-the-other-ride-or-wait) compares `--first return` and `--only return`. Would your choice change if you’d already settled the return count?
+- **Tour operator · [Pause both questions](README.md#pause-both-questions).** When you say the morning list can wait, should the assistant still ask how many guides ride home? If you pause both questions, how would you like to pick up where you left off?
 
 ## Pottery class
 
