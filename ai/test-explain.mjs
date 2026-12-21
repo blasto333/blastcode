@@ -36,6 +36,9 @@ function invoke(status, ...files) {
     if (files[0] === "--check-reserve" && files.length === 4 && ["blasto-native", "blasto-wasi"].includes(files[3])) {
       assert.equal(run.stderr, "Reserve examples skipped. Check the report, target and local Blasto release build.\n");
     }
+    if (files[0] === "--check-confirmations" && files.length === 4 && ["blasto-native", "blasto-wasi"].includes(files[3])) {
+      assert.equal(run.stderr, "Table confirmations skipped. Check the report, target and local Blasto release build.\n");
+    }
     if (files[0] === "--compare-cart" && files.length === 3) {
       assert.equal(run.stderr, "Cannot compare carts. Check both reports and the local Blasto release build.\n");
     }
@@ -173,11 +176,16 @@ function invalidRestaurantReports(report, swapped, field) {
 function checkRestaurant() {
   const owner = "Only the owner can approve a real build.\n";
   const verify = "The owner must verify that the link opens the right restaurant on OpenTable.\n";
+  const booking = "The restaurant decides who gets the table.\n";
+  const missed = "Failed (two) · Neither request for the last table got a confirmation.\n";
+  const tableMatch = "The report matches all three examples for the last table.\n" + booking;
   const buildMatch = "The report matches all four restaurant test build examples.\n" + owner;
   const reserveMatch = "The report matches all four Reserve examples.\n" + verify;
   const pending = "Failed (pending) · The example allowed a test build before the owner approved it.\n";
   const unchecked = "Failed (unchecked) · The example showed Reserve before the owner verified the link.\n";
   for (const target of ["blasto-native", "blasto-wasi"]) {
+    const table = target + ".json";
+    const unconfirmed = { ...fixture("restaurant/blasto-native"), target };
     const build = target + "-build.json";
     const reserve = target + "-reserve.json";
     const earlyBuild = { ...fixture("restaurant/blasto-native-build"), target };
@@ -185,17 +193,24 @@ function checkRestaurant() {
     const correct = {
       "cart-results.json": sample("website/cart-results"),
       "greeting-results.json": sample("website/greeting-results"),
-      [target + ".json"]: measured(fixture("../website/spec/steakhouse"), target, { none: 0, one: 1, two: 1 }),
+      [table]: change(unconfirmed, { two: 1 }),
       [build]: change(earlyBuild, { pending: 0 }),
       [reserve]: change(earlyLink, { unchecked: 0 }),
     };
+    const checkTable = (status, files) => invoke(status, "--check-confirmations", saveReports(files), "--target", target);
     const checkBuild = (status, files) => invoke(status, "--check-build", saveReports(files), "--target", target);
     const checkReserve = (status, files) => invoke(status, "--check-reserve", saveReports(files), "--target", target);
     assert.equal(checkBuild(0, correct), buildMatch);
     assert.equal(checkReserve(0, correct), reserveMatch);
 
-    // Explain just one rule even when both fail or its sibling report is absent.
+    assert.equal(checkTable(0, correct), tableMatch);
+    assert.equal(checkTable(4, { [table]: unconfirmed }), missed + booking);
+    assert.equal(checkTable(0, { [table]: correct[table] }), tableMatch);
+
+    // Explain just one rule even when other reports fail or go missing.
     const both = { ...correct, [build]: earlyBuild, [reserve]: earlyLink };
+    assert.equal(checkTable(0, both), tableMatch);
+    assert.equal(checkTable(4, { ...both, [table]: unconfirmed }), missed + booking);
     assert.equal(checkBuild(4, both), pending + owner);
     assert.equal(checkReserve(4, both), unchecked + verify);
     assert.equal(checkBuild(4, { [build]: earlyBuild }), pending + owner);
@@ -221,6 +236,20 @@ function checkRestaurant() {
       "Failed (removed) · The example showed Reserve after the link was removed.\n" +
       unchecked + "Failed (ready) · The example hid Reserve despite a verified link.\n" + verify);
 
+    const wrong = change(unconfirmed, { none: 1, one: 0 });
+    wrong.results.reverse();
+    assert.equal(checkTable(4, { [table]: wrong }),
+      "Failed (none) · The example confirmed a table without a request.\n" +
+      "Failed (one) · The only request for the last table got no confirmation.\n" + missed + booking);
+
+    // A second confirmation is outside the rule's range. Withhold even an earlier failure.
+    const invalidTable = { ...both, [table]: change(unconfirmed, { one: 0, two: 2 }) };
+    checkTable(1, invalidTable);
+    assert.equal(checkBuild(4, invalidTable), pending + owner);
+    assert.equal(checkReserve(4, invalidTable), unchecked + verify);
+    for (const invalid of invalidRestaurantReports(unconfirmed, earlyLink, "requests")) {
+      checkTable(1, { ...both, [table]: invalid });
+    }
     for (const invalid of invalidRestaurantReports(earlyBuild, earlyLink, "approved")) {
       checkBuild(1, { ...both, [build]: invalid });
     }
@@ -228,7 +257,7 @@ function checkRestaurant() {
       checkReserve(1, { ...both, [reserve]: invalid });
     }
   }
-  for (const flag of ["--check-build", "--check-reserve"]) {
+  for (const flag of ["--check-build", "--check-reserve", "--check-confirmations"]) {
     invoke(1, flag);
     invoke(1, flag, cwd, "--target", secret);
     invoke(1, flag, cwd, "--target", "blasto-native", secret);
@@ -289,7 +318,7 @@ try {
   checkCarts();
   checkTours();
   checkRestaurant();
-  console.log("Checked explanations by input, report order, target, privacy, missing prices, carts, tours, restaurant test builds and Reserve links.");
+  console.log("Checked explanations by input, report order, target, privacy, missing prices, carts, tours, restaurant test builds, Reserve links and table confirmations.");
 } finally {
   rmSync(cwd, { recursive: true, force: true });
 }

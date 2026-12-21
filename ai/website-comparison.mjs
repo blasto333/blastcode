@@ -75,6 +75,23 @@ const reserve = {
   unavailable: "Reserve examples skipped. Check the report, target and local Blasto release build.",
 };
 
+const confirmations = {
+  flag: "--check-confirmations",
+  operation: "website.steakhouse.confirmations.v1",
+  failures: new Map([
+    ["none", "Failed (none) · The example confirmed a table without a request."],
+    ["one", "Failed (one) · The only request for the last table got no confirmation."],
+    ["two", "Failed (two) · Neither request for the last table got a confirmation."],
+  ]),
+  match: "The report matches all three examples for the last table.",
+  owner: "The restaurant decides who gets the table.",
+  unavailable: "Table confirmations skipped. Check the report, target and local Blasto release build.",
+};
+
+export function checkConfirmations(args) {
+  return checkRestaurant(confirmations, args);
+}
+
 export function checkBuild(args) {
   return checkRestaurant(build, args);
 }

@@ -451,6 +451,31 @@ Keep the explanation local. It contains decisions and observations. A report can
 
 For a [catalog migration](https://github.com/blasto333/blasto/blob/bb333bf8f6b07a632aebc7692d925f05a7e6dd86/spec/README.md#check-a-migration), `sqlite` also works for revision 1. Spec uses synthetic price history in memory. AI explains one target at a time. Use Spec’s `--compare` for two different targets. It flags either program giving a wrong answer, even when both make the same mistake.
 
+### Did anyone get a confirmation?
+
+Two parties ask for the last table at the same dinner time. The [draft rule](../website/spec/steakhouse.json) calls for one confirmation in total. In this [synthetic report](restaurant/blasto-native.json), neither party got one. Try the source preview offline with Node 24 and a [local release build](../docs/handoffs/README.md#check-all-three-together).
+
+```sh
+node ai/explain.mjs --check-confirmations ai/restaurant --target blasto-native
+```
+
+```text
+Failed (two) · Neither request for the last table got a confirmation.
+The restaurant decides who gets the table.
+```
+
+The example named `two` failed (exit 4). In a copy of the folder, change its `actual` to 1 and check the copy. All three examples should match (exit 0). Change it to 2 and the entire confirmation report is invalid (exit 1). The rule allows at most one confirmation. A missing report gives the same message. Try the original folder with WASI.
+
+```sh
+node ai/explain.mjs --check-confirmations ai/restaurant --target blasto-wasi
+```
+
+```text
+Table confirmations skipped. Check the report, target and local Blasto release build.
+```
+
+Both [Spec checkers](../spec/README.md#include-the-restaurant) must agree. Missing Reserve and test build reports leave this result visible. Keep the folder trusted and unchanged during the check. The explanation uses fixed wording and omits paths and raw values. This [counting example](../website/spec/README.md#count-confirmations-for-the-last-table) handles both requests together. It cannot prevent double booking across separate calls. No model runs and no table gets booked.
+
 ### Did Reserve appear too soon?
 
 The restaurant wants to hide **Reserve** until the owner verifies the OpenTable link. In the [sample report](restaurant/blasto-native-reserve.json), the app showed Reserve too soon. Try this source preview offline with Node 24 and a [local release build](../docs/handoffs/README.md#check-all-three-together).
