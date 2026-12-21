@@ -1,0 +1,75 @@
+// Native CLI entry points and generated tests run one at a time. Charge
+// every loop, including those in callbacks, to the same allowance.
+use std::sync::atomic::{AtomicU32, Ordering::Relaxed};
+
+const BLASTO_LIMIT: i128 = 1_000_000;
+const BLASTO_WORKER_LIMIT: usize = 1024;
+struct BlastoBudget(AtomicU32);
+static BLASTO_REMAINING: BlastoBudget = BlastoBudget(AtomicU32::new(BLASTO_LIMIT as u32));
+
+// Only the caller may launch workers. Give each worker None so that even
+// an indirect call through another helper cannot start a nested group.
+std::thread_local! {
+    static BLASTO_WORKERS_LEFT: std::cell::Cell<Option<usize>> =
+        const { std::cell::Cell::new(Some(BLASTO_WORKER_LIMIT)) };
+}
+
+impl BlastoBudget {
+    fn set(&self, limit: i128) {
+        self.0.store(u32::try_from(limit).unwrap(), Relaxed);
+        BLASTO_WORKERS_LEFT.set(Some(BLASTO_WORKER_LIMIT));
+    }
+}
+
+#[track_caller]
+fn blasto_charge(count: i128) {
+    // Only the counter is shared here. Workers publish results at join.
+    let charged = BLASTO_REMAINING.0.fetch_update(Relaxed, Relaxed, |left| {
+        left.checked_sub(u32::try_from(count).ok()?)
+    });
+    assert!(charged.is_ok(), "loop limit exceeded (1000000 iterations)");
+}
+
+#[track_caller]
+fn blasto_parallel_map<T: BlastoItem + Sync, U: BlastoItem + Send>(
+    items: &[T],
+    callback: impl Fn(T) -> U + Sync,
+    threads: usize,
+) -> BlastoList<U> {
+    assert!((2..=8).contains(&threads), "expected 2 to 8 workers");
+    let left = BLASTO_WORKERS_LEFT
+        .get()
+        .expect("nested parallel maps are not supported");
+    let count = threads.min(items.len());
+    assert!(
+        count <= left,
+        "parallel worker limit exceeded (1024 launches)"
+    );
+    blasto_charge(items.len() as i128);
+    BLASTO_WORKERS_LEFT.set(Some(left - count));
+
+    std::thread::scope(|scope| {
+        let callback = &callback;
+        let mut workers = Vec::with_capacity(count);
+        for i in 0..count {
+            let chunk = &items[i * items.len() / count..(i + 1) * items.len() / count];
+            workers.push(scope.spawn(move || {
+                BLASTO_WORKERS_LEFT.set(None);
+                blasto_map(chunk.iter().cloned(), callback)
+            }));
+        }
+
+        // Join in input order and check the combined list against the same
+        // item and text limits as each chunk. A panic unwinds the whole map.
+        let mut result = BlastoList::new();
+        for worker in workers {
+            let chunk = worker
+                .join()
+                .unwrap_or_else(|error| std::panic::resume_unwind(error));
+            for item in chunk.items {
+                result.blasto_push(item);
+            }
+        }
+        result
+    })
+}

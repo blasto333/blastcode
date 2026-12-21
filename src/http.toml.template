@@ -11,7 +11,7 @@ publish = false
 http-body-util = "0.1"
 hyper = { version = "1.8", features = ["server", "http1"] }
 hyper-util = { version = "0.1", features = ["tokio"] }
-tokio = { version = "1.48", features = ["rt", "net", "time", "sync"] }
+tokio = { version = "1.48", features = ["rt-multi-thread", "net", "time", "sync"] }
 
 [profile.dev]
 debug = 0

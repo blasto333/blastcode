@@ -189,7 +189,9 @@ We want the same code to download a catalog on a phone or a server. Each system 
 
 ## Pick how the work runs
 
-A small shop might process one file at a time. A larger shop could request several supplier catalogs at once or split a large calculation across processor cores. We want developers to choose what fits the job and limit how much work can run at once.
+**Source preview after 0.5.0.** A shop can handle several price requests at once with [server workers](docs/language/web.md#run-requests-in-parallel). One thread can already answer a customer while another is still sending a request. Extra workers let separate calculations run together.
+
+A native command-line program normally uses one application thread. To double numbers in a list, `values.parallelMap(n => n * 2, 2)` uses up to two workers and keeps the results in order. Compare it with ordinary `map` on your own data. For small jobs the extra work of starting threads can take longer.
 
 ## Mix languages before rewriting them
 

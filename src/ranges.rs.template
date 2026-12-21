@@ -1,21 +1,3 @@
-// Share the allowance across every loop in one synchronous entry point.
-// Array iteration reserves its full length up front, even with a break.
-// Counted and while loops charge one turn per successful condition.
-const BLASTO_LIMIT: i128 = 1_000_000;
-std::thread_local! {
-    static BLASTO_REMAINING: std::cell::Cell<i128> = const { std::cell::Cell::new(BLASTO_LIMIT) };
-}
-
-#[track_caller]
-fn blasto_charge(count: i128) {
-    let remaining = BLASTO_REMAINING.get();
-    assert!(
-        count <= remaining,
-        "loop limit exceeded (1000000 iterations)"
-    );
-    BLASTO_REMAINING.set(remaining - count);
-}
-
 // Apply the integer-only counter rule even without a type annotation.
 // Copy and AddAssign exclude strings, booleans and user interfaces.
 fn blasto_counter<T: Copy + std::ops::AddAssign>(value: T) -> T {

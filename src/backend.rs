@@ -449,6 +449,25 @@ pub fn compile(
     opt: &Options,
     check: bool,
 ) -> Result<PathBuf, Failure> {
+    if let Some((line, column)) = code.parallel_at {
+        if matches!(
+            opt.emit,
+            Emit::Server | Emit::Worker | Emit::Browser | Emit::Cgi
+        ) || opt.target.is_some()
+        {
+            let (path, line) = code.source_location(line);
+            let error = Failure::new(
+                "target",
+                "parallelMap requires a native CLI build on this host. Use .map() on this target",
+            )
+            .at_line(line)
+            .at_column(column);
+            return Err(match path {
+                Some(path) => error.at_file(path),
+                None => error,
+            });
+        }
+    }
     let input = scratch.0.join("input.rs");
     fs::write(&input, &code.rust)?;
     if matches!(opt.emit, Emit::Rust) {

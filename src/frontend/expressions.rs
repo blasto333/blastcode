@@ -192,6 +192,12 @@ impl<'a> Parser<'a> {
                     let read = format!("blasto_try_at({value}, {index})");
                     return self.fallback(read, depth, fallback);
                 }
+                if self.rest.starts_with("?.") {
+                    return self.error_with_hint(
+                        "optional chaining with `?.` is unsupported after an array index",
+                        Hint::OptionalIndex,
+                    );
+                }
                 value = format!("blasto_at({value}, {index})");
             } else {
                 self.expect(".")?;
@@ -397,6 +403,7 @@ impl<'a> Parser<'a> {
             if crate::builtins::is_method(member)
                 && self.bindings.contains(&name)
                 && !(self.collect_edits && member == "length")
+                && (member != "parallelMap" || self.parallel_callback_start(probe))
             {
                 return Ok(self.variable(name));
             }
@@ -500,6 +507,32 @@ impl<'a> Parser<'a> {
         Ok(format!("{:?}", self.string_value()?))
     }
 
+    // Preserve qualified calls like list.parallelMap(price, 2) when list
+    // also names a local. A callback must be an arrow or a helper, never
+    // a local value. Inspect only the first argument's opening tokens.
+    fn parallel_callback_start(&self, mut probe: Parser<'_>) -> bool {
+        if !probe.take("(") {
+            return false;
+        }
+        let parens = probe.take("(");
+        let Ok(first) = probe.name() else {
+            return false;
+        };
+        if parens {
+            return probe.take(":") || (probe.take(")") && probe.take("=>"));
+        }
+        if probe.take("=>") {
+            return true;
+        }
+        if self.bindings.contains(&first) {
+            return false;
+        }
+        if probe.take(".") && probe.name().is_err() {
+            return false;
+        }
+        probe.rest.starts_with([',', ')'])
+    }
+
     fn method(
         &mut self,
         receiver: String,
@@ -508,6 +541,15 @@ impl<'a> Parser<'a> {
         start: &'a str,
     ) -> Parsed<String> {
         self.needs_text = true;
+        if method == "parallelMap" {
+            if matches!(self.mode, Mode::Server | Mode::Browser) {
+                self.rest = start;
+                return self
+                    .error("parallelMap requires a native CLI program. Use .map() on this target");
+            }
+            let location = self.location(self.source.len() - start.len());
+            self.parallel_at.get_or_insert(location);
+        }
         if crate::builtins::is_array_callback(method) {
             return self.array_callback(receiver, method, depth);
         }
@@ -732,6 +774,21 @@ impl<'a> Parser<'a> {
             "every" => format!("{items}.cloned().all({callback})"),
             "find" => format!("blasto_find({items}, {callback})"),
             "findLast" => format!("blasto_find({items}.rev(), {callback})"),
+            "parallelMap" => {
+                let usage = "give parallelMap a worker count from 2 to 8, as in items.parallelMap(n => n * 2, 2)";
+                if !self.take(",") {
+                    return self.error(usage);
+                }
+                let start = self.rest;
+                let workers = self.consume_while(|ch| ch.is_ascii_digit());
+                if !matches!(workers.as_bytes(), [b'2'..=b'8'])
+                    || !self.rest.starts_with([',', ')'])
+                {
+                    self.rest = start;
+                    return self.error(usage);
+                }
+                format!("&(blasto_parallel_map({receiver}, {callback}, {workers}))[..]")
+            }
             "reduce" => {
                 if !self.take(",") {
                     return self.error("give reduce an initial value, as in `items.reduce((sum, item) => sum + item, 0)`");

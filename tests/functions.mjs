@@ -25,7 +25,7 @@ try {
   const expected = {
     'html.escape': 'Tea &amp; milk', 'html.template': '<p>Tea</p>',
     'JSON.parse': '3', 'JSON.stringify': '[4,3,2]', 'array.length': '3',
-    'array.map': '[2,4,6]', 'array.filter': '[2,3]', 'array.reduce': '6', 'array.includes': 'true',
+    'array.parallelMap': '[2,4,6]', 'array.map': '[2,4,6]', 'array.filter': '[2,3]', 'array.reduce': '6', 'array.includes': 'true',
     'array.some': 'true', 'array.every': 'false', 'array.find': '2',
     'scalar.toString': '42',
     'array.findLast': '0',
@@ -46,11 +46,18 @@ try {
   source('catalog.blasto', 'function main(): void {\n' + lines.join('\n') + '\n}')
   const output = catalog.functions.map(f => expected[f.name] + '\n').join('')
   assert.equal(run(['run', 'catalog.blasto']), output)
-  run(['build', 'catalog.blasto', '--target', 'wasm32-wasip1', '-o', 'catalog.wasm'])
+  const nativeOnly = catalog.functions.findIndex(f => f.name === 'array.parallelMap')
+  const portable = lines.filter((_, i) => i !== nativeOnly)
+  const rejected = spawnSync(cli, ['build', 'catalog.blasto', '--target', 'wasm32-wasip1', '-o', 'catalog.wasm'],
+    { cwd, encoding: 'utf8', timeout: 60000 })
+  assert.equal(rejected.status, 1)
+  assert.match(rejected.stderr, /parallelMap.*native/)
+  source('portable.blasto', 'function main(): void {\n' + portable.join('\n') + '\n}')
+  run(['build', 'portable.blasto', '--target', 'wasm32-wasip1', '-o', 'catalog.wasm'])
   const wasi = fileURLToPath(new URL('./wasi.mjs', import.meta.url))
   const wasm = spawnSync(process.execPath, ['--no-warnings', wasi, 'catalog.wasm'], { cwd, encoding: 'utf8', timeout: 10000 })
   assert.equal(wasm.status, 0, wasm.stderr)
-  assert.equal(wasm.stdout, output)
+  assert.equal(wasm.stdout, catalog.functions.filter((_, i) => i !== nativeOnly).map(f => expected[f.name] + '\n').join(''))
 
   // Only run the exact reviewed correction. Never execute arbitrary suggestions.
   const original = `function main(name: string): void {

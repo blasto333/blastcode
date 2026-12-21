@@ -55,7 +55,7 @@ async fn serve(port: u16) -> io::Result<()> {
     println!("Listening on http://{}", listener.local_addr()?);
     io::stdout().flush()?;
 
-    let slots = Arc::new(Semaphore::new(64));
+    let slots = Arc::new(Semaphore::new(watch::CONNECTION_LIMIT));
     loop {
         // Backpressure before accept keeps the number of live tasks bounded.
         let permit = slots
@@ -77,9 +77,9 @@ async fn serve(port: u16) -> io::Result<()> {
 }
 
 fn start_server() -> Result<(), Box<dyn std::error::Error>> {
-    const USAGE: &str = "usage: <server> [--port PORT] [--watch-ms MILLISECONDS]";
+    const USAGE: &str = "usage: <server> [--port PORT] [--threads N] [--watch-ms MILLISECONDS]";
     let mut args = std::env::args_os().skip(1);
-    let (mut port, mut budget) = (None, None);
+    let (mut port, mut threads, mut budget) = (None, None, None);
     while let Some(flag) = args.next() {
         let value = args.next().ok_or(USAGE)?;
         let value = value.to_str().ok_or(USAGE)?;
@@ -89,16 +89,27 @@ fn start_server() -> Result<(), Box<dyn std::error::Error>> {
                     .parse::<u16>()
                     .map_err(|_| "expected a port between 0 and 65535")?,
             );
+        } else if flag == "--threads" && threads.is_none() {
+            threads = Some(watch::threads(value)?);
         } else if flag == "--watch-ms" && budget.is_none() {
             budget = Some(watch::budget(value)?);
         } else {
             return Err(USAGE.into());
         }
     }
+    let threads = threads.unwrap_or(1);
+    watch::check_threads(threads, LIVE_HOTFIX)?;
     if let Some(ms) = budget {
         watch::start(ms);
     }
-    tokio::runtime::Builder::new_current_thread()
+    let mut runtime = if threads == 1 {
+        tokio::runtime::Builder::new_current_thread()
+    } else {
+        let mut pool = tokio::runtime::Builder::new_multi_thread();
+        pool.worker_threads(threads);
+        pool
+    };
+    runtime
         .enable_io()
         .enable_time()
         .build()?

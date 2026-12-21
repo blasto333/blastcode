@@ -426,6 +426,30 @@
       "tests": 1
     },
     {
+      "name": "first-price",
+      "source": [
+        "interface Price { cents: u32; }",
+        "function first(saved: string): string {",
+        "    if (const prices: Price[] = JSON.parse(saved)) {",
+        "        if (const price = prices[0]) {",
+        "            return price.cents.toString();",
+        "        } else { return \"No price\"; }",
+        "    } else { return \"Invalid list\"; }",
+        "}",
+        "test(first('[{\"cents\":200}]') === \"200\");",
+        "test(first('[{\"cents\":0}]') === \"0\");",
+        "test(first('[]') === \"No price\");",
+        "test(first('[{}]') === \"Invalid list\");",
+        "function main(): void {",
+        "    const prices: Price[] = [{ cents: 0 }];",
+        "    const free = [prices[0].cents === 0];",
+        "    console.log(free[0] ? \"Free\" : \"Paid\");",
+        "}"
+      ],
+      "stdout": "Free\n",
+      "tests": 4
+    },
+    {
       "name": "latest-price",
       "source": [
         "interface Price { item: string; cents: u32; }",
@@ -956,6 +980,19 @@
       ],
       "code": "parse",
       "line": 3
+    },
+    {
+      "name": "reject-index-optional-chain",
+      "source": [
+        "interface Price { cents: u32; }",
+        "function first(prices: Price[]): u32 {",
+        "    return prices[0] // ?.cents",
+        "        ?.cents ?? 0;",
+        "}",
+        "function main(): void {}"
+      ],
+      "code": "parse",
+      "line": 4
     },
     {
       "name": "reject-find-last-optional-chain",

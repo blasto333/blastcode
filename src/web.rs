@@ -194,6 +194,10 @@ pub fn compile(
             .push_str(&format!("{:?} => Some({:?}),", route.path, route.helper));
     }
     program.emit(1, "_ => None, } }");
+    program.emit(
+        1,
+        &format!("const LIVE_HOTFIX: bool = {};", trial.is_some()),
+    );
     if let Some(mut trial) = trial {
         dispatch(&mut program, "fn original");
         dispatch(&mut trial.candidate, "pub(super) fn dispatch");

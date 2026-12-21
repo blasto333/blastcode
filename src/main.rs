@@ -29,7 +29,7 @@ mod suggest;
 mod template;
 mod template_tag;
 mod testing;
-// The CLI uses the budget parser. The rest runs inside generated servers.
+// The CLI shares server option checks. The rest runs inside generated servers.
 #[allow(dead_code)]
 mod watch;
 mod web;
@@ -91,7 +91,7 @@ Usage:
   blasto generate [file] --function name [--configured | --reply file.json | --model name] [--hidden-tests file] [--isolate] [--json]
   blasto propose <file.blasto> --function name --request report.json --model name [--provider ollama|openai] [--port N] [--json]
   blasto replay [file] --function name [--reply file.json] [--json] [--offline] [--isolate]
-  blasto serve [file] [--port 3000] [--watch-ms 500] [--release]  Serve @GET routes on 127.0.0.1
+  blasto serve [file] [--port 3000] [--threads N] [--watch-ms 500] [--release]  Serve @GET routes on 127.0.0.1
   blasto serve [file] --live-hotfix --function name --reply file.json --hidden-tests file [--port 3000] [--watch-ms 500] [--release]
     Local trial only. Review a saved fix in your terminal. Type approve, promote or rollback.
   blasto run [file] [--release] [--save-as new-file] [-- args...]
@@ -106,6 +106,8 @@ selects a self-contained @GET handler in a file without interfaces.
 Export only public helpers and interfaces. Keep private code on the server.
 CGI builds handle one @GET request at a time. Your web server starts the program.
 Server builds use Cargo or the offline SDK. Run the server with --port <number>.
+Source preview: native servers accept --threads N (1 to 64). The default is 1.
+Use 2 or more to run handlers in parallel. Live hotfix trials require 1.
 Alerts use Node.js 22+ on Linux/macOS. Loopback HTTP needs BLASTO_ALERT_TOKEN.
 --watch-ms reports local handler panics, repeated 500s and slow replies on stderr.
 Worker builds create a new directory with a local Wrangler config and a WASI module.
@@ -192,6 +194,7 @@ struct Options {
     request: Option<PathBuf>,
     hidden_tests: Option<PathBuf>,
     port: Option<u16>,
+    threads: Option<usize>,
     watch_ms: Option<u32>,
     program_args: Vec<String>,
     model: Option<String>,
@@ -299,6 +302,11 @@ impl Options {
                         return Err("test supports only the host or --target wasm32-wasip1".into());
                     }
                     opt.target = Some("wasm32-wasip1".into());
+                }
+                ("serve", "--threads") if opt.threads.is_none() => {
+                    opt.threads = Some(watch::threads(
+                        &args.next().ok_or("missing --threads value")?,
+                    )?);
                 }
                 ("serve", "--watch-ms") if opt.watch_ms.is_none() => {
                     opt.watch_ms = Some(watch::budget(
@@ -552,6 +560,7 @@ impl Options {
             {
                 return Err("a local trial requires --live-hotfix, --function, --reply and --hidden-tests together".into());
             }
+            watch::check_threads(opt.threads.unwrap_or(1), opt.live_hotfix)?;
             opt.emit = Emit::Server;
         }
         if matches!(opt.emit, Emit::Cgi) && opt.target.is_some() {
@@ -582,6 +591,9 @@ impl Options {
         server
             .arg("--port")
             .arg(self.port.unwrap_or(3000).to_string());
+        if let Some(threads) = self.threads {
+            server.arg("--threads").arg(threads.to_string());
+        }
         if let Some(ms) = self.watch_ms {
             server.arg("--watch-ms").arg(ms.to_string());
         }

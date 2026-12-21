@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict'
 import { spawn, execFileSync } from 'node:child_process'
 import { once } from 'node:events'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { connect } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
@@ -58,20 +59,25 @@ function checkResponse(paths, path, method, status, body) {
   }
 }
 
-async function serve(file, standalone, check) {
+const binary = join(cwd, process.platform === 'win32' ? 'server.exe' : 'server')
+
+function buildServer(file) {
+  execFileSync(cli, ['build', file, '--emit=server', '--release', '-o', binary],
+    { cwd, stdio: 'inherit', timeout: 150000 })
+  for (const flags of [
+    ['--watch-ms', '+1'], ['--watch-ms', '0'], ['--watch-ms', '5', '--watch-ms', '6'],
+    ['--threads'], ['--threads', '+2'], ['--threads', '-1'], ['--threads', '1.5'],
+    ['--threads', '0'], ['--threads', '65'], ['--threads', '1', '--threads', '2'],
+  ]) {
+    assert.throws(() => execFileSync(binary, flags, { cwd, timeout: 2500, stdio: 'pipe' }), { status: 1 })
+  }
+}
+
+async function serve(file, standalone, threads, check) {
   const paths = openapi(file)
   const deadline = AbortSignal.timeout(180000)
-  const binary = join(cwd, process.platform === 'win32' ? 'server.exe' : 'server')
-  if (standalone) {
-    execFileSync(cli, ['build', file, '--emit=server', '--release', '-o', binary],
-      { cwd, stdio: 'inherit', timeout: 150000 })
-  }
-  if (standalone) {
-    for (const flags of [['--watch-ms', '+1'], ['--watch-ms', '0'], ['--watch-ms', '5', '--watch-ms', '6']]) {
-      assert.throws(() => execFileSync(binary, flags, { cwd, timeout: 2500, stdio: 'pipe' }), { status: 1 })
-    }
-  }
   const args = standalone ? ['--watch-ms', '500', '--port', '0'] : ['serve', file, '--port', '0']
+  if (threads !== undefined) args.push('--threads', String(threads))
   const child = spawn(standalone ? binary : cli, args, {
     cwd, detached: grouped, stdio: ['ignore', 'pipe', standalone ? 'pipe' : 'inherit'],
     env: standalone ? { PATH: '', SystemRoot: process.env.SystemRoot } : { ...process.env, TMPDIR: cwd, TEMP: cwd, TMP: cwd },
@@ -88,6 +94,13 @@ async function serve(file, standalone, check) {
     const match = /^Listening on (http:\/\/127\.0\.0\.1:([1-9]\d{0,4}))$/.exec(line)
     assert.ok(match && Number(match[2]) <= 65535, line)
 
+    // The native CLI replaces itself with the server on Unix. Count the
+    // listener and the requested workers without relying on request timings.
+    if (process.platform === 'linux') {
+      const tasks = readdirSync('/proc/' + child.pid + '/task')
+      assert.equal(tasks.length, threads > 1 ? 1 + threads : 1)
+    }
+
     await check(async (path, status, expected, method = 'GET') => {
       const response = await fetch(match[1] + path, {
         method, redirect: 'error',
@@ -100,7 +113,7 @@ async function serve(file, standalone, check) {
       const json = JSON.parse(body)
       checkResponse(paths, path, method, status, json)
       if (expected !== undefined) assert.deepEqual(json, expected, path)
-    }, paths)
+    }, paths, Number(match[2]))
   } finally {
     output.close()
     // Stop the CLI and its compiled server together, including on assertion failures.
@@ -118,7 +131,7 @@ async function serve(file, standalone, check) {
 }
 
 try {
-  await serve(example, false, async (request, paths) => {
+  await serve(example, false, 2, async (request, paths) => {
     assert.deepEqual(Object.keys(paths), ['/', '/price'])
     assert.deepEqual(paths['/'].get.parameters, [])
     assert.equal(paths['/'].get.operationId, 'hello')
@@ -206,7 +219,28 @@ ${menu}
     assert.match(headers, new RegExp(`^Status: ${status} `), path)
     assert.deepEqual(JSON.parse(body), expected, path)
   }
-  const log = await serve('custom.blasto', true, async (request, paths) => {
+  buildServer('custom.blasto')
+  for (const threads of [undefined, 1]) {
+    // A single event loop can finish another request while waiting for bytes.
+    await serve('custom.blasto', true, threads, async (request, paths, port) => {
+      const slow = connect(port, '127.0.0.1')
+      try {
+        await once(slow, 'connect')
+        let reply = ''
+        slow.setEncoding('utf8').on('data', chunk => { reply += chunk })
+        slow.write('GET /price?item=1 HTTP/1.1\r\nHost: localhost\r\n')
+        await request('/price?item=2', 200, { price: 0 })
+        const end = once(slow, 'end', { signal: AbortSignal.timeout(5000) })
+        slow.write('\r\n')
+        await end
+        assert.match(reply, /^HTTP\/1\.1 200 /)
+        assert.deepEqual(JSON.parse(reply.split('\r\n\r\n')[1]), { price: 12 })
+      } finally {
+        slow.destroy()
+      }
+    })
+  }
+  async function checkRoutes(request, paths) {
     assert.deepEqual(ranges(paths['/price'].get), [['item', 1, 3]])
     assert.deepEqual(ranges(paths['/share'].get), [['total', 0, 65535], ['item', 1, 255]])
     for (const args of queries) await request(...args)
@@ -247,15 +281,18 @@ ${menu}
     await request('/repeat?n=500001', 500)
     await Promise.all([0, 1, 500000, 500000].map(n =>
       request('/repeat?n=' + n, 200, { result: n * 2 })))
-  })
+  }
   const panic = { schema: 'blasto.watch.v1', event: 'panic', handler: 'twice' }
   const repeated = { ...panic, event: 'repeated_500', count: 3 }
   // No query values, request paths or Rust panic details may reach stderr.
-  assert.deepEqual(log.trim().split(/\r?\n/).map(line => JSON.parse(line)), [
-    panic, panic, panic, { ...panic, handler: 'triple' }, panic, panic, repeated, panic,
-    panic, panic, panic, repeated, panic, // Capped at ten panics for twice.
-    { ...panic, handler: 'repeat' },
-  ])
+  for (const threads of [undefined, 2]) {
+    const log = await serve('custom.blasto', true, threads, checkRoutes)
+    assert.deepEqual(log.trim().split(/\r?\n/).map(line => JSON.parse(line)), [
+      panic, panic, panic, { ...panic, handler: 'triple' }, panic, panic, repeated, panic,
+      panic, panic, panic, repeated, panic, // Capped at ten panics for twice.
+      { ...panic, handler: 'repeat' },
+    ])
+  }
   console.log('HTTP, CGI and OpenAPI checks passed, including 606 prices, menu lookups, query ranges and overflow recovery.')
 } finally {
   rmSync(cwd, { recursive: true, force: true })
