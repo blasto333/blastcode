@@ -14,7 +14,7 @@ We want to help you catch that missing rule while you’re building the app. Onc
 
 **Why keep the rule separately?** A year later, someone rewrites the app and counts paid tickets again. Their tests use only guests traveling alone. Everything passes. Run your saved examples and you see the problem immediately. The app booked three seats for four riders.
 
-**Try it today.** [Switch groups on the website](https://blasto.dev/#projects). The [source preview](website/spec/README.md#check-the-tour-booking) checks three examples on native and WebAssembly builds. In the [offline tour exercise](ai/README.md#ask-about-a-tour), two guides are assigned to four guests. “Does a guide ride?” leaves you guessing between five and six seats if the answer is yes. Ask how many ride and the operator can tell you that only one boards. Now you know to book five. The exercise uses handwritten suggestions. No model runs.
+**Try it today.** [Switch groups on the website](https://blasto.dev/#projects). The [source preview](website/spec/README.md#check-the-tour-booking) checks three examples on native and WebAssembly builds. In the [offline tour exercise](ai/README.md#the-ride-back), four guests have two guides. One rides to the museum. How many ride back? The assistant asks only about the trip you still need to decide. It uses handwritten suggestions. No model runs.
 
 **Our goal is to help software recover without losing your decisions.** When a check fails, AI could propose a fix. Blasto can already [try a saved fix on a copy](docs/CHANGE_REVIEW.md). You decide what ships. Eventually a team should be able to [rebuild a feature or a whole app from its rules](PLAN.md#rebuild-and-test-from-spec) and independently check the result. A passing test covers the example you gave it.
 

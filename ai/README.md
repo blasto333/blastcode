@@ -33,13 +33,33 @@ node ai/tour.mjs pair one
 
 The first two print `["How many of the two guides ride on the bus?"]`. In `yes`, the operator knows at least one guide rides. In `one`, the operator knows exactly how many. That command prints `[]`. Try `onsite`, `both` or `deferred` in place of `one` for the other quiet cases. Each command selects a local example. It saves no answers and leaves the [three website examples](../website/spec/tour.json) unchanged. In those examples every guide listed rides.
 
+### The ride back
+
+**How many of the two guides ride the bus on the way back?** Four guests travel to the museum with one guide. The second guide meets them there. They need **five seats** on the way out. If both guides ride home with them, they need **six seats** on the way back.
+
+Give the outward answer first and the return answer second.
+
+```sh
+node ai/tour.mjs round one open
+node ai/tour.mjs round one yes
+node ai/tour.mjs round one both
+node ai/tour.mjs round one deferred
+node ai/tour.mjs round open both
+```
+
+The first two commands ask only about the ride back. A “yes” still leaves the count open. The next two print `[]` because the operator answered or chose to wait. The last asks **How many of the two guides ride the bus on the way out?** Use `onsite` when neither guide rides that leg.
+
+Try `round open open`. The assistant asks one question at a time, starting with the outward trip. Try `round deferred open` to leave that decision for later and ask about the return trip now. These examples keep each choice local and save nothing.
+
 ### What would a model see?
 
 Run `node ai/tour.mjs --prompt` or `node ai/tour.mjs pair --prompt`. Each prompt describes a trip and shows two bookings. The first uses 236 UTF-8 bytes and the second uses 252, including the final newline. The second keeps paid tickets at four and changes assigned guides from zero to two. Neither prompt includes how many guides ride, seat totals, owner decisions, code or tests.
 
 The [first handwritten reply](tour-reply.json) selects `guides` and the [second](tour-pair-reply.json) selects `assignedGuides`. The [reviewer](tour.mjs) checks the trip and revision before it asks about a group missing from the earlier booking. It supplies the wording locally. It skips `paidTickets`, which both bookings include, and `none`. No model runs. The [saved AI repair](../docs/CHANGE_REVIEW.md) tests a separate code suggestion on a copy.
 
-Run `node ai/test-tour.mjs` to compare following each suggested field with reviewing it first. These are eight handwritten trials for one guide and ten for two. A wrong topic means the owner wanted a different question. An interruption means the owner wanted silence.
+Run `node ai/tour.mjs round --prompt outward` and `node ai/tour.mjs round --prompt return`. Each adds only the direction to the two-guide prompt. They use 266 and 265 UTF-8 bytes including the final newline, or 531 bytes for both. The reviewer checks [both saved suggestions](tour-round-replies.json) before it shows a question. Swapping the two replies or adding an answer to either one stops the review.
+
+Run `node ai/test-tour.mjs` to compare following each suggested field with reviewing it first. The first two exercises use eight and ten handwritten trials. Ten more round trips each count once in each direction. A wrong topic means the owner wanted a different question. An interruption means the owner wanted silence for that leg.
 
 | Trip and approach | Wanted question | Correct silence | Missed question | Wrong topic | Interruption |
 | --- | --- | --- | --- | --- | --- |
@@ -47,8 +67,12 @@ Run `node ai/test-tour.mjs` to compare following each suggested field with revie
 | One guide, after review | 1 | 4 | 2 | 0 | 1 |
 | Two guides, suggested field | 2 | 1 | 1 | 1 | 5 |
 | Two guides, after review | 2 | 5 | 2 | 0 | 1 |
+| Outward, suggested field | 2 | 1 | 1 | 1 | 5 |
+| Outward, after review | 2 | 5 | 2 | 0 | 1 |
+| Return, suggested field | 2 | 1 | 1 | 1 | 5 |
+| Return, after review | 1 | 6 | 3 | 0 | 0 |
 
-On each trip review missed a question when the reply chose paid tickets and another when it stayed silent. It interrupted once because two hypothetical owners with identical inputs wanted different things. These trials check a fixed rule. They do not measure model quality or real owners’ preferences.
+Each set missed a question when the reply chose paid tickets and another when it stayed silent. On the round trips, two operators had the same open choices and wanted [different questions first](QUESTIONS.md#tour). Asking about the outward trip helped one. For the other it counted as an interruption on the way out and a missed question on the way back. These trials check a fixed rule. They do not measure model quality or real owners’ preferences.
 
 ## Review an app’s services
 

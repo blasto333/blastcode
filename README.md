@@ -27,7 +27,7 @@ Here’s how we want the three tools to work together.
 
 **[Try all three groups](https://blasto.dev/#projects)** or [test the rule locally](website/spec/README.md#check-the-tour-booking). The group without a guide passes even with the bug. That’s why the business detail matters.
 
-**What if only one guide rides?** In the [offline tour exercise](ai/README.md#ask-about-a-tour), two guides are assigned to four guests. The assistant asks how many guides ride. You say one. That trip needs five seats. The exercise uses handwritten suggestions and fixed questions. No model runs.
+**What about the ride back?** One of two guides rides to the museum with four guests. That’s five seats. If both guides ride back, they need six. In the [offline exercise](ai/README.md#the-ride-back), answer for the way out and the assistant asks only about the return trip. It uses handwritten suggestions. No model runs.
 
 You can also [try a saved AI fix on a copy](docs/CHANGE_REVIEW.md) and check the three original groups on native and WebAssembly builds.
 

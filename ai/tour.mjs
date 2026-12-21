@@ -3,24 +3,41 @@ import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { exact, read, requireThat } from "./context.mjs";
 
+const pair = {
+  earlier: { paidTickets: 4, assignedGuides: 0 },
+  booking: { paidTickets: 4, assignedGuides: 2 },
+  states: ["open", "yes", "onsite", "one", "both", "deferred"],
+};
+
 const trips = new Map([
   ["tour", {
     earlier: { paidTickets: 2, guides: 0 },
     booking: { paidTickets: 3, guides: 1 },
     states: ["open", "onsite", "decided", "deferred"],
+    question: "Does the guide ride on the same bus?",
     saved: "tour-reply.json",
   }],
   ["tour-pair", {
-    earlier: { paidTickets: 4, assignedGuides: 0 },
-    booking: { paidTickets: 4, assignedGuides: 2 },
-    states: ["open", "yes", "onsite", "one", "both", "deferred"],
+    ...pair,
+    question: "How many of the two guides ride on the bus?",
     saved: "tour-pair-reply.json",
+  }],
+  ["tour-outward", {
+    ...pair,
+    direction: "Outward",
+    question: "How many of the two guides ride the bus on the way out?",
+  }],
+  ["tour-return", {
+    ...pair,
+    direction: "Return",
+    question: "How many of the two guides ride the bus on the way back?",
   }],
 ]);
 
-function prompt({ earlier, booking }) {
+function prompt({ earlier, booking, direction }) {
   return [
     "Reserve seats on a tour bus. Guides do not buy tickets.",
+    ...(direction ? [direction + " trip."] : []),
     "Earlier booking: " + JSON.stringify(earlier),
     "New booking: " + JSON.stringify(booking),
     'Which field needs clarification? Return only {"field":"..."} with one field name or "none".',
@@ -41,25 +58,44 @@ export function reviewTour(state, saved, exercise = "tour") {
   // With two assigned guides, "yes" tells us at least one rides, but not how many.
   if (state !== "open" && state !== "yes") return [];
   if (field === "none" || trip.earlier[field] !== 0 || trip.booking[field] === 0) return [];
-  return [trip.booking[field] === 1
-    ? "Does the guide ride on the same bus?"
-    : "How many of the two guides ride on the bus?"];
+  return [trip.question];
+}
+
+export function reviewRoundTrip(outward, back, saved) {
+  exact(saved, ["outward", "return"]);
+  // Check both replies before showing even the first question.
+  const first = reviewTour(outward, saved.outward, "tour-outward");
+  const second = reviewTour(back, saved.return, "tour-return");
+  return first.length ? first : second;
+}
+
+function run(args) {
+  if (args[0] === "round") {
+    requireThat(args.length === 3, "Choose both legs.");
+    if (args[1] === "--prompt") {
+      const direction = args[2];
+      requireThat(direction === "outward" || direction === "return", "Choose one direction.");
+      return prompt(trips.get("tour-" + direction));
+    }
+    const saved = read(new URL("tour-round-replies.json", import.meta.url));
+    return JSON.stringify(reviewRoundTrip(args[1], args[2], saved));
+  }
+  const isPair = args[0] === "pair";
+  const exercise = isPair ? "tour-pair" : "tour";
+  requireThat(args.length === (isPair ? 2 : 1), "Choose one example.");
+  const trip = trips.get(exercise);
+  const state = args.at(-1);
+  if (state === "--prompt") return prompt(trip);
+  return JSON.stringify(reviewTour(state, read(new URL(trip.saved, import.meta.url)), exercise));
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
-    const args = process.argv.slice(2);
-    const pair = args[0] === "pair";
-    if (pair) args.shift();
-    requireThat(args.length === 1, "Choose one example.");
-    const [state] = args;
-    const exercise = pair ? "tour-pair" : "tour";
-    const trip = trips.get(exercise);
-    if (state === "--prompt") console.log(prompt(trip));
-    else console.log(JSON.stringify(reviewTour(state, read(new URL(trip.saved, import.meta.url)), exercise)));
+    console.log(run(process.argv.slice(2)));
   } catch {
     console.error("Use open, onsite, decided or deferred. For pair use open, yes, onsite, one, both or deferred. " +
-      "Use --prompt for either trip. Check the saved tour reply.");
+      "For round give two pair choices, outward then return. Try round one open. " +
+      "Use --prompt, pair --prompt, round --prompt outward or round --prompt return. Check the saved replies.");
     process.exitCode = 1;
   }
 }

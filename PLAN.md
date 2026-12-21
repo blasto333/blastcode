@@ -11,9 +11,9 @@
 | Check the app | Show where a change breaks the rule and why. Three seats would leave one rider behind. | The [site test](website/test-tour.mjs) reproduces the mistake in a sample app and checks the corrected calculation on native and WASI builds. |
 | Review a fix | Try a suggestion on a copy. Keep the original rule and tests. Show changes and ask before release. | [Compare the saved repair](docs/CHANGE_REVIEW.md). This is a separate step. |
 
-**Two guides assigned.** Four guests need five seats when one guide rides. The [offline review](ai/README.md#two-guides-assigned-one-riding) keeps that answer out of the prompt. The three saved website examples still count only people on board.
+**Two guides assigned.** Four guests need five seats when one guide rides out and six if both ride back. The [offline review](ai/README.md#the-ride-back) checks both saved suggestions before showing one question. An answer or deferral applies only to that leg. Neither prompt includes rider counts or seat totals. The three saved website examples still count only people on board.
 
-**Next check.** Try a return trip where a different number of guides ride. Can a saved answer for the outward trip hide a needed question on the way back? Keep decisions separate, check silence after deferral and score each leg without sharing rider counts or seat totals.
+**Next check.** When both counts are open, the assistant asks about the way out first. Try letting the operator choose which ride to discuss first. Score each leg separately on fresh examples. Check that a preference cannot reopen a deferred decision or change a prompt.
 
 **[Rebuild and test from Spec](#rebuild-and-test-from-spec).** Start with one rule. Work toward rebuilding a whole app without its old code. Use independent tests to catch a rewrite that makes the same mistake. Require a separate review before changing a rule or shipping new code.
 
