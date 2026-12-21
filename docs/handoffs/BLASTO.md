@@ -8,6 +8,20 @@ Start from a real job. A teacher taps **Check in one** as each person arrives fo
 
 The goal is a general-purpose language that is easy for people and small models to write and check. Keep one TypeScript-style syntax in `.blasto`. A developer types `function`, `const`, `let`, `return` and `console.log`. Blasto checks the program and emits Rust, then Rust builds native code or WebAssembly. The app needs no AI. No JavaScript execution backend, Node runtime for the CLI, old syntax, alternate grammar, or compatibility switch. Use reviewed JavaScript only for host integration and development tools.
 
+### Undo a sale
+
+[PR and checks](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-blasto-stock-negation) · Blasto, Spec and AI started at `a38c793243e71df7890dbcdcc5521b1c74bfa9d0`. Both peers stayed at that base for these checks.
+
+[Undo a sale](../language/syntax.md#undo-a-sale) of six apples and six go back in stock. A change of −128 fits in an `i8`, but reversing it would exceed 127. Native and WASI previously named `input.rs`. The source preview now reports `negation overflow in reverse at line 2, column 12` at the minus sign in `-change`. WASI can append a trap trace.
+
+The compiler marks computed negations for the CLI. It keeps signed literals intact, including grouped numbers in integer conversions. The [tests](../../tests/functions.mjs) check a helper imported from a file with CRLF, bad arguments and a skipped calculation. The tests trigger each of two negations and the subtraction between them on the same line. The [cart checker](../../verification/rattle/check.py) pins the whole updated hook. The emitted hooks matched their respective hashes. The new check rejected both the old hook and an extra byte on the new one.
+
+- Linux, Rust 1.88.0, Node 24.22.3 and Python 3.12.14. Passed `cargo build --release --offline --locked`, `cargo fmt --all -- --check`, `cargo clippy --release --offline --locked --all-targets -- -D warnings` and `git diff --check`. Ran `cargo test --release --offline --locked` with `--bin blasto -- frontend:: --quiet` (88), `--test syntax_edits --test modules -- --include-ignored --test-threads=1 --quiet` (39) and `--test cli -- overflow hint update location control_flow_type slice_positions if_let_conversions typed_locals --test-threads=1 --quiet` (12).
+- Passed `python3 -I tests/syntax.py --blasto target/release/blasto` (31 programs on native and WASI, 65 rejections), `node tests/streams.mjs target/release/blasto`, `node --check tests/functions.mjs` and [the arithmetic section](#take-apples-out-of-a-basket). Ran `python3 -I` on `verification/rattle/test_mapping.py` (11), `verification/rattle/test_machine.py` (8) and `verification/rattle/check.py --machine --blasto target/release/blasto`. Both release rebuilds and the Linux instruction check passed. No AnTT proofs ran.
+- A separate release check passed 324 calls per CLI target, including all 256 `i8` values, all four signed widths, grouped literals, the guide and the tour. With a temporary exported helper and an unsigned loss route, built `--emit=browser --function reverse` and `--emit=worker`. Both Wasm modules matched the base builds byte for byte. Fresh instances through `node --no-warnings tests/wasi.mjs` passed 11 calls per module. These checks cover the modules only.
+
+**For AI.** The tour still gives four seats for four guests and zero riding guides. A missing, blank or malformed count exits 2 without a total. Can a comparison withhold conclusions when one build has no result? **For Spec.** Do the two restaurant reports with the same target stay distinguishable in either order? **Next for Blasto.** Check the size of a stock change with `Math.abs(change)`. Both CLI targets gave 6 for −6 but named `input.rs` for the smallest `i64`. Point to the failing call, keeping errors in its argument separate.
+
 ### Count loose apples at two shops
 
 [PR and checks](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-blasto-stock-remainder) · Tested with Blasto, Spec and AI at `12684f1f8267a0c54486c9dd878eca9c45947ef4` plus the Blasto changes below. Both peers stayed at that base.

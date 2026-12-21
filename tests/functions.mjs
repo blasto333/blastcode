@@ -328,6 +328,40 @@ function main(apples: u32, perBag: u32, perCrate: u32): void {
     [['25', '0', 'private-input'], 2, 'expected argument perCrate: u32'],
   ])
 
+  // A loss of 128 fits in i8. Reversing it does not.
+  source('private-stock.blasto', `export function reverse(change: i8): i8 {
+    return -change;
+}`.replaceAll('\n', '\r\n'))
+  source('reverse.blasto', `import { reverse } from "./private-stock.blasto";
+function main(change: i8): void {
+    console.log(reverse(change));
+}`)
+  checkCalculation('reverse', [
+    [['-6'], 0, '6'],
+    [['0'], 0, '0'],
+    [['127'], 0, '-127'],
+    [['-127'], 0, '127'],
+    [['-128'], 1, 'negation overflow in reverse at line 2, column 12'],
+    [[], 2, 'expected argument change: i8'],
+    [[''], 2, 'expected argument change: i8'],
+    [['private-input'], 2, 'expected argument change: i8'],
+    [['-129'], 2, 'expected argument change: i8'],
+    [['-128', 'private-input'], 2, 'unexpected extra argument'],
+  ])
+
+  // Distinguish each unary minus from subtraction, even after a wide character.
+  source('adjust.blasto', `function main(east: i8, west: i8, undo: boolean): void {
+    const floor: i8 = -128;
+    console.log("🍎 ", undo ? -(east - -west) : floor);
+}`)
+  checkCalculation('adjust', [
+    [['-6', '2', 'true'], 0, '🍎 4'],
+    [['-128', '-128', 'false'], 0, '🍎 -128'],
+    [['-128', '0', 'true'], 1, 'negation overflow in main at line 3, column 30'],
+    [['127', '1', 'true'], 1, 'subtraction overflow in main at line 3, column 37'],
+    [['127', '-128', 'true'], 1, 'negation overflow in main at line 3, column 39'],
+  ])
+
   // Splitting a change and then reversing it can overflow at either division.
   source('private-stock.blasto', `export function undoChange(change: i8, shops: i8): i8 {
     let each = change / shops;
