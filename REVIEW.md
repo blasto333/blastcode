@@ -1,5 +1,13 @@
 # Blasto development review
 
+## Run a small batch of local work
+
+The [optional queue](tools/work_queue/README.md) lets one person choose how many Blasto, Spec and AI jobs can run at once. A local zero pauses new jobs for that stream. An existing PR or a pause on main still takes priority. The runner exports source copies, keeps candidate patches private and leaves integration to the coordinator.
+
+After copying each job, the runner rechecks protected main and open PRs before reserving a slot. It leaves the local limits lock free during those checks. On Linux with Python 3.13.5, all 20 offline tests passed. Three new tests reproduced the problem before the fix using mock GitHub replies and worker launches. They cover a new main commit or stream PR during copying and a coordinator PR between launches. Remote changes after the final check can still race with a launch.
+
+In an earlier run on Linux with Python 3.12, 17 offline tests passed. These include pausing during setup, recovery after an interrupted settings write and rejecting changes to all existing files, including embedded tests. A separate simulation used fake GitHub and Codex commands to process 100 different tasks with five running at once. It saved 100 reports and patches. A second run submitted zero jobs. The original checkout stayed unchanged. No real sessions ran. This does not establish account capacity, model quality or the result of a live launch. Keep the queue on a dedicated machine because the CLI write sandbox does not isolate reads.
+
 ## Follow one business rule from question to repair
 
 On `2054a58`, the [Reserve example](ai/README.md#did-reserve-appear-too-soon) showed the link before the owner verified it. The explanation identifies the failed `unchecked` example even when the test build report is missing. A missing or stale Reserve report skips all four examples. Both restaurant commands use the same checks on Spec’s results. All eight offline AI suites passed. A separate replay covered 32 combinations across native and WASI and withheld all 34 malformed reports. No model ran or link opened.
