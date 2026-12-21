@@ -21,6 +21,7 @@ function openapi(file) {
   assert.ok(doc.info.title && doc.info.version)
   for (const item of Object.values(doc.paths)) {
     assert.deepEqual(Object.keys(item), ['get'])
+    assert.deepEqual(item.get.security, [])
     assert.deepEqual(Object.keys(item.get.responses), ['200', '400', '500'])
     for (const parameter of item.get.parameters) {
       assert.equal(parameter.required, true)
@@ -73,10 +74,11 @@ function buildServer(file) {
   }
 }
 
-async function serve(file, standalone, threads, check) {
+async function serve(file, standalone, threads, check, watch = true) {
   const paths = openapi(file)
   const deadline = AbortSignal.timeout(180000)
-  const args = standalone ? ['--watch-ms', '500', '--port', '0'] : ['serve', file, '--port', '0']
+  const args = standalone ? ['--port', '0'] : ['serve', file, '--port', '0', '--expect-get', '/price', '--expect-get', '/']
+  if (standalone && watch) args.push('--watch-ms', '500')
   if (threads !== undefined) args.push('--threads', String(threads))
   const child = spawn(standalone ? binary : cli, args, {
     cwd, detached: grouped, stdio: ['ignore', 'pipe', standalone ? 'pipe' : 'inherit'],
@@ -104,12 +106,20 @@ async function serve(file, standalone, threads, check) {
     await check(async (path, status, expected, method = 'GET') => {
       const response = await fetch(match[1] + path, {
         method, redirect: 'error',
+        headers: { Cookie: 'sample=ignored', Origin: 'https://example.test' },
         signal: AbortSignal.any([deadline, AbortSignal.timeout(5000)]),
       })
       const body = await response.text()
       assert.equal(response.status, status, `${method} ${path}: ${body}`)
       if (status === 405) assert.equal(response.headers.get('allow'), 'GET')
       assert.match(response.headers.get('content-type') ?? '', /^application\/json(?:;|$)/i)
+      assert.equal(response.headers.get('cache-control'), 'no-store')
+      assert.equal(response.headers.get('x-content-type-options'), 'nosniff')
+      assert.equal(response.headers.get('content-security-policy'),
+        "default-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+      assert.equal(response.headers.get('referrer-policy'), 'no-referrer')
+      assert.equal(response.headers.has('set-cookie'), false)
+      for (const name of response.headers.keys()) assert.doesNotMatch(name, /^access-control-allow-/i)
       const json = JSON.parse(body)
       checkResponse(paths, path, method, status, json)
       if (expected !== undefined) assert.deepEqual(json, expected, path)
@@ -282,6 +292,12 @@ ${menu}
     await Promise.all([0, 1, 500000, 500000].map(n =>
       request('/repeat?n=' + n, 200, { result: n * 2 })))
   }
+  // Even with monitoring off, caught failures must not print a panic payload.
+  const quiet = await serve('custom.blasto', true, 2, async request => {
+    await request('/double?n=128', 500, { error: 'calculation_failed' })
+    await request('/double?n=3', 200, { result: 6 })
+  }, false)
+  assert.equal(quiet, '')
   const panic = { schema: 'blasto.watch.v1', event: 'panic', handler: 'twice' }
   const repeated = { ...panic, event: 'repeated_500', count: 3 }
   // No query values, request paths or Rust panic details may reach stderr.

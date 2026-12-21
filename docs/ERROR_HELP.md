@@ -16,6 +16,12 @@ Save the program as plain text with the lowercase extension `.blasto`. If your e
 
 Use the [market example](../examples/market/) to see how to import an interface too. A helper used by another file stays out of scope until you import it directly. Keep private code private. The compiler gives a hint and leaves your files unchanged, even with `--suggest`.
 
+## Host operations
+
+**Source preview after 0.5.0.** A Blasto program can calculate the price of a meal. The app that runs it handles outside services. Calls such as `fetch(url)`, `db.query(text)` and `shell.exec(text)` have no built-in meaning. A local function with one of these names is still just a calculation.
+
+Keep the service address fixed in the host. Check who may read a record, then send data separately from the database query. Keep user text out of shell commands. Pass only the values the calculation needs. A [public GET route](https://blasto.dev/docs/web.md) cannot check who called it.
+
 ## Missing main
 
 A helper can pass its tests and still leave you without a program to run. Add one `function main`. Call the helper there and print the answer.

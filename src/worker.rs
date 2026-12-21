@@ -64,6 +64,7 @@ pub fn doctor(opt: &Options) -> Result<std::process::ExitCode, Failure> {
     let project = crate::modules::Project::load(&opt.source, source)?;
     let mut code =
         crate::frontend::translate_project(&project, crate::frontend::Mode::Server, false)?;
+    crate::web::check_paths(&code, &opt.expected_get)?;
     let routes = std::mem::take(&mut code.routes);
     if routes.is_empty() {
         return Err(Failure::new(

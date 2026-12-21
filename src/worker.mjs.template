@@ -24,7 +24,12 @@ function argumentsFor(query, params) {
 }
 
 function json(status, value) {
-  const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }
+  const headers = {
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
+    'Content-Security-Policy': "default-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+    'Referrer-Policy': 'no-referrer',
+  }
   if (status === 405) headers.Allow = 'GET'
   return Response.json(value, { status, headers })
 }

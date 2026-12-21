@@ -20,6 +20,25 @@ Hello, Blasto!
 
 Running the program calls `main` and prints the greeting. Serving it calls `hello` whenever a browser requests `/`. The word `message` names the field in the JSON response.
 
+## Check what is public
+
+Anyone who can reach a Blasto `@GET` route can call it. A menu price is public. A guest’s receipt belongs behind a sign-in and an ownership check in the host app. A receipt number alone cannot tell you who is asking. Keep private data out of URLs, source files and public replies.
+
+**Source preview after 0.5.0.** The menu app below should expose exactly one path. Check it without running the app, then build it with the same check.
+
+```sh
+target/release/blasto check examples/menu.blasto --expect-get /menu --json
+target/release/blasto build examples/menu.blasto --emit=worker --expect-get /menu -o target/menu-worker
+```
+
+The check prints `{"ok":true}`. If a change adds a second route, Blasto stops and points to its `@GET` line. A missing path also fails. Review the change before updating the list. For two routes, repeat the option, as in `--expect-get / --expect-get /price`. Order does not matter. Duplicate paths and wildcards are errors.
+
+Use the same check with `serve`, `doctor --target=cloudflare-workers` or a server, CGI or Worker build. Use it separately from `check --suggest`. It compares public paths only. It cannot spot a change to what an existing route returns. Omitting the option keeps all declared routes available. The generated OpenAPI description marks the API as public with `security: []` on each operation.
+
+Handlers do read-only calculations on numbers and return JSON. They have no database, shell, outgoing HTTP, login or cookie API. A separate host must enforce access rules and protect sessions. For HTML, insert values as text with [HTML templates](https://blasto.dev/docs/#html-templates). Ordinary strings can contain markup.
+
+In this preview, JSON replies from Blasto’s HTTP, CGI and Worker adapters ask browsers to block scripts and framing and omit referrers. They also disable caching and content sniffing. These headers cover application replies, including errors. Check the final headers at your host too. A page that displays the JSON needs its own protections.
+
 ## Start the server
 
 Use Blasto 0.5.0 with Rust 1.88+, Cargo and a native linker. The first server build downloads any missing HTTP libraries. From the repository root, run these commands.
@@ -177,7 +196,7 @@ target/release/blasto serve examples/web.blasto --watch-ms 500
 
 The server prints one JSON line to standard error when a handler panics, returns HTTP 500 three times in a row or takes longer than the budget. A trial panic counts even when the original function recovers. The report names the function and leaves out paths, inputs, answers and error messages. The server never contacts a model or a monitoring service.
 
-Use a positive whole number of milliseconds. The same flag works when starting a compiled server. The timer covers only the handler. For each function, another result resets the failure count. Repeated failures generate one `repeated_500` event per streak. The `panic` and `slow` events are separate. To limit noise, each function can print up to ten reports of each kind per one-minute window. Leave off the flag to disable reports.
+Use a positive whole number of milliseconds. The same flag works when starting a compiled server. The timer covers only the handler. For each function, another result resets the failure count. Repeated failures generate one `repeated_500` event per streak. The `panic` and `slow` events are separate. To limit noise, each function can print up to ten reports of each kind per one-minute window. Leave off the flag to disable reports. In the source preview, caught handler errors stay out of the terminal by default, even when Rust backtraces are enabled.
 
 [Try the alert receiver](https://github.com/blasto333/blasto/tree/main/examples/alerts) with three sample reports. It can also accept filtered OpenTelemetry logs and custom New Relic or Datadog webhooks. It saves a private record for review. You still need a test that shows what went wrong.
 

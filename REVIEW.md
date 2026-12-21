@@ -1,5 +1,13 @@
 # Blasto development review
 
+## Check what a web build exposes
+
+With this change applied to `291f73e`, checking the menu against `/menu` passed. Adding a second public route without changing the expected list failed before output creation. The source preview checks the complete path set on request. It never filters the app or changes the code. Without the option, every declared GET remains public. An unchanged path still needs a separate test for its answer. See [current limits and tests for ten risks](PLAN.md#web-safety-checks).
+
+The JSON headers apply to application replies, including errors, from native HTTP, CGI and the Worker adapter. A proxy, a custom wrapper or a server rejecting malformed traffic can return its own headers. The native server now keeps a caught handler panic out of standard error by default. Monitoring still reports limited events. Unresolved database, network and process calls give fixed advice without echoing arguments. Existing local helpers with the same names keep working. No host permissions, login or write routes were added.
+
+Linux, Rust 1.88 and Node 24 passed formatting, Clippy, 402 Rust tests including the five extra WASI checks, 31 syntax programs on both targets and 65 expected failures. HTTP and Worker checks each passed 606 prices. The local trial, CGI, 24 greetings, JSON decoding and 67 guide programs passed. Local Worker tests used checked host templates with route metadata and compiled WebAssembly. A regression test keeps a moved annotation out of the comparison when checking a trial. The locks for the compiler and generated server need separate advisory checks. Recheck them before release.
+
 ## How Blasto started
 
 [Chris’s story](GOALS.md#how-blasto-started) credits Charlie for the dinner suggestion and Serhii Antifieiev for the Slack conversations that helped expand the project. The homepage keeps the story after installation, just before the footer. The README keeps the same short note before the license. The longer version links to the model study, and the quick start shows why a ticket total needs a test. The one-page PDF now includes the story and seven public links.

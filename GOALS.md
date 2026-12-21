@@ -213,6 +213,8 @@ Blasto [imports a small PHP function](docs/language/migration.md) with integer i
 
 [Cloudflare serves the HTML](docs/CLOUDFLARE.md). The [greeting](https://blasto.dev/cloudflare/) runs on Cloudflare and the [cart](https://blasto.dev/#examples) runs in your browser. CSS handles layout. JavaScript still handles browser controls, starts the demos and checks incoming greeting requests. Node.js runs the build and test scripts. [See what remains](PLAN.md#write-the-website-in-blasto).
 
+A shop can show everyone a price. Each buyer should see only their own receipts. Today anyone who can reach a [Blasto route](docs/language/web.md) can call it. Our goal is to require an access rule for each route and [test it with two buyers](PLAN.md#web-safety-checks).
+
 ## Ideas we're borrowing from other languages
 
 We pair TypeScript’s familiar syntax with Rust’s memory checks, Go’s built-in tools and Python’s simple examples. We want Blasto to explain errors in terms of the code you wrote and make it easy to test a change before accepting it.

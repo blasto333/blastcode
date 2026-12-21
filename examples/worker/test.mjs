@@ -39,7 +39,7 @@ assert.deepEqual(routes.map(route => route.path), ['/', '/price'])
 if (!local) {
   const cli = fileURLToPath(new URL('../../target/release/blasto' + (process.platform === 'win32' ? '.exe' : ''), import.meta.url))
   const file = fileURLToPath(new URL('../web.blasto', import.meta.url))
-  const check = spawnSync(cli, ['doctor', '--target=cloudflare-workers', file, '--json'], { encoding: 'utf8' })
+  const check = spawnSync(cli, ['doctor', '--target=cloudflare-workers', file, '--json', '--expect-get', '/', '--expect-get', '/price'], { encoding: 'utf8' })
   assert.equal(check.status, 0, check.stderr || check.stdout)
   assert.deepEqual(JSON.parse(check.stdout), {
     ok: true, schema: 'blasto.doctor.v1', target: 'cloudflare-workers',
@@ -57,12 +57,22 @@ if (!local) {
     assert.equal(diagnostic.line, 2)
     assert.deepEqual(readdirSync(cwd), ['bad.blasto'])
 
+    writeFileSync(join(cwd, 'split.blasto'), '@GET("/split") function split(n: u8): u8 { return 12 / n; } function main(): void {}')
+    const split = spawnSync(cli, ['build', 'split.blasto', '--emit=worker', '--release', '-o', 'split'],
+      { cwd, encoding: 'utf8', timeout: 60000 })
+    assert.equal(split.status, 0, split.stderr)
+    const service = await loadWorker(pathToFileURL(join(cwd, 'split', 'worker.mjs')))
+    const failure = await service.fetch(new Request('https://example.test/split?n=0'))
+    assert.equal(failure.status, 500)
+    checkHeaders(failure)
+    assert.deepEqual(await failure.json(), { error: 'calculation_failed' })
+
     // Use the same requests as the standalone server, including a successful
     // lookup after rejected input. No deployed Worker or web server is needed.
     const menuFile = fileURLToPath(new URL('../menu.blasto', import.meta.url))
     const cgi = process.platform === 'win32' ? 'menu.exe' : 'menu.cgi'
     for (const [target, out] of [['worker', 'menu-worker'], ['cgi', cgi]]) {
-      const built = spawnSync(cli, ['build', menuFile, '--emit=' + target, '--release', '-o', out],
+      const built = spawnSync(cli, ['build', menuFile, '--emit=' + target, '--expect-get', '/menu', '--release', '-o', out],
         { cwd, encoding: 'utf8', timeout: 60000 })
       assert.equal(built.status, 0, built.stderr)
     }
@@ -98,12 +108,26 @@ if (!local) {
 }
 
 async function check(path, status, body, method = 'GET') {
-  const request = new Request('http://127.0.0.1:8844' + path, { method, redirect: 'error' })
+  const request = new Request('http://127.0.0.1:8844' + path, {
+    method, redirect: 'error',
+    headers: { Cookie: 'sample=ignored', Origin: 'https://example.test' },
+  })
   const response = local ? await fetch(request, { signal: AbortSignal.timeout(5000) }) : await worker.fetch(request)
   assert.equal(response.status, status, path)
-  assert.match(response.headers.get('content-type'), /^application\/json/)
+  checkHeaders(response)
   if (status === 405) assert.equal(response.headers.get('allow'), 'GET')
   assert.deepEqual(await response.json(), body, path)
+}
+
+function checkHeaders(response) {
+  assert.match(response.headers.get('content-type'), /^application\/json/)
+  assert.equal(response.headers.get('cache-control'), 'no-store')
+  assert.equal(response.headers.get('x-content-type-options'), 'nosniff')
+  assert.equal(response.headers.get('content-security-policy'),
+    "default-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+  assert.equal(response.headers.get('referrer-policy'), 'no-referrer')
+  assert.equal(response.headers.has('set-cookie'), false)
+  for (const name of response.headers.keys()) assert.doesNotMatch(name, /^access-control-allow-/i)
 }
 
 await check('/', 200, { message: 'Hello, Blasto!' })

@@ -73,14 +73,20 @@ fn report(handler: &'static str, event: &'static str, extra: &str) {
     );
 }
 
-pub fn start(ms: u32) {
-    let _ = WATCH.set(Mutex::new(Watch::new(ms)));
+pub fn start(budget: Option<u32>) {
+    if let Some(ms) = budget {
+        let _ = WATCH.set(Mutex::new(Watch::new(ms)));
+    }
+    // catch_unwind runs after the panic hook. Keep handler failures private
+    // even when monitoring is off, without hiding non-handler panics.
     let previous = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
         // The hook also sees panics caught inside an interactive trial, even
         // when the original calculation supplies a successful response.
         if let Some(handler) = ACTIVE.get() {
-            report(handler, "panic", "");
+            if WATCH.get().is_some() {
+                report(handler, "panic", "");
+            }
         } else {
             previous(info);
         }
@@ -91,15 +97,18 @@ pub fn observe(
     identify: impl FnOnce() -> Option<&'static str>,
     handle: impl FnOnce() -> Result<String, u16>,
 ) -> Result<String, u16> {
-    let Some((watch, handler)) = WATCH.get().and_then(|w| identify().map(|name| (w, name))) else {
+    let Some(handler) = identify() else {
         return handle();
     };
     // Dispatch is synchronous. Do not carry thread-local context over an await.
     ACTIVE.set(Some(handler));
-    let start = Instant::now();
+    let timing = WATCH.get().map(|watch| (watch, Instant::now()));
     let result = handle();
-    let elapsed = start.elapsed();
     ACTIVE.set(None);
+    let Some((watch, start)) = timing else {
+        return result;
+    };
+    let elapsed = start.elapsed();
     if let Ok(mut watch) = watch.lock() {
         watch.record(handler, matches!(result, Err(500)), elapsed, report);
     }

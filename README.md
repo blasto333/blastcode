@@ -330,6 +330,8 @@ target/release/blasto serve examples/web.blasto
 
 The first build may download additional Rust packages. Open [http://127.0.0.1:3000/](http://127.0.0.1:3000/) to see `{"message":"Hello, Blasto!"}`. Stop the server with Ctrl+C. See the [web guide](docs/language/web.md) and [Docker example](examples/docker/) for packaging. The [Worker guide](docs/language/worker.md) shows the same greeting in Cloudflare’s local development server.
 
+Use `@GET` for public calculations. Anyone who can reach the server can call the route. Blasto checks the numbers you send but has no sign-in or permission checks. Keep private data out of requests and replies. [See the web safety plan](PLAN.md#web-safety-checks).
+
 **Source preview after 0.5.0.** To let several visitors’ calculations run at once, try `target/release/blasto serve examples/web.blasto --threads 4`. The [local server](docs/language/web.md#run-requests-in-parallel) uses one thread by default. To split work on a list inside a native command-line program, use [`parallelMap`](GOALS.md#pick-how-the-work-runs).
 
 ## Run the same cart in three places
