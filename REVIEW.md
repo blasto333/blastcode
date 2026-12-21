@@ -863,6 +863,12 @@ The [brainstorm](BRAINSTORM.md) separates 0.4.0 source behavior from experiments
 
 [Engineering plan](PLAN.md) · [Language goals](GOALS.md) · [Site build and checks](website/README.md)
 
+## Concurrent test folders
+
+[Windows CI](https://github.com/blasto333/blasto/actions/runs/50729459983/job/156539748678) reported that a temporary directory already existed during a project notes test. Two threads can share the same process ID and clock reading. The compiler now tries up to 64 names and only uses a directory it created. Other errors return immediately.
+
+On Linux, eight threads forced to use the same timestamp got separate folders and left the first folder intact. This passed 100 consecutive runs. All 173 compiler unit tests passed with eight test threads. The project notes and limits are unchanged.
+
 ## Coordinate parallel work
 
 [Project instructions](AGENTS.md#run-independent-work-in-parallel) now assign independent tasks to separate branches. When Cloud tasks cannot start, the owner gets a prompt for each open task. The coordinating session checks shared documentation and the combined result before handoff. These instructions leave the CLI, website and release process unchanged.

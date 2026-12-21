@@ -29,15 +29,29 @@ impl Scratch {
             .duration_since(UNIX_EPOCH)
             .unwrap_or_default()
             .as_nanos();
-        let path = parent.join(format!(".blasto-{}-{nonce}", std::process::id()));
+        Self::with_nonce(parent, nonce)
+    }
+
+    fn with_nonce(parent: &Path, nonce: u128) -> io::Result<Self> {
+        // Several builds on one clock tick can share a PID and timestamp.
+        // Only own a path after exclusive creation succeeds. Never reuse it.
+        let builder = fs::DirBuilder::new();
         #[cfg(unix)]
-        {
+        let builder = {
             use std::os::unix::fs::DirBuilderExt;
-            fs::DirBuilder::new().mode(0o700).create(&path)?;
+            let mut builder = builder;
+            builder.mode(0o700);
+            builder
+        };
+        let mut attempt = 0;
+        loop {
+            let path = parent.join(format!(".blasto-{}-{nonce}-{attempt}", std::process::id()));
+            match builder.create(&path) {
+                Ok(()) => return Ok(Self(path)),
+                Err(e) if e.kind() == io::ErrorKind::AlreadyExists && attempt < 63 => attempt += 1,
+                Err(e) => return Err(e),
+            }
         }
-        #[cfg(not(unix))]
-        fs::create_dir(&path)?;
-        Ok(Self(path))
     }
 }
 
@@ -648,6 +662,28 @@ pub fn doctor() -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn simultaneous_builds_on_one_clock_tick_use_separate_directories() {
+        use super::Scratch;
+        use std::{fs, thread};
+
+        let root = Scratch::new(&std::env::temp_dir()).unwrap();
+        let first = Scratch::with_nonce(&root.0, 42).unwrap();
+        let marker = first.0.join("keep");
+        fs::write(&marker, "first build").unwrap();
+        let builds: Vec<_> = thread::scope(|scope| {
+            let jobs: Vec<_> = (0..8)
+                .map(|_| scope.spawn(|| Scratch::with_nonce(&root.0, 42).unwrap()))
+                .collect();
+            jobs.into_iter().map(|job| job.join().unwrap()).collect()
+        });
+        assert_eq!(fs::read_dir(&root.0).unwrap().count(), builds.len() + 1);
+        drop(builds);
+        assert_eq!(fs::read_to_string(&marker).unwrap(), "first build");
+        assert_eq!(fs::read_dir(&root.0).unwrap().count(), 1);
+        assert!(Scratch::with_nonce(&marker, 42).is_err());
+    }
+
     #[test]
     fn reports_qualified_names_without_guessing_at_underscores() {
         assert_eq!(
