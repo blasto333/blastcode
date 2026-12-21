@@ -144,6 +144,8 @@ The browser and Worker tests require the native checker for all eight [draft web
 
 ## Check a feature with several rules
 
+On `12684f1`, [eight reports](spec/README.md#check-all-eight-reports) covered 29 examples. A missing greeting and a bad final build ID left eight unchecked. Repairing the ID exposed the build failure alongside the offline cart and WASI tour failures. Both checkers agreed with individual checks in both orders. The 51 standalone and 72 paired tests passed. The restaurant results are synthetic. Try swapping the two four-example restaurant reports next.
+
 On `e329464`, [fixing the browser cart](spec/README.md#what-changes-when-you-fix-one-cart) left `free` failing in the offline cart and `one-guide` failing on WASI. A stray ID kept all four greetings unchecked. Restoring the report brought the group to 16 passes and the same two failures. The existing checkers agreed in both orders. The test uses copies of saved reports.
 
 On `d229261`, [two carts charged for a free item](spec/README.md#what-if-both-carts-charge-for-the-free-item) in copies of test reports. The WASI tour also miscounted a guide. Both checkers identified all three errors while skipping four greetings. A requested file was missing (exit 1). Omitting it deliberately kept the mismatches visible (exit 4). The reference passed 50 tests and the paired suite passed 71. Repeating the check with copies of fresh measurements from offline and Chromium carts, the greeting and both tours gave the same results in three orders. A comparison between two carts can miss a shared mistake. Check each against its own examples.

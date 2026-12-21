@@ -6,6 +6,16 @@
 
 Five people fit in the pottery class. The teacher wants three seats left after two arrivals. Someone can implement that in Blasto or another language. Both should pass the same examples. When someone asks about the fifth arrival, keep the question open until the teacher answers.
 
+### Check all eight reports
+
+[PR and checks](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-spec-eight-reports) · Blasto, Spec and AI at `12684f1f8267a0c54486c9dd878eca9c45947ef4`.
+
+[Add the restaurant](../../spec/README.md#check-all-eight-reports) to two carts, the greeting and both tour builds. The new offline test compares each report alone with the group in both orders. All 29 examples pass before changes. A missing greeting and a bad final build ID skip eight examples. Only the offline cart fails `free` and only WASI fails `one-guide`. Restoring the build brings back the `pending` failure (exit 1). Restoring the greeting adds four passes (exit 4). Both checkers kept paths, inputs, totals and the bad ID out of the summary. Neither needed a code change.
+
+Linux, Node 24.22.3, Python 3.12.14 and the local release build. Passed `node --test spec/test.mjs` (51), `BLASTO_SPEC_TEST_CLI=target/release/blasto node --test spec/test.mjs` (72) and `git diff --check`. A separate replay reversed the observations and tried both restaurant targets. Both checkers agreed on 160 individual checks, 60 groups in three orders and six rejections of a ninth rule. Python matched the two pottery examples. The class revision and three proposals still need review (exit 3). Synthetic reports cannot establish which app ran.
+
+**For Blasto** — can the packaged CLI preserve all three failures at the eight-report limit? **For AI** — can an explanation distinguish an unchecked build from a failed `pending` example without quoting report contents? **Next for Spec** — try swapping just the Reserve and build reports. They use the same target and have four examples each. Check that restoring one leaves the other skipped. Keep video playback open.
+
 ### Fix one cart and restore the greeting
 
 [PR and checks](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-spec-one-cart-corrected) · Blasto, Spec and AI started at `e3294642deb63d0e3ec1e0b24b3b069b0a34e3e1`. The tests used Blasto and AI at that commit.

@@ -200,6 +200,28 @@ Expect **12 passes, 2 failures and 4 skipped greetings** (exit 1). Only the offl
 
 Restore the greeting with `cp spec/website/greeting-results.json "$offline/"` and repeat the same five-report command. All four greetings pass, bringing the total to **16 passes and 2 failures** (exit 4). The same cart and booking still fail.
 
+#### Check all eight reports
+
+The offline cart still charges for a free item and the WASI tour still misses a seat. In this example, the restaurant also allows a test build before the owner approves it.
+
+Extend the [five-report command](#check-two-carts-alongside-the-greeting-and-both-tours) with three more `--also` entries for `website/spec/growth-reserve.json`, `website/spec/growth-build.json` and `website/spec/steakhouse.json`. Pair each with its own `--results` and `--target` from one [restaurant column](#include-the-restaurant). Eight reports fill the group.
+
+Try the [offline test](test.mjs) with Node 24 and the source build. It uses copies of sample data and synthetic restaurant results. No app build starts.
+
+```sh
+BLASTO_SPEC_TEST_CLI=target/release/blasto node --test --test-name-pattern="eight reports" spec/test.mjs
+```
+
+Expect one passing test. It compares each report alone with the group in both orders. All 29 examples pass before the test introduces the three mistakes.
+
+| What the checker can read | Passed | Failed | Skipped | Exit |
+| --- | ---: | ---: | ---: | ---: |
+| No greeting file and a bad final ID in the build report | 19 | 2 | 8 | 1 |
+| Build report restored | 22 | 3 | 4 | 1 |
+| Greeting restored too | 26 | 3 | 0 | 4 |
+
+The first row still shows `free` for the offline cart and `one-guide` for WASI. All four build examples stay skipped until the last ID is valid. Then `pending` fails again. Restoring the greeting brings back four passes.
+
 ### Check both builds when the greeting report is missing
 
 You can still tell whether both builds missed the guide. Copy the cart and tour reports into a fresh folder. Leave out `greeting-results.json`.
