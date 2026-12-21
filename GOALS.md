@@ -52,9 +52,9 @@ Try the [seat counter experiment](ai/README.md#rebuild-and-test-a-seat-counter).
 
 You choose. Start with one rule, such as how many seats are left. Cover a whole feature by checking what happens when people arrive, cancel or come back. Our goal is to let you connect those features into a spec for the entire app. You can also stop at one rule and keep using it for years.
 
-The [source preview](spec/) includes `blasto spec check` in the same executable as the compiler. You can keep the rules in your project and check results from programs written in any language. The checker works offline without installing another tool. It covers individual operations and short sequences of actions. Even a whole-app spec would only check what you put in it. We want a report that tells you what passed, what failed and what you haven’t checked yet. An unanswered question stays open until you decide.
+The [source preview](spec/) includes `blasto spec check` in the same executable as the compiler. You can keep the rules in your project and check results from programs written in any language. The checker works offline without installing another tool. It covers individual operations and short sequences of actions. Even a whole-app spec would only check what you put in it. Our goal is a report for the whole app that tells you what passed, what failed and what you haven’t checked yet. An unanswered question stays open until you decide.
 
-We started with [two parts of our own website](website/spec/). A browser should show $15 for three $5 items. A visitor should be able to ask the server for a greeting, but only the server gets to set the clock. You can check either feature on its own.
+We started with [two parts of our own website](website/spec/). A browser should show $15 for three $5 items. A visitor should be able to ask the server for a greeting, but only the server gets to set the clock. In the source preview you can check either rule alone or [check both together](spec/README.md#check-both-website-rules-together). If you only measured the cart, the four greeting examples stay visible as skipped.
 
 ### The film in words
 
