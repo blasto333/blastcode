@@ -5,7 +5,7 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { replay } from "./spec/replay.mjs";
+import { replay, saveCart } from "./spec/replay.mjs";
 
 const sample = name => readFileSync(new URL("../spec/website/" + name + "-results.json", import.meta.url), "utf8");
 const cart = sample("cart");
@@ -21,6 +21,12 @@ try {
   const link = join(dir, "public");
   symlinkSync(fileURLToPath(new URL("./public", import.meta.url)), link, "junction");
   assert.throws(() => replay(cart, greeting, join(link, "results")), /outside the checkout/);
+  const browser = join(dir, "browser");
+  assert.throws(() => saveCart(cart, join(link, "browser")), /outside the checkout/);
+  saveCart(cart, browser);
+  assert.throws(() => saveCart(greeting, browser), { code: "EEXIST" });
+  assert.deepEqual(readdirSync(browser), ["cart-results.json"]);
+  assert.equal(readFileSync(join(browser, "cart-results.json"), "utf8"), cart);
   assert.deepEqual(replay(cart, greeting), replay(cart, greeting, output));
   assert.throws(() => replay(cart, greeting, output), { code: "EEXIST" });
   assert.deepEqual(readdirSync(output).sort(), ["cart-results.json", "greeting-results.json"]);

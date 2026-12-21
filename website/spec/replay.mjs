@@ -22,6 +22,31 @@ function saveFolder(path) {
   return folder;
 }
 
+function saveReports(reports, output) {
+  const folder = saveFolder(output);
+  const created = [];
+  try {
+    for (const [name, data] of reports) {
+      const path = join(folder, name);
+      const fd = openSync(path, "wx", 0o600);
+      created.push(path);
+      try {
+        writeFileSync(fd, data);
+      } finally {
+        closeSync(fd);
+      }
+    }
+  } catch (error) {
+    for (const path of created) rmSync(path, { force: true });
+    rmdirSync(folder);
+    throw error;
+  }
+}
+
+export function saveCart(cart, output) {
+  saveReports([["cart-results.json", cart]], output);
+}
+
 const targets = ["blasto-native", "blasto-wasi"];
 
 export function replay(cart, greeting, output, restaurant) {
@@ -57,26 +82,7 @@ export function replay(cart, greeting, output, restaurant) {
     }
     // Keep both runs distinct. They share the same browser and Worker results.
     const result = restaurant ? targets.map(check) : check();
-    if (output !== undefined) {
-      const folder = saveFolder(output);
-      const created = [];
-      try {
-        for (const [name, data] of reports) {
-          const path = join(folder, name);
-          const fd = openSync(path, "wx", 0o600);
-          created.push(path);
-          try {
-            writeFileSync(fd, data);
-          } finally {
-            closeSync(fd);
-          }
-        }
-      } catch (error) {
-        for (const path of created) rmSync(path, { force: true });
-        rmdirSync(folder);
-        throw error;
-      }
-    }
+    if (output !== undefined) saveReports(reports, output);
     return result;
   } finally {
     rmSync(dir, { recursive: true, force: true });

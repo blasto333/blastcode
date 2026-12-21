@@ -112,6 +112,12 @@ The [offline site test](website/spec/README.md#save-the-restaurant-checks-too) n
 
 In a separate offline check with local Chromium 156 and Playwright 1.62.1, the homepage ran its prebuilt cart in four fresh workers at each width. At 1280 and 390 pixels the form displayed the same four totals as the saved report, in order ($15, $0, $0 and $28). This checked the local page and its worker policy. It does not measure live Cloudflare availability or cover other browsers.
 
+## Change a cart price during a calculation
+
+From `5335921`, the [local browser test](website/spec/README.md#measure-the-cart-in-chromium) held the first worker until the price changed. The first answer was 15 and stayed hidden. The next run showed 21. A copy that displayed the late answer failed. A second copy that timed out also failed. Neither saved a report.
+
+With Chromium 156 and Playwright 1.62.1, the four totals at 1280 and 390 pixels matched the local runner. Both checkers in [the comparison](https://github.com/blasto333/blasto/pull/169) agreed. Only the cart examples are saved. The edit check is a separate browser test. The site code and build dependencies are unchanged.
+
 ## Check two website rules together
 
 The [source preview](spec/README.md#check-both-website-rules-together) first added `--also` to the native checker for two single-call specs. The cart and greeting files validated with all eight examples skipped. Both sample reports passed all eight. With only the matching cart report, four passed and four stayed skipped (exit 2). Invalid reports earned no passes and the other check still ran.
