@@ -78,7 +78,7 @@ Open the [examples](https://blasto.dev/#examples), choose **cart.blasto** and pr
 | $0 | 3 | $0 |
 | $7 | 4 | $28 |
 
-[The build test](../test-demos.mjs) runs the same prebuilt [cart program](../../examples/migration/cart.blasto) through the site's WebAssembly runner using a local worker. This checks the calculation. The form and its layout need separate browser checks.
+[The build test](../test-demos.mjs) runs the same prebuilt [cart program](../../examples/migration/cart.blasto) through the site's WebAssembly runner using a local worker. This checks the calculation. The [Chromium check](#measure-the-cart-in-chromium) also fills in the form at two screen widths.
 
 ## The server chooses the time
 
@@ -137,6 +137,25 @@ target/release/blasto spec check website/spec/cart.json \
 Look for `examples-match` and four passed IDs in each group. The Node command runs the local programs and checks all eight answers. The last command reads the saved measurements without running either program. A report records the inputs and answers. It cannot prove where they came from.
 
 Leave off `--save "$reports"` to check without keeping files. Saving requires a new folder with an existing parent outside this checkout. The tests never overwrite an earlier run.
+
+## Measure the cart in Chromium
+
+Start with three items at $5 each. Press **Run** and change the price to $7 before the first answer comes back. The page should keep the old $15 total hidden. Press **Run** again to see $21.
+
+The [optional browser test](../test-cart-browser.mjs) makes that edit while the first worker is waiting. It checks that the worker actually returned 15. Then it tries the four [cart examples](#the-cart-runs-in-your-browser) in the form at 1280 and 390 pixels wide. Only those four examples go into the report.
+
+**Source preview after 0.5.0.** Use the local site build above, Node 24, Playwright and Chromium. The test uses Playwright’s Chromium by default. To use an installed copy on Linux, set `CHROMIUM_PATH` to its full path. These are optional test tools. Run from the project root with the `playwright` package available to Node.
+
+The last step uses [the cart comparison added in #169](https://github.com/blasto333/blasto/pull/169). Keep the two reports in separate folders.
+
+```sh
+parent=$(mktemp -d) || exit 1
+node website/test-feature.mjs --save "$parent/offline"
+node website/test-cart-browser.mjs --save "$parent/browser"
+node spec/check-website.mjs --compare-cart "$parent/offline" "$parent/browser"
+```
+
+Look for [four passes per report](../../spec/README.md#compare-the-browser-and-offline-carts) and an empty `different` list. Both widths must pass and agree before the browser test writes one `cart-results.json` in a new folder outside the checkout. Without `--save`, it keeps no report. Both tests use the same prebuilt cart. The browser reads local assets only. Passing here says nothing about availability on Cloudflare or support in other browsers.
 
 ## Save the restaurant checks too
 
