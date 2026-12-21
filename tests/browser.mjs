@@ -176,8 +176,13 @@ function main(): void { console.log(fail(0)); }`)
   function main(): void {}`
   // Check the same bad helper before any target can save an artifact.
   const output = join(cwd, 'bad-preview')
-  for (const [positions, problem] of [['-1, limit', /negative/], ['0', /two positions/], ['0, false', /u32/]]) {
-    const code = preview.replace('0, limit', positions)
+  const last = preview.replace('.join(", ")', '.at(-1) ?? "Empty"')
+  for (const [code, problem, help] of [
+    [preview.replace('0, limit', '-1, limit'), /negative/, /#slice-positions/],
+    [preview.replace('0, limit', '0'), /two positions/, /#slice-positions/],
+    [preview.replace('0, limit', '0, false'), /u32/, /#slice-positions/],
+    [last.replace(' ?? "Empty"', ''), /missing .*at/, /#missing-item/],
+  ]) {
     writeFileSync(file, code)
     for (const target of [[], ['--target', 'wasm32-wasip1'], flags('preview'), ['--emit=worker']]) {
       const args = ['build', file, '--release', ...target, '-o', output]
@@ -185,27 +190,33 @@ function main(): void { console.log(fail(0)); }`)
       assert.equal(result.status, 1, result.stderr)
       assert.match(result.stderr, /shop\.blasto:3:\d+:/)
       assert.match(result.stderr, problem)
-      assert.match(result.stderr, /#slice-positions/)
+      assert.match(result.stderr, help)
       assert.equal(existsSync(output), false)
       assert.equal(readFileSync(file, 'utf8'), code)
     }
   }
-  const { api: list } = await build('preview', preview)
-  run(['build', file, '--release', '--emit=worker', '-o', 'preview-worker'])
-  const workerPreview = args => spawnSync(process.execPath,
-    ['--no-warnings', fileURLToPath(wasi), 'preview-worker/program.wasm', '0', ...args.map(String)],
-    { cwd, encoding: 'utf8', timeout: 5000 })
-  for (const args of [[], [-1], [1.5], [4]]) {
-    assert.throws(() => list.preview(...args))
-    const result = workerPreview(args)
-    assert.equal(result.status, 2, result.stderr)
-    assert.equal(result.stdout, '')
-  }
-  for (const [limit, expected] of [[0, ''], [2, 'Milk, Bread'], [3, 'Milk, Bread, Tea']]) {
-    assert.equal(list.preview(limit), expected)
-    const result = workerPreview([limit])
-    assert.equal(result.status, 0, result.stderr)
-    assert.equal(result.stdout, expected + '\n')
+  // A zero limit is a valid empty selection. Bad inputs still fail at the boundary.
+  for (const [code, dir, expected] of [
+    [preview, 'preview-worker', ['', 'Milk', 'Milk, Bread', 'Milk, Bread, Tea']],
+    [last, 'last-worker', ['Empty', 'Milk', 'Bread', 'Tea']],
+  ]) {
+    const { api } = await build('preview', code)
+    run(['build', file, '--release', '--emit=worker', '-o', dir])
+    const workerPreview = args => spawnSync(process.execPath,
+      ['--no-warnings', fileURLToPath(wasi), join(dir, 'program.wasm'), '0', ...args.map(String)],
+      { cwd, encoding: 'utf8', timeout: 5000 })
+    for (const args of [[], [-1], [1.5], [4]]) {
+      assert.throws(() => api.preview(...args))
+      const result = workerPreview(args)
+      assert.equal(result.status, 2, result.stderr)
+      assert.equal(result.stdout, '')
+    }
+    for (const [limit, items] of expected.entries()) {
+      assert.equal(api.preview(limit), items)
+      const result = workerPreview([limit])
+      assert.equal(result.status, 0, result.stderr)
+      assert.equal(result.stdout, items + '\n')
+    }
   }
 
   // Follow forward references, but keep unrelated declarations and HTTP metadata

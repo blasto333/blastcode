@@ -341,6 +341,32 @@ function main(): void {
 - You can pass a list of strings, booleans or records. Write tests directly in the file. Automatic expression repair skips files with list parameters.
 - A helper can read a list internally even when your program starts in `main`, a web route or a JavaScript call. Those entry points still take individual values.
 
+### Read the last shopping item
+
+**Source preview after 0.5.0.** Tea is last on the shopping list. For an empty list, show `Empty`.
+
+```blasto
+function last(names: string[]): string {
+    return names.at(-1) ?? "Empty";
+}
+test(last(["Tea"]) === "Tea");
+test(last([""]) === "");
+function main(): void {
+    const empty: string[] = [];
+    console.log(last(["Milk", "Bread", "Tea"]));
+    console.log(last(empty));
+}
+```
+
+```output
+Tea
+Empty
+```
+
+- Give `.at()` one `i64` position. Count from zero at the start, or use `-1` for the last item and `-2` for the one before it. On this list, `names.at(1) ?? "Empty"` and `names.at(-2) ?? "Empty"` both give Bread.
+- Use `??` to choose a fallback of the same type. It runs only for a missing position. Zero, `false` and an empty string all count as items. To take separate actions, use `if (const item = names.at(-1))` with an `else` branch. Blasto requires one of these choices.
+- A list can be empty. Subtracting one from `names.length` would fail before a fallback could run. Use `.at(-1)` to avoid that subtraction. Ordinary list indexes and list slices still use `u32`. For a character in a string, use `.charAt()`.
+
 ### Preview a shopping list
 
 **Source preview after 0.5.0.** Show the first two items, Milk and Bread. The full shopping list still has three items.
@@ -367,7 +393,7 @@ Milk, Bread
 - A position past the end stops at the list length. An empty list, equal positions or an end before the start gives an empty list. Check for a missing item when you read a position, as in `names.slice(0, 2)[0] ?? "Empty"`.
 - You can copy numbers, strings, booleans or records. Changing the original list leaves the copy alone. Each copied item counts toward the loop limit. The usual [list limits](https://blasto.dev/docs/#growable-list-limits) apply to the copy.
 - When one choice is a slice, you can write the other list directly, as in `const picked = ready ? names.slice(0, 1) : ["Tea"];`. You can also use a list from `.map()`. Only the selected side runs.
-- On a string, `.slice()` takes two `i64` positions. A negative position counts back from the end of the text. For a list, [check the length before counting back](https://github.com/blasto333/blasto/blob/main/docs/ERROR_HELP.md#slice-positions).
+- On a string, `.slice()` takes two `i64` positions. A negative position counts back from the end of the text. To [read the last item of a list](https://blasto.dev/docs/#read-the-last-shopping-item), use `names.at(-1) ?? "Empty"`.
 
 ### Reuse a helper on a list
 
@@ -1386,7 +1412,7 @@ side_cmp = sum [ other sum ]
 expr    = condition [ "?" expr ":" expr ]
 condition = and { "||" and } | fallback
 fallback = lookup "??" compare
-lookup  = chain ("[" expr "]" | "." "charAt" "(" expr ")" | "." ("find" | "findLast") "(" callback [ "," ] ")")
+lookup  = chain ("[" expr "]" | "." "charAt" "(" expr ")" | "." "at" "(" expr [ "," ] ")" | "." ("find" | "findLast") "(" callback [ "," ] ")")
 and     = compare { "&&" compare }
 compare = sum [ ("===" | other) sum ]
 other   = "!==" | "<=" | ">=" | "<" | ">"
@@ -1399,7 +1425,7 @@ member  = name | ordinary_method args | "toString" "(" ")"
         | ("map" | "filter" | "some" | "every") "(" callback [ "," ] ")"
         | "parallelMap" "(" callback "," ("2" | "3" | "4" | "5" | "6" | "7" | "8") [ "," ] ")"
         | "reduce" "(" reducer "," expr [ "," ] ")"
-ordinary_method = ? method name other than slice, toString or an array callback method ?
+ordinary_method = ? method name other than at, slice, toString or an array callback method ?
 args    = "(" [ expr { "," expr } [ "," ] ] ")"
 callback = helper_name | arrow
 reducer = helper_name | "(" arrow_item "," arrow_item ")" "=>" arrow_body
@@ -1412,7 +1438,7 @@ primary = decimal | string | template | "true" | "false" | name | list | "(" exp
         | object | call | conversion "(" expr ")"
 ```
 
-The compiler also checks types, scope and limits. A name in a test range must be the range variable. Only the entry file has a `main`. Use a typed list binding for `.split()`. Give `JSON.parse` a list type or, in the source preview after 0.5.0, an interface for one object. A guarded read or update needs a final `else`. Use `??` immediately after an index, `.charAt()`, `.find()` or `.findLast()`. The grammar includes the source previews `slice` on lists, `some`, `every`, `find`, `findLast`, `toString`, `import`, `export` and lower limits on GET inputs. A counted loop updates its own counter. Route names and response fields need double quotes.
+The compiler also checks types, scope and limits. A name in a test range must be the range variable. Only the entry file has a `main`. Use a typed list binding for `.split()`. Give `JSON.parse` a list type or, in the source preview after 0.5.0, an interface for one object. A guarded read or update needs a final `else`. Use `??` immediately after an index, `.at()`, `.charAt()`, `.find()` or `.findLast()`. The grammar includes the source previews `at` and `slice` on lists, `some`, `every`, `find`, `findLast`, `toString`, `import`, `export` and lower limits on GET inputs. A counted loop updates its own counter. Route names and response fields need double quotes.
 
 ## Diagnostics and limits
 

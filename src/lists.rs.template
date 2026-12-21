@@ -220,6 +220,18 @@ fn blasto_try_at<T: BlastoItem>(items: &[T], index: u32) -> Option<T> {
     items.get(usize::try_from(index).ok()?).cloned()
 }
 
+// Compare the full distance before indexing, even on 32-bit Wasm.
+// unsigned_abs also covers i64::MIN without negating it.
+fn blasto_list_at<T: BlastoItem>(items: &[T], index: i64) -> Option<T> {
+    let distance = usize::try_from(index.unsigned_abs()).ok()?;
+    let position = if index < 0 {
+        items.len().checked_sub(distance)?
+    } else {
+        distance
+    };
+    items.get(position).cloned()
+}
+
 #[track_caller]
 fn blasto_at<T: BlastoItem>(items: &[T], index: u32) -> T {
     blasto_try_at(items, index).expect(BLASTO_INDEX_ERROR)
