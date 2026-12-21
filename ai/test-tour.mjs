@@ -203,6 +203,43 @@ function compareWaiting(saved) {
   });
 }
 
+function comparePauses(saved) {
+  // A separate author chose the states, suggested fields and desired outcome.
+  // Only the scorer sees the last column. Each trip counts once per choice.
+  const trips = [
+    // The same booking can reach a dispatcher ready to count or one stepping away.
+    ["deferred", "open", "assignedGuides", "assignedGuides", "return"],
+    ["deferred", "open", "assignedGuides", "assignedGuides", "none"],
+    ["yes", "deferred", "assignedGuides", "assignedGuides", "outward"],
+    ["yes", "deferred", "assignedGuides", "assignedGuides", "none"],
+    // The deferred ride has no useful suggestion.
+    ["deferred", "yes", "none", "assignedGuides", "return"],
+    ["open", "deferred", "assignedGuides", "paidTickets", "outward"],
+    ["deferred", "yes", "paidTickets", "assignedGuides", "none"],
+    ["open", "deferred", "assignedGuides", "none", "outward"],
+    // Here the ride that can still be discussed lacks a useful suggestion.
+    ["deferred", "open", "assignedGuides", "none", "return"],
+    ["deferred", "open", "assignedGuides", "none", "none"],
+    ["yes", "deferred", "paidTickets", "assignedGuides", "outward"],
+    ["yes", "deferred", "paidTickets", "assignedGuides", "none"],
+    // The other count is already settled or on hold.
+    ["deferred", "onsite", "assignedGuides", "assignedGuides", "none"],
+    ["one", "deferred", "assignedGuides", "none", "none"],
+    ["deferred", "both", "none", "assignedGuides", "none"],
+    ["deferred", "deferred", "assignedGuides", "assignedGuides", "none"],
+  ];
+  const pause = state => ["open", "yes"].includes(state) ? "deferred" : state;
+  const results = trips.map(([a, b, fieldA, fieldB, wanted]) => [
+    pickRide(saved, a, b, fieldA, fieldB),
+    pickRide(saved, pause(a), pause(b), fieldA, fieldB),
+    wanted,
+  ]);
+  assert.deepEqual(tally("pause questions", results, "deferOne", "pauseBoth"), {
+    deferOne: { asked: 5, quiet: 6, missed: 2, wrongTopic: 0, interrupted: 3 },
+    pauseBoth: { asked: 0, quiet: 9, missed: 7, wrongTopic: 0, interrupted: 0 },
+  });
+}
+
 function checkRoundTrip(single, pair) {
   const saved = read(new URL("tour-round-replies.json", import.meta.url));
   const states = ["open", "yes", "onsite", "one", "both", "deferred"];
@@ -233,6 +270,11 @@ function checkRoundTrip(single, pair) {
   assert.deepEqual(JSON.parse(run(0, "round", "open", "open", "--first", "return")), [back]);
   assert.deepEqual(JSON.parse(run(0, "round", "open", "deferred", "--first", "return")), [outward]);
   assert.deepEqual(JSON.parse(run(0, "round", "deferred", "deferred", "--first", "return")), []);
+  // Pause both counts, then discuss one at a time. A confirmed zero stays settled.
+  assert.deepEqual(JSON.parse(run(0, "round", "deferred", "deferred")), []);
+  assert.deepEqual(JSON.parse(run(0, "round", "deferred", "open")), [back]);
+  assert.deepEqual(JSON.parse(run(0, "round", "deferred", "onsite")), []);
+  assert.deepEqual(JSON.parse(run(0, "round", "yes", "onsite")), [outward]);
   assert.deepEqual(JSON.parse(run(0, "round", "open", "deferred", "--only", "return")), []);
   assert.deepEqual(JSON.parse(run(0, "round", "open", "yes", "--only", "return")), [back]);
   assert.deepEqual(JSON.parse(run(0, "round", "yes", "open", "--only", "outward")), [outward]);
@@ -258,6 +300,8 @@ function checkRoundTrip(single, pair) {
   const invalidReplies = [
     null, {}, pair, { outward: saved.outward }, { ...saved, approved: true },
     { return: saved.return }, { ...saved, first: "return" }, { ...saved, only: "return" },
+    { ...saved, deferred: ["outward", "return"] },
+    { ...saved, return: { ...saved.return, reply: { field: "none", deferred: "PRIVATE" } } },
     { ...saved, return: { ...saved.return, reply: { field: "none", only: "return" } } },
     { ...saved, outward: { ...saved.outward, reply: { field: "PRIVATE" } } },
     { ...saved, outward: { ...saved.outward, reply: { field: "assignedGuides", first: "return" } } },
@@ -266,9 +310,10 @@ function checkRoundTrip(single, pair) {
     { ...saved, return: { ...saved.return, reply: { field: "assignedGuides", answer: "PRIVATE" } } },
   ];
   for (const bad of invalidReplies) {
-    for (const state of ["open", "one", "deferred"]) {
+    for (const [a, b] of [["open", "open"], ["one", "one"], ["deferred", "deferred"],
+      ["deferred", "open"], ["yes", "deferred"]]) {
       for (const [direction, mode] of [[], ["outward"], ["return"], ["outward", "only"], ["return", "only"]]) {
-        assert.throws(() => reviewRoundTrip(state, state, bad, direction, mode), error => !error.message.includes("PRIVATE"));
+        assert.throws(() => reviewRoundTrip(a, b, bad, direction, mode), error => !error.message.includes("PRIVATE"));
       }
     }
   }
@@ -276,6 +321,7 @@ function checkRoundTrip(single, pair) {
   compareRoundTrip(saved);
   compareOrder(saved);
   compareWaiting(saved);
+  comparePauses(saved);
 }
 
 export function checkTour() {

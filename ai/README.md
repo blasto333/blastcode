@@ -78,6 +78,24 @@ The first command asks how many guides ride back. The second prints `[]` and lea
 
 Choose either `--first` or `--only` for this run. Neither option saves a decision. Both replies must be valid, even when you choose just one ride. A missing or invalid reply stops the command with an error and no question list.
 
+### Pause both questions
+
+The driver calls during a safety briefing. You want to wait on both counts. Later, you can check the ride home while the morning list is still missing.
+
+```sh
+node ai/tour.mjs round deferred deferred
+node ai/tour.mjs round deferred open
+node ai/tour.mjs round deferred onsite
+node ai/tour.mjs round yes onsite
+```
+
+1. Both questions can wait. You get `[]`.
+2. You’re ready to discuss the ride home. You get `["How many of the two guides ride the bus on the way back?"]`.
+3. Neither guide rides home. You get `[]` again. This time the return count is zero. The morning count is still unknown.
+4. You learn at least one guide rides out. You get `["How many of the two guides ride the bus on the way out?"]`.
+
+Each command stands alone. Give both choices every time, morning first. Keep any count you know. A pause saves no answer and never supplies a number to the booking app.
+
 ### What would a model see?
 
 Run `node ai/tour.mjs --prompt` or `node ai/tour.mjs pair --prompt`. Each prompt describes a trip and shows two bookings. The first uses 236 UTF-8 bytes and the second uses 252, including the final newline. The second keeps paid tickets at four and changes assigned guides from zero to two. Neither prompt includes how many guides ride, seat totals, owner decisions, code or tests.
@@ -129,7 +147,20 @@ Ten trips changed. Switching rides helped five times and interrupted once when t
 
 Four separate follow-ups tested open rides with weak suggestions. Switching gave one wanted question, one wrong direction, one interruption and one miss. Waiting gave one correct silence and three misses. Two operators wanted different outcomes from the same inputs as earlier trials. In one case both choices missed a wanted return question because the reply said `none` and the outward count was settled.
 
-The test rejects 16 invalid samples separately. An error never earns credit for silence. These handwritten cases leave the [operator’s choice](QUESTIONS.md#tour) open. No model ran.
+### What changes when both questions wait?
+
+Run `node ai/test-tour.mjs` to compare 16 synthetic trips from a separate author. Each operator has put one ride on hold. We tried leaving the other ride as given, then pausing any remaining open question. Both reviews use the same saved suggestions. Only the test knows what each operator wants.
+
+| Choice | Wanted question | Correct silence | Missed question | Wrong direction | Interruption |
+| --- | --- | --- | --- | --- | --- |
+| Defer one ride | 5 | 6 | 2 | 0 | 3 |
+| Pause both questions | 0 | 9 | 7 | 0 | 0 |
+
+Pausing both avoided three interruptions and lost five wanted questions. Both choices missed two more. One reply pointed to paid tickets and another said `none`. In four trips the other count was already settled or on hold, so both choices stayed quiet.
+
+Two dispatchers saw the same booking. One was ready to count riders going home. The other had to step away. The booking alone can’t settle [which questions should wait](QUESTIONS.md#tour). These trials measure a local rule on handwritten examples. No model ran.
+
+The test rejects 18 invalid reply samples separately, even during a pause. An error never earns credit for silence.
 
 ## Review an app’s services
 
