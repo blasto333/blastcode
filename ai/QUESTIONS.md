@@ -4,7 +4,7 @@ These are questions to bring to the people who use the app. All examples here ar
 
 ## Pottery class
 
-- **Teacher · [Five arrivals](room-reply.json).** What should the counter say? Is “Class full” enough, or should someone be able to join a waiting list? Ask about the number first. Check the wording separately. A waiting list would need decisions about consent, access and when to delete names. The demo collects none.
+- **Teacher · [Five arrivals](room-reply.json).** Zero seats are left. The demo says “Class full” and disables check-in. Should a sixth visitor also see an invitation to join a waiting list? Test the message separately from the count. A waiting list would need decisions about consent, access and when to delete names. The demo collects none.
 - **Teacher · Four arrivals.** Would a reminder about the last seat help, or would it interrupt check-in? One [practice task](evaluate.mjs) asks for this reminder. The assistant currently stays quiet. Try both choices with teachers before changing the default.
 - **Teacher · Starting over.** Should refreshing the page clear the count, or should only a deliberate reset do that? In the [step-by-step exercise](README.md#check-each-step), Undo frees one seat and the browser test uses refresh to reset. An accidental refresh during a class might lose the count.
 - **Teacher · Nothing to undo.** Should the app explain why Undo is unavailable before the first arrival? The page disables the button. The exercise checks only actions that can run.

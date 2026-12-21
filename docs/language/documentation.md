@@ -1,6 +1,6 @@
 # Generate function docs
 
-A group has three guests and one staff member. Explain how you count seats with `///` above the function. Blasto turns these comments and function signatures into Markdown or JSON.
+Why does a booking for three guests need four seats? A staff member joins them and needs a seat too. Explain who counts in a `///` comment above the function. Blasto turns these comments and function signatures into Markdown or JSON.
 
 Use [examples/tickets.blasto](https://github.com/blasto333/blasto/blob/main/examples/tickets.blasto) in the checkout.
 
@@ -116,7 +116,9 @@ The snapshot contains relative paths, names, signatures, record fields, routes, 
 
 ## Help an assistant pick a file
 
-[Try a question about a full class](https://github.com/blasto333/blasto/tree/main/ai#ask-a-question-without-sharing-the-app). In this source exercise, a live lookup and a checked snapshot lead to the same short prompt. The map and the code stay local. The exercise uses saved replies.
+Five students fill a class of five. The app says “Class full.” [Should it invite the next visitor to join a waiting list?](https://github.com/blasto333/blasto/tree/main/ai#ask-a-question-without-sharing-the-app) The teacher decides.
+
+In this source exercise, looking up the seat counter in the project or in a checked snapshot leads to the same short prompt. The map and the code stay local. The exercise uses saved replies and calls no model.
 
 Suppose you need the shopping list. Give your assistant a few filenames from the map and show each function’s name and inputs. Ask it to choose one of those files. Check that its answer is in the list before opening anything. Then read the code to make sure it does what you need.
 

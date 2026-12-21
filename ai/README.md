@@ -1,6 +1,8 @@
 # Blasto AI · Ask about one missing case
 
-**What should the app show when all five seats are taken?** The class app says **Class full**. The teacher has only set rules for an empty room and two arrivals. The teacher might want a different message or a waiting list. Leave that choice open.
+Five people check in for a five-seat pottery class. **Zero seats are left.** The app says **Class full**. Should a sixth visitor also see an invitation to join a waiting list? The teacher decides.
+
+The teacher saved two examples in Blasto Spec. An empty class has five seats left. After two arrivals, it has three. Spec checks the program’s reported counts against those examples. If the program reports four seats after two arrivals, Blasto AI points out the extra seat. If both counts match, the assistant can ask about a case the examples miss. This offline preview uses handwritten suggestions and fixed wording. No model runs.
 
 ## Review an app’s services
 
@@ -59,7 +61,7 @@ The command stays quiet after connection or disconnection. Only the test tries a
 
 ## Rebuild and test a seat counter
 
-Two arrivals leave three seats. What about one arrival? A broken counter that only counts pairs would still show five seats. It passes both [saved examples](../spec/room.json). Try testing every possible guest count.
+One arrival leaves four seats. A counter that waits for a pair before subtracting two seats would still show five. It passes both [saved examples](../spec/room.json) because both guest counts are even. Try testing every possible count.
 
 From a trusted checkout with Node 24, Rust 1.88 and the WASI target installed, run the offline exercise.
 
@@ -75,7 +77,7 @@ The [exercise](check-regeneration.mjs) asks `blasto spec check --plan` for the c
 | Rebuilt counter | Both pass | All six counts pass |
 | Deliberately broken pair counter | Both pass | Fails at one, three and five guests |
 
-The exercise measures both programs on native and WASI builds, checks the two reports per program with the native Spec checker and rejects six guests. The extra checks use a separate table of expected results. They test an assumption. They do not approve new examples or decide [what the teacher wants at five arrivals](QUESTIONS.md).
+The exercise measures both programs on native and WASI builds, checks the two reports per program with the native Spec checker and rejects six guests. A separate table checks the one-seat-per-person rule, including zero seats left after five arrivals. Those checks leave the saved examples unchanged. They can’t tell us [what the teacher wants at five arrivals](QUESTIONS.md).
 
 This builder understands one rule for one class. The rule file is separate from the Spec format. The checker itself never generates or runs code. [See the plan for rebuilding larger features.](../PLAN.md#rebuild-and-test-from-spec)
 
@@ -87,7 +89,9 @@ Run from the repository root with Node 24. This source preview uses a [handwritt
 node ai/propose.mjs ai/room-context.json --review ai/room-review.json ai/room-reply.json
 ```
 
-Expect a list with one draft for five guests. It includes the question above and no answer. To decide later, copy [the local review file](room-review.json) to a new file, change `"deferred": []` to `"deferred": [{"guests": 5}]` and run the command with the copy in place of `ai/room-review.json`. Expect `[]`. Remove the entry to reconsider it. Deferring a question changes no rules.
+Expect one draft. The saved reply suggests five guests. The assistant supplies the question **What should the app show when all five seats are taken?** The draft contains no answer.
+
+To decide later, copy [the local review file](room-review.json) to a new file, change `"deferred": []` to `"deferred": [{"guests": 5}]` and run the command with the copy in place of `ai/room-review.json`. Expect `[]`. Remove the entry to reconsider it. Deferring a question changes no rules.
 
 For [a shop](../examples/web.blasto), try a second operation.
 
@@ -141,7 +145,7 @@ The teacher supplies two numbers. Start with five seats. After two arrivals, sho
 node ai/define.mjs ai/room-context.json ai/room-decisions.json
 ```
 
-The command prints a revision 1 specification. It leaves five arrivals undecided. Supply a separate, owner-authored file with the same operation and version, `baseRevision` zero for a new draft and a list of `decisions`. Use `id`, `guests` and `seatsLeft` for the class or `id`, `cents`, `pct` and `totalCents` for the discount. The catalog supports reviewing questions and explaining measurements. It has no decision template.
+The command prints a revision 1 specification with just those two examples. It adds no case for five arrivals. Supply a separate, owner-authored file with the same operation and version, `baseRevision` zero for a new draft and a list of `decisions`. Use `id`, `guests` and `seatsLeft` for the class or `id`, `cents`, `pct` and `totalCents` for the discount. The catalog supports reviewing questions and explaining measurements. It has no decision template.
 
 To try adding [one arrival](room-addition.json), use a [combined checkout](../docs/handoffs/README.md#check-all-three-together) with the trusted Spec checker. Keep the context and `baseRevision` at the current revision. Use a fresh directory for the candidate.
 
@@ -165,7 +169,7 @@ After two arrivals, did the counter show the three seats the teacher expected? U
 node ai/explain.mjs spec/room.json --target python spec/room-results-v2.json
 ```
 
-Expect two matches. Each line gives the inputs, the rule and the reported value. To check a proposed change, add the second report as the last argument. Use the same trusted specification and target for both. Keep the checker, runner and decisions outside the edit. Run `node ai/check-workstreams.mjs` to see this comparison on native and WASI. A temporary calculation counts pairs. The original counts each person.
+Expect two matches. Each line gives the inputs, the rule and the reported value. To check a proposed change, add the second report as the last argument. Use the same trusted specification and target for both. Keep the checker, runner and decisions outside the edit. Run `node ai/check-workstreams.mjs` to see this comparison on native and WASI. A temporary calculation takes away only one seat for every two people. The original takes away one seat per person.
 
 ```text
 After 2 arrivals, the rule calls for 3 seats left. First report showed 4 seats left. Second report showed 3 seats left. Now matches.
@@ -223,7 +227,7 @@ Malformed JSON, a stale revision and an approval field are separate failures. No
 
 ## Ask a question without sharing the app
 
-A teacher wants to know what happens when the fifth guest arrives. The assistant can ask about a full room without seeing who came to class or how the app counts seats.
+A teacher wants to review what a visitor sees when the class is full. The assistant can ask about a full room without seeing who came to class or how the app counts seats.
 
 Try the [offline exercise](check-focus.mjs) from the repository root with Node 24 and the source build.
 
@@ -271,9 +275,9 @@ node -e 'const list = require(process.argv[1]); if (list.length !== 1) process.e
 node spec/check.mjs spec/room.json --proposal "$work/draft.json"
 ```
 
-Expect `review-needed` and exit 3. The teacher can answer separately and review a new specification. The current Spec checks numbers. Wording, buttons and waiting lists need their own decisions and checks.
+Expect `review-needed` and exit 3. The teacher can record five arrivals and zero seats left as a new example for review. This spec checks numbers. A message or a waiting list needs its own decision and checks.
 
-Run `node ai/check-workstreams.mjs` with all three projects, the source-built CLI and Python 3.11 or newer. It compares the measured results with the teacher’s examples. A temporary program that counts pairs instead of people gets the two-arrival case wrong. The original passes the same check. Neither run settles the question about a full class.
+Run `node ai/check-workstreams.mjs` with all three projects, the source-built CLI and Python 3.11 or newer. It compares the measured results with the teacher’s examples. A temporary program reports four seats left after two arrivals. The original correctly reports three. Neither run checks the message on the page.
 
 The [Spec preview](https://github.com/blasto333/blasto/pull/137) supplies a version 2 plan with IDs and inputs for separate Python and [Blasto runners](https://github.com/blasto333/blasto/pull/138). The integration check compares those cases with the local review file and selects each target independently. It rejects a stale report even if the example ID and expected answer stayed the same. Keep the plan, the baseline differences and both programs’ results out of prompts. Blasto’s version 1 reports still rely on a separately checked mapping between IDs and inputs.
 

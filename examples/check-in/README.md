@@ -1,6 +1,6 @@
 # Check in a pottery class
 
-Five people fit in the studio. Click **Check in one** twice and the page shows **3 seats left**. The fifth arrival fills the class. Try **Undo** to free a seat.
+Five people fit in the studio. Each person takes one seat. Click **Check in one** twice and the page shows **3 seats left**. Check in three more people. With zero seats left, the page says **Class full** and disables check-in. Click **Undo** to free one seat.
 
 The count stays in this browser tab. Refresh to reset it. There are no names, accounts, saved bookings or calls to an AI model.
 
@@ -44,9 +44,11 @@ target/release/blasto test examples/check-in/room.blasto
 node examples/check-in/check.mjs
 ```
 
-The first command runs three examples. The second checks every attendance count from zero through five on native, WASI, a local Worker adapter and the browser WebAssembly module. All four reject six guests. The Worker and browser both check the limit in `@GET` before calling `remaining`. The page disables the button when the class is full. Calling `room.remaining(6)` directly throws an error.
+The first command checks the starting count of five, three seats left after two arrivals and zero after five. The second checks every attendance count from zero through five on native, WASI, a local Worker adapter and the browser WebAssembly module. All four reject six guests. The Worker and browser both check the limit in `@GET` before calling `remaining`. Calling `room.remaining(6)` directly throws an error.
 
-The report shares two examples with the Spec and AI workstreams. It contains the results measured by the browser module after all four targets agreed.
+These tests check the count. The teacher still decides what a sixth visitor should see. The demo shows **Class full**. An invitation to join a waiting list would need a separate change and its own test.
+
+Once all four agree, the report shows the browser module’s results for the two examples saved in Blasto Spec. The separate Blasto AI exercise uses a more detailed report that includes the guest counts.
 
 ```json
 {"version":1,"operation":"room.seats.v1","revision":1,"results":[{"id":"start","actual":5},{"id":"two","actual":3}]}

@@ -1,8 +1,19 @@
 # Blasto · Language, Spec and AI plan
 
-**Keep the decisions that matter as the code changes.** [Our vision](GOALS.md) connects an optional assistant, a portable record of what the app should do and a fast programming language. A developer or someone vibe coding their first app should be able to hand a project to a different model, change the implementation and check the same promises.
+**Keep business rules when code changes.** A tour operator sells three tickets. A guide rides free. The app must reserve four seats. Counting tickets gives a sensible answer to the wrong question. [Our vision](GOALS.md) is to surface that assumption, capture the owner’s rule and check it whenever the app changes.
 
-**[Rebuild and test from Spec](#rebuild-and-test-from-spec).** Make the intended behavior precise enough that someone can build the software again without the old code. Start with one rule and work toward whole applications. Require a separate review before changing a rule or shipping new code.
+### From a missing rule to a checked change
+
+| Step | What the owner should see | Where we are |
+| --- | --- | --- |
+| Surface a decision | “Does the guide ride with the guests?” Leave the answer open until the owner decides. | The tour question is illustrative. The [offline assistant](ai/README.md) selects questions from saved replies for other cases. |
+| Record the rule | “Everyone who rides needs a seat.” Keep examples with and without guides. | A person wrote the [tour spec](website/spec/tour.json). The [class and shop preview](ai/README.md#draft-a-specification-from-decisions) drafts examples from supplied answers. |
+| Check the app | Show where a change breaks the rule and why. Three seats would leave one rider behind. | The [site test](website/test-tour.mjs) reproduces the mistake in a sample app and checks the corrected calculation on native and WASI builds. |
+| Review a fix | Try a suggestion on a copy. Keep the original rule and tests. Show changes and ask before release. | [Compare the saved repair](docs/CHANGE_REVIEW.md). This is a separate step. |
+
+**Next check.** Give the assistant only a description of a booking and its existing examples. Can it identify the missing decision about the guide without being told the answer? Check that it stays quiet when the owner has already decided. A suggestion must never change the rule by itself.
+
+**[Rebuild and test from Spec](#rebuild-and-test-from-spec).** Start with one rule. Work toward rebuilding a whole app without its old code. Use independent tests to catch a rewrite that makes the same mistake. Require a separate review before changing a rule or shipping new code.
 
 **Language decision.** One Rust parser accepts one language in `.blasto` files. The earlier grammar is gone. There is no fallback parser, compatibility flag or optional TypeScript frontend. When adding a feature, start with how a TypeScript developer would write it. Keep Blasto’s precise integers, checked operations and explicit handling of missing values. The parser generates safe Rust and Rust builds native code or WebAssembly. Compiling a Blasto program requires no Node.js installation. We never execute model-generated JavaScript.
 

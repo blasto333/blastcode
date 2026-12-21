@@ -1,4 +1,5 @@
 import { site_header } from "./navigation.blasto";
+import { seats } from "./tour.blasto";
 
 // Run this file with the development compiler to print the whole page.
 function main(): void {
@@ -32,13 +33,13 @@ function page_head(): string {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#faf9f4">
-  <title>Blasto — Your app should outlast the chat</title>
-  <meta name="description" content="Build fast apps with Blasto. Our goal is to turn your decisions into tests that travel with your project, even when you switch AI models or rewrite the code.">
+  <title>Blasto — Keep your rules when code changes</title>
+  <meta name="description" content="Build fast apps in Blasto. See how a business rule becomes a test that catches mistakes when you or an AI change the code.">
   <meta property="og:site_name" content="Blasto">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://blasto.dev/">
-  <meta property="og:title" content="Blasto — Your app should outlast the chat">
-  <meta property="og:description" content="Build fast apps with Blasto. Our goal is to turn your decisions into tests that travel with your project, even when you switch AI models or rewrite the code.">
+  <meta property="og:title" content="Blasto — Keep your rules when code changes">
+  <meta property="og:description" content="Build fast apps in Blasto. See how a business rule becomes a test that catches mistakes when you or an AI change the code.">
   <meta property="og:image" content="https://blasto.dev/blasto-social.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -77,11 +78,11 @@ function hero(): string {
     return `    <section class="wrap hero" aria-labelledby="title">
       <div>
         <div class="eyebrow"><i></i> Open source <span>/</span> Early preview</div>
-        <h1 id="title">Your app should<br><em>outlast the chat.</em></h1>
-        <p>Blasto is a programming language for building fast apps. Our goal is to turn the decisions you make with AI into tests that stay with your project, even when you switch models or rewrite the code.</p>
+        <h1 id="title">Change the code.<br><em>Keep your rules.</em></h1>
+        <p>Blasto is a programming language for building fast apps. Our goal is to help AI spot missing business rules and ask you what should happen. Your answers become tests that catch mistakes before customers do.</p>
         <div class="actions">
-          <a class="button primary" href="#examples">Try Blasto <span aria-hidden="true">↓</span></a>
-          <a class="button outline" href="#install">Install Blasto</a>
+          <a class="button primary" href="#projects">See how it works <span aria-hidden="true">↓</span></a>
+          <a class="button outline" href="#examples">Try Blasto</a>
           <a class="textlink" href="/blasto-vision.pdf">One-page PDF <span aria-hidden="true">↓</span></a>
         </div>
       </div>
@@ -90,7 +91,7 @@ function hero(): string {
           <source src="/blasto.mp4" type="video/mp4">
           <a href="/blasto.mp4">Download the video</a>
         </video>
-        <figcaption><span>Our vision · 32 sec</span><a href="#projects">Explore the vision <span aria-hidden="true">↓</span></a></figcaption>
+        <figcaption><span>Our vision · 32 sec</span><a href="#projects">Follow one business rule <span aria-hidden="true">↓</span></a></figcaption>
         <span id="film-description" hidden>A light bulb appears to an instrumental beat. Start with an idea. Code by hand or vibe code. Blasto AI asks what you mean. Your answers become tests in Blasto Spec. Build a fast app in Blasto for native code or WebAssembly. Change it. Test it again. You decide what ships.</span>
       </figure>
     </section>`;
@@ -111,20 +112,21 @@ function project(name: string, stage: string, detail: string): string {
 test(project("A & B", "In progress", "Save <one> rule").includes("A &amp; B") === true);
 test(project("Blasto", "Today", "Save <one> rule").includes("&lt;one&gt;") === true);
 
-// Three snapshots of the example app. The site never runs a visitor's code.
-function class_snapshot(guests: u32, display: string, check: string): string {
-    const seats = [guests > 0, guests > 1, guests > 2, guests > 3, guests > 4];
-    return html.template(`<div class="class-seats" aria-hidden="true">
-            {% for taken in seats %}{% if taken %}<span class="taken">✓</span>{% else %}<span></span>{% endif %}{% endfor %}
-          </div>
-          <div>
-            <strong>{{ display }}</strong>
-            <p>{{ guests }} of 5 checked in. {{ check }}</p>
-          </div>`);
+// Show what happens if a rewrite counts only paying guests.
+function booking(guests: u32, staff: u32, group: string): string {
+    const required = seats(guests, staff);
+    const mismatch = guests !== required;
+    return html.template(`<div class="booking">
+          <p>{{ group }}</p>
+          <p>App reserves <strong>{{ guests }} seats</strong></p>
+          <p>Rule requires <strong>{{ required }} seats</strong></p>
+          {% if mismatch %}<strong class="fails">Too few seats</strong>{% else %}<strong class="passes">Count matches</strong>{% endif %}
+        </div>`);
 }
 
-test(class_snapshot(0, "A & B", "<check>").includes("A &amp; B") === true);
-test(class_snapshot(2, "Class", "<check>").includes("&lt;check&gt;") === true);
+test(booking(3, 1, "A & B").includes("A &amp; B") === true);
+test(booking(4, 2, "Group").includes("Too few seats") === true);
+test(booking(2, 0, "Group").includes("Count matches") === true);
 
 // Fixed sample data. The page never looks up an account or starts a job.
 function vibe_task(task: string, service: string, detail: string): string {
@@ -137,59 +139,37 @@ test(vibe_task("Class", "<service>", "<note>").includes("&lt;note&gt;") === true
 function projects(): string {
     return [
         `    <section class="wrap block projects" id="projects" aria-labelledby="projects-title">
-      <div class="eyebrow"><i></i> The vision <span>/</span> One app, three tools</div>
-      <h2 id="projects-title">Who gets the next seat?</h2>
-      <p class="vision-intro">Imagine you run a pottery studio. You ask AI to add a waiting list to your booking app. A student cancels. Should the first person in line get the spot, or should everyone get a chance to claim it?</p>
+      <div class="eyebrow"><i></i> The vision <span>/</span> One business rule</div>
+      <h2 id="projects-title">Three tickets. Four seats.</h2>
+      <p class="vision-intro">You run a bus tour. Three guests buy tickets. Their guide rides free. Your new booking app reserves three seats, so the guide has nowhere to sit.</p>
+      <p class="vision-intro"><strong>Your rule is to reserve a seat for everyone who rides.</strong></p>
       <ol>`,
-        project("Blasto AI", "01 / Assistant · Prototype", "The assistant asks who should get the offer. You decide, “Give the first person in line a chance to accept.”"),
-        project("Blasto Spec", "02 / Rules · Prototype", "Your answer becomes a test. If Kim joined the list before Sam, Kim should get the first offer."),
-        project("Blasto", "03 / Language · Available now", "Write the app in familiar TypeScript-style code. Build it for a computer, a server or a browser. The app can run without AI."),
+        project("Blasto AI", "01 / Ask · Prototype", "“Does the guide ride on the same bus?” That’s the question we want AI to ask before it assumes three tickets mean three seats."),
+        project("Blasto Spec", "02 / Record · Prototype", "You say yes. Save your answer with the app as examples anyone can check. Three guests and one guide need four seats. Four guests and two guides need six."),
+        project("Blasto", "03 / Build · Available now", "Write the booking app in Blasto. Run the tests when you change it. If a rewrite forgets the guide, you can catch the mistake before the bus arrives."),
         `</ol>
-      <p class="vision-close"><strong>A year later, you change how bookings work.</strong> A new developer or AI can run the same test. If Sam gets the offer first, you catch the mistake before anyone gets the wrong email.</p>
-      <p class="today"><strong>What works today?</strong> Our <a href="https://github.com/blasto333/blasto/tree/main/ai#rebuild-and-test-a-seat-counter">first experiment</a> rebuilt a seat counter from one sample rule and the class limits. The waiting list shows where we want to go next.</p>
+      <fieldset class="booking-demo">
+        <legend>Would you catch the mistake?</legend>
+        <p>Choose a group to test an app that counts only paying guests.</p>
+        <input type="radio" name="party" id="party-one" checked><label for="party-one">One guide</label>
+        <input type="radio" name="party" id="party-two"><label for="party-two">Two guides</label>
+        <input type="radio" name="party" id="party-none"><label for="party-none">No guide</label>
+        <div class="bookings" aria-live="polite" aria-atomic="true">`,
+        booking(3, 1, "3 guests + 1 guide"),
+        booking(4, 2, "4 guests + 2 guides"),
+        booking(2, 0, "2 guests alone"),
+        `</div>
+      </fieldset>
+      <p class="vision-close"><strong>Try the group without a guide.</strong> That test passes even with the bug. Checking a trip with a free rider exposes the problem.</p>
+      <p class="today"><strong>What works today?</strong> Our site uses <a href="https://github.com/blasto333/blasto/blob/main/website/tour.blasto">Blasto</a> to count riders. We check the three groups against <a href="https://github.com/blasto333/blasto/blob/main/website/spec/tour.json">the saved rule</a> with the preview of Blasto Spec. The AI conversation is an illustration.</p>
       <div class="vision-links">
-        <a class="textlink" href="#site-spec">See this site’s spec <span aria-hidden="true">↓</span></a>
-        <a class="textlink" href="#walkthrough">See how AI helps fix a bug <span aria-hidden="true">→</span></a>
+        <a class="textlink" href="#walkthrough">See how to fix the booking app <span aria-hidden="true">→</span></a>
+        <a class="textlink" href="#site-spec">See what else we test <span aria-hidden="true">↓</span></a>
       </div>
-      <details id="class-example" hidden>
-        <summary>Try a class check-in example</summary>
-        <div id="class-tour">
-        <p class="class-note">Five seats. Two arrivals should leave three open seats. Check everyone in to see what the assistant asks.</p>
-        <div role="status" aria-atomic="true">
-          <div data-action="Check in two">`,
-        class_snapshot(0, "5 seats left", "Matches the first example in Blasto Spec."),
-        `</div>
-          <div data-action="Check in three more" hidden>`,
-        class_snapshot(2, "3 seats left", "Matches the teacher’s rule in Blasto Spec."),
-        `</div>
-          <div data-action="Start over" hidden>`,
-        class_snapshot(5, "Class full", "The teacher hasn’t set a rule for this yet."),
-        `</div>
-        </div>
-        <button type="button" class="button primary"></button>
-        <details hidden>
-          <summary><span>Review question</span><span>Decide later</span></summary>
-          <p><strong>Blasto AI</strong> · What should the app show when all five seats are taken?</p>
-          <label for="class-left">Seats left after five arrivals</label>
-          <select id="class-left" autocomplete="off">
-            <option value="">Choose a number</option>
-            <option>0 seats left</option>
-            <option>1 seat left</option>
-            <option>2 seats left</option>
-            <option>3 seats left</option>
-            <option>4 seats left</option>
-            <option>5 seats left</option>
-          </select>
-          <output for="class-left" id="class-draft"></output>
-          <p>The teacher decides separately what the message says and whether to offer a waiting list.</p>
-        </details>
-        <p class="class-note">This illustration uses a saved suggestion. It runs no model and saves no answers.</p>
-        </div>
-      </details>
       <section id="vibe" aria-labelledby="vibe-title">
         <div>
           <div class="eyebrow"><i></i> Blasto Vibe <span>/</span> Planned</div>
-          <h2 id="vibe-title">One place for all your apps.</h2>
+          <h2 id="vibe-title">One place for your rules, code and AI.</h2>
           <p class="vibe-hosts">You’ll run Blasto Vibe in your own account. We’re planning a Deploy to Cloudflare button and a simple Docker Compose setup for your server.</p>
           <a class="vibe-story" href="/blog/the-last-table/">
             <img loading="lazy" src="/vibe/dinner.jpg" width="1122" height="1402" alt="">
@@ -198,9 +178,9 @@ function projects(): string {
           </a>
         </div>
         <div>
-          <p>Bring your own AI and keep your editor. Choose an app and Blasto Vibe would bring up the tools and connections for your next task. Try switching tasks below.</p>
+          <p>Open your app in Blasto Vibe and see which rules a change affects, what failed and what still needs your decision. Bring your own AI and keep your editor.</p>
           <fieldset class="vibe-sample">
-            <legend>Alder &amp; Ember · Example</legend>
+            <legend>A restaurant project · Example</legend>
             <input type="radio" name="vibe-task" id="vibe-develop"><label for="vibe-develop">Develop</label>
             <input type="radio" name="vibe-task" id="vibe-build" checked><label for="vibe-build">Build</label>
             <input type="radio" name="vibe-task" id="vibe-deploy"><label for="vibe-deploy">Deploy</label>
@@ -210,8 +190,8 @@ function projects(): string {
         vibe_task("Restaurant site", "Cloudflare · Connected", "Review the site before going live. Only the approved job would get the app’s Dining site key."),
         `</div>
           </fieldset>
-          <p>Each app would list its connections, dependencies and secret names. You could keep a key private to one app or share it from a group or your account. The AI never needs the key itself.</p>
-          <p>Start with one rule. Our goal is to rebuild a feature or the whole app from its rules and test the result independently. AI could try a fix on a copy. <strong>You decide what goes live.</strong></p>
+          <p>Switch tasks to see which services the restaurant would need. Each app would list its connections and the names of its keys. The keys themselves stay private.</p>
+          <p>Start with one rule. Over time, our goal is to let you rebuild a feature or the whole app from those rules and test the result independently. <strong>You decide what goes live.</strong></p>
           <div class="vision-links">
             <a class="textlink" href="https://github.com/blasto333/blasto/tree/main/ai#review-an-apps-services">Try it offline <span aria-hidden="true">→</span></a>
             <a class="textlink" href="https://github.com/blasto333/blasto/blob/main/GOALS.md">Full vision <span aria-hidden="true">→</span></a>
@@ -238,8 +218,8 @@ function walkthrough(): string {
         `    <section class="wrap block tour" id="walkthrough" aria-labelledby="tour-title">
       <div class="tour-intro">
         <a class="textlink" href="#film">↑ Back to the video</a>
-        <h2 id="tour-title">One missing seat.<br>One simple fix.</h2>
-        <p>Three guests book a tour. The app saves three seats. Where does the guide sit?</p>
+        <h2 id="tour-title">Fix the booking app.</h2>
+        <p>The app counts tickets. Your rule counts riders. See how a saved AI suggestion can fix the count on a copy of the code.</p>
         <div class="tour-steps" role="group" aria-label="Choose a step">
 `,
         step("1", "seat-count", "Spot the bug"),
@@ -251,7 +231,7 @@ function walkthrough(): string {
       </div>
       <div>
         <div class="tour-window">
-          <div class="tour-bar"><img src="/mark.svg" width="23" height="21" alt=""> tickets.blasto <span>Example only</span></div>
+          <div class="tour-bar"><img src="/mark.svg" width="23" height="21" alt=""> seats.blasto <span>Example only</span></div>
           <div aria-live="polite" aria-atomic="true" class="tour-screen">
             <article id="seat-count">
               <h3>The guide needs a seat, too.</h3>
@@ -267,12 +247,12 @@ function walkthrough(): string {
             <article id="seat-request" hidden>
               <h3>You choose when AI steps in.</h3>
               <div class="tour-action"><span>✓ &nbsp; Try a fix</span><span>✓ &nbsp; Auto PR</span></div>
-              <p>The project owner picks <strong>Try a fix</strong> on GitHub. Blasto shows AI the broken calculation and a failed test. AI suggests counting staff along with guests.</p>
+              <p>The saved suggestion counts the guides, too. On an eligible project, the owner can choose <strong>Try a fix</strong> on GitHub to ask AI for a suggestion.</p>
             </article>
             <article id="seat-check" hidden>
               <h3>Will it work for other groups?</h3>
               <ul class="tour-checks">
-                <li>2 staff, no guests <b>✓ &nbsp;2 seats</b></li>
+                <li>2 guests, no guide <b>✓ &nbsp;2 seats</b></li>
                 <li>3 guests, 1 guide <b>✓ &nbsp;4 seats</b></li>
                 <li>4 guests, 2 guides <b>✓ &nbsp;6 seats</b></li>
               </ul>
@@ -284,7 +264,7 @@ function walkthrough(): string {
                 <div><svg aria-hidden="true" width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="4" cy="4" r="2"/><circle cx="4" cy="14" r="2"/><circle cx="14" cy="14" r="2"/><path d="M4 6v6M14 12V7q0-3-3-3H9m2.5-2.5L9 4l2.5 2.5"/></svg>Count staff seats <small>Draft</small></div>
                 <code>− &nbsp;return guests;</code><code>+ &nbsp;return guests + staff;</code>
               </div>
-              <p>After a second check, Blasto opens a draft <strong>pull request (PR)</strong>. That’s a proposed change. Your app still runs the original code.</p>
+              <p>With Auto PR enabled, a second successful check can open a draft <strong>pull request (PR)</strong>. That’s a proposed change. Your live app stays the same.</p>
             </article>
             <article id="seat-review" hidden>
               <h3>You decide what goes live.</h3>
@@ -298,7 +278,7 @@ function walkthrough(): string {
             <button type="button" id="next-step">Next →</button>
           </div>
         </div>
-        <p class="tour-note">This example uses a saved fix. <a href="/docs/#send-a-fix-for-review-on-github">How Auto PR works</a> · <a href="/docs/#find-a-missing-test">Find a missing test</a></p>
+        <p class="tour-note">Try this <a href="https://github.com/blasto333/blasto/blob/main/docs/CHANGE_REVIEW.md">saved fix locally</a>. The GitHub steps are an illustration. This example cannot open a PR. <a href="/docs/#send-a-fix-for-review-on-github">How Auto PR works</a> · <a href="/docs/#find-a-missing-test">Find a missing test</a></p>
         <p class="tour-note"><a href="/docs/#connect-ai-and-open-a-draft-pr">Connect AI and GitHub</a> to open a draft when a test repeats a crash. <a href="/docs/#check-a-browser-failure">Try the missing seat in a browser test</a> or <a href="/docs/#spot-a-server-problem">save a server alert for review</a>.</p>
       </div>
     </section>`
@@ -352,9 +332,9 @@ function examples(): string {
       </form>
       <aside id="site-spec" aria-labelledby="site-spec-title">
         <div class="eyebrow"><i></i> Blasto Spec <span>/</span> Draft</div>
-        <h3 id="site-spec-title">This site has a spec.</h3>
-        <p>A spec says what should happen. Try <strong>cart.blasto</strong> above. Three $5 items should cost <strong>$15</strong>. An empty cart should cost <strong>$0</strong>.</p>
-        <p>We check the cart and the <a href="/cloudflare/">Cloudflare greeting</a> when we build this site. Those checks cover just two parts of the site.</p>
+        <h3 id="site-spec-title">What should your cart charge?</h3>
+        <p>Try <strong>cart.blasto</strong> above. Three $5 items should cost <strong>$15</strong>. An empty cart should cost <strong>$0</strong>. The site’s spec records both totals so we can check them after every change.</p>
+        <p>We check the cart, the tour and the <a href="/cloudflare/">Cloudflare greeting</a> before publishing the site. Each check covers only the examples we recorded.</p>
         <p>Building from source? <a href="/docs/#check-a-spec-offline">Try <code>blasto spec check</code></a> in the preview after 0.5.0.</p>
         <div class="vision-links">
           <a class="textlink" href="https://github.com/blasto333/blasto/tree/main/website/spec">Read the site spec <span aria-hidden="true">→</span></a>
@@ -372,7 +352,7 @@ function repair(): string {
       <div>
         <div class="eyebrow"><b>02</b> / AI repair</div>
         <h2 id="repair-title">From a failing test to a fix.</h2>
-        <p>Three items at $5 each. The cart says $8. A test expects $15. Select <strong>Saved fix</strong> to see the one-line change a model suggested.</p>
+        <p>One version of the cart adds 5 and 3. It charges $8 instead of $15. That’s $7 lost on one order. Select <strong>Saved fix</strong> to see the change a model suggested.</p>
         <p>This example runs offline.</p>
         <p>The <a href="https://github.com/blasto333/blasto#install-from-source">development build</a> can <a href="/docs/#find-a-small-example-to-review">show where two fixes disagree</a>. You choose the right answer and <a href="/docs/#keep-the-example-as-a-test">save it as a test</a>.</p>
         <a class="textlink" href="/docs/#fix-a-bug-with-a-local-model">Ask a local model with Ollama <span aria-hidden="true">→</span></a>

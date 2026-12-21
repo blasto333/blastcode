@@ -1,42 +1,26 @@
-# Blasto · Your app should outlast the chat
+# Blasto · Change the code. Keep your rules.
 
-**Could you hand your app to a different AI a year from now and still trust it to keep the promises you made today?**
+**Software can run perfectly and still get your business wrong.** Imagine booking a bus for three paying guests and a guide who rides free. A program that reserves one seat per ticket leaves the guide behind.
+
+We want to help you catch that missing rule while you’re building the app. Once you decide that everyone riding needs a seat, the project should remember it. A new developer, another AI or a rewrite should have the same test to run.
 
 [Read the one-page PDF](website/public/blasto-vision.pdf) · [See the vision on blasto.dev](https://blasto.dev/#projects) · [Follow daily progress](https://blasto.dev/updates/) · [Subscribe via RSS](https://blasto.dev/updates/feed.xml)
 
-## How Blasto started
-
-I was having dinner with my friend Charlie when, out of nowhere, he suggested I build my own programming language.
-
-So I did. I called it Blasto.
-
-I wanted a fast language that felt familiar to developers and made sense to small AI models. In our Slack conversations, developer [Serhii Antifieiev](https://github.com/serhii-antifieiev) encouraged me to settle on the syntax early. I started thinking about a harder question. How do you know the AI built what you actually meant?
-
-[We tried six small models](benchmarks/open-model/typescript/). In one experiment, we made two changes to the language and tried the same AI answers again. Seven more programs compiled. All seven still failed their tests.
-
-Those conversations with Serhii helped me see why Blasto had to grow beyond a language. You can spend an hour deciding who gets the last seat in a class. AI can write the code in seconds. **What happens to that hour of thinking when someone rewrites the app?**
-
-I want to keep the decision with the project. Say a pottery teacher wants the first person on the waiting list to get the first offer. If Kim joined before Sam, we should be able to check that Kim gets the offer first, even if someone rebuilds the app from scratch. That’s the idea behind Blasto AI and Blasto Spec.
-
-— Chris Muench, creator of Blasto
-
-The waiting list is where we want to go. The [seat counter](ai/README.md#rebuild-and-test-a-seat-counter) is a first step you can try today.
-
 ## How the three projects fit together
 
-**Blasto AI** helps you work out what you mean. Imagine an assistant that notices a choice you haven’t made yet, shows why it matters and asks before guessing. As you change the app, it can help you understand what changed and suggest a fix.
+1. **Blasto AI would surface an assumption.** “Does the guide ride on the same bus?” If you say yes, the booking needs four seats. If the guide meets the group there, three could be right. The person who runs the tour knows which rule applies.
+2. **Blasto Spec records the answer.** Save a plain-language rule with [examples a computer can check](website/spec/tour.json). Three guests and one guide need four seats. Four guests and two guides need six. A group of two without a guide needs two.
+3. **Blasto runs the code.** Use a familiar TypeScript-style language to build a fast app. It compiles through safe Rust to native code or WebAssembly and can run offline without a model or API key. [See the targets.](#one-codebase-optimized-for-each-target)
 
-**Blasto Spec** describes how software should work in a format a computer can read. Our goal is for a new team or AI to [rebuild the code from the spec and test it independently](PLAN.md#rebuild-and-test-from-spec), even in a different programming language. The code can change. You decide when the rules change.
+**Why keep the rule separately?** A year later, someone rewrites the app and counts paid tickets again. Their tests use only guests traveling alone. Everything passes. Run your saved examples and you see the problem immediately. The app booked three seats for four riders.
 
-**Blasto** is a general-purpose programming language for building fast apps. We’re designing it for developers and small AI models to read, write and repair. Its TypeScript-style syntax compiles through safe Rust to native code or WebAssembly. The finished app can run offline without a model or an API key. [See where it runs and what’s planned.](#one-codebase-optimized-for-each-target)
+**Try it today.** [Switch groups on the website](https://blasto.dev/#projects). The [source preview](website/spec/README.md#check-the-tour-booking) checks three examples on native and WebAssembly builds. The question above is illustrative. The [assistant experiment](ai/README.md#ask-a-question-without-sharing-the-app) uses saved suggestions in a different example.
 
-Together, these projects point toward **self-healing software you control**. A failure could lead to a proposed fix, a replay of the original problem and a review showing which promises still hold. You could change the code, the model or the entire technology behind your product without starting over. Whether you vibe code or build software for a living, you decide what ships.
-
-Today you can use the language independently and [test a proposed repair](docs/language/fix.md) on a copy. Spec and the assistant are early source previews. They work with a few small examples and saved suggestions. A passing example covers the case you checked. It cannot guarantee every future change.
+**Our goal is to help software recover without losing your decisions.** When a check fails, AI could propose a fix. Blasto can already [try a saved fix on a copy](docs/CHANGE_REVIEW.md). You decide what ships. Eventually a team should be able to [rebuild a feature or a whole app from its rules](PLAN.md#rebuild-and-test-from-spec) and independently check the result. A passing test covers the example you gave it.
 
 ### Blasto Vibe
 
-**Bring your own AI. Build and manage your apps in one place.** [Blasto Vibe](PLAN.md#blasto-vibe) is our plan for a private control plane for AI-built software. Open one dashboard to see what’s running, what changed and what’s ready to ship across all your projects.
+**Bring your own AI. Build and manage your apps in one place.** [Blasto Vibe](PLAN.md#blasto-vibe) is our plan for a private workspace you run yourself. Open one dashboard to see what’s running, what changed and what’s ready to ship across all your projects.
 
 Imagine opening a browser and picking up any app you’ve built, even a year after the last chat. If you’re vibe coding, describe a change and try it in a private preview. If you’re a developer, open the same project, edit the source, run the tests and review the pull request. Switch between the two whenever you like.
 
@@ -74,7 +58,7 @@ We started with [two parts of our own website](website/spec/). A browser should 
 | **Blasto Spec** | Check the teacher’s examples [step by step](ai/README.md#check-each-step). After Undo there should be four seats left. Another language can use the same examples. |
 | **Blasto AI** | [Review one question offline](ai/README.md). Start with a fixed description and saved suggestions. Skip cases already covered or set aside. Draft examples from the teacher’s answers. |
 
-**What should the app show when all five seats are taken?** The sample app says **Class full**. The teacher may want a waiting list. Only the teacher can settle that question. The two baseline examples cover an empty room and two arrivals.
+**Five students have arrived. Zero seats remain.** A sixth visitor sees **Class full**. Should the app also invite that visitor to join a waiting list? The teacher decides. The current examples check counts. They cannot answer that question.
 
 Our goal is to help you build a new app or improve one you already use. Start with a [report from the app](ai/README.md#inspect-an-existing-app). If a count is wrong, the assistant points it out first. When the examples pass, it can ask about a missing case. For the class and shop, it can [draft a specification](ai/README.md#draft-a-specification-from-decisions) from your answers. Compare the next version with the same rules. Keep [undecided questions](ai/QUESTIONS.md) open. [See the plan](PLAN.md#three-independent-projects).
 
@@ -222,3 +206,19 @@ We pair TypeScript’s familiar syntax with Rust’s memory checks, Go’s built
 ## How we'll know whether this helps
 
 Give several models the same 50 bugs. Compare replacing a whole function with changing one expression. Count every retry and check each answer against extra tests the model never saw. Our goal is to use 25% fewer tokens per successful fix while passing at least as many of those tests. See the [engineering plan](PLAN.md) for the experiments.
+
+## How Blasto started
+
+I was having dinner with my friend Charlie when, out of nowhere, he suggested I build my own programming language.
+
+So I did. I called it Blasto.
+
+I wanted a fast language that felt familiar to developers and made sense to small AI models. In our Slack conversations, developer [Serhii Antifieiev](https://github.com/serhii-antifieiev) encouraged me to settle on the syntax early. I started thinking about a harder question. How do you know the AI built what you actually meant?
+
+[We tried six small models](benchmarks/open-model/typescript/). In one experiment, we made two changes to the language and tried the same AI answers again. Seven more programs compiled. All seven still failed their tests.
+
+Those conversations with Serhii helped me see why Blasto had to grow beyond a language. AI can write the code in seconds. It can take an hour to decide which rules that code should follow. **What happens to that hour of thinking when someone rewrites the app?**
+
+I want that work to stay with the project. The guide’s free ride is exactly the sort of detail a developer can miss and a business owner can explain in a sentence.
+
+— Chris Muench, creator of Blasto

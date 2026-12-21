@@ -4,7 +4,7 @@
 
 ## Project overview
 
-Blasto 0.5.0 compiles TypeScript-style `.blasto` files through safe Rust to native code or WebAssembly. The 0.4.0 compiler cannot run the 0.5.0 examples.
+Build a fast app and keep its business rules in tests. If an AI suggests a fix, try it on a copy before you accept it. Blasto 0.5.0 compiles TypeScript-style `.blasto` files through safe Rust to native code or WebAssembly. The 0.4.0 compiler cannot run the 0.5.0 examples.
 
 Start with a single `.blasto` file. Use `blasto check` for diagnostics, `blasto run` to compile and run a project, and `blasto build` to save a native executable. WebAssembly commands target WASI Preview 1 and require the Rust `wasm32-wasip1` target and a compatible runtime.
 
@@ -12,7 +12,7 @@ Start with a single `.blasto` file. Use `blasto check` for diagnostics, `blasto 
 
 ### GitHub About
 
-Write Blasto with TypeScript-style syntax. Compile through safe Rust to native code or WebAssembly. Test AI suggestions on both targets before you keep them.
+Build fast apps in a TypeScript-style language. Test an AI fix against your business rules on native and WebAssembly builds before you accept it.
 
 **Website** [blasto.dev](https://blasto.dev)
 

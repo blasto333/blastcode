@@ -1,6 +1,6 @@
 # The first spec for blasto.dev
 
-**Draft for review.** A spec describes what people should be able to count on. We started with the cart and the greeting on [this website](../). The [Alder & Ember walkthrough](../../docs/showcases/steakhouse.md) adds three rules for a fictional steakhouse. You can test each rule independently.
+**Draft for review.** A spec describes what people should be able to count on. The [homepage](../home.blasto) shows how a tour operator can catch a missing seat. You can also check the cart and greeting on [this website](../). The [Alder & Ember walkthrough](../../docs/showcases/steakhouse.md) adds three rules for a fictional steakhouse. You can test each rule independently.
 
 [Full Blasto project](../../README.md) · [Three projects, one vision](../../GOALS.md) · [Homepage source](../home.blasto) · [Blasto Spec PR](https://github.com/blasto333/blasto/pull/137)
 
@@ -10,12 +10,34 @@ Understand the three projects, try a real program without an account, see what g
 
 | Part of the site | How we check it today |
 | --- | --- |
+| Tour bookings | [Three groups with and without guides](#check-the-tour-booking) |
 | Browser cart and greeting requests | Eight examples across the cart and greeting drafts |
 | Reserve link and private test build | [Four examples per rule](#check-the-reserve-link-and-a-private-build) |
 | Last table at Alder & Ember | [Three counts on native and WASI](#count-confirmations-for-the-last-table) |
 | Homepage, links, programs and examples | [Documentation tests](../test-docs.mjs) and browser checks |
 | Video, keyboard controls and small screens | [Playback and layout review](../README.md) |
 | Availability of the live service | Outside this offline draft |
+
+## Check the tour booking
+
+Three people buy tickets. One guide rides free. The booking app reserves three seats and leaves the guide behind. **Reserve one seat for everyone who rides.** The [spec](tour.json) records that business rule in examples. The [Blasto code](../tour.blasto) calculates the number of seats.
+
+| Riders | App counting tickets | Seats required |
+| --- | --- | --- |
+| Three guests and one guide | 3 | 4 |
+| Four guests and two guides | 4 | 6 |
+| Two guests without a guide | 2 | 2 |
+
+If you tested only the last trip, you’d miss the bug. The [offline check](../test-tour.mjs) reproduces both failures in the [original example](../../examples/repair/seats.blasto). It then compares the corrected counts on native and WebAssembly builds with the saved answers.
+
+From the repository root, use the source preview after 0.5.0 with Rust 1.88, the `wasm32-wasip1` target and Node 24.
+
+```sh
+cargo build --release --locked
+node website/test-tour.mjs
+```
+
+Expect `Blasto Spec checked 3 tour examples on native and WASI.` These checks cover seat counts. They don’t reserve a bus, check payment or call AI. [Try the saved fix separately](../../docs/CHANGE_REVIEW.md).
 
 ## Check the Reserve link and a private build
 
