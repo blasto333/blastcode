@@ -102,6 +102,9 @@ pub struct Translation {
     pub records: Vec<Record>,
     pub routes: Vec<Route>,
     pub has_loops: bool,
+    // A list slice charges for copied items. The same spelling on a string
+    // must not turn a loop-free program into a loop for repair eligibility.
+    pub(crate) uses_loop_budget: bool,
     /// First native-only parallel operation, for target diagnostics.
     pub parallel_at: Option<(usize, usize)>,
     pub has_mutation: bool,
@@ -404,6 +407,7 @@ fn generate_with_text(
             // The first top-level === separates the two sides. The expected
             // value can be any expression, including a ternary or a comparison.
             let got = parser.logical(0, false)?;
+            let got = parser.read_slice(got);
             let expr = source[start..parser.token_end].to_owned();
             parser.expect("===")?;
             let expected_start = parser.offset();
@@ -535,6 +539,9 @@ fn generate_with_text(
     if parser.conversions {
         output.runtime(include_str!("conversions.rs.template"));
     }
+    if parser.last_slice.is_some() {
+        output.runtime(include_str!("slice.rs.template"));
+    }
     if parser.builtins {
         output.runtime(include_str!("builtins.rs.template"));
         if parser.encodes_json {
@@ -564,6 +571,7 @@ fn generate_with_text(
     }
     output.handles_failure = parser.handles_failure;
     output.has_loops |= parser.template_loops;
+    output.uses_loop_budget = output.has_loops || parser.last_slice.is_some();
     if owned
         || parser.list_items > 0
         || parser.list_ops
@@ -605,7 +613,7 @@ fn generate_with_text(
         }
         for (index, (got, want)) in comparisons.into_iter().enumerate() {
             let line = output.tests[index].line;
-            if run_tests && output.has_loops {
+            if run_tests && output.uses_loop_budget {
                 output.emit(line, "    BLASTO_REMAINING.set(BLASTO_LIMIT);");
             }
             if probe == Some(FixProbe::Detect) {
@@ -636,7 +644,7 @@ fn generate_with_text(
         }
         output.emit(1, "}");
     }
-    if output.has_loops {
+    if output.uses_loop_budget {
         output.parallel_at = parser.parallel_at;
         output.runtime(if output.parallel_at.is_some() {
             include_str!("parallel.rs.template")
@@ -831,6 +839,8 @@ struct Parser<'a> {
     list_items: usize,
     list_ops: bool,
     builtins: bool,
+    // End of the most recent slice call, including surrounding parentheses.
+    last_slice: Option<usize>,
     conversions: bool,
     numeric_only: bool,
     encodes_json: bool,
@@ -887,6 +897,7 @@ impl<'a> Parser<'a> {
             list_items: 0,
             list_ops: false,
             builtins: false,
+            last_slice: None,
             conversions: false,
             numeric_only: mode == Mode::Replacement,
             encodes_json: false,

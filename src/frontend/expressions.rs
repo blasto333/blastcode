@@ -8,14 +8,38 @@ pub(super) enum Guard {
 
 impl<'a> Parser<'a> {
     pub(super) fn expression(&mut self, depth: usize) -> Parsed<String> {
+        let value = self.initializer(depth)?;
+        Ok(self.read_slice(value))
+    }
+
+    // A binding or a for...of loop must keep the owner of a freshly copied
+    // list alive. Other expressions read a slice like any named value.
+    pub(super) fn initializer(&mut self, depth: usize) -> Parsed<String> {
         let condition = self.logical(depth, true)?;
         if self.mode != Mode::Replacement && self.take("?") {
-            let yes = self.expression(depth + 1)?;
+            let yes = self.initializer(depth + 1)?;
+            let sliced = self.last_slice == Some(self.token_end);
             self.expect(":")?;
-            let no = self.expression(depth + 1)?;
+            let no = self.initializer(depth + 1)?;
+            if sliced || self.last_slice == Some(self.token_end) {
+                // Keep a selected copy alive. An ordinary list stays borrowed
+                // and is never subjected to the limits on a new copy.
+                self.last_slice = Some(self.token_end);
+                return Ok(format!(
+                    "(if {condition} {{ ({yes}).blasto_branch() }} else {{ ({no}).blasto_branch() }})"
+                ));
+            }
             return Ok(format!("(if {condition} {{ {yes} }} else {{ {no} }})"));
         }
         Ok(condition)
+    }
+
+    pub(super) fn read_slice(&self, value: String) -> String {
+        if self.last_slice == Some(self.token_end) {
+            format!("({value}).blasto_read()")
+        } else {
+            value
+        }
     }
 
     pub(super) fn logical(&mut self, depth: usize, allow_equality: bool) -> Parsed<String> {
@@ -50,8 +74,11 @@ impl<'a> Parser<'a> {
             if op == "===" && !allow_equality && self.rest.starts_with(op) {
                 return Ok(left);
             }
-            if self.take(op) {
+            if self.rest.starts_with(op) {
+                let left = self.read_slice(left);
+                self.expect(op)?;
                 let right = self.arithmetic(depth, None)?;
+                let right = self.read_slice(right);
                 let checked = match op {
                     "===" => "==",
                     "!==" => "!=",
@@ -181,6 +208,7 @@ impl<'a> Parser<'a> {
         }
         while self.rest.starts_with(['.', '[']) {
             self.term(depth)?;
+            value = self.read_slice(value);
             if self.take("[") {
                 self.list_ops = true;
                 let index = self.expression(depth + 1)?;
@@ -328,8 +356,12 @@ impl<'a> Parser<'a> {
             return self.list(depth);
         }
         if self.take("(") {
-            let inner = self.expression(depth + 1)?;
+            let inner = self.initializer(depth + 1)?;
+            let slice = self.last_slice == Some(self.token_end);
             self.expect(")")?;
+            if slice {
+                self.last_slice = Some(self.token_end);
+            }
             return Ok(format!("({inner})"));
         }
         if self.rest.starts_with("--") || self.rest.starts_with("++") {
@@ -607,6 +639,13 @@ impl<'a> Parser<'a> {
             ));
         }
         self.builtins = true;
+        if method == "slice" {
+            self.last_slice = Some(self.token_end);
+            return Ok(format!(
+                "({receiver}).blasto_slice({}, {})",
+                args[0], args[1]
+            ));
+        }
         args.insert(0, receiver);
         Ok(format!(
             "blasto_{}({})",
@@ -890,6 +929,38 @@ impl<'a> Parser<'a> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn slice_keeps_namespaces_and_evaluates_each_bound_once() {
+        let code = translate_docs(
+            r#"function main(): void {
+    const end = menu.slice(1, 2, 3);
+    const menu = ["Tea", "Milk"];
+    console.log(menu.slice(begin(), stop(end)).join(", "));
+}
+function menu.slice(a: u32, b: u32, c: u32): u32 { return b; }
+function begin(): u32 { return 0; }
+function stop(n: u32): u32 { return n; }"#,
+        )
+        .unwrap();
+        assert_eq!(code.declarations[0].calls, ["menu.slice", "begin", "stop"]);
+        assert_eq!(code.rust.matches("f_begin()").count(), 2); // definition and call
+        assert_eq!(code.rust.matches("f_stop(v_end").count(), 1);
+        assert_eq!(code.rust.matches(".blasto_slice(").count(), 1);
+        assert!(code.uses_loop_budget);
+        assert_eq!(code.lines.len(), code.rust.lines().count());
+    }
+
+    #[test]
+    fn text_slice_does_not_change_repair_scope() {
+        let code = translate(
+            r#"function initial(name: string): string { return name.slice(0, 1); }
+function main(): void { console.log(initial("Tea")); }"#,
+        )
+        .unwrap();
+        assert!(!code.has_loops);
+        assert!(crate::replay::require_expression_scope(&code).is_ok());
+    }
 
     #[test]
     fn callback_calls_and_template_calls_have_precise_spans() {

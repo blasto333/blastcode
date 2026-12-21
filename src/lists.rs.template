@@ -274,6 +274,7 @@ impl<T: BlastoItem> BlastoList<T> {
         }
     }
 
+    #[track_caller]
     fn from_items(items: &[T]) -> Self {
         let mut list = Self::new();
         for item in items {

@@ -237,7 +237,7 @@ impl<'a> Parser<'a> {
             } else if self.take("{") {
                 self.object_literal(0, ty)?
             } else {
-                self.expression(0)?
+                self.initializer(0)?
             };
             let value = if mutable {
                 // Mutable inferred arrays own their contents, so subsequent

@@ -324,6 +324,13 @@ fn catalog() -> Vec<Entry> {
             description: "Check for an item of the same type in an array.",
         },
         Entry {
+            name: "array.slice",
+            inputs: vec!["T[]".into(), "u32".into(), "u32".into()],
+            result: "T[]".into(),
+            example: r#"["Milk", "Bread", "Tea"].slice(0, 2).join(", ")"#,
+            description: "Copy items from start up to, but excluding, end. Positions past the list stop at its length.",
+        },
+        Entry {
             name: "array.map",
             inputs: vec!["T[]".into(), "(item: T) => U".into()],
             result: "U[]".into(),
@@ -418,7 +425,7 @@ mod tests {
     #[test]
     fn catalog_matches_the_compiler_and_contains_valid_examples() {
         let entries = catalog();
-        assert_eq!(entries.len(), TABLE.len() + 15);
+        assert_eq!(entries.len(), TABLE.len() + 16);
         assert!(entries.windows(2).all(|pair| pair[0].name < pair[1].name));
         for entry in entries {
             if let Some(function) = static_function(entry.name) {

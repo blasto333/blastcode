@@ -153,7 +153,7 @@ impl Route {
 fn dispatch(program: &mut Translation, signature: &str) {
     // Each handler runs synchronously on one thread. A new request starts
     // with a full budget even after the previous handler panicked.
-    let reset = if program.has_loops {
+    let reset = if program.uses_loop_budget {
         "BLASTO_REMAINING.set(BLASTO_LIMIT); "
     } else {
         ""

@@ -48,7 +48,13 @@ function reason(saved: string): string {
 }
 
 function reload(saved: string, mode: string): string {
-    if (mode === "ticket") {
+    if (mode === "preview") {
+        if (const items: Item[] = JSON.parse(saved)) {
+            const first = items.slice(0, 2);
+            items.push({ name: "Later", bought: false });
+            return JSON.stringify(first.map(item => item.name));
+        } else { return "null"; }
+    } else if (mode === "ticket") {
         if (const order: Order = JSON.parse(saved)) {
             const sizes: u8[] = [2, 4, 6];
             if (const size = sizes.find(n => n >= order.count)) {
@@ -153,6 +159,16 @@ try {
       }
     }
   }
+
+  // Validate every row, even when the preview shows only two. An empty
+  // shopping list differs from a damaged one. A later call can still succeed.
+  const milk = { name: 'Milk', bought: false }
+  const bread = { name: 'Bread', bought: true }
+  check(JSON.stringify([milk, bread, milk]), ['Milk', 'Bread'], 'preview')
+  check('[]', [], 'preview')
+  check('[', null, 'preview')
+  check(JSON.stringify([milk, bread, { bought: true }]), null, 'preview')
+  check(JSON.stringify([milk]), ['Milk'], 'preview')
 
   // One object must match the declared interface, even with reordered or escaped keys.
   const order = ' \t{"paid":false,"count":255,"\\u006eame":"Café \\ud83c\\udf75"}\n'

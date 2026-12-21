@@ -1,0 +1,101 @@
+// The receiver determines both the position type and the result. Keep signed
+// Unicode offsets for strings, and use the same u32 positions as list indexing.
+trait BlastoSlice {
+    type Position;
+    type Output;
+
+    #[track_caller]
+    fn blasto_slice(&self, start: Self::Position, end: Self::Position) -> Self::Output;
+}
+
+impl BlastoSlice for String {
+    type Position = i64;
+    type Output = String;
+
+    fn blasto_slice(&self, start: i64, end: i64) -> String {
+        blasto_text_range(self, start, end)
+    }
+}
+
+impl<T: BlastoItem> BlastoSlice for [T] {
+    type Position = u32;
+    type Output = BlastoList<T>;
+
+    #[track_caller]
+    fn blasto_slice(&self, start: u32, end: u32) -> Self::Output {
+        let end = (end as usize).min(self.len());
+        let start = (start as usize).min(end);
+        let selected = &self[start..end];
+        blasto_charge(selected.len() as i128);
+        BlastoList::from_items(selected)
+    }
+}
+
+impl<T: BlastoItem> BlastoMutable for BlastoList<T> {
+    type Owned = Self;
+
+    fn into_mutable(self) -> Self {
+        self
+    }
+}
+
+// A conditional can choose a copied list or a view into a named list.
+// Only an explicitly mutable binding needs to copy a borrowed branch.
+enum BlastoSelection<'a, T: BlastoItem> {
+    Copied(BlastoList<T>),
+    Borrowed(&'a [T]),
+}
+
+impl<T: BlastoItem> std::ops::Deref for BlastoSelection<'_, T> {
+    type Target = [T];
+
+    fn deref(&self) -> &Self::Target {
+        match self {
+            Self::Copied(list) => list,
+            Self::Borrowed(items) => items,
+        }
+    }
+}
+
+impl<T: BlastoItem> BlastoSelection<'_, T> {
+    fn blasto_read(&self) -> &[T] {
+        self
+    }
+}
+
+impl<T: BlastoItem> BlastoMutable for BlastoSelection<'_, T> {
+    type Owned = BlastoList<T>;
+
+    fn into_mutable(self) -> Self::Owned {
+        match self {
+            Self::Copied(list) => list,
+            Self::Borrowed(items) => BlastoList::from_items(items),
+        }
+    }
+}
+
+// String slices and other scalar values retain their ordinary type. A
+// nested selection already carries its owner or borrow.
+trait BlastoBranch: Sized {
+    fn blasto_branch(self) -> Self {
+        self
+    }
+}
+impl<T: BlastoItem> BlastoBranch for T {}
+impl<T: BlastoItem> BlastoBranch for BlastoSelection<'_, T> {}
+
+impl<T: BlastoItem> BlastoList<T> {
+    fn blasto_branch<'a>(self) -> BlastoSelection<'a, T> {
+        BlastoSelection::Copied(self)
+    }
+}
+
+trait BlastoBorrowBranch<T: BlastoItem> {
+    fn blasto_branch(&self) -> BlastoSelection<'_, T>;
+}
+
+impl<T: BlastoItem> BlastoBorrowBranch<T> for [T] {
+    fn blasto_branch(&self) -> BlastoSelection<'_, T> {
+        BlastoSelection::Borrowed(self)
+    }
+}

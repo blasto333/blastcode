@@ -3,6 +3,7 @@ mod backend;
 mod browser;
 mod builtins;
 mod connect;
+mod d1;
 mod diff;
 mod documentation;
 mod draft;
@@ -60,6 +61,7 @@ Usage:
   blasto new <directory>                   Create a project with src/main.blasto
   blasto connect github                   Sign in with GitHub CLI in your browser
   blasto connect ai <provider> <model>    Save a model name without calling it
+  blasto d1 <migrate|push|pull> ... --local  Store JSON with Wrangler. See blasto d1 --help
   blasto alerts --service name --handler name --revision COMMIT --queue DIR [--listen 4318 | --stdin]
   blasto doctor                            Check the native compiler and linker
   blasto doctor --target=cloudflare-workers <file.blasto> [--json]
@@ -668,6 +670,7 @@ fn cli() -> Result<ExitCode, String> {
         "map" => return project_map::execute(args.collect()),
         "spec" => return Ok(spec::execute(&args.collect::<Vec<_>>())),
         "diff" => return diff::execute(args.collect()),
+        "d1" => d1::execute(&args.collect::<Vec<_>>())?,
         "connect" => connect::execute(&args.collect::<Vec<_>>())?,
         "alerts" => {
             if !cfg!(any(target_os = "linux", target_os = "macos")) {

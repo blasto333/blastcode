@@ -70,6 +70,23 @@
       "tests": 0
     },
     {
+      "name": "shopping-list-preview",
+      "source": [
+        "function preview(names: string[]): string {",
+        "    return names.slice(0, 2).join(\", \");",
+        "}",
+        "test(preview([\"Milk\", \"Bread\", \"Tea\"]) === \"Milk, Bread\");",
+        "test(preview([\"Milk\"]) === \"Milk\");",
+        "function main(): void {",
+        "    const names = [\"Milk\", \"Bread\", \"Tea\"];",
+        "    console.log(preview(names));",
+        "    console.log(names.length);",
+        "}"
+      ],
+      "stdout": "Milk, Bread\n3\n",
+      "tests": 2
+    },
+    {
       "name": "menu",
       "source": [
         "interface Item { name: string; price: u32; }",
@@ -549,6 +566,36 @@
     }
   ],
   "reject": [
+    {
+      "name": "reject-list-slice-wrong-type",
+      "source": [
+        "function main(): void {",
+        "    const result = [1, 2].slice(0, false);",
+        "}"
+      ],
+      "code": "compile",
+      "line": 2
+    },
+    {
+      "name": "reject-list-slice-missing-end",
+      "source": [
+        "function main(): void {",
+        "    const result = [1, 2].slice(0);",
+        "}"
+      ],
+      "code": "parse",
+      "line": 2
+    },
+    {
+      "name": "reject-list-slice-signed",
+      "source": [
+        "function main(): void {",
+        "    const result = [1, 2].slice(i64(0), 1);",
+        "}"
+      ],
+      "code": "compile",
+      "line": 2
+    },
     {
       "name": "reject-find-without-fallback",
       "source": [

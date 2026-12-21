@@ -341,6 +341,33 @@ function main(): void {
 - You can pass a list of strings, booleans or records. Write tests directly in the file. Automatic expression repair skips files with list parameters.
 - A helper can read a list internally even when your program starts in `main`, a web route or a JavaScript call. Those entry points still take individual values.
 
+### Preview a shopping list
+
+**Source preview after 0.5.0.** Show the first two items, Milk and Bread. The full shopping list still has three items.
+
+```blasto
+function preview(names: string[]): string {
+    return names.slice(0, 2).join(", ");
+}
+test(preview(["Milk", "Bread", "Tea"]) === "Milk, Bread");
+test(preview(["Milk"]) === "Milk");
+function main(): void {
+    const names = ["Milk", "Bread", "Tea"];
+    console.log(preview(names));
+    console.log(names.length);
+}
+```
+
+```output
+Milk, Bread
+3
+```
+
+- `names.slice(start, end)` copies items in order. Count from zero and stop before `end`. Use two `u32` positions. To skip Milk and show Bread, write `names.slice(1, 2)`.
+- A position past the end stops at the list length. An empty list, equal positions or an end before the start gives an empty list. Check for a missing item when you read a position, as in `names.slice(0, 2)[0] ?? "Empty"`.
+- You can copy numbers, strings, booleans or records. Changing the original list leaves the copy alone. Each copied item counts toward the loop limit. The usual [list limits](https://blasto.dev/docs/#growable-list-limits) apply to the copy.
+- On a string, `.slice()` takes two `i64` positions. A negative position counts back from the end of the text.
+
 ### Reuse a helper on a list
 
 Print `Jo, Lee` on a guest list. [This example](https://github.com/blasto333/blasto/blob/main/examples/guest-names.blasto) trims extra spaces and skips a blank entry. Passing a helper by name is a **source preview after 0.5.0**.
@@ -1367,10 +1394,11 @@ product = atom { ("*" | "/" | "%") atom }
 atom    = ("-" | "!") atom | chain
 chain   = primary { "[" expr "]" | "." member }
 member  = name | ordinary_method args | "toString" "(" ")"
+        | "slice" "(" expr "," expr [ "," ] ")"
         | ("map" | "filter" | "some" | "every") "(" callback [ "," ] ")"
         | "parallelMap" "(" callback "," ("2" | "3" | "4" | "5" | "6" | "7" | "8") [ "," ] ")"
         | "reduce" "(" reducer "," expr [ "," ] ")"
-ordinary_method = ? method name other than toString or an array callback method ?
+ordinary_method = ? method name other than slice, toString or an array callback method ?
 args    = "(" [ expr { "," expr } [ "," ] ] ")"
 callback = helper_name | arrow
 reducer = helper_name | "(" arrow_item "," arrow_item ")" "=>" arrow_body
@@ -1383,7 +1411,7 @@ primary = decimal | string | template | "true" | "false" | name | list | "(" exp
         | object | call | conversion "(" expr ")"
 ```
 
-The compiler also checks types, scope and limits. A name in a test range must be the range variable. Only the entry file has a `main`. Use a typed list binding for `.split()`. Give `JSON.parse` a list type or, in the source preview after 0.5.0, an interface for one object. A guarded read or update needs a final `else`. Use `??` immediately after an index, `.charAt()`, `.find()` or `.findLast()`. The grammar includes the source previews `some`, `every`, `find`, `findLast`, `toString`, `import`, `export` and lower limits on GET inputs. A counted loop updates its own counter. Route names and response fields need double quotes.
+The compiler also checks types, scope and limits. A name in a test range must be the range variable. Only the entry file has a `main`. Use a typed list binding for `.split()`. Give `JSON.parse` a list type or, in the source preview after 0.5.0, an interface for one object. A guarded read or update needs a final `else`. Use `??` immediately after an index, `.charAt()`, `.find()` or `.findLast()`. The grammar includes the source previews `slice` on lists, `some`, `every`, `find`, `findLast`, `toString`, `import`, `export` and lower limits on GET inputs. A counted loop updates its own counter. Route names and response fields need double quotes.
 
 ## Diagnostics and limits
 
