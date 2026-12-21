@@ -179,6 +179,44 @@ function main(apples: u8, morning: u8, evening: u8): void {
     [['-8', '127', '1'], 1, 'addition overflow in main at line 4, column 14'],
   ])
 
+  // Point to the ++ before or after the name, in the imported file.
+  source('private-stock.blasto', `export function addTwo(apples: u8): u8 {
+    let total = apples;
+    total++;
+    ++total;
+    return total;
+}`.replaceAll('\n', '\r\n'))
+  source('basket.blasto', `import { addTwo } from "./private-stock.blasto";
+function main(apples: u8): void {
+    console.log(addTwo(apples));
+}`)
+  checkCalculation('basket', [
+    [['3'], 0, '5'],
+    [['253'], 0, '255'],
+    [['254'], 1, 'addition overflow in addTwo at line 4, column 5'],
+    [['255'], 1, 'addition overflow in addTwo at line 3, column 10'],
+    [[], 2, 'expected argument apples: u8'],
+    [['private-input'], 2, 'expected argument apples: u8'],
+  ])
+
+  // A continue on the last turn must still run the signed counter update.
+  for (const [step, column] of [['n++', 10], ['++n', 9]]) {
+    source('increment.blasto', `function main(start: i8, stop: i8): void {
+    let rounds = 0;
+    for (let n = start; n <= stop; // ++
+        ${step}) {
+        if (n === stop) continue;
+        rounds++;
+    }
+    console.log(rounds);
+}`)
+    checkCalculation('increment', [
+      [['-2', '0'], 0, '2'],
+      [['127', '126'], 0, '0'],
+      [['127', '127'], 1, `addition overflow in main at line 4, column ${column}`],
+    ])
+  }
+
   // Stock can reach zero. Point to the first sale that exceeds what is left.
   source('private-stock.blasto', `export function inStock(apples: u8, morning: u8, evening: u8): u8 {
     let left = apples;

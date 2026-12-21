@@ -276,6 +276,10 @@ The [source preview](docs/language/syntax.md#read-the-last-shopping-item) now po
 
 In the [inventory example](docs/language/syntax.md#ignore-a-negative-delivery), a delivery can fit in the input type and still make the total too large. The source preview points to the `+` in `stock + count` on native and WASI. The [checks](tests/functions.mjs) distinguish two deliveries on the same line in an imported helper, with and without a text label. Oversized strings, compound updates, other operators, web hosts and test reports keep their existing diagnostics. A WASI host may add a trap trace.
 
+## Find the apple that takes the count over its limit
+
+The [basket example](docs/language/syntax.md#count-apples-one-at-a-time) adds two apples, one at a time. The source preview reports the exact `++` that would take the count past 255. The parser saves the position before consuming a prefix or after reading the name for a postfix. Both forms keep the same checked addition. [Native and WASI tests](tests/functions.mjs) cover an imported file with Windows line endings, missing input and a loop that reaches its update through `continue`. Web hosts and `--` keep their existing diagnostics.
+
 ## Find the delivery that exceeds the limit
 
 A counter can hold 255 apples. The [two deliveries](docs/language/syntax.md#count-apples-after-two-deliveries) show which one brings it to 256. Native and WASI command-line builds now point to the failing `+=`, even when the program also joins text. A failing `+` on the right keeps its own location. The source preview keeps the same checked arithmetic. Browser and Worker calls have their own error handling.
