@@ -1,15 +1,17 @@
-import { compareCart } from "./cart.mjs";
 import { read, requireThat } from "./context.mjs";
 import { compare } from "./observations.mjs";
 import { specLimit } from "./spec-check.mjs";
 import { compareSteps } from "./steps.mjs";
+import { compareCart, compareTour } from "./website-comparison.mjs";
 
 function explain([path, ...args]) {
   if (path === "--compare-cart") return compareCart(args);
+  if (path === "--compare-tour") return compareTour(args);
   const [flag, target, ...reports] = args;
   requireThat(path && flag === "--target" && target && [1, 2].includes(reports.length),
     "Usage: node ai/explain.mjs SPEC --target TARGET REPORT [SECOND_REPORT]\n" +
-    "       node ai/explain.mjs --compare-cart FIRST_DIR SECOND_DIR");
+    "       node ai/explain.mjs --compare-cart FIRST_DIR SECOND_DIR\n" +
+    "       node ai/explain.mjs --compare-tour DIR");
   const spec = read(path, specLimit);
   const compareReports = spec?.version === 4 ? compareSteps : compare;
   const result = compareReports(spec, target, reports);

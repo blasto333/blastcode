@@ -451,6 +451,31 @@ Keep the explanation local. It contains decisions and observations. A report can
 
 For a [catalog migration](https://github.com/blasto333/blasto/blob/bb333bf8f6b07a632aebc7692d925f05a7e6dd86/spec/README.md#check-a-migration), `sqlite` also works for revision 1. Spec uses synthetic price history in memory. AI explains one target at a time. Use Spec’s `--compare` for two different targets. It flags either program giving a wrong answer, even when both make the same mistake.
 
+### Which tour build missed a seat?
+
+Both builds can miss the same guide. One can also get a second booking wrong. In a [combined checkout](../docs/handoffs/README.md#check-all-three-together) with a local release build, copy the two sample reports to a fresh folder.
+
+```sh
+work=$(mktemp -d)
+cp spec/website/tour-blasto-*.json "$work/"
+node ai/explain.mjs --compare-tour "$work"
+```
+
+Expect `Native and WASI match all three tour examples.` and exit 0. In both copies, set `actual` to 3 for `one-guide`. In `tour-blasto-wasi.json` only, set `actual` to 5 for `two-guides`. Run the command again.
+
+```sh
+node ai/explain.mjs --compare-tour "$work"
+```
+
+```text
+One guide (one-guide) · Native and WASI show the same wrong seat count.
+Two guides (two-guides) · Native matches. WASI fails.
+```
+
+Change the WASI result for `one-guide` to 2. The first line now says the two wrong counts differ. Both comparisons exit 4. [Spec](../spec/README.md#did-both-builds-miss-the-same-seat) checks each build against the [tour examples](../website/spec/tour.json). The explanation uses both failure lists to tell which build needs attention.
+
+Use separate regular files up to 64 KiB each in a trusted folder. A missing file, a wrong target or an invalid report stops the command with exit 1 and hides both results. A missing guide count stops the comparison even when zero guides would be correct. The explanation omits counts and paths. It runs locally without a model and cannot verify which code produced the reports.
+
 ### Which cart still charges for free items?
 
 Two reports can agree on a wrong total. In a [combined checkout](../docs/handoffs/README.md#check-all-three-together) with a local release build, make two copies of the [sample cart report](../spec/website/cart-results.json).

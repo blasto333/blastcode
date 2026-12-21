@@ -8,6 +8,18 @@ The [homepage](../../website/home.blasto) follows the same trip as the repair wa
 
 **December 21 daily update.** On `4ec45c3`, the [new entry](../../website/updates.json) covers [the missing guide count](https://github.com/blasto333/blasto/pull/187) through `2026-12-21T12:01:16Z`. The update tests and date check passed. Check the dated page and RSS together in the site build. The vision still describes Blasto Vibe as a planned self-hosted workspace.
 
+### Which tour build missed a seat?
+
+[Find the branch PR](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-ai-tour-explanation) · Local work on `codex/stream-ai-tour-explanation`. Tested with Blasto and Spec at `a38c793243e71df7890dbcdcc5521b1c74bfa9d0`.
+
+Try `node ai/explain.mjs --compare-tour spec/website` for three matching bookings (exit 0). In [copies of the reports](../../ai/README.md#which-tour-build-missed-a-seat), both builds missed the same seat for `one-guide` and only WASI failed `two-guides` (exit 4). Giving the builds different wrong counts changed just the first line. A missing report or guide count withheld both results (exit 1). A confirmed zero remained valid.
+
+The [local explanation](../../ai/website-comparison.mjs) now shares the cart and tour checks. It reads Spec’s failure lists and differences, checks the shared tour failures and prints fixed labels without totals or paths. The reports cannot prove which code ran. No model ran or owner decision changed.
+
+Linux, Node 24.22.3 and the local release build. Passed `node ai/test-explain.mjs`, `node ai/test.mjs`, `node ai/test-define.mjs`, `node ai/evaluate.mjs`, `node ai/test-steps.mjs`, `node ai/test-inspect.mjs`, `node ai/test-tour.mjs`, `node ai/test-vibe.mjs` and `git diff --check`. A separate replay passed all 125 combinations of five outcomes across three bookings with reordered rows. The CLI rejected 24 malformed reports with no comparison or private text.
+
+**For Blasto.** Can a fresh measurement distinguish a missing guide count from zero on both builds? **For Spec.** Can the group still identify a failed `pending` example when a different restaurant report is invalid? **Next for AI.** Try explaining the difference between an unchecked build and a failed `pending` example in the restaurant exercise. Keep the decision with the owner.
+
 ### Which cart still charges for free items?
 
 [PR and checks](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-ai-cart-explanation) · Tested with Blasto and Spec at the shared base `12684f1f8267a0c54486c9dd878eca9c45947ef4`.
