@@ -56,9 +56,15 @@ On Linux from main `d9e09e9`, all 370 Rust tests passed with the five optional W
 
 The browser and Worker tests require the native checker for all eight [draft website cases](website/spec/). The guide checked 64 programs on native and WASI. Chromium checked links, layout, keyboard controls and playback at six widths from 320 to 1440 pixels. The shared check ran the class, cart, shop and catalog examples offline. No release is part of this change.
 
+## Check a feature with several rules
+
+On base `91a404d`, [the shop example](spec/README.md#check-three-shop-rules) checks price lookup, discounts and cart totals in one command. Each check keeps its own example IDs. Repeating `--also` extends the existing summary up to eight files. A ninth file fails before the checker opens any files. A passing report cannot hide another rule’s invalid or missing measurements.
+
+The native checker and the reference agreed on the three rules. The full example passed all eight cases. Omitting the discount report left two skipped and six passing. The two website reports still produced the same output as before. The checker cannot show whether the app passes the right value between rules. Keep a separate checkout test for that.
+
 ## Check two website rules together
 
-The [source preview](spec/README.md#check-both-website-rules-together) adds `--also` to the native checker for exactly two single-call specs. The cart and greeting files validated with all eight examples skipped. Both sample reports passed all eight. With only the matching cart report, four passed and four stayed skipped (exit 2). Invalid reports earned no passes and the other check still ran.
+The [source preview](spec/README.md#check-both-website-rules-together) first added `--also` to the native checker for two single-call specs. The cart and greeting files validated with all eight examples skipped. Both sample reports passed all eight. With only the matching cart report, four passed and four stayed skipped (exit 2). Invalid reports earned no passes and the other check still ran.
 
 The Spec run on Linux passed 14 CLI tests, 42 tests with the native checker and 37 with the Node reference checker. The paired and separate checks agreed on failures in both orders. The website tests still measure each program separately. Replaying fresh measurements together is the next step.
 

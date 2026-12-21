@@ -31,7 +31,7 @@ With the new executable on your PATH, use `blasto spec --help`. The native comma
 | Compare two implementations | `--compare OLD_ID OLD_REPORT NEW_ID NEW_REPORT` |
 | Review a new question about a single call | `--proposal DRAFT` |
 | Protect an independently approved revision | `--against BASE`, alone or with a mode above |
-| Check two single-call specs | `--also SECOND_FILE` with an optional `--results REPORT --target ID` after each file |
+| Check up to eight single-call specs | Repeat `--also FILE` with an optional `--results REPORT --target ID` after each file |
 
 Exit 0 means valid or matched for the selected check. Exit 1 means invalid input, 2 means a partial check, 3 means review needed and 4 means a mismatch. For an older version 1 ID-only report, omit `--target` and expect a warning. Prefer a measured report. Use a trusted baseline from a separate file and review changes before adopting them. On Windows, close other readers of the baseline so the checker can rule out hard links.
 
@@ -58,20 +58,38 @@ target/release/blasto spec check website/spec/cart.json --results spec/website/c
 
 In a copy of the cart report, change the total for `free` to 1. Supply that copy alongside the greeting report. Only `free` should fail. An invalid report leaves every example for that rule unchecked. The other check still runs.
 
-Use `--also` once with two trusted single-call specs (versions 1–3). Choose the paths and targets yourself. Each report needs its own `--target`. Use the single-file command for plans, baseline reviews, proposals, comparisons and ordered actions. Neither form runs the app.
+Repeat `--also FILE` for each extra rule, up to eight trusted single-call specs in all (versions 1–3). Choose the paths and targets yourself. Each report needs its own `--target`. Use the single-file command for plans, baseline reviews, proposals, comparisons and ordered actions. Neither form runs the app.
 
-The version 1 summary lists two `checks` in command order. Each shows `file` and `report` status and separate `passed`, `failed` and `skipped` IDs. A valid file adds its operation and revision. A report for a valid file adds the chosen target. If a file is invalid, its IDs are unknown. Run that check alone for details. Keep reports and summaries local.
+The version 1 summary lists all `checks` in command order. Each shows `file` and `report` status and separate `passed`, `failed` and `skipped` IDs. A valid file adds its operation and revision. A report for a valid file adds the chosen target. If a file is invalid, its IDs are unknown. Run that check alone for details. Keep reports and summaries local.
 
 | Exit | Overall state | Meaning |
 | --- | --- | --- |
-| 0 | `valid` or `examples-match` | Both files are valid without reports, or both reports matched |
+| 0 | `valid` or `examples-match` | All files are valid without reports, or every file has a matching report |
 | 1 | `invalid` | Invalid input, even if another example failed |
-| 4 | `mismatch` | At least one mismatch, even if the other report was omitted |
-| 2 | `partial` | Only one report was supplied and it matched |
+| 4 | `mismatch` | At least one mismatch, even if some reports were omitted |
+| 2 | `partial` | At least one report matched, some were omitted and none failed |
 
 The [Node 24 helper](check-website.mjs) uses separate checks on the two fixed website drafts. Run `node spec/check-website.mjs --cart spec/website/cart-results.json --greeting spec/website/greeting-results.json`. Expect the same passed, failed and skipped IDs.
 
 This is a local preview. It cannot verify who produced a report or whether the site is live. The [video playback question](../website/spec/README.md#what-still-needs-review) stays open.
+
+## Check three shop rules
+
+Does the shop look up prices, apply discounts and total a cart correctly? Check the three rules together. Each keeps its own examples. If the shop charges a cent for an empty order, `empty` can fail in the [discount rule](shop.json) while it still passes in the [cart](cart.json).
+
+With the source build above and Python 3.11+, run these commands from the repository root. The [Python runner](measure.py) measures each rule separately.
+
+```sh
+work=$(mktemp -d)
+for rule in catalog shop cart; do
+  target/release/blasto spec check "spec/$rule.json" --plan | python3 -I spec/measure.py > "$work/$rule.json"
+done
+target/release/blasto spec check spec/catalog.json --results "$work/catalog.json" --target python \
+  --also spec/shop.json --results "$work/shop.json" --target python \
+  --also spec/cart.json --results "$work/cart.json" --target python
+```
+
+Expect `examples-match` with three price lookups, two discount calculations and three cart totals. Remove just `--results "$work/shop.json" --target python` to skip the two discounts. The other six examples still pass. Expect `partial` and exit 2. This checks the saved examples for each rule. It cannot tell whether the app connects those rules correctly at checkout.
 
 ## Check a saved result
 
@@ -285,6 +303,6 @@ Choose at most one of `--plan`, `--results REPORT`, `--compare SOURCE_ID SOURCE_
 | --- | --- |
 | 0 | Valid spec, plan ready or matching answers, depending on the command |
 | 1 | Invalid data, incompatible report or command usage |
-| 2 | With `--also`, one report matched and the other was omitted |
+| 2 | With `--also`, at least one report matched, some were omitted and none failed |
 | 3 | A decision changed or a question is pending |
-| 4 | One or both valid reports disagree with a saved answer. See `mismatches` for workflows and comparisons, or `failed` for one single-call report. |
+| 4 | At least one valid report disagrees with a saved answer. See `mismatches` for workflows and comparisons, or `failed` for one single-call report. |

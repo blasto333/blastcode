@@ -1,4 +1,4 @@
-//! Check two explicit single-call specs independently, even if one is invalid.
+//! Check explicit single-call specs independently, even if one is invalid.
 use super::{read_json, single, Options};
 use serde_json::{json, Value};
 
@@ -49,8 +49,8 @@ fn inspect(opt: Options<'_>) -> Value {
     item
 }
 
-pub(super) fn check(pair: [Options<'_>; 2]) -> (u8, Value) {
-    let checks = pair.map(inspect);
+pub(super) fn check(options: Vec<Options<'_>>) -> (u8, Value) {
+    let checks: Vec<_> = options.into_iter().map(inspect).collect();
     let (code, state) = if checks
         .iter()
         .any(|item| item["file"] == "invalid" || item["report"] == "invalid")
@@ -64,9 +64,9 @@ pub(super) fn check(pair: [Options<'_>; 2]) -> (u8, Value) {
             .filter(|item| item["report"] == "skipped")
             .count()
         {
-            2 => (0, "valid"),
-            1 => (2, "partial"),
-            _ => (0, "examples-match"),
+            0 => (0, "examples-match"),
+            n if n == checks.len() => (0, "valid"),
+            _ => (2, "partial"),
         }
     };
     (code, json!({"version":1, "state":state, "checks":checks}))

@@ -26,6 +26,14 @@ function write(data, name = "input.json") {
   return file;
 }
 
+function runCLI(code, ...args) {
+  const native = spawnSync(resolve(process.env.BLASTO_SPEC_TEST_CLI), ["spec", "check", ...args],
+    { cwd: here, encoding: "utf8", timeout: 5000 });
+  if (native.error) throw native.error;
+  assert.equal(native.status, code, native.stderr + native.stdout);
+  return native;
+}
+
 function run(code, ...args) {
   const result = spawnSync(process.execPath, ["check.mjs", ...args], { cwd: here, encoding: "utf8", timeout: 5000 });
   if (result.error) throw result.error;
@@ -35,10 +43,7 @@ function run(code, ...args) {
   // CI exercises the compiled command on the same cases, including invalid
   // files, changed baselines and wrong reports. This suite also runs alone.
   if (process.env.BLASTO_SPEC_TEST_CLI) {
-    const native = spawnSync(resolve(process.env.BLASTO_SPEC_TEST_CLI), ["spec", "check", ...args],
-      { cwd: here, encoding: "utf8", timeout: 5000 });
-    if (native.error) throw native.error;
-    assert.equal(native.status, code, native.stderr + native.stdout);
+    const native = runCLI(code, ...args);
     const checked = JSON.parse(native.stdout);
     if (code === 1) assert.equal(checked.state, "invalid");
     else assert.deepEqual(checked, reply);
@@ -201,6 +206,54 @@ test("an independent program can measure version 2 plans without receiving answe
       { state: "examples-match", target: "python", examples: examples.length });
   }
 });
+
+if (process.env.BLASTO_SPEC_TEST_CLI) {
+  test("price lookup, discount and cart total give the same results separately and together", () => {
+    function together(code, first, second, third) {
+      const result = runCLI(code, ...first, "--also", ...second, "--also", ...third, "--json");
+      assert.equal(result.stderr, "");
+      assert.doesNotMatch(result.stdout, /private|expected|actual|inputs/);
+      const summary = JSON.parse(result.stdout);
+      assert.equal(summary.version, 1);
+      assert.equal(summary.state, { 0: "examples-match", 1: "invalid", 2: "partial", 4: "mismatch" }[code]);
+      assert.equal(summary.checks.length, 3);
+      return summary.checks;
+    }
+
+    const files = ["catalog.json", "shop.json", "cart.json"];
+    const reports = files.map(file => measure(run(0, file, "--plan")));
+    const args = files.map((file, i) => [file, "--results", write(reports[i], "private-" + file), ...target]);
+    const [catalog, shop, cart] = args;
+    const matches = together(0, catalog, shop, cart);
+    for (const [i, item] of matches.entries()) {
+      const separate = run(0, ...args[i]);
+      assert.equal(item.report, separate.state);
+      assert.equal(item.passed.length, separate.examples);
+      assert.deepEqual(item.passed, reports[i].results.map(row => row.id));
+    }
+    assert.deepEqual(together(2, catalog, ["shop.json"], cart)[1].skipped, ["discount", "empty"]);
+    assert.deepEqual(together(2, ["cart.json"], shop, ["catalog.json"])[1], matches[1]);
+
+    // Both the cart and the discount have an example named "empty".
+    reports[1].results[1].actual = 1;
+    write(reports[1], "private-shop.json");
+    const wrong = together(4, cart, shop, ["catalog.json"]);
+    assert.deepEqual(wrong[0], matches[2]);
+    assert.deepEqual(wrong[1].failed, run(4, ...shop).failed);
+    assert.deepEqual(wrong[1].failed, ["empty"]);
+    assert.deepEqual(wrong[2].skipped, matches[0].passed);
+
+    reports[2].results[2].inputs.price = "private input";
+    write(reports[2], "private-cart.json");
+    run(1, ...cart);
+    const invalid = together(1, shop, cart, catalog);
+    assert.deepEqual(invalid[0], wrong[1]);
+    assert.equal(invalid[1].report, "invalid");
+    assert.deepEqual(invalid[1].passed, []);
+    assert.deepEqual(invalid[1].skipped, matches[2].passed);
+    assert.deepEqual(invalid[2], matches[0]);
+  });
+}
 
 test("a changed count with the same ID and answer invalidates the old measurement", () => {
   const room = read("room.json");

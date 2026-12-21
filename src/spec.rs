@@ -1,7 +1,7 @@
 //! Offline checks of decisions and observations. A spec can never run a program.
 mod changes;
 mod data;
-mod pair;
+mod group;
 mod single;
 mod workflows;
 
@@ -10,7 +10,7 @@ use serde_json::{json, Value};
 use std::process::ExitCode;
 
 const USAGE: &str = "Usage: blasto spec check SPEC [--against BASE] [--plan | --results REPORT [--target ID] | --proposal DRAFT | --compare SOURCE_ID SOURCE_REPORT CANDIDATE_ID CANDIDATE_REPORT] [--json]
-       blasto spec check SPEC [--results REPORT --target ID] --also SPEC [--results REPORT --target ID] [--json]";
+       blasto spec check SPEC [--results REPORT --target ID] --also SPEC [--results REPORT --target ID] ... [--json]";
 const HELP: &str = "Check a spec, a proposed decision or saved results offline.
 
   blasto spec check cart.json
@@ -22,10 +22,10 @@ const HELP: &str = "Check a spec, a proposed decision or saved results offline.
 The default checks the file alone. A plan lists inputs without answers.
 Measure your app separately. Choose the target yourself when checking reports.
 Use --compare to check two reports or --proposal to review an open question.
-Use --also for two single-call specs. Give each report its own --target.
-Without a report, that file's examples are skipped.
-Output is JSON. Exit 0 means valid or matched, 1 invalid, 2 one of two reports
-matched and the other was omitted, 3 review needed, 4 mismatch.
+Repeat --also to check up to 8 single-call specs. Give each report its own
+--target. Without a report, that file's examples are skipped.
+Output is JSON. Exit 0 means valid or matched, 1 invalid, 2 partial (some
+reports omitted and the rest matched), 3 review needed, 4 mismatch.
 Nothing here runs your app, calls a model or approves a decision.";
 
 #[derive(Default)]
@@ -147,15 +147,15 @@ fn run(opt: Options<'_>) -> Result<(u8, Value)> {
 fn check(args: &[String]) -> Result<(u8, Value)> {
     let (command, args) = args.split_first().ok_or(USAGE)?;
     require(command == "check", USAGE)?;
-    let mut files = args.split(|arg| arg == "--also");
     let mut json = false;
-    let first = arguments(files.next().unwrap(), &mut json)?;
-    let Some(rest) = files.next() else {
-        return run(first);
-    };
-    require(files.next().is_none(), USAGE)?;
-    let second = arguments(rest, &mut json)?;
-    for opt in [&first, &second] {
+    if !args.iter().any(|arg| arg == "--also") {
+        return run(arguments(args, &mut json)?);
+    }
+    // Validate the entire command before reading any files.
+    let mut checks = Vec::new();
+    for file in args.split(|arg| arg == "--also") {
+        require(checks.len() < 8, "Check at most 8 specs together.")?;
+        let opt = arguments(file, &mut json)?;
         require(
             !opt.plan
                 && opt.against.is_none()
@@ -164,8 +164,9 @@ fn check(args: &[String]) -> Result<(u8, Value)> {
                 && opt.reports.iter().all(|(target, _)| !target.is_empty()),
             USAGE,
         )?;
+        checks.push(opt);
     }
-    Ok(pair::check([first, second]))
+    Ok(group::check(checks))
 }
 
 pub(super) fn execute(args: &[String]) -> ExitCode {

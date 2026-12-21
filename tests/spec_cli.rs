@@ -146,13 +146,10 @@ fn invalid_options_return_json_and_exit_one() {
 }
 
 #[test]
-fn two_specs_require_an_explicit_target_for_each_report_and_no_other_modes() {
+fn grouped_specs_require_an_explicit_target_for_each_report_and_no_other_modes() {
     let work = Work::new(&["room.json", "catalog.json"]);
     work.check(1, &["room.json", "--also"]);
-    work.check(
-        1,
-        &["room.json", "--also", "catalog.json", "--also", "room.json"],
-    );
+    work.check(1, &["room.json", "--also", "--also", "catalog.json"]);
     work.check(
         1,
         &["room.json", "--json", "--also", "catalog.json", "--json"],
@@ -182,7 +179,30 @@ fn two_specs_require_an_explicit_target_for_each_report_and_no_other_modes() {
             1,
             &[&["room.json", "--also", "catalog.json"], flags].concat(),
         );
+        let third = &["room.json", "--also", "catalog.json", "--also", "cart.json"];
+        work.check(1, &[third, flags].concat());
     }
+}
+
+#[test]
+fn at_most_eight_checks_can_share_one_command() {
+    let work = Work::new(&["room.json"]);
+    let mut args = vec!["room.json"];
+    for _ in 1..8 {
+        args.extend(["--also", "room.json"]);
+    }
+    let valid = work.run(0, &args);
+    assert_eq!(valid["state"], "valid");
+    let checks = valid["checks"].as_array().unwrap();
+    assert_eq!(checks.len(), 8);
+    for item in checks {
+        assert_eq!(item["skipped"], json!(["start", "two"]));
+    }
+    args.extend(["--also", "room.json"]);
+    assert_eq!(
+        work.check(1, &args)["message"],
+        "Check at most 8 specs together."
+    );
 }
 
 #[test]
@@ -249,8 +269,13 @@ fn paired_checks_replay_each_report_and_keep_invalid_data_out_of_the_summary() {
         "missing-private.json",
         ".",
     ] {
-        let result = work.run(1, &[catalog, &["--also", file]].concat());
+        let result = work.run(
+            1,
+            &[catalog, &["--also", file, "--also", "room.json"]].concat(),
+        );
+        assert_eq!(result["state"], "invalid");
         assert_eq!(result["checks"][0], mismatch["checks"][1]);
+        assert_eq!(result["checks"][2]["skipped"], json!(["start", "two"]));
         assert_eq!(result["checks"][1]["file"], "invalid");
         assert_eq!(result["checks"][1]["skipped"], json!([]));
         assert!(!result.to_string().contains("private"));
