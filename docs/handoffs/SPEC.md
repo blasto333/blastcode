@@ -8,6 +8,8 @@ Five people fit in the pottery class. The teacher wants three seats left after t
 
 ### Check two carts on the same target
 
+The combined check for [PR #207](https://github.com/blasto333/blasto/pull/207) used Blasto `eb839b5`, Spec `5735d20`, AI `3859928`. All 70 paired tests passed. The unpacked Linux build and reference agreed on 720 groups, including each invalid report in every order. The offline cart and Chromium running the reviewed host gave the same four totals. All 18 checks passed together at both widths.
+
 With Blasto, Spec and AI at `a9f50a766de98d1fe510b6c25447a02ff5c4ab37`, [check two cart reports alongside the greeting and both tours](../../spec/README.md#check-two-carts-alongside-the-greeting-and-both-tours). Both carts use `blasto-browser`. In the exercise, the first cart fails `free`, WASI fails `one-guide` and the last cart fails `empty`. The other 15 examples pass (exit 4). Swap the cart paths and only those two results switch places. The existing `--also` command keeps each report in argument order.
 
 A stale final price in the browser copy skips all four examples for that cart (exit 1). The offline cart and WASI failures stay visible. The separate `node spec/check-website.mjs --compare-cart "$offline" "$browser"` check hides `different` until both reports are valid. Group and comparison summaries omit paths, inputs and totals. These tests replay synthetic copies. They cannot prove that two measurements were made.
