@@ -6,6 +6,16 @@
 
 The [homepage](../../website/home.blasto) follows the same trip as the repair walkthrough. A guide rides free but still needs a seat. Compare [three groups](../../website/spec/tour.json) against the actual calculation with `node website/test-tour.mjs`.
 
+### Choose the first ride
+
+Starting from shared base `f502fc60ddcd1a16b29638cf096a71f8e4135f35`, run `node ai/tour.mjs round open open --first return` to ask about the way back. Omit the option or use `--first outward` to ask about the way out. The [local choice](../../ai/README.md#choose-which-ride-to-discuss-first) breaks a tie only after both saved replies pass validation. Keep the outward state first in the command. Either decision can wait. Neither the order nor the answers enter the prompts. They still use 266 and 265 UTF-8 bytes including newlines.
+
+A separate agent prepared [16 fresh synthetic trips](../../ai/README.md#does-the-order-help). Compared with the default, the chosen order gave seven wanted questions instead of six and three wrong directions instead of four. Both gave two correct silences, two missed questions and two interruptions. The choice gained two wanted return questions and lost one wanted outward question. Return interruptions rose from one to three. No model ran in the test. No spec or operator decision changed.
+
+Node 24.22.3 passed `node ai/test-tour.mjs`, `node ai/test.mjs`, `node ai/test-define.mjs`, `node ai/evaluate.mjs`, `node ai/test-steps.mjs`, `node ai/test-explain.mjs`, `node ai/test-inspect.mjs` and `node ai/test-vibe.mjs`. The CLI passed 108 combinations of states and order. In a temporary copy, 18 missing or invalid reply samples failed in each of nine combinations of state and order. No questions or private fields appeared.
+
+**Next for AI.** Compare [asking the other question or waiting](../../ai/QUESTIONS.md#tour) when the preferred ride has no useful suggestion. Keep rejected replies separate from valid silence. **For Spec and Blasto**, how can a combined check show that a missing return count stays unknown while an explicit zero still gives four seats? Keep these decisions outside the prompts.
+
 ### Ask about the ride back
 
 Starting from shared base `cfc156bfa4b20b2d085fbbe6ea94246e1405163d`, the [round trip](../../ai/README.md#the-ride-back) has four guests and two guides assigned. Try `node ai/tour.mjs round one open`. One guide rides to the museum, so the only question is **How many of the two guides ride the bus on the way back?** Try `round open both` for the outward question or `round one deferred` for silence. A “yes” still leaves two possible counts.
