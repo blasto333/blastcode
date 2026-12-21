@@ -904,6 +904,29 @@ function main(): void {
 
 **Source preview after 0.5.0.** Try `crates(25, 3, 0)`. Native and WASI command-line programs stop with `division by zero in crates at line 2, column 28`. That points to the second `/`. With `crates(25, 0, 4)`, the first division fails at column 19. Check that both sizes are positive before packing.
 
+### Count full bags and crates
+
+Twenty-five apples fill two crates. Each `/=` divides the current count and saves the whole number of bags or crates in `total`.
+
+```blasto
+function crates(apples: u32, perBag: u32, perCrate: u32): u32 {
+    let total = apples;
+    total /= perBag;
+    total /= perCrate;
+    return total;
+}
+
+function main(): void {
+    console.log(crates(25, 3, 4));
+}
+```
+
+```output
+2
+```
+
+**Source preview after 0.5.0.** With `crates(25, 3, 0)`, native and WASI command-line programs report `division by zero in crates at line 4, column 11`. That points to the `/=` that counts crates. With `crates(25, 0, 4)`, the first `/=` fails on line 3 while counting bags.
+
 ### Find the pack size that failed
 
 One apple is left over. Start with 25 apples and fill two packs of ten. Five apples remain. Fill one pack of four.

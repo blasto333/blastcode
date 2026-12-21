@@ -298,8 +298,8 @@ impl<'a> Parser<'a> {
         self.has_addition |= op == "+=";
         Ok(match op {
             "+=" if self.owned => format!("v_{name}.blasto_plus_assign({});", self.expression(0)?),
-            "*=" => {
-                let update = format!("v_{name} *= {}", self.expression(0)?);
+            "*=" | "/=" => {
+                let update = format!("v_{name} {op} {}", self.expression(0)?);
                 format!("{};", self.mark_operator(operator, update))
             }
             "++" => format!("v_{name} += 1;"),
