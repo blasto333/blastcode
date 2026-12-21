@@ -228,13 +228,16 @@ try {
     assert.ok(row.includes("Rule requires <strong>" + expected + " seats</strong>"));
     assert.ok(row.includes(inputs.guests === expected ? "Count matches" : "Too few seats"));
   }
-  const tourQuestions = JSON.parse(execFileSync(process.execPath, ["ai/tour.mjs", "open"],
-    { cwd: root, encoding: "utf8", timeout: 5000 }));
-  assert.equal(tourQuestions.length, 1);
-  assert.ok(projects.includes(tourQuestions[0]));
   assert.ok(projects.includes('href="https://github.com/blasto333/blasto/blob/main/ai/README.md#ask-about-a-tour"'));
   assert.ok(read("ai/README.md").includes("## Ask about a tour\n"));
-  assert.ok(read("ai/README.md").includes(tourQuestions[0]));
+  for (const args of [["open"], ["pair", "yes"]]) {
+    const questions = JSON.parse(execFileSync(process.execPath, ["ai/tour.mjs", ...args],
+      { cwd: root, encoding: "utf8", timeout: 5000 }));
+    assert.equal(questions.length, 1);
+    assert.ok(projects.includes(questions[0]));
+    assert.ok(read("ai/README.md").includes(questions[0]));
+  }
+  assert.ok(projects.includes("Book 4 seats if both guides meet them there, 5 if one rides and 6 if both ride."));
   // Check the class question and its numeric draft labels separately.
   const proposals = JSON.parse(execFileSync(process.execPath,
     ["ai/propose.mjs", "ai/room-context.json", "--review", "ai/room-review.json", "ai/room-reply.json"],

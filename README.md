@@ -22,12 +22,14 @@ Three guests buy tickets for a bus tour. Their guide rides free. The booking app
 Here’s how we want the three tools to work together.
 
 1. **Blasto AI** asks, “Does the guide ride on the same bus?” You decide the rule. Everyone who rides needs a seat.
-2. **Blasto Spec** keeps [examples of that rule](website/spec/tour.json) with the project. Three guests and one guide need four seats. Four guests and two guides need six.
+2. **Blasto Spec** keeps [examples of that rule](website/spec/tour.json) with the project. Three guests and one guide need four seats. Four guests need six seats if both guides ride.
 3. **Blasto** runs the [seat calculation](website/tour.blasto). If a rewrite drops the guide, the test shows the missing seat before anyone books the trip.
 
 **[Try all three groups](https://blasto.dev/#projects)** or [test the rule locally](website/spec/README.md#check-the-tour-booking). The group without a guide passes even with the bug. That’s why the business detail matters.
 
-In the [offline tour exercise](ai/README.md#ask-about-a-tour), a handwritten suggestion points to the guide. The assistant shows a fixed question and stays quiet if you’ve already decided. No model runs. You can also [try a saved AI fix on a copy](docs/CHANGE_REVIEW.md) and check all three groups on native and WebAssembly builds.
+**What if only one guide rides?** In the [offline tour exercise](ai/README.md#ask-about-a-tour), two guides are assigned to four guests. The assistant asks how many guides ride. You say one. That trip needs five seats. The exercise uses handwritten suggestions and fixed questions. No model runs.
+
+You can also [try a saved AI fix on a copy](docs/CHANGE_REVIEW.md) and check the three original groups on native and WebAssembly builds.
 
 [Blasto Vibe](GOALS.md#blasto-vibe) is the self-hosted workspace we’re planning for these tools. Bring your own AI and keep your editor. See which rules a change affects, which checks failed and what needs your approval. Run it in your own Cloudflare account or with Docker Compose on your server.
 

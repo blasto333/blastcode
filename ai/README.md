@@ -19,18 +19,36 @@ node ai/tour.mjs deferred
 
 The first command prints `["Does the guide ride on the same bus?"]`. The others print `[]`. In those samples the guide meets the group on site, the owner already decided, or the owner wants to decide later. No answer is recorded.
 
-**What would a model see?** Run `node ai/tour.mjs --prompt`. The prompt describes a bus trip and gives only the inputs for two bookings. The new booking adds a guide to a group of paying guests. The full prompt takes 236 UTF-8 bytes including the final newline. The owner’s decision, seat totals, code and [website examples](../website/spec/tour.json) stay out of it.
+### Two guides assigned, one riding
 
-The [handwritten reply](tour-reply.json) selects `guides`. The [reviewer](tour.mjs) asks a fixed question only about a group missing from the earlier trip. It skips `paidTickets`, which both bookings include, and `none`. The exercise runs no model and makes no changes. The [saved AI repair](../docs/CHANGE_REVIEW.md) tests a separate code suggestion on a copy.
+**How many of the two guides ride on the bus?** Four guests have two guides assigned. A “yes” to “Does a guide ride?” still leaves two possibilities. One guide boards and the other meets the group at the museum, so you need **five seats**. If both guides board, you need six. If both meet the group there, four seats are enough.
 
-Run `node ai/test-tour.mjs` for eight trials with handwritten suggestions and hypothetical preferences. Each row uses the same trials.
+Try the same trip before and after the operator answers.
 
-| What we scored | Wanted question | Correct silence | Missed question | Wrong topic or interruption |
-| --- | --- | --- | --- | --- |
-| Ask about any suggested field | 1 | 0 | 1 | 6 |
-| After local review | 1 | 4 | 2 | 1 |
+```sh
+node ai/tour.mjs pair open
+node ai/tour.mjs pair yes
+node ai/tour.mjs pair one
+```
 
-Review missed the guide when the reply chose paid tickets or stayed silent. It asked once when the owner preferred silence. Two owners had the very same inputs and wanted different things. These results measure one filter on one booking. They can’t tell us how often a model would spot the missing rule.
+The first two print `["How many of the two guides ride on the bus?"]`. In `yes`, the operator knows at least one guide rides. In `one`, the operator knows exactly how many. That command prints `[]`. Try `onsite`, `both` or `deferred` in place of `one` for the other quiet cases. Each command selects a local example. It saves no answers and leaves the [three website examples](../website/spec/tour.json) unchanged. In those examples every guide listed rides.
+
+### What would a model see?
+
+Run `node ai/tour.mjs --prompt` or `node ai/tour.mjs pair --prompt`. Each prompt describes a trip and shows two bookings. The first uses 236 UTF-8 bytes and the second uses 252, including the final newline. The second keeps paid tickets at four and changes assigned guides from zero to two. Neither prompt includes how many guides ride, seat totals, owner decisions, code or tests.
+
+The [first handwritten reply](tour-reply.json) selects `guides` and the [second](tour-pair-reply.json) selects `assignedGuides`. The [reviewer](tour.mjs) checks the trip and revision before it asks about a group missing from the earlier booking. It supplies the wording locally. It skips `paidTickets`, which both bookings include, and `none`. No model runs. The [saved AI repair](../docs/CHANGE_REVIEW.md) tests a separate code suggestion on a copy.
+
+Run `node ai/test-tour.mjs` to compare following each suggested field with reviewing it first. These are eight handwritten trials for one guide and ten for two. A wrong topic means the owner wanted a different question. An interruption means the owner wanted silence.
+
+| Trip and approach | Wanted question | Correct silence | Missed question | Wrong topic | Interruption |
+| --- | --- | --- | --- | --- | --- |
+| One guide, suggested field | 1 | 0 | 1 | 1 | 5 |
+| One guide, after review | 1 | 4 | 2 | 0 | 1 |
+| Two guides, suggested field | 2 | 1 | 1 | 1 | 5 |
+| Two guides, after review | 2 | 5 | 2 | 0 | 1 |
+
+On each trip review missed a question when the reply chose paid tickets and another when it stayed silent. It interrupted once because two hypothetical owners with identical inputs wanted different things. These trials check a fixed rule. They do not measure model quality or real owners’ preferences.
 
 ## Review an app’s services
 

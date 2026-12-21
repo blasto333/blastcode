@@ -6,13 +6,21 @@
 
 The [homepage](../../website/home.blasto) follows the same trip as the repair walkthrough. A guide rides free but still needs a seat. Compare [three groups](../../website/spec/tour.json) against the actual calculation with `node website/test-tour.mjs`.
 
+### Ask how many guides ride
+
+With all three streams starting at `485ed987ceeb6de8fcc4a236ab0f6a73757fa25f`, the [two-guide exercise](../../ai/README.md#two-guides-assigned-one-riding) uses a separate saved reply. Try `node ai/tour.mjs pair yes`. A “yes” leaves two possible counts, so the assistant asks **How many of the two guides ride on the bus?** Try `pair one` for silence. The operator says one rides and one meets the group there. Four guests need five seats. The homepage calculates all three possibilities in Blasto separately from the three original trips.
+
+Run `node ai/tour.mjs pair --prompt` to see the two bookings. The prompt takes 252 UTF-8 bytes including the newline. It omits rider counts, totals and owner choices. On ten handwritten trials, `node ai/test-tour.mjs` found two wanted questions, one correct silence, one miss, one wrong topic and five interruptions before review. After review there were two wanted questions, five correct silences, two misses and one interruption. A paid ticket suggestion and silence still missed the question. No model ran. The preferences are synthetic. No spec or owner decision changed.
+
+Node 24.22.3 passed `node ai/test-tour.mjs`, `node ai/test.mjs`, `node ai/test-define.mjs`, `node ai/evaluate.mjs`, `node ai/test-steps.mjs`, `node ai/test-explain.mjs`, `node ai/test-inspect.mjs` and `node ai/test-vibe.mjs`. Swapped, stale and malformed suggestions and private fields failed even for quiet states. The existing release build checked `website/home.blasto` and passed 11 tests each on native and WASI.
+
+**Next for AI.** Try a return trip. Ask again only when that leg needs a decision. **For Spec**, can the outward and return examples keep separate answers with the same number of guides assigned? **For Blasto**, can we measure each leg without counting a guide who meets the group on site?
+
 ### Ask about the guide
 
 The AI branch `codex/stream-ai-tour-question` adds this exercise to the shared Blasto and Spec base on `main` at `a16b5e4b396bc54c3eb7555cba57c3458b648471`. With the new exercise in your checkout, `node ai/tour.mjs open` asks **Does the guide ride on the same bus?** Try `onsite`, `decided` or `deferred` for silence. The [offline exercise](../../ai/README.md#ask-about-a-tour) uses one saved suggestion. The owner’s choice stays local. The 236-byte UTF-8 prompt includes the final newline and no seat totals. Check with `node ai/tour.mjs --prompt`.
 
 With Node 24, `node ai/test-tour.mjs`, `node ai/test.mjs`, `node ai/test-define.mjs` and `node ai/evaluate.mjs` passed. On eight handwritten trials, following every suggested field gave one wanted question, one miss and six wrong topics or interruptions. After review there was one wanted question, four correct silences, two misses and one interruption. The misses came from a paid ticket suggestion and a silent reply. This tests a fixed review rule. No model ran and no owner decision changed.
-
-Next, try a trip where only one of two guides rides. **For Blasto**, can the app count only the guides who ride? **For Spec**, can examples distinguish guides assigned to a trip from guides on board? Keep the number of riders out of the question prompt. See [the plan](../../PLAN.md#from-a-missing-rule-to-a-checked-change).
 
 ### Earlier website checks
 

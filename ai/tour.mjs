@@ -1,12 +1,24 @@
-// Only the booking inputs are shared across these four offline samples.
+// Only these synthetic booking inputs go into the prompts.
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { exact, read, requireThat } from "./context.mjs";
 
-const earlier = { paidTickets: 2, guides: 0 };
-const booking = { paidTickets: 3, guides: 1 };
+const trips = new Map([
+  ["tour", {
+    earlier: { paidTickets: 2, guides: 0 },
+    booking: { paidTickets: 3, guides: 1 },
+    states: ["open", "onsite", "decided", "deferred"],
+    saved: "tour-reply.json",
+  }],
+  ["tour-pair", {
+    earlier: { paidTickets: 4, assignedGuides: 0 },
+    booking: { paidTickets: 4, assignedGuides: 2 },
+    states: ["open", "yes", "onsite", "one", "both", "deferred"],
+    saved: "tour-pair-reply.json",
+  }],
+]);
 
-function prompt() {
+function prompt({ earlier, booking }) {
   return [
     "Reserve seats on a tour bus. Guides do not buy tickets.",
     "Earlier booking: " + JSON.stringify(earlier),
@@ -15,30 +27,39 @@ function prompt() {
   ].join("\n");
 }
 
-// The local state describes the guide. Never include it or the saved reply
-// in the prompt. A suggestion may select a field, never supply wording.
-export function reviewTour(state, saved) {
+// The caller picks the trip and local state. A saved suggestion can only name a field.
+export function reviewTour(state, saved, exercise = "tour") {
   const invalid = "Check the tour sample and saved reply.";
-  requireThat(["open", "onsite", "decided", "deferred"].includes(state), invalid);
+  const trip = trips.get(exercise);
+  requireThat(trip && trip.states.includes(state), invalid);
   exact(saved, ["exercise", "revision", "reply"]);
-  requireThat(saved.exercise === "tour" && saved.revision === 1, invalid);
+  requireThat(saved.exercise === exercise && saved.revision === 1, invalid);
   exact(saved.reply, ["field"]);
   const { field } = saved.reply;
-  requireThat(["paidTickets", "guides", "none"].includes(field), invalid);
+  requireThat(typeof field === "string" && (field === "none" || Object.hasOwn(trip.booking, field)), invalid);
 
-  // Only ask about a group missing from the earlier booking.
-  if (state !== "open" || field === "none" || earlier[field] !== 0 || booking[field] === 0) return [];
-  return ["Does the guide ride on the same bus?"];
+  // With two assigned guides, "yes" tells us at least one rides, but not how many.
+  if (state !== "open" && state !== "yes") return [];
+  if (field === "none" || trip.earlier[field] !== 0 || trip.booking[field] === 0) return [];
+  return [trip.booking[field] === 1
+    ? "Does the guide ride on the same bus?"
+    : "How many of the two guides ride on the bus?"];
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     const args = process.argv.slice(2);
+    const pair = args[0] === "pair";
+    if (pair) args.shift();
     requireThat(args.length === 1, "Choose one example.");
-    if (args[0] === "--prompt") console.log(prompt());
-    else console.log(JSON.stringify(reviewTour(args[0], read(new URL("tour-reply.json", import.meta.url)))));
+    const [state] = args;
+    const exercise = pair ? "tour-pair" : "tour";
+    const trip = trips.get(exercise);
+    if (state === "--prompt") console.log(prompt(trip));
+    else console.log(JSON.stringify(reviewTour(state, read(new URL(trip.saved, import.meta.url)), exercise)));
   } catch {
-    console.error("Use open, onsite, decided, deferred or --prompt. Check the saved tour reply.");
+    console.error("Use open, onsite, decided or deferred. For pair use open, yes, onsite, one, both or deferred. " +
+      "Use --prompt for either trip. Check the saved tour reply.");
     process.exitCode = 1;
   }
 }

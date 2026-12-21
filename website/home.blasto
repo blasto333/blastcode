@@ -137,6 +137,9 @@ test(vibe_task("A & B", "<service>", "<note>").includes("A &amp; B") === true);
 test(vibe_task("Class", "<service>", "<note>").includes("&lt;note&gt;") === true);
 
 function projects(): string {
+    const neither = seats(4, 0);
+    const one = seats(4, 1);
+    const both = seats(4, 2);
     return [
         `    <section class="wrap block projects" id="projects" aria-labelledby="projects-title">
       <div class="eyebrow"><i></i> The vision <span>/</span> One business rule</div>
@@ -145,12 +148,12 @@ function projects(): string {
       <p class="vision-intro"><strong>Your rule is to reserve a seat for everyone who rides.</strong></p>
       <ol>`,
         project("Blasto AI", "01 / Ask · Prototype", "“Does the guide ride on the same bus?” If the guide meets the group on site, three seats could be enough."),
-        project("Blasto Spec", "02 / Record · Prototype", "You say yes. Save your answer with the app as examples anyone can check. Three guests and one guide need four seats. Four guests and two guides need six."),
+        project("Blasto Spec", "02 / Record · Prototype", "You say yes. Save an example with the app so anyone can check it. Three guests and a guide riding together need four seats."),
         project("Blasto", "03 / Build · Available now", "Write the booking app in Blasto. Run the tests when you change it. If a rewrite forgets the guide, you can catch the mistake before the bus arrives."),
         `</ol>
       <fieldset class="booking-demo">
         <legend>Would you catch the mistake?</legend>
-        <p>Choose a group to test an app that counts only paying guests.</p>
+        <p>Everyone shown rides the bus. Choose a group to test an app that counts only paying guests.</p>
         <input type="radio" name="party" id="party-one" checked><label for="party-one">One guide</label>
         <input type="radio" name="party" id="party-two"><label for="party-two">Two guides</label>
         <input type="radio" name="party" id="party-none"><label for="party-none">No guide</label>
@@ -161,7 +164,10 @@ function projects(): string {
         `</div>
       </fieldset>
       <p class="vision-close"><strong>Try the group without a guide.</strong> That test passes even with the bug. Checking a trip with a free rider exposes the problem.</p>
-      <p class="today"><strong>What works today?</strong> In the <a href="https://github.com/blasto333/blasto/blob/main/ai/README.md#ask-about-a-tour">offline exercise</a>, a handwritten suggestion points to the guide. The assistant skips the question if you’ve already decided. No model runs. We use <a href="https://github.com/blasto333/blasto/blob/main/website/tour.blasto">Blasto</a> to count riders and Blasto Spec to check all three groups against <a href="https://github.com/blasto333/blasto/blob/main/website/spec/tour.json">the saved rule</a>.</p>
+      `,
+        html.template(`<p class="vision-close"><strong>How many of the two guides ride on the bus?</strong> Say you assign two guides to four guests. Book {{ neither }} seats if both guides meet them there, {{ one }} if one rides and {{ both }} if both ride.</p>`),
+        `
+      <p class="today"><strong>What works today?</strong> In the <a href="https://github.com/blasto333/blasto/blob/main/ai/README.md#ask-about-a-tour">offline exercise</a>, the assistant uses handwritten suggestions. It asks for a count if you’ve only said yes and stays quiet once you give one. No model runs. We use <a href="https://github.com/blasto333/blasto/blob/main/website/tour.blasto">Blasto</a> to count riders and Blasto Spec to check all three groups against <a href="https://github.com/blasto333/blasto/blob/main/website/spec/tour.json">the saved rule</a>.</p>
       <div class="vision-links">
         <a class="textlink" href="#walkthrough">See how to fix the booking app <span aria-hidden="true">→</span></a>
         <a class="textlink" href="#site-spec">See what else we test <span aria-hidden="true">↓</span></a>

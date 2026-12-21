@@ -6,12 +6,14 @@
 
 | Step | What the owner should see | Where we are |
 | --- | --- | --- |
-| Surface a decision | “Does the guide ride on the same bus?” Leave the answer open until the owner decides. | The [offline assistant](ai/README.md#ask-about-a-tour) checks a handwritten suggestion against two bookings. It skips questions the owner settled or set aside. |
+| Surface a decision | “Does the guide ride on the same bus?” Leave the answer open until the owner decides. | The [offline assistant](ai/README.md#ask-about-a-tour) checks handwritten suggestions. With two guides assigned it asks how many ride, even after a yes. It skips decisions the owner settled or set aside. |
 | Record the rule | “Everyone who rides needs a seat.” Keep examples with and without guides. | A person wrote the [tour spec](website/spec/tour.json). The [class and shop preview](ai/README.md#draft-a-specification-from-decisions) drafts examples from supplied answers. |
 | Check the app | Show where a change breaks the rule and why. Three seats would leave one rider behind. | The [site test](website/test-tour.mjs) reproduces the mistake in a sample app and checks the corrected calculation on native and WASI builds. |
 | Review a fix | Try a suggestion on a copy. Keep the original rule and tests. Show changes and ask before release. | [Compare the saved repair](docs/CHANGE_REVIEW.md). This is a separate step. |
 
-**Next check.** Try two guides when only one takes the bus. A yes or no about the whole group could still leave someone behind. Can the assistant ask how many guides ride without seeing any seat totals? Count helpful questions, interruptions and misses separately. Keep the rule unchanged until the owner decides.
+**Two guides assigned.** Four guests need five seats when one guide rides. The [offline review](ai/README.md#two-guides-assigned-one-riding) keeps that answer out of the prompt. The three saved website examples still count only people on board.
+
+**Next check.** Try a return trip where a different number of guides ride. Can a saved answer for the outward trip hide a needed question on the way back? Keep decisions separate, check silence after deferral and score each leg without sharing rider counts or seat totals.
 
 **[Rebuild and test from Spec](#rebuild-and-test-from-spec).** Start with one rule. Work toward rebuilding a whole app without its old code. Use independent tests to catch a rewrite that makes the same mistake. Require a separate review before changing a rule or shipping new code.
 
