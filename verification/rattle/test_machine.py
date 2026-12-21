@@ -48,7 +48,7 @@ class CartMachine(unittest.TestCase):
         self.data = bytearray(0x40a00)
         for pc, raw in self.words.items():
             self.data[pc - 0x7000:pc - 0x7000 + len(raw)] = raw
-        struct.pack_into("<QQII", self.data, 0x40000, 0x45000, 8, 4, 5)
+        struct.pack_into("<QQII", self.data, 0x40000, 0x45000, 8, 5, 1)
         struct.pack_into("<4Q", self.data, 0x40028, 1, 0, 0x4502a, 1)
         self.data[0x40900:0x40908] = b"input.rs"
         self.data[0x4092a] = 10
@@ -87,7 +87,7 @@ class CartMachine(unittest.TestCase):
                 self.check(metadata=META + duplicate + "\n")
 
     def test_wrong_format_and_panic_location(self):
-        for offset in (0x40010, 0x40030, 0x40040, 0x40900, 0x4092a):
+        for offset in (0x40010, 0x40014, 0x40030, 0x40040, 0x40900, 0x4092a):
             self.data[offset] ^= 1
             with self.subTest(offset=offset), self.assertRaises(SystemExit):
                 self.check()
@@ -115,19 +115,32 @@ class CartMachine(unittest.TestCase):
             self.assertNotEqual(shape(snippet(0x100, changed)), original)
 
     def test_input_calls_cannot_be_redirected(self):
-        metadata = META + """23550 g F .text 239 std::env::args_os
+        metadata = META + """293d0 g F .text 181 std::panicking::take_hook
+8720 g F .text 5 __rustc::__rust_alloc
+291d0 g F .text 1f5 std::panicking::set_hook
+83e0 l F .text 310 blasto_main::blasto_operator_hook::{{closure}}
+56800 R_X86_64_RELATIVE *ABS*+0x293d0
+56808 R_X86_64_RELATIVE *ABS*+0x8720
+56810 R_X86_64_RELATIVE *ABS*+0x291d0
+53e50 R_X86_64_RELATIVE *ABS*+0x83e0
+53e58 R_X86_64_RELATIVE *ABS*+0x83e0
+23550 g F .text 239 std::env::args_os
 8120 g F .text 5 __rustc::__rust_dealloc
 428b0 g F .text 208 core::str::converts::from_utf8
 56f78 R_X86_64_RELATIVE *ABS*+0x23550
 56d08 R_X86_64_RELATIVE *ABS*+0x428b0
 56ce8 R_X86_64_RELATIVE *ABS*+0x8120
 """
-        words = {0x7b36: bytes.fromhex("ff153cf40400"), 0x7b70: bytes.fromhex("4c8d25a9050000"),
+        words = {0x7a60: bytes.fromhex("ff159aed0400"), 0x7a80: bytes.fromhex("ff1582ed0400"),
+                 0x7a90: bytes.fromhex("488d3599c30400"), 0x7aa0: bytes.fromhex("ff156aed0400"),
+                 0x7b36: bytes.fromhex("ff153cf40400"), 0x7b70: bytes.fromhex("4c8d25a9050000"),
                  0x7be5: bytes.fromhex("ff151df10400"), 0x7cd2: bytes.fromhex("ff1510f00400"),
                  0x7d2b: bytes.fromhex("ff15d7ef0400"), 0x7e16: bytes.fromhex("ff15ccee0400")}
         image = M["Image"](self.data, metadata)
         check = M["check_input_calls"]
         check(image, words, 0x7e4b)
+        with self.assertRaisesRegex(SystemExit, "Unexpected panic hook"):
+            check(M["Image"](self.data, metadata.replace("*ABS*+0x83e0", "*ABS*+0x8120")), words, 0x7e4b)
         for pc, raw in words.items():
             replacement = {**words, pc: raw[:-4] + bytes(4)}
             self.assertEqual(M["shape"](words), M["shape"](replacement))

@@ -97,7 +97,7 @@ pub struct Translation {
     // Generated line index and column -> original line and column.
     // A single generated statement can contain several multiline slices.
     slice_sites: HashMap<usize, HashMap<usize, (usize, usize)>>,
-    // Only standalone CLI programs install source locations for binary +, -, / and %.
+    // Only standalone CLI programs install source locations for binary +, -, *, / and %.
     main_start: usize,
     operator_sites: Vec<(usize, usize, usize, usize)>,
     pub tests: Vec<TestCase>,
@@ -1844,7 +1844,11 @@ function main(): void { if (true) { console.log(count(true)); } }"#;
         let program = translate(
             "// test\r\nfunction area(a:u64,b:u64): u64 {\n  return a * b;\n}\n\nfunction main(): void {\n  const n = area(2,\n    3); console.log(n);\n}"
         ).unwrap();
-        assert_eq!(program.lines, [1, 1, 2, 3, 4, 6, 7, 8, 9]);
+        // The product gets a separate panic site on the same source line.
+        let (body, hook) = program.lines.split_at(10);
+        assert_eq!(body, [1, 1, 2, 3, 3, 4, 6, 7, 8, 9]);
+        assert!(hook.iter().all(|&line| line == 1));
+        assert!(program.rust.contains("    (5, 1, 3, 12),"));
         assert_eq!(program.lines.len(), program.rust.lines().count());
         assert!(program.rust.contains("let v_n = f_area(2, 3);"));
     }

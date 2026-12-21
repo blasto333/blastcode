@@ -21,7 +21,7 @@ DISPLAY = "core::fmt::num::imp::<impl core::fmt::Display for u32>::fmt"
 # including both decimal parsers. Ignore only external address displacements.
 # Retain every local jump, register, constant and stack slot. The cart block
 # and its external destinations receive separate checks below.
-MAIN_SHAPE = "7995bf7dee3becbcd7d03c19d1874cf3ff274d3cb8d7b100ef702e569fcfbb51"
+MAIN_SHAPE = "983884fafc84d06370cf5253abf14d606b8310d914082092e2616b4896805e09"
 
 
 def require(ok, message):
@@ -105,7 +105,7 @@ def shape(words):
     for raw in words.values():
         # call rel32, call *disp32(%rip), lea disp32(%rip),%reg
         if (raw[:1] == b"\xe8" or raw[:2] == b"\xff\x15"
-                or raw[:3] in (b"\x48\x8d\x05", b"\x48\x8d\x3d",
+                or raw[:3] in (b"\x48\x8d\x05", b"\x48\x8d\x35", b"\x48\x8d\x3d",
                                b"\x4c\x8d\x25", b"\x4c\x8d\x35")):
             raw = raw[:-4] + bytes(4)
         normalized.extend(raw)
@@ -119,10 +119,18 @@ def check_input_calls(image, words, mul):
     slots = [relative_target(pc, raw) for pc, raw in before if raw.startswith(b"\xff\x15")]
     free = "__rustc::__rust_dealloc"
     decode = "core::str::converts::from_utf8"
-    operations = ["std::env::args_os", decode, free, decode, free]
+    operations = ["std::panicking::take_hook", "__rustc::__rust_alloc", "std::panicking::set_hook",
+                  "std::env::args_os", decode, free, decode, free]
     require(len(slots) == len(operations), "Unexpected calls before the cart multiplication.")
     for slot, name in zip(slots, operations):
         image.call(slot, name)
+    # The inlined hook setup loads its trait object's vtable into RSI.
+    table = single([relative_target(pc, raw) for pc, raw in before
+                    if raw.startswith(b"\x48\x8d\x35")], "panic hook table")
+    image.read(".data.rel.ro", table, 48)
+    hook = image.function("blasto_main::blasto_operator_hook::{{closure}}")[0]
+    require(image.pointer(table + 32) == image.pointer(table + 40) == hook,
+            "Unexpected panic hook.")
     dealloc = single([relative_target(pc, raw) for pc, raw in before
                       if raw.startswith(b"\x4c\x8d\x25")], "deallocator address")
     require(dealloc == image.function(free)[0], "Unexpected deallocator.")
@@ -177,9 +185,9 @@ def inspect_block(image, words):
     location = expect("48 8d 3d", "panic location in RDI", True)
     # Rust's source location identifies the helper, not either decimal parser.
     _, length, line, column = struct.unpack("<QQII", image.read(".data.rel.ro", location, 24))
-    require((length, line, column) == (8, 4, 5)
+    require((length, line, column) == (8, 5, 1)
             and image.read(".rodata", image.pointer(location), length) == b"input.rs",
-            "Expected the multiply panic at input.rs line 4, column 5.")
+            "Expected the multiply panic at input.rs line 5, column 1.")
     image.call(expect("ff 15", "overflow call", True), PANIC)
     expect("0f 0b", "trap if the panic handler returns")
     return mul

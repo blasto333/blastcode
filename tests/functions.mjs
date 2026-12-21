@@ -177,6 +177,34 @@ function main(apples: u32, large: u32, small: u32): void {
     [['25', '0', 'private-input'], 2, 'expected argument small: u32'],
   ])
 
+  // Count the bags before the apples. A final zero cannot undo an earlier overflow.
+  source('private-apples.blasto', `export function apples(crates: u8, perCrate: u8, perBag: u8): u8 {
+    return crates * perCrate * perBag;
+}`.replaceAll('\n', '\r\n'))
+  source('orchard.blasto', `import { apples } from "./private-apples.blasto";
+function main(crates: u8, perCrate: u8, perBag: u8): void {
+    console.log(apples(crates, perCrate, perBag));
+}`)
+  checkCalculation('orchard', [
+    [['2', '4', '3'], 0, '24'],
+    [['5', '3', '17'], 0, '255'],
+    [['0', '16', '16'], 0, '0'],
+    [['16', '16', '1'], 1, 'multiplication overflow in apples at line 2, column 19'],
+    [['8', '4', '8'], 1, 'multiplication overflow in apples at line 2, column 30'],
+    [['16', '16', '0'], 1, 'multiplication overflow in apples at line 2, column 19'],
+    [['16', '16'], 2, 'expected argument perBag: u8'],
+    [['16', '16', 'private-input'], 2, 'expected argument perBag: u8'],
+  ])
+
+  source('nested.blasto', `function main(a: i8, b: i8, c: i8): void {
+    console.log(a * (b * c));
+}`)
+  checkCalculation('nested', [
+    [['-8', '4', '4'], 0, '-128'],
+    [['8', '4', '4'], 1, 'multiplication overflow in main at line 2, column 19'],
+    [['0', '-128', '-1'], 1, 'multiplication overflow in main at line 2, column 24'],
+  ])
+
   // A missing item can take a fallback. A checked subtraction fails first.
   source('private-shelf.blasto', `export function last(names: string[]): string {
     return names[names.length // - 10
@@ -240,11 +268,13 @@ function main(n: u32, saved: string): void {
   // a type error inside a helper call to the surrounding position.
   for (const [position, column, hint] of [
     ['n - 1', 30, 'slice-positions'],
+    ['n * 2', 30, 'slice-positions'],
     ['n / 2', 30, 'slice-positions'],
     ['n % 2', 30, 'slice-positions'],
     ['((n - 1) - 1)', 30, 'slice-positions'],
     ['read(n - 1)', 35, 'type-mismatch'],
     ['read(n + 1)', 35, 'type-mismatch'],
+    ['read(n * 2)', 35, 'type-mismatch'],
     ['read(n / 2)', 35, 'type-mismatch'],
     ['read(n % 2)', 35, 'type-mismatch'],
   ]) {
