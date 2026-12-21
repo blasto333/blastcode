@@ -37,6 +37,35 @@ try {
       const data = readFileSync(join(fresh, name + "-results.json"), "utf8");
       assert.deepEqual(JSON.parse(data), JSON.parse(expected));
     }
+    const all = join(dir, "all");
+    const stdout = execFileSync(process.execPath, [command, "--restaurant", "--save", all], { encoding: "utf8" });
+    const summaries = JSON.parse(stdout.trimEnd().split("\n").at(-1));
+    assert.equal(readdirSync(all).length, 8);
+    assert.equal(summaries.length, 2);
+    const growthReports = {}, tableReports = {};
+    for (const [i, target] of ["blasto-native", "blasto-wasi"].entries()) {
+      const checks = summaries[i].checks;
+      assert.deepEqual(checks.map(c => c.target), ["blasto-browser", "blasto-worker", target, target, target]);
+      assert.deepEqual(checks.map(c => c.passed.length), [4, 4, 4, 4, 3]);
+      const read = suffix => readFileSync(join(all, target + suffix + ".json"), "utf8");
+      growthReports[target] = { reserve: read("-reserve"), build: read("-build") };
+      tableReports[target] = read("");
+    }
+    const restaurant = { growthReports, tableReports };
+    const savedCart = readFileSync(join(all, "cart-results.json"), "utf8");
+    const savedGreeting = readFileSync(join(all, "greeting-results.json"), "utf8");
+    assert.deepEqual(JSON.parse(savedCart), JSON.parse(cart));
+    assert.deepEqual(JSON.parse(savedGreeting), JSON.parse(greeting));
+    assert.deepEqual(replay(savedCart, savedGreeting, undefined, restaurant), summaries);
+    const rejected = join(dir, "rejected");
+    const changed = JSON.parse(tableReports["blasto-wasi"]);
+    changed.results[2].actual = 0;
+    tableReports["blasto-wasi"] = JSON.stringify(changed);
+    assert.throws(() => replay(cart, greeting, rejected, restaurant), { status: 4 });
+    assert.equal(existsSync(rejected), false);
+    tableReports["blasto-wasi"] = tableReports["blasto-native"];
+    assert.throws(() => replay(cart, greeting, rejected, restaurant), { status: 1 });
+    assert.equal(existsSync(rejected), false);
   }
 } finally {
   rmSync(dir, { recursive: true, force: true });

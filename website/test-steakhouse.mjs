@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const compiler = join(root, "target/release", process.platform === "win32" ? "blasto.exe" : "blasto");
+export const tableReports = {};
 const cwd = mkdtempSync(join(tmpdir(), "blasto-steakhouse-"));
 const options = { cwd, encoding: "utf8" };
 const blasto = (...args) => execFileSync(compiler, args, options);
@@ -24,7 +25,9 @@ function measure(target, run) {
     output: { min: 0, max: 1, unit: "confirmations" },
     results,
   };
-  writeFileSync(join(cwd, target + ".json"), JSON.stringify(report), { flag: "wx" });
+  const data = JSON.stringify(report);
+  writeFileSync(join(cwd, target + ".json"), data, { flag: "wx" });
+  tableReports[target] = data;
 }
 
 try {

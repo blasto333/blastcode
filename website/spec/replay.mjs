@@ -1,4 +1,4 @@
-// Test tooling only. The two reports come from the fixed local test programs.
+// Test tooling only. The reports come from the fixed local test programs.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { closeSync, mkdirSync, mkdtempSync, openSync, realpathSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
@@ -22,19 +22,41 @@ function saveFolder(path) {
   return folder;
 }
 
-export function replay(cart, greeting, output) {
+const targets = ["blasto-native", "blasto-wasi"];
+
+export function replay(cart, greeting, output, restaurant) {
   const reports = [["cart-results.json", cart], ["greeting-results.json", greeting]];
+  if (restaurant) {
+    const { growthReports, tableReports } = restaurant;
+    for (const target of targets) {
+      reports.push([target + "-reserve.json", growthReports[target].reserve],
+        [target + "-build.json", growthReports[target].build], [target + ".json", tableReports[target]]);
+    }
+  }
 
   const dir = mkdtempSync(join(tmpdir(), "blasto-feature-"));
   try {
     for (const [name, data] of reports) writeFileSync(join(dir, name), data, { flag: "wx", mode: 0o600 });
-    const result = JSON.parse(execFileSync(checker, ["spec", "check", join(specs, "cart.json"),
-      "--results", join(dir, "cart-results.json"), "--target", "blasto-browser",
-      "--also", join(specs, "greeting.json"),
-      "--results", join(dir, "greeting-results.json"), "--target", "blasto-worker",
-    ], { encoding: "utf8" }));
-    assert.equal(result.state, "examples-match");
-    assert.deepEqual(result.checks.map(check => check.passed.length), [4, 4]);
+    function check(target) {
+      const args = ["spec", "check"];
+      function add(spec, file, platform) {
+        if (args.length > 2) args.push("--also");
+        args.push(join(specs, spec + ".json"), "--results", join(dir, file), "--target", platform);
+      }
+      add("cart", "cart-results.json", "blasto-browser");
+      add("greeting", "greeting-results.json", "blasto-worker");
+      if (target) {
+        add("growth-reserve", target + "-reserve.json", target);
+        add("growth-build", target + "-build.json", target);
+        add("steakhouse", target + ".json", target);
+      }
+      const result = JSON.parse(execFileSync(checker, args, { encoding: "utf8" }));
+      assert.equal(result.state, "examples-match");
+      assert.deepEqual(result.checks.map(check => check.passed.length), target ? [4, 4, 4, 4, 3] : [4, 4]);
+      return result;
+    }
+    // Keep both runs distinct. They share the same browser and Worker results.
+    const result = restaurant ? targets.map(check) : check();
     if (output !== undefined) {
       const folder = saveFolder(output);
       const created = [];

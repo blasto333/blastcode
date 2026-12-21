@@ -138,6 +138,22 @@ Look for `examples-match` and four passed IDs in each group. The Node command ru
 
 Leave off `--save "$reports"` to check without keeping files. Saving requires a new folder with an existing parent outside this checkout. The tests never overwrite an earlier run.
 
+## Save the restaurant checks too
+
+**Source preview after 0.5.0.** After the same local build, add `--restaurant` before `--save` to keep all five rules together.
+
+```sh
+parent=$(mktemp -d) || exit 1
+reports="$parent/results"
+node website/test-feature.mjs --restaurant --save "$reports"
+node spec/check-website.mjs --reports "$reports" --restaurant blasto-native
+node spec/check-website.mjs --reports "$reports" --restaurant blasto-wasi
+```
+
+The first run creates eight files. The last two commands replay the same cart and greeting with either the native or WASI restaurant results. Each should show **19 passes**. That includes four checks of the Reserve link, four of the private build rule and three of the last table. The two runs share eight results, so count each example once.
+
+Leave off `--restaurant` on replay to see what the cart and greeting cover alone. Eleven examples stay skipped (exit 2). Requesting a set with a missing file gives an invalid report (exit 1). A wrong answer such as allowing a build before approval gives a mismatch (exit 4). The tests use local programs. No booking or app build takes place.
+
 ## What still needs review?
 
 Keep the expected answers separate from the implementation. If the rules change, review the old and new decisions before updating the revision and tests. A passing test does not approve a change. The next candidate is the video player. Should leaving the film section always pause playback? That question is open.
