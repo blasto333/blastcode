@@ -33,6 +33,9 @@ function invoke(status, ...files) {
     if (files[0] === "--check-build" && files.length === 4 && ["blasto-native", "blasto-wasi"].includes(files[3])) {
       assert.equal(run.stderr, "Restaurant test build unchecked. Check the report, target and local Blasto release build.\n");
     }
+    if (files[0] === "--check-reserve" && files.length === 4 && ["blasto-native", "blasto-wasi"].includes(files[3])) {
+      assert.equal(run.stderr, "Reserve examples skipped. Check the report, target and local Blasto release build.\n");
+    }
     if (files[0] === "--compare-cart" && files.length === 3) {
       assert.equal(run.stderr, "Cannot compare carts. Check both reports and the local Blasto release build.\n");
     }
@@ -154,53 +157,82 @@ function checkTours() {
   invoke(1, "--compare-tour", cwd, secret);
 }
 
-function checkBuilds() {
-  const example = fixture("restaurant/blasto-native-build");
+function invalidRestaurantReports(report, swapped, field) {
+  // A stale final example must withhold even an earlier failure in the same report.
+  const stale = structuredClone(report);
+  stale.results.at(-1).inputs[field] = 0;
+  const text = JSON.stringify(report);
+  return [
+    undefined, swapped, stale, { ...report, revision: 2 }, { ...report, command: secret },
+    { ...report, target: report.target === "blasto-native" ? "blasto-wasi" : "blasto-native" },
+    { ...report, results: report.results.slice(0, -1) }, change(report, { [report.results.at(-1).id]: 2 }),
+    "{" + secret, text.replace('"version":2', '"version":2,"version":2'),
+  ];
+}
+
+function checkRestaurant() {
   const owner = "Only the owner can approve a real build.\n";
-  const match = "The report matches all four restaurant test build examples.\n" + owner;
+  const verify = "The owner must verify that the link opens the right restaurant on OpenTable.\n";
+  const buildMatch = "The report matches all four restaurant test build examples.\n" + owner;
+  const reserveMatch = "The report matches all four Reserve examples.\n" + verify;
   const pending = "Failed (pending) · The example allowed a test build before the owner approved it.\n";
+  const unchecked = "Failed (unchecked) · The example showed Reserve before the owner verified the link.\n";
   for (const target of ["blasto-native", "blasto-wasi"]) {
-    const wrong = { ...example, target };
-    const correct = change(wrong, { pending: 0 });
-    const reserve = measured(fixture("../website/spec/growth-reserve"), target,
-      { missing: 0, removed: 0, unchecked: 0, ready: 1 });
-    const other = {
+    const build = target + "-build.json";
+    const reserve = target + "-reserve.json";
+    const earlyBuild = { ...fixture("restaurant/blasto-native-build"), target };
+    const earlyLink = { ...fixture("restaurant/blasto-native-reserve"), target };
+    const correct = {
       "cart-results.json": sample("website/cart-results"),
       "greeting-results.json": sample("website/greeting-results"),
       [target + ".json"]: measured(fixture("../website/spec/steakhouse"), target, { none: 0, one: 1, two: 1 }),
-      [target + "-reserve.json"]: reserve,
+      [build]: change(earlyBuild, { pending: 0 }),
+      [reserve]: change(earlyLink, { unchecked: 0 }),
     };
-    const check = (status, build, reports = other) => invoke(status, "--check-build",
-      saveReports({ ...reports, [target + "-build.json"]: build }), "--target", target);
-    assert.equal(check(0, correct), match);
-    assert.equal(check(4, wrong), pending + owner);
-    // A different rule can fail or go unchecked independently.
-    const cartFails = change(other["cart-results.json"], { free: 1 });
-    assert.equal(check(0, correct, { ...other, "cart-results.json": cartFails }), match);
-    assert.equal(check(0, correct, {}), match);
-    assert.equal(check(4, wrong, {}), pending + owner);
-    assert.equal(check(4, wrong, { ...other, [target + "-reserve.json"]: wrong }), pending + owner);
-    const all = change(wrong, { suggested: 1, disconnected: 1, approved: 0 });
-    all.results.reverse();
-    assert.equal(check(4, all),
+    const checkBuild = (status, files) => invoke(status, "--check-build", saveReports(files), "--target", target);
+    const checkReserve = (status, files) => invoke(status, "--check-reserve", saveReports(files), "--target", target);
+    assert.equal(checkBuild(0, correct), buildMatch);
+    assert.equal(checkReserve(0, correct), reserveMatch);
+
+    // Explain just one rule even when both fail or its sibling report is absent.
+    const both = { ...correct, [build]: earlyBuild, [reserve]: earlyLink };
+    assert.equal(checkBuild(4, both), pending + owner);
+    assert.equal(checkReserve(4, both), unchecked + verify);
+    assert.equal(checkBuild(4, { [build]: earlyBuild }), pending + owner);
+    assert.equal(checkReserve(4, { [reserve]: earlyLink }), unchecked + verify);
+    assert.equal(checkBuild(0, { [build]: correct[build] }), buildMatch);
+    assert.equal(checkReserve(0, { [reserve]: correct[reserve] }), reserveMatch);
+    assert.equal(checkBuild(4, { ...both, [reserve]: earlyBuild }), pending + owner);
+    assert.equal(checkReserve(4, { ...both, [build]: earlyLink }), unchecked + verify);
+    const cartFails = change(correct["cart-results.json"], { free: 1 });
+    assert.equal(checkBuild(0, { ...correct, "cart-results.json": cartFails }), buildMatch);
+    assert.equal(checkReserve(0, { ...correct, [build]: earlyBuild }), reserveMatch);
+
+    const blocked = change(earlyBuild, { suggested: 1, disconnected: 1, approved: 0 });
+    blocked.results.reverse();
+    assert.equal(checkBuild(4, { ...correct, [build]: blocked }),
       "Failed (suggested) · The example allowed a test build on a suggestion alone.\n" +
       "Failed (disconnected) · The example allowed a test build without a connection.\n" +
       pending + "Failed (approved) · The example blocked an approved test build with a connected account.\n" + owner);
+    const hidden = change(earlyLink, { missing: 1, removed: 1, ready: 0 });
+    hidden.results.reverse();
+    assert.equal(checkReserve(4, { ...correct, [reserve]: hidden }),
+      "Failed (missing) · The example showed Reserve without a link.\n" +
+      "Failed (removed) · The example showed Reserve after the link was removed.\n" +
+      unchecked + "Failed (ready) · The example hid Reserve despite a verified link.\n" + verify);
 
-    // A stale final example withholds the earlier pending failure.
-    const stale = structuredClone(wrong);
-    stale.results.at(-1).inputs.approved = 0;
-    const text = JSON.stringify(wrong);
-    for (const invalid of [
-      undefined, reserve, stale, { ...wrong, revision: 2 }, { ...wrong, command: secret },
-      { ...wrong, target: target === "blasto-native" ? "blasto-wasi" : "blasto-native" },
-      { ...wrong, results: wrong.results.slice(0, -1) }, change(wrong, { approved: 2 }),
-      "{" + secret, text.replace('"version":2', '"version":2,"version":2'),
-    ]) check(1, invalid);
+    for (const invalid of invalidRestaurantReports(earlyBuild, earlyLink, "approved")) {
+      checkBuild(1, { ...both, [build]: invalid });
+    }
+    for (const invalid of invalidRestaurantReports(earlyLink, earlyBuild, "verified")) {
+      checkReserve(1, { ...both, [reserve]: invalid });
+    }
   }
-  invoke(1, "--check-build");
-  invoke(1, "--check-build", cwd, "--target", secret);
-  invoke(1, "--check-build", cwd, "--target", "blasto-native", secret);
+  for (const flag of ["--check-build", "--check-reserve"]) {
+    invoke(1, flag);
+    invoke(1, flag, cwd, "--target", secret);
+    invoke(1, flag, cwd, "--target", "blasto-native", secret);
+  }
 }
 
 function measured({ operation, revision, inputs, output, examples }, target, values) {
@@ -256,8 +288,8 @@ try {
   explain(1, catalog, "python", prices);
   checkCarts();
   checkTours();
-  checkBuilds();
-  console.log("Checked explanations by input, report order, target, privacy, missing prices, carts, tours and restaurant test builds.");
+  checkRestaurant();
+  console.log("Checked explanations by input, report order, target, privacy, missing prices, carts, tours, restaurant test builds and Reserve links.");
 } finally {
   rmSync(cwd, { recursive: true, force: true });
 }
