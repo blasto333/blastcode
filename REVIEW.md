@@ -4,7 +4,7 @@
 
 The [optional queue](tools/work_queue/README.md) lets one person choose how many Blasto, Spec and AI jobs can run at once. A local zero pauses new jobs for that stream. An existing PR or a pause on main still takes priority. The runner exports source copies, keeps candidate patches private and leaves integration to the coordinator.
 
-On Linux with Python 3.12, 11 offline tests passed. A separate simulation used fake GitHub and Codex commands to process 100 different tasks with five running at once. It saved 100 reports and patches. A second run submitted zero jobs. The original checkout stayed unchanged. No real sessions ran. This does not establish account capacity, model quality or the result of a live launch. Keep the queue on a dedicated machine because the CLI write sandbox does not isolate reads.
+On Linux with Python 3.12, 17 offline tests passed. These include pausing during setup, recovery after an interrupted settings write and rejecting changes to all existing files, including embedded tests. A separate simulation used fake GitHub and Codex commands to process 100 different tasks with five running at once. It saved 100 reports and patches. A second run submitted zero jobs. The original checkout stayed unchanged. No real sessions ran. This does not establish account capacity, model quality or the result of a live launch. Keep the queue on a dedicated machine because the CLI write sandbox does not isolate reads.
 
 ## Follow one business rule from question to repair
 

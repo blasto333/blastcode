@@ -18,6 +18,9 @@ import run as queue
 
 class Controls(unittest.TestCase):
     def setUp(self):
+        launcher = patch.object(queue, "launch")
+        self.launch = launcher.start()
+        self.addCleanup(launcher.stop)
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.state = Path(folder.name).resolve()
@@ -55,7 +58,7 @@ class Controls(unittest.TestCase):
         self.opts.limit = 4
         queue.configure(self.opts)
 
-        def fake(job, text, timeout):
+        def fake(job, text, timeout, child):
             completed.append(job.name)
             if len(completed) == 1:
                 self.opts.blasto = self.opts.spec = 0
@@ -80,7 +83,7 @@ class Controls(unittest.TestCase):
         queue.configure(self.opts)
         second_started = threading.Event()
 
-        def fake(job, text, timeout):
+        def fake(job, text, timeout, child):
             if job.name == "BLASTO-001":
                 self.opts.jobs = 2
                 queue.configure(self.opts)
@@ -134,17 +137,105 @@ class Controls(unittest.TestCase):
             file.parent.mkdir(exist_ok=True, parents=True)
             file.write_text("candidate")
             with self.assertRaises(ValueError):
-                queue.patch(job, self.base, "BLASTO")
+                queue.patch(job, self.base)
             file.unlink()
         link = work / "src/copy.rs"
         link.symlink_to("foo.rs")
         with self.assertRaises(ValueError):
-            queue.patch(job, self.base, "BLASTO")
+            queue.patch(job, self.base)
         link.unlink()
-        (work / "src/foo.rs").write_text("new\n")
-        self.assertEqual(queue.patch(job, self.base, "BLASTO"), ["src/foo.rs"])
+        (work / "src/job_001.rs").write_text("new\n")
+        self.assertEqual(queue.patch(job, self.base), ["src/job_001.rs"])
         self.assertIn("+new", (job / "change.patch").read_text())
         self.assertEqual((self.base / "src/foo.rs").read_text(), "old\n")
+
+    def test_diff_uses_only_validated_bytes(self):
+        (self.base / "ai").mkdir()
+        (self.base / "ai/test.mjs").write_text("keep\n")
+        job = self.state / "AI-003"
+        work = job / "work"
+        shutil.copytree(self.base, work)
+        addition = work / "ai/job_003.mjs"
+        addition.write_text("validated\n")
+        inventory = queue.inventory
+
+        def late_edit(root):
+            contents = inventory(root)
+            if root == work:
+                (work / "ai/test.mjs").write_text("changed later\n")
+                addition.write_text("new bytes\n")
+            return contents
+        with patch.object(queue, "inventory", side_effect=late_edit):
+            self.assertEqual(queue.patch(job, self.base), ["ai/job_003.mjs"])
+        change = (job / "change.patch").read_text()
+        self.assertIn("+validated", change)
+        self.assertNotIn("test.mjs", change)
+        self.assertNotIn("new bytes", change)
+
+    def test_existing_files_are_immutable_in_every_stream(self):
+        for key, path in [("BLASTO-001", "tests/cli.rs"), ("SPEC-002", "tests/spec_cli.rs"),
+                          ("AI-003", "ai/test-tour.mjs"), ("BLASTO-004", "src/backend.rs"),
+                          ("SPEC-005", "spec/changes.test.mjs"), ("AI-006", "ai/job_006.mjs")]:
+            with self.subTest(path=path):
+                job = self.state / key
+                (self.base / path).parent.mkdir(parents=True, exist_ok=True)
+                (self.base / path).write_text("original tests")
+                shutil.copytree(self.base, job / "work")
+                (job / "work" / path).write_text("changed tests")
+                with self.assertRaisesRegex(ValueError, "Existing file"):
+                    queue.patch(job, self.base)
+                self.assertFalse((job / "change.patch").exists())
+
+    def test_pause_before_launch_does_not_reserve_a_job(self):
+        self.opts.limit = 1
+        copy = shutil.copytree
+        for pause in ("jobs", "ai", "STOP"):
+            with self.subTest(pause=pause):
+                def pause_while_copying(*args):
+                    result = copy(*args)
+                    if pause == "STOP":
+                        (self.state / "STOP").touch()
+                    else:
+                        setattr(self.opts, pause, 0)
+                        queue.configure(self.opts)
+                    return result
+                with patch.object(queue, "preflight", return_value={"AI"}), \
+                        patch.object(shutil, "copytree", side_effect=pause_while_copying):
+                    queue.dispatch(self.opts, self.tasks, "sha", self.base, self.states)
+                self.launch.assert_not_called()
+                self.assertEqual(queue.describe(self.state, self.tasks)["waiting"], 50)
+                (self.state / "STOP").unlink(missing_ok=True)
+                self.opts.jobs = self.opts.ai = 1
+                queue.configure(self.opts)
+        with patch.object(queue, "preflight", return_value={"AI"}), patch.object(queue, "execute"):
+            queue.dispatch(self.opts, self.tasks, "sha", self.base, self.states)
+        self.launch.assert_called_once_with(self.state / "AI-003")
+
+    def test_concurrent_set_wins_over_first_run(self):
+        self.opts.jobs = 0
+        queue.configure(self.opts)
+        self.opts.jobs = 3
+        self.assertEqual(queue.configure(self.opts, initial=True)["jobs"], 0)
+        self.assertEqual(queue.read_caps(self.state)["jobs"], 0)
+
+    def test_stop_during_preflight(self):
+        def stop(*args):
+            (self.state / "STOP").touch()
+            return set(queue.SCOPES)
+        with patch.object(queue, "preflight", side_effect=stop):
+            self.assertTrue(queue.dispatch(self.opts, self.tasks, "sha", self.base, self.states))
+        self.launch.assert_not_called()
+
+    def test_recover_interrupted_settings_write(self):
+        (self.state / "limits.tmp").write_text("{")
+        self.opts.jobs = 0
+        self.assertEqual(queue.configure(self.opts)["jobs"], 0)
+        (self.state / "limits.json").unlink()
+        self.opts.ai = None
+        with self.assertRaisesRegex(ValueError, "Missing limits"):
+            queue.configure(self.opts)
+        self.opts.ai = 1
+        self.assertEqual(queue.configure(self.opts)["jobs"], 0)
 
     def test_overlap_and_unfinished(self):
         for name in ["AI-003", "AI-006"]:
