@@ -1,0 +1,11 @@
+/// Accept only one lowercase ASCII path segment, with single hyphens between words.
+export function valid_slug(slug: string): boolean {
+    if (slug === "" || slug.bytes() > 70 || slug.startsWith("-") || slug.endsWith("-") || slug.includes("--")) {
+        return false;
+    }
+    const allowed = "abcdefghijklmnopqrstuvwxyz0123456789-";
+    for (let i = 0; i < slug.length; i++) {
+        if (!allowed.includes(slug.charAt(i))) { return false; }
+    }
+    return true;
+}

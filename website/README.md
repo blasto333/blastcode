@@ -34,7 +34,7 @@ The compiler runs only during the build. Cloudflare serves the resulting static 
 
 ## Build the blog from local D1
 
-Read [One Table Left. Two Guests Tap Reserve.](https://blasto.dev/blog/the-last-table/) or try the [GitHub walkthrough](../docs/showcases/steakhouse.md). Blasto builds both the index and story. Choose **Two** to see one confirmation. Change **Tonight** to **Tomorrow** to swap the side dish on both screens. The dining room is an illustration. These examples work without JavaScript or a network request after loading.
+Read [Our Website Started in a Facebook Group.](https://blasto.dev/blog/the-last-table/) or try the [GitHub walkthrough](../docs/showcases/steakhouse.md). Blasto builds both the index and story. Try the OpenTable and Codemagic choices. The [two rules](spec/README.md#check-the-reserve-link-and-a-private-build) run at build time. Expand the last-table exercise to see how a count differs from a reservation. Change **Tonight** to **Tomorrow** to swap the side dish on both screens. The dining room is an illustration. These examples work without JavaScript or a network request after loading.
 
 **Build it now from the reviewed snapshot.** Run `node website/build-docs.mjs` after the [build setup](#build-the-demos-and-documentation). This is the standard CI path. No database or Wrangler installation is needed to render the blog.
 
@@ -45,14 +45,16 @@ set -eo pipefail
 cli=target/release/blasto
 "$cli" d1 --help
 "$cli" d1 migrate blasto-blog --local
-"$cli" d1 push blasto-blog the-last-table-v1 --local < website/blog/the-last-table.json
-"$cli" d1 pull blasto-blog the-last-table-v1 --local | node website/build-docs.mjs --blog-stdin
+"$cli" d1 push blasto-blog the-last-table-v3 --local < website/blog/the-last-table.json
+"$cli" d1 pull blasto-blog the-last-table-v3 --local | node website/build-docs.mjs --blog-stdin
 node website/test-docs.mjs
 ```
 
 The commands create the document table, save the reviewed story if missing and feed the stored text to [blog.blasto](blog.blasto). The database stays under the ignored `.wrangler/state` directory. The build stops on a missing or different export. Running the ordinary build without `--blog-stdin` uses the reviewed export directly. Neither mode creates a production database, contacts a service or deploys anything.
 
-To revise this story, save a new document under a fresh key such as `the-last-table-v2`. Pull it to a new file and review the diff before replacing the snapshot and updating the key here. Never commit unpublished content, private data or database files. The first row is the cover. Its four fields hold the series, title, summary and restaurant name. The eight following rows hold the time, headline, story and technical note. Use plain text only. The [Blasto renderer](blog.blasto) escapes the fields and keeps links and demo placements in trusted code. Site tests compare native and WASI output and reject malformed stories.
+To revise this story, save a new document under a fresh key such as `the-last-table-v4`. Pull it to a new file and review the diff before replacing the snapshot and updating the key here. Never commit unpublished content, private data or database files. The first row is the cover. Its four fields hold the series, title, summary and restaurant name. The eight following rows hold the time, headline, story and technical note. Use plain text only. The [Blasto renderer](blog.blasto) escapes the fields and keeps links and demo placements in trusted code. Site tests compare native and WASI output and reject malformed stories.
+
+For later articles use the [weekly blog guide](blog/posts/README.md). Keep weekly stories separate from the daily feed. The site build reads the original post files, checks them with [Blasto](post.blasto) and adds them to the blog index.
 
 The [one-page vision](public/blasto-vision.pdf) is a standalone, public PDF. Keep the address `https://blasto.dev/blasto-vision.pdf` stable for people sharing it outside GitHub. Compare the handout with the homepage at each vision review. Replace it when its facts change. Check the rendered page, selectable text and links before publishing. It must work without a login.
 

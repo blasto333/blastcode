@@ -84,9 +84,27 @@ The [design notebook](BRAINSTORM.md) collects language proposals, the [Restless 
 
 **Long-term proposal.** [Blasto Vibe](GOALS.md#blasto-vibe) would give people a private control plane for building and managing AI-assisted projects. Bring Blasto AI, Blasto Spec and the language together in one browser dashboard. Show each app’s live version, pending changes, checks and recent releases. Keep each tool usable independently. The Blasto Vibe dashboard, installer and images are planned.
 
-**One project, two ways to work.** In [a year at Alder & Ember](docs/showcases/steakhouse.md), a fictional Wagyu steakhouse adds iOS and Android apps alongside its website. The chef asks for reservations. Does tapping **Reserve** request a table or confirm one? The chef wants a confirmation. Save that decision as a test after review. A developer could open the same change in an editor and review the tests. Both views should show the same revision and which rules passed, failed or went unchecked.
+### How the restaurant grows
 
-**Test the last table.** The [current exercise](website/spec/README.md#count-confirmations-for-the-last-table) checks a count on native and WASI. Next, test all three clients against one authoritative booking system. Send two simultaneous requests for the same table and time. Require one saved reservation. Drop the successful reply and retry with the same request ID. Require the original confirmation number and no second booking. Replay these checks after a handoff without exposing guest data.
+[Our Website Started in a Facebook Group.](https://blasto.dev/blog/the-last-table/) follows Alder & Ember, a fictional Wagyu steakhouse. In the [walkthrough](docs/showcases/steakhouse.md) the owners describe changes in plain English. A developer should be able to open the same revision in an editor. Both views should agree on the approved rules and which checks passed, failed or went unchecked.
+
+The [offline source preview](website/spec/README.md#check-the-reserve-link-and-a-private-build) tests eight combinations of yes or no inputs across two rules. We plan to test the full steps below.
+
+| What the owners want | What to check before release |
+| --- | --- |
+| A website | Guide the owner through Cloudflare setup. Check the menu, hours and directions on a phone. Check that a guest cannot open the private preview and that only an approved version goes live. |
+| Reservations | Show **Reserve** only for a verified OpenTable link for this restaurant. Hide it after a change until the owner verifies the new destination. Follow the link to OpenTable for confirmation. |
+| Accurate hours on Google | Claim an existing Google Business Profile. Create one only if missing. Leave verification to the owner and compare the hours and URL with the site. |
+| iOS and Android apps | Reuse the approved menu, hours and booking rule in both Flutter apps. Change tomorrow’s side once. Check all three previews and confirm tonight’s menu is unchanged. |
+| Private testing | Require a connected Codemagic account and approval for that build. Check iOS in TestFlight and Android in Google Play internal testing. Each public release needs separate approval. |
+
+### Test the last table
+
+The [three counts](website/spec/README.md#count-confirmations-for-the-last-table) check one call at a time on native and WASI. OpenTable handles bookings in the story. If the restaurant ever runs its own booking system, test these cases against a single source of reservations with synthetic data.
+
+- Send two simultaneous requests for the same table and time. Try web against iOS, web against Android, then iOS against Android. Exactly one party gets a confirmation. A fresh read finds one booking.
+- Drop the successful reply after the booking is saved. Retry with the same request ID and require the original confirmation number and one booking. Reuse that ID for a different time and reject the request without changing either time slot.
+- Hand a new maintainer the revision, tests, open questions and recovery steps without guest data or credentials. Replay the tests on a private copy. Roll back the app and verify the confirmed booking survives.
 
 ### Opinionated defaults and your own tools
 

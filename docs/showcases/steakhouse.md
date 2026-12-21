@@ -1,69 +1,78 @@
-# One Table Left. Two Guests Tap Reserve.
+# Our Website Started in a Facebook Group.
 
-Alder & Ember has one table left for 7:30. One guest taps **Reserve** on the website. Another taps in the mobile app. Then the phone loses its signal.
+The owners of Alder & Ember, a high-end Wagyu steakhouse, post a photo in a local Facebook group. By dinner dozens of people are asking for the menu.
 
-**If the guest taps again, how many reservations should the host see?**
+Maya, a server, suggests a website. Neither owner has built one, so Maya looks into it and finds Blasto Vibe.
 
 <img src="../../website/public/vibe/dinner.jpg" width="230" alt="Sliced steak and a glass of red wine at a candlelit table">
 
-**One.** The [first Blasto Vibe story](https://blasto.dev/blog/the-last-table/) follows a fictional high-end Wagyu steakhouse. A year of website and mobile updates should leave that answer unchanged.
+[This story](https://blasto.dev/blog/the-last-table/) follows the fictional restaurant through a year with [Blasto Vibe](../../PLAN.md#blasto-vibe). The workspace is a proposal. You can [try the rules offline](#try-the-source-preview) today.
 
-## Try the rule today
+## Week one · A menu you can find
 
-Use Node 24 and Rust 1.88 with the `wasm32-wasip1` target installed. Run both exercises from the repository root.
+Blasto Vibe’s guide explains how Cloudflare can host a private workspace and a public site. It walks Jo, one of the owners, through costs, permissions and setup in the restaurant’s own Cloudflare account. Blasto Vibe would be self-hosted only, with Docker as another option.
+
+Jo chooses an AI. Maya starts vibe coding in plain English.
+
+> Show tonight’s menu, our hours and directions. Make it easy to read on a phone.
+
+Maya checks the private preview on her phone. Jo approves publishing the site. Maya posts the link in the group.
+
+## Week two · A place to book
+
+Bookings by phone keep Maya away from her tables. Blasto Vibe suggests OpenTable and asks about an existing account. Jo reviews costs and terms directly with OpenTable, sets up the account and approves the restaurant’s booking link.
+
+Jo asks Blasto Vibe to keep one rule with the project. **Show Reserve only with a verified link for Alder & Ember.** Guests follow it to OpenTable to choose a time and confirm.
+
+## Month one · The right hours on Google
+
+A guest sees old hours on Google Maps. Blasto Vibe suggests claiming the existing Google Business Profile, or creating one only if none exists. Jo claims the listing, completes verification with Google and adds the site link and matching hours.
+
+## Month three · A request from the regulars
+
+> Can we have the menu and Reserve button on iPhone and Android too?
+
+Jo opens the same project in Blasto Vibe and vibe codes two Flutter apps. They reuse the website’s menu, hours and approved OpenTable link. The team can preview all three using the existing Cloudflare connection. Maya checks that a missing link hides **Reserve** on every screen.
+
+## Month four · A private tasting
+
+Blasto Vibe suggests Codemagic to build the Flutter apps in the cloud. It asks about an existing account first. Jo reviews costs and grants access at Codemagic, then approves one private build.
+
+With Jo’s permission, Codemagic sends the iOS build to TestFlight and the Android build to Google Play internal testing for staff to try. Each public release needs separate approval.
+
+## First anniversary · One change before dinner
+
+> Tomorrow, switch the charred asparagus to wild mushrooms. Leave tonight’s menu alone.
+
+Jo changes one menu in Blasto Vibe. The team checks the website and both apps before Jo approves it. The link Maya posted a year ago still works.
+
+## Try the source preview
+
+Switch **Tonight** to **Tomorrow** in the [story](https://blasto.dev/blog/the-last-table/). Both [menu previews](../../website/dining.blasto) should switch from charred asparagus ($16) to wild mushrooms ($18). The phone is an illustration on the page.
+
+From the repository root with Node 24, compare the [saved examples](../../ai/README.md#review-an-apps-services).
 
 ```sh
-cargo build --release --locked
-node website/test-steakhouse.mjs
-```
-
-The [test](../../website/test-steakhouse.mjs) runs the [Blasto helper](../../website/steakhouse.blasto) as a native program and as WebAssembly with WASI. Blasto Spec compares both sets of results with the [three examples](../../website/spec/steakhouse.json).
-
-| Requests for the last table | 0 | 1 | 2 |
-| --- | ---: | ---: | ---: |
-| Expected confirmations | 0 | 1 | 1 |
-
-Expect `Blasto Spec checked 3 steakhouse examples on native and WASI.`
-
-One call with two requests returns one. **Two separate calls with one request each would both return one.** The helper counts. It can’t store a reservation or settle a race between devices.
-
-## See what each task needs
-
-The [offline Blasto Vibe exercise](../../ai/README.md#review-an-apps-services) shows the whole sample or one stage at a time.
-
-```sh
-node ai/vibe.mjs steakhouse
 node ai/vibe.mjs steakhouse develop
 node ai/vibe.mjs steakhouse build
 node ai/vibe.mjs steakhouse deploy
+node ai/vibe.mjs shop build
+node ai/vibe.mjs shop develop
 ```
 
-- **Develop** shows the Cloudflare menu preview and the group label **Menu preview**.
-- **Build** suggests Codemagic. A handwritten reply prompts a question about an existing account. The sample lists no build connection or secret reference.
-- **Deploy** shows the restaurant site on Cloudflare and the app label **Dining site**.
+- **Develop** shows Cloudflare with the restaurant group’s **Menu preview** label. **Deploy** shows only the app’s **Dining site** label.
+- **Build** suggests Codemagic and asks about an existing account. The shop already lists Codemagic and skips the question. Its **Catalog archive** label belongs to the shop’s account and stays out of the restaurant’s view.
 
-All entries are fictional. These commands print labels, never secret values. They contact no service or model and change no accounts.
+The samples use fictional connections and handwritten replies. Blasto Vibe would give the AI only the details needed for the task. Secret values stay private. Group and account access would require an explicit link to the app.
 
-## A possible first year
+For the source preview after 0.5.0, use Rust 1.88 and the `wasm32-wasip1` target. Build from this checkout and run the [two rules](../../website/spec/README.md#check-the-reserve-link-and-a-private-build) and the separate [last-table example](../../website/test-steakhouse.mjs).
 
-The [Blasto Vibe dashboard](../../PLAN.md#blasto-vibe) and the booking system below are proposals.
+```sh
+cargo build --release --locked
+node website/test-growth.mjs
+node website/test-steakhouse.mjs
+```
 
-**Day two · The host’s rule.** Bring your own AI to suggest examples using invented requests. Ask the host what the second guest should see. Leave that decision with the host.
+Blasto Spec checks eight examples on native and WASI. **Reserve** needs a verified link. A private build needs a connected account and the owner’s approval. The examples use yes or no inputs. They never contact a service, verify a real link, run a model or build an app.
 
-**Week one · The website.** A site on Cloudflare Workers could use the restaurant’s existing booking system as the single authority. If there’s no system yet, consider a booking API backed by Amazon RDS for PostgreSQL.
-
-**Week three · The apps.** Codemagic could build Flutter apps for iOS and Android. Both apps and the website would call the same booking API. Each client would save one request ID per attempt and reuse it after a timeout.
-
-**First Friday · The last table.** In PostgreSQL, a single update could claim the table only if it’s free. One changed row means success. Save the outcome under a unique guest and request ID pair in the same transaction. Reply only after it commits.
-
-Try these cases locally with Playwright and Flutter integration tests. Repeat in GitHub Actions using synthetic data.
-
-| Test | What must happen |
-| --- | --- |
-| Send two requests together. Test web against iOS, web against Android, then iOS against Android. | Exactly one party gets a confirmation. A fresh read of the booking system finds one reservation. |
-| Drop the successful reply after commit. Retry the same request. | The guest receives the original confirmation number. The host still sees one booking. |
-| Reuse that request ID for a different dinner time. | Reject the conflicting request. Leave both time slots unchanged. |
-
-**Month 6 · Slow replies.** Use counts and timings from OpenTelemetry to make a repeatable test on a copy. Check the suggested fix with the same examples. Keep guest information out of the prompt. Require review before deployment.
-
-**Month 12 · A new maintainer.** Share the source revision, rules, test results, open questions and recovery steps. Leave out guest records and credentials. On a private copy, replay the tests and roll back the app. Verify the confirmed booking survives. Live releases still need separate approval.
+> **What about the last table?** The [three counts](../../website/spec/steakhouse.json) cover a single call. Two requests together return one confirmation. Two separate calls can each return one. The helper stores no bookings. [Testing simultaneous requests and retries](../../PLAN.md#test-the-last-table) remains future work.

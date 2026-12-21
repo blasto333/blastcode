@@ -1,6 +1,6 @@
 # The first spec for blasto.dev
 
-**Draft for review.** A spec describes what people should be able to count on. We started with the cart and the greeting on [this website](../). A separate example checks the last table in a fictional steakhouse. Each calculation can be checked independently.
+**Draft for review.** A spec describes what people should be able to count on. We started with the cart and the greeting on [this website](../). The [Alder & Ember walkthrough](../../docs/showcases/steakhouse.md) adds three rules for a fictional steakhouse. You can test each rule independently.
 
 [Full Blasto project](../../README.md) · [Three projects, one vision](../../GOALS.md) · [Homepage source](../home.blasto) · [Blasto Spec PR](https://github.com/blasto333/blasto/pull/137)
 
@@ -11,14 +11,44 @@ Understand the three projects, try a real program without an account, see what g
 | Part of the site | How we check it today |
 | --- | --- |
 | Browser cart and greeting requests | Eight examples across the cart and greeting drafts |
-| Last table in the Blasto Vibe story | [Three counts on native and WASI](#count-confirmations-for-the-last-table) |
+| Reserve link and private test build | [Four examples per rule](#check-the-reserve-link-and-a-private-build) |
+| Last table at Alder & Ember | [Three counts on native and WASI](#count-confirmations-for-the-last-table) |
 | Homepage, links, programs and examples | [Documentation tests](../test-docs.mjs) and browser checks |
 | Video, keyboard controls and small screens | [Playback and layout review](../README.md) |
 | Availability of the live service | Outside this offline draft |
 
+## Check the Reserve link and a private build
+
+In [the story](https://blasto.dev/blog/the-last-table/), Jo adds **Reserve** to the restaurant’s website, then to both mobile apps. The [first rule](growth-reserve.json) hides the link until Jo checks that it opens Alder & Ember on OpenTable. A replacement link needs a fresh check. OpenTable handles the reservation and confirmation.
+
+| Link present? | Verified? | Show Reserve? |
+| --- | --- | --- |
+| No | No | No |
+| No | Yes, before removal | No |
+| Yes | No | No |
+| Yes | Yes | Yes |
+
+Blasto Vibe could suggest Codemagic for the mobile apps. The [second rule](growth-build.json) allows a private test build only when the selected account is connected and Jo has approved that build. A public release needs separate approval.
+
+| Selected account connected? | Owner approved this build? | Allow private build? |
+| --- | --- | --- |
+| No | No | No |
+| No | Yes | No |
+| Yes | No | No |
+| Yes | Yes | Yes |
+
+**Source preview after 0.5.0.** From the repository root with Rust 1.88, the `wasm32-wasip1` target and Node 24, run the [offline test](../test-growth.mjs).
+
+```sh
+cargo build --release --locked
+node website/test-growth.mjs
+```
+
+Expect `Blasto Spec checked 8 growth examples on native and WASI.` The test passes `0` for no and `1` for yes to [two Blasto functions](../growth.blasto). On each target, `spec check --also` checks both sets of results against the tables. These sample inputs stand in for real checks. The test never opens a link, verifies an account or approval, signs anyone up, starts a cloud build or publishes an app.
+
 ## Count confirmations for the last table
 
-Alder & Ember has one table left for dinner. Open [One Table Left. Two Guests Tap Reserve.](https://blasto.dev/blog/the-last-table/) and choose **None**, **One** or **Two** parties. The [blog program](../blog.blasto) uses the [same helper](../steakhouse.blasto) to calculate all three counts when the page is built.
+What if two parties ask for the last table at the same time? This separate [counting example](../steakhouse.blasto) takes all requests for one dinner time in a single call. It runs independently of the Reserve link.
 
 | Requests at one dinner time | Expected confirmations |
 | --- | --- |
@@ -35,7 +65,7 @@ node website/test-steakhouse.mjs
 
 Expect `Blasto Spec checked 3 steakhouse examples on native and WASI.` The test measures both programs and checks the two reports against [one draft](steakhouse.json). These three examples are separate from the eight cart and greeting examples.
 
-Two separate calls with one request each would both return one. The helper cannot reserve a table or prevent double booking. See the [Blasto Vibe walkthrough](../../docs/showcases/steakhouse.md) for proposed tests of simultaneous requests and retries. The [two menu previews](../dining.blasto) need a separate browser check.
+Two separate calls with one request each would both return one. The helper cannot reserve a table or prevent double booking. See the [plan](../../PLAN.md#test-the-last-table) for proposed tests of simultaneous requests and retries. The [two menu previews](../dining.blasto) need a separate browser check.
 
 ## The cart runs in your browser
 

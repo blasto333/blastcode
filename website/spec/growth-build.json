@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "operation": "website.steakhouse.test-build.v1",
+  "revision": 1,
+  "purpose": "Allow a private mobile test build only with the selected account connected and owner approval for this build.",
+  "inputs": {
+    "connected": { "min": 0, "max": 1, "unit": "account_connected" },
+    "approved": { "min": 0, "max": 1, "unit": "owner_approved" }
+  },
+  "output": { "min": 0, "max": 1, "unit": "allow_test_build" },
+  "examples": [
+    { "id": "suggested", "rule": "Suggesting Codemagic alone leaves the build on hold.", "inputs": { "connected": 0, "approved": 0 }, "expected": 0 },
+    { "id": "disconnected", "rule": "Even with approval, wait for the selected account to connect.", "inputs": { "connected": 0, "approved": 1 }, "expected": 0 },
+    { "id": "pending", "rule": "A connected account still needs the owner's approval for this build.", "inputs": { "connected": 1, "approved": 0 }, "expected": 0 },
+    { "id": "approved", "rule": "Allow only the approved private test build. Publishing needs a separate decision.", "inputs": { "connected": 1, "approved": 1 }, "expected": 1 }
+  ]
+}

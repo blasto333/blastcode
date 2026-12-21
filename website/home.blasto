@@ -194,7 +194,7 @@ function projects(): string {
           <a class="vibe-story" href="/blog/the-last-table/">
             <img loading="lazy" src="/vibe/dinner.jpg" width="1122" height="1402" alt="">
             <span>From the blog</span>
-            <strong>One Table Left. Two Guests Tap Reserve. →</strong>
+            <strong>Our Website Started in a Facebook Group. →</strong>
           </a>
         </div>
         <div>
@@ -206,7 +206,7 @@ function projects(): string {
             <input type="radio" name="vibe-task" id="vibe-deploy"><label for="vibe-deploy">Deploy</label>
             <div class="vibe-tasks" aria-live="polite">`,
         vibe_task("Menu preview", "Cloudflare · Connected", "Try changes using the group’s Menu preview key. The live site stays untouched."),
-        vibe_task("Mobile build", "Codemagic · Suggested", "Already have a Codemagic account? You could connect it here. Need one? The assistant could help you sign up with your approval."),
+        vibe_task("Mobile build", "Codemagic · Suggested", "Codemagic could build your iOS and Android apps in the cloud. Connect an existing account or ask for help signing up. You approve the test build."),
         vibe_task("Restaurant site", "Cloudflare · Connected", "Review the site before going live. Only the approved job would get the app’s Dining site key."),
         `</div>
           </fieldset>

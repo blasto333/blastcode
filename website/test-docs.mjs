@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import { prepareUpdates } from "./updates.mjs";
 import "./test-updates.mjs";
 import "./test-steakhouse.mjs";
+import "./test-growth.mjs";
+import "./test-posts.mjs";
+import { readPosts, summaries } from "./posts.mjs";
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -321,13 +324,36 @@ try {
     ["--no-warnings", join(root, "tests/wasi.mjs"), "blog.wasm", format],
     { ...options, stdio: "pipe", input: JSON.stringify(data) });
   assert.equal(renderBlog("article", storyRows), article);
-  assert.equal(renderBlog("index", storyRows), archive);
+  const posts = readPosts(join(root, "website/blog/posts"));
+  const index = summaries(JSON.stringify(storyRows), posts);
+  assert.equal(renderBlog("index", index), archive);
+  const samplePosts = [
+    { day: "2027-02-01", slug: "a-new-menu", source: '[{"title":"Tea & toast","story":"<b>Breakfast</b>","pr":1}]' },
+    { day: "2027-01-05", slug: "hours", source: '[{"title":"Opening hours","story":"At nine","pr":2}]' },
+  ];
+  const links = summaries(JSON.stringify(storyRows), samplePosts);
+  const samplePage = renderBlog("index", links);
+  assert.ok(samplePage.includes("Tea &amp; toast") && samplePage.includes("&lt;b&gt;Breakfast&lt;/b&gt;"));
+  assert.deepEqual([...samplePage.matchAll(/<h2><a href="([^"]+)"/g)].map(m => m[1]),
+    ["/blog/the-last-table/", "/blog/a-new-menu/", "/blog/hours/"]);
+  assert.throws(() => renderBlog("index", []));
+  assert.throws(() => renderBlog("index", [links[0], { ...links[1], slug: "../path" }]));
+  for (const { slug, day } of posts) {
+    const html = asset("blog/" + slug + "/index.html");
+    assert.equal(header(html), header(rendered));
+    assert.ok(html.includes('datetime="' + day + '"') && archive.includes('href="/blog/' + slug + '/"'));
+  }
+  for (const text of ["Facebook group", "Cloudflare", "OpenTable", "Google Business Profile", "Flutter", "Codemagic", "TestFlight", "Google Play"]) {
+    assert.ok(article.includes(text), "Missing service or milestone " + text);
+  }
+  assert.equal(article.match(/class="connection-demo"/g).length, 2);
+  assert.ok(article.includes("Show Reserve.") && article.includes("Allow this private test build."));
   const blogSample = storyRows.map(row => ({ ...row, title: '"><script>bad()</script>', tech: '<b>food</b>' }));
   const escapedBlog = renderBlog("article", blogSample);
   assert.ok(!escapedBlog.includes("<script>") && !escapedBlog.includes("<b>food") && escapedBlog.includes("&lt;script&gt;"));
   const special = storyRows.map(row => ({ ...row, title: "Tea & Cake", when: "Tea < 5", tech: "A & B" }));
   for (const format of ["index", "article"]) {
-    const page = renderBlog(format, special);
+    const page = renderBlog(format, format === "article" ? special : summaries(JSON.stringify(special), []));
     assert.ok(page.includes("Tea &amp; Cake") && !page.includes("Tea &amp;amp; Cake"));
     assert.ok(page.includes("Tea &lt; 5") && !page.includes("Tea < 5"));
   }

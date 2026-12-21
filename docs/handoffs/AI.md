@@ -6,11 +6,17 @@
 
 Two people have arrived. The app says three seats left. You can already check that. Now the assistant asks **What should the app show when all five seats are taken?** A teacher can decide whether a simple full-room message is enough or a waiting list is needed. Do not build a waiting list or change the spec on the teacher's behalf.
 
+### Weekly blog
+
+Aim for one original [blog post](../../website/blog/posts/README.md) per Monday–Sunday week in New York. Add a second on a different day if there’s a distinct lesson. Leave room between stories. Count the featured article once on Dec 20, 2026. Edits, including its new title, and daily updates don’t count. Check public posts, first deployments, main and pending work before writing. Finish an existing article first and skip filler. Keep the daily feed independent.
+
+Use a real question, plain words, one working example and a limit. Verify each source against public merged work. Follow the regular AI PR, review, publication and privacy rules. After deployment, compare /blog/, the article and styles with the tested build.
+
 ### A year with Blasto Vibe
 
-[One Table Left. Two Guests Tap Reserve.](https://blasto.dev/blog/the-last-table/) follows Alder & Ember, a fictional high-end Wagyu steakhouse. The [GitHub walkthrough](../showcases/steakhouse.md) covers the website and mobile apps. Blasto Vibe remains a proposal for a self-hosted workspace.
+[Our Website Started in a Facebook Group.](https://blasto.dev/blog/the-last-table/) follows Alder & Ember, a fictional high-end Wagyu steakhouse. The [GitHub walkthrough](../showcases/steakhouse.md) covers the website and mobile apps. Blasto Vibe remains a proposal for a self-hosted workspace.
 
-The [blog program](../../website/blog.blasto) builds `/blog/` and `/blog/the-last-table/` from a [reviewed JSON snapshot](../../website/blog/the-last-table.json) pulled from local Cloudflare D1. Keep the site build independent of remote D1. No production database changed. Check the article on a phone and desktop. Switch **Tonight** to **Tomorrow** and confirm that both [menu previews](../../website/dining.blasto) agree.
+The [blog program](../../website/blog.blasto) builds `/blog/` and `/blog/the-last-table/` from a [reviewed JSON snapshot](../../website/blog/the-last-table.json) pulled from local Cloudflare D1. Keep the site build independent of remote D1. No production database changed. Check the article on a phone and desktop. Run `node website/test-growth.mjs` for the eight Reserve and private build cases. Try both selectors in the story. Switch **Tonight** to **Tomorrow** and confirm that both [menu previews](../../website/dining.blasto) agree.
 
 With a release build from source and the `wasm32-wasip1` target, run `node website/test-steakhouse.mjs`. Expect the [three counts](../../website/spec/steakhouse.json) to match on native and WASI. The helper sees a number of requests in one call. Next, test simultaneous requests and a dropped reply against a single booking system. Keep these separate from the cart and greeting reports.
 

@@ -15,7 +15,7 @@
 
 **Blasto is an open-source programming language for building fast apps. We want the decisions you make with AI to stay with your project, even when you change models or rewrite the code.**
 
-**[One Table Left. Two Guests Tap Reserve.](https://blasto.dev/blog/the-last-table/)** Follow a year at Alder & Ember, a fictional high-end Wagyu steakhouse. How could the website and both mobile apps agree on who gets the last table? [Try the Blasto Vibe walkthrough](docs/showcases/steakhouse.md) to test the count offline.
+**[Our Website Started in a Facebook Group.](https://blasto.dev/blog/the-last-table/)** A server helps a Wagyu steakhouse vibe code its first website. Follow the same Blasto Vibe project as the team adds OpenTable, Google Business Profile and two mobile apps. [See what you can test today](docs/showcases/steakhouse.md).
 
 We want to turn the decisions behind your app into tests. **Blasto AI** asks what you mean. **Blasto Spec** records how the software should work in a format a computer can read. **Blasto** is the language you use to build the app. Start with one rule. Our goal is to let you rebuild a feature or a whole app from its rules and independently test the result. [See a small calculation rebuilt and tested from scratch.](ai/README.md#rebuild-and-test-a-seat-counter)
 
