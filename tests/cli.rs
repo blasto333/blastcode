@@ -1263,6 +1263,53 @@ function main(): void {{}}"#
 }
 
 #[test]
+fn list_at_requires_a_position_and_an_explicit_choice() {
+    let work = Work::new();
+    let file = "basket.blasto";
+    for (body, token, message) in [
+        ("items.at(-1);", "at", "missing"),
+        ("const last = items.at(-1);", "at", "missing"),
+        ("const last = items.at() ?? 0;", "at", "one position"),
+        (
+            "const last = items.at(-1)?.name;",
+            "?.",
+            "optional chaining",
+        ),
+    ] {
+        let line = format!(r#"    const label = "🍵"; {body}"#);
+        let source = format!("function main(): void {{\n    const items = [1];\n{line}\n}}");
+        fs::write(work.0.join(file), &source).unwrap();
+        let output = work.output(&["check", file, "--json", "--suggest"]);
+        assert_eq!(output.status.code(), Some(1));
+        let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+        assert_eq!(report["code"], "parse", "{report}");
+        assert_eq!(report["line"], 3);
+        assert_eq!(
+            report["column"],
+            line.split_once(token).unwrap().0.chars().count() + 1
+        );
+        assert!(
+            report["message"].as_str().unwrap().contains(message),
+            "{report}"
+        );
+        assert!(report["docs"].as_str().unwrap().ends_with("#missing-item"));
+        assert!(report.get("edits").is_none());
+        assert_eq!(fs::read_to_string(work.0.join(file)).unwrap(), source);
+    }
+    fs::write(
+        work.0.join(file),
+        r#"function main(): void {
+    const items = [1];
+    items.at(-1);
+    console.log(items.at(-1) ?? 0);
+}
+function items.at(index: i64): void { console.log(index); }"#,
+    )
+    .unwrap();
+    assert_eq!(work.ok(&["run", file]).replace("\r\n", "\n"), "-1\n1\n");
+}
+
+#[test]
 fn slice_positions_point_to_the_argument_without_guessing_an_edit() {
     let work = Work::new();
     let file = "basket.blasto";

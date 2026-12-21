@@ -254,7 +254,10 @@ pub(crate) fn is_array_callback(name: &str) -> bool {
 
 pub(crate) fn is_method(name: &str) -> bool {
     is_array_callback(name)
-        || matches!(name, "length" | "join" | "split" | "charAt" | "toString")
+        || matches!(
+            name,
+            "at" | "length" | "join" | "split" | "charAt" | "toString"
+        )
         || method(name).is_some()
 }
 
@@ -322,6 +325,13 @@ fn catalog() -> Vec<Entry> {
             result: "boolean".into(),
             example: "[1, 2, 3].includes(2)",
             description: "Check for an item of the same type in an array.",
+        },
+        Entry {
+            name: "array.at",
+            inputs: vec!["T[]".into(), "i64".into()],
+            result: "T".into(),
+            example: r#"["Milk", "Tea"].at(-1) ?? "Empty""#,
+            description: "Read one item. Count from zero or use -1 for the last item. Handle a missing position with ?? or an if binding with else.",
         },
         Entry {
             name: "array.slice",
@@ -425,7 +435,7 @@ mod tests {
     #[test]
     fn catalog_matches_the_compiler_and_contains_valid_examples() {
         let entries = catalog();
-        assert_eq!(entries.len(), TABLE.len() + 16);
+        assert_eq!(entries.len(), TABLE.len() + 17);
         assert!(entries.windows(2).all(|pair| pair[0].name < pair[1].name));
         for entry in entries {
             if let Some(function) = static_function(entry.name) {

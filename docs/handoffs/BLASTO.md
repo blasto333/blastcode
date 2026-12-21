@@ -8,6 +8,15 @@ Start from a real job. A teacher taps **Check in one** as each person arrives fo
 
 The goal is a general-purpose language that is easy for people and small models to write and check. Keep one TypeScript-style syntax in `.blasto`. A developer types `function`, `const`, `let`, `return` and `console.log`. Blasto checks the program and emits Rust, then Rust builds native code or WebAssembly. The app needs no AI. No JavaScript execution backend, Node runtime for the CLI, old syntax, alternate grammar, or compatibility switch. Use reviewed JavaScript only for host integration and development tools.
 
+### Read the last shopping item
+
+With all three streams on `2100750a5326e94dd6fc4b7deb1bf2bf8a5b8741`, `names[names.length - 1] ?? "Empty"` failed for an empty shopping list. The subtraction overflowed before the read. The [source preview after 0.5.0](../language/syntax.md#read-the-last-shopping-item) prints Tea from a full list and Empty from an empty one with `names.at(-1) ?? "Empty"`.
+
+- Give a list one signed `i64` position. Zero selects the first item and −1 the last. Handle a miss with `??` or an `if` binding and `else`. The [method tests](../../tests/functions.mjs) cover the signed limits, values wider than a Wasm index, lazy fallbacks, empty lists, damaged records and earlier errors. The [CLI tests](../../tests/cli.rs) keep a dotted helper callable when a local list shares its name. An unhandled read gets [local help](../ERROR_HELP.md#missing-item) without an automatic edit.
+- Linux, Rust 1.88.0 and Node 24.22.3. Ran `cargo build --release --locked --offline`, `cargo fmt --all -- --check`, `cargo clippy --release --locked --offline --all-targets -- -D warnings` and `cargo test --release --locked --offline -- --include-ignored --test-threads=2` (398 tests). `python3 -I tests/syntax.py --blasto target/release/blasto` passed 31 programs on native and WASI and 65 rejections.
+- Ran `node tests/functions.mjs target/release/blasto` and the equivalent checks for `browser.mjs`, `decode.mjs` and `growable.mjs`. The [browser and local Worker checks](../../tests/browser.mjs) reject missing, negative, fractional or over-limit counts and then show the last item for each valid count. All four app checks below and 22 contract tests passed offline. Checked the JavaScript hosts against their static templates before import.
+- **Next for Blasto.** Explicit subtraction still fails on an empty list. Check whether arithmetic failures can point to the original expression. **To Spec and AI.** Keep missing values distinct from bad input. No report or decision changed. What should a shopper see when the list is empty? The example only illustrates one choice.
+
 ### Find a bad shopping list position
 
 With all three streams at `dd04fc3b25c9f28c3cd4f9984455a0bcb00734c0`, `"Café".slice(-2, -1)` worked. Putting `-1` on the next line of `names.slice(-1, names.length)` then gave a Rust error on the previous line with no column. The [source preview after 0.5.0](../ERROR_HELP.md#slice-positions) points to the minus sign. A list uses two unsigned positions. The guide checks the length before showing the last item, Tea.

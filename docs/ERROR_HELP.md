@@ -106,6 +106,10 @@ function main(): void {
 
 **Source preview after 0.5.0.** An empty price list is different from a free item. If Blasto points to `?.` in `prices[0]?.cents`, check the first position with `if (const price = prices[0])`. Read `price.cents` inside that block, even when it is zero. In `else`, decide what to show for an empty list.
 
+To read the last item, use `names.at(-1) ?? "Empty"`. That also works when the list is empty. In `names[names.length - 1] ?? "Empty"`, subtracting one from zero fails before Blasto can check the position.
+
+Give `.at()` one signed `i64` position and choose what to do if the item is missing. For a record, use `if (const price = prices.at(-1))` with an `else` branch. Read `price.cents` inside the first block. Blasto rejects a bare `.at()` read and optional chaining with `?.`.
+
 A plain `prices[0].cents` stops the calculation if the list is empty. When reading a saved list, [check the list first](https://blasto.dev/docs/#handle-a-damaged-list). A row without a required field fails that check before you look for the first item.
 
 ## Missing match
@@ -149,7 +153,7 @@ function main(): void {
 Tea
 ```
 
-Give `.slice(start, end)` both positions. The copy stops before `end`. Lists use `u32`, so `names.slice(-1, names.length)` fails. For the first two items, use `names.slice(0, 2)`. Blasto leaves that choice to you, even with `--suggest`.
+Give `.slice(start, end)` both positions. The copy stops before `end`. List slices use `u32`, so `names.slice(-1, names.length)` fails. For the first two items, use `names.slice(0, 2)`. Blasto leaves that choice to you, even with `--suggest`.
 
 Text uses `i64` positions. A negative position counts back from the end. For example, `"Café".slice(-2, -1)` returns `"f"`.
 

@@ -28,7 +28,7 @@ try {
     'array.parallelMap': '[2,4,6]', 'array.map': '[2,4,6]', 'array.filter': '[2,3]', 'array.reduce': '6', 'array.includes': 'true',
     'array.some': 'true', 'array.every': 'false', 'array.find': '2',
     'scalar.toString': '42',
-    'array.findLast': '0', 'array.slice': 'Milk, Bread',
+    'array.findLast': '0', 'array.slice': 'Milk, Bread', 'array.at': 'Tea',
     'string.length': '4', 'string.charAt': 'é', 'string.substr': 'fé',
     'Math.abs': '3', 'Math.clamp': '10', 'Math.max': '7', 'Math.min': '4',
     'string.bytes': '5', 'string.chars': '4', 'string.includes': 'true', 'string.endsWith': 'true',
@@ -321,9 +321,53 @@ test("A🍵é".substr(1, 2) === "🍵é");
 test(count(999998) === 2);
 function main(): void {}`)
 
+  // Signed positions must not wrap to a real index on 32-bit Wasm.
+  source('at.blasto', `interface Item { name: string; }
+function read(names: string[], position: i64): string {
+    return names.at(position) ?? "Empty";
+}
+function saved(text: string): string {
+    if (const items: Item[] = JSON.parse(text)) {
+        if (const item = items.at(-1)) {
+            return item.name;
+        } else { return "Empty"; }
+    } else { return "Invalid"; }
+}
+function choose(): string {
+    const menu: string[] = [];
+    if (const item = menu.at(0)) { return item; } else { menu.push("Tea"); }
+    const last = menu.at(-1) ?? "Missing";
+    menu.set(0, "Bread");
+    const original: Item = { name: last };
+    return menu.at(original) + "/" + (menu.at(0) ?? "");
+}
+function menu.at(item: Item): string { return item.name; }
+test(choose() === "Tea/Bread");
+test(read(["Milk", "Tea"], 0) === "Milk");
+test(read(["Milk", "Tea"], 1) === "Tea");
+test(read(["Milk", "Tea"], -2) === "Milk");
+test(read(["Milk", "Tea"], -3) === "Empty");
+test(read(["Milk", "Tea"], 2) === "Empty");
+test(read(["Milk", "Tea"], -9223372036854775808) === "Empty");
+test(read(["Milk", "Tea"], 9223372036854775807) === "Empty");
+test(read(["Milk", "Tea"], 4294967296) === "Empty");
+test(read(["Milk", "Tea"], -4294967297) === "Empty");
+test(saved('[]') === "Empty");
+test(saved('[{"name":"Milk"},{"name":"Tea"}]') === "Tea");
+test(saved('[{},{"name":"Tea"}]') === "Invalid");
+test([1, 0].at(-1) ?? [5][2] === 0);
+test([true, false].at(-1) ?? true === false);
+test([""].at(0) ?? "Missing" === "");
+test([u64(18446744073709551615)].at(-1) ?? 0 === 18446744073709551615);
+test([1, 2].slice(1, 1).at(-1) ?? 4 === 4);
+test([1, 2].slice(1, 2).map(n => n + 1).at(-1) ?? 4 === 3);
+test([3, 4].at([i64(-1)].at(0) ?? 0) ?? 5 === 4);
+test([3, 4].at(2) ?? [5, 6].at(-1) ?? 0 === 6);
+function main(): void {}`)
+
   const targets = [[], ['--target', 'wasm32-wasip1']]
   for (const [file, tests] of [
-    [sample, 37], ['predicates.blasto', 14], ['slices.blasto', 26], [example('prices'), 2], [example('guests'), 3],
+    [sample, 37], ['predicates.blasto', 14], ['slices.blasto', 26], ['at.blasto', 21], [example('prices'), 2], [example('guests'), 3],
   ]) {
     let first
     for (const target of targets) {
@@ -389,6 +433,10 @@ function main(): void {}`)
     'const copy = ["é".repeat(524288), "x"].slice(0, 2);',
     'const value = [1].slice(0, 0)[0];',
     'const value = [1].slice(0, [1][1])[0] ?? 7;',
+    'const value = [1].at([1][1]) ?? 7;',
+    'const items: i64[] = []; const value = items.at(i64(items.length - 1)) ?? 7;',
+    'const value = [1].map(n => [n][1]).at(-1) ?? 7;',
+    'const items: i64[] = []; const value = items.at(-1) ?? [1][1];',
     'for (let i = 0; i < 999999; i++) {} const copy = [1, 2].slice(0, 2);',
     'const reachedZero = [2, 0].some(n => 6 / n === 1);',
   ]) {
@@ -469,6 +517,10 @@ function main(): void {}`)
     '[1, 2].slice(-1, 2)', '[1, 2].slice(0, 4294967296)', '[1, 2].slice(0, 1, 2)',
     '[1, 2].slice(0, 2) ?? 0', 'true.slice(0, 1)', '"Tea".slice(u32(1), 2)',
     'true ? [1].slice(0, 1) : 1 + [1]', 'true ? [1].slice(0, 1) : [false]',
+    '[1, 2].at()', '[1, 2].at() ?? 0', '[1, 2].at(1, 2) ?? 0', '[1, 2].at(1.5) ?? 0',
+    '[1].at(-1) ?? false', '[1].at(true) ?? 2', '[1].at(u32(0)) ?? 2',
+    '[1].at(9223372036854775808) ?? 2', '[1].at(-9223372036854775809) ?? 2',
+    '"Tea".at(-1) ?? "No"', 'true.at(0) ?? 0', '[1][-1] ?? 0',
     '[1, 2].toString()', '(42).toString(16)',
     'html.template(`<p>${1}</p>`)', '"x" === 1',
   ]) {

@@ -70,6 +70,23 @@
       "tests": 0
     },
     {
+      "name": "last-shopping-item",
+      "source": [
+        "function last(names: string[]): string {",
+        "    return names.at(-1) ?? \"Empty\";",
+        "}",
+        "test(last([\"Tea\"]) === \"Tea\");",
+        "test(last([\"\"]) === \"\");",
+        "function main(): void {",
+        "    const empty: string[] = [];",
+        "    console.log(last([\"Milk\", \"Bread\", \"Tea\"]));",
+        "    console.log(last(empty));",
+        "}"
+      ],
+      "stdout": "Tea\nEmpty\n",
+      "tests": 2
+    },
+    {
       "name": "shopping-list-preview",
       "source": [
         "function preview(names: string[]): string {",
@@ -566,6 +583,61 @@
     }
   ],
   "reject": [
+    {
+      "name": "reject-list-at-no-fallback",
+      "source": [
+        "function main(): void {",
+        "    const names = [\"Tea\"];",
+        "    const last = names.at(-1);",
+        "}"
+      ],
+      "code": "parse",
+      "line": 3
+    },
+    {
+      "name": "reject-list-at-index-type",
+      "source": [
+        "function main(): void {",
+        "    const names = [\"Tea\"];",
+        "    const last = names.at(u32(0)) ?? \"Empty\";",
+        "}"
+      ],
+      "code": "compile",
+      "line": 3
+    },
+    {
+      "name": "reject-list-at-fallback-type",
+      "source": [
+        "function main(): void {",
+        "    const names = [\"Tea\"];",
+        "    const last = names.at(-1) ?? false;",
+        "}"
+      ],
+      "code": "compile",
+      "line": 3
+    },
+    {
+      "name": "reject-list-at-no-else",
+      "source": [
+        "function main(): void {",
+        "    const names = [\"Tea\"];",
+        "    if (const last = names.at(-1)) { console.log(last); }",
+        "}"
+      ],
+      "code": "parse",
+      "line": 4
+    },
+    {
+      "name": "reject-list-at-optional-chain",
+      "source": [
+        "function main(): void {",
+        "    const names = [\"Tea\"];",
+        "    const last = names.at(-1)?.length ?? 0;",
+        "}"
+      ],
+      "code": "parse",
+      "line": 3
+    },
     {
       "name": "reject-list-slice-wrong-type",
       "source": [

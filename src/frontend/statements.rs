@@ -149,7 +149,7 @@ impl<'a> Parser<'a> {
             return Ok(true);
         } else if self.list_update(output, &indent)? {
             // List updates consume their own semicolon.
-        } else if self.is_helper_call() {
+        } else if let Some(callee) = self.helper_call_name() {
             if !block.is_void() {
                 return self.error(
                     "use the function result or call a void function from another void function",
@@ -158,7 +158,13 @@ impl<'a> Parser<'a> {
             self.terms = 0;
             let offset = self.offset();
             let call_start = self.helper_refs.len();
-            let call = self.primary(0)?;
+            // A discarded list read still needs a missing-item diagnostic.
+            // Let the same parser distinguish it from a dotted void helper.
+            let call = if callee.ends_with(".at") {
+                self.atom(0, None)?
+            } else {
+                self.primary(0)?
+            };
             // Only the outer call may be void. A call nested inside its
             // arguments, even under a built-in, still has to produce a value.
             if self
@@ -179,15 +185,15 @@ impl<'a> Parser<'a> {
         Ok(false)
     }
 
-    fn is_helper_call(&self) -> bool {
+    fn helper_call_name(&self) -> Option<&'a str> {
         let mut probe = self.look_ahead();
-        let Ok(first) = probe.name() else {
-            return false;
+        let first = probe.name().ok()?;
+        let name = if probe.rest.starts_with('.') {
+            probe.qualified_helper(first).ok()?
+        } else {
+            first
         };
-        if probe.rest.starts_with('.') && probe.qualified_helper(first).is_err() {
-            return false;
-        }
-        probe.rest.starts_with('(')
+        probe.rest.starts_with('(').then_some(name)
     }
 
     fn binding(

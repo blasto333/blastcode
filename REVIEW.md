@@ -98,7 +98,7 @@ From `2100750`, [replaying a folder of website measurements](spec/README.md#repl
 
 ## Show the incorrect shopping list position
 
-[The new diagnostic](https://github.com/blasto333/blasto/pull/161) points to the bad argument in text and JSON. It explains that only text accepts negative positions. It leaves the choice of items to the developer. Native, WASI, browser and local Worker builds rejected the same three invalid examples without writing an artifact. Compound expressions can still receive a general error.
+[The new diagnostic](https://github.com/blasto333/blasto/pull/161) points to the bad argument in text and JSON. It explains that only text slices accept negative positions. It leaves the choice of items to the developer. Native, WASI, browser and local Worker builds rejected the same three invalid examples without writing an artifact. Compound expressions can still receive a general error.
 
 ## Replay measurements from the site tests
 
@@ -171,6 +171,12 @@ The [assistant prototype](ai/) asks what happens when a class fills up. It valid
 This is a breaking change. A file still ends in `.blasto`, but programs written for 0.4.0 need to be rewritten. Check the CLI version before using examples or asking a model to write code. The compiler and package versions come from Cargo. The dependency versions stay the same.
 
 The [release rehearsal](https://github.com/blasto333/blasto/actions/runs/50581884926) passed on the [reviewed commit](https://github.com/blasto333/blasto/commit/3e915890e5abcd59be2876e6ba1c28b69d8065eb). The ticket program printed 15 for 5 and 3 on Linux and WASI. Both packaged examples also ran on both targets. The syntax suite passed 14 positive cases and 26 expected rejections. We verified all four GitHub download checksums, the published Linux CLI, npm and Cargo installs, both Docker architectures and the Homebrew tap. The [WinGet check](https://github.com/blasto333/blasto/actions/runs/50585165641) deferred 0.5.0 while Microsoft reviews the [initial submission](https://github.com/microsoft/winget-pkgs/pull/511276). Once Microsoft resolves it, check the catalog and rerun just the WinGet channel for 0.5.0.
+
+## Read the last shopping item
+
+An empty shopping list made `names.length - 1` overflow before a fallback could run. In the [source preview after 0.5.0](docs/language/syntax.md#read-the-last-shopping-item), `names.at(-1) ?? "Empty"` gives Tea or Empty. Each read requires a fallback or an `if` binding with `else`. Brackets and list slices keep their unsigned positions.
+
+[Native and WASI checks](tests/functions.mjs) covered both signed limits, saved rows, zero, false and empty text. A malformed row still fails validation. [Browser and local Worker checks](tests/browser.mjs) covered all four valid preview sizes and recovery after bad input. Explicit arithmetic still needs a separate check for overflow.
 
 ## Read one JSON object in the source preview after 0.5.0
 

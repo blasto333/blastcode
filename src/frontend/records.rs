@@ -267,17 +267,14 @@ impl Parser<'_> {
     // Parse and check the entire expression before choosing how to pass it.
     // A bare variable already lives through the call. For anything else the
     // generated expression owns a temporary until the end of the statement.
-    pub(super) fn record_argument(&mut self, depth: usize) -> Parsed<String> {
-        let start = self.offset();
-        let arg = self.expression(depth)?;
-        let source = &self.source[start..self.token_end];
+    pub(super) fn record_argument(arg: String, source: &str) -> String {
         if source.starts_with(ident_start)
             && source.chars().all(super::ident_char)
             && !super::reserved(source)
         {
-            Ok(format!("&v_{source}"))
+            format!("&v_{source}")
         } else {
-            Ok(format!("&({arg})"))
+            format!("&({arg})")
         }
     }
 

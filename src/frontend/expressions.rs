@@ -174,7 +174,7 @@ impl<'a> Parser<'a> {
         Ok(format!("blasto_list([{}])", values.join(", ")))
     }
 
-    fn atom(&mut self, depth: usize, fallback: Option<bool>) -> Parsed<String> {
+    pub(super) fn atom(&mut self, depth: usize, fallback: Option<bool>) -> Parsed<String> {
         self.postfix(depth, fallback, None)
     }
 
@@ -242,6 +242,7 @@ impl<'a> Parser<'a> {
                 self.expect(".")?;
                 let start = self.rest;
                 let property = self.ident()?;
+                let path = &self.source[receiver_start..self.token_end];
                 if self.take("(") {
                     if property == "split" && guard == Some(Guard::Split) {
                         let separator = self.expression(depth + 1)?;
@@ -271,6 +272,54 @@ impl<'a> Parser<'a> {
                             format!("handle a missing .{property}() match with `??` or `if (const item = ...)`"),
                             Hint::MissingMatch,
                         );
+                    } else if property == "at" {
+                        let helper = path.strip_suffix(".at").is_some_and(|name| {
+                            self.bindings.contains(&name) && !crate::builtins::is_namespace(name)
+                        });
+                        let calls = self.calls.len();
+                        let refs = self.helper_refs.len();
+                        let args = self.call_arguments(depth)?;
+                        let guarded = guard == Some(Guard::Lookup) && self.rest.starts_with(')');
+                        if !guarded && !self.rest.starts_with("??") {
+                            if self.rest.starts_with("?.") {
+                                return self.error_with_hint(
+                                    "optional chaining with `?.` is unsupported after `.at()`",
+                                    Hint::ListAt,
+                                );
+                            }
+                            // Before list.at, a bare call could name a dotted helper,
+                            // even when the prefix also named a local. Check forward
+                            // declarations on the signature pass.
+                            if helper && self.signatures.is_none() {
+                                self.needs_text = true;
+                                continue;
+                            }
+                            if helper && self.signatures.is_some_and(|all| all.contains_key(path)) {
+                                self.helper_refs
+                                    .insert(refs, (path.to_owned(), receiver_start));
+                                if self.mode == Mode::Documentation {
+                                    self.calls.insert(calls, path.to_owned());
+                                }
+                                value = self.helper_call(path, args);
+                                continue;
+                            }
+                            self.rest = start;
+                            return self.error_with_hint(
+                                "handle a missing .at() item with `??` or `if (const item = ...)`",
+                                Hint::ListAt,
+                            );
+                        }
+                        let [(index, _)] = args.as_slice() else {
+                            self.rest = start;
+                            return self
+                                .error_with_hint("`.at()` needs one position", Hint::ListAt);
+                        };
+                        self.list_ops = true;
+                        let read = format!("blasto_list_at({value}, {index})");
+                        if guarded {
+                            return Ok(read);
+                        }
+                        return self.fallback(read, depth, fallback);
                     } else if property == "charAt" {
                         self.needs_text = true;
                         let index = self.expression(depth + 1)?;
@@ -306,7 +355,7 @@ impl<'a> Parser<'a> {
                 self.error("finish the guarded array read with `.split(separator)`")
             }
             Some(Guard::Lookup) => self.error(
-                "use an index, .charAt(), .find(), .findLast() or an integer conversion in this guard",
+                "use an index, .at(), .charAt(), .find(), .findLast() or an integer conversion in this guard",
             ),
             None => Ok(value),
         }
@@ -521,25 +570,7 @@ impl<'a> Parser<'a> {
         if builtin.is_none() {
             self.note_helper(name, self.source.len() - start.len());
         }
-        let signature = self.signatures.and_then(|all| all.get(name));
-        let mut args = Vec::new();
-        if !self.take(")") {
-            loop {
-                let borrow = signature.and_then(|sig| sig.borrow.get(args.len())) == Some(&true);
-                args.push(if borrow {
-                    self.record_argument(depth + 1)?
-                } else {
-                    self.expression(depth + 1)?
-                });
-                if self.take(")") {
-                    break;
-                }
-                self.expect(",")?;
-                if self.take(")") {
-                    break;
-                }
-            }
-        }
+        let args = self.call_arguments(depth)?;
         if self.collect_edits && builtin.is_none() && name.contains('.') {
             self.suggest_call(name, self.source.len() - start.len());
         }
@@ -555,10 +586,51 @@ impl<'a> Parser<'a> {
             return Ok(format!(
                 "blasto_{}({})",
                 entry.name.replace('.', "_"),
-                args.join(", ")
+                args.into_iter()
+                    .map(|(arg, _)| arg)
+                    .collect::<Vec<_>>()
+                    .join(", ")
             ));
         }
-        Ok(format!("{}({})", rust_helper(name), args.join(", ")))
+        Ok(self.helper_call(name, args))
+    }
+
+    // A local and a dotted helper can share the same name. Resolve record
+    // borrowing only after the closing parenthesis distinguishes a helper
+    // call from a guarded list read.
+    fn helper_call(&self, name: &str, args: Vec<(String, &str)>) -> String {
+        let signature = self.signatures.and_then(|all| all.get(name));
+        let args = args
+            .into_iter()
+            .enumerate()
+            .map(|(i, (arg, source))| {
+                if signature.and_then(|sig| sig.borrow.get(i)) == Some(&true) {
+                    Self::record_argument(arg, source)
+                } else {
+                    arg
+                }
+            })
+            .collect::<Vec<_>>();
+        format!("{}({})", rust_helper(name), args.join(", "))
+    }
+
+    fn call_arguments(&mut self, depth: usize) -> Parsed<Vec<(String, &'a str)>> {
+        let mut args = Vec::new();
+        if !self.take(")") {
+            loop {
+                let start = self.offset();
+                let arg = self.expression(depth + 1)?;
+                args.push((arg, &self.source[start..self.token_end]));
+                if self.take(")") {
+                    break;
+                }
+                self.expect(",")?;
+                if self.take(")") {
+                    break;
+                }
+            }
+        }
+        Ok(args)
     }
 
     pub(super) fn string(&mut self) -> Parsed<String> {
@@ -1204,6 +1276,7 @@ test(city.trim() === "Elsewhere");"#;
             (r#""🍵".trim().upper()"#, "upper"),
             (r#""é".trim(2)"#, "trim"),
             (r#"["🍵"].findLast(x => true)"#, "findLast"),
+            (r#"["🍵"].at(-1)"#, "at"),
         ] {
             let line = format!("  console.log({expression});");
             let code = format!("function main(): void {{\n{line}\n}}");
@@ -1214,6 +1287,35 @@ test(city.trim() === "Elsewhere");"#;
                 (2, line[..start].chars().count() + 1)
             );
         }
+    }
+
+    #[test]
+    fn list_at_keeps_dotted_helpers_and_reads_each_operand_once() {
+        let source = r#"function main(): void {
+    const menu = [3, 4];
+    const notes = [1];
+    notes.at();
+    console.log(menu.at(before(), after()));
+    if (const item = menu.at(position())) { console.log(item); } else { console.log("Empty"); }
+    console.log([price()].at(position()) ?? other());
+}
+function notes.at(): void {}
+function menu.at(a: u32, b: u32): u32 { return a + b; }
+function before(): u32 { return 1; }
+function after(): u32 { return 2; }
+function price(): u32 { return 3; }
+function other(): u32 { return 4; }
+function position(): i64 { return -1; }"#;
+        let docs = translate_docs(source).unwrap();
+        assert_eq!(
+            docs.declarations[0].calls,
+            ["notes.at", "menu.at", "before", "after", "position", "price", "position", "other"]
+        );
+        assert_eq!(docs.rust.matches("blasto_list_at(").count(), 2);
+        assert_eq!(docs.rust.matches("f_position()").count(), 3);
+        assert_eq!(docs.rust.matches("f_price()").count(), 2);
+        assert!(docs.handles_failure);
+        assert!(crate::replay::require_expression_scope(&docs).is_err());
     }
 
     #[test]
