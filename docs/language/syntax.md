@@ -947,6 +947,29 @@ function main(): void {
 
 **Source preview after 0.5.0.** Try `leftovers(25, 10, 0)`. Native and WASI command-line programs report `remainder by zero in leftovers at line 2, column 27`. The second `%` points to the small pack size. With `leftovers(25, 0, 4)`, the first `%` fails at column 19.
 
+### Count the apples left over
+
+One apple is left over. Each `%=` updates the count in `left`. Packing 25 apples in groups of ten leaves five. Packing those five in groups of four leaves one.
+
+```blasto
+function leftovers(apples: u32, large: u32, small: u32): u32 {
+    let left = apples;
+    left %= large;
+    left %= small;
+    return left;
+}
+
+function main(): void {
+    console.log(leftovers(25, 10, 4));
+}
+```
+
+```output
+1
+```
+
+**Source preview after 0.5.0.** With `leftovers(25, 10, 0)`, native and WASI command-line programs report `remainder by zero in leftovers at line 4, column 10`. That points to the `%=` for small packs. With `leftovers(25, 0, 4)`, the first `%=` fails on line 3.
+
 ### Find the multiplication that overflowed
 
 Two crates hold 24 apples. Each crate has four bags, and each bag has three apples.

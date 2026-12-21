@@ -266,7 +266,9 @@ In the [inventory example](docs/language/syntax.md#ignore-a-negative-delivery), 
 
 In the [packing example](docs/language/syntax.md#find-the-division-that-failed), a bag size of zero stops at the first `/` and a crate size of zero stops at the second. The source preview maps each division to a separate generated line and keeps Rust’s checked arithmetic. [Native and WASI tests](tests/functions.mjs) check both columns, evaluation order and missing or invalid arguments.
 
-The [leftovers example](docs/language/syntax.md#find-the-pack-size-that-failed) uses the same approach for `%`. The CLI maps Rust’s remainder-by-zero panic to the operator that used the zero pack size. The tests check both positions in an imported helper and confirm that argument validation runs first. A WASI host can add a trap trace. Signed overflow in division or remainder, `%=`, web hosts and test reports keep their existing diagnostics.
+The [leftovers example](docs/language/syntax.md#find-the-pack-size-that-failed) uses the same approach for `%`. The CLI maps Rust’s remainder-by-zero panic to the operator that used the zero pack size. The tests check both positions in an imported helper and confirm that argument validation runs first. A WASI host can add a trap trace. Signed overflow in division or remainder, web hosts and test reports keep their existing diagnostics.
+
+When a pack size is zero, [the apple counter](docs/language/syntax.md#count-the-apples-left-over) now points to the `%=` that used it. Native and WASI identified the first update on line 3 and the second on line 4. In a loop with `n %= a % b`, a zero `b` points to the inner `%`. If the inner calculation succeeds and returns zero, the error points to `%=`.
 
 On `7673065`, [the running count](docs/language/syntax.md#count-full-bags-and-crates) points to the `/=` that divides by zero. On native and WASI, a zero bag size fails on line 3 and a zero crate size fails on line 4. A division on the right still points to its own `/` if it fails first. Tests cover an imported helper and a counted loop. Browser and Worker checks preserved the existing errors and accepted the next valid calculation.
 
