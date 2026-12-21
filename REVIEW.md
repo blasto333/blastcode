@@ -126,6 +126,8 @@ The browser and Worker tests require the native checker for all eight [draft web
 
 ## Check a feature with several rules
 
+On base `bf80022`, [the missing cart price](spec/README.md#find-a-missed-seat-when-the-cart-report-is-incomplete) invalidated the cart report while the greeting had no report. Both checkers skipped those eight examples and still showed the missed tour seat. They agreed on 96 groups in all six rule orders using copies of saved reports.
+
 On base `91a404d`, [the shop example](spec/README.md#check-three-shop-rules) checks price lookup, discounts and cart totals in one command. Each check keeps its own example IDs. Repeating `--also` extends the existing summary up to eight files. A ninth file fails before the checker opens any files. A passing report cannot hide another rule’s invalid or missing measurements.
 
 The native checker and the reference agreed on the three rules. The full example passed all eight cases. Omitting the discount report left two skipped and six passing. The two website reports still produced the same output as before. The checker cannot show whether the app passes the right value between rules. Keep a separate checkout test for that.

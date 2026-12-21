@@ -90,6 +90,30 @@ In a copy of the folder, change `actual` for `one-guide` to 3 in `tour-blasto-na
 
 Choose either `--tour` or `--restaurant` for a replay. Without either option, the helper still checks the cart and greeting and lists the restaurant examples as skipped.
 
+### Find a missed seat when the cart report is incomplete
+
+Three free items cost zero. If the cart report leaves out the price, a zero total alone cannot show that the cart used the right inputs. You can still catch a missed seat on the tour.
+
+In a new temporary folder, make two copies of the saved reports.
+
+```sh
+work=$(mktemp -d)
+cp spec/website/cart-results.json "$work/cart.json"
+cp spec/website/tour-blasto-native.json "$work/tour.json"
+```
+
+In the `free` result in your cart copy, remove `"price": 0,` and leave the total at zero. In your tour copy, change `actual` for `one-guide` from 4 to 3. Leave out the greeting report.
+
+```sh
+target/release/blasto spec check website/spec/cart.json --results "$work/cart.json" --target blasto-browser \
+  --also website/spec/greeting.json \
+  --also website/spec/tour.json --results "$work/tour.json" --target blasto-native
+```
+
+Expect `invalid` (exit 1). All four cart examples stay skipped because the report is invalid. All four greeting examples stay skipped because no report was supplied. **Only `one-guide` fails** and the other two trips pass. Check the cart alone to see `Missing input price for example free.`
+
+Restore the cart copy and run the group again. The tour still fails (exit 4). Restore the tour copy too and seven examples pass. The four greetings still need a report (exit 2).
+
 ### Count only the guides on board
 
 Four guests book a trip. Two guides are assigned. If one guide rides and the other meets the group at the museum, **reserve five seats**. The [new draft](tour-riders.json) keeps the guests and assignments the same for three trips. When zero, one or two guides ride, the group needs four, five or six seats.
