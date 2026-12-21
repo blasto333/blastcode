@@ -29,7 +29,33 @@ function run(code, command, ...args) {
 }
 
 function group(code, ...args) {
-  return run(code, process.execPath, "spec/check-website.mjs", ...args);
+  const reference = run(code, process.execPath, "spec/check-website.mjs", ...args);
+  const rules = [
+    ["cart", "website.cart.total.v1", "blasto-browser"],
+    ["greeting", "website.greeting.status.v1", "blasto-worker"],
+  ];
+  const states = { 0: args.length ? "examples-match" : "valid", 1: "invalid", 2: "partial", 4: "mismatch" };
+  for (const order of [rules, [...rules].reverse()]) {
+    const inputs = order.map(([name, , target]) => {
+      const file = ["website/spec/" + name + ".json"];
+      const index = args.indexOf("--" + name);
+      if (index >= 0) file.push("--results", args[index + 1], "--target", target);
+      return file;
+    });
+    const paired = run(code, checker, "spec", "check", ...inputs[0], "--also", ...inputs[1]);
+    assert.equal(paired.state, states[code]);
+    assert.equal(paired.version, 1);
+    assert.equal(paired.checks.length, 2);
+    for (const [index, [name, operation]] of order.entries()) {
+      // The helper always names a target. The CLI only gets one with a report.
+      const { message, ...expected } = reference[name];
+      if (expected.report === "skipped") delete expected.target;
+      const { message: diagnostic, ...actual } = paired.checks[index];
+      assert.equal(Boolean(diagnostic), Boolean(message));
+      assert.deepEqual(actual, { operation, revision: 1, ...expected });
+    }
+  }
+  return reference;
 }
 
 function save(name, report) {
@@ -78,6 +104,7 @@ test("both mismatches survive grouping and an invalid report never earns a pass"
   const a = save("wrong total", badCart);
   const b = save("wrong status", badGreeting);
   const all = group(4, "--greeting", b, "--cart", a);
+  assert.deepEqual(group(4, "--cart", a).cart, all.cart);
   for (const [name, file, target] of [["cart", a, "blasto-browser"], ["greeting", b, "blasto-worker"]]) {
     const single = run(4, checker, "spec", "check", "website/spec/" + name + ".json",
       "--results", file, "--target", target);
@@ -110,4 +137,25 @@ test("one broken website file leaves the other check intact", () => {
   assert.equal(result.cart.file, "invalid");
   assert.equal(result.cart.report, "skipped");
   assert.deepEqual(result.greeting.passed, greetingIds);
+  const pair = run(1, checker, "spec", "check", join(tmp, "website/spec/cart.json"),
+    "--results", cartPath, "--target", "blasto-browser", "--also", "website/spec/greeting.json",
+    "--results", greetingPath, "--target", "blasto-worker");
+  assert.equal(pair.checks[0].file, "invalid");
+  assert.equal(pair.checks[0].report, "skipped");
+  assert.deepEqual(pair.checks[1].passed, result.greeting.passed);
+});
+
+test("reordering observations keeps all failures and invalidates the whole report on a late error", () => {
+  const data = structuredClone(cart);
+  data.results.reverse();
+  const file = save("reordered", data);
+  assert.deepEqual(group(0, "--cart", file, "--greeting", greetingPath).cart.passed, cartIds);
+  data.results[0].actual = 20;
+  data.results[2].actual = 8;
+  const mismatch = group(4, "--cart", save("two failures", data));
+  assert.deepEqual(mismatch.cart.failed, ["empty", "four"]);
+  data.results[3].inputs.price = "private";
+  const invalid = group(1, "--cart", save("late error", data));
+  assert.deepEqual(invalid.cart.failed, []);
+  assert.deepEqual(invalid.cart.skipped, cartIds);
 });

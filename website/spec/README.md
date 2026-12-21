@@ -43,7 +43,14 @@ The draft checks response codes. The existing [greeting tests](../greeting.blast
 
 ## Run either check offline
 
-To compare both drafts at once, [try the grouped check](../../spec/README.md#check-both-website-rules-together) with two synthetic reports. It distinguishes a failed example from one that was never checked. Use the following tests to measure the programs yourself.
+**Source preview after 0.5.0.** From the repository root, build the compiler and check both drafts together.
+
+```sh
+cargo build --release --locked
+target/release/blasto spec check website/spec/cart.json --also website/spec/greeting.json
+```
+
+Both files are valid. All eight examples are skipped because the command has no measurements. [Try the two sample reports](../../spec/README.md#check-both-website-rules-together) to see all eight pass. Supply just the matching cart report and four greeting examples stay skipped (exit 2). Use the tests below to measure the programs yourself.
 
 Follow the [site build guide](../README.md#build-the-demos-and-documentation) once. With the release compiler, WASI target and Node 24 ready, run either pair from the repository root.
 

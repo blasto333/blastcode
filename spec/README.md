@@ -31,34 +31,47 @@ With the new executable on your PATH, use `blasto spec --help`. The native comma
 | Compare two implementations | `--compare OLD_ID OLD_REPORT NEW_ID NEW_REPORT` |
 | Review a new question about a single call | `--proposal DRAFT` |
 | Protect an independently approved revision | `--against BASE`, alone or with a mode above |
+| Check two single-call specs | `--also SECOND_FILE` with an optional `--results REPORT --target ID` after each file |
 
-Exit 0 means valid or matched for the selected check. Exit 1 means invalid input, 3 means review needed and 4 means a mismatch. For an older version 1 ID-only report, omit `--target` and expect a warning. Prefer a measured report. Use a trusted baseline from a separate file and review changes before adopting them. On Windows, close other readers of the baseline so the checker can rule out hard links.
+Exit 0 means valid or matched for the selected check. Exit 1 means invalid input, 2 means a partial check, 3 means review needed and 4 means a mismatch. For an older version 1 ID-only report, omit `--target` and expect a warning. Prefer a measured report. Use a trusted baseline from a separate file and review changes before adopting them. On Windows, close other readers of the baseline so the checker can rule out hard links.
 
 ## Check both website rules together
 
 Three $5 items should cost $15. A greeting request that tries to set the server clock should return 400. The [website drafts](../website/spec/) include these two cases and six more.
 
-With the source build above and Node 24, try this **offline experiment** from the repository root.
+Use the source build above. First check both files. Then try the same check with two synthetic sample reports.
 
 ```sh
-node spec/check-website.mjs
-node spec/check-website.mjs --cart spec/website/cart-results.json --greeting spec/website/greeting-results.json
+target/release/blasto spec check website/spec/cart.json --also website/spec/greeting.json
+target/release/blasto spec check website/spec/cart.json --results spec/website/cart-results.json --target blasto-browser \
+  --also website/spec/greeting.json --results spec/website/greeting-results.json --target blasto-worker
 ```
 
-The first command checks the files. Both are valid and all eight examples are **skipped** because there are no observations. The second compares two synthetic sample reports. All eight pass. For fresh measurements, run the [website tests](../website/spec/README.md#run-either-check-offline). The helper never runs the app.
+Both files are valid. The first command lists eight **skipped** examples because there are no observations. The second passes all eight. For fresh measurements, run the [website tests](../website/spec/README.md#run-either-check-offline) separately.
 
-Try just `node spec/check-website.mjs --cart spec/website/cart-results.json`. Four cart cases pass and four greeting cases stay skipped. In a copy of the cart report, change the total for `free` to 1. Supply that copy alongside the greeting report. Only `free` should fail.
+Try just the cart report. Four cart examples should pass and four greeting examples stay skipped. Expect exit 2.
 
-The [Node helper](check-website.mjs) uses `blasto spec check` on two fixed files. It gets the example IDs from each plan and checks supplied reports against `blasto-browser` for the cart and `blasto-worker` for the greeting. Use a trusted checkout and leave files unchanged during the run. No spec or report chooses code, paths or targets. Each rule lists its own `passed`, `failed` and `skipped` IDs. An invalid report leaves that rule’s examples unchecked. The other check still runs.
+```sh
+target/release/blasto spec check website/spec/cart.json --results spec/website/cart-results.json --target blasto-browser \
+  --also website/spec/greeting.json
+```
 
-| Helper exit | Meaning |
-| --- | --- |
-| 0 | Both files are valid in file-only mode, or both reports matched |
-| 1 | Invalid input or checker error, even if another example failed |
-| 4 | At least one mismatch, even if the other report was omitted |
-| 2 | Only one report was supplied and it matched |
+In a copy of the cart report, change the total for `free` to 1. Supply that copy alongside the greeting report. Only `free` should fail. An invalid report leaves every example for that rule unchecked. The other check still runs.
 
-This is a local preview for two drafts. It cannot verify who produced a report or whether the site is live. The [video playback question](../website/spec/README.md#what-still-needs-review) stays open.
+Use `--also` once with two trusted single-call specs (versions 1–3). Choose the paths and targets yourself. Each report needs its own `--target`. Use the single-file command for plans, baseline reviews, proposals, comparisons and ordered actions. Neither form runs the app.
+
+The version 1 summary lists two `checks` in command order. Each shows `file` and `report` status and separate `passed`, `failed` and `skipped` IDs. A valid file adds its operation and revision. A report for a valid file adds the chosen target. If a file is invalid, its IDs are unknown. Run that check alone for details. Keep reports and summaries local.
+
+| Exit | Overall state | Meaning |
+| --- | --- | --- |
+| 0 | `valid` or `examples-match` | Both files are valid without reports, or both reports matched |
+| 1 | `invalid` | Invalid input, even if another example failed |
+| 4 | `mismatch` | At least one mismatch, even if the other report was omitted |
+| 2 | `partial` | Only one report was supplied and it matched |
+
+The [Node 24 helper](check-website.mjs) uses separate checks on the two fixed website drafts. Run `node spec/check-website.mjs --cart spec/website/cart-results.json --greeting spec/website/greeting-results.json`. Expect the same passed, failed and skipped IDs.
+
+This is a local preview. It cannot verify who produced a report or whether the site is live. The [video playback question](../website/spec/README.md#what-still-needs-review) stays open.
 
 ## Check a saved result
 
@@ -272,5 +285,6 @@ Choose at most one of `--plan`, `--results REPORT`, `--compare SOURCE_ID SOURCE_
 | --- | --- |
 | 0 | Valid spec, plan ready or matching answers, depending on the command |
 | 1 | Invalid data, incompatible report or command usage |
+| 2 | With `--also`, one report matched and the other was omitted |
 | 3 | A decision changed or a question is pending |
 | 4 | One or both valid reports disagree with a saved answer. See `mismatches` for workflows and comparisons, or `failed` for one single-call report. |

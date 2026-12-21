@@ -52,7 +52,9 @@ The browser and Worker tests require the native checker for all eight [draft web
 
 ## Check two website rules together
 
-The [grouping experiment](spec/README.md#check-both-website-rules-together) uses the native checker for the cart and greeting. Both synthetic reports matched all eight cases. Omitting one report left its four cases skipped. Two wrong answers remained visible together. An invalid report earned no passes. The 41 native-backed tests and 37 reference tests passed. This is a repository helper for fixed rules. General grouping in the CLI remains open.
+The [source preview](spec/README.md#check-both-website-rules-together) adds `--also` to the native checker for exactly two single-call specs. The cart and greeting files validated with all eight examples skipped. Both sample reports passed all eight. With only the matching cart report, four passed and four stayed skipped (exit 2). Invalid reports earned no passes and the other check still ran.
+
+The Spec run on Linux passed 14 CLI tests, 42 tests with the native checker and 37 with the Node reference checker. The paired and separate checks agreed on failures in both orders. The website tests still measure each program separately. Replaying fresh measurements together is the next step.
 
 ## One rule is enough to start
 

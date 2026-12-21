@@ -1,6 +1,7 @@
 //! Offline checks of decisions and observations. A spec can never run a program.
 mod changes;
 mod data;
+mod pair;
 mod single;
 mod workflows;
 
@@ -8,19 +9,24 @@ use data::{id, read_json, read_spec, require, Result};
 use serde_json::{json, Value};
 use std::process::ExitCode;
 
-const USAGE: &str = "Usage: blasto spec check SPEC [--against BASE] [--plan | --results REPORT [--target ID] | --proposal DRAFT | --compare SOURCE_ID SOURCE_REPORT CANDIDATE_ID CANDIDATE_REPORT] [--json]";
+const USAGE: &str = "Usage: blasto spec check SPEC [--against BASE] [--plan | --results REPORT [--target ID] | --proposal DRAFT | --compare SOURCE_ID SOURCE_REPORT CANDIDATE_ID CANDIDATE_REPORT] [--json]
+       blasto spec check SPEC [--results REPORT --target ID] --also SPEC [--results REPORT --target ID] [--json]";
 const HELP: &str = "Check a spec, a proposed decision or saved results offline.
 
   blasto spec check cart.json
   blasto spec check cart.json --plan
   blasto spec check cart.json --results run.json --target blasto-browser
   blasto spec check revised.json --against cart.json
+  blasto spec check cart.json --also greeting.json
 
 The default checks the file alone. A plan lists inputs without answers.
 Measure your app separately. Choose the target yourself when checking reports.
 Use --compare to check two reports or --proposal to review an open question.
-Output is JSON. Exit 0 means valid or matched, 1 invalid, 3 review needed,
-4 mismatch. Nothing here runs your app, calls a model or approves a decision.";
+Use --also for two single-call specs. Give each report its own --target.
+Without a report, that file's examples are skipped.
+Output is JSON. Exit 0 means valid or matched, 1 invalid, 2 one of two reports
+matched and the other was omitted, 3 review needed, 4 mismatch.
+Nothing here runs your app, calls a model or approves a decision.";
 
 #[derive(Default)]
 struct Options<'a> {
@@ -37,19 +43,17 @@ fn value<'a>(args: &mut impl Iterator<Item = &'a str>) -> Result<&'a str> {
         .ok_or_else(|| USAGE.into())
 }
 
-fn arguments(args: &[String]) -> Result<Options<'_>> {
+fn arguments<'a>(args: &'a [String], json: &mut bool) -> Result<Options<'a>> {
     let mut args = args.iter().map(String::as_str);
-    require(args.next() == Some("check"), USAGE)?;
     let mut opt = Options {
         file: value(&mut args)?,
         ..Options::default()
     };
     let (mut report, mut target) = (None, None);
-    let mut json = false;
     while let Some(flag) = args.next() {
         let mut next = || value(&mut args);
         match flag {
-            "--json" if !json => json = true,
+            "--json" if !*json => *json = true,
             "--against" if opt.against.is_none() => opt.against = Some(next()?),
             "--plan" if !opt.plan => opt.plan = true,
             "--proposal" if opt.proposal.is_none() => opt.proposal = Some(next()?),
@@ -140,14 +144,37 @@ fn run(opt: Options<'_>) -> Result<(u8, Value)> {
     }
 }
 
+fn check(args: &[String]) -> Result<(u8, Value)> {
+    let (command, args) = args.split_first().ok_or(USAGE)?;
+    require(command == "check", USAGE)?;
+    let mut files = args.split(|arg| arg == "--also");
+    let mut json = false;
+    let first = arguments(files.next().unwrap(), &mut json)?;
+    let Some(rest) = files.next() else {
+        return run(first);
+    };
+    require(files.next().is_none(), USAGE)?;
+    let second = arguments(rest, &mut json)?;
+    for opt in [&first, &second] {
+        require(
+            !opt.plan
+                && opt.against.is_none()
+                && opt.proposal.is_none()
+                && opt.reports.len() <= 1
+                && opt.reports.iter().all(|(target, _)| !target.is_empty()),
+            USAGE,
+        )?;
+    }
+    Ok(pair::check([first, second]))
+}
+
 pub(super) fn execute(args: &[String]) -> ExitCode {
     let help = |s: &str| matches!(s, "--help" | "-h");
     match args {
         [flag] if help(flag) => (),
         [cmd, flag] if cmd == "check" && help(flag) => (),
         _ => {
-            let (code, response) = arguments(args)
-                .and_then(run)
+            let (code, response) = check(args)
                 .unwrap_or_else(|message| (1, json!({"state":"invalid","message":message})));
             println!("{response}");
             return ExitCode::from(code);
