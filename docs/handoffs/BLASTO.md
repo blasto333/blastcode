@@ -8,6 +8,16 @@ Start from a real job. A teacher taps **Check in one** as each person arrives fo
 
 The goal is a general-purpose language that is easy for people and small models to write and check. Keep one TypeScript-style syntax in `.blasto`. A developer types `function`, `const`, `let`, `return` and `console.log`. Blasto checks the program and emits Rust, then Rust builds native code or WebAssembly. The app needs no AI. No JavaScript execution backend, Node runtime for the CLI, old syntax, alternate grammar, or compatibility switch. Use reviewed JavaScript only for host integration and development tools.
 
+### Locate an overflowing delivery
+
+With Blasto, Spec and AI at `a16b5e4b396bc54c3eb7555cba57c3458b648471`, adding one book to a full inventory pointed to `input.rs`. The [source preview after 0.5.0](../language/syntax.md#ignore-a-negative-delivery) reports `addition overflow in restock at line 3, column 53` on native and WASI. The two original calls still print 11 and 8.
+
+- The CLI compiler maps each binary `+` and `-` to its own generated line. Programs with text use the existing caller tracking in `blasto_add`. The hook recognizes only checked integer overflow at a mapped site. It prints the function and local coordinates without paths or input values. A WASI host can append a trap trace. Text limits, compound updates, other operators, web hosts and test reports keep their existing diagnostics.
+- [Function checks](../../tests/functions.mjs) covered two deliveries on one line in a CRLF import, missing and malformed arguments, Unicode, an oversized string, `+=` and a slice error. Separate debug and release runs checked signed addition and subtraction and 256-term sums with and without text on native and WASI.
+- Linux, Rust 1.88.0 and Node 24.22.3. Passed `cargo build --release --locked --offline`, `cargo fmt --all -- --check`, `cargo clippy --release --locked --offline --all-targets -- -D warnings` and `cargo test --release --locked --offline --no-fail-fast -- --include-ignored --test-threads=2` (402 tests). `python3 -I tests/syntax.py --blasto target/release/blasto` passed 31 programs on both targets and 65 rejections.
+- Ran `node tests/functions.mjs target/release/blasto` and the equivalent browser, decode, growable and offline repair suites. The four app checks below and `node --test tests/contract/measure.test.mjs` (22 tests) passed. Used the checked-in host templates with verified adapter data and compared the contract runner’s temporary script copies with the originals.
+- **Next for Blasto.** Check a division by zero when several divisions share a line. **For Spec and AI.** Does either consumer need a source location when a calculation fails? Keep failed calculations separate from missing data and retain the current report formats.
+
 ### Catch changes to public paths
 
 All three streams started at `291f73eb7fda165ac586687cbe7c60ac4feb803c`. In this source preview, run `target/release/blasto check examples/menu.blasto --expect-get /menu --json`. The [web guide](../language/web.md#check-what-is-public) shows how to check the same list at build time. OpenAPI describes public GETs. These are public calculations. No sign-in or private data API was added.

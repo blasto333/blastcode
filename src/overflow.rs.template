@@ -1,0 +1,20 @@
+fn blasto_overflow_hook() {
+    use std::io::Write;
+    let previous = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |panic| {
+        let Some(at) = panic.location().filter(|at| at.file() == file!() && at.column() == 1) else {
+            return previous(panic);
+        };
+        let operation = match panic.payload().downcast_ref::<&str>().copied() {
+            Some("attempt to add with overflow") => "addition",
+            Some("attempt to subtract with overflow") => "subtraction",
+            _ => return previous(panic),
+        };
+        let Ok(i) = BLASTO_OVERFLOW_SITES.binary_search_by_key(&at.line(), |site| site.0) else {
+            return previous(panic);
+        };
+        let (_, function, line, column) = BLASTO_OVERFLOW_SITES[i];
+        let _ = writeln!(std::io::stderr(),
+            "{operation} overflow in {} at line {line}, column {column}", BLASTO_NAMES[function]);
+    }));
+}

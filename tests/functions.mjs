@@ -95,12 +95,45 @@ try {
   const line = spawnSync(process.execPath, ['--no-warnings', wasi, 'line.wasm', '7'], { cwd, encoding: 'utf8', timeout: 10000 })
   assert.equal(line.status, 0, line.stderr)
   assert.equal(line.stdout, 'Gate 7 open=true {}\n')
-  source('line.blasto', 'function main(n: u32): void { console.log("Next ", n + 1); }')
+  source('line.blasto', 'function main(n: u32): void { console.log("📚 + ", n + 1); }')
   const failed = spawnSync(cli, ['run', 'line.blasto', '--release', '--', '4294967295'], { cwd, encoding: 'utf8', timeout: 60000 })
   assert.ifError(failed.error)
   assert.ok(failed.status > 0)
-  assert.match(failed.stderr, /overflow/)
+  assert.equal(failed.stderr.trim(), 'addition overflow in main at line 1, column 53')
   assert.equal(failed.stdout, '')
+
+  // The inventory total must point to the failing delivery in the imported
+  // helper, with or without the shared string and integer implementation of +.
+  source('private-stock.blasto', `export function restock(stock: u8, morning: u8, evening: u8): u8 {
+    return stock // + 9
+        + morning + evening;
+}`.replaceAll('\n', '\r\n'))
+  for (const label of ['', '"📚 + " + ']) {
+    source('inventory.blasto', `import { restock } from "./private-stock.blasto";
+function main(stock: u8, morning: u8, evening: u8): void {
+    console.log(${label}restock(stock, morning, evening)${label ? '.toString()' : ''});
+}`)
+    const inventory = join(cwd, process.platform === 'win32' ? 'inventory.exe' : 'inventory')
+    run(['build', 'inventory.blasto', '--release', '-o', inventory])
+    run(['build', 'inventory.blasto', '--release', '--target', 'wasm32-wasip1', '-o', 'inventory.wasm'])
+    for (const [command, ...prefix] of [[inventory], [process.execPath, '--no-warnings', wasi, 'inventory.wasm']]) {
+      for (const [args, status, expected] of [
+        [['250', '3', '2'], 0, label ? '📚 + 255' : '255'],
+        [['251', '3', '2'], 1, 'addition overflow in restock at line 3, column 19'],
+        [['253', '3', '2'], 1, 'addition overflow in restock at line 3, column 9'],
+        [['253', '3'], 2, 'expected argument evening: u8'],
+        [['253', '3', 'private-input'], 2, 'expected argument evening: u8'],
+      ]) {
+        const result = spawnSync(command, [...prefix, ...args], { cwd, encoding: 'utf8', timeout: 10000 })
+        assert.ifError(result.error)
+        assert.doesNotMatch(result.stderr, /input\.rs|private-stock|private-input|inventory\.blasto/)
+        if (status === 1) assert.ok(result.status > 0, result.stderr)
+        else assert.equal(result.status, status, result.stderr)
+        assert.equal(result.stdout.replaceAll('\r\n', '\n'), status === 0 ? expected + '\n' : '')
+        assert.equal(result.stderr.split(/\r?\n/)[0], status === 0 ? '' : expected)
+      }
+    }
+  }
 
   // A missing item can take a fallback. A checked subtraction fails first.
   source('private-shelf.blasto', `export function last(names: string[]): string {
@@ -118,6 +151,8 @@ function main(n: u32, saved: string): void {
         console.log("mixed ", mixed, " then ", n${' - 1'.repeat(255)});
         return;
     }
+    if (n === 5) { console.log("x".repeat(1048576) + "!"); return; }
+    if (n === 4) { let count = n; count += 4294967295; return; }
     console.log("🍵 - ", n - 1 - 1);
 }`)
   const basket = join(cwd, process.platform === 'win32' ? 'basket.exe' : 'basket')
@@ -140,7 +175,7 @@ function main(n: u32, saved: string): void {
           assert.doesNotMatch(result.stderr, /input\.rs/)
         } else {
           assert.match(result.stderr, failure)
-          assert.doesNotMatch(result.stderr, /subtraction overflow/)
+          assert.doesNotMatch(result.stderr, /(?:addition|subtraction) overflow/)
         }
       }
     }
@@ -149,20 +184,23 @@ function main(n: u32, saved: string): void {
     checkBasket(8, '["private-input",1]', '', /invalid JSON list/)
     checkBasket(7, '[]', '', /list index out of bounds/)
     checkBasket(6, '[]', '', /divide by zero/)
-    checkBasket(0, '["private-input"]', '', 'main at line 12, column 27')
-    checkBasket(1, '[]', '', 'main at line 12, column 31')
+    checkBasket(5, '[]', '', /text result exceeds 1 MiB/)
+    checkBasket(4, '[]', '', /attempt to add with overflow/)
+    checkBasket(0, '["private-input"]', '', 'main at line 14, column 27')
+    checkBasket(1, '[]', '', 'main at line 14, column 31')
     checkBasket(2, '[]', '🍵 - 0\n')
     // Both expressions in this branch have the maximum 256 terms.
     checkBasket(255, '[]', 'mixed 255 then 0\n')
     checkBasket(254, '[]', '', 'main at line 9, column 1066')
   }
 
-  // Moving a subtraction must preserve the slice hint without attributing
+  // Moving an operator must preserve the slice hint without attributing
   // a type error inside a helper call to the surrounding position.
   for (const [position, column, hint] of [
     ['n - 1', 30, 'slice-positions'],
     ['((n - 1) - 1)', 30, 'slice-positions'],
     ['read(n - 1)', 35, 'type-mismatch'],
+    ['read(n + 1)', 35, 'type-mismatch'],
   ]) {
     source('position.blasto', `function read(amount: u32): u32 { return amount; }
 function main(n: i64): void {

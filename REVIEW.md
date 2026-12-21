@@ -212,7 +212,11 @@ An empty shopping list made `names.length - 1` overflow before a fallback could 
 
 [Native and WASI checks](tests/functions.mjs) covered both signed limits, saved rows, zero, false and empty text. A malformed row still fails validation. [Browser and local Worker checks](tests/browser.mjs) covered all four valid preview sizes and recovery after bad input.
 
-The [source preview](docs/language/syntax.md#read-the-last-shopping-item) now points to the minus sign if `names.length - 1` overflows. Native and WASI command-line programs show the function, line and column without printing paths or inputs. The compiler keeps Rust’s checked subtraction and maps its failure back to the operator. The [tests](tests/functions.mjs) distinguish two subtractions on one line and preserve earlier list and input errors. Other operators, web hosts and test reports keep their existing behavior.
+The [source preview](docs/language/syntax.md#read-the-last-shopping-item) now points to the minus sign if `names.length - 1` overflows. Native and WASI command-line programs show the function, line and column without printing paths or inputs. The compiler keeps Rust’s checked subtraction and maps its failure back to the operator. The [tests](tests/functions.mjs) distinguish two subtractions on one line and preserve earlier list and input errors.
+
+## Locate a delivery that overflows the total
+
+In the [inventory example](docs/language/syntax.md#ignore-a-negative-delivery), a delivery can fit in the input type and still make the total too large. The source preview points to the `+` in `stock + count` on native and WASI. The [checks](tests/functions.mjs) distinguish two deliveries on the same line in an imported helper, with and without a text label. Oversized strings, compound updates, other operators, web hosts and test reports keep their existing diagnostics. A WASI host may add a trap trace.
 
 ## Read one JSON object in the source preview after 0.5.0
 

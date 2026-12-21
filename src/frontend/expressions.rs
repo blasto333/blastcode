@@ -122,22 +122,20 @@ impl<'a> Parser<'a> {
                 self.expect("-")?;
             }
             let right = self.product(depth, None)?;
-            if add {
-                self.has_addition = true;
-                if self.owned && !self.numeric_only {
-                    result = format!("blasto_add({result}, {right})");
-                    continue;
-                }
-            } else if let Some(function) = self.cli_function {
-                // Give each subtraction its own panic site, even in a - b - c.
-                // Keep the actual Rust operator for inference and overflow checks.
+            self.has_addition |= add;
+            if add && self.owned && !self.numeric_only {
+                result = format!("blasto_add({result}, {right})");
+            } else {
+                result.push_str(if add { " + " } else { " - " });
+                result.push_str(&right);
+            }
+            if let Some(function) = self.cli_function {
+                // Give each + or - its own panic site, even in a + b - c.
+                // blasto_add tracks its caller for both integers and strings.
                 let (line, column) = self.location(operator);
                 let row = self.unit.map_or(line, |file| line - file.line + 1);
-                result = format!("({{\0-{function}:{row}:{column}\0{result} - {right}}})");
-                continue;
+                result = format!("({{\0!{function}:{row}:{column}\0{result}}})");
             }
-            result.push_str(if add { " + " } else { " - " });
-            result.push_str(&right);
         }
         Ok(result)
     }

@@ -979,6 +979,8 @@ function main(): void {
 
 When the number fits in `u32`, the first block gets a read-only value called `count`. Otherwise the `else` block runs. This works with every integer type and its `checked_` spelling. The check covers only the conversion. The addition can still overflow.
 
+**Source preview after 0.5.0.** If a delivery would bring the total above the largest `u32`, native and WASI command-line programs report `addition overflow in restock at line 3, column 53`. The column points to the `+` in `stock + count`. Use a larger type for the total if you need to count more books.
+
 ## Booleans and conditions
 
 Use a ternary to choose a message when a room fills up.
