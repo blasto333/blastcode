@@ -330,7 +330,8 @@ test("only the assigned guides on board need seats", () => {
   const cart = website("cart", "website/cart-results.json", "blasto-browser");
   const greeting = website("greeting", "website/greeting-results.json", "blasto-worker");
   const rule = path => [file, "--results", path, ...target];
-  const riders = rule(write(report, "private-riders.json"));
+  const python = write(report, "private-riders.json");
+  const riders = rule(python);
   const single = run(0, ...riders);
   const matched = together(0, cart, greeting, riders);
   assert.deepEqual(matched[2], {
@@ -346,6 +347,15 @@ test("only the assigned guides on board need seats", () => {
   const failed = run(4, ...wrong).failed;
   assert.deepEqual(failed, ids.slice(0, 2));
   for (const build of ["blasto-native", "blasto-wasi"]) {
+    const measured = "website/tour-riders-" + build + ".json";
+    const args = [file, "--results", measured, "--target", build];
+    assert.deepEqual(run(0, file, "--compare", "python", python, build, measured), {
+      state: "examples-match", sourceTarget: "python", candidateTarget: build, examples: ids.length,
+    });
+    const results = together(0, cart, greeting, args);
+    assert.deepEqual(results, [matched[0], matched[1], { ...matched[2], target: build }]);
+    assert.equal(run(0, ...args).examples, results[2].passed.length);
+
     const tour = website("tour", "website/tour-" + build + ".json", build);
     const all = together(0, cart, greeting, riders, tour);
     assert.deepEqual(all.slice(0, 3), matched);

@@ -110,6 +110,24 @@ Expect three passes alone and 14 together. Leave off the last `--also` and its p
 
 Version 2 checks each input’s range independently. The Python runner also stops without a report if more guides ride than were assigned. These examples leave the original website rule and its reports unchanged.
 
+### Check the return trip
+
+One guide rides out and both ride back. The same four guests and two assigned guides need **five seats out and six back**. These are two calls with different values for `riding`. A correct count on the way out tells you nothing about who will ride back.
+
+Compare the Python report above with the [native](website/tour-riders-blasto-native.json) and [WASI](website/tour-riders-blasto-wasi.json) results from the [seat calculation](../website/tour-riders.blasto).
+
+```sh
+for build in blasto-native blasto-wasi
+do
+  target/release/blasto spec check spec/tour-riders.json \
+    --compare python "$work/riders.json" "$build" "spec/website/tour-riders-$build.json"
+done
+```
+
+Expect `examples-match` twice, with three examples each time. In a local copy of the WASI report, change `actual` for `both-guides-riding` from 6 to 5. Compare that copy with Python. Only `both-guides-riding` should fail (exit 4). If you copy the outward value of `riding` too, the report has the wrong inputs (exit 1).
+
+Run `BLASTO_SPEC_TEST_CLI=target/release/blasto node --test spec/test.mjs` to check the saved reports individually and together. The [offline helper](check-riders.mjs) runs Python and both checkers. Its grouped summary shows which examples passed, failed or were skipped. Keep the detailed comparisons local because they include inputs and answers on a mismatch. A saved report cannot establish who ran a program.
+
 ## Compare the browser and offline carts
 
 Does the page show the same total as the local WebAssembly runner? For three free items, both should show zero. If both charge a dollar, both should fail.

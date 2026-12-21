@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "operation": "tour.riders.seats.v1",
+  "revision": 1,
+  "target": "blasto-wasi",
+  "inputs": {
+    "guests": { "min": 0, "max": 4, "unit": "guests" },
+    "assigned": { "min": 0, "max": 2, "unit": "guides" },
+    "riding": { "min": 0, "max": 2, "unit": "guides" }
+  },
+  "output": { "min": 0, "max": 6, "unit": "seats" },
+  "results": [
+    { "id": "no-guides-riding", "inputs": { "guests": 4, "assigned": 2, "riding": 0 }, "actual": 4 },
+    { "id": "one-guide-riding", "inputs": { "guests": 4, "assigned": 2, "riding": 1 }, "actual": 5 },
+    { "id": "both-guides-riding", "inputs": { "guests": 4, "assigned": 2, "riding": 2 }, "actual": 6 }
+  ]
+}

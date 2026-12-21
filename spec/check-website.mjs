@@ -152,11 +152,15 @@ function replay(args) {
   return checkBoth(inputs, 5);
 }
 
+export function runCheckers(inputs) {
+  const native = check(...inputs);
+  const reference = run(process.execPath, [fileURLToPath(new URL("./check.mjs", import.meta.url)), ...inputs]);
+  return [native, reference];
+}
+
 function checkBoth(inputs, count) {
   try {
-    const native = check(...inputs);
-    const reference = run(process.execPath, [fileURLToPath(new URL("./check.mjs", import.meta.url)), ...inputs]);
-    return agreedSummary(native, reference, count);
+    return agreedSummary(...runCheckers(inputs), count);
   } catch {
     return invalid("Could not run both checkers. Check the local Blasto build and Node version.");
   }
