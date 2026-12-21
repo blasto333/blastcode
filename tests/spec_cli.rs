@@ -41,11 +41,16 @@ impl Work {
     }
 
     #[track_caller]
-    fn check(&self, code: i32, args: &[&str]) -> Value {
+    fn run(&self, code: i32, args: &[&str]) -> Value {
         let out = self.command().arg("check").args(args).output().unwrap();
         assert_eq!(out.status.code(), Some(code), "{args:?}: {out:?}");
         assert!(out.stderr.is_empty(), "{args:?}: {out:?}");
-        let reply: Value = serde_json::from_slice(&out.stdout).unwrap();
+        serde_json::from_slice(&out.stdout).unwrap()
+    }
+
+    #[track_caller]
+    fn check(&self, code: i32, args: &[&str]) -> Value {
+        let reply = self.run(code, args);
         if code == 1 {
             assert_eq!(reply["state"], "invalid", "{args:?}: {reply}");
             assert!(reply["message"].as_str().is_some_and(|s| !s.is_empty()));
@@ -75,6 +80,7 @@ fn standalone_check_and_plans_expose_only_the_interface_and_calls() {
         "--target",
         "--proposal",
         "--compare",
+        "--also",
     ] {
         assert!(text.contains(option), "{text}");
     }
@@ -136,6 +142,118 @@ fn invalid_options_return_json_and_exit_one() {
         ],
     ] {
         work.check(1, args);
+    }
+}
+
+#[test]
+fn two_specs_require_an_explicit_target_for_each_report_and_no_other_modes() {
+    let work = Work::new(&["room.json", "catalog.json"]);
+    work.check(1, &["room.json", "--also"]);
+    work.check(
+        1,
+        &["room.json", "--also", "catalog.json", "--also", "room.json"],
+    );
+    work.check(
+        1,
+        &["room.json", "--json", "--also", "catalog.json", "--json"],
+    );
+    for flags in [
+        &["--plan"][..],
+        &["--against", "base"],
+        &["--proposal", "draft"],
+        &["--compare", "old", "a", "new", "b"],
+        &["--target", "python"],
+        &["--results", "report"],
+        &[
+            "--results",
+            "report",
+            "--target",
+            "python",
+            "--target",
+            "other",
+        ],
+        &["--target", "python", "--results", "a", "--results", "b"],
+    ] {
+        work.check(
+            1,
+            &[&["room.json"], flags, &["--also", "catalog.json"]].concat(),
+        );
+        work.check(
+            1,
+            &[&["room.json", "--also", "catalog.json"], flags].concat(),
+        );
+    }
+}
+
+#[test]
+fn paired_checks_replay_each_report_and_keep_invalid_data_out_of_the_summary() {
+    let work = Work::new(&[
+        "room.json",
+        "room-results-v2.json",
+        "catalog.json",
+        "catalog-results.json",
+        "class-flow.json",
+    ]);
+    let room = &[
+        "room.json",
+        "--target",
+        "python",
+        "--results",
+        "room-results-v2.json",
+    ][..];
+    let catalog = &[
+        "catalog.json",
+        "--results",
+        "catalog-results.json",
+        "--target",
+        "python",
+    ][..];
+    let args = [room, &["--also"], catalog, &["--json"]].concat();
+    let matched = work.run(0, &args);
+    assert_eq!(matched["checks"][0]["passed"], json!(["start", "two"]));
+    assert_eq!(
+        matched["checks"][1]["passed"],
+        json!(["item-1", "item-2", "item-3"])
+    );
+
+    let mut report = work.read("catalog-results.json");
+    report["results"][2]["actual"] = json!(0);
+    work.write("catalog-results.json", &report);
+    let mismatch = work.run(4, &[&["room.json", "--also"], catalog].concat());
+    assert_eq!(mismatch["state"], "mismatch");
+    assert_eq!(mismatch["checks"][0]["skipped"], json!(["start", "two"]));
+    assert_eq!(
+        mismatch["checks"][1]["failed"],
+        work.check(4, catalog)["failed"]
+    );
+
+    let mut invalid = work.read("room-results-v2.json");
+    invalid["results"][1]["inputs"]["guests"] = json!("private input");
+    work.write("room-results-v2.json", &invalid);
+    let both = work.run(1, &args);
+    assert_eq!(both["state"], "invalid");
+    assert_eq!(both["checks"][0]["report"], "invalid");
+    assert_eq!(both["checks"][0]["skipped"], json!(["start", "two"]));
+    assert_eq!(both["checks"][1], mismatch["checks"][1]);
+    assert!(!both.to_string().contains("private"));
+
+    let mut bad = work.read("room.json");
+    bad["examples"][0]["id"] = json!("private-id");
+    bad["examples"][0]["expected"] = json!(6);
+    work.write("private.json", &bad);
+    fs::write(work.0.join("large.json"), vec![b' '; 65537]).unwrap();
+    for file in [
+        "private.json",
+        "large.json",
+        "class-flow.json",
+        "missing-private.json",
+        ".",
+    ] {
+        let result = work.run(1, &[catalog, &["--also", file]].concat());
+        assert_eq!(result["checks"][0], mismatch["checks"][1]);
+        assert_eq!(result["checks"][1]["file"], "invalid");
+        assert_eq!(result["checks"][1]["skipped"], json!([]));
+        assert!(!result.to_string().contains("private"));
     }
 }
 
