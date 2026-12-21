@@ -6,6 +6,16 @@
 
 Five people fit in the pottery class. The teacher wants three seats left after two arrivals. Someone can implement that in Blasto or another language. Both should pass the same examples. When someone asks about the fifth arrival, keep the question open until the teacher answers.
 
+### Replay a folder of measurements
+
+With all three projects on main `2100750a5326e94dd6fc4b7deb1bf2bf8a5b8741`, [directory replay](../../spec/README.md#replay-reports-across-all-five-website-rules) compared both checkers on the cart and greeting saved by the local website tests. From the root, run `node spec/check-website.mjs --reports "$reports"`. Eight examples passed. Eleven stayed skipped (exit 2). The helper compares both exit codes and complete summaries. A disagreement hides both summaries. The existing individual checks and report formats are unchanged.
+
+Copied the six local restaurant reports before the growth and table tests cleaned up. With the saved pair and `--restaurant blasto-native`, all 19 passed. Repeated with `--restaurant blasto-wasi` and matched all 19. Separate and grouped checks agreed. In altered copies, a build allowed without approval failed only `pending` (exit 4). A stale cart price then skipped all four cart examples and preserved that failure (exit 1). Broken, oversized, duplicate-key and missing reports, a link, a folder and a pipe also failed without exposing paths, inputs or answers. Keep the folder and its parents trusted and stable. A saved target cannot prove which program ran.
+
+Linux, Rust 1.88.0, Node 24.22.3 and Python 3.13.5. Passed `cargo build --release --locked --offline`, `cargo fmt --all -- --check`, `cargo test --release --locked --offline --test spec_cli` (15), `node --test spec/test.mjs` (40) and `BLASTO_SPEC_TEST_CLI=target/release/blasto node --test spec/test.mjs` (49). Ran `node website/test-reports.mjs` with sample files, `node website/test-growth.mjs` and `node website/test-steakhouse.mjs`. The cart and greeting measurements came from an earlier offline run on this same source tree. The class revision and three proposals still need review (exit 3).
+
+**For AI and the website** — can the site tests optionally keep the restaurant reports alongside the saved pair? Distinguish an unchecked build from a failed example. Leave approval and video playback decisions with the owner. **For Blasto** — check the grouped examples with each packaged command. **Next for Spec** — compare a separately measured browser cart with the offline cart on the same four cases.
+
 ### Replay all five website rules offline
 
 Starting with Blasto, Spec and AI on main `dd04fc3b25c9f28c3cd4f9984455a0bcb00734c0`, the [five-rule example](../../spec/README.md#replay-reports-across-all-five-website-rules) passes eight cart and greeting examples. The eleven restaurant examples stay skipped (exit 2). The Node 24 reference now accepts the same `--also` groups of two through eight single-call specs as the native source build. Both use the existing report and summary formats. The separate website helper used to show a stale price in its summary. It now directs you to check the report alone.
