@@ -1,17 +1,25 @@
+import { compareCart } from "./cart.mjs";
 import { read, requireThat } from "./context.mjs";
 import { compare } from "./observations.mjs";
 import { specLimit } from "./spec-check.mjs";
 import { compareSteps } from "./steps.mjs";
 
-try {
-  const [path, flag, target, ...reports] = process.argv.slice(2);
+function explain([path, ...args]) {
+  if (path === "--compare-cart") return compareCart(args);
+  const [flag, target, ...reports] = args;
   requireThat(path && flag === "--target" && target && [1, 2].includes(reports.length),
-    "Usage: node ai/explain.mjs SPEC --target TARGET REPORT [SECOND_REPORT]");
+    "Usage: node ai/explain.mjs SPEC --target TARGET REPORT [SECOND_REPORT]\n" +
+    "       node ai/explain.mjs --compare-cart FIRST_DIR SECOND_DIR");
   const spec = read(path, specLimit);
-  const explain = spec?.version === 4 ? compareSteps : compare;
-  const result = explain(spec, target, reports);
+  const compareReports = spec?.version === 4 ? compareSteps : compare;
+  const result = compareReports(spec, target, reports);
   const title = "Examples for " + target + " · " + result.operation + " · revision " + result.revision;
-  console.log([title, ...result.observations].join("\n"));
+  return { state: result.state, observations: [title, ...result.observations] };
+}
+
+try {
+  const result = explain(process.argv.slice(2));
+  console.log(result.observations.join("\n"));
   if (result.state === "mismatch") process.exitCode = 4;
 } catch (error) {
   console.error(error.message);
