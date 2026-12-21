@@ -120,6 +120,24 @@ Both pairs run in the existing website checks. The tests choose fixed inputs ind
 
 To check only the files, use `target/release/blasto spec check website/spec/cart.json` or `target/release/blasto spec check website/spec/greeting.json`. Each should report four valid examples. The checker is built into the source preview after 0.5.0.
 
+## Save and replay eight results
+
+**Source preview after 0.5.0.** Build the demos and the greeting as shown above. Run this from the project root with a temporary folder outside the checkout.
+
+```sh
+parent=$(mktemp -d) || exit 1
+reports="$parent/results"
+node website/test-feature.mjs --save "$reports"
+target/release/blasto spec check website/spec/cart.json \
+  --results "$reports/cart-results.json" --target blasto-browser \
+  --also website/spec/greeting.json \
+  --results "$reports/greeting-results.json" --target blasto-worker
+```
+
+Look for `examples-match` and four passed IDs in each group. The Node command runs the local programs and checks all eight answers. The last command reads the saved measurements without running either program. A report records the inputs and answers. It cannot prove where they came from.
+
+Leave off `--save "$reports"` to check without keeping files. Saving requires a new folder with an existing parent outside this checkout. The tests never overwrite an earlier run.
+
 ## What still needs review?
 
 Keep the expected answers separate from the implementation. If the rules change, review the old and new decisions before updating the revision and tests. A passing test does not approve a change. The next candidate is the video player. Should leaving the film section always pause playback? That question is open.

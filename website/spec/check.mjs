@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const checker = fileURLToPath(new URL(
+export const checker = fileURLToPath(new URL(
   process.platform === "win32" ? "../../target/release/blasto.exe" : "../../target/release/blasto",
   import.meta.url));
 const interfaces = {
@@ -33,11 +33,13 @@ export function checkSiteSpec(name, results) {
   const dir = mkdtempSync(join(tmpdir(), "blasto-site-"));
   try {
     const report = join(dir, "report.json");
-    writeFileSync(report, JSON.stringify({ ...header, target, results }), { flag: "wx" });
+    const data = JSON.stringify({ ...header, target, results }, null, 2) + "\n";
+    writeFileSync(report, data, { flag: "wx", mode: 0o600 });
     const checked = execFileSync(checker, ["spec", "check", file, "--results", report, "--target", target],
       { encoding: "utf8" });
     assert.deepEqual(JSON.parse(checked), { state: "examples-match", target, examples: results.length });
     console.log("Blasto Spec checked " + results.length + " " + name + " examples on " + target);
+    return data;
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

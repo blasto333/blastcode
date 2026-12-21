@@ -146,6 +146,8 @@ node website/build-docs.mjs
 node website/test-docs.mjs
 ```
 
+After both builds, you can [save the two measured reports and replay them together](spec/README.md#save-and-replay-eight-results).
+
 The script builds and runs the checked-in examples locally. It writes three `.wasm` files and an `index.json` with the source, generated Rust, and native output to `website/public/demos/`. This directory is ignored by Git. Regenerate it on a fresh checkout and after compiler or example changes.
 
 ## Check before deployment

@@ -65,7 +65,7 @@ for (const [id, request, input, status] of greetingRequests) {
   const response = await check(input, status);
   statuses.push({ id, inputs: { request }, actual: response.status });
 }
-checkSiteSpec("greeting", statuses);
+export const greetingReport = checkSiteSpec("greeting", statuses);
 // Node's Request constructor forbids GET bodies. Model one explicitly.
 await check({ method: "GET", url, body: new ReadableStream() }, 400);
 

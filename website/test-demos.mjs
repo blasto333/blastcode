@@ -39,7 +39,7 @@ for (const [id, price, quantity] of [
   assert.match(output, /^(0|[1-9]\d*)\n$/);
   cart.push({ id, inputs: { price, quantity }, actual: Number(output) });
 }
-checkSiteSpec("cart", cart);
+export const cartReport = checkSiteSpec("cart", cart);
 // A correct answer for different inputs is not a match.
 const wrongInputs = structuredClone(cart);
 wrongInputs.find(row => row.id === "empty").inputs.price = 7;

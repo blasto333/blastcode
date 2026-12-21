@@ -4,6 +4,7 @@ import { prepareUpdates } from "./updates.mjs";
 import "./test-updates.mjs";
 import "./test-steakhouse.mjs";
 import "./test-growth.mjs";
+import "./test-reports.mjs";
 import "./test-posts.mjs";
 import { readPosts, summaries } from "./posts.mjs";
 import { execFileSync, spawnSync } from "node:child_process";

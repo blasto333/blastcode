@@ -84,6 +84,16 @@ On base `91a404d`, [the shop example](spec/README.md#check-three-shop-rules) che
 
 The native checker and the reference agreed on the three rules. The full example passed all eight cases. Omitting the discount report left two skipped and six passing. The two website reports still produced the same output as before. The checker cannot show whether the app passes the right value between rules. Keep a separate checkout test for that.
 
+## Show the incorrect shopping list position
+
+[The new diagnostic](https://github.com/blasto333/blasto/pull/161) points to the bad argument in text and JSON. It explains that only text accepts negative positions. It leaves the choice of items to the developer. Native, WASI, browser and local Worker builds rejected the same three invalid examples without writing an artifact. Compound expressions can still receive a general error.
+
+## Replay measurements from the site tests
+
+At base `dd04fc3`, the [reference checker](https://github.com/blasto333/blasto/pull/159) and the native checker agreed on all 32 selections of matching reports for the five website rules. They also agreed on 25 groups that mixed outcomes. Supplying just the cart and greeting leaves the other eleven examples skipped. The full set of 19 used synthetic data. Grouped errors omit stale prices and invalid example names.
+
+The [new command](website/spec/README.md#save-and-replay-eight-results) checked four fresh cart totals and four greeting responses offline. Both checkers matched all eight measurements. Tests also rejected changed answers, swapped reports, an existing folder and a link back to public assets. The browser test uses the local WebAssembly host. No request reached Cloudflare.
+
 ## Check two website rules together
 
 The [source preview](spec/README.md#check-both-website-rules-together) first added `--also` to the native checker for two single-call specs. The cart and greeting files validated with all eight examples skipped. Both sample reports passed all eight. With only the matching cart report, four passed and four stayed skipped (exit 2). Invalid reports earned no passes and the other check still ran.
@@ -98,7 +108,7 @@ The homepage, README and [32-second film](website/public/blasto.mp4) tell one st
 
 The film uses original instrumental music and on-screen text. The homepage offers a description and GitHub has a silent preview, a reduced-motion poster and a [text version](GOALS.md#the-film-in-words). Keep the class illustration optional. It has no Undo button. The [full example](GOALS.md#three-projects-one-class) describes Undo. The separate five-step repair walkthrough still shows who reviews the proposed fix.
 
-The [website spec](website/spec/) records four browser cart totals in whole dollars and four HTTP response codes. The site tests use fixed calls. They always compare the results locally. With [Spec](https://github.com/blasto333/blasto/pull/137) present, the build also checks two fresh reports. The draft does not measure live Cloudflare availability or claim to cover the whole site.
+The [website spec](website/spec/) records four browser cart totals in whole dollars and four HTTP response codes. The site tests use fixed calls. They always compare the results locally. With [Spec](https://github.com/blasto333/blasto/pull/137) present, the build also checks two fresh reports. The [offline replay](website/spec/README.md#save-and-replay-eight-results) saves the two reports in a fresh local folder only after both tests and the combined check pass. The eight results describe the local builds. They cannot establish live availability or prove which build produced a saved file.
 
 The first combined Linux run paired Spec `6629f39` and Blasto `1fe67ff` with the AI branch. All 62 Spec and measurement tests passed. The joint guide ran 64 programs on native and WASI, including the language branch’s additions. On AI alone, 56 programs matched. Chromium checked six widths from 320 to 1440 pixels, the four cart results, keyboard controls, video playback and seeking. No deployment or package changes were made.
 
