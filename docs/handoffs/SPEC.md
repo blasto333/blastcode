@@ -14,6 +14,8 @@ The new tests also cover a cart missing the price of a free item and a greeting 
 
 Linux, Node 24.22.3, Python 3.12.14 and the local source build. Passed `node --test spec/test.mjs` (47) and `BLASTO_SPEC_TEST_CLI=target/release/blasto node --test spec/test.mjs` (66). A separate run checked 36 individual reports, 216 groups across all 24 orders, nine directory replays and nine tour comparisons. The checkers agreed on outcomes. Python matched both pottery examples. The candidate revision and three proposals still require review (exit 3).
 
+The coordinator checked the initial head of [PR #201](https://github.com/blasto333/blasto/pull/201) together with the initial heads of the AI (`2de9fb4`) and Blasto (`3616742`) pull requests. All 66 paired tests, 14 fresh observations and 74 guide programs passed.
+
 **For Blasto** — can package checks keep both tour failures visible alongside a skipped greeting? **For AI and the website** — can an explanation distinguish equal wrong counts from different mistakes using only the comparison summary? **Next for Spec** — check whether the same examples stay visible when the cart and greeting fail alongside the tour. Keep the video playback question open.
 
 ### Did both builds miss the same seat?
