@@ -44,6 +44,10 @@ function prompt({ earlier, booking, direction }) {
   ].join("\n");
 }
 
+function needsCount(state) {
+  return state === "open" || state === "yes";
+}
+
 // The caller picks the trip and local state. A saved suggestion can only name a field.
 export function reviewTour(state, saved, exercise = "tour") {
   const invalid = "Check the tour sample and saved reply.";
@@ -56,7 +60,7 @@ export function reviewTour(state, saved, exercise = "tour") {
   requireThat(typeof field === "string" && (field === "none" || Object.hasOwn(trip.booking, field)), invalid);
 
   // With two assigned guides, "yes" tells us at least one rides, but not how many.
-  if (state !== "open" && state !== "yes") return [];
+  if (!needsCount(state)) return [];
   if (field === "none" || trip.earlier[field] !== 0 || trip.booking[field] === 0) return [];
   return [trip.question];
 }
@@ -65,17 +69,22 @@ function checkDirection(direction) {
   requireThat(direction === "outward" || direction === "return", "Choose one direction.");
 }
 
-export function reviewRoundTrip(outward, back, saved, direction = "outward", mode = "first") {
+export function reviewRoundTrip(outward, back, saved, direction, mode = "first") {
+  if (direction === undefined && mode !== "remind") direction = "outward";
   checkDirection(direction);
-  requireThat(mode === "first" || mode === "only", "Choose first or only.");
+  requireThat(["first", "only", "remind"].includes(mode), "Choose first, only or remind.");
   exact(saved, ["outward", "return"]);
   // Validate both suggestions even when the operator wants just one ride.
   const questions = {
     outward: reviewTour(outward, saved.outward, "tour-outward"),
     return: reviewTour(back, saved.return, "tour-return"),
   };
-  if (mode === "only" || questions[direction].length) return questions[direction];
-  return direction === "return" ? questions.outward : questions.return;
+  if (questions[direction].length) return questions[direction];
+  if (mode === "first") return direction === "return" ? questions.outward : questions.return;
+  // A reminder is local. It cannot reopen a paused or settled ride, or switch rides.
+  const state = direction === "outward" ? outward : back;
+  if (mode === "remind" && needsCount(state)) return [trips.get("tour-" + direction).question];
+  return [];
 }
 
 function run(args) {
@@ -85,7 +94,8 @@ function run(args) {
       checkDirection(args[2]);
       return prompt(trips.get("tour-" + args[2]));
     }
-    requireThat(args.length === 3 || (args.length === 5 && ["--first", "--only"].includes(args[3])), "Choose both legs.");
+    requireThat(args.length === 3 || (args.length === 5 && ["--first", "--only", "--remind"].includes(args[3])),
+      "Choose both legs.");
     const saved = read(new URL("tour-round-replies.json", import.meta.url));
     return JSON.stringify(reviewRoundTrip(args[1], args[2], saved, args[4], args[3]?.slice(2)));
   }
@@ -103,7 +113,8 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
     console.log(run(process.argv.slice(2)));
   } catch {
     console.error("Use open, onsite, decided or deferred. For pair use open, yes, onsite, one, both or deferred. " +
-      "For round give two pair choices, outward then return. Optionally add --first or --only followed by outward or return. " +
+      "For round give two pair choices, outward then return. Optionally add --first, --only or --remind followed by outward or return. " +
+      "Use --remind to ask about just that ride if it is open or yes, even when the reply misses the guides. " +
       "Use --prompt, pair --prompt, round --prompt outward or round --prompt return. Check the saved replies.");
     process.exitCode = 1;
   }

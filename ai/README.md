@@ -76,7 +76,7 @@ node ai/tour.mjs round open deferred --only outward
 
 The first command asks how many guides ride back. The second prints `[]` and leaves both counts open. The third asks about the morning pickup. You can also try `onsite` instead of `deferred`. Then the operator has confirmed that neither guide rides home. That tells us nothing about the morning pickup.
 
-Choose either `--first` or `--only` for this run. Neither option saves a decision. Both replies must be valid, even when you choose just one ride. A missing or invalid reply stops the command with an error and no question list.
+Use one option per run. No option saves a decision. Both replies must be valid, even when you choose just one ride. A missing or invalid reply stops the command with an error and no question list.
 
 ### Pause both questions
 
@@ -96,13 +96,29 @@ node ai/tour.mjs round yes onsite
 
 Each command stands alone. Give both choices every time, morning first. Keep any count you know. A pause saves no answer and never supplies a number to the booking app.
 
+### Resume one ride with a reminder
+
+You’re back at the desk. The morning list can wait. You want to check how many guides ride home, even if the saved suggestion missed that question. Use `--remind return` for this run.
+
+```sh
+node ai/tour.mjs round deferred open --only return
+node ai/tour.mjs round deferred open --remind return
+node ai/tour.mjs round deferred onsite --remind return
+```
+
+With the [saved replies](tour-round-replies.json), the first two commands both ask **How many of the two guides ride the bus on the way back?** The third prints `[]` because the operator has confirmed that neither guide rides home.
+
+In a temporary copy, change just the return reply’s `field` from `assignedGuides` to `none` or `paidTickets`. Run the commands again. Now the first waits and prints `[]`. The second still asks about the ride home. The third stays quiet.
+
+Use `--remind outward` for the morning pickup. Only `open` and `yes` can produce a question. The reminder leaves the other ride alone, respects a pause and never fills in a count. Both replies must pass validation first. The reminder uses fixed wording on your computer. No model runs.
+
 ### What would a model see?
 
 Run `node ai/tour.mjs --prompt` or `node ai/tour.mjs pair --prompt`. Each prompt describes a trip and shows two bookings. The first uses 236 UTF-8 bytes and the second uses 252, including the final newline. The second keeps paid tickets at four and changes assigned guides from zero to two. Neither prompt includes how many guides ride, seat totals, owner decisions, code or tests.
 
 The [first handwritten reply](tour-reply.json) selects `guides` and the [second](tour-pair-reply.json) selects `assignedGuides`. The [reviewer](tour.mjs) checks the trip and revision before it asks about a group missing from the earlier booking. It supplies the wording locally. It skips `paidTickets`, which both bookings include, and `none`. No model runs. The [saved AI repair](../docs/CHANGE_REVIEW.md) tests a separate code suggestion on a copy.
 
-Run `node ai/tour.mjs round --prompt outward` and `node ai/tour.mjs round --prompt return`. Each adds only the direction to the two-guide prompt. They use 266 and 265 UTF-8 bytes including the final newline, or 531 bytes for both. The reviewer checks [both saved suggestions](tour-round-replies.json) before it shows a question. Swapping the two replies or adding an answer or preferred order to either one stops the review. The prompt commands reject both `--first` and `--only`.
+Run `node ai/tour.mjs round --prompt outward` and `node ai/tour.mjs round --prompt return`. Each adds only the direction to the two-guide prompt. They use 266 and 265 UTF-8 bytes including the final newline, or 531 bytes for both. The reviewer checks [both saved suggestions](tour-round-replies.json) before it shows a question. Swapping the two replies or adding an answer, preferred order or reminder to either one stops the review. The prompt commands reject `--first`, `--only` and `--remind`.
 
 Run `node ai/test-tour.mjs` to compare following each suggested field with reviewing it first. The first two exercises use eight and ten handwritten trials. Ten more round trips each count once in each direction. A wrong topic means the owner wanted a different question. An interruption means the owner wanted silence for that leg.
 
@@ -160,7 +176,18 @@ Pausing both avoided three interruptions and lost five wanted questions. Both ch
 
 Two dispatchers saw the same booking. One was ready to count riders going home. The other had to step away. The booking alone can’t settle [which questions should wait](QUESTIONS.md#tour). These trials measure a local rule on handwritten examples. No model ran.
 
-The test rejects 18 invalid reply samples separately, even during a pause. An error never earns credit for silence.
+### When does a reminder help?
+
+Run `node ai/test-tour.mjs` to try 16 new synthetic trips from a separate author. Each trip runs twice, with and without a reminder. One ride stays on hold throughout. The reviewer sees the chosen ride, both states and both saved suggestions. Only the test sees the operator’s preference.
+
+| Choice | Wanted question | Correct silence | Missed question | Wrong direction | Interruption |
+| --- | --- | --- | --- | --- | --- |
+| Wait if the reply misses the guides (`--only`) | 5 | 5 | 3 | 0 | 3 |
+| Ask if the count is open (`--remind`) | 8 | 4 | 0 | 0 | 4 |
+
+Four trips changed. After a silent reply, both reminders helped. After a suggestion about paid tickets, one helped and one interrupted an operator checking a lost bag. Both choices stayed quiet for all four settled counts. These synthetic examples leave the [operator’s choice](QUESTIONS.md#tour) open. The default stays the same.
+
+The test rejects 20 invalid reply samples separately, even during a pause. An error never earns credit for silence.
 
 ## Review an app’s services
 

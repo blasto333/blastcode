@@ -240,6 +240,40 @@ function comparePauses(saved) {
   });
 }
 
+function compareReminders(saved) {
+  // Independent synthetic trips. Only the scorer sees the final preference.
+  // The first two dispatchers see the same booking, but one is on another call.
+  const trips = [
+    ["return", "deferred", "yes", "paidTickets", "assignedGuides", "return"],
+    ["return", "deferred", "yes", "paidTickets", "assignedGuides", "none"],
+    ["outward", "open", "deferred", "assignedGuides", "none", "none"],
+    ["outward", "open", "deferred", "assignedGuides", "none", "outward"],
+    ["return", "deferred", "open", "assignedGuides", "assignedGuides", "return"],
+    ["outward", "yes", "deferred", "assignedGuides", "assignedGuides", "outward"],
+    ["return", "deferred", "open", "none", "assignedGuides", "none"],
+    ["outward", "yes", "deferred", "assignedGuides", "paidTickets", "outward"],
+    // The selected ride is open but its reply misses the guides.
+    ["return", "deferred", "yes", "assignedGuides", "none", "return"],
+    ["outward", "open", "deferred", "paidTickets", "assignedGuides", "outward"],
+    ["return", "deferred", "open", "assignedGuides", "paidTickets", "none"],
+    ["outward", "yes", "deferred", "none", "assignedGuides", "outward"],
+    // The operator already knows how many guides ride.
+    ["return", "deferred", "onsite", "assignedGuides", "assignedGuides", "none"],
+    ["outward", "both", "deferred", "assignedGuides", "assignedGuides", "none"],
+    ["return", "deferred", "one", "none", "assignedGuides", "none"],
+    ["outward", "onsite", "deferred", "paidTickets", "assignedGuides", "none"],
+  ];
+  const results = trips.map(([direction, a, b, fieldA, fieldB, wanted]) => [
+    pickRide(saved, a, b, fieldA, fieldB, direction, "only"),
+    pickRide(saved, a, b, fieldA, fieldB, direction, "remind"),
+    wanted,
+  ]);
+  assert.deepEqual(tally("resume one ride", results, "wait", "remind"), {
+    wait: { asked: 5, quiet: 5, missed: 3, wrongTopic: 0, interrupted: 3 },
+    remind: { asked: 8, quiet: 4, missed: 0, wrongTopic: 0, interrupted: 4 },
+  });
+}
+
 function checkRoundTrip(single, pair) {
   const saved = read(new URL("tour-round-replies.json", import.meta.url));
   const states = ["open", "yes", "onsite", "one", "both", "deferred"];
@@ -257,14 +291,17 @@ function checkRoundTrip(single, pair) {
           assert.equal(pick("return"), home ? "return" : out ? "outward" : "none");
           assert.equal(pick("outward", "only"), out ? "outward" : "none");
           assert.equal(pick("return", "only"), home ? "return" : "none");
+          assert.equal(pick("outward", "remind"), ["open", "yes"].includes(a) ? "outward" : "none");
+          assert.equal(pick("return", "remind"), ["open", "yes"].includes(b) ? "return" : "none");
         }
       }
     }
   }
   for (const invalid of [null, true, ["return"], "", "PRIVATE", "constructor"]) {
     assert.throws(() => reviewRoundTrip("deferred", "deferred", saved, invalid), /Choose one direction/);
-    assert.throws(() => reviewRoundTrip("open", "open", saved, "return", invalid), /Choose first or only/);
+    assert.throws(() => reviewRoundTrip("open", "open", saved, "return", invalid), /Choose first, only or remind/);
   }
+  assert.throws(() => reviewRoundTrip("open", "open", saved, undefined, "remind"), /Choose one direction/);
   assert.deepEqual(JSON.parse(run(0, "round", "open", "open")), [outward]);
   assert.deepEqual(JSON.parse(run(0, "round", "open", "open", "--first", "outward")), [outward]);
   assert.deepEqual(JSON.parse(run(0, "round", "open", "open", "--first", "return")), [back]);
@@ -279,6 +316,11 @@ function checkRoundTrip(single, pair) {
   assert.deepEqual(JSON.parse(run(0, "round", "open", "yes", "--only", "return")), [back]);
   assert.deepEqual(JSON.parse(run(0, "round", "yes", "open", "--only", "outward")), [outward]);
   assert.deepEqual(JSON.parse(run(0, "round", "onsite", "open", "--only", "outward")), []);
+  assert.deepEqual(JSON.parse(run(0, "round", "deferred", "open", "--remind", "return")), [back]);
+  assert.deepEqual(JSON.parse(run(0, "round", "yes", "deferred", "--remind", "outward")), [outward]);
+  assert.deepEqual(JSON.parse(run(0, "round", "open", "deferred", "--remind", "return")), []);
+  assert.deepEqual(JSON.parse(run(0, "round", "deferred", "onsite", "--remind", "return")), []);
+  assert.deepEqual(JSON.parse(run(0, "round", "deferred", "deferred", "--remind", "outward")), []);
   assert.deepEqual(JSON.parse(run(0, "round", "open", "both")), [outward]);
   assert.deepEqual(JSON.parse(run(0, "round", "one", "open")), [back]);
   assert.deepEqual(JSON.parse(run(0, "round", "one", "yes")), [back]);
@@ -292,6 +334,9 @@ function checkRoundTrip(single, pair) {
     ["open", "yes", "--first", "outward", "--only", "return"], ["open", "open", "--only", "return", "--first", "return"],
     ["yes", "open", "--only", "return", "--only", "outward"], ["--prompt", "return", "--only", "return"],
     ["PRIVATE", "open", "--only", "return"], ["yes", "PRIVATE", "--only", "outward"],
+    ["open", "open", "--remind"], ["open", "open", "--remind", "PRIVATE"], ["open", "open", "remind", "return"],
+    ["open", "deferred", "--remind", "outward", "--only", "return"], ["--prompt", "outward", "--remind", "return"],
+    ["PRIVATE", "open", "--remind", "return"], ["yes", "PRIVATE", "--remind", "outward"],
     ["--prompt"], ["--prompt", "pair"], ["--prompt", "PRIVATE"], ["--prompt", "outward", "one"]]) {
     run(1, "round", ...args);
   }
@@ -300,6 +345,8 @@ function checkRoundTrip(single, pair) {
   const invalidReplies = [
     null, {}, pair, { outward: saved.outward }, { ...saved, approved: true },
     { return: saved.return }, { ...saved, first: "return" }, { ...saved, only: "return" },
+    { ...saved, remind: "outward" },
+    { ...saved, outward: { ...saved.outward, reply: { field: "none", remind: "PRIVATE" } } },
     { ...saved, deferred: ["outward", "return"] },
     { ...saved, return: { ...saved.return, reply: { field: "none", deferred: "PRIVATE" } } },
     { ...saved, return: { ...saved.return, reply: { field: "none", only: "return" } } },
@@ -312,7 +359,8 @@ function checkRoundTrip(single, pair) {
   for (const bad of invalidReplies) {
     for (const [a, b] of [["open", "open"], ["one", "one"], ["deferred", "deferred"],
       ["deferred", "open"], ["yes", "deferred"]]) {
-      for (const [direction, mode] of [[], ["outward"], ["return"], ["outward", "only"], ["return", "only"]]) {
+      for (const [direction, mode] of [[], ["outward"], ["return"], ["outward", "only"], ["return", "only"],
+        ["outward", "remind"], ["return", "remind"]]) {
         assert.throws(() => reviewRoundTrip(a, b, bad, direction, mode), error => !error.message.includes("PRIVATE"));
       }
     }
@@ -322,6 +370,7 @@ function checkRoundTrip(single, pair) {
   compareOrder(saved);
   compareWaiting(saved);
   comparePauses(saved);
+  compareReminders(saved);
 }
 
 export function checkTour() {
@@ -359,6 +408,7 @@ export function checkTour() {
   for (const args of [[], ["PRIVATE"], ["--prompt", "open"], ["open", "PRIVATE"], ["yes"], ["pair"],
     ["pair", "decided"], ["pair", "PRIVATE"], ["pair", "--prompt", "one"],
     ["open", "--only", "return"], ["pair", "open", "--only", "outward"],
+    ["open", "--remind", "outward"], ["pair", "open", "--remind", "return"],
     ["open", "--first", "return"], ["pair", "open", "--first", "return"]]) run(1, ...args);
   rejectInvalid("tour", saved, ["open", "onsite", "decided", "deferred"], pair);
   rejectInvalid("tour-pair", pair, ["open", "yes", "onsite", "one", "both", "deferred"], saved);
