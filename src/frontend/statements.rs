@@ -308,11 +308,11 @@ impl<'a> Parser<'a> {
                 let update = format!("v_{name} {op} {}", self.expression(0)?);
                 format!("{};", self.mark_operator(operator, update))
             }
-            "++" => {
+            "++" | "--" => {
                 let marker = self.operator_marker(operator).unwrap_or_default();
-                format!("{marker}v_{name} += 1;")
+                let step = if op == "++" { "+=" } else { "-=" };
+                format!("{marker}v_{name} {step} 1;")
             }
-            "--" => format!("v_{name} -= 1;"),
             // Like a let initializer, reassignment must copy any borrowed
             // array. Scalars pass through without changing type.
             "=" if counter.is_none() => {

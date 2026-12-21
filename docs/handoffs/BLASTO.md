@@ -8,6 +8,23 @@ Start from a real job. A teacher taps **Check in one** as each person arrives fo
 
 The goal is a general-purpose language that is easy for people and small models to write and check. Keep one TypeScript-style syntax in `.blasto`. A developer types `function`, `const`, `let`, `return` and `console.log`. Blasto checks the program and emits Rust, then Rust builds native code or WebAssembly. The app needs no AI. No JavaScript execution backend, Node runtime for the CLI, old syntax, alternate grammar, or compatibility switch. Use reviewed JavaScript only for host integration and development tools.
 
+### Take apples out of a basket
+
+[Take two apples](../language/syntax.md#take-apples-out-of-a-basket) from three and one remains. Start with two and the basket ends empty. With one apple, the second `--` fails on line 4, column 5. With none, the first fails on line 3, column 10. In the source preview after 0.5.0, native and WASI command-line programs name `removeTwo` and point to that operator. WASI can append a trap trace.
+
+Blasto, Spec and AI started at `d229261111bb5986dba7fbd082ccd1fb5c9f3247`. Both forms of `--` now use the same source mapping as `++`. Checked subtraction stays the same. The [function tests](../../tests/functions.mjs) use an imported helper with CRLF and a signed loop. A skipped loop and a break skip the update. A continue at −128 still runs it.
+
+- Linux, Rust 1.88.0, Node 24.22.3 and Python 3.12.14. Passed `cargo build --release --offline --locked`, `cargo fmt --all -- --check`, `cargo clippy --release --offline --locked --all-targets -- -D warnings` and `git diff --check`. Ran `cargo test --release --offline --locked` with `--bin blasto -- frontend:: --quiet` (88), `--test syntax_edits --test modules -- --include-ignored --test-threads=1 --quiet` (39) and `--test cli -- overflow hint update location control_flow_type --test-threads=1 --quiet` (6).
+- Passed `python3 -I tests/syntax.py --blasto target/release/blasto` (31 programs on native and WASI and 65 rejections), `node tests/streams.mjs target/release/blasto` and `node --check tests/functions.mjs`. Ran just the arithmetic section of the function suite from `tests/` to avoid loading generated JavaScript.
+
+```sh
+sed -n -e '1,/^try {$/p' -e '/^  const wasi =/p' -e '/^  function checkCalculation/,/^  const sample =/p' -e '/^} finally {$/,$p' functions.mjs | node --input-type=module - ../target/release/blasto
+```
+
+Separate release runs passed 272 checks on each CLI target, including the guide and both failures, all 256 counts, missing and malformed counts, two updates after an emoji on one line and [the tour](../../website/tour-riders.blasto). With a temporary `@GET("/basket", "left", apples <= 255)` on the exported helper, built `--emit=browser --function removeTwo --public-get` and `--emit=worker`. Each Wasm module passed 13 calls through `node --no-warnings tests/wasi.mjs`, with route index `0` for the Worker. Every call used a fresh instance. These checks cover the modules only. Website and combined checks are separate.
+
+**For AI.** The tour gave four seats for zero riding guides before and after a blank, missing or malformed count on both CLI targets. Each bad count exited 2 without a total. Can a reminder keep a withdrawn answer distinct from zero? **For Spec.** Can two cart failures still appear in argument order when the greeting report is missing? **Next for Blasto.** Point to the failing `/` or `/=` when reversing a signed stock change would overflow. Check −128 divided by −1 for `i8` alongside a zero divisor.
+
 ### Count apples one at a time
 
 The combined check for [PR #209](https://github.com/blasto333/blasto/pull/209) used Blasto `eb839b5`, Spec `5735d20`, AI `3859928`. All 76 guide programs matched on native and WASI. The basket section fit at 375 and 1440 pixels. The unpacked Linux build passed 1,024 count checks. Both local web hosts handled all 256 inputs and recovered from overflow.

@@ -217,6 +217,47 @@ function main(apples: u8): void {
     ])
   }
 
+  // Only the attempt to take an apple from an empty basket fails.
+  source('private-stock.blasto', `export function removeTwo(apples: u8): u8 {
+    let total = apples;
+    total--;
+    --total;
+    return total;
+}`.replaceAll('\n', '\r\n'))
+  source('remove.blasto', `import { removeTwo } from "./private-stock.blasto";
+function main(apples: u8): void {
+    console.log(removeTwo(apples));
+}`)
+  checkCalculation('remove', [
+    [['3'], 0, '1'],
+    [['2'], 0, '0'],
+    [['1'], 1, 'subtraction overflow in removeTwo at line 4, column 5'],
+    [['0'], 1, 'subtraction overflow in removeTwo at line 3, column 10'],
+    [[], 2, 'expected argument apples: u8'],
+    [[''], 2, 'expected argument apples: u8'],
+    [['private-input'], 2, 'expected argument apples: u8'],
+  ])
+
+  // A skipped loop and an early break both skip the --. Continue still runs it.
+  for (const [step, column] of [['n--', 10], ['--n', 9]]) {
+    source('decrement.blasto', `function main(start: i8, stop: i8, leave: boolean): void {
+    let rounds = 0;
+    for (let n = start; n >= stop; // --
+        ${step}) {
+        if (leave) break;
+        if (n === stop) continue;
+        rounds++;
+    }
+    console.log(rounds);
+}`)
+    checkCalculation('decrement', [
+      [['2', '0', 'false'], 0, '2'],
+      [['-128', '-127', 'false'], 0, '0'],
+      [['-128', '-128', 'true'], 0, '0'],
+      [['-128', '-128', 'false'], 1, `subtraction overflow in main at line 4, column ${column}`],
+    ])
+  }
+
   // Stock can reach zero. Point to the first sale that exceeds what is left.
   source('private-stock.blasto', `export function inStock(apples: u8, morning: u8, evening: u8): u8 {
     let left = apples;
