@@ -8,7 +8,7 @@ The [homepage](../../website/home.blasto) follows the same trip as the repair wa
 
 ### Ask about the guide
 
-On main `a16b5e4b396bc54c3eb7555cba57c3458b648471` with Blasto and Spec at the same base, `node ai/tour.mjs open` asks **Does the guide ride on the same bus?** Try `onsite`, `decided` or `deferred` for silence. The [offline exercise](../../ai/README.md#ask-about-a-tour) uses one saved suggestion. The owner’s choice stays local. The 236-byte UTF-8 prompt includes the final newline and no seat totals. Check with `node ai/tour.mjs --prompt`.
+The AI branch `codex/stream-ai-tour-question` adds this exercise to the shared Blasto and Spec base on `main` at `a16b5e4b396bc54c3eb7555cba57c3458b648471`. With the new exercise in your checkout, `node ai/tour.mjs open` asks **Does the guide ride on the same bus?** Try `onsite`, `decided` or `deferred` for silence. The [offline exercise](../../ai/README.md#ask-about-a-tour) uses one saved suggestion. The owner’s choice stays local. The 236-byte UTF-8 prompt includes the final newline and no seat totals. Check with `node ai/tour.mjs --prompt`.
 
 With Node 24, `node ai/test-tour.mjs`, `node ai/test.mjs`, `node ai/test-define.mjs` and `node ai/evaluate.mjs` passed. On eight handwritten trials, following every suggested field gave one wanted question, one miss and six wrong topics or interruptions. After review there was one wanted question, four correct silences, two misses and one interruption. The misses came from a paid ticket suggestion and a silent reply. This tests a fixed review rule. No model ran and no owner decision changed.
 
