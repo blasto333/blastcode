@@ -1,0 +1,7 @@
+{
+  "app": "steakhouse",
+  "revision": 2,
+  "buildService": "Bitrise",
+  "stage": "build",
+  "replies": [{ "topic": "existing" }]
+}

@@ -22,6 +22,18 @@ With a release build from source and the `wasm32-wasip1` target, run `node websi
 
 All site HTML now has Blasto source. The [reference](../../website/docs.blasto) consumes the combined Markdown on standard input. Run `node website/build-docs.mjs` before the tests. Compare the full reference, code samples and contents with scripts off. Test copying code and the guide with scripts on. The [blog build](../../website/README.md#build-the-blog-from-local-d1) can also take the matching export directly from Blasto’s local D1 preview. The site requires no database credentials.
 
+### Try a different mobile build service
+
+With Blasto and Spec at base `dd04fc3b25c9f28c3cd4f9984455a0bcb00734c0`, the [offline exercise](../../ai/README.md#review-an-apps-services) keeps Alder & Ember’s menu and site unchanged. Compare `node ai/vibe.mjs steakhouse build` with `node ai/vibe.mjs steakhouse@2 build`. The first asks about an existing Codemagic account. The second asks about Bitrise. The shop still stays quiet.
+
+Both restaurant prompts were identical at 184 UTF-8 bytes including the final newline. The service name appears in the local dependency list and question. It stays out of the prompt. In six new [handwritten trials](../../ai/test-vibe.mjs), the reviewer asked two wanted questions and correctly stayed quiet twice. It missed a request for build timing and asked about an account once when the owner wanted silence. Keep this set separate from the earlier trials. No model ran. No account, access or decision changed.
+
+Every sample now requires `buildService` in its inventory and saved replies file. The selected sample fixes the app, revision and service independently of both files. Swapping revisions in either direction failed, even when both files agreed. A separate CLI check used 20 altered pairs in the whole and build views. All failed without partial output or private text in errors. Matching fields cannot authenticate a reply copied into a new file.
+
+On Linux with Rust 1.88.0 and Node 24.22.3, `cargo build --release --locked --offline` passed. Run `node ai/test-vibe.mjs` for the switch. It passed along with `node ai/test.mjs`, `node ai/test-define.mjs`, `node ai/evaluate.mjs`, `node ai/test-explain.mjs`, `node ai/test-inspect.mjs`, `node ai/test-steps.mjs` and `node ai/check-workstreams.mjs`. The combined check matched all 15 supported Blasto app and target pairs. A local Node hook compared the emitted browser and Worker hosts with the reviewed templates and ran the templates with local Wasm.
+
+Next, test a service that changes from recommended to connected. Should a timing suggestion surface after the account question goes away? Keep that decision open. **For Blasto**, can the runner report the selected stage and revision without naming a service? **For Spec**, how could a reviewer distinguish an unchecked build from a failed build while setup is pending?
+
 ### Review services one stage at a time
 
 On base `91a404de831779bc040a541ae84bd0322287ce7e` with Blasto and Spec at that same revision, the [offline Blasto Vibe exercise](../../ai/README.md#review-an-apps-services) compares Alder & Ember with a shop. Try `node ai/vibe.mjs steakhouse build` and `node ai/vibe.mjs shop build`. The steakhouse asks about an existing Codemagic account. The shop already lists it and stays quiet. Choose `develop` or `deploy` to see only that stage or omit the stage for all three. Cloudflare and AWS are sample connections. The local view shows scoped labels only. No accounts, secrets, permissions or services changed.
@@ -30,7 +42,7 @@ The steakhouse and shop build prompts use 184 and 182 UTF-8 bytes including the 
 
 On Linux, Rust 1.88.0 and Node 24.22.3, `cargo build --release --locked --offline`, `node ai/test-vibe.mjs`, `node ai/test.mjs`, `node ai/test-define.mjs`, `node ai/evaluate.mjs`, `node ai/test-explain.mjs`, `node ai/test-inspect.mjs`, `node ai/test-steps.mjs` and `node ai/check-workstreams.mjs` passed. The combined check includes the Blasto Vibe exercise. Swapped projects, missing and conflicting references, stale replies and extra fields failed. Switching projects and stages kept the two inventories separate.
 
-Next, test a synthetic change of build service and reject stale suggestions even if the app stays the same. **For Blasto**, how could an offline runner report which stage it checked without exposing the inventory? **For Spec**, how could a reviewer distinguish a missing check from a failed check when a service is only recommended? Keep real setup, storage and authorization outside this rehearsal.
+Keep real setup, storage and authorization outside this rehearsal.
 
 ### Current checkpoint
 

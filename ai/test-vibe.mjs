@@ -7,6 +7,7 @@ import { read } from "./context.mjs";
 import { rehearse } from "./vibe.mjs";
 
 const question = "Does this app already have a Codemagic account it can use for builds?";
+const switchedQuestion = "Does this app already have a Bitrise account it can use for builds?";
 const local = file => read(new URL(file, import.meta.url));
 const command = fileURLToPath(new URL("vibe.mjs", import.meta.url));
 
@@ -17,7 +18,7 @@ function run(...args) {
   return result;
 }
 
-function checkViews(app, title, rows, bytes) {
+function checkViews(app, title, rows, bytes, questions) {
   const whole = rehearse(app);
   const dependencies = [];
   const connections = new Set();
@@ -28,20 +29,19 @@ function checkViews(app, title, rows, bytes) {
     if (status === "connected") connections.add(service);
     assert.deepEqual(view, {
       mode: "Blasto Vibe offline sample", app: title, connections: status === "connected" ? [service] : [],
-      dependencies: [dependency], questions: status === "recommended" ? [question] : [],
+      dependencies: [dependency], questions: stage === "build" ? questions : [],
     });
     assert.equal(stage === "build" ? whole.prompt : null, prompt);
     const result = run(app, stage);
     assert.ok(result.status === 0 && !result.stderr && same(JSON.parse(result.stdout), view));
   }
   assert.deepEqual(whole.view, {
-    mode: "Blasto Vibe offline sample", app: title, connections: [...connections], dependencies,
-    questions: app === "steakhouse" ? [question] : [],
+    mode: "Blasto Vibe offline sample", app: title, connections: [...connections], dependencies, questions,
   });
   const result = run(app);
   assert.ok(result.status === 0 && !result.stderr && same(JSON.parse(result.stdout), whole.view));
   assert.ok(whole.prompt.endsWith("\n") && Buffer.byteLength(whole.prompt) === bytes && bytes <= 512);
-  assert.ok(!/steakhouse|shop|AWS|Codemagic|Cloudflare|Alder|Ember|Menu|Dining|Restaurant|Catalog|group|label|revision|PRIVATE/i.test(whole.prompt));
+  assert.ok(!/steakhouse|shop|AWS|Codemagic|Bitrise|Cloudflare|Alder|Ember|Menu|Dining|Restaurant|Catalog|group|label|revision|PRIVATE/i.test(whole.prompt));
   return whole;
 }
 
@@ -68,7 +68,8 @@ function checkFailures() {
     ...[{ topic: "existing", approved: true }, { topic: "PRIVATE" }, { topic: "none", command: "PRIVATE" }]
       .map(bad => ({ replies: [...saved.replies, bad] })),
   ]) invalid(inventory, { ...saved, ...edit });
-  for (const args of [[], ["../PRIVATE"], ["__proto__"], ["shop", "PRIVATE"], ["steakhouse", "build", "PRIVATE"]]) {
+  for (const args of [[], ["../PRIVATE"], ["__proto__"], ["shop", "PRIVATE"],
+    ["steakhouse", "build", "PRIVATE"], ["shop@2", "build"], ["steakhouse@3"], ["steakhouse@2", "PRIVATE"]]) {
     const result = run(...args);
     assert.ok(result.status === 1 && result.stdout === "" && result.stderr.trim());
   }
@@ -84,45 +85,92 @@ function checkFailures() {
   }
 }
 
-// Handwritten replies and hypothetical preferences, including two owners
-// who want different questions from the same steakhouse suggestions.
-function score() {
-  const saved = local("vibe-steakhouse-replies.json");
-  const topics = (...names) => ({ ...saved, replies: names.map(topic => ({ topic })) });
-  const trials = [
-    ["steakhouse", saved, "existing"],
-    ["shop", undefined, null],
-    ["steakhouse", topics("existing", "existing"), "existing"],
-    ["shop", { ...topics("schedule"), app: "shop" }, null],
-    ["steakhouse", topics("none"), "existing"],
-    ["steakhouse", saved, "schedule"],
-  ];
+function checkSwitchFailures() {
+  const first = local("vibe-steakhouse.json");
+  const second = local("vibe-steakhouse-2.json");
+  const old = local("vibe-steakhouse-replies.json");
+  const current = local("vibe-steakhouse-2-replies.json");
+  for (const [selection, inventory, saved, other, stale] of [
+    ["steakhouse@2", second, current, first, old],
+    ["steakhouse", first, old, second, current],
+  ]) {
+    const reject = (data, replies) => assert.throws(() => rehearse(selection, "build", data, replies),
+      error => !error.message.includes("PRIVATE"));
+    reject(other, stale); // A matching pair cannot select its own revision.
+    reject(other, saved);
+    reject(inventory, stale);
+    reject(inventory, { ...stale, replies: [{ topic: "none" }] });
+    for (const change of [{ revision: other.revision }, { buildService: other.buildService },
+      { buildService: "PRIVATE" }, { app: "shop" }]) {
+      reject({ ...inventory, ...change }, saved);
+      reject(inventory, { ...saved, ...change });
+    }
+    for (const extra of [{ buildService: other.buildService }, { approved: true }, { answer: "PRIVATE" }]) {
+      reject(inventory, { ...saved, replies: [...saved.replies, { topic: "existing", ...extra }] });
+    }
+    assert.throws(() => rehearse(selection, undefined, inventory, stale));
+    assert.throws(() => rehearse(selection, "develop", other));
+  }
+}
+
+// Handwritten topics and hypothetical preferences. The preference stays
+// outside the review, even for two owners with identical suggestions.
+const topics = (saved, ...names) => ({ ...saved, replies: names.map(topic => ({ topic })) });
+function score(trials, expectedQuestion) {
   return trials.map(([app, replies, wanted]) => {
     const { view, prompt } = rehearse(app, "build", undefined, replies);
     assert.equal(prompt, rehearse(app, "build").prompt);
     if (!view.questions.length) return wanted ? "missed" : "quiet";
-    assert.deepEqual(view.questions, [question]);
+    assert.deepEqual(view.questions, [expectedQuestion]);
     return wanted === "existing" ? "asked" : "wrong";
   });
 }
 
-export function checkVibe() {
-  const first = checkViews("steakhouse", "Alder & Ember", [
+function checkSteakhouse(selection, service, expectedQuestion) {
+  return checkViews(selection, "Alder & Ember", [
     ["develop", "Menu preview", "Cloudflare", "connected", "group", "Menu preview"],
-    ["build", "Mobile build", "Codemagic", "recommended"],
+    ["build", "Mobile build", service, "recommended"],
     ["deploy", "Restaurant site", "Cloudflare", "connected", "app", "Dining site"],
-  ], 184);
+  ], 184, [expectedQuestion]);
+}
+
+export function checkVibe() {
+  const first = checkSteakhouse("steakhouse", "Codemagic", question);
+  const switched = checkSteakhouse("steakhouse@2", "Bitrise", switchedQuestion);
+  assert.equal(switched.prompt, first.prompt);
   const second = checkViews("shop", "Shop", [
     ["develop", "Catalog", "AWS", "connected", "account", "Catalog archive"],
     ["build", "Mobile build", "Codemagic", "connected", "app", "Shop build"],
     ["deploy", "Shop page", "AWS", "connected", "app", "Shop site"],
-  ], 182);
+  ], 182, []);
   assert.deepEqual(rehearse("steakhouse"), first);
   checkFailures();
-  const results = score();
+  checkSwitchFailures();
+  const saved = local("vibe-steakhouse-replies.json");
+  const results = score([
+    ["steakhouse", saved, "existing"],
+    ["shop", undefined, null],
+    ["steakhouse", topics(saved, "existing", "existing"), "existing"],
+    ["shop", topics(local("vibe-shop-replies.json"), "schedule"), null],
+    ["steakhouse", topics(saved, "none"), "existing"],
+    ["steakhouse", saved, "schedule"],
+  ], question);
   assert.deepEqual(results, ["asked", "quiet", "asked", "quiet", "missed", "wrong"]);
   console.log("Blasto Vibe offline service review. Steakhouse and shop build prompt bytes", Buffer.byteLength(first.prompt),
     Buffer.byteLength(second.prompt), "Saved suggestions", results.join(", "));
+
+  const current = local("vibe-steakhouse-2-replies.json");
+  const after = score([
+    ["steakhouse@2", current, "existing"],
+    ["steakhouse@2", topics(current, "none", "existing"), "existing"],
+    ["steakhouse@2", topics(current, "none"), null],
+    ["steakhouse@2", topics(current, "schedule"), null],
+    ["steakhouse@2", topics(current, "schedule"), "schedule"],
+    ["steakhouse@2", current, null],
+  ], switchedQuestion);
+  assert.deepEqual(after, ["asked", "asked", "quiet", "quiet", "missed", "wrong"]);
+  console.log("After the mobile build switch. Prompt bytes", Buffer.byteLength(switched.prompt),
+    "Saved suggestions", after.join(", "));
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) checkVibe();

@@ -1,6 +1,7 @@
 {
   "app": "shop",
   "revision": 1,
+  "buildService": "Codemagic",
   "stage": "build",
   "replies": [{ "topic": "existing" }]
 }

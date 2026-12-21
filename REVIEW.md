@@ -40,6 +40,10 @@ On base `91a404d`, the [offline Blasto Vibe exercise](ai/README.md#review-an-app
 
 In six synthetic cases, the assistant asked the wanted question twice and correctly stayed quiet twice. It missed one question and chose the wrong topic once. This measures the local review of saved replies. It tells us nothing about which provider a model would choose. The [roadmap](PLAN.md#what-each-app-needs) covers guided signup and secret storage. Both remain planned.
 
+### Switch mobile build services in one app
+
+On base `dd04fc3`, [the second restaurant sample](ai/README.md#review-an-apps-services) asks about Bitrise. The original still asks about Codemagic. Both use the same 184-byte prompt. The offline checks rejected stale revisions and mismatched services. Six fresh handwritten trials produced two wanted questions, two correct silences, one missed timing question and one unwanted account question. The AI and combined checks passed. Whether to ask about timing remains open. No model ran. No service changed.
+
 ### A year at Alder & Ember
 
 [Our Website Started in a Facebook Group.](https://blasto.dev/blog/the-last-table/) follows a fictional high-end Wagyu steakhouse through a year of changes. The [walkthrough](docs/showcases/steakhouse.md) starts with a Facebook post. Jo and Maya add Cloudflare hosting, an OpenTable link, a Google Business Profile and Flutter apps with Codemagic test builds. These are proposed uses of Blasto Vibe. The original article URL stays the same.

@@ -1,6 +1,7 @@
 {
   "app": "steakhouse",
   "revision": 1,
+  "buildService": "Codemagic",
   "stage": "build",
   "replies": [{ "topic": "schedule" }, { "topic": "existing" }]
 }
