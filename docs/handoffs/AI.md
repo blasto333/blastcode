@@ -18,6 +18,8 @@ Node 24.22.3 passed `node ai/test-tour.mjs`, `node ai/test.mjs`, `node ai/test-d
 
 `node ai/check-workstreams.mjs` passed with the local release build and both peers at the base above. Worker and browser checks used reviewed host templates with verified metadata. All three tour builds agreed. Removing a guide count invalidated only the native copy. An extra seat failed only the changed WASI example.
 
+All eight AI suites and `node ai/check-workstreams.mjs` also passed in a combined checkout of [PR #202](https://github.com/blasto333/blasto/pull/202), Spec `0e5fc5b` and Blasto `3616742` on base `e0b6adc`.
+
 **Next for AI.** Compare repeating on every visit with repeating only after new information, such as a change from `open` to `yes`. Keep the other ride paused. **For Spec**, can a group show a failed trip and a skipped report together without exposing counts? **For Blasto**, can a fresh run reject an empty count without losing a confirmed zero?
 
 ### Resume one ride with a reminder
