@@ -1,6 +1,7 @@
 {
   "app": "steakhouse",
   "revision": 1,
+  "buildService": "Codemagic",
   "connections": ["Cloudflare"],
   "secretReferences": [
     { "stage": "develop", "scope": "group" },

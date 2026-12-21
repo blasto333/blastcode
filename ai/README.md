@@ -14,6 +14,7 @@ Try the offline review from the repository root with Node 24. These commands pri
 node ai/vibe.mjs steakhouse
 node ai/vibe.mjs steakhouse develop
 node ai/vibe.mjs steakhouse build
+node ai/vibe.mjs steakhouse@2 build
 node ai/vibe.mjs steakhouse deploy
 node ai/vibe.mjs shop build
 ```
@@ -29,11 +30,22 @@ Leave off the stage to see one app’s whole list. Choose a stage to see only th
 | Shop | build | Mobile build | Codemagic connected | Shop build (app) |
 | Shop | deploy | Shop page | AWS connected | Shop site (app) |
 
+**What if the same restaurant tries another build service?** `steakhouse@2` selects a [second sample](vibe-steakhouse-2.json) for Alder & Ember. The question changes to **Does this app already have a Bitrise account it can use for builds?** The menu preview and site stay the same. Both build services are suggestions. Run `node ai/vibe.mjs steakhouse build` again to see the original.
+
 The [steakhouse](vibe-steakhouse.json) and [shop](vibe-shop.json) each list their own connections and scopes. The [reviewer](vibe.mjs) checks every stage against the fixed samples and supplies the labels. A group or account label never carries over to another stage or app. A missing or conflicting assignment on a connected stage stops the review with no output. The exercise stores no secret values, grants no access, signs up for nothing and runs no builds or deployments.
 
-**What would AI see?** Only a build review prepares a prompt. The only detail that varies is whether a mobile build service is connected or recommended. The steakhouse prompt uses 184 UTF-8 bytes and the shop uses 182, including the final newline. App and service names, labels and scopes stay local. No model runs. The [steakhouse](vibe-steakhouse-replies.json) and [shop](vibe-shop-replies.json) use handwritten replies. Each suggests just a topic. The reviewer can ask about an existing account or stay quiet. It cannot decide how to set one up.
+**What would AI see?** Only a build review prepares a prompt. The only detail that varies is whether a mobile build service is connected or recommended. Both restaurant revisions produce the same 184-byte prompt. The shop uses 182 bytes. These counts include the final newline in UTF-8. App and service names, revisions, labels and scopes stay local. No model runs.
 
-Run `node ai/test-vibe.mjs` to check both apps and score six hypothetical preferences. Review asked two wanted questions and correctly stayed quiet twice. It missed one question when the only suggestion was silence. One owner wanted to discuss build timing first and got the account question instead. These are practice cases. They tell us nothing about a real model’s accuracy.
+Each handwritten reply suggests just a topic. The [original restaurant replies](vibe-steakhouse-replies.json), [second set](vibe-steakhouse-2-replies.json) and [shop replies](vibe-shop-replies.json) each have a local header. The inventory and reply header must both match the app, revision and `buildService` you selected. Replies must be for the build stage. Even a matching pair from the previous revision fails. A matching header cannot prove when a reply was written. The owner decides whether to use a service.
+
+Run `node ai/test-vibe.mjs` to score two sets of hypothetical preferences separately.
+
+| Six trials per set | Wanted questions shown | Correct silences | Missed question | Unwanted question |
+| --- | --- | --- | --- | --- |
+| Original restaurant and shop | 2 | 2 | Account, after a silent reply | Account, when timing mattered more |
+| Restaurant after the switch | 2 | 2 | Timing, even with a timing suggestion | Account, when the owner wanted silence |
+
+The reviewer can ask about an existing account or stay quiet. It has no question for build timing yet. These cases test local review of handwritten suggestions. They tell us nothing about a real model’s accuracy.
 
 ## Rebuild and test a seat counter
 

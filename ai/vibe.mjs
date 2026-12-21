@@ -7,19 +7,25 @@ import { exact, read, requireThat } from "./context.mjs";
 const stages = ["develop", "build", "deploy"];
 // Labels live only in this table. A saved app must explicitly list the
 // matching stage and scope. Never search for a substitute label.
-const samples = new Map([
-  ["steakhouse", {
-    title: "Alder & Ember",
-    inventory: "vibe-steakhouse.json", suggestions: "vibe-steakhouse-replies.json",
+function steakhouse(revision, service, file) {
+  return {
+    app: "steakhouse", title: "Alder & Ember", revision,
+    inventory: file + ".json", suggestions: file + "-replies.json",
     connections: ["Cloudflare"],
     tasks: {
       develop: { task: "Menu preview", service: "Cloudflare", scope: "group", label: "Menu preview" },
-      build: { task: "Mobile build", service: "Codemagic" },
+      build: { task: "Mobile build", service },
       deploy: { task: "Restaurant site", service: "Cloudflare", scope: "app", label: "Dining site" },
     },
-  }],
+  };
+}
+
+// Pick the sample independently of both saved files, even if they agree.
+const samples = new Map([
+  ["steakhouse", steakhouse(1, "Codemagic", "vibe-steakhouse")],
+  ["steakhouse@2", steakhouse(2, "Bitrise", "vibe-steakhouse-2")],
   ["shop", {
-    title: "Shop",
+    app: "shop", title: "Shop", revision: 1,
     inventory: "vibe-shop.json", suggestions: "vibe-shop-replies.json",
     connections: ["AWS", "Codemagic"],
     tasks: {
@@ -33,9 +39,15 @@ const samples = new Map([
 const invalid = "Check the offline sample and its revision.";
 const local = file => read(new URL(file, import.meta.url));
 
-function inventoryFor(app, sample, data) {
-  exact(data, ["app", "revision", "connections", "secretReferences"]);
-  requireThat(data.app === app && data.revision === 1 && same(data.connections, sample.connections) &&
+function checkSample(sample, data, fields) {
+  exact(data, ["app", "revision", "buildService", ...fields]);
+  requireThat(data.app === sample.app && data.revision === sample.revision &&
+    data.buildService === sample.tasks.build.service, invalid);
+}
+
+function inventoryFor(sample, data) {
+  checkSample(sample, data, ["connections", "secretReferences"]);
+  requireThat(same(data.connections, sample.connections) &&
     Array.isArray(data.secretReferences) && data.secretReferences.length <= stages.length, invalid);
   const references = new Set();
   for (const row of data.secretReferences) {
@@ -54,17 +66,17 @@ function inventoryFor(app, sample, data) {
 }
 
 // Only one bit of the synthetic inventory enters this prompt. The app,
-// revision and stage belong to the local envelope, never a model reply.
+// revision, service and stage stay in the local files. Replies contain only a topic.
 function buildPrompt(connected) {
   return "Mobile build service " + (connected ? "connected." : "recommended.") +
     ' Suggest one topic. Return only {"topic":"existing"} for an existing account, ' +
     '{"topic":"schedule"} for build timing or {"topic":"none"} to stay quiet.\n';
 }
 
-function reviewBuild(app, saved, connected) {
-  exact(saved, ["app", "revision", "stage", "replies"]);
-  requireThat(saved.app === app && saved.revision === 1 && saved.stage === "build" &&
-    Array.isArray(saved.replies) && saved.replies.length >= 1 && saved.replies.length <= 8, invalid);
+function reviewBuild(sample, saved, connected) {
+  checkSample(sample, saved, ["stage", "replies"]);
+  requireThat(saved.stage === "build" && Array.isArray(saved.replies) &&
+    saved.replies.length >= 1 && saved.replies.length <= 8, invalid);
   let existing = false;
   for (const reply of saved.replies) {
     exact(reply, ["topic"]);
@@ -72,18 +84,18 @@ function reviewBuild(app, saved, connected) {
     if (reply.topic === "existing") existing = true;
   }
   return existing && !connected
-    ? ["Does this app already have a Codemagic account it can use for builds?"] : [];
+    ? [`Does this app already have a ${sample.tasks.build.service} account it can use for builds?`] : [];
 }
 
-export function rehearse(app, stage, inventory, saved) {
-  const sample = samples.get(app);
+export function rehearse(selection, stage, inventory, saved) {
+  const sample = samples.get(selection);
   requireThat(sample && (stage === undefined || stages.includes(stage)), invalid);
-  const all = inventoryFor(app, sample, inventory === undefined ? local(sample.inventory) : inventory);
+  const all = inventoryFor(sample, inventory === undefined ? local(sample.inventory) : inventory);
   const dependencies = all.filter(row => stage === undefined || row.stage === stage);
   const connections = [...new Set(dependencies.filter(row => row.status === "connected").map(row => row.service))];
   const build = dependencies.find(row => row.stage === "build");
   const connected = build?.status === "connected";
-  const questions = build ? reviewBuild(app, saved === undefined ? local(sample.suggestions) : saved, connected) : [];
+  const questions = build ? reviewBuild(sample, saved === undefined ? local(sample.suggestions) : saved, connected) : [];
   const view = { mode: "Blasto Vibe offline sample", app: sample.title, connections, dependencies, questions };
   return { view, prompt: build ? buildPrompt(connected) : null };
 }
@@ -94,7 +106,7 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
     requireThat(args.length === 1 || args.length === 2, invalid);
     console.log(JSON.stringify(rehearse(...args).view, null, 2));
   } catch {
-    console.error("Use steakhouse or shop with optional develop, build or deploy. Check the saved samples.");
+    console.error("Use steakhouse, steakhouse@2 or shop with optional develop, build or deploy. Check the saved samples.");
     process.exitCode = 1;
   }
 }
