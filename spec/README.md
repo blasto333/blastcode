@@ -75,7 +75,39 @@ This is a local preview. It cannot verify who produced a report or whether the s
 
 ## Replay reports across all five website rules
 
-The two sample reports cover eight examples. The other eleven stay **skipped** until you supply separate reports for Reserve, private test builds and table confirmations. From the repository root, try the Node 24 reference checker.
+The [offline website tests](../website/spec/README.md#save-and-replay-eight-results) can save four cart totals and four greeting responses in a new folder. After you run those tests with `--save "$reports"`, keep the folder and run this from the same shell. Use Node 24 and the source build above.
+
+```sh
+node spec/check-website.mjs --reports "$reports"
+```
+
+Expect eight passes. The eleven examples for Reserve, private test builds and table confirmations stay **skipped** (`partial`, exit 2). To try it with the two sample reports, use `--reports spec/website`.
+
+The helper gives the native and Node checkers the same five rules. It shows one summary if their exit codes and results agree. It reads `cart-results.json` for `blasto-browser` and `greeting-results.json` for `blasto-worker`. A requested report that is missing or stale makes the check invalid (exit 1). All examples for that rule stay skipped. Other checks still run. A wrong answer shows up under `failed` (exit 4 for valid reports). Run a rule alone for details. If either checker cannot run or their results differ, the helper stops without showing passes.
+
+Use a trusted local path and regular files. The helper rejects a symbolic link for the folder itself. It trusts the parent directories. Keep the files unchanged during replay. The helper skips unrelated files and leaves paths, inputs and answers out of the summary. Replay cannot establish when the programs ran or who ran them.
+
+### Include the restaurant
+
+The [growth test](../website/test-growth.mjs) and [table test](../website/test-steakhouse.mjs) measure each rule on native and WASI. Both tests normally delete their reports. To keep a set, run each test in a debugger and pause on its final success message, before the `finally` block runs. Copy these files from the test’s temporary folder (`cwd`) into a private copy of the cart and greeting folder. Then let the test finish.
+
+| Rule | Growth or table test | Native report | WASI report |
+| --- | --- | --- | --- |
+| Reserve | Growth | `blasto-native-reserve.json` | `blasto-wasi-reserve.json` |
+| Private build | Growth | `blasto-native-build.json` | `blasto-wasi-build.json` |
+| Confirmations | Table | `blasto-native.json` | `blasto-wasi.json` |
+
+Set `reports` to the combined folder. Select one column with `--restaurant`. For WASI, use `blasto-wasi` in place of `blasto-native`.
+
+```sh
+node spec/check-website.mjs --reports "$reports" --restaurant blasto-native
+```
+
+Expect 19 passes and exit 0. Without `--restaurant`, the helper ignores all three files. A skipped build means there was no check. A failed `pending` example means the program allowed a build in the example without approval. Neither outcome grants permission to start a real build.
+
+### Run a checker directly
+
+For the same five rules with just two sample reports, run the Node 24 reference checker.
 
 ```sh
 reports=spec/website
@@ -84,9 +116,7 @@ node spec/check.mjs website/spec/cart.json --results "$reports/cart-results.json
   --also website/spec/growth-reserve.json --also website/spec/growth-build.json --also website/spec/steakhouse.json
 ```
 
-Expect `partial` and exit 2. Replace `node spec/check.mjs` with `target/release/blasto spec check` to see the same summary from the source build. To replay your own cart and greeting reports, set `reports` to their local directory and use the matching filenames. Choose the targets yourself. Neither checker measures the programs.
-
-For a failure, try the greeting report in place of the cart report. Expect `invalid` and exit 1. The four cart examples stay skipped and all four greeting examples still pass. Check a report alone for details. The summary leaves out filenames, input values and answers.
+Expect `partial` and exit 2. Replace `node spec/check.mjs` with `target/release/blasto spec check` to see the same summary from the source build. Try the greeting report in place of the cart report. Expect `invalid` and exit 1. The four cart examples stay skipped and all four greeting examples still pass.
 
 ## Check three shop rules
 

@@ -88,6 +88,8 @@ On base `91a404d`, [the shop example](spec/README.md#check-three-shop-rules) che
 
 The native checker and the reference agreed on the three rules. The full example passed all eight cases. Omitting the discount report left two skipped and six passing. The two website reports still produced the same output as before. The checker cannot show whether the app passes the right value between rules. Keep a separate checkout test for that.
 
+From `2100750`, [replaying a folder of website measurements](spec/README.md#replay-reports-across-all-five-website-rules) passed eight cart and greeting examples and listed eleven skipped. Adding the restaurant reports passed all 19 with native results and again with WASI. The helper compares both checkers’ summaries and exit codes before displaying passes. A stale cart report left a separate build failure visible. These local checks cannot verify a real account or authorize a build.
+
 ## Show the incorrect shopping list position
 
 [The new diagnostic](https://github.com/blasto333/blasto/pull/161) points to the bad argument in text and JSON. It explains that only text accepts negative positions. It leaves the choice of items to the developer. Native, WASI, browser and local Worker builds rejected the same three invalid examples without writing an artifact. Compound expressions can still receive a general error.

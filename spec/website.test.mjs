@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { agreedSummary } from "./check-website.mjs";
 import cart from "./website/cart-results.json" with { type: "json" };
 import greeting from "./website/greeting-results.json" with { type: "json" };
 import cartSpec from "../website/spec/cart.json" with { type: "json" };
@@ -26,6 +27,7 @@ function run(code, command, ...args) {
   });
   if (result.error) throw result.error;
   assert.equal(result.status, code, result.stderr + result.stdout);
+  assert.equal(result.stderr, "");
   return JSON.parse(result.stdout);
 }
 
@@ -168,4 +170,135 @@ test("reordering observations keeps all failures and invalidates the whole repor
   const invalid = group(1, "--cart", save("late error", data));
   assert.deepEqual(invalid.cart.failed, []);
   assert.deepEqual(invalid.cart.skipped, cartIds);
+});
+
+function replay(code, folder, ...options) {
+  const result = run(code, process.execPath, "spec/check-website.mjs", "--reports", folder, ...options);
+  assert.doesNotMatch(JSON.stringify(result), /private|54321|87654|\.json/);
+  return result;
+}
+
+test("a saved pair checks eight examples and leaves the eleven restaurant examples visible", () => {
+  const folder = mkdtempSync(join(tmp, "private reports "));
+  const check = code => replay(code, folder);
+  const a = join(folder, "cart-results.json");
+  const b = join(folder, "greeting-results.json");
+  copyFileSync(join(root, cartPath), a);
+  const missing = check(1);
+  assert.equal(missing.state, "invalid");
+  assert.deepEqual(missing.checks[0].passed, cartIds);
+  assert.equal(missing.checks[1].report, "invalid");
+  assert.deepEqual(missing.checks[1].skipped, greetingIds);
+  copyFileSync(join(root, greetingPath), b);
+  const pair = check(2);
+  assert.equal(pair.state, "partial");
+  assert.deepEqual(pair.checks.map(item => item.passed), [cartIds, greetingIds, [], [], []]);
+  assert.deepEqual(pair.checks.map(item => item.skipped), [[], [],
+    ["missing", "removed", "unchecked", "ready"], ["suggested", "disconnected", "pending", "approved"],
+    ["none", "one", "two"]]);
+  assert.deepEqual(pair, replay(2, "spec/website"));
+
+  const wrong = structuredClone(greeting);
+  wrong.results[1].actual = 200;
+  writeFileSync(b, JSON.stringify(wrong));
+  const failure = check(4);
+  assert.equal(failure.state, "mismatch");
+  assert.deepEqual(failure.checks[1].failed, ["override"]);
+  const stale = structuredClone(cart);
+  stale.results[0].actual = 87654;
+  stale.results.at(-1).inputs.price = 54321;
+  for (const data of [stale, { ...cart, revision: 2 }, { ...cart, target: "private" }, greeting]) {
+    writeFileSync(a, JSON.stringify(data));
+    const invalid = check(1);
+    assert.equal(invalid.state, "invalid");
+    assert.equal(invalid.checks[0].report, "invalid");
+    assert.deepEqual(invalid.checks[0].passed, []);
+    assert.deepEqual(invalid.checks[0].failed, []);
+    assert.deepEqual(invalid.checks[0].skipped, cartIds);
+    assert.deepEqual(invalid.checks.slice(1), failure.checks.slice(1));
+  }
+});
+
+test("the selected restaurant target requires all three reports and ignores other files", () => {
+  const folder = mkdtempSync(join(tmp, "private restaurant "));
+  copyFileSync(join(root, cartPath), join(folder, "cart-results.json"));
+  copyFileSync(join(root, greetingPath), join(folder, "greeting-results.json"));
+  const pair = replay(2, folder);
+  for (const target of ["blasto-native", "blasto-wasi"]) {
+    const all = code => replay(code, folder, "--restaurant", target);
+    const missing = all(1);
+    assert.deepEqual(missing.checks.slice(2).map(item => item.report), ["invalid", "invalid", "invalid"]);
+    // Synthetic observations for the three tables in website/spec/README.md.
+    for (const [name, suffix, values] of [
+      ["growth-reserve", "-reserve", [0, 0, 0, 1]],
+      ["growth-build", "-build", [0, 0, 0, 1]],
+      ["steakhouse", "", [0, 1, 1]],
+    ]) {
+      const file = "website/spec/" + name + ".json";
+      const { cases, ...plan } = run(0, checker, "spec", "check", file, "--plan");
+      const results = cases.map((row, i) => ({ ...row, actual: values[i] }));
+      writeFileSync(join(folder, target + suffix + ".json"), JSON.stringify({ ...plan, target, results }));
+    }
+    const matched = all(0);
+    assert.equal(matched.state, "examples-match");
+    assert.deepEqual(matched.checks.slice(0, 2), pair.checks.slice(0, 2));
+    for (const [i, item] of matched.checks.entries()) {
+      if (i < 2) continue;
+      assert.equal(item.target, target);
+      assert.deepEqual(item.passed, pair.checks[i].skipped);
+    }
+    const build = join(folder, target + "-build.json");
+    const wrong = JSON.parse(readFileSync(build, "utf8"));
+    wrong.results.find(row => row.id === "pending").actual = 1;
+    writeFileSync(build, JSON.stringify(wrong));
+    assert.deepEqual(all(4).checks[3].failed, ["pending"]);
+    wrong.target = target === "blasto-native" ? "blasto-wasi" : "blasto-native";
+    writeFileSync(build, JSON.stringify(wrong));
+    assert.equal(all(1).checks[3].report, "invalid");
+    writeFileSync(build, "{private");
+    const invalid = all(1);
+    assert.equal(invalid.checks[3].report, "invalid");
+    assert.deepEqual(invalid.checks[3].skipped, pair.checks[3].skipped);
+    assert.deepEqual(invalid.checks[4], matched.checks[4]);
+    assert.deepEqual(replay(2, folder), pair);
+  }
+});
+
+test("directory replay rejects mixed options, invalid locations and missing checkers privately", () => {
+  const missing = join(tmp, "private path");
+  for (const args of [[], [" "], ["--cart"], [tmp, "--restaurant"], [tmp, "--restaurant", "private"],
+    [tmp, "--cart", missing], [tmp, "--reports", missing]]) {
+    const result = spawnSync(process.execPath, ["spec/check-website.mjs", "--reports", ...args],
+      { cwd: root, encoding: "utf8", timeout: 5000 });
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout, "");
+    assert.match(result.stderr, /Usage:/);
+    assert.doesNotMatch(result.stderr, /private/);
+  }
+  const link = join(tmp, "private link");
+  symlinkSync(join(root, "spec/website"), link, "junction");
+  for (const path of [missing, cartPath, link]) {
+    const invalid = replay(1, path);
+    assert.equal(invalid.state, "invalid");
+    assert.equal(invalid.checks, undefined);
+  }
+  const result = spawnSync(process.execPath, ["spec/check-website.mjs", "--reports", "spec/website"],
+    { cwd: root, encoding: "utf8", timeout: 5000, env: { ...process.env, BLASTO_SPEC_TEST_CLI: missing } });
+  assert.equal(result.status, 1);
+  assert.equal(result.stderr, "");
+  assert.doesNotMatch(result.stdout, /private|passed/);
+  assert.equal(JSON.parse(result.stdout).state, "invalid");
+});
+
+test("disagreement on the exit code or a single ID withholds both summaries", () => {
+  const native = { code: 2, reply: replay(2, "spec/website") };
+  const other = structuredClone(native);
+  other.reply.checks.at(-1).skipped[0] = "private";
+  for (const reference of [{ ...native, code: 0 }, other]) {
+    const result = agreedSummary(native, reference);
+    assert.equal(result.code, 1);
+    assert.equal(result.reply.state, "invalid");
+    assert.match(result.reply.message, /disagree/);
+    assert.doesNotMatch(JSON.stringify(result), /private|passed|skipped/);
+  }
 });
