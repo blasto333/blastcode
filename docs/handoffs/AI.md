@@ -10,6 +10,8 @@ The [homepage](../../website/home.blasto) follows the same trip as the repair wa
 
 ### Ask again when the suggestion changes?
 
+The combined check for [PR #212](https://github.com/blasto333/blasto/pull/212) used Blasto `ac0025a`, Spec `6709a69` and AI `ce8054f`. All eight offline suites and `node ai/check-workstreams.mjs` passed together. The four Blasto targets matched the Python examples for the class, shop and catalog using checked-in hosts. Both choices in the tour test kept the other ride paused.
+
 Blasto, Spec and AI started at `d229261111bb5986dba7fbd082ccd1fb5c9f3247`. Try `node ai/tour.mjs round deferred open --remind return`. The command asks how many guides ride home, even if you change the return suggestion to `none` or `paidTickets` in a temporary copy. Only the [test](../../ai/test-tour.mjs) remembers earlier visits. The morning ride stays on hold.
 
 A separate author supplied [20 synthetic trips](../../ai/README.md#ask-again-when-the-suggestion-changes). On eight, the count stayed open and the reply switched from silence or paid tickets to guides. Asking again recovered four wanted reminders and added three interruptions. One dispatcher was undecided. Across all 20 trips, two preferences were undecided. On the other 18, waiting for a confirmation or withdrawal gave three wanted questions, nine correct silences, five misses and one interruption. Also asking on a switch to guides gave seven wanted questions, six correct silences, one miss and four interruptions. Neither rule switched rides or reopened a pause or decision. No model ran. The [operator’s choice](../../ai/QUESTIONS.md#tour) stays open and the default is unchanged.
