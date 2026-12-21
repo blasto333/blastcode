@@ -10,6 +10,8 @@ The [homepage](../../website/home.blasto) follows the same trip as the repair wa
 
 ### Ask again after a guide withdraws?
 
+The combined check for [PR #208](https://github.com/blasto333/blasto/pull/208) used Blasto `eb839b5`, Spec `5735d20`, AI `3859928`. All eight offline suites and `node ai/check-workstreams.mjs` passed together. The room, shop and catalog matched Python on native, WASI, browser and Worker targets using reviewed hosts.
+
 Started at `a9f50a766de98d1fe510b6c25447a02ff5c4ab37` with both peers at that base. Try `node ai/tour.mjs round deferred open --remind return`, change `open` to `yes`, then back to `open`. Each command asks how many guides ride home. Only the [test](../../ai/test-tour.mjs) remembers earlier visits. If neither guide needs a seat, `onsite` gives `[]`. A withdrawal alone leaves the count unknown.
 
 A separate author supplied [20 synthetic third visits](../../ai/README.md#ask-again-after-a-guide-withdraws). Two preferences were undecided. On the other 18 visits, asking only after a new confirmation gave three wanted questions, 12 correct silences, two misses and one interruption. Asking after a withdrawal too gave five wanted questions, ten correct silences, no misses and three interruptions. Neither rule switched rides or reopened a pause or settled count. No model ran. The [operator’s choice](../../ai/QUESTIONS.md#tour) stays open and the default is unchanged.
