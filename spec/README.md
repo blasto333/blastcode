@@ -75,6 +75,21 @@ The [Node 24 helper](check-website.mjs) uses separate checks on the two fixed we
 
 This is a local preview. It cannot verify who produced a report or whether the site is live. The [video playback question](../website/spec/README.md#what-still-needs-review) stays open.
 
+## Check tour seats with the cart and greeting
+
+Three guests and a guide need four seats, even when the guide rides free. Try the [three tour bookings](../website/spec/README.md#check-the-tour-booking) alongside the eight examples above. Use Node 24 and the source build to replay the saved reports.
+
+```sh
+node spec/check-website.mjs --reports spec/website --tour blasto-native
+node spec/check-website.mjs --reports spec/website --tour blasto-wasi
+```
+
+Expect **11 passes** each time. Both commands read `cart-results.json` and `greeting-results.json`. The first adds [the native counts](website/tour-blasto-native.json) and the second adds [the WASI counts](website/tour-blasto-wasi.json). The helper shows the summary only when the native and Node checkers agree on the results and exit code.
+
+In a copy of the folder, change `actual` for `one-guide` to 3 in `tour-blasto-native.json`. Use that folder after `--reports`. Only the native run should fail `one-guide` (exit 4). Move that report aside and all three native tour examples stay skipped (exit 1). The cart and greeting still pass.
+
+Choose either `--tour` or `--restaurant` for a replay. Without either option, the helper still checks the cart and greeting and lists the restaurant examples as skipped.
+
 ## Compare the browser and offline carts
 
 Does the page show the same total as the local WebAssembly runner? For three free items, both should show zero. If both charge a dollar, both should fail.

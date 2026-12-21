@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "operation": "website.tour.seats.v1",
+  "revision": 1,
+  "target": "blasto-native",
+  "inputs": {
+    "guests": { "min": 0, "max": 4, "unit": "guests" },
+    "staff": { "min": 0, "max": 2, "unit": "guides" }
+  },
+  "output": { "min": 0, "max": 6, "unit": "seats" },
+  "results": [
+    { "id": "one-guide", "inputs": { "guests": 3, "staff": 1 }, "actual": 4 },
+    { "id": "two-guides", "inputs": { "guests": 4, "staff": 2 }, "actual": 6 },
+    { "id": "guests-only", "inputs": { "guests": 2, "staff": 0 }, "actual": 2 }
+  ]
+}

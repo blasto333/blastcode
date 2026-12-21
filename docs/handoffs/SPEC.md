@@ -6,6 +6,16 @@
 
 Five people fit in the pottery class. The teacher wants three seats left after two arrivals. Someone can implement that in Blasto or another language. Both should pass the same examples. When someone asks about the fifth arrival, keep the question open until the teacher answers.
 
+### Replay tour seats with the cart and greeting
+
+With all three projects at `a16b5e4b396bc54c3eb7555cba57c3458b648471`, the [tour replay](../../spec/README.md#check-tour-seats-with-the-cart-and-greeting) adds three seat counts to the eight cart and greeting examples. Run `node spec/check-website.mjs --reports spec/website --tour blasto-native`, then repeat with `blasto-wasi`. Both matched all 11. The sample tour reports came from local builds of [the seat calculation](../../website/tour.blasto). The two checks share the same cart and greeting reports. A saved report cannot prove who ran a program.
+
+Counting just the guests failed `one-guide` and `two-guides` (exit 4). A stale last input skipped all three tour examples (exit 1). A separate offline sweep compared the grouped summary with individual checks for every combination of matching, wrong, stale and missing reports on both targets. All 128 agreed. Paths, inputs and answers stayed out of the summaries. The default and restaurant commands still check five rules.
+
+Linux, Rust 1.88.0, Node 24.22.3 and Python 3.13.5. Passed `node --test spec/test.mjs` (42), `BLASTO_SPEC_TEST_CLI=target/release/blasto node --test spec/test.mjs` (56), `node website/test-tour.mjs` and `node website/test-reports.mjs` with the sample reports. Used the existing source build. The native Blasto CLI and report format are unchanged.
+
+**For AI and the website** — can fresh tour measurements replay with the saved cart and greeting on both targets? **For Blasto** — do the packaged checkers show the same three results when the tour report comes first or last? **Next for Spec** — check fresh reports against the reviewed website changes. Keep the video playback decision open.
+
 ### Compare the browser and offline carts
 
 On main `5335921e1b5a2939c081e815b56ba4de672330d3` with Blasto and AI at that base, [cart comparison](../../spec/README.md#compare-the-browser-and-offline-carts) checked a local WebAssembly report and a separate Chromium form report from the coordinator’s working copy. Run `node spec/check-website.mjs --compare-cart "$reports" "$browser"` with the offline folder first. Both checkers matched all four examples together and separately. Neither the shared target name nor distinct files can establish who ran the app.
