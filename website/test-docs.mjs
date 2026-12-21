@@ -216,18 +216,28 @@ try {
   assert.ok(projects.includes("Three tickets. Four seats."));
   assert.ok(projects.includes('href="https://github.com/blasto333/blasto/blob/main/website/spec/tour.json"'));
   assert.ok(projects.includes('href="https://github.com/blasto333/blasto/blob/main/website/tour.blasto"'));
+  assert.ok(projects.includes("<legend>How many seats should the app reserve?</legend>"));
+  assert.ok(projects.includes("The app counts paid tickets. Guides ride free. Pick a group to see who gets a seat."));
   assert.deepEqual([...projects.matchAll(/name="party" id="party-([a-z]+)"( checked)?>/g)]
     .map(row => [row[1], Boolean(row[2])]), [["one", true], ["two", false], ["none", false]]);
   const bookings = [...projects.matchAll(/<div class="booking">([\s\S]*?)<\/div>/g)];
   assert.equal(bookings.length, 3);
-  for (const [index, label] of ["3 guests + 1 guide", "4 guests + 2 guides", "2 guests alone"].entries()) {
+  const parties = [
+    ["one", "3 guests + 1 guide", "The guide has no seat."],
+    ["two", "4 guests + 2 guides", "Neither guide has a seat."],
+    ["none", "2 guests only", "Everyone has a seat."],
+  ];
+  for (const [index, [id, label, outcome]] of parties.entries()) {
     const { inputs, expected } = trip.examples[index];
     const row = bookings[index][1];
-    assert.ok(row.includes(label));
+    assert.ok(projects.includes('<label for="party-' + id + '">' + label + '</label>'));
+    assert.ok(!row.includes(label));
     assert.ok(row.includes("App reserves <strong>" + inputs.guests + " seats</strong>"));
-    assert.ok(row.includes("Rule requires <strong>" + expected + " seats</strong>"));
-    assert.ok(row.includes(inputs.guests === expected ? "Count matches" : "Too few seats"));
+    assert.ok(row.includes("Group needs <strong>" + expected + " seats</strong>"));
+    const status = inputs.guests === expected ? "passes" : "fails";
+    assert.ok(row.includes('<strong class="' + status + '">' + outcome + '</strong>'));
   }
+  assert.ok(projects.includes("When everyone pays, counting tickets gives the right answer. That test alone would miss the bug."));
   assert.ok(projects.includes('href="https://github.com/blasto333/blasto/blob/main/ai/README.md#ask-about-a-tour"'));
   assert.ok(read("ai/README.md").includes("## Ask about a tour\n"));
   for (const args of [["open"], ["pair", "yes"]]) {

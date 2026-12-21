@@ -12,7 +12,7 @@ The homepage follows one business rule across [the three projects](../GOALS.md#h
 
 At [Blasto Vibe](https://blasto.dev/#vibe), try **Develop**, **Build** and **Deploy** with the mouse and arrow keys. Compare each with the [local steakhouse example](../ai/README.md#review-an-apps-services). The selector changes only the illustration. Keep it usable without JavaScript. Show only invented labels. Never use real account data. Codemagic is a suggestion and the Cloudflare connections are examples.
 
-Under `#projects`, try **One guide**, **Two guides** and **No guide** with the mouse and arrow keys on a narrow screen and a desktop. A booking based on paid tickets misses one seat, misses two, then passes. This last case shows why a passing test can miss a mistake.
+Under `#projects`, try **3 guests + 1 guide**, **4 guests + 2 guides** and **2 guests only** with the mouse and arrow keys on a narrow screen and a desktop. Compare how many seats the app reserves with how many the group needs. The guide has no seat on the first trip. Both guides miss out on the second. Everyone has a seat on the third, so that trip alone would miss the bug.
 
 [The homepage](home.blasto) uses [the seat count](tour.blasto) to print each comparison at build time. The selector uses ordinary radio buttons and CSS. It sends nothing and works without JavaScript. The [tour test](test-tour.mjs) checks real counts against [three decisions](spec/tour.json) on native and WASI builds. It also runs the [broken example](../examples/repair/seats.blasto) to verify that both cases with guides fail.
 

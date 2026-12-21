@@ -113,20 +113,20 @@ test(project("A & B", "In progress", "Save <one> rule").includes("A &amp; B") ==
 test(project("Blasto", "Today", "Save <one> rule").includes("&lt;one&gt;") === true);
 
 // Show what happens if a rewrite counts only paying guests.
-function booking(guests: u32, staff: u32, group: string): string {
+function booking(guests: u32, staff: u32): string {
     const required = seats(guests, staff);
     const mismatch = guests !== required;
+    const problem = staff === 1 ? "The guide has no seat." : "Neither guide has a seat.";
     return html.template(`<div class="booking">
-          <p>{{ group }}</p>
           <p>App reserves <strong>{{ guests }} seats</strong></p>
-          <p>Rule requires <strong>{{ required }} seats</strong></p>
-          {% if mismatch %}<strong class="fails">Too few seats</strong>{% else %}<strong class="passes">Count matches</strong>{% endif %}
+          <p>Group needs <strong>{{ required }} seats</strong></p>
+          {% if mismatch %}<strong class="fails">{{ problem }}</strong>{% else %}<strong class="passes">Everyone has a seat.</strong>{% endif %}
         </div>`);
 }
 
-test(booking(3, 1, "A & B").includes("A &amp; B") === true);
-test(booking(4, 2, "Group").includes("Too few seats") === true);
-test(booking(2, 0, "Group").includes("Count matches") === true);
+test(booking(3, 1).includes("The guide has no seat.") === true);
+test(booking(4, 2).includes("Neither guide has a seat.") === true);
+test(booking(2, 0).includes("Everyone has a seat.") === true);
 
 // Fixed sample data. The page never looks up an account or starts a job.
 function vibe_task(task: string, service: string, detail: string): string {
@@ -152,18 +152,18 @@ function projects(): string {
         project("Blasto", "03 / Build · Available now", "Write the booking app in Blasto. Run the tests when you change it. If a rewrite forgets the guide, you can catch the mistake before the bus arrives."),
         `</ol>
       <fieldset class="booking-demo">
-        <legend>Would you catch the mistake?</legend>
-        <p>Everyone shown rides the bus. Choose a group to test an app that counts only paying guests.</p>
-        <input type="radio" name="party" id="party-one" checked><label for="party-one">One guide</label>
-        <input type="radio" name="party" id="party-two"><label for="party-two">Two guides</label>
-        <input type="radio" name="party" id="party-none"><label for="party-none">No guide</label>
+        <legend>How many seats should the app reserve?</legend>
+        <p>The app counts paid tickets. Guides ride free. Pick a group to see who gets a seat.</p>
+        <input type="radio" name="party" id="party-one" checked><label for="party-one">3 guests + 1 guide</label>
+        <input type="radio" name="party" id="party-two"><label for="party-two">4 guests + 2 guides</label>
+        <input type="radio" name="party" id="party-none"><label for="party-none">2 guests only</label>
         <div class="bookings" aria-live="polite" aria-atomic="true">`,
-        booking(3, 1, "3 guests + 1 guide"),
-        booking(4, 2, "4 guests + 2 guides"),
-        booking(2, 0, "2 guests alone"),
+        booking(3, 1),
+        booking(4, 2),
+        booking(2, 0),
         `</div>
       </fieldset>
-      <p class="vision-close"><strong>Try the group without a guide.</strong> That test passes even with the bug. Checking a trip with a free rider exposes the problem.</p>
+      <p class="vision-close"><strong>Why test a trip with a guide?</strong> When everyone pays, counting tickets gives the right answer. That test alone would miss the bug.</p>
       `,
         html.template(`<p class="vision-close"><strong>How many of the two guides ride on the bus?</strong> Say you assign two guides to four guests. Book {{ neither }} seats if both guides meet them there, {{ one }} if one rides and {{ both }} if both ride.</p>`),
         `
