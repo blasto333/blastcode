@@ -212,7 +212,7 @@ Try the [offline tests](test.mjs) with Node 24 and the source build. They use co
 BLASTO_SPEC_TEST_CLI=target/release/blasto node --test --test-name-pattern="eight reports" spec/test.mjs
 ```
 
-Expect two passing tests. Both compare each report alone with the group in both orders. In the first test, all 29 examples pass before the test introduces the three mistakes.
+Expect three passing tests. Each compares the individual results with the group in both orders. In the first test, all 29 examples pass before the test introduces the three mistakes.
 
 | What the checker can read | Passed | Failed | Skipped | Exit |
 | --- | ---: | ---: | ---: | ---: |
@@ -236,6 +236,19 @@ Swap the two restaurant reports with four examples each. Both say `blasto-native
 | Both | 25 | 4 | 0 | 4 |
 
 The build report shows a fourth failure, `pending`. If the final example uses the wrong approval input, the checker skips the entire build report again. A skipped example tells you nothing about whether the app passed.
+
+#### Restore a stale cart and a missing Reserve report
+
+In the third test, the last price in one cart report differs from the price in the spec. The Reserve file is missing. The checker skips all four examples in each of those reports. It still finds the other cart’s mistake, the missed guide on WASI and the failed `pending` example.
+
+| Reports restored | Passed | Failed | Skipped | Exit |
+| --- | ---: | ---: | ---: | ---: |
+| Neither | 18 | 3 | 8 | 1 |
+| Cart only | 21 | 4 | 4 | 1 |
+| Reserve only | 22 | 3 | 4 | 1 |
+| Both | 25 | 4 | 0 | 4 |
+
+Restoring the price brings back the cart failure. It’s `free` when the offline report was stale and `empty` when the browser report was stale. The group summary leaves out prices, totals and file paths.
 
 ### Check both builds when the greeting report is missing
 

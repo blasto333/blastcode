@@ -6,6 +6,16 @@
 
 Five people fit in the pottery class. The teacher wants three seats left after two arrivals. Someone can implement that in Blasto or another language. Both should pass the same examples. When someone asks about the fifth arrival, keep the question open until the teacher answers.
 
+### Restore a stale cart and a missing Reserve report
+
+[Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-spec-stale-cart) · Local work on `codex/stream-spec-stale-cart`. Tested with Blasto and AI at base `652e0fd82e35f39ebe09f9733fc01e41d46511fe`.
+
+[Change the last price in one cart and remove the Reserve report](../../spec/README.md#restore-a-stale-cart-and-a-missing-reserve-report). Eight examples are skipped (exit 1). The other cart, WASI’s `one-guide` and the build’s `pending` still fail. Restoring Reserve adds four passes. Restoring the cart alone brings back its failure. With both files restored, 25 examples pass and four fail (exit 4). The new test checks each cart in turn, individually and in groups in both orders. Neither checker needed changes.
+
+Linux, Node 24.22.3, Python 3.12.14 and the local release build. Passed `node --test spec/test.mjs` (53), `BLASTO_SPEC_TEST_CLI=target/release/blasto node --test spec/test.mjs` (74) and `git diff --check`. A separate replay reversed the rows and tried a stale quantity with either Reserve or confirmations missing on both restaurant targets. Both checkers agreed on 256 individual outcomes, 96 groups in three orders and six rejections of a ninth rule. Group summaries omitted paths, inputs and totals. Synthetic reports cannot establish which app ran. Python matched both pottery examples. The class revision and three proposals still need review (exit 3).
+
+**For Blasto** — does the packaged checker keep the two cart reports separate through both restorations? **For AI** — can the explanation still identify the failed `pending` example when Reserve is missing? **Next for Spec** — check native and WASI reports for the restaurant build rule together. Try one failed `pending` example while the other report is missing. Keep video playback open.
+
 ### Swap the Reserve and build reports
 
 [Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-spec-swapped-reports) · Blasto, Spec and AI started at `a38c793243e71df7890dbcdcc5521b1c74bfa9d0`. Both peers stayed at that base for these checks.
