@@ -192,6 +192,14 @@ Expect **11 passes, 3 failures and 4 skipped examples**. Both carts fail `free`.
 
 Now shorten the greeting part of the group to `--also website/spec/greeting.json`. The same four greetings stay skipped. With no greeting report requested, the three failures determine the exit code (4).
 
+#### What changes when you fix one cart?
+
+Use the five-report command again with `--results "$offline/greeting-results.json" --target blasto-worker`. Leave that file missing. In `"$browser/cart-results.json"`, change only the `actual` total for `free` back to 0.
+
+Expect **12 passes, 2 failures and 4 skipped greetings** (exit 1). Only the offline cart fails `free`. Only WASI fails `one-guide`. Run the cart comparison again. It now lists `free` under `different` (exit 4).
+
+Restore the greeting with `cp spec/website/greeting-results.json "$offline/"` and repeat the same five-report command. All four greetings pass, bringing the total to **16 passes and 2 failures** (exit 4). The same cart and booking still fail.
+
 ### Check both builds when the greeting report is missing
 
 You can still tell whether both builds missed the guide. Copy the cart and tour reports into a fresh folder. Leave out `greeting-results.json`.

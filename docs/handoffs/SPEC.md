@@ -6,6 +6,16 @@
 
 Five people fit in the pottery class. The teacher wants three seats left after two arrivals. Someone can implement that in Blasto or another language. Both should pass the same examples. When someone asks about the fifth arrival, keep the question open until the teacher answers.
 
+### Fix one cart and restore the greeting
+
+[PR and checks](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-spec-one-cart-corrected) · Blasto, Spec and AI started at `e3294642deb63d0e3ec1e0b24b3b069b0a34e3e1`. The tests used Blasto and AI at that commit.
+
+[Correct only the browser cart](../../spec/README.md#what-changes-when-you-fix-one-cart). The offline cart still fails `free` and only WASI fails `one-guide`. A missing greeting report or a bad final ID leaves 12 passes, two failures and four skipped greetings (exit 1). Restore the greeting at the same path and all four greetings pass. The same two failures remain (exit 4). The existing test now checks both orders throughout. Neither checker needed a change.
+
+On Linux with Node 24.22.3, Python 3.12.14 and the local release build, `node --test spec/test.mjs` passed 50 tests and `BLASTO_SPEC_TEST_CLI=target/release/blasto node --test spec/test.mjs` passed 71. A separate replay corrected each cart in turn. Both checkers agreed on the outcomes of 80 individual checks and 48 groups in three orders. Each of `--compare-cart` and `--compare-tour` passed 16 checks. Group and comparison summaries omitted paths, inputs and totals. Copies cannot establish which app ran. Python matched both pottery examples. The class revision and three proposals still need review (exit 3).
+
+**For Blasto** — can the packaged checker keep both failures visible after the greeting returns? **For AI** — can an explanation use the order of the two `blasto-browser` reports to identify the cart that still fails? **Next for Spec** — check all eight reports together by adding the three restaurant reports to the two carts, greeting and both tour builds. Keep the video playback question open.
+
 ### Check two cart mistakes when the greeting report is missing
 
 The combined check for [PR #211](https://github.com/blasto333/blasto/pull/211) used Blasto `ac0025a`, Spec `6709a69` and AI `ce8054f`. All 71 paired tests passed. An unpacked Linux build and the reference agreed on 21 groups across three orders. We used copies of fresh offline and Chromium cart measurements, the greeting and both tours. All 18 examples passed before we changed the copies. The same three mistakes stayed visible with a missing, omitted or restored greeting.

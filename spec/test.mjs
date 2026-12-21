@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -403,7 +403,8 @@ function checkTwoCarts(browserFailure) {
   seats.results.find(row => row.id === "one-guide").actual = 3;
 
   const first = cart(write(offline, "private-offline.json"));
-  const last = cart(write(browser, "private-browser.json"));
+  const browserFile = write(browser, "private-browser.json");
+  const last = cart(browserFile);
   const greeting = website("greeting", "website/greeting-results.json", "blasto-worker");
   const native = website("tour", "website/tour-blasto-native.json", "blasto-native");
   const wasi = website("tour", write(seats, "private-wasi.json"), "blasto-wasi");
@@ -418,7 +419,7 @@ function checkTwoCarts(browserFailure) {
     assert.deepEqual(checks[i], { operation, revision, file: "valid", report: single.state,
       target: single.target, passed, failed, skipped: [] });
   }
-  return { rules, checks, browser };
+  return { rules, checks, browser, browserFile };
 }
 
 test("two carts on the same target keep separate results beside the greeting and both tours", () => {
@@ -440,24 +441,47 @@ test("two carts on the same target keep separate results beside the greeting and
   assert.deepEqual(together(1, stale, ...middle, rules[0]), [skipped, ...others, checks[0]]);
 });
 
-test("a missing greeting keeps both free item failures and the WASI-only failure visible", () => {
-  const { rules, checks } = checkTwoCarts("free");
+test("the other cart and WASI still fail after one cart is fixed and the greeting returns", () => {
+  const { rules, checks, browser, browserFile } = checkTwoCarts("free");
   const worker = checks[1];
   assert.deepEqual(worker.passed, ["visit", "override", "post", "head"]);
-  const missing = website("greeting", join(tmp, "private-missing.json"), "blasto-worker");
+  const greetingFile = join(tmp, "private-returning.json");
+  const greeting = website("greeting", greetingFile, "blasto-worker");
   const skipped = { operation: worker.operation, revision: worker.revision, file: "valid",
     report: "skipped", passed: [], failed: [], skipped: worker.passed };
-  const invalid = { ...skipped, target: worker.target, report: run(1, ...missing).state,
+  const invalid = { ...skipped, target: worker.target, report: run(1, ...greeting).state,
     message: "Check this report separately with --results and --target." };
-  const mixed = rules.with(1, missing);
-  const expected = checks.with(1, invalid);
-  assert.deepEqual(together(1, ...mixed), expected);
-  assert.deepEqual(together(1, ...mixed.toReversed()), expected.toReversed());
+  const mixed = rules.with(1, greeting);
+  function checkBothOrders(code, expected) {
+    assert.deepEqual(together(code, ...mixed), expected);
+    assert.deepEqual(together(code, ...mixed.toReversed()), expected.toReversed());
+  }
+  checkBothOrders(1, checks.with(1, invalid));
 
   // With no report requested, only the three mismatches affect the exit code.
   const draft = [rules[1][0]];
   assert.deepEqual(run(0, ...draft), { state: "valid", examples: 4 });
   assert.deepEqual(together(4, ...rules.with(1, draft)), checks.with(1, skipped));
+
+  // Keep all five paths fixed. Only the browser cart now gets the free item right.
+  browser.results.find(row => row.id === "free").actual = 0;
+  writeFileSync(browserFile, JSON.stringify(browser));
+  const single = run(0, ...rules.at(-1));
+  assert.deepEqual(single, { state: "examples-match", target: "blasto-browser", examples: 4 });
+  const corrected = checks.with(-1, { ...checks.at(-1), report: single.state,
+    passed: ["three", "empty", "free", "four"], failed: [] });
+  checkBothOrders(1, corrected.with(1, invalid));
+
+  // A file with a bad final ID still leaves all four greetings unchecked.
+  const bad = read("website/greeting-results.json");
+  bad.results.at(-1).id = "private-id";
+  writeFileSync(greetingFile, JSON.stringify(bad));
+  assert.equal(run(1, ...greeting).state, invalid.report);
+  checkBothOrders(1, corrected.with(1, invalid));
+
+  copyFileSync(join(here, "website/greeting-results.json"), greetingFile);
+  assert.deepEqual(run(0, ...greeting), { state: worker.report, target: worker.target, examples: 4 });
+  checkBothOrders(4, corrected);
 });
 
 test("a missing cart price and an omitted greeting leave both tour failures visible", () => {
