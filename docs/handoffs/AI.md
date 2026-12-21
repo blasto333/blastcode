@@ -6,6 +6,26 @@
 
 Two people have arrived. The app says three seats left. You can already check that. Now the assistant asks **What should the app show when all five seats are taken?** A teacher can decide whether a simple full-room message is enough or a waiting list is needed. Do not build a waiting list or change the spec on the teacher's behalf.
 
+### A year with Blasto Vibe
+
+[One Table Left. Two Guests Tap Reserve.](https://blasto.dev/blog/the-last-table/) follows Alder & Ember, a fictional high-end Wagyu steakhouse. The [GitHub walkthrough](../showcases/steakhouse.md) covers the website and mobile apps. Blasto Vibe remains a proposal for a self-hosted workspace.
+
+The [blog program](../../website/blog.blasto) builds `/blog/` and `/blog/the-last-table/` from a [reviewed JSON snapshot](../../website/blog/the-last-table.json) pulled from local Cloudflare D1. Keep the site build independent of remote D1. No production database changed. Check the article on a phone and desktop. Switch **Tonight** to **Tomorrow** and confirm that both [menu previews](../../website/dining.blasto) agree.
+
+With a release build from source and the `wasm32-wasip1` target, run `node website/test-steakhouse.mjs`. Expect the [three counts](../../website/spec/steakhouse.json) to match on native and WASI. The helper sees a number of requests in one call. Next, test simultaneous requests and a dropped reply against a single booking system. Keep these separate from the cart and greeting reports.
+
+All site HTML now has Blasto source. The [reference](../../website/docs.blasto) consumes the combined Markdown on standard input. Run `node website/build-docs.mjs` before the tests. Compare the full reference, code samples and contents with scripts off. Test copying code and the guide with scripts on. The [blog build](../../website/README.md#build-the-blog-from-local-d1) can also take the matching export directly from Blasto’s local D1 preview. The site requires no database credentials.
+
+### Review services one stage at a time
+
+On base `91a404de831779bc040a541ae84bd0322287ce7e` with Blasto and Spec at that same revision, the [offline Blasto Vibe exercise](../../ai/README.md#review-an-apps-services) compares Alder & Ember with a shop. Try `node ai/vibe.mjs steakhouse build` and `node ai/vibe.mjs shop build`. The steakhouse asks about an existing Codemagic account. The shop already lists it and stays quiet. Choose `develop` or `deploy` to see only that stage or omit the stage for all three. Cloudflare and AWS are sample connections. The local view shows scoped labels only. No accounts, secrets, permissions or services changed.
+
+The steakhouse and shop build prompts use 184 and 182 UTF-8 bytes including the final newline. Only the build connection status varies. Development and deployment prepare no prompt. Of six synthetic trials, two showed the wanted question and two correctly stayed quiet. A silent reply missed one question and the account question came before build timing once. No model ran. Keep these hypothetical preferences separate from prior evaluations.
+
+On Linux, Rust 1.88.0 and Node 24.22.3, `cargo build --release --locked --offline`, `node ai/test-vibe.mjs`, `node ai/test.mjs`, `node ai/test-define.mjs`, `node ai/evaluate.mjs`, `node ai/test-explain.mjs`, `node ai/test-inspect.mjs`, `node ai/test-steps.mjs` and `node ai/check-workstreams.mjs` passed. The combined check includes the Blasto Vibe exercise. Swapped projects, missing and conflicting references, stale replies and extra fields failed. Switching projects and stages kept the two inventories separate.
+
+Next, test a synthetic change of build service and reject stale suggestions even if the app stays the same. **For Blasto**, how could an offline runner report which stage it checked without exposing the inventory? **For Spec**, how could a reviewer distinguish a missing check from a failed check when a service is only recommended? Keep real setup, storage and authorization outside this rehearsal.
+
 ### Current checkpoint
 
 **Shared guides.** The AI stream prepared the execution-mode and paired-check instructions. Each set travels with its matching compiler change so the instructions and the code reach readers together. The standalone AI results below used the original base.
@@ -18,7 +38,7 @@ With Rust 1.88 and Node 24.22.3 on Linux, `cargo build --release --locked --offl
 
 The [origin story](../../GOALS.md#how-blasto-started) links the dinner idea and Serhii’s influence to the [six-model experiment](../../benchmarks/open-model/typescript/). Keep the story on the [homepage](https://blasto.dev/#story), in the docs and in the one-page PDF aligned. The seven extra programs compiled after two language changes but still failed their tests. This was a replay of the same model replies.
 
-The [homepage](../../website/home.blasto) explains why a waiting list rule should outlast a rewrite. Keep that example aspirational, describe Vibe as a planned self-hosted workspace for a user’s own Cloudflare account or Docker host and check the status of all three projects. The [daily updates guide](../../website/README.md#daily-updates) explains how [one public source](../../website/updates.json) produces HTML and RSS. Run the [website checks](../../website/README.md#build-the-demos-and-documentation) on the latest source compiler. Check all five menus, the date links and both outputs at phone and desktop sizes. Keep private status mail separate.
+The [homepage](../../website/home.blasto) explains why a waiting list rule should outlast a rewrite. Keep that example aspirational, describe Blasto Vibe as a planned self-hosted workspace for a user’s own Cloudflare account or Docker host and check the status of all three projects. The [daily updates guide](../../website/README.md#daily-updates) explains how [one public source](../../website/updates.json) produces HTML and RSS. Run the [website checks](../../website/README.md#build-the-demos-and-documentation) on the latest source compiler. Check the shared navigation and date links on phones and desktops. Compare the HTML and RSS. Keep private status mail separate.
 
 On `2b600cd`, the [offline rebuild](../../ai/README.md#rebuild-and-test-a-seat-counter) uses the compiled Spec plan and a separate assumption. The builder sees no examples or old implementation. Native and WASI runs matched both saved cases even for a broken pair counter. The independent table caught counts 1, 3 and 5. No teacher decision changed. Run `node ai/check-regeneration.mjs` or the full workstream check. Next agree with Spec on a portable rule format and with Blasto on a second implementation and changed-capacity test. Keep checks independent of generation.
 
@@ -70,7 +90,7 @@ For website work, edit `website/home.blasto` and [follow the site guide](../../w
 
 ### Next milestones
 
-The [Blasto Vibe proposal](../../PLAN.md#blasto-vibe) brings the three tools together across projects. Start any future trial with two local sample projects and saved replies. Check that switching models preserves the project’s decisions and switching projects never carries over the other project’s context or permissions. Keep the existing milestones and release controls in place.
+The [Blasto Vibe proposal](../../PLAN.md#blasto-vibe) brings the three tools together across projects. Extend the two offline samples with a second set of saved replies. Check that switching models preserves the project’s decisions and switching projects never carries over the other project’s context or permissions. Keep the existing milestones and release controls in place.
 
 1. **Measure which questions help.** Ask teachers when a reminder at four check-ins would help and pricing owners when rounding matters more than a full discount. Keep feedback private. Before changing priorities, have a separate evaluator prepare new synthetic tasks and score them apart from both published sets. Require a person to decide anything affecting permissions, money, data loss or a public action. Keep the review quiet by default.
 2. **Keep context small.** Extend the [two-function comparison](../../ai/check-focus.mjs) to imported functions. For file-only agents check snapshot freshness. Use exact signatures and focused diagnostics, cap bytes and distinguish an unsupported operation from a wrong guess. Test hostile descriptions and unrelated files. Use local fixtures. Keep held-out tasks and teacher-generated training data separate.

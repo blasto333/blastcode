@@ -1,0 +1,146 @@
+import { page_header } from "./navigation.blasto";
+import { confirmations } from "./steakhouse.blasto";
+import { dining_demo } from "./dining.blasto";
+
+interface Chapter {
+    when: string;
+    title: string;
+    story: string;
+    tech: string;
+}
+
+function opening(cover: Chapter, single: boolean): string {
+    const title = cover.title;
+    const intro = cover.story;
+    const restaurant = cover.tech;
+    const series = cover.when;
+    const page = single ? title + " — Blasto" : "Blasto Blog";
+    const address = single ? "https://blasto.dev/blog/the-last-table/" : "https://blasto.dev/blog/";
+    const kind = single ? "article" : "website";
+    return [`<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>`, html.template("{{ page }}"), `</title>
+  <meta name="description" content="`, html.escape(intro), `">
+  <link rel="canonical" href="`, address, `">
+  <meta property="og:url" content="`, address, `">
+  <meta property="og:type" content="`, kind, `">
+  <meta property="og:title" content="`, html.escape(page), `">
+  <meta property="og:description" content="`, html.escape(intro), `">
+  <meta property="og:image" content="https://blasto.dev/vibe/dinner.jpg">
+  <meta property="og:image:alt" content="A sliced Wagyu steak served at a candlelit table">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/vibe/blog.css">`,
+  single ? `
+  <link rel="stylesheet" href="/vibe/dining.css">` : "", `
+</head>
+<body>
+`, page_header("blog"), `
+  <main class="wrap journal-story">
+    `, single ? `<a class="back" href="/blog/">← Blasto Blog</a>` : `<h1 class="blog-name">Blasto Blog</h1>`, `
+    <article>
+      <div class="story-cover">
+        <div>
+          `, html.template(`<div class="story-mark">{{ series }} · Field notes / 01</div>`),
+          single ? html.template("<h1>{{ title }}</h1>") : [`<h2><a href="/blog/the-last-table/">`, html.template("{{ title }}"), `</a></h2>`].join(""),
+          html.template(`<p>{{ intro }}</p>`),
+          single ? `<p class="story-status">A look ahead. Try the working menu and table examples below. Blasto Vibe and its service connections are still planned.</p>
+          <a class="story-go" href="#year">Start the year ↓</a>` : `<a class="story-go" href="/blog/the-last-table/">Read the story →</a>`, `
+        </div>
+        <figure>
+          <img src="/vibe/dinner.jpg" width="1122" height="1402" alt="A sliced Wagyu steak at a candlelit table">
+          <figcaption>`, html.template("{{ restaurant }}"), ` <span>Illustration</span></figcaption>
+        </figure>
+      </div>`].join("");
+}
+
+function table_demo(): string {
+    const none = confirmations(0);
+    const one = confirmations(1);
+    const two = confirmations(2);
+    return [`<fieldset class="last-table">
+      <legend>One table left at 7:30 pm</legend>
+      <p>Choose how many parties want it.</p>
+      <input type="radio" name="parties" id="zero"><label for="zero">None</label>
+      <input type="radio" name="parties" id="one"><label for="one">One</label>
+      <input type="radio" name="parties" id="two" checked><label for="two">Two</label>
+      <div class="table-results" aria-live="polite">`,
+      html.template(`<p><strong>{{ none }}</strong> confirmations. The table is open.</p>
+        <p><strong>{{ one }}</strong> confirmation. The table is taken.</p>
+        <p><strong>{{ two }}</strong> confirmation. Offer the other party a different time.</p>`), `
+      </div>
+      <small>Blasto calculated these counts when we built this page. This example doesn’t book a table or decide who wins.</small>
+    </fieldset>`].join("");
+}
+
+function chapter(item: Chapter): string {
+    const stamp = item.when;
+    const heading = item.title;
+    const story = item.story;
+    const tech = item.tech;
+    return [`<section class="moment">
+        `, html.template(`<div class="story-mark">{{ stamp }}</div>`), `
+        <div>
+          `, html.template(`<h2>{{ heading }}</h2>
+          <p>{{ story }}</p>`), `
+          <details><summary>How it could work</summary>`, html.template("<p>{{ tech }}</p>"), `</details>
+        </div>
+      </section>`].join("");
+}
+
+function sources(): string {
+    return `    </div>
+    <section class="story-notes">
+      <div class="story-mark">Try it today</div>
+      <h2>Look inside the kitchen.</h2>
+      <p>Run the <a href="https://github.com/blasto333/blasto/blob/main/website/steakhouse.blasto">Blasto function</a> against the <a href="https://github.com/blasto333/blasto/blob/main/website/spec/steakhouse.json">three Blasto Spec examples</a>. Switch between <a href="/#vibe">develop, build and deploy</a> to see what Blasto AI could learn from a saved list of connections.</p>
+      <p>This page is written in <a href="https://github.com/blasto333/blasto/blob/main/website/blog.blasto">Blasto</a>. We built it from a reviewed copy of the story pulled from a local Cloudflare D1 database. Reading it needs no database call.</p>
+      <a class="story-go" href="https://github.com/blasto333/blasto/blob/main/docs/showcases/steakhouse.md">Explore the project on GitHub →</a>
+    </section>`;
+}
+
+test(confirmations(0) === 0);
+test(confirmations(1) === 1);
+test(confirmations(2) === 1);
+test(chapter({ when: "Now", title: "Tea & cake", story: "<b>", tech: "Test" }).includes("<p>&lt;b&gt;</p>") === true);
+
+function main(@stdin data: string, format: string): void {
+    const rows: Chapter[] = JSON.parse(data);
+    if (rows.length !== 9) {
+        fail("Expected the cover and eight chapters of The Last Table.");
+    }
+    if (format !== "article" && format !== "index") {
+        fail("Choose article or index.");
+    }
+    const single = format === "article";
+    let position: u32 = 0;
+    for (const item of rows) {
+        if (item.when.trim() === "" || item.title.trim() === "" || item.story.trim() === "" || item.tech.trim() === "") {
+            fail("A blog field is empty.");
+        }
+        if (position === 0) {
+            console.log(opening(item, single));
+            if (single) { console.log(`    <div id="year">`); }
+        } else if (single) {
+            console.log(chapter(item));
+            if (position === 2) { console.log(table_demo()); }
+            if (position === 3) { console.log(dining_demo()); }
+        }
+        position = position + 1;
+    }
+    if (single) { console.log(sources()); }
+    console.log(`    </article>
+  </main>
+  <footer class="wrap">
+    <a class="wordmark" href="/">Blasto</a>
+    <a href="/blog/">Blog</a>
+    <a href="/updates/">Daily updates</a>
+    <a href="https://github.com/blasto333/blasto">GitHub</a>
+  </footer>
+</body>
+</html>`);
+}

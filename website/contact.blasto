@@ -1,4 +1,7 @@
-<!doctype html>
+import { site_header } from "./navigation.blasto";
+
+function main(): void {
+    console.log(`<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -12,22 +15,9 @@
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/contact/contact.css">
 </head>
-<body>
-  <header class="wrap">
-    <a class="wordmark" href="/" aria-label="Blasto home"><img src="/mark.svg" width="39" height="35" alt="">Blasto</a>
-    <nav aria-label="Main">
-      <a href="/#projects">Vision</a>
-      <a href="/#examples">Examples</a>
-      <a href="/docs/">Docs</a>
-      <a href="/updates/">Updates</a>
-      <a href="/#install">Install</a>
-    </nav>
-    <a class="git" href="https://github.com/blasto333/blasto">
-      <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M12 .8a11.4 11.4 0 0 0-3.6 22.2c.57.1.78-.25.78-.55v-2.1c-3.17.67-3.84-1.34-3.84-1.34-.52-1.32-1.27-1.67-1.27-1.67-1.03-.71.08-.7.08-.7 1.15.08 1.75 1.17 1.75 1.17 1.02 1.74 2.67 1.24 3.32.95.1-.74.4-1.24.73-1.53-2.53-.29-5.2-1.27-5.2-5.64 0-1.24.45-2.26 1.18-3.06-.12-.28-.51-1.45.11-3.02 0 0 .96-.3 3.14 1.17a10.92 10.92 0 0 1 5.72 0c2.18-1.47 3.13-1.17 3.13-1.17.62 1.57.23 2.74.11 3.02.73.8 1.18 1.82 1.18 3.06 0 4.38-2.67 5.34-5.22 5.62.41.36.78 1.06.78 2.14v3.1c0 .3.21.66.79.55A11.4 11.4 0 0 0 12 .8Z"/></svg>
-      GitHub <span aria-hidden="true"><svg width="13" height="13" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></span>
-    </a>
-  </header>
-  <main class="wrap">
+<body>`);
+    console.log(site_header(false));
+    console.log(`  <main class="wrap">
     <div>
       <div class="eyebrow"><i></i> Project information</div>
       <h1>Contact <em>Blasto.</em></h1>
@@ -51,4 +41,5 @@
     <a href="https://github.com/blasto333/blasto">GitHub <svg width="13" height="13" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
   </footer>
 </body>
-</html>
+</html>`);
+}

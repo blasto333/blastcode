@@ -12,6 +12,8 @@ const publish = (file, text) => writeFileSync(join(root, "website/public", file)
 // Build trusted pages ahead of time. Only the separate greeting runs on request.
 for (const [file, destination] of [
   ["website/home.blasto", "index.html"],
+  ["website/contact.blasto", "contact/index.html"],
+  ["website/missing.blasto", "404.html"],
   ["website/cloudflare.blasto", "cloudflare/index.html"],
 ]) {
   const html = execFileSync(compiler, ["run", file], {
@@ -27,6 +29,21 @@ for (const [file, destination] of [
 const updates = prepareUpdates(readFileSync(join(root, "website/updates.json"), "utf8"));
 const scratch = mkdtempSync(join(tmpdir(), "blasto-updates-"));
 try {
+  // Serve a static copy of the reviewed D1 export. The Blasto program owns
+  // validation, escaping, layout and both interactive examples.
+  const blog = join(scratch, process.platform === "win32" ? "blog.exe" : "blog");
+  execFileSync(compiler, ["build", "website/blog.blasto", "-o", blog], { cwd: root, timeout: 60000 });
+  const snapshot = readFileSync(join(root, "website/blog/the-last-table.json"), "utf8").replaceAll("\r\n", "\n");
+  // Local authors can pipe a D1 pull directly into the renderer. Never
+  // publish a different document under the reviewed revision by accident.
+  const story = process.argv.includes("--blog-stdin") ? readFileSync(0, "utf8") : snapshot;
+  if (story !== snapshot) throw new Error("Review the D1 export before building this revision");
+  for (const [format, folder] of [["index", "blog"], ["article", "blog/the-last-table"]]) {
+    const html = execFileSync(blog, [format], { cwd: root, encoding: "utf8", timeout: 60000, input: story });
+    if (!html.startsWith("<!doctype html>\n") || !html.endsWith("</html>\n")) throw new Error("Incomplete blog page");
+    mkdirSync(join(root, "website/public", folder), { recursive: true });
+    publish(folder + "/index.html", html);
+  }
   const binary = join(scratch, process.platform === "win32" ? "updates.exe" : "updates");
   execFileSync(compiler, ["build", "website/updates.blasto", "-o", binary], { cwd: root, timeout: 60000 });
   function render(format, file, rows) {
@@ -109,6 +126,12 @@ for (const [name, flag] of [["short", "--agent"], ["text", "--agent=text"], ["re
 const markdown = reference.join("\n\n") + "\n";
 publish("llms-full.txt", markdown);
 publish("docs/language.md", markdown);
+// Blasto builds the reference and its table of contents before it ships.
+const referenceHTML = execFileSync(compiler, ["run", "website/docs.blasto"], {
+  cwd: root, encoding: "utf8", input: markdown, timeout: 60000, maxBuffer: 4 * 1024 * 1024,
+});
+if (!referenceHTML.endsWith("</html>\n")) throw new Error("Incomplete reference");
+publish("docs/index.html", referenceHTML);
 
 for (const format of ["md", "json"]) {
   const args = ["doc", "examples/tickets.blasto"];

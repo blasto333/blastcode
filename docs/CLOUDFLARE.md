@@ -114,7 +114,9 @@ The [same cart file](../examples/migration/cart.blasto) can run in three places.
 
 ## See the page build for yourself
 
-Follow the [build setup](../README.md#install-from-source), then run these commands from the root of the current checkout. The homepage, [daily updates](../website/updates.blasto) and Cloudflare guide share a [navigation function](../website/navigation.blasto) using the local import preview after 0.5.0.
+Follow the [build setup](../README.md#install-from-source), then run these commands from the root of the current checkout. The homepage, [daily updates](../website/updates.blasto), [blog](../website/blog.blasto), language guide, contact page and Cloudflare guide share a [navigation function](../website/navigation.blasto) using the local import preview after 0.5.0. Even the [missing page](../website/missing.blasto) is a Blasto program.
+
+The first story starts as plain text in a local Cloudflare D1 database. [Pull the story with Blasto](../website/README.md#build-the-blog-from-local-d1), review the exported copy and compile it to two static pages. Cloudflare can then serve the article without a database call. This preview uses no hosted D1 database.
 
 ```sh
 cargo build --release --locked

@@ -1,6 +1,6 @@
 # The first spec for blasto.dev
 
-**Draft for review.** A spec describes what people should be able to count on. We started with two parts of [this website](../). Each can change or be checked independently. The rest of the site is outside this draft.
+**Draft for review.** A spec describes what people should be able to count on. We started with the cart and the greeting on [this website](../). A separate example checks the last table in a fictional steakhouse. Each calculation can be checked independently.
 
 [Full Blasto project](../../README.md) · [Three projects, one vision](../../GOALS.md) · [Homepage source](../home.blasto) · [Blasto Spec PR](https://github.com/blasto333/blasto/pull/137)
 
@@ -10,10 +10,32 @@ Understand the three projects, try a real program without an account, see what g
 
 | Part of the site | How we check it today |
 | --- | --- |
-| Browser cart and greeting requests | Eight examples in the two draft specs below |
+| Browser cart and greeting requests | Eight examples across the cart and greeting drafts |
+| Last table in the Blasto Vibe story | [Three counts on native and WASI](#count-confirmations-for-the-last-table) |
 | Homepage, links, programs and examples | [Documentation tests](../test-docs.mjs) and browser checks |
 | Video, keyboard controls and small screens | [Playback and layout review](../README.md) |
 | Availability of the live service | Outside this offline draft |
+
+## Count confirmations for the last table
+
+Alder & Ember has one table left for dinner. Open [One Table Left. Two Guests Tap Reserve.](https://blasto.dev/blog/the-last-table/) and choose **None**, **One** or **Two** parties. The [blog program](../blog.blasto) uses the [same helper](../steakhouse.blasto) to calculate all three counts when the page is built.
+
+| Requests at one dinner time | Expected confirmations |
+| --- | --- |
+| 0 | 0 |
+| 1 | 1 |
+| 2 | 1 |
+
+**Source preview.** From the repository root with Rust 1.88, the `wasm32-wasip1` target and Node 24, run the [test](../test-steakhouse.mjs).
+
+```sh
+cargo build --release --locked
+node website/test-steakhouse.mjs
+```
+
+Expect `Blasto Spec checked 3 steakhouse examples on native and WASI.` The test measures both programs and checks the two reports against [one draft](steakhouse.json). These three examples are separate from the eight cart and greeting examples.
+
+Two separate calls with one request each would both return one. The helper cannot reserve a table or prevent double booking. See the [Blasto Vibe walkthrough](../../docs/showcases/steakhouse.md) for proposed tests of simultaneous requests and retries. The [two menu previews](../dining.blasto) need a separate browser check.
 
 ## The cart runs in your browser
 
@@ -43,7 +65,7 @@ The draft checks response codes. The existing [greeting tests](../greeting.blast
 
 ## Run either check offline
 
-**Source preview after 0.5.0.** From the repository root, build the compiler and check both drafts together.
+**Source preview after 0.5.0.** From the repository root, build the compiler and check the cart and greeting drafts together.
 
 ```sh
 cargo build --release --locked

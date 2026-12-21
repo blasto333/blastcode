@@ -1,0 +1,9 @@
+{
+  "app": "steakhouse",
+  "revision": 1,
+  "connections": ["Cloudflare"],
+  "secretReferences": [
+    { "stage": "develop", "scope": "group" },
+    { "stage": "deploy", "scope": "app" }
+  ]
+}

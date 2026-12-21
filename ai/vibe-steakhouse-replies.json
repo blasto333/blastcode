@@ -1,0 +1,6 @@
+{
+  "app": "steakhouse",
+  "revision": 1,
+  "stage": "build",
+  "replies": [{ "topic": "schedule" }, { "topic": "existing" }]
+}

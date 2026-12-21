@@ -135,6 +135,14 @@ function class_snapshot(guests: u32, display: string, check: string): string {
 test(class_snapshot(0, "A & B", "<check>").includes("A &amp; B") === true);
 test(class_snapshot(2, "Class", "<check>").includes("&lt;check&gt;") === true);
 
+// Fixed sample data. The page never looks up an account or starts a job.
+function vibe_task(task: string, service: string, detail: string): string {
+    return html.template(`<div class="vibe-task"><strong>{{ task }}</strong><span>{{ service }}</span><p>{{ detail }}</p></div>`);
+}
+
+test(vibe_task("A & B", "<service>", "<note>").includes("A &amp; B") === true);
+test(vibe_task("Class", "<service>", "<note>").includes("&lt;note&gt;") === true);
+
 function projects(): string {
     return [
         `    <section class="wrap block projects" id="projects" aria-labelledby="projects-title">
@@ -191,13 +199,30 @@ function projects(): string {
         <div>
           <div class="eyebrow"><i></i> Blasto Vibe <span>/</span> Planned</div>
           <h2 id="vibe-title">One place for all your apps.</h2>
-          <p class="vibe-hosts">You’ll run Vibe in your own account. We’re planning a Deploy to Cloudflare button and a simple Docker setup for your server.</p>
+          <p class="vibe-hosts">You’ll run Blasto Vibe in your own account. We’re planning a Deploy to Cloudflare button and a simple Docker Compose setup for your server.</p>
+          <a class="vibe-story" href="/blog/the-last-table/">
+            <img loading="lazy" src="/vibe/dinner.jpg" width="1122" height="1402" alt="">
+            <span>From the blog</span>
+            <strong>One Table Left. Two Guests Tap Reserve. →</strong>
+          </a>
         </div>
         <div>
-          <p>Describe a change in plain English or open your editor. We want to bring all three tools into one private dashboard. Bring your own AI, keep your tools and preview changes across projects.</p>
-          <p>Start with one rule. Our goal is to let you rebuild a feature or the whole app from its rules and test the result independently, even with a new AI model or a different language.</p>
-          <p>If a test fails, AI could suggest a fix and try it on a copy. You’d see what changed and which tests passed. <strong>You decide what goes live.</strong></p>
+          <p>Bring your own AI and keep your editor. Choose an app and Blasto Vibe would bring up the tools and connections for your next task. Try switching tasks below.</p>
+          <fieldset class="vibe-sample">
+            <legend>Alder &amp; Ember · Example</legend>
+            <input type="radio" name="vibe-task" id="vibe-develop"><label for="vibe-develop">Develop</label>
+            <input type="radio" name="vibe-task" id="vibe-build" checked><label for="vibe-build">Build</label>
+            <input type="radio" name="vibe-task" id="vibe-deploy"><label for="vibe-deploy">Deploy</label>
+            <div class="vibe-tasks" aria-live="polite">`,
+        vibe_task("Menu preview", "Cloudflare · Connected", "Try changes using the group’s Menu preview key. The live site stays untouched."),
+        vibe_task("Mobile build", "Codemagic · Suggested", "Already have a Codemagic account? You could connect it here. Need one? The assistant could help you sign up with your approval."),
+        vibe_task("Restaurant site", "Cloudflare · Connected", "Review the site before going live. Only the approved job would get the app’s Dining site key."),
+        `</div>
+          </fieldset>
+          <p>Each app would list its connections, dependencies and secret names. You could keep a key private to one app or share it from a group or your account. The AI never needs the key itself.</p>
+          <p>Start with one rule. Our goal is to rebuild a feature or the whole app from its rules and test the result independently. AI could try a fix on a copy. <strong>You decide what goes live.</strong></p>
           <div class="vision-links">
+            <a class="textlink" href="https://github.com/blasto333/blasto/tree/main/ai#review-an-apps-services">Try it offline <span aria-hidden="true">→</span></a>
             <a class="textlink" href="https://github.com/blasto333/blasto/blob/main/GOALS.md">Full vision <span aria-hidden="true">→</span></a>
             <a class="textlink" href="https://github.com/blasto333/blasto/blob/main/PLAN.md#blasto-vibe">Roadmap <span aria-hidden="true">→</span></a>
             <a class="textlink" href="/updates/">Daily updates <span aria-hidden="true">→</span></a>

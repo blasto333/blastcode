@@ -42,9 +42,13 @@ Imagine opening a browser and picking up any app you’ve built, even a year aft
 
 **Opinionated defaults, your choice of tools.** Start a new project and Blasto AI would help you spot a missing decision, Blasto Spec would turn your answer into a test, and Blasto would build the app. Already have a project? Keep your language, editor, AI assistant and deployment pipeline. Start with one rule you want to protect. That rule stays with the project even when you change models or bring in a developer.
 
-**You run Vibe in your own account.** We plan to make setup as easy as choosing **Deploy to Cloudflare** or starting Docker Compose on your own server. We’ll provide the software and updates. You control the workspace, access and costs. You won’t need a Blasto account.
+**One table left.** Imagine a guest tapping Reserve on the website while someone else taps in the mobile app. The host should see one booking. [Follow a year at Alder & Ember](https://blasto.dev/blog/the-last-table/), a fictional Wagyu steakhouse, from the first menu to a new maintainer. [Try the count today](docs/showcases/steakhouse.md). Handling simultaneous bookings remains a goal.
 
-We’ll explore guided installs for AWS, Azure and Google Cloud next. Your apps can run elsewhere. Keep your code and rules in your repositories, update Vibe independently and decide what goes live.
+**Pick up where you left off.** Blasto Vibe would show the connections, dependencies and secret names for the task at hand. To build the restaurant’s mobile apps, it could suggest Codemagic, check for an existing connection and help you sign up with your approval. Keep a secret private to one app or explicitly share it from a group or your account. The AI would never need the value. [See the plan](PLAN.md#what-each-app-needs).
+
+**Blasto Vibe would be self-hosted only.** You’d run it in your own account. We plan to make setup as easy as choosing **Deploy to Cloudflare** or starting Docker Compose on your own server. We’ll provide the software and updates. You control the workspace, access and costs. You won’t need a Blasto account.
+
+We’ll explore guided installs for AWS, Azure and Google Cloud next. Your apps can run elsewhere. Keep your code and rules in your repositories, update Blasto Vibe independently and decide what goes live.
 
 ### How much of the app needs a spec?
 
@@ -205,7 +209,9 @@ Blasto [imports a small PHP function](docs/language/migration.md) with integer i
 
 ## Can Blasto build a real website?
 
-Our [homepage](website/home.blasto) is the first example. A Blasto function creates each section. The build combines the sections and checks that native code and WebAssembly produce the same page. [Cloudflare serves the finished HTML](docs/CLOUDFLARE.md). The [live greeting](https://blasto.dev/cloudflare/) runs on Cloudflare when you click a button. The [cart](https://blasto.dev/#examples) runs in your browser. We use CSS for layout and JavaScript to display the answers. In the development checkout, [HTML templates](docs/language/syntax.md#html-templates) let us write a section once and fill it with different names. Blasto checks the names and escapes the text.
+**Our goal is to write all the logic for blasto.dev in `.blasto` files.** A Blasto function creates each section of our [homepage](website/home.blasto). The build checks that native code and WebAssembly produce the same page. In the source checkout, the [first article](website/blog.blasto) shows how one [HTML template](docs/language/syntax.md#html-templates) can fill both the website and phone [menu previews](website/dining.blasto). Change the day and both show the same side dish.
+
+[Cloudflare serves the HTML](docs/CLOUDFLARE.md). The [greeting](https://blasto.dev/cloudflare/) runs on Cloudflare and the [cart](https://blasto.dev/#examples) runs in your browser. CSS handles layout. JavaScript still handles browser controls, starts the demos and checks incoming greeting requests. Node.js runs the build and test scripts. [See what remains](PLAN.md#write-the-website-in-blasto).
 
 ## Ideas we're borrowing from other languages
 
