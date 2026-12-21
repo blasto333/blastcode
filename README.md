@@ -11,15 +11,27 @@
   <a href="https://blasto.dev/updates/">Daily updates</a>
 </p>
 
-## Your app should outlast the chat
+## Change the code. Keep your rules.
 
-**Blasto is an open-source programming language for building fast apps. We want the decisions you make with AI to stay with your project, even when you change models or rewrite the code.**
+**Blasto is an open-source language for building fast apps.** Our goal is to help you spot missing business rules, turn decisions into tests and catch mistakes when you or an AI change the code.
 
-**[Our Website Started in a Facebook Group.](https://blasto.dev/blog/the-last-table/)** A server helps a Wagyu steakhouse vibe code its first website. Follow the same Blasto Vibe project as the team adds OpenTable, Google Business Profile and two mobile apps. [See what you can test today](docs/showcases/steakhouse.md).
+### Three tickets. Four seats.
 
-We want to turn the decisions behind your app into tests. **Blasto AI** asks what you mean. **Blasto Spec** records how the software should work in a format a computer can read. **Blasto** is the language you use to build the app. Start with one rule. Our goal is to let you rebuild a feature or a whole app from its rules and independently test the result. [See a small calculation rebuilt and tested from scratch.](ai/README.md#rebuild-and-test-a-seat-counter)
+Three guests buy tickets for a bus tour. Their guide rides free. The booking app counts paid tickets, so it reserves three seats. **The guide has nowhere to sit.**
 
-[Blasto Vibe](GOALS.md#blasto-vibe) is our plan for a private, self-hosted dashboard that brings all three tools together. You’d run it in your own Cloudflare account or with Docker on your server. Bring your own AI and keep your editor. Choose an app and a task to see which services it needs, what’s connected and what still needs your approval. [Compare two sample apps offline](ai/README.md#review-an-apps-services).
+Here’s how we want the three tools to work together.
+
+1. **Blasto AI** could ask, “Does the guide ride on the same bus?” You decide the rule. Everyone who rides needs a seat.
+2. **Blasto Spec** keeps [examples of that rule](website/spec/tour.json) with the project. Three guests and one guide need four seats. Four guests and two guides need six.
+3. **Blasto** runs the [seat calculation](website/tour.blasto). If a rewrite drops the guide, the test shows the missing seat before anyone books the trip.
+
+**[Try all three groups](https://blasto.dev/#projects)** or [test the rule locally](website/spec/README.md#check-the-tour-booking). The group without a guide passes even with the bug. That’s why the business detail matters.
+
+The tour question illustrates the vision. The source preview checks the actual counts on native and WebAssembly builds. [Try a saved AI fix on a copy](docs/CHANGE_REVIEW.md) or see the [assistant surface a missing decision](ai/README.md#ask-a-question-without-sharing-the-app) in a separate offline exercise.
+
+[Blasto Vibe](GOALS.md#blasto-vibe) is the self-hosted workspace we’re planning for these tools. Bring your own AI and keep your editor. See which rules a change affects, which checks failed and what needs your approval. Run it in your own Cloudflare account or with Docker Compose on your server.
+
+**[Our Website Started in a Facebook Group.](https://blasto.dev/blog/the-last-table/)** Follow a Wagyu steakhouse from its first website to two mobile apps in our Blasto Vibe story. [See what you can test today](docs/showcases/steakhouse.md).
 
 <p align="center">
   <a href="website/public/blasto.mp4">
@@ -42,7 +54,7 @@ Write TypeScript-style code. Blasto checks it and compiles it through safe Rust 
 
 **In development** · Spec and the assistant are [optional source previews](docs/handoffs/README.md). [Try a saved suggestion offline](ai/README.md), [draft a rule](ai/README.md#draft-a-specification-from-decisions), or [compare two versions](ai/README.md#explain-what-the-app-did). The preview uses sample data and makes no model calls.
 
-**We use it here.** Read [the first spec for blasto.dev](website/spec/). It covers what the cart should charge and which requests the greeting service should accept. [Explore the whole website](website/) or [see how the three projects fit together](GOALS.md#how-the-three-projects-fit-together).
+**We use it here.** Read [the first spec for blasto.dev](website/spec/). It covers tour seats, cart totals and the requests our greeting service should accept. [Explore the whole website](website/) or [see how the three projects fit together](GOALS.md#how-the-three-projects-fit-together).
 
 **Source preview after 0.5.0.** [Blasto Spec](spec/) is built into the native command. From a source checkout, run `cargo build --release --locked` and then `target/release/blasto spec check website/spec/cart.json` to validate the four cart examples. Add `--also website/spec/greeting.json` to [check both files together](spec/README.md#check-both-website-rules-together). The checker lists all eight examples as skipped until you supply reports from your app. It works offline with any language.
 
@@ -258,7 +270,7 @@ The [guest list example](examples/gate.blasto) takes a name, the number of free 
 target/release/blasto run examples/gate.blasto -- Alex 4 3
 ```
 
-This prints `Alex`. Change the group size from `3` to `5` and it prints `Waitlist`. The program uses `if` and `else` to choose an answer. A comparison such as `group <= seats` returns a `boolean`, either `true` or `false`.
+This prints `Alex`. Change the group size from `3` to `5` and it prints `Waitlist`. The group gets in only if everyone fits. A comparison such as `group <= seats` returns a `boolean`, either `true` or `false`.
 
 You can also [translate a small PHP function](docs/language/migration.md) that works with whole numbers. This command reads the PHP file without running it or asking AI.
 
@@ -359,7 +371,7 @@ Add `--json` for tools that read [generated documentation](docs/language/documen
 
 **Looking for one function?** With Blasto 0.5.0, run `target/release/blasto map examples/shopping --find grocery --json`. The [local project map](docs/language/documentation.md#find-a-function-in-a-project) tells your coding assistant where the function lives and which tests use it. No AI call is required. Agents without a terminal can read a saved [blasto-map.json](examples/shopping/blasto-map.json). Create one with `blasto map --save` in the project folder using that same source build.
 
-[Try asking about a full class without sharing the app](ai/README.md#ask-a-question-without-sharing-the-app). This source exercise checks a live lookup and a saved map. Both produce the same short prompt. It uses handwritten replies and runs no model.
+[See how the assistant flags a missing rule for a full class](ai/README.md#ask-a-question-without-sharing-the-app). This source exercise checks a live lookup and a saved map. Both produce the same short prompt. It uses handwritten replies and runs no model.
 
 **Working with a small model?** Use `target/release/blasto doc --agent=examples` for [four examples](src/agent/cards.txt) or `target/release/blasto doc --agent` for the [short guide](src/agent/short.txt). Use `doc --builtins --json` for exact calls. The [reading guide](src/agent/reading.txt) shows how to follow a program by hand. These guides work offline.
 

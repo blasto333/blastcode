@@ -1,6 +1,6 @@
 # Blasto
 
-Build fast apps and check AI suggestions before you keep them. Blasto is a programming language that compiles to native code or WebAssembly. A finished program can run without an AI service.
+A tour guide rides free but still needs a seat on the bus. Use Blasto to write that rule as a test and run it whenever you change the booking app. Blasto is a programming language that compiles to native code or WebAssembly. A finished program can run without an AI service.
 
 **Blasto 0.5.0** uses TypeScript-style syntax in `.blasto` files and compiles through safe Rust. The 0.4.0 compiler cannot run these examples. If you use 0.4.0, see the [matching examples](https://github.com/blasto333/blasto/tree/v0.4.0/examples).
 
@@ -22,7 +22,7 @@ blasto doctor
 
 ## Count seats
 
-Three guests and a guide need four seats. Save this as `seats.blasto`.
+Three guests buy tickets. Count the guide as one member of `staff` so the bus has room for all four people. Save this as `seats.blasto`.
 
 ```blasto
 function seats(guests: u32, staff: u32): u32 {
@@ -40,7 +40,9 @@ function main(): void {
 4
 ```
 
-Run `blasto seats.blasto`. Then try `blasto test seats.blasto --coverage`. The report shows that the test called `seats`. What if there are no guests? Add `test(seats(0, 1) === 1);` and run the tests again. These commands work without a model.
+Run `blasto seats.blasto`. Then try `blasto test seats.blasto --coverage`. The report shows that the test called `seats`.
+
+A program that adds one seat to every booking would pass this test. What if two guides travel with four guests? Add `test(seats(4, 2) === 6);` below the first test and run the tests again. Both should pass. These commands work without a model.
 
 ## Windows x64
 

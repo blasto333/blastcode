@@ -1,6 +1,6 @@
 # Blasto for npm
 
-Make a shopping cart that totals three $5 items and prints `15`. [Try it in your browser](https://blasto.dev/#examples) or install Blasto to run a `.blasto` file on your computer.
+Three $5 items should cost $15. A cart that adds 5 and 3 charges only $8. Save the correct total in a test so you can catch that mistake before checkout. [Try it in your browser](https://blasto.dev/#examples) or install Blasto to run a `.blasto` file on your computer.
 
 **Blasto 0.5.0** uses TypeScript-style syntax in `.blasto` files and compiles through safe Rust. The 0.4.0 compiler cannot run these examples. If you use 0.4.0, see the [matching examples](https://github.com/blasto333/blasto/tree/v0.4.0/examples).
 

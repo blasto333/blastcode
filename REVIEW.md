@@ -1,5 +1,13 @@
 # Blasto development review
 
+## Follow one business rule from question to repair
+
+The [tour example](website/spec/README.md#check-the-tour-booking) connects the homepage, quick start, one-page PDF and repair guide. The guide rides free but needs a seat. The AI question illustrates what we want to build. The three [examples](website/spec/tour.json) are written by a person. Blasto calculates the counts when we build the page. Switching groups changes the visible result without sending data or calling a model.
+
+On base `b3f8c88` the guest-only implementation failed both groups with guides. The [saved suggestion](docs/CHANGE_REVIEW.md) passed the two original tests and the separate two-guide case on native and WASI builds. We checked all three corrected counts against the spec on both targets. The class example stays in the guides, where zero remaining seats and the decision to offer a waiting list are separate.
+
+The homepage and 67 guide programs matched on both targets. Chromium checked the selector with mouse and keyboard from 320 to 1600 pixels and the five repair steps at phone and desktop widths. With scripts disabled the seat selector still worked. The one-page PDF has selectable text and three links. No live booking, account setup or change to the restaurant article is involved.
+
 ## Check what a web build exposes
 
 With this change applied to `291f73e`, checking the menu against `/menu` passed. Adding a second public route without changing the expected list failed before output creation. The source preview checks the complete path set on request. It never filters the app or changes the code. Without the option, every declared GET remains public. An unchanged path still needs a separate test for its answer. See [current limits and tests for ten risks](PLAN.md#web-safety-checks).
@@ -10,19 +18,19 @@ Linux, Rust 1.88 and Node 24 passed formatting, Clippy, 402 Rust tests including
 
 ## How Blasto started
 
-[Chris’s story](GOALS.md#how-blasto-started) credits Charlie for the dinner suggestion and Serhii Antifieiev for the Slack conversations that helped expand the project. The homepage keeps the story after installation, just before the footer. The README keeps the same short note before the license. The longer version links to the model study, and the quick start shows why a ticket total needs a test. The one-page PDF now includes the story and seven public links.
+[Chris’s story](GOALS.md#how-blasto-started) credits Charlie for the dinner suggestion and Serhii Antifieiev for the Slack conversations that helped expand the project. The homepage keeps the story after installation, just before the footer. The README keeps the same short note before the license. The longer version links to the model study, and the quick start shows why a ticket total needs a test. An earlier handout also included the story. The current PDF focuses on the business rule.
 
 On base `14cafbc`, the homepage and 64 guide programs matched on native Linux and WASI. The offline AI and combined project checks passed. Chromium checked the rendered docs, the story link and layouts from 320 to 1600 pixels. The printed PDF fits one page. The language, command line and roadmap stay the same.
 
 ## Share a one-page vision outside the workspace
 
-The homepage, goals and README link to the same [one-page PDF](website/public/blasto-vision.pdf). The waiting list illustrates the goal. The last paragraph distinguishes the working experiment from a full rebuild. Blasto Vibe is planned for the owner’s Cloudflare account or Docker server. The PDF has selectable text and HTTPS links. Checked the rendered page and confirmed it has no JavaScript or file attachments.
+The homepage, goals and README link to the same [one-page PDF](website/public/blasto-vision.pdf). The current handout uses a tour booking. It separates the checks you can run from our goal of rebuilding apps. Blasto Vibe is planned for the owner’s Cloudflare account or Docker server. The PDF has selectable text and HTTPS links. Checked the rendered page and confirmed it has no JavaScript or file attachments.
 
 The site build checks the links and PDF file markers. The [public comparison](website/check-updates-live.mjs) checks the PDF content type and exact bytes in addition to the daily pages and RSS.
 
 ## Show the vision and publish daily updates
 
-The homepage leads with what should survive an AI rewrite. A hypothetical pottery waiting list connects the assistant, Spec and language. The page links to the narrower seat counter exercise and labels Blasto Vibe as planned. The website and CLI downloads are separate. The new shared menu uses local imports from the current compiler.
+The original homepage used a pottery waiting list to connect the tools. The tour example above replaces it. The class exercise remains in the guides. Blasto Vibe is still planned. The website and CLI downloads are separate. The new shared menu uses local imports from the current compiler.
 
 [Daily updates](website/README.md#daily-updates) are reviewed public notes, distinct from private progress reports. The first three dates use [the cart](https://github.com/blasto333/blasto/pull/4), [TypeScript-style syntax](https://github.com/blasto333/blasto/pull/129) and [the seat counter](https://github.com/blasto333/blasto/pull/147). Blasto renders the page and RSS from one input. Each date has a stable link. No runtime requests, tracking scripts or subscription accounts are needed.
 
@@ -144,7 +152,7 @@ The homepage and README now lead from the three projects to trying or installing
 
 The homepage, README and [32-second film](website/public/blasto.mp4) tell one story. An assistant asks what you mean, a spec records answers as tests, and the language builds an app you can change and check again. The language is available today. The assistant and Spec are optional prototypes. The [plan](PLAN.md#three-independent-projects) keeps app-wide checks separate from the small examples we can verify now.
 
-The film uses original instrumental music and on-screen text. The homepage offers a description and GitHub has a silent preview, a reduced-motion poster and a [text version](GOALS.md#the-film-in-words). Keep the class illustration optional. It has no Undo button. The [full example](GOALS.md#three-projects-one-class) describes Undo. The separate five-step repair walkthrough still shows who reviews the proposed fix.
+The film uses original instrumental music and on-screen text. The homepage offers a description and GitHub has a silent preview, a reduced-motion poster and a [text version](GOALS.md#the-film-in-words). The [class example](GOALS.md#three-projects-one-class) with Undo remains in the guide. The separate five-step repair walkthrough still shows who reviews the proposed fix.
 
 The [website spec](website/spec/) records four browser cart totals in whole dollars and four HTTP response codes. The site tests use fixed calls. They always compare the results locally. With [Spec](https://github.com/blasto333/blasto/pull/137) present, the build also checks two fresh reports. The [offline replay](website/spec/README.md#save-and-replay-eight-results) saves the two reports in a fresh local folder only after both tests and the combined check pass. The eight results describe the local builds. They cannot establish live availability or prove which build produced a saved file.
 

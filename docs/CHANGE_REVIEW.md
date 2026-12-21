@@ -1,6 +1,6 @@
 # Review a proposed change
 
-Three guests and a guide need four seats. A saved suggestion fixes the count. Did it also change the tests or open a new web address?
+Three guests buy tickets. Their guide rides free. The booking app counts paid tickets and leaves the guide without a seat. A saved AI suggestion counts all four riders. Before you accept it, check that it changed only the calculation. Did the tests or the web address change too?
 
 Use `blasto diff before.blasto after.blasto` to compare two files. It reads and type-checks both files without running either program, calling a model or changing your source.
 
@@ -14,11 +14,12 @@ folder=$(mktemp -d)
 before=examples/repair/seats.blasto
 after="$folder/after.blasto"
 cp "$before" "$after"
-target/release/blasto fix "$after" --reply examples/repair/seats-reply.json --apply
+target/release/blasto fix "$after" --reply examples/repair/seats-reply.json \
+  --hidden-tests examples/repair/seats.tests --apply
 target/release/blasto diff "$before" "$after" --only-body seats
 ```
 
-Only `fix --apply` edits the copy. It checks the saved answer on native and WebAssembly builds. The comparison should end with these lines.
+The two tests in the program cover three guests with one guide and two guests traveling alone. The separate file checks four guests with two guides. They need six seats. Blasto checks all three groups on native and WebAssembly builds before it saves the fix to your copy. The comparison counts only the two tests inside the file.
 
 ```text
 Source changed. API unchanged.

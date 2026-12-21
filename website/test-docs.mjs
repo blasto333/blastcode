@@ -4,6 +4,7 @@ import { prepareUpdates } from "./updates.mjs";
 import "./test-updates.mjs";
 import "./test-steakhouse.mjs";
 import "./test-growth.mjs";
+import "./test-tour.mjs";
 import "./test-reports.mjs";
 import "./test-posts.mjs";
 import { readPosts, summaries } from "./posts.mjs";
@@ -210,35 +211,34 @@ try {
   assert.deepEqual(JSON.parse(blasto("spec", "check", join(root, "spec/room.json"),
     "--results", join(root, "spec/room-results-v2.json"), "--target", "python")),
     { state: "examples-match", target: "python", examples: 2 });
-  assert.ok(projects.indexOf('<details id="class-example" hidden>') > projects.lastIndexOf("</h3>"));
-  assert.ok(projects.includes("Five seats") && projects.includes("three open seats"));
-  assert.ok(!projects.includes("Undo"), "The illustration has no Undo button");
   assert.ok(read("GOALS.md").includes("After Undo there should be four seats left."));
-  const snapshots = [...projects.matchAll(/<div data-action="([^"]+)"[^>]*>([\s\S]*?)<\/p>/g)];
-  assert.deepEqual(snapshots.map(([, action]) => action), ["Check in two", "Check in three more", "Start over"]);
-  for (const [index, guests] of [0, 2, 5].entries()) {
-    const row = snapshots[index][2];
-    assert.equal(row.match(/<span\b/g).length, 5);
-    assert.equal(row.match(/class="taken"/g)?.length ?? 0, guests);
-    assert.ok(row.includes(guests + " of 5 checked in"));
-    assert.ok(row.includes(guests === 5 ? "Class full" : (5 - guests) + " seats left"));
-    assert.equal(row.includes("Matches"), guests !== 5);
-    assert.equal(row.includes("teacher’s rule in Blasto Spec"), guests === 2);
+  const trip = JSON.parse(read("website/spec/tour.json"));
+  assert.ok(projects.includes("Three tickets. Four seats."));
+  assert.ok(projects.includes('href="https://github.com/blasto333/blasto/blob/main/website/spec/tour.json"'));
+  assert.ok(projects.includes('href="https://github.com/blasto333/blasto/blob/main/website/tour.blasto"'));
+  assert.deepEqual([...projects.matchAll(/name="party" id="party-([a-z]+)"( checked)?>/g)]
+    .map(row => [row[1], Boolean(row[2])]), [["one", true], ["two", false], ["none", false]]);
+  const bookings = [...projects.matchAll(/<div class="booking">([\s\S]*?)<\/div>/g)];
+  assert.equal(bookings.length, 3);
+  for (const [index, label] of ["3 guests + 1 guide", "4 guests + 2 guides", "2 guests alone"].entries()) {
+    const { inputs, expected } = trip.examples[index];
+    const row = bookings[index][1];
+    assert.ok(row.includes(label));
+    assert.ok(row.includes("App reserves <strong>" + inputs.guests + " seats</strong>"));
+    assert.ok(row.includes("Rule requires <strong>" + expected + " seats</strong>"));
+    assert.ok(row.includes(inputs.guests === expected ? "Count matches" : "Too few seats"));
   }
+  // The class exercise remains in the guide. Check the saved question and
+  // all numeric draft labels independently of the tour illustration.
   const proposals = JSON.parse(execFileSync(process.execPath,
     ["ai/propose.mjs", "ai/room-context.json", "--review", "ai/room-review.json", "ai/room-reply.json"],
     { cwd: root, encoding: "utf8" }));
   assert.equal(proposals.length, 1);
   const [proposal] = proposals;
   assert.deepEqual(proposal.inputs, { guests: 5 });
-  const disclosure = projects.match(/<details hidden>([\s\S]*?)<\/details>/)[1];
-  assert.ok(disclosure.includes("Review question") && disclosure.includes("Decide later"));
-  assert.equal(projects.split(proposal.question).length, 2);
-  assert.ok(disclosure.includes(proposal.question));
-  const choices = [...disclosure.matchAll(/<option>([^<]+)<\/option>/g)].map(match => match[1]);
-  assert.equal(choices.length, 6);
-  assert.ok(disclosure.includes('<option value="">Choose a number</option>'));
-  for (const [seatsLeft, label] of choices.entries()) {
+  assert.ok(read("ai/README.md").includes(proposal.question));
+  for (let seatsLeft = 0; seatsLeft <= 5; seatsLeft++) {
+    const label = seatsLeft + (seatsLeft === 1 ? " seat left" : " seats left");
     const notes = join(cwd, "try-rule.json");
     writeFileSync(notes, JSON.stringify({
       version: 1, operation: "room.seats.v1", baseRevision: 0,

@@ -32,7 +32,7 @@ The existing test passes. The command finds that `fits(3)` returns `false`. That
 
 ## Compare two answers
 
-Suppose two versions of a program count seats differently. Save this one as `first.blasto`.
+A school is booking bus seats for a trip. Both versions of its booking app count the children. Only one counts the adults riding with them. Save this version as `first.blasto`.
 
 ```blasto
 function seats(kids: u8, adults: u8): u8 {
@@ -50,7 +50,7 @@ function main(): void {
 3
 ```
 
-Copy it to `second.blasto` and change `kids + adults` to `kids`. Both versions pass the existing test.
+Copy it to `second.blasto` and change `kids + adults` to `kids`. Both versions pass the existing test because it checks two children traveling without adults.
 
 ```sh
 target/release/blasto explore first.blasto --function seats --against second.blasto
@@ -64,7 +64,7 @@ test(seats(0, 1) === ?);
 
 ## Keep the example as a test
 
-One adult needs one seat. Give Blasto that answer and ask it to save the example in a new file.
+The school wants a seat for everyone on board. Even if the only rider is an adult, the app must reserve one seat. Give Blasto that answer and ask it to save the example in a new file.
 
 ```sh
 target/release/blasto explore first.blasto --function seats --against second.blasto --expect 'seats(0, 1) === 1' --save-as adult.tests

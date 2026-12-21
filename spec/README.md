@@ -1,6 +1,8 @@
 # Blasto Spec
 
-Two people arrive for a five-seat pottery class. The teacher expects **three seats left**. [The class spec](room.json) saves that decision and the starting count of five. Any language can run these examples. A report for three arrivals must fail the check for two, even if the program happens to give the same answer.
+Two people arrive for a five-seat pottery class. **Three seats are left.** If the app says four, the teacher could let in one person too many.
+
+[The class spec](room.json) records the teacher’s rule in two examples. Start with five seats. After two arrivals, show three. A separate program called a runner tries the examples in your app. Blasto Spec compares the reported inputs and results with the saved examples. It flags a wrong count and rejects a report for three arrivals when the example calls for two.
 
 ## Check a spec with Blasto
 
@@ -216,7 +218,9 @@ Keep the baseline, checker and runner outside the proposed edit. Separate files 
 target/release/blasto spec check spec/room.json --proposal spec/room-proposal.json
 ```
 
-[The question](room-proposal.json) asks what the app should show when all five seats are taken. A valid draft always returns `review-needed` with exit 3. A repeated ID, already covered input or stale revision fails validation. Use this check locally. Keep examples, plans and reports out of AI prompts. Treat question text as untrusted data. Only the owner decides the answer.
+[The question](room-proposal.json) asks what the app should show when all five seats are taken. Five arrivals leave zero seats. The demo says **Class full**. Should a sixth visitor also see an invitation to join a waiting list? This spec can check a seat count. The message needs a separate check.
+
+A valid draft always returns `review-needed` with exit 3. A repeated ID, already covered input or stale revision fails validation. Use this check locally. Keep examples, plans and reports out of AI prompts. Treat question text as untrusted data. Only the owner decides the answer.
 
 ## Review a new rule
 
@@ -226,7 +230,7 @@ Suppose the teacher wants to record that one arrival leaves four seats. [This sa
 target/release/blasto spec check spec/room-candidate.json --against spec/room.json
 ```
 
-Expect exit 3 and two changes, `Changed revision from 1 to 2.` and `Added one (guests=1 → 4).` Even a matching report for all three examples cannot approve this change. The question about a full class remains open. If a person adopts the new revision, prepare fresh measurements and questions for it. An old draft or report is stale.
+Expect exit 3 and two changes, `Changed revision from 1 to 2.` and `Added one (guests=1 → 4).` Even a matching report for all three examples cannot approve this change. The teacher still decides what to show a sixth visitor. If a person adopts the new revision, prepare fresh measurements and questions for it. An old draft or report is stale.
 
 ## Try a shop and a cart
 
@@ -342,7 +346,7 @@ Expect two matching scenarios. [The page runner](measure-class-page.mjs) supplie
 
 For a regression test, use a disposable copy of the Blasto preview. In `examples/check-in/check-in.mjs`, replace `update(guests - 1)` with `update(guests)` in the Undo handler. Rebuild into a fresh file and repeat the comparison. Expect only `morning` step 3 to fail (exit 4). In a separate copy try `#status { opacity: 0 }` in `examples/check-in/room.css`. The runner should stop with exit 1 and no report.
 
-This exercise checks numeric displays. An unavailable button, failed load or nonnumeric message stops measurement without a report. In particular the runner cannot decide what a full room should display. It does not measure persistence, layout or accessibility.
+This exercise checks numeric displays. An unavailable button, failed load or nonnumeric message stops measurement without a report. The sample scenarios stop short of a full class, so they never check the **Class full** message. The runner does not measure persistence, layout or accessibility.
 
 ## File format
 

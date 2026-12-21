@@ -1,12 +1,8 @@
 # Quick start
 
-**Blasto 0.5.0 uses TypeScript-style syntax.** Write `.blasto` files with familiar functions, arrays and objects. The compiler checks your code and turns it into safe Rust. Rust builds a native app or WebAssembly. Running a native app needs neither Node.js nor an AI account.
+Three guests pay $5 each for a tour. Their guide rides free. Your booking app should charge **$15** and reserve **four seats** on the bus. If you reserve one seat per paid ticket, the guide has nowhere to sit.
 
-Check `blasto --version` before you start. Blasto 0.4.0 uses earlier syntax and cannot run these examples. Use [a 0.5.0 package](https://github.com/blasto333/blasto#get-blasto) or [build from source](https://github.com/blasto333/blasto#install-from-source).
-
-You can use the **Blasto** language on its own. Two optional source previews show [how the three projects fit together](https://github.com/blasto333/blasto/blob/main/GOALS.md#how-the-three-projects-fit-together). **Blasto AI** uses saved suggestions to ask about a missing case. **Blasto Spec** checks examples you choose. Start with one rule or check several actions in order. A passing example only covers that case.
-
-Buy three tickets at $5 each. Save this program as `main.blasto`. You give it the price and how many tickets you want. It prints the total.
+Start with the price. Save this Blasto program as `main.blasto`. Give it the price of one ticket and the number of paying guests. It prints the total.
 
 ```blasto
 function total(price: u32, quantity: u32): u32 {
@@ -24,6 +20,25 @@ function main(price: u32, quantity: u32): void {
 
 `main` runs first. It gets `5` and `3` from the command line. Both are whole numbers, so we use `u32`. The `total` function multiplies them and returns a number. `console.log` prints it. The word `void` means `main` has no value to return.
 
+## Run your first file
+
+Install [Rust](https://rustup.rs/) 1.88+, C build tools and a native linker. Use [a Blasto 0.5.0 package](https://github.com/blasto333/blasto#get-blasto) or [build from source](https://github.com/blasto333/blasto#install-from-source). Open a terminal in the folder containing `main.blasto`. Check the version first. Blasto 0.4.0 uses earlier syntax and cannot run these examples.
+
+```sh
+blasto --version
+blasto doctor
+blasto check main.blasto --json
+blasto run main.blasto -- 5 3
+```
+
+`doctor` checks your tools. A successful check prints `{"ok":true}`. The last command prints `15`. The two values after `--` go to `main` in order. Change the quantity to `4` and run it again. You should see `20`. For examples that use `target/release/blasto`, check that your installed version supports the same commands.
+
+To catch a pricing mistake after an edit, add `test(total(5, 3) === 15);` between the functions and run `blasto test main.blasto`. You should see `1 passed, 0 failed`. Now [check the seat count](https://blasto.dev/docs/example-tests.md) for all four riders, including the guide.
+
+You can use the **Blasto** language on its own to [test a saved fix on a copy](https://blasto.dev/docs/#check-a-browser-failure).
+
+Two optional source previews after 0.5.0 show [how the three projects fit together](https://github.com/blasto333/blasto/blob/main/GOALS.md#how-the-three-projects-fit-together). **Blasto AI** uses saved suggestions to raise questions about missing cases. For a tour, an assistant could ask “Does the guide need a seat?” You decide the rule. With **Blasto Spec**, you can record examples and check saved results against them. Each passing check covers only the case you wrote down.
+
 ## Try the website examples
 
 [Run a cart](https://blasto.dev/#examples) and change the quantity. Inputs stay in your browser. The page can run only the three prebuilt examples. You can download the programs and their source. Keep credentials and private data out of them.
@@ -36,22 +51,9 @@ Want your own web page to show **Two rows** for five guests? The [browser exampl
 
 On shared hosting, you can use [CGI](https://github.com/blasto333/blasto/tree/main/examples/browser/cgi) with `--emit=cgi`. If your hosting plan allows native CGI programs, the web server can run the ticket price calculation for each request without giving you administrator access.
 
-## Run your first file
-
-Install [Rust](https://rustup.rs/) 1.88+, C build tools and a native linker. Install [Blasto 0.5.0](https://github.com/blasto333/blasto#get-blasto), then open a terminal in the folder containing `main.blasto`.
-
-```sh
-blasto --version
-blasto doctor
-blasto check main.blasto --json
-blasto run main.blasto -- 5 3
-```
-
-`doctor` checks your tools. A successful check prints `{"ok":true}`. The last command prints `15`. The two values after `--` go to `main` in order. Change the quantity to `4` and run it again. You should see `20`. When a guide uses `target/release/blasto`, you can use the installed `blasto` command instead.
-
-Check the version listed for each [installation option](https://github.com/blasto333/blasto#get-blasto). The [Linux x64 offline SDK](https://blasto.dev/docs/sdk.md) bundles the tools for its own compiler version.
-
 ## Where can I run it?
+
+**Blasto 0.5.0 uses TypeScript-style syntax.** The compiler checks your `.blasto` file and turns it into safe Rust. Rust builds a native app or WebAssembly. A native app runs without Node.js or an AI account. The [Linux x64 offline SDK](https://blasto.dev/docs/sdk.md) bundles the tools for its own compiler version.
 
 You just ran a command-line program. You can also [package a program in Docker](https://github.com/blasto333/blasto/tree/main/examples/docker) or [start a web server](https://blasto.dev/docs/#start-the-server). The [project goals](https://github.com/blasto333/blasto/blob/main/GOALS.md#one-codebase-optimized-for-each-target) cover phone apps and embedded devices, which are still planned.
 
@@ -105,7 +107,7 @@ In the same checkout, run `target/release/blasto examples/remove-item.blasto`. [
 
 [Blasto Bug Rush](https://github.com/blasto333/blasto/tree/main/examples/roblox) is a prompt for Roblox Studio. Fix a roller coaster by choosing how to count its seats. The example includes two tests you can run in Blasto. Roblox uses Luau to run the ride.
 
-With a source build after 0.5.0, [read one ticket from JSON](https://blasto.dev/docs/#read-one-ticket-from-json). The program asks you to check a ticket with a missing seat.
+With a source build after 0.5.0, [read one ticket from JSON](https://blasto.dev/docs/#read-one-ticket-from-json). The first ticket shows `Seat 7`. The second has no seat number, so the program prints `Check your ticket.`
 
 ## How Blasto started
 

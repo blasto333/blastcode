@@ -204,7 +204,7 @@ Use a positive whole number of milliseconds. The same flag works when starting a
 
 **Local experiment.** Use a real terminal on Linux, Node.js 22+, Rust with `wasm32-wasip1` and the current checkout. Use only trusted examples with made-up data. This is a separate local server. It cannot update an existing service.
 
-Three guests and one staff member need four seats. The [example](https://github.com/blasto333/blasto/blob/main/examples/repair/seats.blasto) counts only the guests. A saved reply suggests `guests + staff`. Start the experiment from the repository root.
+The [tour booking example](https://github.com/blasto333/blasto/blob/main/examples/repair/seats.blasto) counts only the three paying guests. The guide rides free but still needs a seat. To reserve all four seats, a saved reply suggests `guests + staff`. Start the experiment from the repository root.
 
 ```sh
 rustup target add wasm32-wasip1
@@ -214,7 +214,9 @@ target/release/blasto serve examples/repair/seats.blasto --live-hotfix \
   --hidden-tests examples/repair/seats.tests
 ```
 
-Blasto reproduces the failure and checks the saved change with the original tests and an extra group on native and WebAssembly builds. No model is called. The terminal shows the calculation before and after. The server starts with the original, incorrect count.
+Blasto reproduces the failure and tests the saved change on native and WebAssembly builds without calling a model. The extra test in `seats.tests` checks that four guests and two guides get six seats. This catches a shortcut like adding one seat to every group with a guide.
+
+The terminal shows the calculation before and after. The server starts with the original, incorrect count.
 
 1. Review the change. Type `approve` in the server terminal to try it on every twentieth valid request for `/seats`.
 2. From a second Bash terminal, send twenty requests with the command below. Expect nineteen answers of `3` followed by one answer of `4`.

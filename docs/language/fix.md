@@ -171,7 +171,9 @@ The [connection guide](https://blasto.dev/docs/connect.md) shows when to use `--
 
 ## Check a browser failure
 
-**Example from the repository.** Three guests and a guide need four seats. A browser test sees three. The [browser repair example](https://github.com/blasto333/blasto/tree/main/examples/browser-repair) takes the counts from a Selenium or Playwright test and tries them on a copy of the program. Keep page contents, addresses and logs out of the report.
+**Example from the repository.** The tour booking page shows three seats for three paying guests and a guide. The guide rides free but needs a seat, so your browser test expects four. The program’s own test covers two guests traveling without a guide. It passes even when the calculation ignores staff.
+
+The [browser repair example](https://github.com/blasto333/blasto/tree/main/examples/browser-repair) takes the counts from a Selenium or Playwright test and adds the failing case to a copy of the program. Keep page contents, addresses and logs out of the report.
 
 Both native and WebAssembly builds must give the same wrong answer. The example checks a saved reply offline and writes a separate candidate. Only choosing `--model` requests a new suggestion. Review the change and run the original browser test against the candidate. Your source and tests stay in place.
 

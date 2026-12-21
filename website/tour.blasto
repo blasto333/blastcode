@@ -1,0 +1,4 @@
+/// Count one seat for each guest and guide, even when guides ride free.
+export function seats(guests: u32, staff: u32): u32 {
+    return guests + staff;
+}

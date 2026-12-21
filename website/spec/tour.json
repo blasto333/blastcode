@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "operation": "website.tour.seats.v1",
+  "revision": 1,
+  "purpose": "Count one seat for everyone riding on the tour bus.",
+  "inputs": {
+    "guests": { "min": 0, "max": 4, "unit": "guests" },
+    "staff": { "min": 0, "max": 2, "unit": "guides" }
+  },
+  "output": { "min": 0, "max": 6, "unit": "seats" },
+  "examples": [
+    { "id": "one-guide", "rule": "Three paying guests and a guide who rides free need four seats.", "inputs": { "guests": 3, "staff": 1 }, "expected": 4 },
+    { "id": "two-guides", "rule": "Four guests and two guides need six seats.", "inputs": { "guests": 4, "staff": 2 }, "expected": 6 },
+    { "id": "guests-only", "rule": "Two guests riding alone need two seats.", "inputs": { "guests": 2, "staff": 0 }, "expected": 2 }
+  ]
+}

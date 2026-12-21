@@ -1,6 +1,8 @@
 # Test the examples in your documentation
 
-Three guests and one staff member need four seats. Write the example above the function so anyone reading the code can see what it should do. Blasto can check that example for you.
+Your tour bus has three paying guests and a guide who rides free. Booking three seats would leave the guide behind. Your rule is **one seat per rider**.
+
+Count the guide as `staff`. Write the expected total of four above the function so the next person who changes the calculation can check it.
 
 Build from the latest checkout with `cargo build --release --locked`. Save this file as `tickets.blasto`.
 
@@ -46,3 +48,5 @@ target/release/blasto test tickets.blasto --doc --target wasm32-wasip1 --json
 ```
 
 Expect `"ok":true` and one test. If the answer is wrong, the report includes the original comment line. Add `--coverage` to count helper calls or `--release` to optimize the test build. The current Docker SDK does not support `--doc` with `--isolate`.
+
+What if someone changes the calculation to `guests + 1`? The first test still passes. Add `/// test(seats(4, 2) === 6);` just below the first test and run `target/release/blasto test tickets.blasto --doc` again. Four guests and two guides need six seats. The shortcut gives them only five.
