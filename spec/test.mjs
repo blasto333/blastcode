@@ -374,8 +374,7 @@ test("all four website reports can fail together without losing a target or an e
     expected.push({ operation: report.operation, revision: 1, file: "valid", report: single.state,
       target, passed, failed: single.failed, skipped: [] });
   }
-  assert.deepEqual(together(4, ...rules), expected);
-  assert.deepEqual(together(4, ...rules.toReversed()), expected.toReversed());
+  checkBothOrders(4, rules, expected);
 
   // A late error invalidates the entire greeting, including the earlier wrong answer.
   const greeting = read("website/greeting-results.json");
@@ -402,6 +401,11 @@ function singleWebsiteCheck(code, args) {
   if (code === 0) assert.equal(single.examples, ids.length);
   const failed = single.failed ?? [];
   return { ...item, passed: ids.filter(id => !failed.includes(id)), failed, skipped: [] };
+}
+
+function checkBothOrders(code, rules, expected) {
+  assert.deepEqual(together(code, ...rules), expected);
+  assert.deepEqual(together(code, ...rules.toReversed()), expected.toReversed());
 }
 
 function checkTwoCarts(browserFailure) {
@@ -460,11 +464,7 @@ test("the other cart and WASI still fail after one cart is fixed and the greetin
   const invalid = { ...skipped, target: worker.target, report: run(1, ...greeting).state,
     message: "Check this report separately with --results and --target." };
   const mixed = rules.with(1, greeting);
-  function checkBothOrders(code, expected) {
-    assert.deepEqual(together(code, ...mixed), expected);
-    assert.deepEqual(together(code, ...mixed.toReversed()), expected.toReversed());
-  }
-  checkBothOrders(1, checks.with(1, invalid));
+  checkBothOrders(1, mixed, checks.with(1, invalid));
 
   // With no report requested, only the three mismatches affect the exit code.
   const draft = [rules[1][0]];
@@ -478,18 +478,18 @@ test("the other cart and WASI still fail after one cart is fixed and the greetin
   assert.deepEqual(single, { state: "examples-match", target: "blasto-browser", examples: 4 });
   const corrected = checks.with(-1, { ...checks.at(-1), report: single.state,
     passed: ["three", "empty", "free", "four"], failed: [] });
-  checkBothOrders(1, corrected.with(1, invalid));
+  checkBothOrders(1, mixed, corrected.with(1, invalid));
 
   // A file with a bad final ID still leaves all four greetings unchecked.
   const bad = read("website/greeting-results.json");
   bad.results.at(-1).id = "private-id";
   writeFileSync(greetingFile, JSON.stringify(bad));
   assert.equal(run(1, ...greeting).state, invalid.report);
-  checkBothOrders(1, corrected.with(1, invalid));
+  checkBothOrders(1, mixed, corrected.with(1, invalid));
 
   copyFileSync(join(here, "website/greeting-results.json"), greetingFile);
   assert.deepEqual(run(0, ...greeting), { state: worker.report, target: worker.target, examples: 4 });
-  checkBothOrders(4, corrected);
+  checkBothOrders(4, mixed, corrected);
 });
 
 test("a missing cart price and an omitted greeting leave both tour failures visible", () => {
@@ -665,7 +665,7 @@ function websiteDrafts() {
     sample(plans[4], ({ requests }) => Math.min(1, requests)),
   ];
   const targets = ["blasto-browser", "blasto-worker", "blasto-native", "blasto-native", "blasto-native"];
-  const saveReport = i => write(reports[i], "private-" + i + ".json");
+  const saveReport = (i, report = reports[i]) => write(report, "private-" + i + ".json");
   const rules = files.map((file, i) => [file, "--results", saveReport(i), "--target", targets[i]]);
   return { files, plans, reports, targets, saveReport, rules };
 }
@@ -728,13 +728,9 @@ test("eight reports keep cart, tour and restaurant failures separate as missing 
   const seats = read("website/tour-blasto-wasi.json");
   const wasi = website("tour", write(seats, "private-wasi.json"), "blasto-wasi");
   const rules = [offline, greeting, native, wasi, browser, reserve, build, table];
-  function check(code, expected) {
-    assert.deepEqual(together(code, ...rules), expected);
-    assert.deepEqual(together(code, ...rules.toReversed()), expected.toReversed());
-  }
   const matched = rules.map(rule => singleWebsiteCheck(0, rule));
   assert.equal(matched.flatMap(item => item.passed).length, 29);
-  check(0, matched);
+  checkBothOrders(0, rules, matched);
 
   reports[0].results.find(row => row.id === "free").actual = 1;
   saveReport(0);
@@ -745,20 +741,56 @@ test("eight reports keep cart, tour and restaurant failures separate as missing 
   const wrong = matched.with(0, singleWebsiteCheck(4, offline))
     .with(3, singleWebsiteCheck(4, wasi)).with(6, singleWebsiteCheck(4, build));
   assert.deepEqual(wrong.map(item => item.failed), [["free"], [], [], ["one-guide"], [], [], ["pending"], []]);
-  check(4, wrong);
+  checkBothOrders(4, rules, wrong);
 
   // A bad final ID hides the earlier pending failure until this report is valid again.
   const bad = structuredClone(reports[3]);
   bad.results.at(-1).id = "private-id";
-  writeFileSync(build[2], JSON.stringify(bad));
+  saveReport(3, bad);
   rmSync(greeting[2]);
   const missing = wrong.with(1, singleWebsiteCheck(1, greeting));
-  check(1, missing.with(6, singleWebsiteCheck(1, build)));
+  checkBothOrders(1, rules, missing.with(6, singleWebsiteCheck(1, build)));
 
   saveReport(3);
-  check(1, missing);
+  checkBothOrders(1, rules, missing);
   saveReport(1);
-  check(4, wrong);
+  checkBothOrders(4, rules, wrong);
+});
+
+test("eight reports keep both cart failures visible when Reserve and build reports are swapped", () => {
+  const { rules: firstFive, checks } = checkTwoCarts("empty");
+  const { rules: [, , reserve, build, table], reports, saveReport } = websiteDrafts();
+  const [, , reserveReport, buildReport] = reports;
+  const rules = [...firstFive, reserve, build, table];
+  buildReport.results.find(row => row.id === "pending").actual = 1;
+  saveReport(3);
+  const expected = [...checks, singleWebsiteCheck(0, reserve),
+    singleWebsiteCheck(4, build), singleWebsiteCheck(0, table)];
+  assert.deepEqual(expected[6].failed, ["pending"]);
+  checkBothOrders(4, rules, expected);
+
+  // Keep both paths fixed. The same target and row count cannot identify a rule.
+  saveReport(2, buildReport);
+  saveReport(3, reserveReport);
+  const badReserve = singleWebsiteCheck(1, reserve);
+  const badBuild = singleWebsiteCheck(1, build);
+  checkBothOrders(1, rules, expected.with(5, badReserve).with(6, badBuild));
+
+  saveReport(2);
+  checkBothOrders(1, rules, expected.with(6, badBuild));
+  saveReport(2, buildReport);
+  saveReport(3);
+  checkBothOrders(1, rules, expected.with(5, badReserve));
+
+  // Even the right build report must be skipped if its last input is stale.
+  saveReport(2);
+  const stale = structuredClone(buildReport);
+  stale.results.at(-1).inputs.approved = 0;
+  saveReport(3, stale);
+  assert.deepEqual(singleWebsiteCheck(1, build), badBuild);
+  checkBothOrders(1, rules, expected.with(6, badBuild));
+  saveReport(3);
+  checkBothOrders(4, rules, expected);
 });
 
 test("validate all group options first and isolate unreadable or unsupported rules", () => {

@@ -206,13 +206,13 @@ The offline cart still charges for a free item and the WASI tour still misses a 
 
 Extend the [five-report command](#check-two-carts-alongside-the-greeting-and-both-tours) with three more `--also` entries for `website/spec/growth-reserve.json`, `website/spec/growth-build.json` and `website/spec/steakhouse.json`. Pair each with its own `--results` and `--target` from one [restaurant column](#include-the-restaurant). Eight reports fill the group.
 
-Try the [offline test](test.mjs) with Node 24 and the source build. It uses copies of sample data and synthetic restaurant results. No app build starts.
+Try the [offline tests](test.mjs) with Node 24 and the source build. They use copies of sample data and synthetic restaurant results. No app build starts.
 
 ```sh
 BLASTO_SPEC_TEST_CLI=target/release/blasto node --test --test-name-pattern="eight reports" spec/test.mjs
 ```
 
-Expect one passing test. It compares each report alone with the group in both orders. All 29 examples pass before the test introduces the three mistakes.
+Expect two passing tests. Both compare each report alone with the group in both orders. In the first test, all 29 examples pass before the test introduces the three mistakes.
 
 | What the checker can read | Passed | Failed | Skipped | Exit |
 | --- | ---: | ---: | ---: | ---: |
@@ -221,6 +221,21 @@ Expect one passing test. It compares each report alone with the group in both or
 | Greeting restored too | 26 | 3 | 0 | 4 |
 
 The first row still shows `free` for the offline cart and `one-guide` for WASI. All four build examples stay skipped until the last ID is valid. Then `pending` fails again. Restoring the greeting brings back four passes.
+
+#### Swap the Reserve and build reports
+
+The second test starts with fresh copies. Both carts now make mistakes. The offline cart charges for a free item (`free`), the browser charges for an empty cart (`empty`) and WASI still misses a guide (`one-guide`).
+
+Swap the two restaurant reports with four examples each. Both say `blasto-native`, but each belongs to a different rule. The checker skips all eight examples and still shows the three failures above.
+
+| Reports back in the right place | Passed | Failed | Skipped | Exit |
+| --- | ---: | ---: | ---: | ---: |
+| Neither | 18 | 3 | 8 | 1 |
+| Reserve only | 22 | 3 | 4 | 1 |
+| Build only | 21 | 4 | 4 | 1 |
+| Both | 25 | 4 | 0 | 4 |
+
+The build report shows a fourth failure, `pending`. If the final example uses the wrong approval input, the checker skips the entire build report again. A skipped example tells you nothing about whether the app passed.
 
 ### Check both builds when the greeting report is missing
 

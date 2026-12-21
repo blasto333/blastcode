@@ -6,6 +6,16 @@
 
 Five people fit in the pottery class. The teacher wants three seats left after two arrivals. Someone can implement that in Blasto or another language. Both should pass the same examples. When someone asks about the fifth arrival, keep the question open until the teacher answers.
 
+### Swap the Reserve and build reports
+
+[Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-spec-swapped-reports) · Blasto, Spec and AI started at `a38c793243e71df7890dbcdcc5521b1c74bfa9d0`. Both peers stayed at that base for these checks.
+
+[Swap two reports](../../spec/README.md#swap-the-reserve-and-build-reports) with four examples each on the same target. The group skips all eight examples (exit 1). The offline cart still fails `free`, the browser cart fails `empty` and WASI fails `one-guide`. Restore either file and only the other four examples stay skipped. The build report fails `pending` once restored. A stale final input hides that failure until the report is valid again. With both files restored, 25 examples pass and four fail (exit 4). Neither checker needed changes.
+
+Linux, Node 24.22.3, Python 3.12.14 and the local release build. Passed `node --test spec/test.mjs` (52), `BLASTO_SPEC_TEST_CLI=target/release/blasto node --test spec/test.mjs` (73) and `git diff --check`. A separate replay reversed the rows, charged for a free item in both carts and tried both restaurant targets. The checkers agreed on 160 individual outcomes, 60 groups in three orders and six rejections of a ninth rule. Group summaries omitted paths, inputs and totals. Python matched both pottery examples. The class revision and three proposals still need review (exit 3). Synthetic reports cannot establish which app ran.
+
+**For Blasto** — can the packaged checker keep both cart failures visible through the swap? **For AI** — can an explanation distinguish a skipped build from a failed `pending` example without quoting inputs? **Next for Spec** — check a stale report for just one of the two carts alongside a missing restaurant report. Restore each in turn. Keep video playback open.
+
 ### Check all eight reports
 
 [PR and checks](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-spec-eight-reports) · Blasto, Spec and AI at `12684f1f8267a0c54486c9dd878eca9c45947ef4`.
