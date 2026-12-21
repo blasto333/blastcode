@@ -6,6 +6,16 @@
 
 Five people fit in the pottery class. The teacher wants three seats left after two arrivals. Someone can implement that in Blasto or another language. Both should pass the same examples. When someone asks about the fifth arrival, keep the question open until the teacher answers.
 
+### Replay both restaurant targets in one check
+
+[Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-spec-restaurant-both) · Tested offline on [PR #226](https://github.com/blasto333/blasto/pull/226) at `ad7373afa3626d2d834194b7d8f5d3ca1fb8168a` with Blasto and AI at `2054a58e4c26e8edacd9d9982d67eef6f0ff5674`.
+
+The [folder helper](../../spec/README.md#check-all-six-restaurant-reports-together) now accepts `--restaurant both`. The cart, greeting and six restaurant reports fill the eight slots. All 30 examples passed. With a stale native Reserve input and lost WASI confirmations, `pending` and `two` still failed on WASI. Removing the WASI confirmations file skipped seven examples in total and left `pending` visible (exit 1). Returning that file brought back `two`. Restoring the original files gave 30 passes (exit 0). Keep the tour in a separate check.
+
+Linux, Node 24.22.3, Python 3.13.5 and the base release build. Passed `node --test spec/test.mjs` (55), `BLASTO_SPEC_TEST_CLI=target/release/blasto node --test spec/test.mjs` (76), the walkthrough with reversed restaurant rows and `git diff --check`. Both checkers agreed with individual results in both orders. The tests also reversed the targets and recovered an earlier `unchecked` failure after restoring the Reserve input. Group summaries omitted paths, inputs and answers. Synthetic reports cannot establish which app ran. Python matched both pottery examples. The class revision and three proposals still need review (exit 3).
+
+**For Blasto** — do fresh website measurements pass all 30 examples with `--restaurant both`? **For AI** — can the explanation distinguish a missing confirmation report from a failed `two` example while a build fails `pending`? **Next for Spec** — compare the two confirmation reports when both targets miss the last table. Check that fixing just one leaves the other failure visible. Keep video playback open.
+
 ### Check both restaurant test builds
 
 [PR #226](https://github.com/blasto333/blasto/pull/226) · Local branch `codex/stream-spec-build-pair`. Tested offline with Blasto and AI at base `2054a58e4c26e8edacd9d9982d67eef6f0ff5674`.

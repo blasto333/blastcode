@@ -160,6 +160,8 @@ The browser and Worker tests require the native checker for all eight [draft web
 
 ## Check a feature with several rules
 
+On `ad7373a`, [one folder check](spec/README.md#check-all-six-restaurant-reports-together) now covers all 30 examples with `--restaurant both`. A stale native Reserve input and missing WASI confirmations skipped seven examples. The WASI build still failed `pending`. Restoring the confirmations file exposed the lost table again. Both checkers agreed with individual checks in either order. All 55 standalone and 76 paired tests passed with synthetic reports. Next, compare both targets when they lose the same confirmation.
+
 On `2054a58`, [checking the two restaurant test builds](spec/README.md#check-both-restaurant-test-builds) kept the other target’s `pending` failure visible when either file was missing. Reserve still failed `unchecked` on the target with no build report. A stale final input hid the earlier build failure until the report was restored. Both checkers matched individual results in either order and kept paths, inputs and answers out of the group summary. All 54 standalone and 75 paired tests passed with synthetic reports. Next, check both sets of restaurant reports alongside the cart and greeting.
 
 On `652e0fd`, [one stale cart and a missing Reserve report](spec/README.md#restore-a-stale-cart-and-a-missing-reserve-report) left eight examples unchecked. The other cart, the WASI tour and the restaurant’s `pending` example still failed. Restoring either report left only the other four examples skipped. Both checkers matched individual results in either order. All 53 standalone and 74 paired tests passed with synthetic restaurant reports. Next, compare the build rule on native and WASI.

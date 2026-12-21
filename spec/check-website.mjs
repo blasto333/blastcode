@@ -82,7 +82,7 @@ function inspect({ name, operation, target }, report) {
 
 function usage() {
   console.error("Usage: node spec/check-website.mjs [--cart REPORT] [--greeting REPORT]\n" +
-    "       node spec/check-website.mjs --reports DIR [--restaurant blasto-native|blasto-wasi]\n" +
+    "       node spec/check-website.mjs --reports DIR [--restaurant blasto-native|blasto-wasi|both]\n" +
     "       node spec/check-website.mjs --reports DIR --tour blasto-native|blasto-wasi|both\n" +
     "       node spec/check-website.mjs --compare-tour DIR\n" +
     "       node spec/check-website.mjs --compare-cart OFFLINE_DIR BROWSER_DIR");
@@ -125,9 +125,8 @@ export function agreedSummary(native, reference, count = 5) {
 
 function replay(args) {
   const [, path, flag, selected] = args;
-  const bothTours = flag === "--tour" && selected === "both";
   const withTarget = args.length === 4 && ["--restaurant", "--tour"].includes(flag) &&
-    (builds.includes(selected) || bothTours);
+    (builds.includes(selected) || selected === "both");
   if (!path?.trim() || path.startsWith("--") || (args.length !== 2 && !withTarget)) usage();
   const folder = resolve(path);
   try {
@@ -144,17 +143,19 @@ function replay(args) {
     if (target) inputs.push("--results", join(folder, filename), "--target", target);
   }
   for (const { name, target } of rules) add(name, target, name + "-results.json");
+  const targets = selected === "both" ? builds : [selected];
   if (flag === "--tour") {
-    const targets = bothTours ? builds : [selected];
     for (const target of targets) add("tour", target, "tour-" + target + ".json");
     return checkBoth(inputs, rules.length + targets.length);
   }
 
   // The default still lists the three restaurant rules as skipped.
-  add("growth-reserve", selected, selected + "-reserve.json");
-  add("growth-build", selected, selected + "-build.json");
-  add("steakhouse", selected, selected + ".json");
-  return checkBoth(inputs, 5);
+  for (const target of targets) {
+    add("growth-reserve", target, target + "-reserve.json");
+    add("growth-build", target, target + "-build.json");
+    add("steakhouse", target, target + ".json");
+  }
+  return checkBoth(inputs, rules.length + 3 * targets.length);
 }
 
 export function runCheckers(inputs) {
