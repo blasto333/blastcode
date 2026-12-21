@@ -6,6 +6,8 @@
 
 The [homepage](../../website/home.blasto) follows the same trip as the repair walkthrough. A guide rides free but still needs a seat. Compare [three groups](../../website/spec/tour.json) against the actual calculation with `node website/test-tour.mjs`.
 
+**December 21 daily update.** On `4ec45c3`, the [new entry](../../website/updates.json) covers [the missing guide count](https://github.com/blasto333/blasto/pull/187) through `2026-12-21T12:01:16Z`. The update tests and date check passed. Check the dated page and RSS together in the site build. The vision still describes Blasto Vibe as a planned self-hosted workspace.
+
 ### Choose the first ride
 
 Starting from shared base `f502fc60ddcd1a16b29638cf096a71f8e4135f35`, run `node ai/tour.mjs round open open --first return` to ask about the way back. Omit the option or use `--first outward` to ask about the way out. The [local choice](../../ai/README.md#choose-which-ride-to-discuss-first) breaks a tie only after both saved replies pass validation. Keep the outward state first in the command. Either decision can wait. Neither the order nor the answers enter the prompts. They still use 266 and 265 UTF-8 bytes including newlines.

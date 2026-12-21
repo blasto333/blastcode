@@ -1,5 +1,12 @@
 [
   {
+    "through": "2026-12-21T12:01:16Z",
+    "topic": "Blasto Spec",
+    "title": "Are four seats enough for the ride home?",
+    "summary": "Four guests ride to the museum with a guide. The booking app shows four seats for the ride home. Did the operator confirm that zero guides are riding back, or did someone leave the box blank? We removed the guide count from a test report and kept the total at four. Blasto Spec’s source preview flagged the missing count so the operator can check before booking.",
+    "pr": 187
+  },
+  {
     "through": "2026-12-20T21:10:17Z",
     "topic": "Blasto Spec",
     "title": "We rebuilt a seat counter without seeing its code",
