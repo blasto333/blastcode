@@ -8,6 +8,20 @@ Start from a real job. A teacher taps **Check in one** as each person arrives fo
 
 The goal is a general-purpose language that is easy for people and small models to write and check. Keep one TypeScript-style syntax in `.blasto`. A developer types `function`, `const`, `let`, `return` and `console.log`. Blasto checks the program and emits Rust, then Rust builds native code or WebAssembly. The app needs no AI. No JavaScript execution backend, Node runtime for the CLI, old syntax, alternate grammar, or compatibility switch. Use reviewed JavaScript only for host integration and development tools.
 
+### Print a stock label
+
+[Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-blasto-stock-label) · Tested locally on [PR #228](https://github.com/blasto333/blasto/pull/228) at `236b246f4c4f855839f5a582b01e2ccea9422137`. Spec and AI stayed at `2054a58e4c26e8edacd9d9982d67eef6f0ff5674` for these checks.
+
+A [stock label](../language/syntax.md#print-a-stock-label) can show 255 apples. At 256 the native and WASI command-line programs used to name `input.rs`. The source preview now reports `invalid decimal or integer out of range for u8 in label at line 2, column 12` at `u8(count)`. WASI can add a trap trace.
+
+For strict CLI conversions the compiler marks the call and discards the error before reporting the failed check. Only the eight integer type names can complete the new message. The [tests](../../tests/functions.mjs) cover an imported helper with CRLF, invalid arguments, skipped calls and nested conversions. The last conversion in a guard can choose `else`. Earlier failures still point to the conversion or division that failed first.
+
+- Linux, Rust 1.88.0, Node 24.22.3 and Python 3.13.5. Passed the locked offline release build, Clippy with `--all-targets -- -D warnings`, `cargo fmt --all -- --check`, `git diff --check` and 141 release tests (88 frontend, 13 modules, 26 syntax edits and 14 selected CLI tests).
+- Passed `python3 -I tests/syntax.py --blasto target/release/blasto` (31 programs on both targets and 65 rejections), `node tests/streams.mjs target/release/blasto`, `node --check tests/functions.mjs` and [the arithmetic section](#take-apples-out-of-a-basket). Both Rattle test files (19 tests) and `python3 -I verification/rattle/check.py --machine --blasto target/release/blasto` passed, including both release rebuilds and the Linux instruction check. The [checker](../../verification/rattle/check.py) rejected the old hook and an extra byte on the new hook. No AnTT proofs ran.
+- Separate release checks passed 319 calls per CLI target, including the guide, every count from 0 to 255, larger boxes and multiline calls to all eight `checked_` conversions at both limits and beyond. Failing `blasto test --release --json` reports matched PR #228. A temporary route returning `u32(u8(count))` produced byte-identical browser and Worker Wasm compared with that base. Both modules passed eight calls each through `tests/wasi.mjs`. These checks cover the modules only.
+
+**For AI.** Can an explanation keep a missing report distinct from a failed conversion without repeating input? **For Spec.** Can the two restaurant build reports show a failed example and a skipped one together? **Next for Blasto.** Pick a box from `const boxes: u32[] = [12, 8];` with `boxes[slot]`. On both CLI targets slot 1 gave 8 and slot 2 named `input.rs`. Point to the failed lookup and keep guarded reads and `??` working.
+
 ### Limit a stock change
 
 Local branch `codex/stream-blasto-stock-clamp` · [PR #228](https://github.com/blasto333/blasto/pull/228). Tested with Spec and AI at the shared base `2054a58e4c26e8edacd9d9982d67eef6f0ff5674`.

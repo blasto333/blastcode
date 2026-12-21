@@ -224,7 +224,7 @@ impl<'a> Parser<'a> {
                 if self.rest.starts_with(')') {
                     return Ok(format!("{converted}.ok()"));
                 }
-                Self::require_integer(ty, &converted)
+                self.require_integer(receiver_start, ty, &converted)
             } else {
                 self.primary(depth)?
             }
@@ -413,8 +413,15 @@ impl<'a> Parser<'a> {
         }
     }
 
-    fn require_integer(ty: &str, converted: &str) -> String {
-        format!("{converted}.expect(\"invalid decimal or integer out of range for {ty}\")")
+    fn require_integer(&self, offset: usize, ty: &str, converted: &str) -> String {
+        let message = format!("invalid decimal or integer out of range for {ty}");
+        if self.cli_function.is_some() {
+            // Put expect itself at the marked column, even if its argument
+            // contains another marked call. Discard the conversion error.
+            let call = format!("Option::<{ty}>::expect({converted}.ok(), \"{message}\")");
+            return self.mark_operator(offset, call);
+        }
+        format!("{converted}.expect(\"{message}\")")
     }
 
     // Parentheses and signs can surround a single literal. Keep it intact
@@ -517,7 +524,7 @@ impl<'a> Parser<'a> {
         let name = self.ident()?;
         if let Some(ty) = conversion(name) {
             let converted = self.integer_conversion(ty, depth + 1)?;
-            return Ok(Self::require_integer(ty, &converted));
+            return Ok(self.require_integer(self.source.len() - start.len(), ty, &converted));
         }
         if self.mode != Mode::Replacement && matches!(name, "true" | "false") {
             return Ok(name.to_owned());

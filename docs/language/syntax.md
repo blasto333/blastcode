@@ -1236,6 +1236,26 @@ function main(): void {
 
 `u32(delivery)` and `checked_u32(delivery)` both check that the value fits. For example, converting a negative number to `u32` fails. Overflow, division or remainder by zero, and invalid conversions can stop compilation or execution even with `--release`.
 
+### Print a stock label
+
+A box holds 12 apples. The shop counts them with a `u16`, but the label printer takes a `u8`. Use `u8(count)` to check that the count fits.
+
+```blasto
+function label(count: u16): u8 {
+    return u8(count);
+}
+
+function main(): void {
+    console.log("Apples ", label(12));
+}
+```
+
+```output
+Apples 12
+```
+
+**Source preview after 0.5.0.** Try `label(255)`. That is the largest count the printer accepts. With `label(256)`, native and WASI command-line programs report `invalid decimal or integer out of range for u8 in label at line 2, column 12`. The message points to `u8` and leaves out the count. To handle a larger box yourself, use a guard such as `if (const small = u8(count))` and choose what to do in `else`.
+
 ### Turn a number into text
 
 **Source preview after 0.5.0.** Turn seat number 7 into the text `"7"` so you can add it to a label.
