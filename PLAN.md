@@ -27,6 +27,8 @@ Keep the language useful on its own. Let people check apps written in different 
    The [Spec preview](https://github.com/blasto333/blasto/pull/137) can send just the calls and limits to Blasto and Python programs. Check each version 2 report against the chosen target, exact inputs and units. Keep checking the older version 1 input mapping separately until both projects agree to retire it.
 3. **Blasto AI** ranks [saved suggestions](ai/README.md) locally. Check that it picks at most one question, skips covered or deferred inputs even under another name and stays quiet when nothing needs review. Keep approved answers and app results out of the prompt. Append a synthetic private note to the class purpose and try the shop description in its place. Both must fail with empty output and no copy of the text in the error. Measure whether a question helped the owner separately from whether its format was valid.
 
+   The [offline map comparison](ai/README.md#ask-a-question-without-sharing-the-app) checks two public functions. Require the same prompt within 512 bytes for a live lookup and a verified snapshot. Count wanted questions, wrong choices, missed questions and correct silences separately. Repeat on new tasks before changing the priorities.
+
 From the repository root, use Node 24 to ask about the fifth guest without calling a model.
 
 ```sh
