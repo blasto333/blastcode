@@ -18,6 +18,10 @@ function explain(status, spec, target, ...reports) {
     return path;
   });
   if (target) files.splice(1, 0, "--target", target);
+  return invoke(status, ...files);
+}
+
+function invoke(status, ...files) {
   const run = spawnSync(process.execPath, [cli, ...files], { cwd, encoding: "utf8", timeout: 15000, env: {} });
   if (run.error) throw run.error;
   assert.ok(!(run.stdout + run.stderr).includes(secret));
@@ -25,11 +29,71 @@ function explain(status, spec, target, ...reports) {
   if (status === 1) {
     assert.equal(run.stdout, "");
     assert.ok(run.stderr.trim());
+    if (files[0] === "--compare-cart" && files.length === 3) {
+      assert.equal(run.stderr, "Cannot compare carts. Check both reports and the local Blasto release build.\n");
+    }
   } else {
     assert.equal(run.stderr, "");
     assert.ok(run.stdout.trim());
   }
   return run.stdout;
+}
+
+// Use two separate copies, even when the reported totals agree.
+function checkCarts() {
+  const cart = sample("website/cart-results");
+  function save(report) {
+    const dir = mkdtempSync(join(cwd, secret + " "));
+    if (report !== undefined) {
+      const text = typeof report === "string" ? report : JSON.stringify(report);
+      writeFileSync(join(dir, "cart-results.json"), text);
+    }
+    return dir;
+  }
+  function changed(charges) {
+    const copy = structuredClone(cart);
+    for (const row of copy.results) row.actual = charges[row.id] ?? row.actual;
+    return copy;
+  }
+  const compare = (status, ...args) => invoke(status, "--compare-cart", ...args);
+  const correct = save(cart);
+  const bad = changed({ free: 4294967295 });
+  const first = save(bad);
+  bad.results.reverse();
+  const text = JSON.stringify(bad);
+  const atLimit = text + " ".repeat(65536 - Buffer.byteLength(text));
+  assert.equal(compare(0, correct, save(cart)), "Both reports match all four cart examples.\n");
+  assert.equal(compare(4, first, save(atLimit)),
+    "Free items (free) · Both reports show the same wrong total.\n");
+
+  const left = "The first report fails. The second matches.\n";
+  const right = "The first report matches. The second fails.\n";
+  assert.equal(compare(4, first, correct), "Free items (free) · " + left);
+  assert.equal(compare(4, correct, first), "Free items (free) · " + right);
+  const a = save(changed({ three: 87654, free: 98765, four: 54321 }));
+  const b = save(changed({ empty: 99999, free: 87654 }));
+  const conflict = "Free items (free) · Both reports show different wrong totals.\n";
+  for (const [one, two, x, y] of [[a, b, left, right], [b, a, right, left]]) {
+    assert.equal(compare(4, one, two), "Three items (three) · " + x + "Empty cart (empty) · " + y +
+      conflict + "Four items (four) · " + x);
+  }
+
+  // A late error must suppress even a real failure in the other report.
+  const stale = structuredClone(cart);
+  stale.results.at(-1).inputs.price = 54321;
+  for (const invalid of [
+    undefined, stale, { ...cart, target: "blasto-worker" }, { ...cart, revision: 2 },
+    { ...cart, command: secret }, { ...cart, results: cart.results.slice(1) },
+    changed({ free: 4294967296 }), atLimit + " ", "{" + secret,
+    text.replace('"version":2', '"version":2,"version":2'),
+  ]) {
+    const missing = save(invalid);
+    compare(1, first, missing);
+    compare(1, missing, first);
+  }
+  compare(1, first, first);
+  compare(1, first);
+  compare(1, first, correct, secret);
 }
 
 function measured({ operation, revision, inputs, output, examples }, target, values) {
@@ -83,7 +147,8 @@ try {
   assert.match(swapped, /item 3.*no known price.*0 cents.*Mismatch/);
   absent.actual = null;
   explain(1, catalog, "python", prices);
-  console.log("Checked explanations by input, report order, target, privacy and missing prices.");
+  checkCarts();
+  console.log("Checked explanations by input, report order, target, privacy, missing prices and cart failures.");
 } finally {
   rmSync(cwd, { recursive: true, force: true });
 }

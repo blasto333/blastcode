@@ -8,6 +8,18 @@ The [homepage](../../website/home.blasto) follows the same trip as the repair wa
 
 **December 21 daily update.** On `4ec45c3`, the [new entry](../../website/updates.json) covers [the missing guide count](https://github.com/blasto333/blasto/pull/187) through `2026-12-21T12:01:16Z`. The update tests and date check passed. Check the dated page and RSS together in the site build. The vision still describes Blasto Vibe as a planned self-hosted workspace.
 
+### Which cart still charges for free items?
+
+[PR and checks](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-ai-cart-explanation) · Tested with Blasto and Spec at the shared base `12684f1f8267a0c54486c9dd878eca9c45947ef4`.
+
+Try [two copies of the sample report](../../ai/README.md#which-cart-still-charges-for-free-items) with `node ai/explain.mjs --compare-cart "$first" "$second"`. Both fail `free` even when `different` is empty. Restore the second copy and the first still fails. Swap folders and the second fails. All three commands exit 4. When both match the draft, the command exits 0.
+
+The [local explanation](../../ai/cart.mjs) uses both failure lists from Spec’s checked comparison. It distinguishes equal wrong totals from different wrong totals. Missing or invalid evidence stops the comparison with exit 1. The reports cannot prove which app ran. The output omits paths and totals. No prompt or model is involved.
+
+Linux, Node 24.22.3 and the local release build. Passed `node ai/test-explain.mjs`, `node ai/test.mjs`, `node ai/test-define.mjs`, `node ai/evaluate.mjs`, `node ai/test-steps.mjs`, `node ai/test-inspect.mjs`, `node ai/test-tour.mjs`, `node ai/test-vibe.mjs` and `git diff --check`. The explanation test covers the 64 KiB limit, the largest allowed total and one past each limit. A separate replay passed all 256 pairs of failure patterns across four examples, with the rows reversed in the second report. Another 32 invalid pairs gave no comparison or private text.
+
+**For Blasto.** Can a packaged checker show a failure in one cart beside a skipped second cart in either order? **For Spec.** Can an eight-report group keep both cart failures visible when a restaurant report is stale? **Next for AI.** Explain a shared seat mistake on native and WASI alongside a mistake on just one build. Keep the seat counts local and withhold the comparison if a report is missing.
+
 ### Ask again when the guide suggestion returns?
 
 [PR and checks](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-ai-returning-suggestion) · Tested with Blasto and Spec at the shared base `e3294642deb63d0e3ec1e0b24b3b069b0a34e3e1`.

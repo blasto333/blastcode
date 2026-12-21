@@ -451,6 +451,44 @@ Keep the explanation local. It contains decisions and observations. A report can
 
 For a [catalog migration](https://github.com/blasto333/blasto/blob/bb333bf8f6b07a632aebc7692d925f05a7e6dd86/spec/README.md#check-a-migration), `sqlite` also works for revision 1. Spec uses synthetic price history in memory. AI explains one target at a time. Use Spec’s `--compare` for two different targets. It flags either program giving a wrong answer, even when both make the same mistake.
 
+### Which cart still charges for free items?
+
+Two reports can agree on a wrong total. In a [combined checkout](../docs/handoffs/README.md#check-all-three-together) with a local release build, make two copies of the [sample cart report](../spec/website/cart-results.json).
+
+```sh
+first=$(mktemp -d)
+second=$(mktemp -d)
+cp spec/website/cart-results.json "$first/"
+cp spec/website/cart-results.json "$second/"
+```
+
+In both copies of `cart-results.json`, set `actual` to 1 for `free`. Then run the local comparison.
+
+```sh
+node ai/explain.mjs --compare-cart "$first" "$second"
+```
+
+```text
+Free items (free) · Both reports show the same wrong total.
+```
+
+Restore just the second copy and try again.
+
+```sh
+cp spec/website/cart-results.json "$second/"
+node ai/explain.mjs --compare-cart "$first" "$second"
+```
+
+```text
+Free items (free) · The first report fails. The second matches.
+```
+
+Both commands exit 4 because at least one report fails. Reverse the folders and the second report fails. Both target `blasto-browser`, so “first” and “second” follow the command order. A copy cannot prove which app ran.
+
+[Spec](../spec/README.md#what-if-both-carts-charge-for-the-free-item) checks each report against the [cart examples](../website/spec/cart.json). The explanation uses each list of failures even when `different` is empty. Exit 0 means both reports match every example. Use separate regular files up to 64 KiB each in trusted folders. If either report is missing or invalid, both paths name the same file or the checkers disagree, the command exits 1 without a comparison.
+
+The explanation uses fixed wording and omits paths and totals. No prompt or model is involved. Run `node ai/test-explain.mjs` to try different mistakes in the two copies.
+
 ## Check each step
 
 Tap **Check in one** twice, then **Undo**. You should see one guest and four seats left. Reset the class and the counter goes back to five seats. Checking only that last screen could hide a broken Undo.
