@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "operation": "tour.riders.seats.v1",
+  "revision": 1,
+  "purpose": "Count one seat for each paying guest and each assigned guide who rides the bus.",
+  "inputs": {
+    "guests": { "min": 0, "max": 4, "unit": "guests" },
+    "assigned": { "min": 0, "max": 2, "unit": "guides" },
+    "riding": { "min": 0, "max": 2, "unit": "guides" }
+  },
+  "output": { "min": 0, "max": 6, "unit": "seats" },
+  "examples": [
+    { "id": "no-guides-riding", "rule": "Both guides meet the group at the museum. Only the four guests need seats.", "inputs": { "guests": 4, "assigned": 2, "riding": 0 }, "expected": 4 },
+    { "id": "one-guide-riding", "rule": "One guide rides free and the other meets the group at the museum. Reserve five seats.", "inputs": { "guests": 4, "assigned": 2, "riding": 1 }, "expected": 5 },
+    { "id": "both-guides-riding", "rule": "Both guides ride free with the four guests. Reserve six seats.", "inputs": { "guests": 4, "assigned": 2, "riding": 2 }, "expected": 6 }
+  ]
+}

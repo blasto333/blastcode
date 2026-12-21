@@ -90,6 +90,26 @@ In a copy of the folder, change `actual` for `one-guide` to 3 in `tour-blasto-na
 
 Choose either `--tour` or `--restaurant` for a replay. Without either option, the helper still checks the cart and greeting and lists the restaurant examples as skipped.
 
+### Count only the guides on board
+
+Four guests book a trip. Two guides are assigned. If one guide rides and the other meets the group at the museum, **reserve five seats**. The [new draft](tour-riders.json) keeps the guests and assignments the same for three trips. When zero, one or two guides ride, the group needs four, five or six seats.
+
+The [website draft](../website/spec/tour.json) counts guides already on board as `staff`. This separate draft records both `assigned` and `riding`. Try the [Python runner](measure.py) with Python 3.11+ and the source build above.
+
+```sh
+work=$(mktemp -d)
+target/release/blasto spec check spec/tour-riders.json --plan | python3 -I spec/measure.py > "$work/riders.json"
+target/release/blasto spec check spec/tour-riders.json --results "$work/riders.json" --target python
+target/release/blasto spec check website/spec/cart.json --results spec/website/cart-results.json --target blasto-browser \
+  --also website/spec/greeting.json --results spec/website/greeting-results.json --target blasto-worker \
+  --also spec/tour-riders.json --results "$work/riders.json" --target python \
+  --also website/spec/tour.json --results spec/website/tour-blasto-native.json --target blasto-native
+```
+
+Expect three passes alone and 14 together. Leave off the last `--also` and its preceding backslash to check 11. To try the mistake of counting every assigned guide, set all three `actual` values in your local `riders.json` to 6. Only `no-guides-riding` and `one-guide-riding` should fail (exit 4). A stale input or wrong target skips all three rider examples (exit 1).
+
+Version 2 checks each input’s range independently. The Python runner also stops without a report if more guides ride than were assigned. These examples leave the original website rule and its reports unchanged.
+
 ## Compare the browser and offline carts
 
 Does the page show the same total as the local WebAssembly runner? For three free items, both should show zero. If both charge a dollar, both should fail.
