@@ -168,6 +168,29 @@ function main(): void { console.log(fail(0)); }`)
     assert.equal(worker.stdout, expected + '\n')
   }
 
+  // A browser and a Worker both expose the same bounded preview.
+  const { api: list } = await build('preview', `@GET("/preview", "items", limit <= 3)
+  export function preview(limit: u32): string {
+    return ["Milk", "Bread", "Tea"].slice(0, limit).join(", ");
+  }
+  function main(): void {}`)
+  run(['build', file, '--release', '--emit=worker', '-o', 'preview-worker'])
+  const workerPreview = args => spawnSync(process.execPath,
+    ['--no-warnings', fileURLToPath(wasi), 'preview-worker/program.wasm', '0', ...args.map(String)],
+    { cwd, encoding: 'utf8', timeout: 5000 })
+  for (const args of [[], [-1], [1.5], [4]]) {
+    assert.throws(() => list.preview(...args))
+    const result = workerPreview(args)
+    assert.equal(result.status, 2, result.stderr)
+    assert.equal(result.stdout, '')
+  }
+  for (const [limit, expected] of [[0, ''], [2, 'Milk, Bread'], [3, 'Milk, Bread, Tea']]) {
+    assert.equal(list.preview(limit), expected)
+    const result = workerPreview([limit])
+    assert.equal(result.status, 0, result.stderr)
+    assert.equal(result.stdout, expected + '\n')
+  }
+
   // Follow forward references, but keep unrelated declarations and HTTP metadata
   // out of both artifacts, even without release optimizations.
   const shared = `@GET("/class-seats", "chairsLeft", guests <= 5)

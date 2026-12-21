@@ -131,6 +131,39 @@ The command exits with an error. No `checked.json` is created. If the file conta
 
 In `main`, end the block with `fail("Check your list.");` to print a fixed, single-line message to standard error and exit with status 1. `--save-as` discards any output from that run. Ordinary terminal output already printed stays visible. For a helper that can continue, see `if (const …)` in the [syntax guide](https://blasto.dev/docs/syntax.md).
 
+## Save a menu in local D1
+
+**Source preview after 0.5.0 for Linux and macOS.** Save the price of tea in a local Cloudflare D1 database and read it back into a new file. The example uses the database `cafe` and the key `menu-1` for this version of the menu.
+
+Install Wrangler 4 and put its directory on `PATH` using an absolute path. Run the example in Bash from the repository root. Blasto runs Wrangler with a temporary configuration, separate from your project settings. It requires `--local` and uses no login or remote database.
+
+```sh
+work=$(mktemp -d) && (
+    set -eC
+    cargo build --release --locked
+    export PATH="$PWD/target/release:$PATH"
+    cd "$work"
+    printf '%s\n' '[{"name":"Tea","cents":200}]' > menu.json
+    blasto d1 migrate cafe --local
+    blasto d1 push cafe menu-1 --local < menu.json
+    blasto d1 pull cafe menu-1 --local > copy.json
+    cat copy.json
+)
+```
+
+```output
+Local D1 is ready.
+Saved to local D1.
+[{"name":"Tea","cents":200}]
+```
+
+The example uses a fresh folder. `set -eC` stops on errors and prevents `>` from overwriting an existing file. After success, read the copy again with `cat "$work/copy.json"`. A failed pull can leave an empty file because the shell opens it first.
+
+- Run `migrate` first to create or check the table. The database name also serves as its local ID. Blasto stores data under `.wrangler/state` in the current folder. To choose another location, add `--persist-to <directory>` after `--local` on all three commands. Use the same trusted directory each time.
+- Use 1 to 64 ASCII letters, digits, hyphens or underscores for a database name or key. Start with a letter or digit.
+- `push` reads one UTF-8 JSON array of objects from standard input, up to 32 KiB. Each field name must be unique within its object. Values can be strings, numbers, booleans or `null`. Nested objects and arrays are rejected.
+- Blasto ignores whitespace around the array and keeps its contents exactly as written. Repeating the same push is safe. A change to a price or to formatting inside the array requires a new key such as `menu-2`. Use `pull` with the original key to read the earlier price. A missing key returns an error.
+
 ## Give a small model a writing guide
 
 Copy the first command’s output into your coding assistant. Add one request, such as “Write a Blasto program that prints a name twice, once on each line.” The command works offline, even outside a project. It does not call a model.

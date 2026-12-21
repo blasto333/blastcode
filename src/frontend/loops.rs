@@ -38,7 +38,7 @@ impl Parser<'_> {
             }
             let item = self.name()?;
             if self.take("of") {
-                let items = self.expression(0)?;
+                let items = self.initializer(0)?;
                 self.bindings.push(item);
                 self.expect(")")?;
                 let modifier = if mutable { "mut " } else { "" };
@@ -49,7 +49,7 @@ impl Parser<'_> {
                 output.emit(
                     line,
                     &format!(
-                        "{indent}for {modifier}v_{item} in blasto_items(blasto_values).cloned() {{"
+                        "{indent}for {modifier}v_{item} in blasto_items(&blasto_values[..]).cloned() {{"
                     ),
                 );
                 closing = "} }";

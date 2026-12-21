@@ -160,7 +160,7 @@ fn blasto_text_chars(value: String) -> i64 {
     i64::try_from(value.chars().count()).expect("character count exceeds i64")
 }
 
-fn blasto_text_range(value: String, start: i64, end: i64) -> String {
+fn blasto_text_range(value: &str, start: i64, end: i64) -> String {
     let length = i64::try_from(value.chars().count()).expect("string length exceeds i64");
     let offset = |n: i64| {
         if n < 0 {
@@ -173,7 +173,8 @@ fn blasto_text_range(value: String, start: i64, end: i64) -> String {
     blasto_text_slice(value, first, (offset(end) - first).max(0))
 }
 
-fn blasto_text_slice(value: String, start: i64, count: i64) -> String {
+fn blasto_text_slice(value: impl AsRef<str>, start: i64, count: i64) -> String {
+    let value = value.as_ref();
     assert!(
         start >= 0 && count >= 0,
         "substr needs a nonnegative start and count"
@@ -183,7 +184,7 @@ fn blasto_text_slice(value: String, start: i64, count: i64) -> String {
         let n = usize::try_from(offset).unwrap_or(usize::MAX);
         text.char_indices().nth(n).map_or(text.len(), |(i, _)| i)
     }
-    let tail = &value[boundary(&value, start)..];
+    let tail = &value[boundary(value, start)..];
     let end = boundary(tail, count);
     blasto_check_text(end);
     tail[..end].to_owned()

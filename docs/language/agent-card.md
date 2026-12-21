@@ -27,7 +27,8 @@ Sam
 - For a choice, write `a < b ? "Low" : "High"`. Compare with `===` or `!==`. Use `if (ready) { return 1; }` for an early return.
 - Use `const names = ["Sam", "Jo"];` and `for (const name of names) { console.log(name); }`. To get positions, use `for (let i = 0; i < names.length; i++) { console.log(i); }`.
 - Handle a missing item with `if (const name = names[i]) { console.log(name); } else { console.log("None"); }`. Direct access stops on a missing item.
-- Source preview after 0.5.0 only. Check `doc --builtins` for `array.some`, `array.every`, `array.find`, `array.findLast` and `scalar.toString`. Use `names.find(n => n.startsWith("J")) ?? "Guest"` or an `if` binding with `else`.
+- Source preview after 0.5.0 only. Check `doc --builtins` for `array.some`, `array.every`, `array.find`, `array.findLast`, `array.slice` and `scalar.toString`. Use `names.find(n => n.startsWith("J")) ?? "Guest"` or an `if` binding with `else`.
+- In the source preview, `names.slice(0, 2)` copies up to two names. Give two `u32` positions. Stop before the second position.
 - In the source preview, `names.findLast(n => n.startsWith("J")) ?? "Guest"` picks the last name starting with J. Handle a miss with `??` or an `if` binding with `else`.
 - Declare `interface Book { title: string; pages: u32; }` before `const book: Book = { title: "Sky", pages: 8 };`. Read `book.title`.
 - Call `name.trim()`, `name.toUpperCase()`, `name.includes("Sam")` and `JSON.stringify(values)`. Check a conversion with `if (const n = u32(text.trim())) { console.log(n); } else { console.log("Invalid"); }`.

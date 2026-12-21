@@ -8,14 +8,48 @@ pub(super) enum Guard {
 
 impl<'a> Parser<'a> {
     pub(super) fn expression(&mut self, depth: usize) -> Parsed<String> {
+        let value = self.initializer(depth)?;
+        Ok(self.read_slice(value))
+    }
+
+    // A binding or a for...of loop must keep the owner of a freshly copied
+    // list alive. Other expressions read a slice like any named value.
+    pub(super) fn initializer(&mut self, depth: usize) -> Parsed<String> {
         let condition = self.logical(depth, true)?;
         if self.mode != Mode::Replacement && self.take("?") {
-            let yes = self.expression(depth + 1)?;
+            let start = self.offset();
+            let yes = self.initializer(depth + 1)?;
+            let yes_owner = self.take_list_owner(start);
+            let sliced = self.last_slice == Some(self.token_end);
             self.expect(":")?;
-            let no = self.expression(depth + 1)?;
+            let start = self.offset();
+            let no = self.initializer(depth + 1)?;
+            let no_owner = self.take_list_owner(start);
+            if sliced || self.last_slice == Some(self.token_end) {
+                // Move temporary results out of the selected branch without
+                // cloning its items. Named lists still use borrowed views.
+                self.last_slice = Some(self.token_end);
+                let yes = yes_owner.unwrap_or_else(|| format!("({yes}).blasto_branch()"));
+                let no = no_owner.unwrap_or_else(|| format!("({no}).blasto_branch()"));
+                return Ok(format!("(if {condition} {{ {yes} }} else {{ {no} }})"));
+            }
             return Ok(format!("(if {condition} {{ {yes} }} else {{ {no} }})"));
         }
         Ok(condition)
+    }
+
+    // Never replace a larger expression with the owner of one of its parts.
+    fn take_list_owner(&mut self, start: usize) -> Option<String> {
+        let (span, owner) = self.temporary_list.take()?;
+        (span == (start..self.token_end)).then_some(owner)
+    }
+
+    pub(super) fn read_slice(&self, value: String) -> String {
+        if self.last_slice == Some(self.token_end) {
+            format!("({value}).blasto_read()")
+        } else {
+            value
+        }
     }
 
     pub(super) fn logical(&mut self, depth: usize, allow_equality: bool) -> Parsed<String> {
@@ -50,8 +84,11 @@ impl<'a> Parser<'a> {
             if op == "===" && !allow_equality && self.rest.starts_with(op) {
                 return Ok(left);
             }
-            if self.take(op) {
+            if self.rest.starts_with(op) {
+                let left = self.read_slice(left);
+                self.expect(op)?;
                 let right = self.arithmetic(depth, None)?;
+                let right = self.read_slice(right);
                 let checked = match op {
                     "===" => "==",
                     "!==" => "!=",
@@ -134,7 +171,7 @@ impl<'a> Parser<'a> {
                 break;
             }
         }
-        Ok(format!("&blasto_list([{}])", values.join(", ")))
+        Ok(format!("blasto_list([{}])", values.join(", ")))
     }
 
     fn atom(&mut self, depth: usize, fallback: Option<bool>) -> Parsed<String> {
@@ -157,6 +194,7 @@ impl<'a> Parser<'a> {
         guard: Option<Guard>,
     ) -> Parsed<String> {
         self.term(depth)?;
+        let receiver_start = self.offset();
         let mut value = if guard == Some(Guard::Lookup) {
             if self.at_word("JSON.parse") {
                 return self.error(
@@ -181,6 +219,7 @@ impl<'a> Parser<'a> {
         }
         while self.rest.starts_with(['.', '[']) {
             self.term(depth)?;
+            value = self.read_slice(value);
             if self.take("[") {
                 self.list_ops = true;
                 let index = self.expression(depth + 1)?;
@@ -246,6 +285,13 @@ impl<'a> Parser<'a> {
                         value = format!(r#"{read}.expect("string index out of bounds")"#);
                     } else {
                         value = self.method(value, property, depth + 1, start)?;
+                        if matches!(property, "map" | "parallelMap" | "filter" | "split") {
+                            self.temporary_list = Some((
+                                receiver_start..self.token_end,
+                                format!("BlastoSelection::Copied({value})"),
+                            ));
+                            value = format!("&({value})[..]");
+                        }
                     }
                 } else if property == "length" {
                     self.needs_text = true;
@@ -324,12 +370,25 @@ impl<'a> Parser<'a> {
     }
 
     pub(super) fn primary(&mut self, depth: usize) -> Parsed<String> {
+        let start = self.offset();
         if self.mode != Mode::Replacement && self.take("[") {
-            return self.list(depth);
+            let items = self.list(depth)?;
+            self.temporary_list = Some((
+                start..self.token_end,
+                format!("BlastoSelection::Fixed(Box::new({items}))"),
+            ));
+            return Ok(format!("&{items}"));
         }
         if self.take("(") {
-            let inner = self.expression(depth + 1)?;
+            let inner_start = self.offset();
+            let inner = self.initializer(depth + 1)?;
+            let owner = self.take_list_owner(inner_start);
+            let slice = self.last_slice == Some(self.token_end);
             self.expect(")")?;
+            self.temporary_list = owner.map(|value| (start..self.token_end, value));
+            if slice {
+                self.last_slice = Some(self.token_end);
+            }
             return Ok(format!("({inner})"));
         }
         if self.rest.starts_with("--") || self.rest.starts_with("++") {
@@ -566,7 +625,7 @@ impl<'a> Parser<'a> {
         }
         if method == "split" && args.len() == 1 {
             return Ok(format!(
-                "&(blasto_require(blasto_text_split({receiver}, {})))[..]",
+                "blasto_require(blasto_text_split({receiver}, {}))",
                 args[0]
             ));
         }
@@ -607,6 +666,13 @@ impl<'a> Parser<'a> {
             ));
         }
         self.builtins = true;
+        if method == "slice" {
+            self.last_slice = Some(self.token_end);
+            return Ok(format!(
+                "({receiver}).blasto_slice({}, {})",
+                args[0], args[1]
+            ));
+        }
         args.insert(0, receiver);
         Ok(format!(
             "blasto_{}({})",
@@ -787,7 +853,7 @@ impl<'a> Parser<'a> {
                     self.rest = start;
                     return self.error(usage);
                 }
-                format!("&(blasto_parallel_map({receiver}, {callback}, {workers}))[..]")
+                format!("blasto_parallel_map({receiver}, {callback}, {workers})")
             }
             "reduce" => {
                 if !self.take(",") {
@@ -796,7 +862,7 @@ impl<'a> Parser<'a> {
                 let initial = self.expression(depth)?;
                 format!("{items}.cloned().fold({initial}, {callback})")
             }
-            _ => format!("&(blasto_{method}({items}.cloned(), {callback}))[..]"),
+            _ => format!("blasto_{method}({items}.cloned(), {callback})"),
         };
         self.take(",");
         self.expect(")")?;
@@ -890,6 +956,38 @@ impl<'a> Parser<'a> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn slice_keeps_namespaces_and_evaluates_each_bound_once() {
+        let code = translate_docs(
+            r#"function main(): void {
+    const end = menu.slice(1, 2, 3);
+    const menu = ["Tea", "Milk"];
+    console.log(menu.slice(begin(), stop(end)).join(", "));
+}
+function menu.slice(a: u32, b: u32, c: u32): u32 { return b; }
+function begin(): u32 { return 0; }
+function stop(n: u32): u32 { return n; }"#,
+        )
+        .unwrap();
+        assert_eq!(code.declarations[0].calls, ["menu.slice", "begin", "stop"]);
+        assert_eq!(code.rust.matches("f_begin()").count(), 2); // definition and call
+        assert_eq!(code.rust.matches("f_stop(v_end").count(), 1);
+        assert_eq!(code.rust.matches(".blasto_slice(").count(), 1);
+        assert!(code.uses_loop_budget);
+        assert_eq!(code.lines.len(), code.rust.lines().count());
+    }
+
+    #[test]
+    fn text_slice_does_not_change_repair_scope() {
+        let code = translate(
+            r#"function initial(name: string): string { return name.slice(0, 1); }
+function main(): void { console.log(initial("Tea")); }"#,
+        )
+        .unwrap();
+        assert!(!code.has_loops);
+        assert!(crate::replay::require_expression_scope(&code).is_ok());
+    }
 
     #[test]
     fn callback_calls_and_template_calls_have_precise_spans() {

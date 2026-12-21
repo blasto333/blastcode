@@ -28,7 +28,7 @@ try {
     'array.parallelMap': '[2,4,6]', 'array.map': '[2,4,6]', 'array.filter': '[2,3]', 'array.reduce': '6', 'array.includes': 'true',
     'array.some': 'true', 'array.every': 'false', 'array.find': '2',
     'scalar.toString': '42',
-    'array.findLast': '0',
+    'array.findLast': '0', 'array.slice': 'Milk, Bread',
     'string.length': '4', 'string.charAt': 'é', 'string.substr': 'fé',
     'Math.abs': '3', 'Math.clamp': '10', 'Math.max': '7', 'Math.min': '4',
     'string.bytes': '5', 'string.chars': '4', 'string.includes': 'true', 'string.endsWith': 'true',
@@ -236,9 +236,94 @@ test([2, 0].find(n => 6 / n === 3) ?? 0 === 2);
 test(budget(999994) === true);
 function main(): void {}`)
 
+  // A slice owns a bounded copy. Its two positions are u32 even though
+  // the existing string method with the same name uses signed i64 offsets.
+  source('slices.blasto', `function preview(values: string[]): string {
+    return values.slice(0, 2).join(", ");
+}
+function edit(): string {
+    let names = ["Tea", "Milk", "Bread"];
+    const saved = names.slice(1, names.length);
+    names.remove(1);
+    let copy = saved.slice(0, 1);
+    copy.push("Eggs");
+    return preview(saved) + " / " + preview(names) + " / " + preview(copy);
+}
+function choose(flag: boolean): string {
+    const one = ["Tea"];
+    const two = ["Milk", "Bread"];
+    return preview(flag ? one : two);
+}
+function chooseSlice(flag: boolean): string {
+    const names = ["Milk", "Tea"];
+    return preview(flag ? names.slice(1, 2) : names);
+}
+function chooseTemporary(flag: boolean): string {
+    const items = ["Milk", "Bread"];
+    const picked = flag ? items.slice(0, 1) : ["Tea"];
+    const reverse = flag ? ["Tea"] : items.slice(1, 2);
+    const upper = flag ? items.map(n => n.toUpperCase()) : items.slice(0, 1);
+    const lower = flag ? items.slice(1, 2) : (items.map(n => n.toLowerCase()));
+    return picked.join(",") + "/" + reverse.join(",") + "/" + upper.join(",") + "/" + lower.join(",");
+}
+function exactBudget(flag: boolean): u32 {
+    const items = ["Milk", "Tea"];
+    for (let i = 0; i < 999998; i++) {}
+    const picked = flag ? items.slice(0, 2) : items.map(n => n.trim());
+    return picked.length;
+}
+// The full fixed list exceeds the text limit for a new growable copy.
+// Reading its length must neither clone it nor spend any loop iterations.
+function selectedSize(short: boolean): u32 {
+    const items = ["x".repeat(1048576), "y"];
+    const selected = short ? items.slice(0, 1) : items;
+    return selected.length;
+}
+function count(turns: u32): u32 {
+    for (let i = 0; i < turns; i++) {}
+    const numbers: u32[] = [1, 2, 3];
+    return numbers.slice(1, 4).length;
+}
+function menu.slice(n: u32): u32 { return n; }
+function names(): string {
+    const size = menu.slice(2);
+    const menu = [" Tea ", "Milk", "Pie"];
+    const first: string[] = menu.map(n => n.trim()).slice(0, size);
+    let label = "";
+    for (const name of first.slice(0, size)) { label += name; }
+    return label;
+}
+test(edit() === "Milk, Bread / Tea, Bread / Milk, Eggs");
+test(choose(true) === "Tea");
+test(choose(false) === "Milk, Bread");
+test(chooseSlice(true) === "Tea");
+test(chooseSlice(false) === "Milk, Tea");
+test(chooseTemporary(true) === "Milk/Tea/MILK,BREAD/Bread");
+test(chooseTemporary(false) === "Tea/Bread/Milk/milk,bread");
+test(exactBudget(true) === 2);
+test(exactBudget(false) === 2);
+test((true ? ["x".repeat(1048576), "y"] : ["Tea"].slice(0, 1)).length === 2);
+test(selectedSize(false) === 2);
+test(selectedSize(true) === 1);
+test([1, 2, 3].slice(0, 2) === [1, 2]);
+test(names() === "TeaMilk");
+test(preview((["A", "B", "C"].slice(1, 4294967295))) === "B, C");
+test([1, 2].slice(4294967295, 1).length === 0);
+test([1, 2].slice(1, 1).length === 0);
+test([1, 2].slice(1, 0).length === 0);
+test([1, 0, 2].slice(1, 2)[0] ?? [3][4] === 0);
+test([1, 2].slice(1, 2)[1] ?? 7 === 7);
+test([1, 2].slice(0, 2).slice(1, 2).find(n => n > 0) ?? 0 === 2);
+test(JSON.stringify([true, false].slice(1, 2)) === "[false]");
+test("A🍵é".slice(-2, -1) === "🍵");
+test("A🍵é".slice(-2, 3).slice(1, 2) === "é");
+test("A🍵é".substr(1, 2) === "🍵é");
+test(count(999998) === 2);
+function main(): void {}`)
+
   const targets = [[], ['--target', 'wasm32-wasip1']]
   for (const [file, tests] of [
-    [sample, 37], ['predicates.blasto', 14], [example('prices'), 2], [example('guests'), 3],
+    [sample, 37], ['predicates.blasto', 14], ['slices.blasto', 26], [example('prices'), 2], [example('guests'), 3],
   ]) {
     let first
     for (const target of targets) {
@@ -301,6 +386,10 @@ function main(): void {}`)
     'const s = "".charAt(0);',
     'const s = "x".repeat(1048576) + "!";',
     'const s = [1, 2].map(n => "a".repeat(524289));',
+    'const copy = ["é".repeat(524288), "x"].slice(0, 2);',
+    'const value = [1].slice(0, 0)[0];',
+    'const value = [1].slice(0, [1][1])[0] ?? 7;',
+    'for (let i = 0; i < 999999; i++) {} const copy = [1, 2].slice(0, 2);',
     'const reachedZero = [2, 0].some(n => 6 / n === 1);',
   ]) {
     source('bad.blasto', `function check(): boolean { ${statement} return true; }
@@ -377,6 +466,9 @@ function main(): void {}`)
     '[1, 2].some(n => n)', '[1, 2].every((n, i) => n === i)',
     '[1, 2].find(n => n + 1) ?? 0', '[1, 2].find(n => n > 0) ?? false',
     '[1, 2].some(n => { n++; return true; })',
+    '[1, 2].slice(-1, 2)', '[1, 2].slice(0, 4294967296)', '[1, 2].slice(0, 1, 2)',
+    '[1, 2].slice(0, 2) ?? 0', 'true.slice(0, 1)', '"Tea".slice(u32(1), 2)',
+    'true ? [1].slice(0, 1) : 1 + [1]', 'true ? [1].slice(0, 1) : [false]',
     '[1, 2].toString()', '(42).toString(16)',
     'html.template(`<p>${1}</p>`)', '"x" === 1',
   ]) {
