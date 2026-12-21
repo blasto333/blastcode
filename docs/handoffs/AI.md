@@ -10,6 +10,8 @@ The [homepage](../../website/home.blasto) follows the same trip as the repair wa
 
 ### Ask again after a guide confirms?
 
+The combined check for [PR #205](https://github.com/blasto333/blasto/pull/205) used Blasto `443ae5c`, Spec `b021583`, AI `9f61988`. All eight offline suites and `node ai/check-workstreams.mjs` passed together. The room, shop and catalog matched Python on native, WASI, browser and Worker targets using reviewed hosts.
+
 All three streams started at `df608a26f5caadb1a5b52885840e47c22fcbd4fa`. Try `node ai/tour.mjs round deferred open --remind return`, then change `open` to `yes`. Both runs ask how many guides ride home. Only the [test](../../ai/test-tour.mjs) remembers the first visit. The morning ride stays on hold. A blank state fails. Use `open` for an unknown count or `onsite` for a confirmed zero.
 
 A separate author supplied [20 fresh synthetic visits](../../ai/README.md#ask-again-after-a-guide-confirms). On 12 open counts, asking only on the first visit missed six wanted reminders. Repeating every time helped six times and interrupted six times. Asking again only after `open` changed to `yes` gave two wanted questions, four correct silences, four misses and two interruptions. All three choices stayed quiet on the eight paused or settled visits. None switched rides. The original 16 cases ran separately. No model ran. The [operator’s choice](../../ai/QUESTIONS.md#tour) stays open and the default is unchanged.
