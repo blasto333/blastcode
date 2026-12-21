@@ -8,7 +8,7 @@ Five people fit in the pottery class. The teacher wants three seats left after t
 
 ### Check both restaurant test builds
 
-Local branch `codex/stream-spec-build-pair`. Tested offline with Blasto and AI at base `2054a58e4c26e8edacd9d9982d67eef6f0ff5674`.
+[PR #226](https://github.com/blasto333/blasto/pull/226) · Local branch `codex/stream-spec-build-pair`. Tested offline with Blasto and AI at base `2054a58e4c26e8edacd9d9982d67eef6f0ff5674`.
 
 [Check the native and WASI build reports together](../../spec/README.md#check-both-restaurant-test-builds). When either file is missing, all four examples for that target are skipped (exit 1). The other target still fails `pending`. A separate Reserve report for the missing target still fails `unchecked`. A stale final input hides the earlier `pending` failure until that report is valid again. Restoring the missing file and the original inputs gives seven passes and one failure (exit 4). Correcting the early build gives eight passes (exit 0). Both checkers matched the individual results in both orders. Neither needed changes.
 
