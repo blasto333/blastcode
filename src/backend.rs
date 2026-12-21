@@ -25,14 +25,14 @@ pub struct Scratch(pub(crate) PathBuf);
 
 impl Scratch {
     pub fn new(parent: &Path) -> io::Result<Self> {
-        let nonce = SystemTime::now()
+        Self::at_time(parent, SystemTime::now())
+    }
+
+    fn at_time(parent: &Path, time: SystemTime) -> io::Result<Self> {
+        let tick = time
             .duration_since(UNIX_EPOCH)
             .unwrap_or_default()
             .as_nanos();
-        Self::with_nonce(parent, nonce)
-    }
-
-    fn with_nonce(parent: &Path, nonce: u128) -> io::Result<Self> {
         // Several builds on one clock tick can share a PID and timestamp.
         // Only own a path after exclusive creation succeeds. Never reuse it.
         let builder = fs::DirBuilder::new();
@@ -45,7 +45,7 @@ impl Scratch {
         };
         let mut attempt = 0;
         loop {
-            let path = parent.join(format!(".blasto-{}-{nonce}-{attempt}", std::process::id()));
+            let path = parent.join(format!(".blasto-{}-{tick}-{attempt}", std::process::id()));
             match builder.create(&path) {
                 Ok(()) => return Ok(Self(path)),
                 Err(e) if e.kind() == io::ErrorKind::AlreadyExists && attempt < 63 => attempt += 1,
@@ -668,12 +668,13 @@ mod tests {
         use std::{fs, thread};
 
         let root = Scratch::new(&std::env::temp_dir()).unwrap();
-        let first = Scratch::with_nonce(&root.0, 42).unwrap();
+        let time = std::time::SystemTime::now();
+        let first = Scratch::at_time(&root.0, time).unwrap();
         let marker = first.0.join("keep");
         fs::write(&marker, "first build").unwrap();
         let builds: Vec<_> = thread::scope(|scope| {
             let jobs: Vec<_> = (0..8)
-                .map(|_| scope.spawn(|| Scratch::with_nonce(&root.0, 42).unwrap()))
+                .map(|_| scope.spawn(|| Scratch::at_time(&root.0, time).unwrap()))
                 .collect();
             jobs.into_iter().map(|job| job.join().unwrap()).collect()
         });
@@ -681,7 +682,7 @@ mod tests {
         drop(builds);
         assert_eq!(fs::read_to_string(&marker).unwrap(), "first build");
         assert_eq!(fs::read_dir(&root.0).unwrap().count(), 1);
-        assert!(Scratch::with_nonce(&marker, 42).is_err());
+        assert!(Scratch::at_time(&marker, time).is_err());
     }
 
     #[test]
