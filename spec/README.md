@@ -128,6 +128,33 @@ Each row fails the [tour rule](../website/spec/tour.json) (exit 4). Read each bu
 
 Keep the parent folders trusted and the two reports unchanged during the check. A linked folder or linked report stops the comparison. The summary omits paths, inputs and seat counts. It cannot establish when either build ran.
 
+### Find mistakes in all four reports
+
+Look for a charge on a free item, a greeting that accepts a visitor’s clock setting and two trips with too few seats. Start with fresh copies of the saved reports.
+
+```sh
+work=$(mktemp -d)
+cp spec/website/cart-results.json spec/website/greeting-results.json spec/website/tour-blasto-*.json "$work/"
+```
+
+In your copies, change only `actual` for these examples.
+
+| Report | Example and new value |
+| --- | --- |
+| `cart-results.json` | `free` → 1 |
+| `greeting-results.json` | `override` → 200 |
+| `tour-blasto-native.json` | `one-guide` → 3 |
+| `tour-blasto-wasi.json` | `one-guide` → 3 and `two-guides` → 5 |
+
+```sh
+node spec/check-website.mjs --reports "$work" --tour both
+node spec/check-website.mjs --compare-tour "$work"
+```
+
+Expect **9 passes and 5 failures**. Each report fails the same examples it would fail alone. Both builds miss the seat for `one-guide`, so it counts twice. Only WASI misses a seat for `two-guides`. The tour comparison lists `one-guide` under `sameFailure` and `two-guides` under `different`. Both commands exit 4.
+
+Now replace your WASI copy with a copy of the native report. Both commands exit 1 because the target is wrong. The group skips all three WASI bookings and still shows the other three failures. The comparison hides both lists until you supply a valid WASI report.
+
 ### Check both builds when the greeting report is missing
 
 You can still tell whether both builds missed the guide. Copy the cart and tour reports into a fresh folder. Leave out `greeting-results.json`.

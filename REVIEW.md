@@ -170,6 +170,8 @@ From `f502fc6`, [an unknown return count](spec/README.md#when-the-return-count-i
 
 ## Save the tour counts alongside the cart
 
+In the [four-report exercise](spec/README.md#find-mistakes-in-all-four-reports), the cart, greeting and two tour builds all make mistakes. Checking the reports together preserves all five failures across 14 examples. A native report supplied for WASI leaves three bookings unchecked and keeps the other failures visible. On `df608a2`, the reference and native checks agreed. Replaying a saved report cannot establish when the program ran.
+
 [A missing greeting report](spec/README.md#check-both-builds-when-the-greeting-report-is-missing) leaves four checks skipped. Both builds still flag the booking where the guide has no seat. The group shows eight passes and two failures. The separate comparison tells whether the two wrong counts match. Regression tests cover the grouped and individual results without printing the counts. The commands and their exit codes stay the same.
 
 Three guests and a guide need four seats. If both builds report three, they agree and both are wrong. [Compare the saved tour reports](spec/README.md#did-both-builds-miss-the-same-seat) with `node spec/check-website.mjs --compare-tour spec/website`. The offline check lists that booking under `sameFailure`. If one reports two and the other three, the booking appears under `different`. Both checks still fail. An incomplete report prevents comparison and leaves the other build’s result visible. Tests cover reordered results and check that the summary omits the counts and file paths.

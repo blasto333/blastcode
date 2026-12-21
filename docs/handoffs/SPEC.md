@@ -6,6 +6,16 @@
 
 Five people fit in the pottery class. The teacher wants three seats left after two arrivals. Someone can implement that in Blasto or another language. Both should pass the same examples. When someone asks about the fifth arrival, keep the question open until the teacher answers.
 
+### Find mistakes in all four reports
+
+All three streams started at `df608a26f5caadb1a5b52885840e47c22fcbd4fa`. In [the new exercise](../../spec/README.md#find-mistakes-in-all-four-reports), `node spec/check-website.mjs --reports "$work" --tour both` gives nine passes and five failures (exit 4). The cart fails `free`, the greeting fails `override` and both builds fail `one-guide`. Only WASI fails `two-guides`. Run `node spec/check-website.mjs --compare-tour "$work"` to see `one-guide` in `sameFailure` and `two-guides` in `different`.
+
+The tests check the same IDs alone and in a group. A stray ID at the end of the greeting report skips all four greetings. Putting the native report in the WASI slot skips those three bookings and hides both comparison lists. Each invalid group exits 1 and keeps the other failures visible. The summaries omit paths, inputs and answers. The existing checkers handled these cases without changes. Replaying copies cannot establish when a build ran.
+
+Linux, Node 24.22.3, Python 3.12.14 and the local source build. Passed `node --test spec/test.mjs` (48) and `BLASTO_SPEC_TEST_CLI=target/release/blasto node --test spec/test.mjs` (68). A separate offline run checked 32 individual reports, 192 groups across all 24 orders, eight directory replays, eight tour comparisons and 16 pairs with `--compare`. Both checkers agreed on the outcomes. Python matched both pottery examples. The class revision and three proposals still need review (exit 3).
+
+**For Blasto** — can a packaged build keep all five failures visible in either target order? **For AI and the website** — can an explanation distinguish a shared mistake from a seat missed only on WASI without showing the counts? **Next for Spec** — check whether probing a second cart report for the same target keeps each cart’s results separate alongside the greeting and both tour builds. Keep the video playback question open.
+
 ### Check both builds when the greeting report is missing
 
 All three streams started at `e0b6adcd69444f0b1a1fdb9ccda35fa6be5ba084`. In [the replay exercise](../../spec/README.md#check-both-builds-when-the-greeting-report-is-missing), both builds leave out the guide. With the greeting report missing, `node spec/check-website.mjs --reports "$work" --tour both` shows eight passes, two failures and four skipped greetings (exit 1). Both builds fail `one-guide`. Run `node spec/check-website.mjs --compare-tour "$work"` to see it in `sameFailure` (exit 4). Changing only the WASI count to two moves the booking to `different`. The group still lists the same failed IDs.

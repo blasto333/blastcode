@@ -350,6 +350,40 @@ test("tour comparison separates the same wrong count from two different mistakes
   check(4, ["guests-only"], ["one-guide", "two-guides"]);
 });
 
+test("the tour comparison keeps shared and separate failures when all four reports fail", () => {
+  const folder = mkdtempSync(join(tmp, "private reports "));
+  for (const [file, wrong] of [
+    ["cart-results.json", { free: 1 }],
+    ["greeting-results.json", { override: 200 }],
+    ["tour-blasto-native.json", { "one-guide": 3 }],
+    ["tour-blasto-wasi.json", { "one-guide": 3, "two-guides": 5 }],
+  ]) {
+    const report = JSON.parse(readFileSync(join(root, "spec/website", file), "utf8"));
+    for (const [id, value] of Object.entries(wrong)) report.results.find(row => row.id === id).actual = value;
+    writeFileSync(join(folder, file), JSON.stringify(report));
+  }
+  const all = replay(4, folder, "--tour", "both");
+  assert.equal(all.state, "mismatch");
+  assert.deepEqual(all.checks.map(row => row.failed), [
+    ["free"], ["override"], ["one-guide"], ["one-guide", "two-guides"],
+  ]);
+  const [browser, worker, native, wasi] = all.checks;
+  assert.deepEqual(compareTour(4, folder), {
+    state: "mismatch", native, wasi, sameFailure: ["one-guide"], different: ["two-guides"],
+  });
+
+  // A wrong target stops the comparison but leaves all three other failures visible.
+  copyFileSync(join(folder, "tour-blasto-native.json"), join(folder, "tour-blasto-wasi.json"));
+  const invalid = replay(1, folder, "--tour", "both");
+  assert.equal(invalid.state, "invalid");
+  assert.deepEqual(invalid.checks.slice(0, 3), [browser, worker, native]);
+  const skipped = invalid.checks[3];
+  assert.equal(skipped.target, "blasto-wasi");
+  assert.equal(skipped.report, "invalid");
+  assert.deepEqual(skipped.skipped, ["one-guide", "two-guides", "guests-only"]);
+  assert.deepEqual(compareTour(1, folder), { state: "invalid", native, wasi: skipped });
+});
+
 test("a missing greeting leaves both failed bookings visible and the tour counts comparable", () => {
   const folder = cartFolder(cart);
   const check = () => replay(1, folder, "--tour", "both");

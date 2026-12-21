@@ -354,6 +354,43 @@ test("the same tour can pass on native and miss a seat on WASI in either order",
   assert.deepEqual(rest, [checks[0], checks[3], checks[1]]);
 });
 
+test("all four website reports can fail together without losing a target or an example", () => {
+  const rules = [];
+  const expected = [];
+  for (const [name, file, target, wrong] of [
+    ["cart", "cart-results", "blasto-browser", { free: 1 }],
+    ["greeting", "greeting-results", "blasto-worker", { override: 200 }],
+    ["tour", "tour-blasto-native", "blasto-native", { "one-guide": 3 }],
+    ["tour", "tour-blasto-wasi", "blasto-wasi", { "one-guide": 3, "two-guides": 5 }],
+  ]) {
+    const report = read("website/" + file + ".json");
+    const passed = report.results.filter(row => !Object.hasOwn(wrong, row.id)).map(row => row.id);
+    for (const [id, value] of Object.entries(wrong)) report.results.find(row => row.id === id).actual = value;
+    report.results.reverse();
+    const rule = website(name, write(report, "private-" + file + ".json"), target);
+    const single = run(4, ...rule);
+    assert.deepEqual(single, { state: "mismatch", target, failed: Object.keys(wrong) });
+    rules.push(rule);
+    expected.push({ operation: report.operation, revision: 1, file: "valid", report: single.state,
+      target, passed, failed: single.failed, skipped: [] });
+  }
+  assert.deepEqual(together(4, ...rules), expected);
+  assert.deepEqual(together(4, ...rules.toReversed()), expected.toReversed());
+
+  // A late error invalidates the entire greeting, including the earlier wrong answer.
+  const greeting = read("website/greeting-results.json");
+  greeting.results[1].actual = 200;
+  greeting.results.at(-1).id = "private-id";
+  const invalid = website("greeting", write(greeting, "private-invalid.json"), "blasto-worker");
+  const [cart, , native, wasi] = rules;
+  const [bad, ...others] = together(1, invalid, wasi, cart, native);
+  assert.equal(bad.report, run(1, ...invalid).state);
+  assert.deepEqual(bad.skipped, ["visit", "override", "post", "head"]);
+  assert.deepEqual(bad.passed, []);
+  assert.deepEqual(bad.failed, []);
+  assert.deepEqual(others, [expected[3], expected[0], expected[2]]);
+});
+
 test("a missing cart price and an omitted greeting leave both tour failures visible", () => {
   const report = read("website/cart-results.json");
   const free = report.results.find(row => row.id === "free");
