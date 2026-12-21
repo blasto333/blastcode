@@ -196,6 +196,36 @@ function main(crates: u8, perCrate: u8, perBag: u8): void {
     [['16', '16', 'private-input'], 2, 'expected argument perBag: u8'],
   ])
 
+  // The running total can overflow at either update in the imported helper.
+  source('private-apples.blasto', `export function apples(crates: u8, perCrate: u8, perBag: u8): u8 {
+    let total = crates;
+    total *= perCrate;
+    total *= perBag;
+    return total;
+}`.replaceAll('\n', '\r\n'))
+  checkCalculation('orchard', [
+    [['2', '4', '3'], 0, '24'],
+    [['5', '3', '17'], 0, '255'],
+    [['0', '16', '16'], 0, '0'],
+    [['16', '16', '0'], 1, 'multiplication overflow in apples at line 3, column 11'],
+    [['8', '4', '8'], 1, 'multiplication overflow in apples at line 4, column 11'],
+    [['16', '16'], 2, 'expected argument perBag: u8'],
+    [['16', '16', 'private-input'], 2, 'expected argument perBag: u8'],
+  ])
+
+  // A loop update evaluates its right side before multiplying the counter.
+  source('growing.blasto', `function main(start: i8, a: i8, b: i8): void {
+    let rounds = 0;
+    for (let n = start; n < 64; n // *= 1
+        *= a * b) { rounds++; }
+    console.log(rounds);
+}`)
+  checkCalculation('growing', [
+    [['8', '4', '2'], 0, '1'],
+    [['8', '4', '4'], 1, 'multiplication overflow in main at line 4, column 9'],
+    [['8', '-128', '-1'], 1, 'multiplication overflow in main at line 4, column 14'],
+  ])
+
   source('nested.blasto', `function main(a: i8, b: i8, c: i8): void {
     console.log(a * (b * c));
 }`)

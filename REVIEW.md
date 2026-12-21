@@ -266,6 +266,8 @@ The [leftovers example](docs/language/syntax.md#find-the-pack-size-that-failed) 
 
 ## Locate an overflowing multiplication
 
+On `bf80022`, [the running count](docs/language/syntax.md#follow-a-running-count) now points to the `*=` that overflowed. Statements and counted loops share the source mapping. The [native and WASI tests](tests/functions.mjs) distinguish a failure in the update from a failure in the product on its right. The browser and local Worker still handled the next valid request after an overflow.
+
 In the [apple count](docs/language/syntax.md#find-the-multiplication-that-overflowed), the bag count can fit even when the apple count is too large. The source preview points to the first or second `*` on native and WASI. The [cart check](verification/rattle/check.py) verifies the updated Rust output and error location. The [Linux instruction check](verification/rattle/machine.py) also checks the new panic hook setup. The arithmetic model is unchanged.
 
 ## Read one JSON object in the source preview after 0.5.0
