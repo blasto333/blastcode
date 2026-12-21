@@ -91,6 +91,8 @@ The [version 3 catalog preview](https://github.com/blasto333/blasto/pull/137) di
 
 The [local explanation](ai/README.md#explain-what-the-app-did) compares reports for one target with the same trusted decisions. Require the exact inputs, operation, revision and bounds. Check each direction. Counting pairs and then counting people should show a correction for two arrivals. Reversing the reports should reveal a new failure. A bad second report must suppress the whole explanation. Keep it out of model requests.
 
+For [the tour builds](ai/README.md#which-tour-build-missed-a-seat), make both builds miss a seat in one booking and only WASI miss a seat in another. Repeat with native as the only failure on the second booking. Distinguish two different wrong answers from the same wrong answer. Withhold both results if a guide count or a whole report is missing. Keep counts and paths private.
+
 For [two website carts](ai/README.md#which-cart-still-charges-for-free-items), use both failure lists from Spec. Equal totals can still be wrong. Correct the free items in just one report, switch the order and check that the explanation points to the remaining failure each time. Withhold the comparison if either report is missing or invalid. Keep totals and paths out of the explanation.
 
 The [inspection command](ai/README.md#inspect-an-existing-app) joins a checked report with the local review. Require exact agreement on covered IDs and inputs regardless of order. If a known example fails, explain it and withhold the next question. Try the class and shop candidates separately. A 50-cent charge for half of 100 cents leaves the 101-cent rounding rule open.

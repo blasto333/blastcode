@@ -32,6 +32,9 @@ function invoke(status, ...files) {
     if (files[0] === "--compare-cart" && files.length === 3) {
       assert.equal(run.stderr, "Cannot compare carts. Check both reports and the local Blasto release build.\n");
     }
+    if (files[0] === "--compare-tour" && files.length === 2) {
+      assert.equal(run.stderr, "Cannot compare tour builds. Check both reports and the local Blasto release build.\n");
+    }
   } else {
     assert.equal(run.stderr, "");
     assert.ok(run.stdout.trim());
@@ -39,22 +42,27 @@ function invoke(status, ...files) {
   return run.stdout;
 }
 
+function saveReports(files) {
+  const dir = mkdtempSync(join(cwd, secret + " "));
+  for (const [name, report] of Object.entries(files)) {
+    if (report === undefined) continue;
+    const text = typeof report === "string" ? report : JSON.stringify(report);
+    writeFileSync(join(dir, name), text);
+  }
+  return dir;
+}
+
+function change(report, values) {
+  const copy = structuredClone(report);
+  for (const row of copy.results) row.actual = values[row.id] ?? row.actual;
+  return copy;
+}
+
 // Use two separate copies, even when the reported totals agree.
 function checkCarts() {
   const cart = sample("website/cart-results");
-  function save(report) {
-    const dir = mkdtempSync(join(cwd, secret + " "));
-    if (report !== undefined) {
-      const text = typeof report === "string" ? report : JSON.stringify(report);
-      writeFileSync(join(dir, "cart-results.json"), text);
-    }
-    return dir;
-  }
-  function changed(charges) {
-    const copy = structuredClone(cart);
-    for (const row of copy.results) row.actual = charges[row.id] ?? row.actual;
-    return copy;
-  }
+  const save = report => saveReports({ "cart-results.json": report });
+  const changed = values => change(cart, values);
   const compare = (status, ...args) => invoke(status, "--compare-cart", ...args);
   const correct = save(cart);
   const bad = changed({ free: 4294967295 });
@@ -94,6 +102,52 @@ function checkCarts() {
   compare(1, first, first);
   compare(1, first);
   compare(1, first, correct, secret);
+}
+
+function checkTours() {
+  const native = sample("website/tour-blasto-native");
+  const wasi = sample("website/tour-blasto-wasi");
+  wasi.results.reverse();
+  const compare = (status, first, second) => invoke(status, "--compare-tour", saveReports({
+    "tour-blasto-native.json": first, "tour-blasto-wasi.json": second,
+  }));
+  assert.equal(compare(0, native, wasi), "Native and WASI match all three tour examples.\n");
+
+  const shared = { "one-guide": 3 };
+  const both = "One guide (one-guide) · Native and WASI show the same wrong seat count.\n";
+  const first = change(native, shared);
+  const second = change(wasi, shared);
+  assert.equal(compare(4, first, second), both);
+  const extra = { ...shared, "two-guides": 5 };
+  assert.equal(compare(4, first, change(wasi, extra)),
+    both + "Two guides (two-guides) · Native matches. WASI fails.\n");
+  assert.equal(compare(4, change(native, extra), second),
+    both + "Two guides (two-guides) · Native fails. WASI matches.\n");
+  assert.equal(compare(4, change(native, extra), change(wasi, { "one-guide": 2, "guests-only": 0 })),
+    "One guide (one-guide) · Native and WASI show different wrong seat counts.\n" +
+    "Two guides (two-guides) · Native fails. WASI matches.\n" +
+    "Guests only (guests-only) · Native matches. WASI fails.\n");
+
+  // A confirmed zero is valid. A missing guide count invalidates the whole report.
+  for (const report of [first, second]) {
+    const missing = structuredClone(report);
+    delete missing.results.find(row => row.id === "guests-only").inputs.staff;
+    const stale = structuredClone(report);
+    stale.results.at(-1).inputs.guests = 1;
+    for (const bad of [
+      undefined, missing, stale, { ...report, revision: 2 }, { ...report, command: secret },
+      { ...report, results: report.results.slice(1) }, change(report, { "one-guide": 7 }),
+      "{" + secret, JSON.stringify(report).replace('"version":2', '"version":2,"version":2'),
+    ]) {
+      if (report === first) compare(1, bad, second);
+      else compare(1, first, bad);
+    }
+  }
+  compare(1, second, first);
+  compare(1, first, first);
+  compare(1, second, second);
+  invoke(1, "--compare-tour");
+  invoke(1, "--compare-tour", cwd, secret);
 }
 
 function measured({ operation, revision, inputs, output, examples }, target, values) {
@@ -148,7 +202,8 @@ try {
   absent.actual = null;
   explain(1, catalog, "python", prices);
   checkCarts();
-  console.log("Checked explanations by input, report order, target, privacy, missing prices and cart failures.");
+  checkTours();
+  console.log("Checked explanations by input, report order, target, privacy, missing prices, carts and tour builds.");
 } finally {
   rmSync(cwd, { recursive: true, force: true });
 }
