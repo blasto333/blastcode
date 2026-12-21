@@ -1,13 +1,16 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import "./changes.test.mjs";
 
-if (process.env.BLASTO_SPEC_TEST_CLI) await import("./website.test.mjs");
+// Register every test before yielding to the runner. With a name filter, a
+// top-level await can let the root cleanup remove fixtures between tests.
+if (process.env.BLASTO_SPEC_TEST_CLI) createRequire(import.meta.url)("./website.test.mjs");
 
 const here = fileURLToPath(new URL("./", import.meta.url));
 const tmp = mkdtempSync(join(tmpdir(), "spec check-"));
