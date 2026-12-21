@@ -10,6 +10,8 @@ The goal is a general-purpose language that is easy for people and small models 
 
 ### Count apples after two deliveries
 
+The combined check for [PR #206](https://github.com/blasto333/blasto/pull/206) used Blasto `443ae5c`, Spec `b021583`, AI `9f61988`. All 75 guide programs matched on native and WASI. The delivery section fit at 375 and 1440 pixels. The full function, browser, decode, growable list and offline repair suites passed using reviewed host templates and checked data.
+
 [Eight apples are in stock](../language/syntax.md#count-apples-after-two-deliveries) after a shop starts with three and receives three more in the morning and two in the evening. Start with 251 and the evening delivery exceeds the `u8` limit. Start with 253 and the morning delivery is already too large. In the source preview after 0.5.0, native and WASI command-line builds point to the failing `+=` in `restock` at line 4 or 3, column 11. A WASI host can add a trap trace.
 
 - Started at `df608a26f5caadb1a5b52885840e47c22fcbd4fa`. Integer updates use the same source mapping as `-=`. Programs that also join text use a shared method for `+=`. Rust reports the method name, so the compiler marks that spot. Integer checks, text limits and web interfaces stay the same.
