@@ -106,6 +106,12 @@ At base `dd04fc3`, the [reference checker](https://github.com/blasto333/blasto/p
 
 The [new command](website/spec/README.md#save-and-replay-eight-results) checked four fresh cart totals and four greeting responses offline. Both checkers matched all eight measurements. Tests also rejected changed answers, swapped reports, an existing folder and a link back to public assets. The browser test uses the local WebAssembly host. No request reached Cloudflare.
 
+## Save the restaurant results alongside the cart
+
+The [offline site test](website/spec/README.md#save-the-restaurant-checks-too) now keeps the same six restaurant reports it checks before cleanup. Starting on `2100750`, replay with [the folder checker](https://github.com/blasto333/blasto/pull/164) matched 19 examples for each choice of restaurant target. A changed WASI confirmation and a swapped target both prevented a save. The default still produces only the cart and greeting.
+
+In a separate offline check with local Chromium 156 and Playwright 1.62.1, the homepage ran its prebuilt cart in four fresh workers at each width. At 1280 and 390 pixels the form displayed the same four totals as the saved report, in order ($15, $0, $0 and $28). This checked the local page and its worker policy. It does not measure live Cloudflare availability or cover other browsers.
+
 ## Check two website rules together
 
 The [source preview](spec/README.md#check-both-website-rules-together) first added `--also` to the native checker for two single-call specs. The cart and greeting files validated with all eight examples skipped. Both sample reports passed all eight. With only the matching cart report, four passed and four stayed skipped (exit 2). Invalid reports earned no passes and the other check still ran.

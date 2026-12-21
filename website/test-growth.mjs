@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const compiler = join(root, "target/release", process.platform === "win32" ? "blasto.exe" : "blasto");
+export const growthReports = {};
 const cwd = mkdtempSync(join(tmpdir(), "blasto-growth-"));
 const options = { cwd, encoding: "utf8" };
 const blasto = (...args) => execFileSync(compiler, args, options);
@@ -37,9 +38,11 @@ function check(target, run) {
         id, inputs: { connected, approved }, actual: observe("build", connected, approved),
       })),
   };
+  growthReports[target] = {};
   for (const [name, report] of Object.entries({ reserve, build })) {
-    writeFileSync(join(cwd, target + "-" + name + ".json"),
-      JSON.stringify({ version: 2, revision: 1, target, ...report }), { flag: "wx" });
+    const data = JSON.stringify({ version: 2, revision: 1, target, ...report });
+    writeFileSync(join(cwd, target + "-" + name + ".json"), data, { flag: "wx" });
+    growthReports[target][name] = data;
   }
   const checked = JSON.parse(blasto("spec", "check", join(root, "website/spec/growth-reserve.json"),
     "--results", target + "-reserve.json", "--target", target,

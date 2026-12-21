@@ -89,7 +89,15 @@ Use a trusted local path and regular files. The helper rejects a symbolic link f
 
 ### Include the restaurant
 
-The [growth test](../website/test-growth.mjs) and [table test](../website/test-steakhouse.mjs) measure each rule on native and WASI. Both tests normally delete their reports. To keep a set, run each test in a debugger and pause on its final success message, before the `finally` block runs. Copy these files from the test’s temporary folder (`cwd`) into a private copy of the cart and greeting folder. Then let the test finish.
+The [growth test](../website/test-growth.mjs) and [table test](../website/test-steakhouse.mjs) measure each rule on native and WASI. To [save all eight files together](../website/spec/README.md#save-the-restaurant-checks-too), choose a fresh folder. The first command below creates its parent.
+
+```sh
+parent=$(mktemp -d) || exit 1
+reports="$parent/results"
+node website/test-feature.mjs --restaurant --save "$reports"
+```
+
+The folder holds the cart and greeting reports plus these six files.
 
 | Rule | Growth or table test | Native report | WASI report |
 | --- | --- | --- | --- |
@@ -97,13 +105,13 @@ The [growth test](../website/test-growth.mjs) and [table test](../website/test-s
 | Private build | Growth | `blasto-native-build.json` | `blasto-wasi-build.json` |
 | Confirmations | Table | `blasto-native.json` | `blasto-wasi.json` |
 
-Set `reports` to the combined folder. Select one column with `--restaurant`. For WASI, use `blasto-wasi` in place of `blasto-native`.
+Select one column with `--restaurant`. For WASI, use `blasto-wasi` in place of `blasto-native`.
 
 ```sh
 node spec/check-website.mjs --reports "$reports" --restaurant blasto-native
 ```
 
-Expect 19 passes and exit 0. Without `--restaurant`, the helper ignores all three files. A skipped build means there was no check. A failed `pending` example means the program allowed a build in the example without approval. Neither outcome grants permission to start a real build.
+Expect 19 passes and exit 0. Without `--restaurant`, the helper skips the restaurant rules. A skipped build means there was no check. A failed `pending` example means the program allowed a build in the example without approval. Neither outcome grants permission to start a real build.
 
 ### Run a checker directly
 
