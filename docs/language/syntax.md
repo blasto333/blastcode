@@ -365,7 +365,9 @@ Empty
 
 - Give `.at()` one `i64` position. Count from zero at the start, or use `-1` for the last item and `-2` for the one before it. On this list, `names.at(1) ?? "Empty"` and `names.at(-2) ?? "Empty"` both give Bread.
 - Use `??` to choose a fallback of the same type. It runs only for a missing position. Zero, `false` and an empty string all count as items. To take separate actions, use `if (const item = names.at(-1))` with an `else` branch. Blasto requires one of these choices.
-- A list can be empty. Subtracting one from `names.length` would fail before a fallback could run. Use `.at(-1)` to avoid that subtraction. Ordinary list indexes and list slices still use `u32`. For a character in a string, use `.charAt()`.
+- Ordinary list indexes and list slices still use `u32`. For a character in a string, use `.charAt()`.
+
+What if you replace `names.at(-1)` on line 2 with `names[names.length - 1]`? The full list still gives `Tea`. For the empty list, subtracting one from zero stops the program before `??` can choose a fallback. The native and WASI programs report `subtraction overflow in last at line 2, column 31`. That column points to the minus sign. Use `.at(-1)` to handle both lists.
 
 ### Preview a shopping list
 

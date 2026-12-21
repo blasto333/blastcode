@@ -102,6 +102,80 @@ try {
   assert.match(failed.stderr, /overflow/)
   assert.equal(failed.stdout, '')
 
+  // A missing item can take a fallback. A checked subtraction fails first.
+  source('private-shelf.blasto', `export function last(names: string[]): string {
+    return names[names.length // - 10
+        - 1] ?? "Empty";
+}`.replaceAll('\n', '\r\n'))
+  source('basket.blasto', `import { last } from "./private-shelf.blasto";
+function main(n: u32, saved: string): void {
+    const names: string[] = JSON.parse(saved);
+    if (n === 8) { console.log(last(names)); return; }
+    if (n === 7) { console.log(names[0], n - 8); return; }
+    if (n === 6) { console.log(n / (n - 6)); return; }
+    if (n > 8) {
+        const mixed = n${' - 1 * 1 + 1'.repeat(85)};
+        console.log("mixed ", mixed, " then ", n${' - 1'.repeat(255)});
+        return;
+    }
+    console.log("🍵 - ", n - 1 - 1);
+}`)
+  const basket = join(cwd, process.platform === 'win32' ? 'basket.exe' : 'basket')
+  run(['build', 'basket.blasto', '--release', '-o', basket])
+  run(['build', 'basket.blasto', '--release', '--target', 'wasm32-wasip1', '-o', 'basket.wasm'])
+  for (const [command, ...prefix] of [[basket], [process.execPath, '--no-warnings', wasi, 'basket.wasm']]) {
+    function checkBasket(n, saved, output, failure) {
+      const result = spawnSync(command, [...prefix, String(n), saved], { cwd, encoding: 'utf8', timeout: 10000 })
+      assert.ifError(result.error)
+      assert.equal(result.stdout.replaceAll('\r\n', '\n'), output)
+      assert.doesNotMatch(result.stderr, /private-shelf|private-input|basket\.blasto/)
+      if (!failure) {
+        assert.equal(result.status, 0, result.stderr)
+        assert.equal(result.stderr, '')
+      } else {
+        assert.ok(result.status > 0, result.stderr)
+        if (typeof failure === 'string') {
+          // A WASI host can append its own stack trace after a trap.
+          assert.equal(result.stderr.split(/\r?\n/)[0], 'subtraction overflow in ' + failure)
+          assert.doesNotMatch(result.stderr, /input\.rs/)
+        } else {
+          assert.match(result.stderr, failure)
+          assert.doesNotMatch(result.stderr, /subtraction overflow/)
+        }
+      }
+    }
+    checkBasket(8, '["Milk","Tea"]', 'Tea\n')
+    checkBasket(8, '[]', '', 'last at line 3, column 9')
+    checkBasket(8, '["private-input",1]', '', /invalid JSON list/)
+    checkBasket(7, '[]', '', /list index out of bounds/)
+    checkBasket(6, '[]', '', /divide by zero/)
+    checkBasket(0, '["private-input"]', '', 'main at line 12, column 27')
+    checkBasket(1, '[]', '', 'main at line 12, column 31')
+    checkBasket(2, '[]', '🍵 - 0\n')
+    // Both expressions in this branch have the maximum 256 terms.
+    checkBasket(255, '[]', 'mixed 255 then 0\n')
+    checkBasket(254, '[]', '', 'main at line 9, column 1066')
+  }
+
+  // Moving a subtraction must preserve the slice hint without attributing
+  // a type error inside a helper call to the surrounding position.
+  for (const [position, column, hint] of [
+    ['n - 1', 30, 'slice-positions'],
+    ['((n - 1) - 1)', 30, 'slice-positions'],
+    ['read(n - 1)', 35, 'type-mismatch'],
+  ]) {
+    source('position.blasto', `function read(amount: u32): u32 { return amount; }
+function main(n: i64): void {
+    const names = ["Tea"];
+    const part = names.slice(${position}, 2);
+}`)
+    const result = JSON.parse(run(['check', 'position.blasto', '--json'], false))
+    assert.equal(result.code, 'compile')
+    assert.equal(result.line, 4)
+    assert.equal(result.column, column)
+    assert.ok(result.docs.endsWith('#' + hint), result.message)
+  }
+
   const sample = 'helpers.blasto'
   source(sample, `interface Product { name: string; price: u32; }
 function show(input: string, separator: string): string {
