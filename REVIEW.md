@@ -4,6 +4,8 @@
 
 The [tour example](website/spec/README.md#check-the-tour-booking) connects the homepage, quick start, one-page PDF and repair guide. The guide rides free but needs a seat. The three [examples](website/spec/tour.json) are written by a person. Blasto calculates the counts when we build the page. Switching groups changes the visible result without sending data or calling a model.
 
+On `df608a2`, [waiting for a guide to confirm](ai/README.md#ask-again-after-a-guide-confirms) avoided four interruptions and missed four wanted reminders compared with always asking again. Twelve synthetic visits had an open count. All three choices stayed quiet on eight more visits with a pause or an answer. All eight offline AI suites passed. Only the test remembers earlier visits. These paired examples cannot tell us when a real dispatcher wants a reminder, so the default stays the same.
+
 On base `e0b6adc`, [asking again](ai/README.md#ask-again-on-the-next-visit) recovered four wanted questions and added four interruptions across eight synthetic visits with the count still open. On eight more visits, both approaches respected every pause and settled count, even when three dispatchers wanted another check. Neither switched rides. Only the test remembered the first question. The prompts, default and operator decisions stayed unchanged. No model ran.
 
 All eight offline AI suites and `node ai/check-workstreams.mjs` passed with Node 24.22.3. The tour test excluded 22 invalid samples from scoring. A temporary copy passed 126 reminder calls and rejected 160 invalid calls without printing questions or private text.

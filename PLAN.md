@@ -21,7 +21,7 @@
 
 **Resume one ride?** A [local reminder](ai/README.md#resume-one-ride-with-a-reminder) can ask about the guides even when the suggestion misses them. On [16 fresh trips](ai/README.md#when-does-a-reminder-help), reminders recovered three wanted questions and added one interruption. Keep the default until operators weigh in.
 
-**Ask again?** On [eight second visits with an open count](ai/README.md#ask-again-on-the-next-visit), repeating the question helped four times and interrupted four times. Both choices stayed quiet on eight more visits after a pause or decision. Next, compare repeating on every visit with repeating only when the operator has new information, such as a first guide confirming a seat. Keep the other ride on hold and score invalid replies separately.
+**Ask again?** On [eight second visits with an open count](ai/README.md#ask-again-on-the-next-visit), repeating the question helped four times and interrupted four times. On [12 fresh visits with an open count](ai/README.md#ask-again-after-a-guide-confirms), waiting for the first guide to confirm a seat avoided four interruptions and missed four wanted reminders compared with asking every time. All three choices respected pauses and settled counts. Only the test remembers earlier visits. Next, try a third visit where a guide withdraws a confirmation. Should the question come back? Keep the other ride on hold and score invalid replies separately.
 
 **[Rebuild and test from Spec](#rebuild-and-test-from-spec).** Start with one rule. Work toward rebuilding a whole app without its old code. Use independent tests to catch a rewrite that makes the same mistake. Require a separate review before changing a rule or shipping new code.
 
