@@ -97,9 +97,9 @@ pub struct Translation {
     // Generated line index and column -> original line and column.
     // A single generated statement can contain several multiline slices.
     slice_sites: HashMap<usize, HashMap<usize, (usize, usize)>>,
-    // Only standalone CLI programs install the subtraction diagnostic.
+    // Only standalone CLI programs install source locations for binary + and -.
     main_start: usize,
-    subtractions: Vec<(usize, usize, usize, usize)>,
+    overflow_sites: Vec<(usize, usize, usize, usize)>,
     pub tests: Vec<TestCase>,
     /// Helpers only. The entry point has no result expression.
     pub functions: Vec<Function>,
@@ -140,9 +140,9 @@ impl Translation {
             let start = column;
             column += prefix.chars().count();
             let (site, rest) = marked.split_once('\0').expect("end of source marker");
-            let (function, site) = match site.strip_prefix('-') {
+            let (function, site) = match site.strip_prefix('!') {
                 Some(site) => {
-                    let (index, site) = site.split_once(':').expect("subtraction function");
+                    let (index, site) = site.split_once(':').expect("operator function");
                     (Some(index.parse().expect("function index")), site)
                 }
                 None => (None, site),
@@ -153,7 +153,7 @@ impl Translation {
             if let Some(index) = function {
                 // Rust reports the start of the whole expression. Start on a
                 // new line to avoid depending on the display width of literals.
-                // When the whole slice argument is a subtraction, rustc can
+                // When the whole slice argument is a sum or difference, rustc can
                 // diagnose its result inside the block. Carry the position
                 // through grouping only, never through a call or an operand.
                 let position = self.slice_site(self.lines.len(), start);
@@ -166,7 +166,7 @@ impl Translation {
                         .or_default()
                         .insert(column, site);
                 }
-                self.subtractions
+                self.overflow_sites
                     .push((self.lines.len() + 1, index, row, col));
             } else {
                 self.slice_sites
@@ -181,19 +181,19 @@ impl Translation {
         self.lines.push(line);
     }
 
-    fn install_subtraction_hook(&mut self) {
-        if self.subtractions.is_empty() {
+    fn install_overflow_hook(&mut self) {
+        if self.overflow_sites.is_empty() {
             return;
         }
         // Keep all generated line numbers stable. Include function names
         // and local coordinates only, never paths, source text or arguments.
         self.rust
-            .insert_str(self.main_start, " blasto_subtraction_hook();");
+            .insert_str(self.main_start, " blasto_overflow_hook();");
         self.emit(
             1,
-            "static BLASTO_SUBTRACTIONS: &[(u32, usize, u32, u32)] = &[",
+            "static BLASTO_OVERFLOW_SITES: &[(u32, usize, u32, u32)] = &[",
         );
-        for site in std::mem::take(&mut self.subtractions) {
+        for site in std::mem::take(&mut self.overflow_sites) {
             self.emit(1, &format!("    {site:?},"));
         }
         self.emit(1, "];");
@@ -202,7 +202,7 @@ impl Translation {
             self.emit(1, &format!("    {:?},", self.functions[i].name));
         }
         self.emit(1, "];");
-        self.runtime(include_str!("subtraction.rs.template"));
+        self.runtime(include_str!("overflow.rs.template"));
     }
 }
 
@@ -746,7 +746,7 @@ fn generate_with_text(
         });
         output.runtime(include_str!("ranges.rs.template"));
     }
-    output.install_subtraction_hook();
+    output.install_overflow_hook();
     if mode == Mode::Edits {
         output.edits = parser.edits;
     }
@@ -1684,7 +1684,8 @@ mod tests {
         assert_eq!(&source[helper.body.clone()], "s");
         assert_eq!(helper.line, 6);
         assert_eq!(code.lines[helper.rust_line - 1], 6);
-        assert_eq!(&code.lines[2..9], [1, 2, 3, 4, 5, 6, 7]);
+        // The binary addition starts a fresh generated line within the assignment.
+        assert_eq!(&code.lines[2..10], [1, 2, 3, 4, 4, 5, 6, 7]);
         assert_eq!(code.lines.len(), code.rust.lines().count());
         for edit in [
             "for (let i = 0; i < 1; i++) {}",
