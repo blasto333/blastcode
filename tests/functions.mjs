@@ -140,6 +140,41 @@ function main(stock: u8, morning: u8, evening: u8): void {
     ])
   }
 
+  // Stock can reach zero. Point to the first sale that exceeds what is left.
+  source('private-stock.blasto', `export function inStock(apples: u8, morning: u8, evening: u8): u8 {
+    let left = apples;
+    left -= morning;
+    left -= evening;
+    return left;
+}`.replaceAll('\n', '\r\n'))
+  source('sales.blasto', `import { inStock } from "./private-stock.blasto";
+function main(apples: u8, morning: u8, evening: u8): void {
+    console.log(inStock(apples, morning, evening));
+}`)
+  checkCalculation('sales', [
+    [['8', '3', '2'], 0, '3'],
+    [['5', '3', '2'], 0, '0'],
+    [['0', '0', '0'], 0, '0'],
+    [['2', '3', '2'], 1, 'subtraction overflow in inStock at line 3, column 10'],
+    [['4', '3', '2'], 1, 'subtraction overflow in inStock at line 4, column 10'],
+    [['2', '3'], 2, 'expected argument evening: u8'],
+    [['2', '3', 'private-input'], 2, 'expected argument evening: u8'],
+  ])
+
+  // A signed loop can overflow at -= or in the subtraction on its right.
+  source('countdown.blasto', `function main(start: i8, a: i8, b: i8): void {
+    let rounds = 0;
+    for (let n = start; n > 0; n // -= 1
+        -= a - b) { rounds++; }
+    console.log(rounds);
+}`)
+  checkCalculation('countdown', [
+    [['8', '5', '3'], 0, '4'],
+    [['0', '-128', '1'], 0, '0'],
+    [['127', '1', '2'], 1, 'subtraction overflow in main at line 4, column 9'],
+    [['8', '-128', '1'], 1, 'subtraction overflow in main at line 4, column 14'],
+  ])
+
   // Evaluate left to right. Only the slash that divides by zero should be reported.
   source('private-packing.blasto', `export function crates(apples: u32, perBag: u32, perCrate: u32): u32 {
     return apples / perBag / perCrate;
