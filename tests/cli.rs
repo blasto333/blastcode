@@ -1263,6 +1263,119 @@ function main(): void {{}}"#
 }
 
 #[test]
+fn slice_positions_point_to_the_argument_without_guessing_an_edit() {
+    let work = Work::new();
+    let file = "basket.blasto";
+    for (expression, token, code, problem) in [
+        ("names.slice(-1, 2)", "-1", "compile", "negative"),
+        ("names.slice(0, -1)", "-1", "compile", "negative"),
+        ("names.slice((-1), 2)", "-1", "compile", "negative"),
+        (
+            "names.slice(0, (4294967296))",
+            "4294967296",
+            "compile",
+            "u32",
+        ),
+        ("names.slice(0, 1.5)", "1.5", "parse", "whole number"),
+        ("names.slice(i64(0), 2)", "i64", "compile", "list position"),
+        ("names.slice(0, 4294967296)", "4294967296", "compile", "u32"),
+        ("names.slice(0, false)", "false", "compile", "list position"),
+        ("names.slice(0, '1')", "'1'", "compile", "list position"),
+        ("names.slice(, 2)", ",", "parse", "two positions"),
+        ("names.slice(0)", "slice", "parse", "two positions"),
+        ("names.slice(0, 2, 3)", "3", "parse", "two positions"),
+        ("'Café'.slice(u32(1), 2)", "u32", "compile", "text position"),
+        ("true.slice(0, 1)", "slice", "compile", "list or a string"),
+        ("1.slice(0, 1)", "slice", "compile", "list or a string"),
+    ] {
+        let before =
+            r#"    const label = "🍵 .slice(-1, 2)" + "Café".slice(-2, -1); const part = "#;
+        let source = format!(
+            "function main(): void {{\n    const names = [\"Milk\", \"Tea\"];\n{before}{expression}; // -1\n}}"
+        );
+        fs::write(work.0.join(file), &source).unwrap();
+        let result = work.output(&[
+            "check",
+            file,
+            "--json",
+            "--suggest",
+            "--save-as",
+            "copy.blasto",
+        ]);
+        assert_eq!(result.status.code(), Some(1), "{expression}");
+        assert!(result.stderr.is_empty());
+        let report: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
+        assert_eq!(report["file"], file);
+        assert_eq!(report["code"], code, "{report}");
+        assert_eq!(report["line"], 3);
+        let prefix = expression.split_once(token).unwrap().0;
+        assert_eq!(
+            report["column"],
+            before.chars().count() + prefix.chars().count() + 1,
+            "{report}"
+        );
+        assert!(
+            report["message"].as_str().unwrap().contains(problem),
+            "{report}"
+        );
+        let hint = report["hint"].as_str().unwrap();
+        assert!(hint.contains("u32") && hint.contains("i64") && hint.contains("slice(0, 2)"));
+        assert!(report["docs"]
+            .as_str()
+            .unwrap()
+            .ends_with("#slice-positions"));
+        assert!(report.get("edits").is_none() && report.get("saved_copy").is_none());
+        assert!(!work.0.join("copy.blasto").exists());
+        assert_eq!(fs::read_to_string(work.0.join(file)).unwrap(), source);
+    }
+}
+
+#[test]
+fn slice_locations_follow_imports_and_leave_other_errors_alone() {
+    let work = Work::new();
+    let entry = "main.blasto";
+    fs::write(
+        work.0.join(entry),
+        r#"import { preview } from "./menu.blasto";
+function main(): void { console.log(preview()); }"#,
+    )
+    .unwrap();
+    let module = r#"export function preview(): string {
+    const names = ["Milk", "Tea"];
+    return names.slice( // -1
+        -1, names.length
+    ).join(", ");
+}"#;
+    fs::write(work.0.join("menu.blasto"), module).unwrap();
+    let result = work.output(&["check", entry, "--json"]);
+    assert_eq!(result.status.code(), Some(1));
+    let report: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
+    assert!(
+        report["file"].as_str().unwrap().ends_with("menu.blasto"),
+        "{report}"
+    );
+    assert_eq!(report["line"], 4);
+    assert_eq!(report["column"], 9);
+    assert!(report["message"].as_str().unwrap().contains("negative"));
+
+    for expression in [
+        "menu.slice(-1, 2)",
+        "names.slice(menu.slice(-1, 2), 2)",
+        "names.slice(0, unknown)",
+        "names[0] ?? -1",
+    ] {
+        fs::write(work.0.join(entry), format!(
+            "function menu.slice(i: u32, j: u32): u32 {{ return i; }}\nfunction main(): void {{ const names = [\"Tea\"]; const result = {expression}; }}"
+        )).unwrap();
+        let result = work.output(&["check", entry, "--json"]);
+        assert_eq!(result.status.code(), Some(1), "{expression}");
+        assert!(!String::from_utf8(result.stdout)
+            .unwrap()
+            .contains("#slice-positions"));
+    }
+}
+
+#[test]
 fn fixed_lists_support_checked_lookup_and_length() {
     let work = Work::new();
     let file = "lists.blasto";

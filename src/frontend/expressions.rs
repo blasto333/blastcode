@@ -592,6 +592,46 @@ impl<'a> Parser<'a> {
         probe.rest.starts_with([',', ')'])
     }
 
+    fn slice_marker(&self, offset: usize) -> String {
+        let (line, column) = self.location(offset);
+        format!("\0{line}:{column}\0")
+    }
+
+    fn slice_position(&mut self, depth: usize) -> Parsed<String> {
+        let start = self.offset();
+        let mut probe = self.look_ahead();
+        let mut groups = 0;
+        while groups < 64 && probe.take("(") {
+            groups += 1;
+        }
+        let token = start + probe.offset();
+        probe.take("-");
+        let digits = probe.consume_while(|c| c.is_ascii_digit());
+        if !digits.is_empty()
+            && probe
+                .rest
+                .strip_prefix('.')
+                .is_some_and(|s| s.starts_with(|c: char| c.is_ascii_digit()))
+        {
+            self.rest = &self.source[token..];
+            return self
+                .error_with_hint("a `.slice()` position must be a whole number", Hint::Slice);
+        }
+        let mut value = self.expression(depth)?;
+        // For a grouped literal rustc can point at the outer parentheses
+        // (negation) or at the digits (overflow). Map both to the token.
+        if groups > 0
+            && !digits.is_empty()
+            && (0..groups).all(|_| probe.take(")"))
+            && start + probe.token_end == self.token_end
+        {
+            let marker = self.slice_marker(token);
+            value.insert_str(groups, &marker);
+            return Ok(format!("{marker}{value}"));
+        }
+        Ok(format!("{}{value}", self.slice_marker(start)))
+    }
+
     fn method(
         &mut self,
         receiver: String,
@@ -614,10 +654,18 @@ impl<'a> Parser<'a> {
         }
         let mut args = Vec::new();
         while !self.take(")") {
+            if method == "slice" && (args.len() >= 2 || self.rest.starts_with(',')) {
+                return self
+                    .error_with_hint("`.slice(start, end)` needs two positions", Hint::Slice);
+            }
             if args.len() >= 2 {
                 return self.error(format!("too many arguments to `.{method}()`"));
             }
-            args.push(self.expression(depth)?);
+            args.push(if method == "slice" {
+                self.slice_position(depth)?
+            } else {
+                self.expression(depth)?
+            });
             if self.take(")") {
                 break;
             }
@@ -660,6 +708,10 @@ impl<'a> Parser<'a> {
         };
         if entry.inputs.len() != args.len() + 1 {
             self.rest = start;
+            if method == "slice" {
+                return self
+                    .error_with_hint("`.slice(start, end)` needs two positions", Hint::Slice);
+            }
             return self.error(format!(
                 "`.{method}()` expects {} arguments",
                 entry.inputs.len() - 1
@@ -668,8 +720,9 @@ impl<'a> Parser<'a> {
         self.builtins = true;
         if method == "slice" {
             self.last_slice = Some(self.token_end);
+            let marker = self.slice_marker(self.source.len() - start.len());
             return Ok(format!(
-                "({receiver}).blasto_slice({}, {})",
+                "({receiver}).{marker}blasto_slice({}, {})",
                 args[0], args[1]
             ));
         }
@@ -976,6 +1029,16 @@ function stop(n: u32): u32 { return n; }"#,
         assert_eq!(code.rust.matches(".blasto_slice(").count(), 1);
         assert!(code.uses_loop_budget);
         assert_eq!(code.lines.len(), code.rust.lines().count());
+    }
+
+    #[test]
+    fn slice_markers_stay_out_of_rust_and_quoted_text_stays_literal() {
+        let code =
+            translate("function main(): void { console.log(\"\0fake\0\", \"Tea\".slice(-1, 3)); }")
+                .unwrap();
+        assert!(!code.rust.contains('\0'));
+        assert!(code.rust.contains(r#"\0fake\0"#));
+        assert!(code.rust.contains(".blasto_slice(- 1, 3)"));
     }
 
     #[test]

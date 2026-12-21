@@ -132,6 +132,27 @@ If Blasto points to `?.` in `prices.findLast(row => row.item === item)?.cents`, 
 
 If you already know which value to use when nothing matches, put it after `??`. The compiler leaves this choice to you. [Try a price lookup](https://blasto.dev/docs/#find-the-latest-price).
 
+## Slice positions
+
+**Source preview after 0.5.0.** To show Tea from the end of a shopping list, check that the list has an item first. Then count from zero. In this list, Tea is at position 2.
+
+```blasto
+function main(): void {
+    const names = ["Milk", "Bread", "Tea"];
+    if (names.length > 0) {
+        console.log(names.slice(names.length - 1, names.length).join(", "));
+    }
+}
+```
+
+```output
+Tea
+```
+
+Give `.slice(start, end)` both positions. The copy stops before `end`. Lists use `u32`, so `names.slice(-1, names.length)` fails. For the first two items, use `names.slice(0, 2)`. Blasto leaves that choice to you, even with `--suggest`.
+
+Text uses `i64` positions. A negative position counts back from the end. For example, `"Café".slice(-2, -1)` returns `"f"`.
+
 ## Text functions
 
 Count the letters in `"Café"` and you get four. Storing that word takes five bytes in UTF-8. Use `word.chars()` to count Unicode scalar values and `word.bytes()` to count bytes.

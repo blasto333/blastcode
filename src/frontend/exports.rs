@@ -106,8 +106,12 @@ impl Translation {
         }
         let rust = std::mem::take(&mut self.rust);
         let origins = std::mem::take(&mut self.lines);
-        for ((line, origin), keep) in rust.lines().zip(origins).zip(keep) {
+        let mut sites = std::mem::take(&mut self.slice_sites);
+        for (index, ((line, origin), keep)) in rust.lines().zip(origins).zip(keep).enumerate() {
             if keep {
+                if let Some(columns) = sites.remove(&index) {
+                    self.slice_sites.insert(self.lines.len(), columns);
+                }
                 self.emit(origin, line);
             }
         }

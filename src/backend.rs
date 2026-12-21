@@ -189,8 +189,24 @@ impl Failure {
                     .map(str::trim)
                     .filter(|s| s.starts_with("error"))
                 {
-                    let restored = compiler_message(message);
                     let generated = line.and_then(|i| i.checked_sub(1));
+                    if let Some((line, column)) = generated
+                        .zip(col)
+                        .and_then(|(i, col)| code.slice_site(i, col))
+                    {
+                        if let Some(problem) = slice_problem(message) {
+                            let (file, line) = code.source_location(line);
+                            return Self {
+                                file: file.map(Box::from),
+                                code: "compile",
+                                line: Some(line),
+                                column: Some(column),
+                                message: problem.into(),
+                                hint: Hint::Slice,
+                            };
+                        }
+                    }
+                    let restored = compiler_message(message);
                     let line = generated.and_then(|i| code.lines.get(i).copied());
                     let column = (|| {
                         let source = code.source_lines.get(line?.checked_sub(1)?)?;
@@ -223,6 +239,30 @@ impl Failure {
             message: stderr.trim().to_owned(),
             hint: Hint::None,
         }
+    }
+}
+
+// The receiver determines the argument type. Only specialize errors at the
+// method or the start of a position, never an unrelated u32 inside a helper.
+fn slice_problem(message: &str) -> Option<&'static str> {
+    if message.starts_with("error[E0600]: cannot apply unary operator `-` to type `u32`") {
+        Some("a `u32` position in `.slice()` cannot be negative")
+    } else if message.starts_with("error[E0308]: mismatched types: expected `u32`")
+        || message.starts_with("error: literal out of range for `u32`")
+    {
+        Some("a list position in `.slice()` must be a `u32` from 0 to 4294967295")
+    } else if message.starts_with("error[E0308]: mismatched types: expected `i64`")
+        || message.starts_with("error: literal out of range for `i64`")
+    {
+        Some("a text position in `.slice()` must be an `i64`")
+    } else if message.starts_with("error[E0308]: arguments to this method are incorrect") {
+        Some("check both positions in `.slice(start, end)`")
+    } else if (message.starts_with("error[E0599]") || message.starts_with("error[E0689]"))
+        && message.contains("`blasto_slice`")
+    {
+        Some("`.slice()` requires a list or a string")
+    } else {
+        None
     }
 }
 

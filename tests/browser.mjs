@@ -169,11 +169,28 @@ function main(): void { console.log(fail(0)); }`)
   }
 
   // A browser and a Worker both expose the same bounded preview.
-  const { api: list } = await build('preview', `@GET("/preview", "items", limit <= 3)
+  const preview = `@GET("/preview", "items", limit <= 3)
   export function preview(limit: u32): string {
     return ["Milk", "Bread", "Tea"].slice(0, limit).join(", ");
   }
-  function main(): void {}`)
+  function main(): void {}`
+  // Check the same bad helper before any target can save an artifact.
+  const output = join(cwd, 'bad-preview')
+  for (const [positions, problem] of [['-1, limit', /negative/], ['0', /two positions/], ['0, false', /u32/]]) {
+    const code = preview.replace('0, limit', positions)
+    writeFileSync(file, code)
+    for (const target of [[], ['--target', 'wasm32-wasip1'], flags('preview'), ['--emit=worker']]) {
+      const args = ['build', file, '--release', ...target, '-o', output]
+      const result = spawnSync(cli, args, { cwd, encoding: 'utf8', timeout: 30000 })
+      assert.equal(result.status, 1, result.stderr)
+      assert.match(result.stderr, /shop\.blasto:3:\d+:/)
+      assert.match(result.stderr, problem)
+      assert.match(result.stderr, /#slice-positions/)
+      assert.equal(existsSync(output), false)
+      assert.equal(readFileSync(file, 'utf8'), code)
+    }
+  }
+  const { api: list } = await build('preview', preview)
   run(['build', file, '--release', '--emit=worker', '-o', 'preview-worker'])
   const workerPreview = args => spawnSync(process.execPath,
     ['--no-warnings', fileURLToPath(wasi), 'preview-worker/program.wasm', '0', ...args.map(String)],

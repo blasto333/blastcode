@@ -94,6 +94,9 @@ pub struct Translation {
     /// One-based source line for each generated Rust line.
     pub lines: Vec<usize>,
     pub(crate) source_lines: Vec<String>,
+    // Generated line index and column -> original line and column.
+    // A single generated statement can contain several multiline slices.
+    slice_sites: HashMap<usize, HashMap<usize, (usize, usize)>>,
     pub tests: Vec<TestCase>,
     /// Helpers only. The entry point has no result expression.
     pub functions: Vec<Function>,
@@ -117,8 +120,33 @@ pub struct Translation {
 }
 
 impl Translation {
-    pub(crate) fn emit(&mut self, line: usize, text: &str) {
+    pub(crate) fn slice_site(&self, generated: usize, column: usize) -> Option<(usize, usize)> {
+        self.slice_sites.get(&generated)?.get(&column).copied()
+    }
+
+    pub(crate) fn emit(&mut self, line: usize, mut text: &str) {
         debug_assert!(!text.contains('\n'));
+        // Slice markers travel with expressions through nesting and reordering.
+        // String literals are escaped, so source text cannot supply a raw NUL.
+        // Strip the markers before writing Rust, including for --emit=rust.
+        let mut column = 1;
+        while let Some((prefix, marked)) = text.split_once('\0') {
+            self.rust.push_str(prefix);
+            column += prefix.chars().count();
+            let (site, rest) = marked.split_once('\0').expect("end of slice marker");
+            let (row, col) = site.split_once(':').expect("slice location");
+            self.slice_sites
+                .entry(self.lines.len())
+                .or_default()
+                .insert(
+                    column,
+                    (
+                        row.parse().expect("slice line"),
+                        col.parse().expect("slice column"),
+                    ),
+                );
+            text = rest;
+        }
         self.rust.push_str(text);
         self.rust.push('\n');
         self.lines.push(line);

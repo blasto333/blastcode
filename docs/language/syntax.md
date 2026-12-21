@@ -367,7 +367,7 @@ Milk, Bread
 - A position past the end stops at the list length. An empty list, equal positions or an end before the start gives an empty list. Check for a missing item when you read a position, as in `names.slice(0, 2)[0] ?? "Empty"`.
 - You can copy numbers, strings, booleans or records. Changing the original list leaves the copy alone. Each copied item counts toward the loop limit. The usual [list limits](https://blasto.dev/docs/#growable-list-limits) apply to the copy.
 - When one choice is a slice, you can write the other list directly, as in `const picked = ready ? names.slice(0, 1) : ["Tea"];`. You can also use a list from `.map()`. Only the selected side runs.
-- On a string, `.slice()` takes two `i64` positions. A negative position counts back from the end of the text.
+- On a string, `.slice()` takes two `i64` positions. A negative position counts back from the end of the text. For a list, [check the length before counting back](https://github.com/blasto333/blasto/blob/main/docs/ERROR_HELP.md#slice-positions).
 
 ### Reuse a helper on a list
 
