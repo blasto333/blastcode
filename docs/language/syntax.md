@@ -924,6 +924,26 @@ function main(): void {
 
 **Source preview after 0.5.0.** Try `leftovers(25, 10, 0)`. Native and WASI command-line programs report `remainder by zero in leftovers at line 2, column 27`. The second `%` points to the small pack size. With `leftovers(25, 0, 4)`, the first `%` fails at column 19.
 
+### Find the multiplication that overflowed
+
+Two crates hold 24 apples. Each crate has four bags, and each bag has three apples.
+
+```blasto
+function apples(crates: u8, perCrate: u8, perBag: u8): u8 {
+    return crates * perCrate * perBag;
+}
+
+function main(): void {
+    console.log(apples(2, 4, 3));
+}
+```
+
+```output
+24
+```
+
+**Source preview after 0.5.0.** Try `apples(8, 4, 8)`. The 32 bags fit in a `u8`, but 256 apples exceed its limit of 255. Native and WASI command-line programs report `multiplication overflow in apples at line 2, column 30`. That points to the second `*`. With `apples(16, 16, 1)`, the bag count already exceeds the limit at the first `*` in column 19.
+
 ## Checked conversions
 
 A store has eight books and receives three more. Convert the delivery count to `u32` before adding it to the store total.

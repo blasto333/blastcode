@@ -8,6 +8,7 @@ fn blasto_operator_hook() {
         let problem = match panic.payload().downcast_ref::<&str>().copied() {
             Some("attempt to add with overflow") => "addition overflow",
             Some("attempt to subtract with overflow") => "subtraction overflow",
+            Some("attempt to multiply with overflow") => "multiplication overflow",
             Some("attempt to divide by zero") => "division by zero",
             Some("attempt to calculate the remainder with a divisor of zero") => "remainder by zero",
             _ => return previous(panic),

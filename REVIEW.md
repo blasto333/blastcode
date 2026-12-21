@@ -256,6 +256,10 @@ In the [packing example](docs/language/syntax.md#find-the-division-that-failed),
 
 The [leftovers example](docs/language/syntax.md#find-the-pack-size-that-failed) uses the same approach for `%`. The CLI maps Rust’s remainder-by-zero panic to the operator that used the zero pack size. The tests check both positions in an imported helper and confirm that argument validation runs first. A WASI host can add a trap trace. Signed overflow in division or remainder, `/=`, `%=`, web hosts and test reports keep their existing diagnostics.
 
+## Locate an overflowing multiplication
+
+In the [apple count](docs/language/syntax.md#find-the-multiplication-that-overflowed), the bag count can fit even when the apple count is too large. The source preview points to the first or second `*` on native and WASI. The [cart check](verification/rattle/check.py) verifies the updated Rust output and error location. The [Linux instruction check](verification/rattle/machine.py) also checks the new panic hook setup. The arithmetic model is unchanged.
+
 ## Read one JSON object in the source preview after 0.5.0
 
 The [ticket reader](examples/read-ticket.blasto) uses the declared interface to check the input. The existing record decoder handles both a single object and an object inside an array. A guarded read exposes either a complete object or a failure branch. Errors can name a field declared in the program. They omit input values and unknown field names.

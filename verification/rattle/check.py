@@ -30,11 +30,18 @@ RUST = re.compile(
     r"#!\[forbid\(unsafe_code\)\]\n"
     r"#!\[allow\(dead_code, unused_variables, unused_parens, non_snake_case\)\]\n"
     rf"fn f_total\((v_{IDENT}): u32, (v_{IDENT}): u32\) -> u32 \{{\n"
-    r"    \1 ([*+]) \2\n\}\n"
-    r'fn main\(\) \{\n    println!\("\{\}", f_total\(5, 0\)\);\n\}\n'
+    r"    \(\{\n\1 ([*+]) \2\}\)\n\}\n"
+    r'fn main\(\) \{ blasto_operator_hook\(\);\n    println!\("\{\}", f_total\(5, 0\)\);\n\}\n'
     r"fn blasto_check_tests\(\) \{\n"
     r"((?:    let _ = \(f_total\([0-9]+, [0-9]+\)\) == \([0-9]+\);\n)+)\}\n"
+    r"static BLASTO_OPERATOR_SITES: &\[\(u32, usize, u32, u32\)\] = &\[\n"
+    r"    \(5, 1, 3, 18\),\n\];\n"
+    r'static BLASTO_NAMES: &\[&str\] = &\["main",\n    "total",\n\];\n'
+    r"([\s\S]+)"
 )
+# Pin the entire reviewed panic hook independently of the compiler template.
+HOOK_SHA256 = "5e01e05e29565503a20709dfdf4d819cce64400e7e9cd1583d102252a3be82c9"
+OVERFLOW = b"multiplication overflow in total at line 3, column 18"
 
 
 # The public example has a constant main. Check the same helper with runtime
@@ -92,7 +99,9 @@ def source_operator(source, docs):
 def rust_operator(code, cases):
     helper = RUST.fullmatch(code)
     require(helper, "Review the generated Rust program before reusing the model.")
-    a, b, op, tests = helper.groups()
+    a, b, op, tests, hook = helper.groups()
+    require(hashlib.sha256(hook.encode("utf-8")).hexdigest() == HOOK_SHA256,
+            "Review changes to the cart panic hook.")
     require(a != b, "The Rust arguments must be distinct.")
     checks = tests.splitlines()
     expected = {f"    let _ = (f_total({p}, {q})) == ({answer});" for p, q, answer in cases}
@@ -319,7 +328,7 @@ def check_products(command):
     def overflow(price, quantity):
         bad = subprocess.run([*command, str(price), str(quantity)], capture_output=True, timeout=30)
         require(bad.returncode > 0 and bad.stdout == b""
-                and b"attempt to multiply with overflow" in bad.stderr,
+                and bad.stderr.splitlines()[:1] == [OVERFLOW],
                 f"Expected checked overflow at price {price}, quantity {quantity}.")
 
     # Each pair straddles the largest fitting product for this quantity.

@@ -25,15 +25,22 @@ SOURCE = (f"// {SIGNATURE} {{ return x * y; }}\n{SIGNATURE} {{ return x * y; }}\
 RUST = """#![forbid(unsafe_code)]
 #![allow(dead_code, unused_variables, unused_parens, non_snake_case)]
 fn f_total(v_a: u32, v_b: u32) -> u32 {
-    v_a * v_b
+    ({
+v_a * v_b})
 }
-fn main() {
+fn main() { blasto_operator_hook();
     println!("{}", f_total(5, 0));
 }
 fn blasto_check_tests() {
     let _ = (f_total(2, 2)) == (4);
 }
-"""
+static BLASTO_OPERATOR_SITES: &[(u32, usize, u32, u32)] = &[
+    (5, 1, 3, 18),
+];
+static BLASTO_NAMES: &[&str] = &["main",
+    "total",
+];
+""" + (HERE.parents[1] / "src/operator.rs.template").read_text(encoding="utf-8")
 CASES = [(2, 2, 4)]
 SNAPSHOT = (HERE / "Cart.antt").read_bytes()
 
@@ -81,7 +88,9 @@ class CartMapping(unittest.TestCase):
 
     def test_reject_wrapping_or_spurious_output(self):
         for out, status, err in [(b"0\n", 0, b""),
-                                 (b"0\n", 1, b"attempt to multiply with overflow"),
+                                 (b"0\n", 1, CHECK["OVERFLOW"]),
+                                 (b"", 1, b"attempt to multiply with overflow"),
+                                 (b"", 1, b"multiplication overflow in total at line 3, column 19"),
                                  (b"", 1, b"missing argument")]:
             def run(cmd, **options):
                 p, q = map(int, cmd[1:])
@@ -101,7 +110,7 @@ class CartMapping(unittest.TestCase):
             if p == q == limit:
                 return subprocess.CompletedProcess(cmd, 0, b"1\n", b"")
             if p * q > limit:
-                return subprocess.CompletedProcess(cmd, 1, b"", b"attempt to multiply with overflow")
+                return subprocess.CompletedProcess(cmd, 1, b"", CHECK["OVERFLOW"])
             return subprocess.CompletedProcess(cmd, 0, f"{p * q}\n".encode(), b"")
 
         with patch.object(subprocess, "run", run), self.assertRaisesRegex(
@@ -113,7 +122,9 @@ class CartMapping(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(SystemExit):
                 rust_operator(RUST.replace("v_a * v_b", change), CASES)
         for before, after in [("-> u32", "-> u64"), ("v_a: u32", "v_a: u8"),
-                              ("(4);", "(3);"), ("fn main()", "fn extra() {}\nfn main()")]:
+                              ("(5, 1, 3, 18)", "(5, 1, 3, 19)"), ("blasto_operator_hook();", ""),
+                              ("std::panic::set_hook", "unused"), ("(4);", "(3);"),
+                              ("fn main()", "fn extra() {}\nfn main()")]:
             with self.subTest(before=before), self.assertRaises(SystemExit):
                 rust_operator(RUST.replace(before, after), CASES)
 
