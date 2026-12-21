@@ -9,6 +9,7 @@ fn blasto_operator_hook() {
             Some("attempt to add with overflow") => "addition overflow",
             Some("attempt to subtract with overflow") => "subtraction overflow",
             Some("attempt to divide by zero") => "division by zero",
+            Some("attempt to calculate the remainder with a divisor of zero") => "remainder by zero",
             _ => return previous(panic),
         };
         let Ok(i) = BLASTO_OPERATOR_SITES.binary_search_by_key(&at.line(), |site| site.0) else {
