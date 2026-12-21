@@ -467,6 +467,8 @@ test("the selected restaurant target requires all three reports and ignores othe
   copyFileSync(join(root, cartPath), join(folder, "cart-results.json"));
   copyFileSync(join(root, greetingPath), join(folder, "greeting-results.json"));
   const pair = replay(2, folder);
+  const combined = pair.checks.slice(0, 2);
+  const builds = new Map();
   for (const target of ["blasto-native", "blasto-wasi"]) {
     const all = code => replay(code, folder, "--restaurant", target);
     const missing = all(1);
@@ -483,6 +485,7 @@ test("the selected restaurant target requires all three reports and ignores othe
       writeFileSync(join(folder, target + suffix + ".json"), JSON.stringify({ ...plan, target, results }));
     }
     const matched = all(0);
+    combined.push(...matched.checks.slice(2));
     assert.equal(matched.state, "examples-match");
     assert.deepEqual(matched.checks.slice(0, 2), pair.checks.slice(0, 2));
     for (const [i, item] of matched.checks.entries()) {
@@ -491,7 +494,8 @@ test("the selected restaurant target requires all three reports and ignores othe
       assert.deepEqual(item.passed, pair.checks[i].skipped);
     }
     const build = join(folder, target + "-build.json");
-    const wrong = JSON.parse(readFileSync(build, "utf8"));
+    builds.set(build, readFileSync(build, "utf8"));
+    const wrong = JSON.parse(builds.get(build));
     wrong.results.find(row => row.id === "pending").actual = 1;
     writeFileSync(build, JSON.stringify(wrong));
     assert.deepEqual(all(4).checks[3].failed, ["pending"]);
@@ -505,13 +509,21 @@ test("the selected restaurant target requires all three reports and ignores othe
     assert.deepEqual(invalid.checks[4], matched.checks[4]);
     assert.deepEqual(replay(2, folder), pair);
   }
+  for (const [file, original] of builds) writeFileSync(file, original);
+  const all = code => replay(code, folder, "--restaurant", "both");
+  assert.deepEqual(all(0).checks, combined);
+  rmSync(join(folder, "blasto-native-reserve.json"));
+  const missing = all(1);
+  assert.deepEqual(missing.checks[2].skipped, combined[2].passed);
+  assert.deepEqual(missing.checks.slice(3), combined.slice(3));
 });
 
 test("directory replay rejects mixed options, invalid locations and missing checkers privately", () => {
   const missing = join(tmp, "private path");
   for (const args of [[], [" "], ["--cart"], [tmp, "--restaurant"], [tmp, "--restaurant", "private"],
     [tmp, "--tour"], [tmp, "--tour", "private"], [tmp, "--tour", "blasto-browser"],
-    [tmp, "--restaurant", "both"], [tmp, "--tour", "both", "--tour", "blasto-wasi"],
+    [tmp, "--restaurant", "blasto-browser"], [tmp, "--tour", "both", "--tour", "blasto-wasi"],
+    [tmp, "--restaurant", "both", "--tour", "both"], [tmp, "--tour", "both", "--restaurant", "both"],
     [tmp, "--tour", "blasto-native", "--restaurant", "blasto-wasi"],
     [tmp, "--cart", missing], [tmp, "--reports", missing]]) {
     const result = spawnSync(process.execPath, ["spec/check-website.mjs", "--reports", ...args],

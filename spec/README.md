@@ -104,7 +104,7 @@ Expect **14 passes**. The last two checks use the same tour draft and example ID
 
 In your copy of `tour-blasto-wasi.json`, change `actual` for `one-guide` from 4 to 3. Run the last command again. Look for `one-guide` under `passed` for `blasto-native` and under `failed` for `blasto-wasi`. The other 13 examples pass (exit 4).
 
-Move `tour-blasto-native.json` out of that folder and repeat. Both reports were requested, so the missing one is invalid (exit 1). Its three examples stay skipped. The WASI failure remains visible. To check just the WASI report with the cart and greeting, use `--tour blasto-wasi`. The `both` option applies only to tour replay.
+Move `tour-blasto-native.json` out of that folder and repeat. Both reports were requested, so the missing one is invalid (exit 1). Its three examples stay skipped. The WASI failure remains visible. To check just the WASI report with the cart and greeting, use `--tour blasto-wasi`. For [both restaurant targets](#check-all-six-restaurant-reports-together), use `--restaurant both` in a separate check.
 
 ### Did both builds miss the same seat?
 
@@ -402,6 +402,23 @@ node spec/check-website.mjs --reports "$reports" --restaurant blasto-native
 ```
 
 Expect 19 passes and exit 0. Without `--restaurant`, the helper skips the restaurant rules. A skipped build means there was no check. A failed `pending` example means the program allowed a build in the example without approval. Neither outcome grants permission to start a real build.
+
+### Check all six restaurant reports together
+
+Did both versions wait for approval and confirm the last table just once? With [all eight files](#include-the-restaurant) in the same folder, run one check.
+
+```sh
+node spec/check-website.mjs --reports "$reports" --restaurant both
+```
+
+Expect 30 passes (exit 0). The cart and greeting come first, followed by Reserve, the private build and confirmations on native, then the same three on WASI. This fills the [eight-report limit](#check-both-website-rules-together). Run `--tour both` separately.
+
+Try these changes in a copy of the folder. Set `reports` to the copy and repeat the command after each step.
+
+1. In `blasto-wasi-build.json`, change `actual` for `pending` to 1. In `blasto-wasi.json`, change `actual` for `two` to 0. Both examples fail (exit 4).
+2. In `blasto-native-reserve.json`, change `inputs.verified` for `ready` to 0. All four native Reserve examples are skipped. Both WASI failures remain visible (exit 1).
+3. Move `blasto-wasi.json` out of the folder. Seven examples are now skipped and `pending` still fails (exit 1). Put the file back to see both failures again.
+4. Restore the three original files. All 30 examples pass again.
 
 ### Check both restaurant test builds
 
