@@ -276,8 +276,11 @@ test("two browser reports for the same cart rule agree with the individual check
   assert.deepEqual(other, failing);
 });
 
+function website(name, file, target) {
+  return ["../website/spec/" + name + ".json", "--results", file, "--target", target];
+}
+
 test("tour seats, cart totals and greetings agree alone and together", () => {
-  const website = (name, file, target) => ["../website/spec/" + name + ".json", "--results", file, "--target", target];
   const cart = website("cart", "website/cart-results.json", "blasto-browser");
   const greeting = website("greeting", "website/greeting-results.json", "blasto-worker");
   const partial = together(2, cart, greeting, ["../website/spec/tour.json"]);
@@ -313,6 +316,69 @@ test("tour seats, cart totals and greetings agree alone and together", () => {
     assert.deepEqual(invalid[2].skipped, partial[2].skipped);
     assert.deepEqual(invalid.slice(0, 2), others);
   }
+});
+
+test("only the assigned guides on board need seats", () => {
+  const file = "tour-riders.json";
+  const plan = run(0, file, "--plan");
+  const ids = ["no-guides-riding", "one-guide-riding", "both-guides-riding"];
+  assert.deepEqual(plan.cases, ids.map((id, riding) => ({ id, inputs: { guests: 4, assigned: 2, riding } })));
+  assert.doesNotMatch(JSON.stringify(plan), /expected|purpose|rule/);
+  const report = measure(plan);
+  assert.deepEqual(report.results.map(row => row.actual), [4, 5, 6]);
+
+  const cart = website("cart", "website/cart-results.json", "blasto-browser");
+  const greeting = website("greeting", "website/greeting-results.json", "blasto-worker");
+  const rule = path => [file, "--results", path, ...target];
+  const riders = rule(write(report, "private-riders.json"));
+  const single = run(0, ...riders);
+  const matched = together(0, cart, greeting, riders);
+  assert.deepEqual(matched[2], {
+    operation: "tour.riders.seats.v1", revision: 1, file: "valid", report: single.state, target: single.target,
+    passed: ids, failed: [], skipped: [],
+  });
+  assert.equal(single.examples, ids.length);
+  assert.deepEqual(together(2, cart, greeting, [file])[2].skipped, ids);
+
+  const allAssigned = structuredClone(report);
+  for (const row of allAssigned.results) row.actual = row.inputs.guests + row.inputs.assigned;
+  const wrong = rule(write(allAssigned, "private-assigned.json"));
+  const failed = run(4, ...wrong).failed;
+  assert.deepEqual(failed, ids.slice(0, 2));
+  for (const build of ["blasto-native", "blasto-wasi"]) {
+    const tour = website("tour", "website/tour-" + build + ".json", build);
+    const all = together(0, cart, greeting, riders, tour);
+    assert.deepEqual(all.slice(0, 3), matched);
+    assert.equal(all[3].passed.length, run(0, ...tour).examples);
+    const [failure, ...others] = together(4, wrong, cart, greeting, tour);
+    assert.deepEqual(failure, { ...matched[2], report: "mismatch", failed, passed: ids.slice(2) });
+    assert.deepEqual(others, [matched[0], matched[1], all[3]]);
+  }
+
+  // A late error invalidates the whole report, even after two wrong answers.
+  allAssigned.results.at(-1).inputs.riding = 1;
+  const stale = structuredClone(report);
+  stale.results[1].inputs.assigned = 1;
+  for (const invalid of [
+    rule(join(tmp, "private-missing.json")),
+    rule(write(allAssigned, "private-stale-riders.json")),
+    rule(write(stale, "private-stale-assignment.json")),
+    rule(write({ ...report, target: "private" }, "private-target.json")),
+    [file, "--results", "website/tour-blasto-native.json", "--target", "blasto-native"],
+  ]) {
+    const checks = together(1, cart, greeting, invalid);
+    assert.deepEqual(checks.slice(0, 2), matched.slice(0, 2));
+    assert.deepEqual(checks[2], {
+      ...matched[2], target: invalid.at(-1), report: run(1, ...invalid).state, passed: [], skipped: ids,
+      message: "Check this report separately with --results and --target.",
+    });
+  }
+});
+
+test("inconsistent guide counts stop measurement without a partial report", () => {
+  const plan = run(0, "tour-riders.json", "--plan");
+  plan.cases.at(-1).inputs.assigned = 1;
+  measure(plan, 1);
 });
 
 test("all five website drafts keep their own results, failures and skipped examples", () => {

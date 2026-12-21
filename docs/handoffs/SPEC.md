@@ -6,6 +6,16 @@
 
 Five people fit in the pottery class. The teacher wants three seats left after two arrivals. Someone can implement that in Blasto or another language. Both should pass the same examples. When someone asks about the fifth arrival, keep the question open until the teacher answers.
 
+### Count only the guides on board
+
+Four guests and two assigned guides need **five seats** if only one guide rides. Starting from shared base `485ed987ceeb6de8fcc4a236ab0f6a73757fa25f`, [this draft](../../spec/tour-riders.json) separates `assigned` from `riding`. It uses version 2, operation `tour.riders.seats.v1`, revision 1. The original website tour keeps its two inputs and three decisions.
+
+The [walkthrough](../../spec/README.md#count-only-the-guides-on-board) measured four, five and six seats in Python. All three examples matched alone, 11 matched with the cart and greeting, and 14 matched with either saved website tour report added. Counting every assigned guide failed only `no-guides-riding` and `one-guide-riding` (exit 4). Omitting the report skipped three examples (exit 2 alongside passes). A requested file that was missing, stale or for another target skipped all three (exit 1).
+
+On Linux with Node 24.22.3, Python 3.13.5 and the existing local source build, `node --test spec/test.mjs` passed 44 tests and `BLASTO_SPEC_TEST_CLI=target/release/blasto node --test spec/test.mjs` passed 58. A separate offline sweep checked 108 groups across two argument orders, including a wrong cart total. Both checkers agreed with individual results. Group summaries omitted paths, inputs and answers. The class revision and three open proposals still need review (exit 3).
+
+Version 2 checks ranges separately. If more guides ride than were assigned, the Python runner stops without a report. **Next for Spec and Blasto** — compare independent native and WASI runs with Python against this draft. **For AI** — can a question distinguish which guides ride without giving the model the rider count or seat totals? Keep the video playback decision open.
+
 ### Replay tour seats with the cart and greeting
 
 With all three projects at `a16b5e4b396bc54c3eb7555cba57c3458b648471`, the [tour replay](../../spec/README.md#check-tour-seats-with-the-cart-and-greeting) adds three seat counts to the eight cart and greeting examples. Run `node spec/check-website.mjs --reports spec/website --tour blasto-native`, then repeat with `blasto-wasi`. Both matched all 11. The sample tour reports came from local builds of [the seat calculation](../../website/tour.blasto). The two checks share the same cart and greeting reports. A saved report cannot prove who ran a program.

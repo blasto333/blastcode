@@ -10,6 +10,12 @@ def remaining(guests):
     return 5 - guests
 
 
+def tour_seats(guests, assigned, riding):
+    if riding > assigned:
+        raise ValueError("More guides are riding than assigned.")
+    return guests + riding
+
+
 def price(cents, pct):
     return cents * (100 - pct) // 100
 
@@ -70,8 +76,14 @@ cart = {
     "price": {"min": 0, "max": 65535, "unit": "cents"},
     "quantity": {"min": 0, "max": 65535, "unit": "items"},
 }
+guides = {"min": 0, "max": 2, "unit": "guides"}
 operations = {
     "room.seats.v1": (2, remaining, {"guests": seats}, seats),
+    "tour.riders.seats.v1": (
+        2, tour_seats,
+        {"guests": {"min": 0, "max": 4, "unit": "guests"}, "assigned": guides, "riding": guides},
+        {"min": 0, "max": 6, "unit": "seats"},
+    ),
     "shop.price.v1": (2, price, {"cents": cents, "pct": {"min": 0, "max": 100}}, cents),
     "cart.total.v1": (2, total, cart, {**cents, "unit": "cents"}),
     "catalog.price.v1": (
