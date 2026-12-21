@@ -944,6 +944,29 @@ function main(): void {
 
 **Source preview after 0.5.0.** Try `apples(8, 4, 8)`. The 32 bags fit in a `u8`, but 256 apples exceed its limit of 255. Native and WASI command-line programs report `multiplication overflow in apples at line 2, column 30`. That points to the second `*`. With `apples(16, 16, 1)`, the bag count already exceeds the limit at the first `*` in column 19.
 
+### Follow a running count
+
+The same two crates hold 24 apples. Start with the number of crates. Each `*=` multiplies the current count and saves the result in `total`.
+
+```blasto
+function apples(crates: u8, perCrate: u8, perBag: u8): u8 {
+    let total = crates;
+    total *= perCrate;
+    total *= perBag;
+    return total;
+}
+
+function main(): void {
+    console.log(apples(2, 4, 3));
+}
+```
+
+```output
+24
+```
+
+**Source preview after 0.5.0.** With `apples(8, 4, 8)`, native and WASI command-line programs report `multiplication overflow in apples at line 4, column 11`. The second `*=` tries to turn 32 bags into 256 apples. With `apples(16, 16, 1)`, the first `*=` fails on line 3 while counting bags.
+
 ## Checked conversions
 
 A store has eight books and receives three more. Convert the delivery count to `u32` before adding it to the store total.

@@ -136,7 +136,7 @@ impl<'a> Parser<'a> {
 
     // Give each checked CLI operation its own panic site, even in a / b / c.
     // blasto_add tracks its caller for both integers and strings.
-    fn mark_operator(&self, offset: usize, result: String) -> String {
+    pub(super) fn mark_operator(&self, offset: usize, result: String) -> String {
         let Some(function) = self.cli_function else {
             return result;
         };

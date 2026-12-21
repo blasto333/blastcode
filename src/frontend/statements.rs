@@ -283,6 +283,7 @@ impl<'a> Parser<'a> {
         if self.is_field_assignment() {
             return self.error("interface fields are read-only");
         }
+        let operator = self.offset();
         let op = prefix.or_else(|| {
             ["++", "--", "+=", "-=", "*=", "/=", "%=", "="]
                 .into_iter()
@@ -297,6 +298,10 @@ impl<'a> Parser<'a> {
         self.has_addition |= op == "+=";
         Ok(match op {
             "+=" if self.owned => format!("v_{name}.blasto_plus_assign({});", self.expression(0)?),
+            "*=" => {
+                let update = format!("v_{name} *= {}", self.expression(0)?);
+                format!("{};", self.mark_operator(operator, update))
+            }
             "++" => format!("v_{name} += 1;"),
             "--" => format!("v_{name} -= 1;"),
             // Like a let initializer, reassignment must copy any borrowed
