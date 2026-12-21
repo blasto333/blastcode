@@ -191,19 +191,35 @@ Four trips changed. After a silent reply, both reminders helped. After a suggest
 
 Two dispatchers have already seen the question about the morning ride. One comes back to print the bus list and wants a reminder. The other just needs to correct a name and would rather wait. The booking and suggestion look the same.
 
-Run `node ai/test-tour.mjs` to compare 16 new synthetic trips from a separate author. On the first visit the chosen count is open and the dispatcher sees one reminder. On the second visit the test either hides the same question or shows it again if the count is still open. The other ride stays on hold. Both visits use the same saved suggestions. Only the test remembers the first question and sees the preference.
+Run `node ai/test-tour.mjs` to compare three choices on the original 16 synthetic trips from a separate author. On the first visit the count is open and the dispatcher sees one reminder. On the second visit we can stay quiet, ask again if the count is still open or ask only if we just learned that at least one guide rides (`open` to `yes`). The other ride stays on hold. Both visits use the same saved suggestions. Only the test remembers the first question and sees the preference.
 
 | Second visit | Wanted question | Correct silence | Missed question | Wrong direction | Interruption |
 | --- | --- | --- | --- | --- | --- |
 | Still open, ask once | 0 | 4 | 4 | 0 | 0 |
 | Still open, ask again | 4 | 0 | 0 | 0 | 4 |
-| Paused or settled, either choice | 0 | 5 | 3 | 0 | 0 |
+| Still open, ask only after a first confirmation | 2 | 2 | 2 | 0 | 2 |
+| Paused or settled, all three choices | 0 | 5 | 3 | 0 | 0 |
 
-Of the eight open counts, four stayed at `open` and four changed to `yes`. In each group, asking again helped twice and interrupted twice. Both choices stayed quiet on the other eight visits. Two dispatchers wanted to revisit a pause and one wanted to double-check a recorded seat. Those three preferences count as misses, but only the operator can reopen a decision.
+Of the eight open counts, four stayed at `open` and four changed to `yes`. In each group, asking again helped twice and interrupted twice. All three choices stayed quiet on the other eight visits. Two dispatchers wanted to revisit a pause and one wanted to double-check a recorded seat. Those three preferences count as misses, but only the operator can reopen a decision.
 
 The command saves no history. Run `node ai/tour.mjs round deferred open --remind return` twice. Each run asks how many guides ride home. Change `open` to `one` or `deferred` for `[]`. These examples leave [when to ask again](QUESTIONS.md#tour) up to the operator. No model ran.
 
-The test rejects 22 invalid reply samples separately, including attempts to supply a reminder history or request a repeat. An error never earns credit for silence.
+### Ask again after a guide confirms?
+
+A guide confirms a seat on the way back. The dispatcher now knows that at least one guide rides home. Is this a good time to ask whether both ride?
+
+The [offline test](test-tour.mjs) scores 20 fresh synthetic visits from a separate author. On 12 visits the count is still open. Four stay at `open`, four stay at `yes` and four change from `open` to `yes`. The other ride stays on hold. Only the test remembers the first visit. The command still treats each run separately.
+
+| Second visit | Wanted question | Correct silence | Missed question | Wrong direction | Interruption |
+| --- | --- | --- | --- | --- | --- |
+| Ask once, on the first visit | 0 | 6 | 6 | 0 | 0 |
+| Ask every time the count is open | 6 | 0 | 0 | 0 | 6 |
+| Ask again only after a first confirmation | 2 | 4 | 4 | 0 | 2 |
+| Eight more visits after a pause or decision, all three choices | 0 | 8 | 0 | 0 | 0 |
+
+Waiting for a first confirmation avoided four interruptions and missed four wanted reminders compared with asking every time. Each pair of open cases has the same facts and opposite preferences. These examples can’t tell us [which timing operators prefer](QUESTIONS.md#tour). The default stays the same. No model ran.
+
+The test rejects 24 invalid reply samples separately, including attempts to supply a previous state or request a repeat. An error never earns credit for silence.
 
 ## Review an app’s services
 

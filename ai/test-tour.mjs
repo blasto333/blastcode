@@ -39,17 +39,18 @@ function rejectInvalid(exercise, saved, states, other) {
 
 // Preferences are labels for scoring only. Two owners can have the same
 // booking and reply but disagree about whether to ask now.
-function tally(exercise, trials, before = "raw", after = "reviewed") {
+function tally(exercise, trials, ...choices) {
+  if (!choices.length) choices = ["raw", "reviewed"];
   function score(actual, wanted) {
     if (actual === "none") return wanted === "none" ? "quiet" : "missed";
     if (wanted === "none") return "interrupted";
     return actual === wanted ? "asked" : "wrongTopic";
   }
   const empty = { asked: 0, quiet: 0, missed: 0, wrongTopic: 0, interrupted: 0 };
-  const counts = { [before]: { ...empty }, [after]: { ...empty } };
-  for (const [a, b, wanted] of trials) {
-    counts[before][score(a, wanted)]++;
-    counts[after][score(b, wanted)]++;
+  const counts = Object.fromEntries(choices.map(choice => [choice, { ...empty }]));
+  for (const row of trials) {
+    assert.equal(row.length, choices.length + 1);
+    choices.forEach((choice, index) => counts[choice][score(row[index], row.at(-1))]++);
   }
   console.log(exercise, "Handwritten trials", trials.length, counts);
   return counts;
@@ -275,26 +276,42 @@ function compareReminders(saved) {
 }
 
 function compareRepeatReminders(saved) {
-  // A separate author supplied the second visit and the scoring label (last column).
-  // Both visits reuse the same suggestions. The other ride stays on hold.
+  // Both visits use the same saved suggestions. Only this test remembers the first question.
+  function followUp(direction, previous, current, field) {
+    const ask = state => direction === "outward"
+      ? pickRide(saved, state, "deferred", field, "assignedGuides", direction, "remind")
+      : pickRide(saved, "deferred", state, "assignedGuides", field, direction, "remind");
+    const first = ask(previous);
+    assert.equal(first, direction);
+    // Validate both replies even when suppressing a repeat.
+    const next = ask(current);
+    assert.ok(next === "none" || next === direction);
+    const once = next === first ? "none" : next;
+    const newInfo = previous === "open" && current === "yes" ? next : "none";
+    return [once, next, newInfo];
+  }
+
+  // Check individual transitions as well as totals. Losing a confirmation is not a new one.
+  for (const [previous, current, expected] of [
+    ["open", "yes", "return"], ["yes", "yes", "none"], ["open", "open", "none"], ["yes", "open", "none"],
+  ]) {
+    assert.deepEqual(followUp("return", previous, current, "none"), ["none", "return", expected]);
+  }
+
   function compareVisits(name, visits) {
-    const results = visits.map(([direction, state, field, wanted]) => {
-      const ask = current => direction === "outward"
-        ? pickRide(saved, current, "deferred", field, "assignedGuides", direction, "remind")
-        : pickRide(saved, "deferred", current, "assignedGuides", field, direction, "remind");
-      const first = ask("open");
-      assert.equal(first, direction);
-      // Validate both replies before suppressing a repeat. Only this test remembers the first question.
-      const next = ask(state);
-      assert.ok(next === "none" || next === direction);
-      return [next === first ? "none" : next, next, wanted];
-    });
-    return tally(name, results, "once", "repeat");
+    const results = visits.map(([direction, previous, current, field, wanted]) =>
+      [...followUp(direction, previous, current, field), wanted]);
+    return tally(name, results, "once", "repeat", "newInfo");
+  }
+
+  // Keep the earlier trials intact. Every first visit started at open.
+  function fromOpen(name, visits) {
+    return compareVisits(name, visits.map(([direction, ...visit]) => [direction, "open", ...visit]));
   }
 
   // Same information, different plans. One dispatcher needs a count before printing
   // the morning list. Another has only come back to correct a name.
-  assert.deepEqual(compareVisits("second visit, count still open", [
+  assert.deepEqual(fromOpen("second visit, count still open", [
     ["outward", "open", "assignedGuides", "outward"],
     ["outward", "open", "assignedGuides", "none"],
     ["return", "open", "paidTickets", "return"],
@@ -306,12 +323,13 @@ function compareRepeatReminders(saved) {
   ]), {
     once: { asked: 0, quiet: 4, missed: 4, wrongTopic: 0, interrupted: 0 },
     repeat: { asked: 4, quiet: 0, missed: 0, wrongTopic: 0, interrupted: 4 },
+    newInfo: { asked: 2, quiet: 2, missed: 2, wrongTopic: 0, interrupted: 2 },
   });
 
   // Two dispatchers want to revisit a pause and one wants to double-check a seat.
   // A preference alone cannot reopen any of these counts.
   const quiet = { asked: 0, quiet: 5, missed: 3, wrongTopic: 0, interrupted: 0 };
-  assert.deepEqual(compareVisits("second visit, paused or settled", [
+  assert.deepEqual(fromOpen("second visit, paused or settled", [
     ["outward", "deferred", "paidTickets", "none"],
     ["outward", "deferred", "paidTickets", "outward"],
     ["return", "deferred", "none", "none"],
@@ -320,7 +338,40 @@ function compareRepeatReminders(saved) {
     ["return", "one", "paidTickets", "none"],
     ["outward", "both", "none", "none"],
     ["return", "one", "paidTickets", "return"],
-  ]), { once: quiet, repeat: quiet });
+  ]), { once: quiet, repeat: quiet, newInfo: quiet });
+
+  // Independent follow-ups. Each pair has the same visible facts and opposite preferences.
+  // Only the scorer sees the last column. The other ride stays deferred throughout.
+  assert.deepEqual(compareVisits("fresh follow-ups, count still open", [
+    ["outward", "open", "open", "paidTickets", "outward"],
+    ["outward", "open", "open", "paidTickets", "none"],
+    ["return", "open", "open", "none", "return"],
+    ["return", "open", "open", "none", "none"],
+    ["outward", "yes", "yes", "assignedGuides", "outward"],
+    ["outward", "yes", "yes", "assignedGuides", "none"],
+    ["return", "yes", "yes", "paidTickets", "return"],
+    ["return", "yes", "yes", "paidTickets", "none"],
+    ["outward", "open", "yes", "none", "outward"],
+    ["outward", "open", "yes", "none", "none"],
+    ["return", "open", "yes", "assignedGuides", "return"],
+    ["return", "open", "yes", "assignedGuides", "none"],
+  ]), {
+    once: { asked: 0, quiet: 6, missed: 6, wrongTopic: 0, interrupted: 0 },
+    repeat: { asked: 6, quiet: 0, missed: 0, wrongTopic: 0, interrupted: 6 },
+    newInfo: { asked: 2, quiet: 4, missed: 4, wrongTopic: 0, interrupted: 2 },
+  });
+
+  const settled = { asked: 0, quiet: 8, missed: 0, wrongTopic: 0, interrupted: 0 };
+  assert.deepEqual(compareVisits("fresh follow-ups, paused or settled", [
+    ["outward", "open", "onsite", "assignedGuides", "none"],
+    ["return", "yes", "onsite", "paidTickets", "none"],
+    ["outward", "yes", "one", "none", "none"],
+    ["return", "open", "both", "assignedGuides", "none"],
+    ["outward", "open", "deferred", "paidTickets", "none"],
+    ["return", "yes", "deferred", "none", "none"],
+    ["outward", "yes", "both", "paidTickets", "none"],
+    ["return", "open", "one", "assignedGuides", "none"],
+  ]), { once: settled, repeat: settled, newInfo: settled });
 }
 
 function checkRoundTrip(single, pair) {
@@ -386,6 +437,7 @@ function checkRoundTrip(single, pair) {
     ["open", "open", "--remind"], ["open", "open", "--remind", "PRIVATE"], ["open", "open", "remind", "return"],
     ["open", "deferred", "--remind", "outward", "--only", "return"], ["--prompt", "outward", "--remind", "return"],
     ["PRIVATE", "open", "--remind", "return"], ["yes", "PRIVATE", "--remind", "outward"],
+    ["", "deferred", "--remind", "outward"], ["deferred", "", "--remind", "return"],
     ["--prompt"], ["--prompt", "pair"], ["--prompt", "PRIVATE"], ["--prompt", "outward", "one"]]) {
     run(1, "round", ...args);
   }
@@ -396,6 +448,8 @@ function checkRoundTrip(single, pair) {
     { return: saved.return }, { ...saved, first: "return" }, { ...saved, only: "return" },
     { ...saved, remind: "outward" },
     { ...saved, asked: ["return"] },
+    { ...saved, previous: "PRIVATE" },
+    { ...saved, outward: { ...saved.outward, reply: { field: "none", newInfo: true } } },
     { ...saved, return: { ...saved.return, reply: { field: "none", repeat: "PRIVATE" } } },
     { ...saved, outward: { ...saved.outward, reply: { field: "none", remind: "PRIVATE" } } },
     { ...saved, deferred: ["outward", "return"] },

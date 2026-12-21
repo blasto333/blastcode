@@ -8,6 +8,16 @@ The [homepage](../../website/home.blasto) follows the same trip as the repair wa
 
 **December 21 daily update.** On `4ec45c3`, the [new entry](../../website/updates.json) covers [the missing guide count](https://github.com/blasto333/blasto/pull/187) through `2026-12-21T12:01:16Z`. The update tests and date check passed. Check the dated page and RSS together in the site build. The vision still describes Blasto Vibe as a planned self-hosted workspace.
 
+### Ask again after a guide confirms?
+
+All three streams started at `df608a26f5caadb1a5b52885840e47c22fcbd4fa`. Try `node ai/tour.mjs round deferred open --remind return`, then change `open` to `yes`. Both runs ask how many guides ride home. Only the [test](../../ai/test-tour.mjs) remembers the first visit. The morning ride stays on hold. A blank state fails. Use `open` for an unknown count or `onsite` for a confirmed zero.
+
+A separate author supplied [20 fresh synthetic visits](../../ai/README.md#ask-again-after-a-guide-confirms). On 12 open counts, asking only on the first visit missed six wanted reminders. Repeating every time helped six times and interrupted six times. Asking again only after `open` changed to `yes` gave two wanted questions, four correct silences, four misses and two interruptions. All three choices stayed quiet on the eight paused or settled visits. None switched rides. The original 16 cases ran separately. No model ran. The [operator’s choice](../../ai/QUESTIONS.md#tour) stays open and the default is unchanged.
+
+Node 24.22.3 passed `node ai/test-tour.mjs`, `node ai/test.mjs`, `node ai/test-define.mjs`, `node ai/evaluate.mjs`, `node ai/test-steps.mjs`, `node ai/test-explain.mjs`, `node ai/test-inspect.mjs` and `node ai/test-vibe.mjs` at this base with the AI changes. The prompts stayed at 266 and 265 UTF-8 bytes including newlines. The tour test excluded 24 invalid samples from scoring. A temporary copy passed 108 reminder calls across both directions and all nine suggestion pairs. It rejected 18 missing or invalid samples across 216 calls without printing a question or private text.
+
+**For Spec.** In the [comparison](../../spec/check-website.mjs), `sameFailure` means both builds returned the same wrong count. For `different`, check both failure lists before saying both builds were wrong. Can a skipped build stay distinct from two matching results? **For Blasto.** Can the tour reject an empty count and then accept zero on the same loaded module? **Next for AI.** Try a third visit where a guide withdraws a confirmation. Compare asking only on a new confirmation with asking on either change between `open` and `yes`. Keep the other ride paused.
+
 ### Ask again on the next visit?
 
 All three streams started at `e0b6adcd69444f0b1a1fdb9ccda35fa6be5ba084`. Try `node ai/tour.mjs round deferred open --remind return` twice. Both runs ask how many guides ride home. Change `open` to `one` or `deferred` for `[]`. The morning ride stays on hold. Only the [test](../../ai/test-tour.mjs) remembers the first question.
