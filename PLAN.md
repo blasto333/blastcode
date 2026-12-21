@@ -13,7 +13,9 @@
 
 **Two guides assigned.** Four guests need five seats when one guide rides out and six if both ride back. The [offline review](ai/README.md#the-ride-back) checks both saved suggestions before showing one question. An answer or deferral applies only to that leg. Neither prompt includes rider counts or seat totals. The three saved website examples still count only people on board.
 
-**Next check.** When both counts are open, the assistant asks about the way out first. Try letting the operator choose which ride to discuss first. Score each leg separately on fresh examples. Check that a preference cannot reopen a deferred decision or change a prompt.
+**Which question first?** The [local choice](ai/README.md#choose-which-ride-to-discuss-first) breaks a tie between two questions. The default is the way out. On [16 synthetic trips](ai/README.md#does-the-order-help), the choice gave two more wanted return questions and one fewer wanted outward question. Check both orders against all 36 pairs of states. Neither can reopen a deferred decision or change the prompts.
+
+**Next check.** If only the other ride has a useful suggestion, should the assistant ask about it or wait? Compare both choices on fresh trips. Count interruptions and missed questions separately. Keep the default until operators weigh in.
 
 **[Rebuild and test from Spec](#rebuild-and-test-from-spec).** Start with one rule. Work toward rebuilding a whole app without its old code. Use independent tests to catch a rewrite that makes the same mistake. Require a separate review before changing a rule or shipping new code.
 

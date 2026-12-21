@@ -4,7 +4,7 @@ These are questions to bring to the people who use the app. All examples here ar
 
 ## Tour
 
-- **Tour operator · [The ride back](README.md#the-ride-back).** When both counts are open, would you prefer to start with the trip to the museum or choose which ride to discuss first? Today the assistant asks about the way out first. You can put either decision off.
+- **Tour operator · [The ride back](README.md#the-ride-back).** You [choose the return trip first](README.md#choose-which-ride-to-discuss-first), but the saved suggestion for that trip is about paid tickets. Would you want a question about the way out instead, or should the assistant wait? Today it asks the other question if it passes review. You can put either decision off.
 
 ## Pottery class
 

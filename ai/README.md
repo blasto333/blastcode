@@ -49,7 +49,20 @@ node ai/tour.mjs round open both
 
 The first two commands ask only about the ride back. A “yes” still leaves the count open. The next two print `[]` because the operator answered or chose to wait. The last asks **How many of the two guides ride the bus on the way out?** Use `onsite` when neither guide rides that leg.
 
-Try `round open open`. The assistant asks one question at a time, starting with the outward trip. Try `round deferred open` to leave that decision for later and ask about the return trip now. These examples keep each choice local and save nothing.
+### Choose which ride to discuss first
+
+If both counts are open, you can start with the ride home.
+
+```sh
+node ai/tour.mjs round open open
+node ai/tour.mjs round open open --first return
+node ai/tour.mjs round open deferred --first return
+node ai/tour.mjs round deferred deferred --first return
+```
+
+The first command asks about the way out. That’s the default, also available as `--first outward`. The second asks about the way back. The third leaves the return decision for later and asks about the way out. The last prints `[]`.
+
+Always give the outward choice first and the return choice second. The option only breaks a tie between two questions. Both saved replies must be valid. If only one suggests a useful question, you get that one. The order stays local to this command and the exercise saves nothing.
 
 ### What would a model see?
 
@@ -57,7 +70,7 @@ Run `node ai/tour.mjs --prompt` or `node ai/tour.mjs pair --prompt`. Each prompt
 
 The [first handwritten reply](tour-reply.json) selects `guides` and the [second](tour-pair-reply.json) selects `assignedGuides`. The [reviewer](tour.mjs) checks the trip and revision before it asks about a group missing from the earlier booking. It supplies the wording locally. It skips `paidTickets`, which both bookings include, and `none`. No model runs. The [saved AI repair](../docs/CHANGE_REVIEW.md) tests a separate code suggestion on a copy.
 
-Run `node ai/tour.mjs round --prompt outward` and `node ai/tour.mjs round --prompt return`. Each adds only the direction to the two-guide prompt. They use 266 and 265 UTF-8 bytes including the final newline, or 531 bytes for both. The reviewer checks [both saved suggestions](tour-round-replies.json) before it shows a question. Swapping the two replies or adding an answer to either one stops the review.
+Run `node ai/tour.mjs round --prompt outward` and `node ai/tour.mjs round --prompt return`. Each adds only the direction to the two-guide prompt. They use 266 and 265 UTF-8 bytes including the final newline, or 531 bytes for both. The reviewer checks [both saved suggestions](tour-round-replies.json) before it shows a question. Swapping the two replies or adding an answer or preferred order to either one stops the review. The prompt commands accept no `--first` option.
 
 Run `node ai/test-tour.mjs` to compare following each suggested field with reviewing it first. The first two exercises use eight and ten handwritten trials. Ten more round trips each count once in each direction. A wrong topic means the owner wanted a different question. An interruption means the owner wanted silence for that leg.
 
@@ -73,6 +86,19 @@ Run `node ai/test-tour.mjs` to compare following each suggested field with revie
 | Return, after review | 1 | 6 | 3 | 0 | 0 |
 
 Each set missed a question when the reply chose paid tickets and another when it stayed silent. On the round trips, two operators had the same open choices and wanted [different questions first](QUESTIONS.md#tour). Asking about the outward trip helped one. For the other it counted as an interruption on the way out and a missed question on the way back. These trials check a fixed rule. They do not measure model quality or real owners’ preferences.
+
+### Does the order help?
+
+The [same test](test-tour.mjs) runs 16 new synthetic trips twice with identical states and replies. Only the second run uses the local choice. A separate label says which question the operator wants now, if any. The label never enters the review. For example, three trials start with the same request to discuss the return first. One operator wants that question now, one wants the outward question and one wants silence.
+
+| Order | Wanted question | Correct silence | Missed question | Wrong direction | Interruption |
+| --- | --- | --- | --- | --- | --- |
+| Outward first | 6 | 2 | 2 | 4 | 2 |
+| Local choice | 7 | 2 | 2 | 3 | 2 |
+
+Here each trip counts once. Four questions changed direction. Two matched what the operator wanted, one stopped matching and one still interrupted. Both orders missed a question after a silent reply and another after a suggestion about paid tickets.
+
+Scoring each direction separately, the local choice raised wanted return questions from two to four and lowered wanted outward questions from four to three. Return interruptions rose from one to three. Outward interruptions fell from five to two. A wrong direction counts as an interruption on one leg and a miss on the other. These examples check the rule with saved suggestions. No model ran in the test.
 
 ## Review an app’s services
 

@@ -61,24 +61,30 @@ export function reviewTour(state, saved, exercise = "tour") {
   return [trip.question];
 }
 
-export function reviewRoundTrip(outward, back, saved) {
+function checkDirection(direction) {
+  requireThat(direction === "outward" || direction === "return", "Choose one direction.");
+}
+
+export function reviewRoundTrip(outward, back, saved, first = "outward") {
+  checkDirection(first);
   exact(saved, ["outward", "return"]);
-  // Check both replies before showing even the first question.
-  const first = reviewTour(outward, saved.outward, "tour-outward");
-  const second = reviewTour(back, saved.return, "tour-return");
-  return first.length ? first : second;
+  // Check both replies before using the local choice to break a tie.
+  const outQuestion = reviewTour(outward, saved.outward, "tour-outward");
+  const backQuestion = reviewTour(back, saved.return, "tour-return");
+  if (first === "return" && backQuestion.length) return backQuestion;
+  return outQuestion.length ? outQuestion : backQuestion;
 }
 
 function run(args) {
   if (args[0] === "round") {
-    requireThat(args.length === 3, "Choose both legs.");
     if (args[1] === "--prompt") {
-      const direction = args[2];
-      requireThat(direction === "outward" || direction === "return", "Choose one direction.");
-      return prompt(trips.get("tour-" + direction));
+      requireThat(args.length === 3, "Choose one direction.");
+      checkDirection(args[2]);
+      return prompt(trips.get("tour-" + args[2]));
     }
+    requireThat(args.length === 3 || (args.length === 5 && args[3] === "--first"), "Choose both legs.");
     const saved = read(new URL("tour-round-replies.json", import.meta.url));
-    return JSON.stringify(reviewRoundTrip(args[1], args[2], saved));
+    return JSON.stringify(reviewRoundTrip(args[1], args[2], saved, args[4]));
   }
   const isPair = args[0] === "pair";
   const exercise = isPair ? "tour-pair" : "tour";
@@ -94,7 +100,7 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
     console.log(run(process.argv.slice(2)));
   } catch {
     console.error("Use open, onsite, decided or deferred. For pair use open, yes, onsite, one, both or deferred. " +
-      "For round give two pair choices, outward then return. Try round one open. " +
+      "For round give two pair choices, outward then return. Optionally add --first outward or --first return. " +
       "Use --prompt, pair --prompt, round --prompt outward or round --prompt return. Check the saved replies.");
     process.exitCode = 1;
   }

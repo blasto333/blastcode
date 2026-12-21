@@ -4,6 +4,10 @@
 
 The [tour example](website/spec/README.md#check-the-tour-booking) connects the homepage, quick start, one-page PDF and repair guide. The guide rides free but needs a seat. The three [examples](website/spec/tour.json) are written by a person. Blasto calculates the counts when we build the page. Switching groups changes the visible result without sending data or calling a model.
 
+On base `f502fc6`, [choosing the ride to discuss first](ai/README.md#choose-which-ride-to-discuss-first) changed four questions on 16 synthetic trips. The default gave six wanted questions and the local choice gave seven. Two changes helped, one missed the operator’s preferred direction and one still interrupted. Both orders gave two correct silences, missed two questions and interrupted twice. No model ran in the test. No decision changed.
+
+All eight offline AI suites passed with Node 24.22.3. The prompts stayed unchanged at 266 and 265 UTF-8 bytes including newlines. The default and both explicit orders passed all 36 pairs of states. A temporary copy rejected 162 command lines with missing, malformed, stale or altered replies without printing a question or private text.
+
 On base `cfc156b`, [the round trip](ai/README.md#the-ride-back) keeps outward and return answers separate. Both replies must pass review before the assistant asks one question. The prompts use 266 and 265 UTF-8 bytes including newlines. All eight offline AI suites passed with Node 24.22.3. The tour test covers all 36 combinations of answers and deferrals, swapped replies, stale revisions and extra fields.
 
 Ten handwritten round trips gave 20 chances to ask or stay quiet. Following each field gave four wanted questions, two correct silences, two misses, two wrong topics and ten interruptions. After review there were three wanted questions, eleven correct silences, five misses and one interruption. Four misses came from silence or a suggestion about paid tickets. Asking about the outward trip first interrupted an operator who wanted the return question and missed that question in the same review. No model ran. No owner decision or spec changed.
