@@ -27,7 +27,8 @@ function inspect({ name, operation, target }, report) {
     // The plan gives us every ID, even when there is no report to compare.
     const plan = check(file, "--plan");
     if (plan.code === 1 && plan.reply.state === "invalid") {
-      item.message = plan.reply.message;
+      // Individual checks can include invalid IDs or stale inputs in diagnostics.
+      item.message = "Check this spec separately. Use a single-call spec (versions 1–3).";
       return item;
     }
     if (plan.code !== 0) throw new Error("Unexpected checker result.");
@@ -43,7 +44,7 @@ function inspect({ name, operation, target }, report) {
     const { code, reply } = check(file, "--results", report, "--target", target);
     if (code === 1 && reply.state === "invalid") {
       item.report = "invalid";
-      item.message = reply.message;
+      item.message = "Check this report separately with --results and --target.";
       return item;
     }
     if (code === 0 && reply.state === "examples-match" && reply.target === target &&

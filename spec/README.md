@@ -73,6 +73,21 @@ The [Node 24 helper](check-website.mjs) uses separate checks on the two fixed we
 
 This is a local preview. It cannot verify who produced a report or whether the site is live. The [video playback question](../website/spec/README.md#what-still-needs-review) stays open.
 
+## Replay reports across all five website rules
+
+The two sample reports cover eight examples. The other eleven stay **skipped** until you supply separate reports for Reserve, private test builds and table confirmations. From the repository root, try the Node 24 reference checker.
+
+```sh
+reports=spec/website
+node spec/check.mjs website/spec/cart.json --results "$reports/cart-results.json" --target blasto-browser \
+  --also website/spec/greeting.json --results "$reports/greeting-results.json" --target blasto-worker \
+  --also website/spec/growth-reserve.json --also website/spec/growth-build.json --also website/spec/steakhouse.json
+```
+
+Expect `partial` and exit 2. Replace `node spec/check.mjs` with `target/release/blasto spec check` to see the same summary from the source build. To replay your own cart and greeting reports, set `reports` to their local directory and use the matching filenames. Choose the targets yourself. Neither checker measures the programs.
+
+For a failure, try the greeting report in place of the cart report. Expect `invalid` and exit 1. The four cart examples stay skipped and all four greeting examples still pass. Check a report alone for details. The summary leaves out filenames, input values and answers.
+
 ## Check three shop rules
 
 Does the shop look up prices, apply discounts and total a cart correctly? Check the three rules together. Each keeps its own examples. If the shop charges a cent for an empty order, `empty` can fail in the [discount rule](shop.json) while it still passes in the [cart](cart.json).
