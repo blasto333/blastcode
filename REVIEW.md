@@ -308,11 +308,15 @@ A shop can sell its last apple. The [stock example](docs/language/syntax.md#coun
 
 Reversing [a loss of six apples](docs/language/syntax.md#reverse-a-stock-change) gives three back to each of two shops. On native and WASI, reversing a loss of 128 at one shop now points to the `/=` that would exceed the `i8` limit. The command-line hook recognizes Rust’s division overflow message at a mapped operator. The [tests](tests/functions.mjs) distinguish `/` from `/=`, a zero divisor and invalid input. The [cart check](verification/rattle/check.py) pins the updated hook. Its native and WASI rebuilds and the Linux instruction check passed. Arithmetic, web modules and test reports keep their existing behavior.
 
+## Locate a signed remainder overflow
+
+[Two shops](docs/language/syntax.md#count-loose-apples-at-two-shops) count changes in loose apples. The source preview now reports which shop used the smallest signed value with a divisor of −1. The CLI maps Rust’s remainder overflow message to the existing `%` or `%=` location. [Native and WASI tests](tests/functions.mjs) check both operators in an imported helper and a loop update, including a skipped update and a zero divisor. The [cart checker](verification/rattle/check.py) pins the full updated hook. Both release rebuilds and the Linux instruction check passed. The arithmetic and test reports stay the same. Browser and Worker Wasm for the example matched the base builds byte for byte.
+
 ## Locate a zero divisor
 
 In the [packing example](docs/language/syntax.md#find-the-division-that-failed), a bag size of zero stops at the first `/` and a crate size of zero stops at the second. The source preview maps each division to a separate generated line and keeps Rust’s checked arithmetic. [Native and WASI tests](tests/functions.mjs) check both columns, evaluation order and missing or invalid arguments.
 
-The [leftovers example](docs/language/syntax.md#find-the-pack-size-that-failed) uses the same approach for `%`. The CLI maps Rust’s remainder-by-zero panic to the operator that used the zero pack size. The tests check both positions in an imported helper and confirm that argument validation runs first. A WASI host can add a trap trace. Signed remainder overflow, web hosts and test reports keep their existing diagnostics.
+The [leftovers example](docs/language/syntax.md#find-the-pack-size-that-failed) uses the same approach for `%`. The CLI maps Rust’s remainder-by-zero panic to the operator that used the zero pack size. The tests check both positions in an imported helper and confirm that argument validation runs first. A WASI host can add a trap trace. Web hosts and test reports keep their existing diagnostics.
 
 When a pack size is zero, [the apple counter](docs/language/syntax.md#count-the-apples-left-over) now points to the `%=` that used it. Native and WASI identified the first update on line 3 and the second on line 4. In a loop with `n %= a % b`, a zero `b` points to the inner `%`. If the inner calculation succeeds and returns zero, the error points to `%=`.
 
