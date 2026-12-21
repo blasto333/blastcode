@@ -97,9 +97,9 @@ pub struct Translation {
     // Generated line index and column -> original line and column.
     // A single generated statement can contain several multiline slices.
     slice_sites: HashMap<usize, HashMap<usize, (usize, usize)>>,
-    // Only standalone CLI programs install source locations for binary + and -.
+    // Only standalone CLI programs install source locations for binary +, - and /.
     main_start: usize,
-    overflow_sites: Vec<(usize, usize, usize, usize)>,
+    operator_sites: Vec<(usize, usize, usize, usize)>,
     pub tests: Vec<TestCase>,
     /// Helpers only. The entry point has no result expression.
     pub functions: Vec<Function>,
@@ -153,7 +153,7 @@ impl Translation {
             if let Some(index) = function {
                 // Rust reports the start of the whole expression. Start on a
                 // new line to avoid depending on the display width of literals.
-                // When the whole slice argument is a sum or difference, rustc can
+                // When a slice argument is a marked expression, rustc can
                 // diagnose its result inside the block. Carry the position
                 // through grouping only, never through a call or an operand.
                 let position = self.slice_site(self.lines.len(), start);
@@ -166,7 +166,7 @@ impl Translation {
                         .or_default()
                         .insert(column, site);
                 }
-                self.overflow_sites
+                self.operator_sites
                     .push((self.lines.len() + 1, index, row, col));
             } else {
                 self.slice_sites
@@ -181,19 +181,19 @@ impl Translation {
         self.lines.push(line);
     }
 
-    fn install_overflow_hook(&mut self) {
-        if self.overflow_sites.is_empty() {
+    fn install_operator_hook(&mut self) {
+        if self.operator_sites.is_empty() {
             return;
         }
         // Keep all generated line numbers stable. Include function names
         // and local coordinates only, never paths, source text or arguments.
         self.rust
-            .insert_str(self.main_start, " blasto_overflow_hook();");
+            .insert_str(self.main_start, " blasto_operator_hook();");
         self.emit(
             1,
-            "static BLASTO_OVERFLOW_SITES: &[(u32, usize, u32, u32)] = &[",
+            "static BLASTO_OPERATOR_SITES: &[(u32, usize, u32, u32)] = &[",
         );
-        for site in std::mem::take(&mut self.overflow_sites) {
+        for site in std::mem::take(&mut self.operator_sites) {
             self.emit(1, &format!("    {site:?},"));
         }
         self.emit(1, "];");
@@ -202,7 +202,7 @@ impl Translation {
             self.emit(1, &format!("    {:?},", self.functions[i].name));
         }
         self.emit(1, "];");
-        self.runtime(include_str!("overflow.rs.template"));
+        self.runtime(include_str!("operator.rs.template"));
     }
 }
 
@@ -746,7 +746,7 @@ fn generate_with_text(
         });
         output.runtime(include_str!("ranges.rs.template"));
     }
-    output.install_overflow_hook();
+    output.install_operator_hook();
     if mode == Mode::Edits {
         output.edits = parser.edits;
     }

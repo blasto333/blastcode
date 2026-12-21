@@ -884,6 +884,26 @@ Write decimal digits without separators, suffixes or base prefixes. The surround
 
 Use parentheses to group calculations. Unary minus comes first, then `*`, `/` and `%`, then `+` and `-`. Operators at the same level group left to right. Arguments and operands evaluate left to right. Division truncates toward zero. A nonzero remainder has the sign of the first number.
 
+### Find the division that failed
+
+Twenty-five apples fill eight bags of three. Four bags fit in each crate, so you can fill two crates.
+
+```blasto
+function crates(apples: u32, perBag: u32, perCrate: u32): u32 {
+    return apples / perBag / perCrate;
+}
+
+function main(): void {
+    console.log(crates(25, 3, 4));
+}
+```
+
+```output
+2
+```
+
+**Source preview after 0.5.0.** Try `crates(25, 3, 0)`. Native and WASI command-line programs stop with `division by zero in crates at line 2, column 28`. That points to the second `/`. With `crates(25, 0, 4)`, the first division fails at column 19. Check that both sizes are positive before packing.
+
 ## Checked conversions
 
 A store has eight books and receives three more. Convert the delivery count to `u32` before adding it to the store total.

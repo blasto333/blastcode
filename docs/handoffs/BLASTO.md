@@ -8,6 +8,14 @@ Start from a real job. A teacher taps **Check in one** as each person arrives fo
 
 The goal is a general-purpose language that is easy for people and small models to write and check. Keep one TypeScript-style syntax in `.blasto`. A developer types `function`, `const`, `let`, `return` and `console.log`. Blasto checks the program and emits Rust, then Rust builds native code or WebAssembly. The app needs no AI. No JavaScript execution backend, Node runtime for the CLI, old syntax, alternate grammar, or compatibility switch. Use reviewed JavaScript only for host integration and development tools.
 
+### Find the division that failed
+
+Starting from `485ed987ceeb6de8fcc4a236ab0f6a73757fa25f` for all three streams, the [packing example](../language/syntax.md#find-the-division-that-failed) fills two crates. A zero bag size or crate size used to point to the same line in `input.rs`. Native and WASI command-line builds now identify the first or second `/` in `crates` at line 2, column 19 or 28. A WASI host may append a trap trace. The source preview leaves signed division overflow, `/=`, remainder, web hosts and test reports unchanged.
+
+- [Function tests](../../tests/functions.mjs) cover both divisors on one line in an imported helper, zero apples, two zeros, missing and malformed arguments, and slice hints. The guide and both failing calls also ran in debug and release on native and WASI. Separate checks covered signed truncation and overflow, nested divisions, short-circuiting, Unicode and a 256-term expression.
+- Linux, Rust 1.88.0 and Node 24.22.3. Passed the locked offline release build, formatting, Clippy with warnings denied, and all 402 release tests including WASI. `python3 -I tests/syntax.py --blasto target/release/blasto` passed 31 programs on both targets and 65 rejections. The functions, browser, decode, growable and offline repair suites passed, as did the four app runners below and 22 contract tests. Local browser and Worker checks used reviewed host templates and verified data. Temporary contract scripts matched the originals.
+- **Next for Blasto.** Check which `%` failed when a packing program calculates leftovers with a zero divisor. **For Spec and AI.** Can the current reports distinguish an invalid pack size from an absent one? Keep owner decisions about empty packs separate from arithmetic failures.
+
 ### Locate an overflowing delivery
 
 With Blasto, Spec and AI at `a16b5e4b396bc54c3eb7555cba57c3458b648471`, adding one book to a full inventory pointed to `input.rs`. The [source preview after 0.5.0](../language/syntax.md#ignore-a-negative-delivery) reports `addition overflow in restock at line 3, column 53` on native and WASI. The two original calls still print 11 and 8.

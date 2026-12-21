@@ -129,26 +129,35 @@ impl<'a> Parser<'a> {
                 result.push_str(if add { " + " } else { " - " });
                 result.push_str(&right);
             }
-            if let Some(function) = self.cli_function {
-                // Give each + or - its own panic site, even in a + b - c.
-                // blasto_add tracks its caller for both integers and strings.
-                let (line, column) = self.location(operator);
-                let row = self.unit.map_or(line, |file| line - file.line + 1);
-                result = format!("({{\0!{function}:{row}:{column}\0{result}}})");
-            }
+            result = self.mark_operator(operator, result);
         }
         Ok(result)
+    }
+
+    // Give each checked CLI operation its own panic site, even in a / b / c.
+    // blasto_add tracks its caller for both integers and strings.
+    fn mark_operator(&self, offset: usize, result: String) -> String {
+        let Some(function) = self.cli_function else {
+            return result;
+        };
+        let (line, column) = self.location(offset);
+        let row = self.unit.map_or(line, |file| line - file.line + 1);
+        format!("({{\0!{function}:{row}:{column}\0{result}}})")
     }
 
     fn product(&mut self, depth: usize, fallback: Option<bool>) -> Parsed<String> {
         let mut result = self.atom(depth, fallback)?;
         while let Some(op @ ('*' | '/' | '%')) = self.rest.chars().next() {
+            let operator = self.offset();
             self.rest = &self.rest[1..];
             self.skip();
             result.push(' ');
             result.push(op);
             result.push(' ');
             result.push_str(&self.atom(depth, None)?);
+            if op == '/' {
+                result = self.mark_operator(operator, result);
+            }
         }
         Ok(result)
     }
