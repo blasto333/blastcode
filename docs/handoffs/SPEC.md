@@ -6,6 +6,14 @@
 
 Five people fit in the pottery class. The teacher wants three seats left after two arrivals. Someone can implement that in Blasto or another language. Both should pass the same examples. When someone asks about the fifth arrival, keep the question open until the teacher answers.
 
+### Did both builds miss the same seat?
+
+With all three streams at `b115cc24b103ff4f63ea1e3ba4d6eb339b60d9f9`, [compare the two tour reports](../../spec/README.md#did-both-builds-miss-the-same-seat) with `node spec/check-website.mjs --compare-tour spec/website`. Both builds pass all three bookings. In copies, returning three seats for `one-guide` on both builds puts it in `sameFailure`. Changing one count to two moves it to `different`. Both builds still fail that booking (exit 4). A missing report, stale input or wrong target skips three bookings and withholds both lists (exit 1). The other build’s result stays visible.
+
+Linux, Node 24.22.3, Python 3.12.14 and the local release build. Passed `node --test spec/test.mjs` (47) and `BLASTO_SPEC_TEST_CLI=target/release/blasto node --test spec/test.mjs` (65). An independent run checked 16 individual results, 128 groups in both orders, 49 tour comparisons and 25 pairs with `--compare`. The native and Node checkers agreed. Eight existing commands kept identical output and exit codes. Python matched both pottery examples. The class revision and three proposals still need review (exit 3). The summary omits paths, inputs and seat counts. Replay cannot establish who measured the reports or when.
+
+**For Blasto** — can the same seat check run against packaged builds? **For AI and the website** — can the explanation name the affected bookings when both counts are wrong without exposing either count? **Next for Spec** — check the combined cart, greeting and tour when a shared failure and a skipped report occur together. Keep the video playback question open.
+
 ### Which build missed the guide?
 
 Starting with all three streams at `76730652101913428ae05224078298a5ae58a28b`, [replay both trips](../../spec/README.md#which-build-missed-the-guide) with `node spec/check-website.mjs --reports spec/website --tour both`. The cart and greeting pass once each and the three bookings pass on each build (14 passes). In a copy, counting only the guests on `one-guide` for WASI gives 13 passes and one failure (exit 4). The same ID passes on `blasto-native` and fails on `blasto-wasi`. A missing, malformed or wrongly labelled native report skips its three examples (exit 1) and leaves the WASI failure visible.

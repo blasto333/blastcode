@@ -309,6 +309,89 @@ test("tour replay checks both builds with a single cart and greeting", () => {
   assert.deepEqual(check(1), missing);
 });
 
+function compareTour(code, folder) {
+  const result = run(code, process.execPath, "spec/check-website.mjs", "--compare-tour", folder);
+  assert.equal(result.state, { 0: "examples-match", 1: "invalid", 4: "mismatch" }[code]);
+  assert.doesNotMatch(JSON.stringify(result), /private|54321|87654|\.json|inputs|actual|expected/);
+  return result;
+}
+
+test("tour comparison separates the same wrong count from two different mistakes", () => {
+  const folder = mkdtempSync(join(tmp, "private tours "));
+  const native = "tour-blasto-native.json";
+  const wasi = "tour-blasto-wasi.json";
+  const read = name => JSON.parse(readFileSync(join(root, "spec/website", name), "utf8"));
+  const a = read(native);
+  const b = read(wasi);
+  b.results.reverse();
+  const check = (code, sameFailure, different) => {
+    writeFileSync(join(folder, native), JSON.stringify(a));
+    writeFileSync(join(folder, wasi), JSON.stringify(b));
+    const result = compareTour(code, folder);
+    const group = replay(code, folder, "--tour", "both");
+    assert.deepEqual(result, {
+      state: group.state, native: group.checks[2], wasi: group.checks[3], sameFailure, different,
+    });
+  };
+  for (const file of ["cart-results.json", "greeting-results.json"]) {
+    copyFileSync(join(root, "spec/website", file), join(folder, file));
+  }
+  check(0, [], []);
+  a.results[0].actual = 3;
+  check(4, [], ["one-guide"]);
+  b.results.at(-1).actual = 3;
+  check(4, ["one-guide"], []);
+  b.results.at(-1).actual = 2;
+  check(4, [], ["one-guide"]);
+  b.results.at(-1).actual = 4;
+  b.results[1].actual = 5;
+  check(4, [], ["one-guide", "two-guides"]);
+  a.results[2].actual = b.results[0].actual = 1;
+  check(4, ["guests-only"], ["one-guide", "two-guides"]);
+});
+
+test("missing or stale tour reports withhold differences and keep the other failure", () => {
+  const folder = mkdtempSync(join(tmp, "private tours "));
+  const native = join(folder, "tour-blasto-native.json");
+  const wasi = join(folder, "tour-blasto-wasi.json");
+  const wrong = JSON.parse(readFileSync(join(root, "spec/website/tour-blasto-native.json"), "utf8"));
+  wrong.results[0].actual = 3;
+  writeFileSync(native, JSON.stringify(wrong));
+  const missing = compareTour(1, folder);
+  assert.deepEqual(missing.native.failed, ["one-guide"]);
+  assert.deepEqual(missing.wasi.skipped, ["one-guide", "two-guides", "guests-only"]);
+  assert.equal(missing.different, undefined);
+  assert.equal(missing.sameFailure, undefined);
+
+  const other = { ...wrong, target: "blasto-wasi" };
+  const stale = structuredClone(other);
+  stale.results.at(-1).inputs.guests = 3;
+  const incomplete = structuredClone(other);
+  delete incomplete.results.at(-1).inputs.staff;
+  const outside = structuredClone(other);
+  outside.results.at(-1).actual = 87654;
+  for (const bad of [wrong, stale, incomplete, outside, { ...other, revision: 2 }, { ...other, command: "private" },
+    { ...other, results: other.results.slice(1) }, "{private"]) {
+    writeFileSync(wasi, typeof bad === "string" ? bad : JSON.stringify(bad));
+    assert.deepEqual(compareTour(1, folder), missing);
+  }
+  writeFileSync(wasi, JSON.stringify(other));
+  writeFileSync(native, JSON.stringify(other));
+  const reversed = compareTour(1, folder);
+  assert.deepEqual(reversed.native.skipped, missing.wasi.skipped);
+  assert.deepEqual(reversed.wasi.failed, ["one-guide"]);
+  assert.equal(reversed.different, undefined);
+  assert.equal(reversed.sameFailure, undefined);
+
+  writeFileSync(wasi, JSON.stringify(outside));
+  writeFileSync(native, JSON.stringify({ ...outside, target: "blasto-native" }));
+  const invalid = compareTour(1, folder);
+  assert.deepEqual(invalid.native, reversed.native);
+  assert.deepEqual(invalid.wasi, missing.wasi);
+  assert.equal(invalid.sameFailure, undefined);
+  assert.equal(invalid.different, undefined);
+});
+
 test("the selected restaurant target requires all three reports and ignores other files", () => {
   const folder = mkdtempSync(join(tmp, "private restaurant "));
   copyFileSync(join(root, cartPath), join(folder, "cart-results.json"));
@@ -519,10 +602,11 @@ test("invalid carts skip all four cases and withhold differences even on a late 
   assert.deepEqual(invalid.browser.failed, ["three"]);
 });
 
-test("comparison requires distinct regular cart files in two real folders", () => {
+test("comparison rejects linked folders and needs distinct regular files", () => {
   const offline = cartFolder(cart);
   const link = join(tmp, "private alias");
   symlinkSync(offline, link, "junction");
+  assert.equal(compareTour(1, link).native, undefined);
   const missing = compareCart(1, offline, cartFolder());
   assert.deepEqual(missing.offline.passed, cartIds);
   assert.deepEqual(missing.browser.skipped, cartIds);
@@ -544,22 +628,28 @@ test("comparison requires distinct regular cart files in two real folders", () =
   }
 });
 
-test("cart comparison rejects mixed options and needs both checkers", () => {
+test("cart and tour comparison reject mixed options and need both checkers", () => {
   const folder = cartFolder(cart);
-  const compare = args => spawnSync(process.execPath, ["spec/check-website.mjs", "--compare-cart", ...args],
+  const compare = (flag, args) => spawnSync(process.execPath, ["spec/check-website.mjs", flag, ...args],
     { cwd: root, encoding: "utf8", timeout: 5000,
       env: { ...process.env, BLASTO_SPEC_TEST_CLI: join(tmp, "private missing") } });
-  for (const args of [[], [folder], [folder, " "], ["--reports", folder], [folder, "--cart"],
-    [folder, "spec/website", "--restaurant", "blasto-native"]]) {
-    const result = compare(args);
-    assert.equal(result.status, 1);
-    assert.equal(result.stdout, "");
-    assert.match(result.stderr, /Usage:.*--compare-cart/s);
-    assert.doesNotMatch(result.stderr, /private/);
+  for (const [flag, valid, invalid] of [
+    ["--compare-cart", [folder, "spec/website"], [[], [folder], [folder, " "], ["--reports", folder],
+      [folder, "--cart"], [folder, "spec/website", "--restaurant", "blasto-native"]]],
+    ["--compare-tour", ["spec/website"], [[], [" "], ["--reports"], [folder, folder], [folder, "--tour", "both"]]],
+  ]) {
+    for (const args of invalid) {
+      const result = compare(flag, args);
+      assert.equal(result.status, 1);
+      assert.equal(result.stdout, "");
+      assert.match(result.stderr, /Usage:/);
+      assert.ok(result.stderr.includes(flag));
+      assert.doesNotMatch(result.stderr, /private/);
+    }
+    const missing = compare(flag, valid);
+    assert.equal(missing.status, 1);
+    assert.equal(missing.stderr, "");
+    assert.doesNotMatch(missing.stdout, /private|passed|sameFailure|different/);
+    assert.equal(JSON.parse(missing.stdout).state, "invalid");
   }
-  const missing = compare([folder, "spec/website"]);
-  assert.equal(missing.status, 1);
-  assert.equal(missing.stderr, "");
-  assert.doesNotMatch(missing.stdout, /private|passed|different/);
-  assert.equal(JSON.parse(missing.stdout).state, "invalid");
 });
