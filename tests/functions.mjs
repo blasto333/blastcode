@@ -208,6 +208,38 @@ function main(apples: u32, large: u32, small: u32): void {
     [['25', '0', 'private-input'], 2, 'expected argument small: u32'],
   ])
 
+  // Both pack sizes are checked where they update the number left.
+  source('private-packs.blasto', `export function leftovers(apples: u32, large: u32, small: u32): u32 {
+    let left = apples;
+    left %= large;
+    left %= small;
+    return left;
+}`.replaceAll('\n', '\r\n'))
+  checkCalculation('packs', [
+    [['25', '10', '4'], 0, '1'],
+    [['17', '10', '4'], 0, '3'],
+    [['0', '10', '4'], 0, '0'],
+    [['25', '0', '4'], 1, 'remainder by zero in leftovers at line 3, column 10'],
+    [['25', '10', '0'], 1, 'remainder by zero in leftovers at line 4, column 10'],
+    [['25', '0', '0'], 1, 'remainder by zero in leftovers at line 3, column 10'],
+    [['25', '0'], 2, 'expected argument small: u32'],
+    [['25', '0', 'private-input'], 2, 'expected argument small: u32'],
+  ])
+
+  // If a % b gives zero, %= fails. If b is zero, % fails first.
+  source('remainders.blasto', `function main(start: i8, a: i8, b: i8): void {
+    let rounds = 0;
+    for (let n = start; n > 1; n // %= 1
+        %= a % b) { rounds++; }
+    console.log(rounds);
+}`)
+  checkCalculation('remainders', [
+    [['8', '5', '3'], 0, '1'],
+    [['1', '0', '0'], 0, '0'],
+    [['8', '4', '2'], 1, 'remainder by zero in main at line 4, column 9'],
+    [['8', '4', '0'], 1, 'remainder by zero in main at line 4, column 14'],
+  ])
+
   // Count the bags before the apples. A final zero cannot undo an earlier overflow.
   source('private-apples.blasto', `export function apples(crates: u8, perCrate: u8, perBag: u8): u8 {
     return crates * perCrate * perBag;
