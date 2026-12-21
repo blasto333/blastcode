@@ -140,6 +140,45 @@ function main(stock: u8, morning: u8, evening: u8): void {
     ])
   }
 
+  // The same two deliveries as separate updates. Joining text selects the
+  // shared += method even for the integers in the imported helper.
+  source('private-stock.blasto', `export function restock(apples: u8, morning: u8, evening: u8): u8 {
+    let total = apples;
+    total += morning;
+    total += evening;
+    return total;
+}`.replaceAll('\n', '\r\n'))
+  for (const label of ['', 'let label = "Apples"; label += ": ";']) {
+    source('deliveries.blasto', `import { restock } from "./private-stock.blasto";
+function main(apples: u8, morning: u8, evening: u8): void {
+    ${label}
+    console.log(${label ? 'label, ' : ''}restock(apples, morning, evening));
+}`)
+    checkCalculation('deliveries', [
+      [['3', '3', '2'], 0, label ? 'Apples: 8' : '8'],
+      [['250', '3', '2'], 0, label ? 'Apples: 255' : '255'],
+      [['253', '3', '2'], 1, 'addition overflow in restock at line 3, column 11'],
+      [['251', '3', '2'], 1, 'addition overflow in restock at line 4, column 11'],
+      [['253', '3'], 2, 'expected argument evening: u8'],
+      [['253', '3', 'private-input'], 2, 'expected argument evening: u8'],
+    ])
+  }
+
+  // A skipped loop evaluates neither addition. On entry the right side
+  // must succeed before the counter can be updated.
+  source('countup.blasto', `function main(start: i8, a: i8, b: i8): void {
+    let rounds = 0;
+    for (let n = start; n < 0; n // += 1
+        += a + b) { rounds++; }
+    console.log(rounds);
+}`)
+  checkCalculation('countup', [
+    [['-8', '1', '1'], 0, '4'],
+    [['0', '127', '1'], 0, '0'],
+    [['-128', '1', '-2'], 1, 'addition overflow in main at line 4, column 9'],
+    [['-8', '127', '1'], 1, 'addition overflow in main at line 4, column 14'],
+  ])
+
   // Stock can reach zero. Point to the first sale that exceeds what is left.
   source('private-stock.blasto', `export function inStock(apples: u8, morning: u8, evening: u8): u8 {
     let left = apples;
@@ -383,7 +422,7 @@ function main(n: u32, saved: string): void {
     checkBasket(7, '[]', '', /list index out of bounds/)
     checkBasket(6, '[]', '', 'division by zero in main at line 6, column 34')
     checkBasket(5, '[]', '', /text result exceeds 1 MiB/)
-    checkBasket(4, '[]', '', /attempt to add with overflow/)
+    checkBasket(4, '[]', '', 'addition overflow in main at line 13, column 41')
     checkBasket(0, '["private-input"]', '', 'subtraction overflow in main at line 14, column 27')
     checkBasket(1, '[]', '', 'subtraction overflow in main at line 14, column 31')
     checkBasket(2, '[]', '🍵 - 0\n')

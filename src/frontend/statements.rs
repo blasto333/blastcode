@@ -297,8 +297,13 @@ impl<'a> Parser<'a> {
         };
         self.has_addition |= op == "+=";
         Ok(match op {
-            "+=" if self.owned => format!("v_{name}.blasto_plus_assign({});", self.expression(0)?),
-            "-=" | "*=" | "/=" | "%=" => {
+            "+=" if self.owned => {
+                // #[track_caller] points at the method name, after the dot.
+                let marker = self.operator_marker(operator).unwrap_or_default();
+                let rhs = self.expression(0)?;
+                format!("v_{name}.{marker}blasto_plus_assign({rhs});")
+            }
+            "+=" | "-=" | "*=" | "/=" | "%=" => {
                 let update = format!("v_{name} {op} {}", self.expression(0)?);
                 format!("{};", self.mark_operator(operator, update))
             }

@@ -135,14 +135,18 @@ impl<'a> Parser<'a> {
     }
 
     // Give each checked CLI operation its own panic site, even in a / b / c.
-    // blasto_add tracks its caller for both integers and strings.
-    pub(super) fn mark_operator(&self, offset: usize, result: String) -> String {
-        let Some(function) = self.cli_function else {
-            return result;
-        };
+    pub(super) fn operator_marker(&self, offset: usize) -> Option<String> {
+        let function = self.cli_function?;
         let (line, column) = self.location(offset);
         let row = self.unit.map_or(line, |file| line - file.line + 1);
-        format!("({{\0!{function}:{row}:{column}\0{result}}})")
+        Some(format!("\0!{function}:{row}:{column}\0"))
+    }
+
+    pub(super) fn mark_operator(&self, offset: usize, result: String) -> String {
+        let Some(marker) = self.operator_marker(offset) else {
+            return result;
+        };
+        format!("({{{marker}{result}}})")
     }
 
     fn product(&mut self, depth: usize, fallback: Option<bool>) -> Parsed<String> {

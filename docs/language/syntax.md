@@ -1036,6 +1036,29 @@ function main(): void {
 
 **Source preview after 0.5.0.** Try `inStock(4, 3, 2)`. Only one apple remains for the evening sale. A `u8` cannot hold a negative count, so native and WASI command-line programs report `subtraction overflow in inStock at line 4, column 10`. With `inStock(2, 3, 2)`, the morning sale fails at the first `-=` on line 3.
 
+### Count apples after two deliveries
+
+The shop has eight apples after two deliveries. It starts with three and receives three in the morning and two in the evening. Each `+=` adds a delivery to `total`.
+
+```blasto
+function restock(apples: u8, morning: u8, evening: u8): u8 {
+    let total = apples;
+    total += morning;
+    total += evening;
+    return total;
+}
+
+function main(): void {
+    console.log(restock(3, 3, 2));
+}
+```
+
+```output
+8
+```
+
+**Source preview after 0.5.0.** Try `restock(251, 3, 2)`. The evening delivery brings the count to 256, one more than a `u8` can hold. Native and WASI command-line programs report `addition overflow in restock at line 4, column 11`. With `restock(253, 3, 2)`, the morning delivery fails at the first `+=` on line 3.
+
 ## Checked conversions
 
 A store has eight books and receives three more. Convert the delivery count to `u32` before adding it to the store total.

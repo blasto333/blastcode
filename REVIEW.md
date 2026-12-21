@@ -272,6 +272,10 @@ The [source preview](docs/language/syntax.md#read-the-last-shopping-item) now po
 
 In the [inventory example](docs/language/syntax.md#ignore-a-negative-delivery), a delivery can fit in the input type and still make the total too large. The source preview points to the `+` in `stock + count` on native and WASI. The [checks](tests/functions.mjs) distinguish two deliveries on the same line in an imported helper, with and without a text label. Oversized strings, compound updates, other operators, web hosts and test reports keep their existing diagnostics. A WASI host may add a trap trace.
 
+## Find the delivery that exceeds the limit
+
+A counter can hold 255 apples. The [two deliveries](docs/language/syntax.md#count-apples-after-two-deliveries) show which one brings it to 256. Native and WASI command-line builds now point to the failing `+=`, even when the program also joins text. A failing `+` on the right keeps its own location. The source preview keeps the same checked arithmetic. Browser and Worker calls have their own error handling.
+
 ## Find the sale that exceeds the stock
 
 A shop can sell its last apple. The [stock example](docs/language/syntax.md#count-the-apples-still-in-stock) stops at the first sale that would leave a negative count. The source preview now points to the morning or evening `-=` in the Blasto helper. Native and WASI tests cover both sales, missing arguments and the difference between a failed update and a failed subtraction on its right. The arithmetic and web behavior stay the same.
