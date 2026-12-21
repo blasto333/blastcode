@@ -636,7 +636,15 @@ fn generate_with_text(
         output.runtime(include_str!("slice.rs.template"));
     }
     if parser.builtins {
-        output.runtime(include_str!("builtins.rs.template"));
+        // Forward checked_abs failures only in CLI programs. Web hosts and
+        // test reports keep the original helper location.
+        let caller = if mode == Mode::Program {
+            "#[track_caller]"
+        } else {
+            ""
+        };
+        let builtins = include_str!("builtins.rs.template");
+        output.runtime(&builtins.replace("// __BLASTO_CLI_CALLER__", caller));
         if parser.encodes_json {
             for record in parser.record_types {
                 let start = output.lines.len();

@@ -40,7 +40,7 @@ RUST = re.compile(
     r"([\s\S]+)"
 )
 # Pin the entire reviewed panic hook independently of the compiler template.
-HOOK_SHA256 = "c9c3fb8b9d246ebca973deb2ec42eadf48ced1c4e61cb7e8bb349490ce0d031b"
+HOOK_SHA256 = "f9daef3f85597f65b4e58510cf9150c84b553250a5c1b2400f7b7504cd1a9313"
 OVERFLOW = b"multiplication overflow in total at line 3, column 18"
 
 

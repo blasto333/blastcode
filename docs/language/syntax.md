@@ -947,6 +947,28 @@ function main(): void {
 
 **Source preview after 0.5.0.** Try `reverse(-128)`. The change of −128 fits in an `i8`, but adding back 128 apples exceeds its limit of 127. Native and WASI command-line programs report `negation overflow in reverse at line 2, column 12`. That points to the minus sign in `-change`. To handle larger sales, change both `i8` types to `i16`.
 
+### Measure a stock change
+
+Six apples leave the shop in a sale. Later, six arrive in a delivery. The stock changes by −6 and then by 6. Use `Math.abs` to see how many apples moved each time.
+
+```blasto
+function moved(change: i64): i64 {
+    return Math.abs(change);
+}
+
+function main(): void {
+    console.log(moved(-6));
+    console.log(moved(6));
+}
+```
+
+```output
+6
+6
+```
+
+**Source preview after 0.5.0.** The smallest `i64` represents a loss one apple larger than the biggest gain that fits. For that loss, native and WASI command-line programs report `absolute value overflow in moved at line 2, column 12`. That points to the start of `Math.abs`. If you use `Math.abs(change / shops)` and `shops` is zero, the message points to the `/` instead.
+
 ### Reverse a stock change
 
 Add three apples back to each shop. The shopkeeper recorded a loss of six apples split evenly between two shops. The first division finds each shop’s share of the loss. Dividing by −1 reverses the change.
