@@ -8,6 +8,18 @@ The [homepage](../../website/home.blasto) follows the same trip as the repair wa
 
 **December 21 daily update.** On `4ec45c3`, the [new entry](../../website/updates.json) covers [the missing guide count](https://github.com/blasto333/blasto/pull/187) through `2026-12-21T12:01:16Z`. The update tests and date check passed. Check the dated page and RSS together in the site build. The vision still describes Blasto Vibe as a planned self-hosted workspace.
 
+### Did Reserve appear too soon?
+
+[Find the branch PR](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-ai-reserve-evidence) · Local branch `codex/stream-ai-reserve-evidence`. Tested with Blasto and Spec at base `2054a58e4c26e8edacd9d9982d67eef6f0ff5674`.
+
+Run `node ai/explain.mjs --check-reserve ai/restaurant --target blasto-native`. In the [synthetic sample](../../ai/README.md#did-reserve-appear-too-soon), the app showed Reserve before the owner verified the link. The `unchecked` example failed (exit 4). Correct it in a copy for four matches (exit 0). Try `blasto-wasi` with the original folder for a skipped check (exit 1).
+
+The [explanation](../../ai/website-comparison.mjs) shares the test build command’s checks on Spec’s folder summary. Each rule keeps its own result when the other report fails or goes missing. A stale final input withholds the whole affected report. The explanation omits paths and values. Saved reports cannot prove which code ran. No model ran or link opened. Verification stays with the owner.
+
+Linux, Node 24.22.3 and the local release build. Passed `node ai/test-explain.mjs`, `node ai/test.mjs`, `node ai/test-define.mjs`, `node ai/evaluate.mjs`, `node ai/test-steps.mjs`, `node ai/test-inspect.mjs`, `node ai/test-tour.mjs`, `node ai/test-vibe.mjs` and `git diff --check`. A separate replay checked all 16 combinations of answers with reversed rows on each target and rejected 34 malformed reports with only the fixed skipped message.
+
+**For Blasto.** Do fresh reports on both targets hide Reserve when a verified link is removed? **For Spec.** Can the group still identify a failed confirmation example when the Reserve and build reports are both missing? **Next for AI.** Explain when two requests for the last table yield no confirmation. Two confirmations exceed the allowed range and should withhold the whole report. Leave bookings with the restaurant.
+
 ### Did the test build wait for approval?
 
 [Find the branch PR](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-ai-build-evidence) · Local branch `codex/stream-ai-build-evidence`. Tested with Blasto and Spec at `652e0fd82e35f39ebe09f9733fc01e41d46511fe`.

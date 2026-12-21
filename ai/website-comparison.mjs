@@ -47,35 +47,64 @@ export function compareTour(folders) {
   return compare(tour, folders);
 }
 
-const buildFailures = new Map([
-  ["suggested", "Failed (suggested) · The example allowed a test build on a suggestion alone."],
-  ["disconnected", "Failed (disconnected) · The example allowed a test build without a connection."],
-  ["pending", "Failed (pending) · The example allowed a test build before the owner approved it."],
-  ["approved", "Failed (approved) · The example blocked an approved test build with a connected account."],
-]);
+const build = {
+  flag: "--check-build",
+  operation: "website.steakhouse.test-build.v1",
+  failures: new Map([
+    ["suggested", "Failed (suggested) · The example allowed a test build on a suggestion alone."],
+    ["disconnected", "Failed (disconnected) · The example allowed a test build without a connection."],
+    ["pending", "Failed (pending) · The example allowed a test build before the owner approved it."],
+    ["approved", "Failed (approved) · The example blocked an approved test build with a connected account."],
+  ]),
+  match: "The report matches all four restaurant test build examples.",
+  owner: "Only the owner can approve a real build.",
+  unavailable: "Restaurant test build unchecked. Check the report, target and local Blasto release build.",
+};
+
+const reserve = {
+  flag: "--check-reserve",
+  operation: "website.steakhouse.reserve.v1",
+  failures: new Map([
+    ["missing", "Failed (missing) · The example showed Reserve without a link."],
+    ["removed", "Failed (removed) · The example showed Reserve after the link was removed."],
+    ["unchecked", "Failed (unchecked) · The example showed Reserve before the owner verified the link."],
+    ["ready", "Failed (ready) · The example hid Reserve despite a verified link."],
+  ]),
+  match: "The report matches all four Reserve examples.",
+  owner: "The owner must verify that the link opens the right restaurant on OpenTable.",
+  unavailable: "Reserve examples skipped. Check the report, target and local Blasto release build.",
+};
 
 export function checkBuild(args) {
+  return checkRestaurant(build, args);
+}
+
+export function checkReserve(args) {
+  return checkRestaurant(reserve, args);
+}
+
+function checkRestaurant(rule, args) {
+  const { operation, failures, unavailable } = rule;
   const [folder, flag, target] = args;
   requireThat(args.length === 3 && folder.trim() && !folder.startsWith("--") && flag === "--target" &&
     ["blasto-native", "blasto-wasi"].includes(target),
-    "Usage: node ai/explain.mjs --check-build DIR --target blasto-native|blasto-wasi");
-  const unavailable = "Restaurant test build unchecked. Check the report, target and local Blasto release build.";
-  // A missing Reserve report can make the group invalid even when the build was checked.
+    "Usage: node ai/explain.mjs " + rule.flag + " DIR --target blasto-native|blasto-wasi");
+  // A missing sibling report can make the group invalid even when this rule was checked.
   const { summary, status } = checkWebsite(["--reports", folder, "--restaurant", target], unavailable);
   requireThat(summary?.version === 1 && Array.isArray(summary.checks) &&
     summary.state === ({ 0: "examples-match", 1: "invalid", 4: "mismatch" })[status], unavailable);
-  const builds = summary.checks.filter(item => item?.operation === "website.steakhouse.test-build.v1");
-  const [build] = builds;
-  requireThat(builds.length === 1 && build.target === target && build.revision === 1, unavailable);
-  requireComplete(build, buildFailures, unavailable);
+  const matches = summary.checks.filter(item => item?.operation === operation);
+  const [report] = matches;
+  requireThat(matches.length === 1 && report.target === target && report.revision === 1, unavailable);
+  requireComplete(report, failures, unavailable);
 
   const observations = [];
-  for (const [id, message] of buildFailures) {
-    if (build.failed.includes(id)) observations.push(message);
+  for (const [id, message] of failures) {
+    if (report.failed.includes(id)) observations.push(message);
   }
-  if (!observations.length) observations.push("The report matches all four restaurant test build examples.");
-  observations.push("Only the owner can approve a real build.");
-  return { state: build.report, observations };
+  if (!observations.length) observations.push(rule.match);
+  observations.push(rule.owner);
+  return { state: report.report, observations };
 }
 
 // Both Spec checkers must agree. Keep their diagnostics private.

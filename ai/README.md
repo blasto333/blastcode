@@ -451,6 +451,33 @@ Keep the explanation local. It contains decisions and observations. A report can
 
 For a [catalog migration](https://github.com/blasto333/blasto/blob/bb333bf8f6b07a632aebc7692d925f05a7e6dd86/spec/README.md#check-a-migration), `sqlite` also works for revision 1. Spec uses synthetic price history in memory. AI explains one target at a time. Use Spec’s `--compare` for two different targets. It flags either program giving a wrong answer, even when both make the same mistake.
 
+### Did Reserve appear too soon?
+
+The restaurant wants to hide **Reserve** until the owner verifies the OpenTable link. In the [sample report](restaurant/blasto-native-reserve.json), the app showed Reserve too soon. Try this source preview offline with Node 24 and a [local release build](../docs/handoffs/README.md#check-all-three-together).
+
+```sh
+node ai/explain.mjs --check-reserve ai/restaurant --target blasto-native
+```
+
+```text
+Failed (unchecked) · The example showed Reserve before the owner verified the link.
+The owner must verify that the link opens the right restaurant on OpenTable.
+```
+
+Here `unchecked` names the [example](../website/spec/growth-reserve.json) for a new link. The check ran and failed (exit 4). In a copy of the folder, change only `actual` for `unchecked` to 0 and check that copy. All four Reserve examples should match (exit 0), even if the test build report is missing or fails.
+
+The sample has no WASI report. Try the other target to see a skipped check (exit 1).
+
+```sh
+node ai/explain.mjs --check-reserve ai/restaurant --target blasto-wasi
+```
+
+```text
+Reserve examples skipped. Check the report, target and local Blasto release build.
+```
+
+Both [Spec checkers](../spec/README.md#include-the-restaurant) must agree. A stale input anywhere in the Reserve report hides all four results. Keep the folder trusted and unchanged during the check. The explanation uses fixed wording and omits paths and input values. It runs no model, opens no links and cannot verify a real destination.
+
 ### Did the test build wait for approval?
 
 A restaurant wants its mobile app to wait for the owner’s approval before allowing a private test build. The [sample report](restaurant/blasto-native-build.json) deliberately breaks that [rule](../website/spec/growth-build.json). Try this offline with Node 24 and a [local release build](../docs/handoffs/README.md#check-all-three-together).

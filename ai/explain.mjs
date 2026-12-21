@@ -2,10 +2,11 @@ import { read, requireThat } from "./context.mjs";
 import { compare } from "./observations.mjs";
 import { specLimit } from "./spec-check.mjs";
 import { compareSteps } from "./steps.mjs";
-import { checkBuild, compareCart, compareTour } from "./website-comparison.mjs";
+import { checkBuild, checkReserve, compareCart, compareTour } from "./website-comparison.mjs";
 
 function explain([path, ...args]) {
   if (path === "--check-build") return checkBuild(args);
+  if (path === "--check-reserve") return checkReserve(args);
   if (path === "--compare-cart") return compareCart(args);
   if (path === "--compare-tour") return compareTour(args);
   const [flag, target, ...reports] = args;
@@ -13,7 +14,8 @@ function explain([path, ...args]) {
     "Usage: node ai/explain.mjs SPEC --target TARGET REPORT [SECOND_REPORT]\n" +
     "       node ai/explain.mjs --compare-cart FIRST_DIR SECOND_DIR\n" +
     "       node ai/explain.mjs --compare-tour DIR\n" +
-    "       node ai/explain.mjs --check-build DIR --target blasto-native|blasto-wasi");
+    "       node ai/explain.mjs --check-build DIR --target blasto-native|blasto-wasi\n" +
+    "       node ai/explain.mjs --check-reserve DIR --target blasto-native|blasto-wasi");
   const spec = read(path, specLimit);
   const compareReports = spec?.version === 4 ? compareSteps : compare;
   const result = compareReports(spec, target, reports);
