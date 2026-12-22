@@ -101,6 +101,8 @@ If you only need to test the upstream runner, use `python3 -I blasto_vm.py test`
 
 ## 3. Check readiness and stop for the owner
 
+The [Grok setup prompt](BOT-PROMPT.md) tells the bot to check `codex login status` and ask you to sign in only if needed. Reply **done** after signing in as the queue user. Grok should then verify the sign-in again and stop after the readiness checks. The Python `setup` command only prepares the queue.
+
 Use the private VM terminal for login. If Codex needs authentication, use `codex login` or `codex login --device-auth` when enabled for your account. Choose ChatGPT. Keep the interaction private. Use a dedicated read-only GitHub identity. Do not print or copy credentials.
 
 ```sh
