@@ -6,6 +6,16 @@
 
 Five people fit in the pottery class. The teacher wants three seats left after two arrivals. Someone can implement that in Blasto or another language. Both should pass the same examples. When someone asks about the fifth arrival, keep the question open until the teacher answers.
 
+### Did both versions miss the last table?
+
+[Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-spec-confirmation-recovery) · Tested offline with Blasto and AI at base `8b7869e1b788f2aed1f9b81c889962b30d21b5f6`.
+
+In the [walkthrough](../../spec/README.md#did-both-versions-miss-the-last-table), native and WASI both report zero confirmations for two requests. Both fail `two` and the native build fails `pending` (exit 4). Fixing either confirmation leaves the other failure and `pending` visible. If the file is missing, the request count is stale or the report shows two confirmations, the checker skips all three examples for that report (exit 1). Both `two` failures also stayed visible with the native Reserve and build files missing. Restoring all eight reports gave 30 passes (exit 0).
+
+Linux, Node 24.22.3, Python 3.13.5 and the base release build. Passed `node --test spec/test.mjs` (56), `BLASTO_SPEC_TEST_CLI=target/release/blasto node --test spec/test.mjs` (77) and `git diff --check`. Both checkers agreed with individual results in both orders. A separate `--restaurant both` replay covered 75 combinations with reversed rows and a failed build on either target or neither. Group summaries omitted paths, inputs and answers. No checker changed. Synthetic reports cannot establish which app ran or whether it booked a table. Python matched both pottery examples. The class revision and three proposals still need review (exit 3).
+
+**For Blasto** — do fresh measurements give one confirmation on each target for two requests in a single call? **For AI** — can the explanation distinguish a failed `two` from a skipped check when the count exceeds one? **Next for Spec** — swap the native and WASI confirmation files and restore just one. Check which examples can be trusted while `pending` still fails. Keep video playback open.
+
 ### Replay both restaurant targets in one check
 
 [Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-spec-restaurant-both) · Tested offline on [PR #226](https://github.com/blasto333/blasto/pull/226) at `ad7373afa3626d2d834194b7d8f5d3ca1fb8168a` with Blasto and AI at `2054a58e4c26e8edacd9d9982d67eef6f0ff5674`.

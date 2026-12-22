@@ -420,6 +420,17 @@ Try these changes in a copy of the folder. Set `reports` to the copy and repeat 
 3. Move `blasto-wasi.json` out of the folder. Seven examples are now skipped and `pending` still fails (exit 1). Put the file back to see both failures again.
 4. Restore the three original files. All 30 examples pass again.
 
+#### Did both versions miss the last table?
+
+Two parties ask for the last table. The [draft](../website/spec/steakhouse.json) expects one confirmation in total. If both versions report zero, both fail `two`, even though they agree. This example checks a count in one call. It cannot book a table.
+
+Set `reports` to a fresh copy of the folder. Repeat [the same command](#check-all-six-restaurant-reports-together) with `--restaurant both` after each change.
+
+1. Set `actual` for `two` to 0 in both `blasto-native.json` and `blasto-wasi.json`. Set `actual` for `pending` to 1 in `blasto-native-build.json`. Look for three failures (exit 4).
+2. Restore either confirmation file. Only the other version still fails `two`. The native build still fails `pending` (exit 4).
+3. In the restored file, try 2 confirmations for `two`. That exceeds the limit of 1. All three examples in that file are skipped. The other two failures remain visible (exit 1). A missing file or a stale input such as 1 request for `two` has the same effect.
+4. Restore both confirmation files. Only `pending` fails (exit 4). Restore the build report for 30 passes (exit 0).
+
 ### Check both restaurant test builds
 
 Did either version allow a private build too soon? Use the [saved restaurant reports](#include-the-restaurant) to check the same rule twice.

@@ -759,6 +759,49 @@ test("native and WASI test builds keep pending and unchecked failures visible wi
   }
 });
 
+test("both targets can miss the last table and recover separately while pending still fails", () => {
+  const { reports: [, , , build, table], rules: [, , , buildRule], saveReport } = websiteDrafts();
+  build.results.find(row => row.id === "pending").actual = 1;
+  saveReport(3);
+  const pending = singleWebsiteCheck(4, buildRule);
+  assert.deepEqual(pending.failed, ["pending"]);
+
+  const lost = structuredClone(table);
+  lost.results.reverse();
+  lost.results.find(row => row.id === "two").actual = 0;
+  // A stale last row must withhold even the earlier failure on this target.
+  const stale = structuredClone(lost);
+  stale.results.find(row => row.id === "none").inputs.requests = 1;
+  const extra = structuredClone(table);
+  extra.results.find(row => row.id === "two").actual = 2;
+
+  const save = (target, report) => write({ ...report, target }, "private-" + target + ".json");
+  const targets = ["blasto-native", "blasto-wasi"];
+  const tables = targets.map(target => website("steakhouse", save(target, lost), target));
+  const missed = tables.map(rule => singleWebsiteCheck(4, rule));
+  assert.deepEqual(missed.map(item => item.failed), [["two"], ["two"]]);
+  checkBothOrders(4, tables, missed);
+  const rules = [...tables, buildRule];
+  const failures = [...missed, pending];
+  checkBothOrders(4, rules, failures);
+  for (const [i, target] of targets.entries()) {
+    save(target, table);
+    const fixed = singleWebsiteCheck(0, tables[i]);
+    checkBothOrders(4, tables, missed.with(i, fixed));
+    checkBothOrders(4, rules, failures.with(i, fixed));
+    for (const report of [stale, extra, null]) {
+      if (report) save(target, report);
+      else rmSync(tables[i][2]);
+      checkBothOrders(1, rules, failures.with(i, singleWebsiteCheck(1, tables[i])));
+    }
+    save(target, lost);
+  }
+  for (const target of targets) save(target, table);
+  const fixed = tables.map(rule => singleWebsiteCheck(0, rule));
+  checkBothOrders(0, tables, fixed);
+  checkBothOrders(4, rules, [...fixed, pending]);
+});
+
 test("all six restaurant reports keep failures separate beside the cart and greeting", () => {
   const { rules: [cart, greeting], reports: [, , reserve, build, table] } = websiteDrafts();
   const targets = ["blasto-native", "blasto-wasi"];

@@ -516,6 +516,18 @@ test("the selected restaurant target requires all three reports and ignores othe
   const missing = all(1);
   assert.deepEqual(missing.checks[2].skipped, combined[2].passed);
   assert.deepEqual(missing.checks.slice(3), combined.slice(3));
+
+  // Even without either native growth report, both confirmation checks still run.
+  rmSync(join(folder, "blasto-native-build.json"));
+  for (const target of ["blasto-native", "blasto-wasi"]) {
+    const file = join(folder, target + ".json");
+    const lost = JSON.parse(readFileSync(file, "utf8"));
+    lost.results.find(row => row.id === "two").actual = 0;
+    writeFileSync(file, JSON.stringify(lost));
+  }
+  const shared = all(1).checks;
+  assert.deepEqual(shared[3].skipped, combined[3].passed);
+  assert.deepEqual(shared.map(item => item.failed), [[], [], [], [], ["two"], [], [], ["two"]]);
 });
 
 test("directory replay rejects mixed options, invalid locations and missing checkers privately", () => {
