@@ -6,6 +6,18 @@
 
 Five people fit in the pottery class. The teacher wants three seats left after two arrivals. Someone can implement that in Blasto or another language. Both should pass the same examples. When someone asks about the fifth arrival, keep the question open until the teacher answers.
 
+### What if only the visit ID changes?
+
+[Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-spec-visit-id) · Tested offline with Blasto and AI at base `80176b313053b89774f6eabb0613bda3841f0387`.
+
+The [walkthrough](../../spec/README.md#what-if-only-the-visit-id-changes) renames `visit` to `welcome` in a copy. Both old greeting reports became invalid. The first cart still failed `free` and the second passed it (7 passes, 1 failure, 8 skipped greetings, exit 1). In the [test](../../spec/test.mjs), simulated reports using `welcome` passed the first greeting and failed the second on `welcome` (exit 4 together). Even with a matching report, `--against` showed a removal and an addition for request 1 → 200 (exit 3). The website drafts and checkers stayed unchanged.
+
+Linux, Node 24.22.3, Python 3.13.5 and the base release build. The coordinator verified `node --test spec/test.mjs` (65 passed) and `BLASTO_SPEC_TEST_CLI=target/release/blasto node --test spec/test.mjs` (86 passed). `node --check spec/test.mjs` and `git diff --check` passed. Both checkers agreed on eight saved website examples and ten fresh Python examples. The class revision and three proposals still need review (exit 3).
+
+A separate replay covered 26 individual website checks and 252 groups, including all 24 orders of nine report combinations. Eight invalid draft IDs and eight invalid report IDs left both carts visible. Group summaries omitted paths, private IDs, inputs and answers. Synthetic reports cannot prove which program ran.
+
+**For Blasto.** How should the runner keep the example ID and request number in sync? **For AI.** Can it explain why the old results were skipped without assuming the owner intended a rename? **Next for Spec.** Swap only the `visit` and `override` IDs in a copy. Check whether the old reports count when all IDs are present but identify different requests. Keep [video playback](../../website/spec/README.md#what-still-needs-review) open.
+
 ### What if only the visit rule is reworded?
 
 [Branch PR search](https://github.com/blastoinc/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-spec-visit-wording) · Tested offline with Blasto and AI at base `edc5184ad5e2a0d3f42b38b80d53051bb11c9a0f`.

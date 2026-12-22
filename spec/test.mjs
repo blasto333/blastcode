@@ -540,7 +540,7 @@ test("two website runs show a corrected free item and a failed visit despite a s
   checkBothOrders(0, rules, [corrected, available, corrected, available]);
 });
 
-function greetingDraft(changes, message) {
+function greetingDraft(changes, ...messages) {
   const baseline = "../website/spec/greeting.json";
   const draft = write({ ...read(baseline), ...changes }, "private-draft.json");
   const cart = read("website/cart-results.json");
@@ -566,7 +566,7 @@ function greetingDraft(changes, message) {
   const original = [charged, matched, corrected, failedVisit];
   checkBothOrders(4, [cart1, before, cart2, after], original);
 
-  const review = { state: "review-needed", changes: [message] };
+  const review = { state: "review-needed", changes: messages };
   assert.deepEqual(run(3, draft, "--against", baseline), review);
   assert.deepEqual(run(3, draft, "--against", baseline, "--plan"), { state: "review-needed" });
   const rules = [cart1, worker(draft, sample), cart2, worker(draft, file)];
@@ -648,6 +648,47 @@ test("rewording the visit rule leaves both runs unchanged and needs review witho
   const invalid = { file: "invalid", report: "skipped", passed: [], failed: [], skipped: [],
     message: "Check this spec separately. Use a single-call spec (versions 1–3)." };
   checkBothOrders(1, rules.with(1, malformed), original.with(1, invalid));
+});
+
+test("renaming visit skips both old greeting reports and needs review as a removal and addition", () => {
+  const { examples } = read("../website/spec/greeting.json");
+  examples.find(row => row.id === "visit").id = "welcome";
+  const { baseline, review, rules, original } = greetingDraft({ examples },
+    "Removed visit (request=1 → 200).", "Added welcome (request=1 → 200).");
+  const [cart1, first, cart2, last] = rules;
+  const [charged, , corrected] = original;
+  const plan = run(0, baseline, "--plan");
+  plan.cases.find(row => row.id === "visit").id = "welcome";
+  assert.deepEqual(run(0, first[0], "--plan"), plan);
+
+  const stale = singleWebsiteCheck(1, first);
+  assert.deepEqual(stale.skipped, ["welcome", "override", "post", "head"]);
+  assert.deepEqual(singleWebsiteCheck(1, last), stale);
+  checkBothOrders(1, rules, [charged, stale, corrected, stale]);
+
+  // Simulate reports for the new plan without touching the saved observations.
+  function renamed(rule, name) {
+    const report = read(rule[2]);
+    report.results.find(row => row.id === "visit").id = "welcome";
+    return rule.with(2, write(report, name));
+  }
+  const before = renamed(first, "private-first-welcome.json");
+  const after = renamed(last, "private-last-welcome.json");
+  const passed = singleWebsiteCheck(0, before);
+  const failed = singleWebsiteCheck(4, after);
+  assert.deepEqual(passed.passed, stale.skipped);
+  assert.deepEqual(failed.failed, ["welcome"]);
+  checkBothOrders(1, [cart1, first, cart2, after], [charged, stale, corrected, failed]);
+  checkBothOrders(4, [cart1, before, cart2, after], [charged, passed, corrected, failed]);
+  for (const report of [first, before, after]) {
+    assert.deepEqual(run(3, ...report, "--against", baseline), review);
+  }
+
+  const broken = read(before[2]);
+  broken.results.at(-1).id = "private-id";
+  const invalid = before.with(2, write(broken, "private-invalid.json"));
+  assert.deepEqual(singleWebsiteCheck(1, invalid), stale);
+  checkBothOrders(1, [cart1, invalid, cart2, after], [charged, stale, corrected, failed]);
 });
 
 function checkTwoCarts(browserFailure) {
