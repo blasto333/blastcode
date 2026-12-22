@@ -208,7 +208,6 @@ def launch(job):
             "-c", 'web_search="disabled"', "-c", 'model_provider="openai"',
             "-c", 'forced_login_method="chatgpt"', "-c", 'shell_environment_policy.inherit="none"',
             "--model", "gpt-6.3-astra", "-c", 'model_reasoning_effort="ultra"',
-            "-c", 'service_tier="fast"',
             "-c", 'sandbox_workspace_write.network_access=false',
             "-c", 'sandbox_workspace_write.exclude_slash_tmp=true',
             "-c", 'sandbox_workspace_write.exclude_tmpdir_env_var=true']
