@@ -93,13 +93,20 @@ impl Parser<'_> {
             return Ok(false);
         }
         let line = self.line();
+        // #[track_caller] points at the generated method, just after the dot.
+        let marker = if method == "push" {
+            self.operator_marker(self.offset() + name.len() + 1)
+                .unwrap_or_default()
+        } else {
+            String::new()
+        };
         self.expect(path)?;
         let arguments = self.update_arguments(name, method)?;
         self.expect(";")?;
         output.has_mutation = true;
         output.emit(
             line,
-            &format!("{indent}v_{name}.blasto_{method}({arguments});"),
+            &format!("{indent}v_{name}.{marker}blasto_{method}({arguments});"),
         );
         Ok(true)
     }

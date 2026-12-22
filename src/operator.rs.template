@@ -16,7 +16,8 @@ fn blasto_operator_hook() {
                 | "substr needs a nonnegative start and count"
                 | "repeat needs a nonnegative count"
                 | "split needs a nonempty separator"
-                | "list limit exceeded (1024 items)")) => problem,
+                | "list limit exceeded (1024 items)"
+                | "list text limit exceeded (1 MiB)")) => problem,
             Some(problem) if matches!(
                 problem.strip_prefix("invalid decimal or integer out of range for "),
                 Some("u8" | "u16" | "u32" | "u64" | "i8" | "i16" | "i32" | "i64")
