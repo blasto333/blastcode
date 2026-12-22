@@ -206,6 +206,10 @@ On Linux from main `d9e09e9`, all 370 Rust tests passed with the five optional W
 
 The browser and Worker tests require the native checker for all eight [draft website cases](website/spec/). The guide checked 64 programs on native and WASI. Chromium checked links, layout, keyboard controls and playback at six widths from 320 to 1440 pixels. The shared check ran the class, cart, shop and catalog examples offline. No release is part of this change.
 
+## Check that two apps agree
+
+The [service contract preview](spec/README.md#service--cross-repo-contract-specs-version-5) compares what one app provides with what another needs. It also lists changes that could break existing callers. The Node checker has no dependencies and is separate from the native `blasto spec check`. It reads files only. Native support, sign-in changes and removed request fields remain future work. On Linux, all 16 contract tests passed on Node 20.19.2, 22.24.0 and 24.24.0.
+
 ## Check a feature with several rules
 
 On `ad7373a`, [one folder check](spec/README.md#check-all-six-restaurant-reports-together) now covers all 30 examples with `--restaurant both`. A stale native Reserve input and missing WASI confirmations skipped seven examples. The WASI build still failed `pending`. Restoring the confirmations file exposed the lost table again. Both checkers agreed with individual checks in either order. All 55 standalone and 76 paired tests passed with synthetic reports. Next, compare both targets when they lose the same confirmation.

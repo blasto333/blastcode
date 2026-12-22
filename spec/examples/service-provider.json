@@ -1,0 +1,56 @@
+{
+  "version": 5,
+  "kind": "service",
+  "service": "class-api",
+  "repo": "example/class-api",
+  "revision": 1,
+  "purpose": "Keep the seat count for each pottery class and save bookings.",
+  "runtime": ["node"],
+  "compatibility": {
+    "policy": "additive-only",
+    "min_client_api_version": "v1",
+    "supports_unupdated_clients": true,
+    "rules": ["Add new fields. Keep the old ones."]
+  },
+  "invariants": [
+    { "id": "no-overbooking", "rule": "Never book more seats than the class has left.", "severity": "must" }
+  ],
+  "provides": [
+    {
+      "id": "class.bookings",
+      "api_version": "v1",
+      "capabilities": ["seats.read", "bookings.create"],
+      "envelope": {
+        "success_fields": ["data"],
+        "error_fields": ["error"],
+        "content_type": "application/json"
+      },
+      "compatibility": { "additive_only": true, "defaults_for_missing_fields": true },
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/v1/classes/{id}",
+          "auth": "none",
+          "response_fields": {
+            "name": { "type": "string" },
+            "seats_left": { "type": "integer", "description": "Seats still open" }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1/bookings",
+          "auth": "bearer",
+          "request_fields": {
+            "class_id": { "type": "string", "required": true },
+            "guests": { "type": "integer", "required": true, "default": 1 }
+          },
+          "response_fields": {
+            "booking_id": { "type": "string" },
+            "seats_left": { "type": "integer" }
+          }
+        }
+      ]
+    }
+  ],
+  "consumes": []
+}
