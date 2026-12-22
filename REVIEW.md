@@ -1,5 +1,13 @@
 # Blasto development review
 
+## Check pull requests across hosts
+
+The [optional Python adapter](.github/scripts/vcs_provider.py) defaults to GitHub for an owner and repository name. A Git URL selects the host, and an explicit provider overrides it. Pass a bearer token directly to the client. The four repository bindings assume matching names under `blastoinc`. Existing GitHub setup and repair tools keep their own settings.
+
+[Bitbucket Pipelines](bitbucket-pipelines.yml) and [Origin CI](origin.ci.ts) share the Linux build and tests. The [Origin manifest](.origin/actions.yml) lists the adapter operations. Origin lists checks by commit and can request a rerun of an eligible check. Cancel from the CI page. Origin supports merge and squash, and a merge may include earlier pull requests in a stack. On Bitbucket an open pull request alone leaves mergeability unknown. No job merges or publishes.
+
+Nine mocked adapter tests, the setup assertions and seven repair PR tests passed locally. Both YAML files parsed and the shell and Origin entry point passed syntax checks. Hosted runs, live API calls and the Rust 1.88 build remain unverified.
+
 ## Separate the marketing website
 
 For PR #277, merging `0e7980e` kept all three conflicting files under `website/` deleted. Before this note, the non-website changes matched the patch from `main` exactly. The conflict marker scan, whitespace checks and JavaScript syntax checks passed. GitHub Actions will run the full checks.
