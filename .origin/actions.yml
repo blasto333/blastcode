@@ -1,0 +1,22 @@
+# Blasto integration manifest. Origin CI loads the TypeScript entry point.
+provider: origin
+api_version: v1
+repository: blastoinc/blasto
+bindings:
+  core: blastoinc/core
+  vibe: blastoinc/vibe
+  bots: blastoinc/bots
+  blasto: blastoinc/blasto
+ci:
+  entrypoint: origin.ci.ts
+  events: [pull_request, push_main]
+  build: bash .github/scripts/vcs-build.sh
+adapter: .github/scripts/vcs_provider.py
+operations:
+  checks: [list_runs, trigger_run]  # By commit SHA and eligible check ID respectively.
+  pull_requests: [list_prs, get_pr, create_pr, mergeability]
+  reviews: [list_reviews, create_review]
+  comments: [list_comments, create_comment]
+  merge:
+    auto_merge: false
+    methods: [merge, squash]

@@ -1,0 +1,19 @@
+image: rust:1.88.0-bookworm
+
+definitions:
+  steps:
+    - step: &build
+        name: Build and test (linux-x64)
+        script:
+          - bash .github/scripts/vcs-build.sh
+
+pipelines:
+  branches:
+    main:
+      - step: *build
+  pull-requests:
+    '**':
+      - step: *build
+  custom:
+    build:
+      - step: *build
