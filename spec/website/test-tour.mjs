@@ -5,9 +5,9 @@ import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { checker as compiler } from "./spec/check.mjs";
 
-const root = fileURLToPath(new URL("../", import.meta.url));
+const root = fileURLToPath(new URL("../../", import.meta.url));
+const compiler = join(root, "target/release", process.platform === "win32" ? "blasto.exe" : "blasto");
 export const tourReports = {};
 export const riderReports = {};
 const cwd = mkdtempSync(join(tmpdir(), "blasto-tour-"));
@@ -38,7 +38,7 @@ function checkRiders() {
   const cases = [["no-guides-riding", 0], ["one-guide-riding", 1], ["both-guides-riding", 2]];
   const guides = { min: 0, max: 2, unit: "guides" };
   const native = join(cwd, process.platform === "win32" ? "riders.exe" : "riders");
-  copyFileSync(join(root, "website/tour-riders.blasto"), join(cwd, "tour-riders.blasto"));
+  copyFileSync(join(root, "spec/website/tour-riders.blasto"), join(cwd, "tour-riders.blasto"));
   blasto("build", "tour-riders.blasto", "-o", native);
   blasto("build", "tour-riders.blasto", "--target", "wasm32-wasip1", "-o", "riders.wasm");
 
@@ -93,7 +93,7 @@ try {
   assert.deepEqual(failures.map(({ expr, got, want }) => [expr, got, want]),
     [["seats(3, 1)", "3", "4"], ["seats(4, 2)", "4", "6"]]);
 
-  copyFileSync(join(root, "website/tour.blasto"), join(cwd, "tour.blasto"));
+  copyFileSync(join(root, "spec/website/tour.blasto"), join(cwd, "tour.blasto"));
   writeFileSync(join(cwd, "main.blasto"), `import { seats } from "./tour.blasto";
 function main(guests: u32, staff: u32): void {
     console.log(seats(guests, staff));
@@ -106,7 +106,7 @@ function main(guests: u32, staff: u32): void {
   measure("blasto-native", args => execFileSync(native, args, options));
   measure("blasto-wasi", args => execFileSync(process.execPath,
     ["--no-warnings", join(root, "tests/wasi.mjs"), "tour.wasm", ...args], options));
-  const checked = blasto("spec", "check", join(root, "website/spec/tour.json"),
+  const checked = blasto("spec", "check", join(root, "spec/website/tour.json"),
     "--compare", "blasto-native", "blasto-native.json", "blasto-wasi", "blasto-wasi.json");
   assert.deepEqual(JSON.parse(checked), {
     state: "examples-match", examples: 3, sourceTarget: "blasto-native", candidateTarget: "blasto-wasi",

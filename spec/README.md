@@ -8,11 +8,11 @@ Two people arrive for a five-seat pottery class. **Three seats are left.** If th
 
 **Source preview after 0.5.0.** The native Blasto command includes the checker. You can use the spec language with an app written in any programming language. Keep the JSON files with your app. You do not need to install another package, start a service or sign in.
 
-From the repository root, build once and check the [website cart](../website/spec/cart.json).
+From the repository root, build once and check the [website cart](website/cart.json).
 
 ```sh
 cargo build --release --locked
-target/release/blasto spec check website/spec/cart.json
+target/release/blasto spec check spec/website/cart.json
 ```
 
 Expect `{"examples":4,"state":"valid"}`. The file makes sense. To check an app, you also need results measured by a runner you trust. Here is a saved report from the class example.
@@ -39,23 +39,23 @@ Exit 0 means valid or matched for the selected check. Exit 1 means invalid input
 
 ## Check both website rules together
 
-Three $5 items should cost $15. A greeting request that tries to set the server clock should return 400. The [website drafts](../website/spec/) include these two cases and six more.
+Three $5 items should cost $15. A greeting request that tries to set the server clock should return 400. The [website drafts](website/) include these two cases and six more.
 
 Use the source build above. First check both files. Then try the same check with two synthetic sample reports.
 
 ```sh
-target/release/blasto spec check website/spec/cart.json --also website/spec/greeting.json
-target/release/blasto spec check website/spec/cart.json --results spec/website/cart-results.json --target blasto-browser \
-  --also website/spec/greeting.json --results spec/website/greeting-results.json --target blasto-worker
+target/release/blasto spec check spec/website/cart.json --also spec/website/greeting.json
+target/release/blasto spec check spec/website/cart.json --results spec/website/cart-results.json --target blasto-browser \
+  --also spec/website/greeting.json --results spec/website/greeting-results.json --target blasto-worker
 ```
 
-Both files are valid. The first command lists eight **skipped** examples because there are no observations. The second passes all eight. For fresh measurements, run the [website tests](../website/spec/README.md#run-either-check-offline) separately.
+Both files are valid. The first command lists eight **skipped** examples because there are no observations. The second passes all eight. For fresh measurements, run the website tests separately.
 
 Try just the cart report. Four cart examples should pass and four greeting examples stay skipped. Expect exit 2.
 
 ```sh
-target/release/blasto spec check website/spec/cart.json --results spec/website/cart-results.json --target blasto-browser \
-  --also website/spec/greeting.json
+target/release/blasto spec check spec/website/cart.json --results spec/website/cart-results.json --target blasto-browser \
+  --also spec/website/greeting.json
 ```
 
 In a copy of the cart report, change the total for `free` to 1. Supply that copy alongside the greeting report. Only `free` should fail. An invalid report leaves every example for that rule unchecked. The other check still runs.
@@ -73,7 +73,7 @@ The version 1 summary lists all `checks` in command order. Each shows `file` and
 
 The [Node 24 helper](check-website.mjs) uses separate checks on the two fixed website drafts. Run `node spec/check-website.mjs --cart spec/website/cart-results.json --greeting spec/website/greeting-results.json`. Expect the same passed, failed and skipped IDs.
 
-This is a local preview. It cannot verify who produced a report or whether the site is live. The [video playback question](../website/spec/README.md#what-still-needs-review) stays open.
+This is a local preview. It cannot verify who produced a report or whether the site is live. The video playback question stays open.
 
 ### What if POST and HEAD trade places?
 
@@ -87,14 +87,14 @@ cp spec/website/cart-results.json spec/website/greeting-results.json "$work/"
 Edit only the copies. In the cart, set `actual` for `free` to 1. In the greeting, set `actual` for `override` to 200 to simulate accepting a visitor’s choice of hour. Change `inputs.request` to 4 for `post` and 3 for `head`. Leave both 405s alone.
 
 ```sh
-target/release/blasto spec check website/spec/cart.json --results "$work/cart-results.json" --target blasto-browser \
-  --also website/spec/greeting.json --results "$work/greeting-results.json" --target blasto-worker
+target/release/blasto spec check spec/website/cart.json --results "$work/cart-results.json" --target blasto-browser \
+  --also spec/website/greeting.json --results "$work/greeting-results.json" --target blasto-worker
 ```
 
 Only `free` fails. All four greetings are skipped (exit 1). Check the greeting alone to see that `post` used request 4.
 
 ```sh
-target/release/blasto spec check website/spec/greeting.json --results "$work/greeting-results.json" --target blasto-worker
+target/release/blasto spec check spec/website/greeting.json --results "$work/greeting-results.json" --target blasto-worker
 ```
 
 Restore just the request numbers (`post` to 3 and `head` to 4) and check both reports together again. Now **`free` and `override` both fail** (exit 4). Restore `override` to 400 and only `free` fails (exit 4). Restore `free` to 0 and all eight pass (exit 0).
@@ -114,8 +114,8 @@ cp spec/website/greeting-results.json "$work/second.json"
 In `first.json`, set `actual` for `override` to 200. In `second.json`, set `actual` for `visit` to 503 to simulate an unavailable service. In that second copy, also set `inputs.request` to 4 for `post` and 3 for `head`.
 
 ```sh
-target/release/blasto spec check website/spec/greeting.json --results "$work/first.json" --target blasto-worker \
-  --also website/spec/greeting.json --results "$work/second.json" --target blasto-worker
+target/release/blasto spec check spec/website/greeting.json --results "$work/first.json" --target blasto-worker \
+  --also spec/website/greeting.json --results "$work/second.json" --target blasto-worker
 ```
 
 Run the command again after each change. The failed visit only appears once the second report has the right inputs.
@@ -131,7 +131,7 @@ Run the command again after each change. The failed visit only appears once the 
 
 The second cart stopped charging for free items. The second greeting failed on a normal visit. To tell whether that failure is new, you need a valid first greeting too.
 
-Make two copies of the sample reports. Each folder stands in for one run. For a real comparison, [save each run](../website/spec/README.md#save-and-replay-eight-results) in its own folder and check the reports unchanged.
+Make two copies of the sample reports. Each folder stands in for one run. For a real comparison, save each run in its own folder and check the reports unchanged.
 
 ```sh
 first=$(mktemp -d) || exit 1
@@ -149,10 +149,10 @@ Make three edits to the copies. Leave the second cart alone.
 | `$second/greeting-results.json` | `visit` | Set `actual` to 503 |
 
 ```sh
-target/release/blasto spec check website/spec/cart.json --results "$first/cart-results.json" --target blasto-browser \
-  --also website/spec/greeting.json --results "$first/greeting-results.json" --target blasto-worker \
-  --also website/spec/cart.json --results "$second/cart-results.json" --target blasto-browser \
-  --also website/spec/greeting.json --results "$second/greeting-results.json" --target blasto-worker
+target/release/blasto spec check spec/website/cart.json --results "$first/cart-results.json" --target blasto-browser \
+  --also spec/website/greeting.json --results "$first/greeting-results.json" --target blasto-worker \
+  --also spec/website/cart.json --results "$second/cart-results.json" --target blasto-browser \
+  --also spec/website/greeting.json --results "$second/greeting-results.json" --target blasto-worker
 ```
 
 Read the checks in command order. **`free` fails in the first cart and passes in the second.** The second greeting fails `visit`. In the first greeting, the wrong request number for `head` skips all four examples (exit 1). Even the 200 for `visit` is unchecked.
@@ -166,24 +166,24 @@ Both carts still count. Even a greeting that passed needs a fresh report for the
 Start with [two fresh copies of the sample reports](#check-two-website-runs-together). Change just two `actual` values. Set `free` to 1 in the first cart and `visit` to 503 in the second greeting. Copy the draft too.
 
 ```sh
-cp website/spec/greeting.json "$first/draft.json"
+cp spec/website/greeting.json "$first/draft.json"
 ```
 
 In `draft.json`, change only `revision` from 1 to 2. Keep `version` at 2 and both greeting reports at revision 1.
 
 ```sh
-target/release/blasto spec check website/spec/cart.json --results "$first/cart-results.json" --target blasto-browser \
+target/release/blasto spec check spec/website/cart.json --results "$first/cart-results.json" --target blasto-browser \
   --also "$first/draft.json" --results "$first/greeting-results.json" --target blasto-worker \
-  --also website/spec/cart.json --results "$second/cart-results.json" --target blasto-browser \
+  --also spec/website/cart.json --results "$second/cart-results.json" --target blasto-browser \
   --also "$first/draft.json" --results "$second/greeting-results.json" --target blasto-worker
 ```
 
-Expect **7 passes, 1 failure and 8 skipped greetings** (exit 1). The first cart fails `free` and the second passes it. Neither greeting report can tell you whether `visit` works under revision 2. To see the old results, replace both `"$first/draft.json"` paths with `website/spec/greeting.json`. Now the first `free` and the second `visit` fail (exit 4).
+Expect **7 passes, 1 failure and 8 skipped greetings** (exit 1). The first cart fails `free` and the second passes it. Neither greeting report can tell you whether `visit` works under revision 2. To see the old results, replace both `"$first/draft.json"` paths with `spec/website/greeting.json`. Now the first `free` and the second `visit` fail (exit 4).
 
 Review the draft separately.
 
 ```sh
-target/release/blasto spec check "$first/draft.json" --against website/spec/greeting.json
+target/release/blasto spec check "$first/draft.json" --against spec/website/greeting.json
 ```
 
 Expect `review-needed` and `Changed revision from 1 to 2.` (exit 3). Even a matching report for the new revision cannot approve it. Keep the old reports intact and measure again if the owner adopts the draft.
@@ -198,16 +198,16 @@ Check one report on its own, then compare the draft with the original.
 
 ```sh
 target/release/blasto spec check "$first/draft.json" --results "$first/greeting-results.json" --target blasto-worker
-target/release/blasto spec check "$first/draft.json" --against website/spec/greeting.json
+target/release/blasto spec check "$first/draft.json" --against spec/website/greeting.json
 ```
 
-The first command flags a difference in the report (exit 1). The second shows `Changed input request from 1 through 4 request_id to 1 through 5 request_id.` (exit 3). The [website test](../website/test-edge.mjs) still uses four fixed request IDs. The draft adds no fifth example. The owner decides whether to add one.
+The first command flags a difference in the report (exit 1). The second shows `Changed input request from 1 through 4 request_id to 1 through 5 request_id.` (exit 3). The website test still uses four fixed request IDs. The draft adds no fifth example. The owner decides whether to add one.
 
 ### What if only the expected visit status changes?
 
 Both greeting reports still count. The first visit returned 200 (success) and the second returned 503 (service unavailable). Changing the answer in a copy can make the second visit pass without fixing the greeting.
 
-Start with [two fresh copies of the sample reports](#check-two-website-runs-together). Set `actual` for `free` to 1 in the first cart and for `visit` to 503 in the second greeting. Copy the draft with `cp website/spec/greeting.json "$first/draft.json"`. In that copy, change only `expected` for `visit` from 200 to 503. Keep revision 1 and all request IDs and limits.
+Start with [two fresh copies of the sample reports](#check-two-website-runs-together). Set `actual` for `free` to 1 in the first cart and for `visit` to 503 in the second greeting. Copy the draft with `cp spec/website/greeting.json "$first/draft.json"`. In that copy, change only `expected` for `visit` from 200 to 503. Keep revision 1 and all request IDs and limits.
 
 Run the [four checks that use the draft](#which-results-count-after-a-greeting-revision). **14 pass, 2 fail and none are skipped** (exit 4). The first cart still fails `free` and the second passes it. Now the first greeting fails `visit` and the second passes it.
 
@@ -215,7 +215,7 @@ Check the second greeting alone, then use `--against` to compare the draft with 
 
 ```sh
 target/release/blasto spec check "$first/draft.json" --results "$second/greeting-results.json" --target blasto-worker
-target/release/blasto spec check "$first/draft.json" --against website/spec/greeting.json \
+target/release/blasto spec check "$first/draft.json" --against spec/website/greeting.json \
   --results "$second/greeting-results.json" --target blasto-worker
 ```
 
@@ -225,14 +225,14 @@ The first check passes all four greetings (exit 0). The second stops for review 
 
 Rewording the rule gives the same results as the original draft. The visit that returned 200 passes and the one that returned 503 fails. The owner still gets to review the edit.
 
-Keep the [two runs from the previous example](#what-if-only-the-expected-visit-status-changes). Copy the original draft again with `cp website/spec/greeting.json "$first/draft.json"` to restore the expected status of 200. In that copy, change only `rule` for `visit` to `"A normal GET request returns HTTP 200."`.
+Keep the [two runs from the previous example](#what-if-only-the-expected-visit-status-changes). Copy the original draft again with `cp spec/website/greeting.json "$first/draft.json"` to restore the expected status of 200. In that copy, change only `rule` for `visit` to `"A normal GET request returns HTTP 200."`.
 
 Run the [four checks together](#which-results-count-after-a-greeting-revision). Only the first cart’s `free` and the second greeting’s `visit` fail. **14 pass, 2 fail and none are skipped** (exit 4).
 
 Compare the wording with the original, using the first greeting’s passing report.
 
 ```sh
-target/release/blasto spec check "$first/draft.json" --against website/spec/greeting.json \
+target/release/blasto spec check "$first/draft.json" --against spec/website/greeting.json \
   --results "$first/greeting-results.json" --target blasto-worker
 ```
 
@@ -242,7 +242,7 @@ Expect `review-needed` and `Changed rule text for example visit.` (exit 3). The 
 
 The checker skips both old greeting reports. It needs one result for each example ID, even when the request and expected status stay the same.
 
-Start with [two fresh copies of the sample reports](#check-two-website-runs-together). Set `actual` for `free` to 1 in the first cart and for `visit` to 503 in the second greeting. Copy the draft with `cp website/spec/greeting.json "$first/draft.json"`. In the draft copy, change only `"id": "visit"` to `"id": "welcome"`.
+Start with [two fresh copies of the sample reports](#check-two-website-runs-together). Set `actual` for `free` to 1 in the first cart and for `visit` to 503 in the second greeting. Copy the draft with `cp spec/website/greeting.json "$first/draft.json"`. In the draft copy, change only `"id": "visit"` to `"id": "welcome"`.
 
 Run the [four checks together](#which-results-count-after-a-greeting-revision). Expect **7 passes, 1 failure and 8 skipped greetings** (exit 1). The first cart fails `free` and the second passes it. Both greeting checks skip `welcome`, `override`, `post` and `head`.
 
@@ -250,16 +250,16 @@ Check the first greeting on its own, then compare the draft with the original.
 
 ```sh
 target/release/blasto spec check "$first/draft.json" --results "$first/greeting-results.json" --target blasto-worker
-target/release/blasto spec check "$first/draft.json" --against website/spec/greeting.json
+target/release/blasto spec check "$first/draft.json" --against spec/website/greeting.json
 ```
 
 The first command reports `Unknown or repeated result ID.` (exit 1). The second asks for review (exit 3) with `Removed visit (request=1 → 200).` and `Added welcome (request=1 → 200).`
 
-The [website test](../website/test-edge.mjs) still calls request 1 `visit`. If the owner adopts the new ID, update the test and measure again. Keep the old reports intact.
+The website test still calls request 1 `visit`. If the owner adopts the new ID, update the test and measure again. Keep the old reports intact.
 
 ## Check tour seats with the cart and greeting
 
-Three guests and a guide need four seats, even when the guide rides free. Try the [three tour bookings](../website/spec/README.md#check-the-tour-booking) alongside the eight examples above. Use Node 24 and the source build to replay the saved reports.
+Three guests and a guide need four seats, even when the guide rides free. Try the [three tour bookings](../spec/README.md#check-tour-seats-with-the-cart-and-greeting) alongside the eight examples above. Use Node 24 and the source build to replay the saved reports.
 
 ```sh
 node spec/check-website.mjs --reports spec/website --tour blasto-native
@@ -274,7 +274,7 @@ Choose either `--tour` or `--restaurant` for a replay. Without either option, th
 
 ### Which build missed the guide?
 
-The same trip can pass on your computer and fail on WebAssembly. Use `--tour both` to check the cart and greeting once and the three bookings on each build. Try the saved reports or [measure all four reports yourself](../website/spec/README.md#save-the-tour-checks-too).
+The same trip can pass on your computer and fail on WebAssembly. Use `--tour both` to check the cart and greeting once and the three bookings on each build. Try the saved reports or measure all four reports yourself.
 
 ```sh
 work=$(mktemp -d)
@@ -306,7 +306,7 @@ Expect three passes each under `native` and `wasi`. Both `sameFailure` and `diff
 | 3 for `one-guide` | 2 for `one-guide` | empty | `one-guide` |
 | 3 for `one-guide` | Restore 4 for `one-guide` and set `two-guides` to 5 | empty | `one-guide`, `two-guides` |
 
-Each row fails the [tour rule](../website/spec/tour.json) (exit 4). Read each build’s `failed` list to see which booking to fix. A missing report, wrong target or changed input skips all three bookings on that build (exit 1). The other check stays visible. Both comparison lists stay hidden until both reports are valid.
+Each row fails the [tour rule](website/tour.json) (exit 4). Read each build’s `failed` list to see which booking to fix. A missing report, wrong target or changed input skips all three bookings on that build (exit 1). The other check stays visible. Both comparison lists stay hidden until both reports are valid.
 
 Keep the parent folders trusted and the two reports unchanged during the check. A linked folder or linked report stops the comparison. The summary omits paths, inputs and seat counts. It cannot establish when either build ran.
 
@@ -341,7 +341,7 @@ Now replace your WASI copy with a copy of the native report. Both commands exit 
 
 An offline cart can charge for a free item while the browser charges for an empty cart. Both reports use `blasto-browser`. Check them in one command and use their positions to tell them apart.
 
-Start with copies of the sample data. These stand in for [two independent measurements](../website/spec/README.md#measure-the-cart-in-chromium).
+Start with copies of the sample data. These stand in for two independent measurements.
 
 ```sh
 offline=$(mktemp -d)
@@ -354,11 +354,11 @@ cp spec/website/tour-blasto-wasi.json "$offline/"
 In the offline copies, set `actual` to 1 for `free` and to 3 for `one-guide`. In the browser copy, set `actual` to 1 for `empty`.
 
 ```sh
-target/release/blasto spec check website/spec/cart.json --results "$offline/cart-results.json" --target blasto-browser \
-  --also website/spec/greeting.json --results spec/website/greeting-results.json --target blasto-worker \
-  --also website/spec/tour.json --results spec/website/tour-blasto-native.json --target blasto-native \
-  --also website/spec/tour.json --results "$offline/tour-blasto-wasi.json" --target blasto-wasi \
-  --also website/spec/cart.json --results "$browser/cart-results.json" --target blasto-browser
+target/release/blasto spec check spec/website/cart.json --results "$offline/cart-results.json" --target blasto-browser \
+  --also spec/website/greeting.json --results spec/website/greeting-results.json --target blasto-worker \
+  --also spec/website/tour.json --results spec/website/tour-blasto-native.json --target blasto-native \
+  --also spec/website/tour.json --results "$offline/tour-blasto-wasi.json" --target blasto-wasi \
+  --also spec/website/cart.json --results "$browser/cart-results.json" --target blasto-browser
 node spec/check-website.mjs --compare-cart "$offline" "$browser"
 ```
 
@@ -372,7 +372,7 @@ Replace the browser copy with your edited offline cart. In the five-report comma
 
 Expect **11 passes, 3 failures and 4 skipped examples**. Both carts fail `free`. Only WASI fails `one-guide`. The missing report makes the group invalid (exit 1) and skips all four greetings. Run the cart comparison again. Both carts made the same mistake, so `different` is empty even though the comparison exits 4.
 
-Now shorten the greeting part of the group to `--also website/spec/greeting.json`. The same four greetings stay skipped. With no greeting report requested, the three failures determine the exit code (4).
+Now shorten the greeting part of the group to `--also spec/website/greeting.json`. The same four greetings stay skipped. With no greeting report requested, the three failures determine the exit code (4).
 
 #### What changes when you fix one cart?
 
@@ -386,7 +386,7 @@ Restore the greeting with `cp spec/website/greeting-results.json "$offline/"` an
 
 The offline cart still charges for a free item and the WASI tour still misses a seat. In this example, the restaurant also allows a test build before the owner approves it.
 
-Extend the [five-report command](#check-two-carts-alongside-the-greeting-and-both-tours) with three more `--also` entries for `website/spec/growth-reserve.json`, `website/spec/growth-build.json` and `website/spec/steakhouse.json`. Pair each with its own `--results` and `--target` from one [restaurant column](#include-the-restaurant). Eight reports fill the group.
+Extend the [five-report command](#check-two-carts-alongside-the-greeting-and-both-tours) with three more `--also` entries for `spec/website/growth-reserve.json`, `spec/website/growth-build.json` and `spec/website/steakhouse.json`. Pair each with its own `--results` and `--target` from one [restaurant column](#include-the-restaurant). Eight reports fill the group.
 
 Try the [offline tests](test.mjs) with Node 24 and the source build. They use copies of sample data and synthetic restaurant results. No app build starts.
 
@@ -467,9 +467,9 @@ cp spec/website/tour-blasto-native.json "$work/tour.json"
 In the `free` result in your cart copy, remove `"price": 0,` and leave the total at zero. In your tour copy, change `actual` for `one-guide` from 4 to 3. Leave out the greeting report.
 
 ```sh
-target/release/blasto spec check website/spec/cart.json --results "$work/cart.json" --target blasto-browser \
-  --also website/spec/greeting.json \
-  --also website/spec/tour.json --results "$work/tour.json" --target blasto-native
+target/release/blasto spec check spec/website/cart.json --results "$work/cart.json" --target blasto-browser \
+  --also spec/website/greeting.json \
+  --also spec/website/tour.json --results "$work/tour.json" --target blasto-native
 ```
 
 Expect `invalid` (exit 1). All four cart examples stay skipped because the report is invalid. All four greeting examples stay skipped because no report was supplied. **Only `one-guide` fails** and the other two trips pass. Check the cart alone to see `Missing input price for example free.`
@@ -480,16 +480,16 @@ Restore the cart copy and run the group again. The tour still fails (exit 4). Re
 
 Four guests book a trip. Two guides are assigned. If one guide rides and the other meets the group at the museum, **reserve five seats**. The [new draft](tour-riders.json) keeps the guests and assignments the same for three trips. When zero, one or two guides ride, the group needs four, five or six seats.
 
-The [website draft](../website/spec/tour.json) counts guides already on board as `staff`. This separate draft records both `assigned` and `riding`. Try the [Python runner](measure.py) with Python 3.11+ and the source build above.
+The [website draft](website/tour.json) counts guides already on board as `staff`. This separate draft records both `assigned` and `riding`. Try the [Python runner](measure.py) with Python 3.11+ and the source build above.
 
 ```sh
 work=$(mktemp -d)
 target/release/blasto spec check spec/tour-riders.json --plan | python3 -I spec/measure.py > "$work/riders.json"
 target/release/blasto spec check spec/tour-riders.json --results "$work/riders.json" --target python
-target/release/blasto spec check website/spec/cart.json --results spec/website/cart-results.json --target blasto-browser \
-  --also website/spec/greeting.json --results spec/website/greeting-results.json --target blasto-worker \
+target/release/blasto spec check spec/website/cart.json --results spec/website/cart-results.json --target blasto-browser \
+  --also spec/website/greeting.json --results spec/website/greeting-results.json --target blasto-worker \
   --also spec/tour-riders.json --results "$work/riders.json" --target python \
-  --also website/spec/tour.json --results spec/website/tour-blasto-native.json --target blasto-native
+  --also spec/website/tour.json --results spec/website/tour-blasto-native.json --target blasto-native
 ```
 
 Expect three passes alone and 14 together. Leave off the last `--also` and its preceding backslash to check 11. To try the mistake of counting every assigned guide, set all three `actual` values in your local `riders.json` to 6. Only `no-guides-riding` and `one-guide-riding` should fail (exit 4). A stale input or wrong target skips all three rider examples (exit 1).
@@ -500,7 +500,7 @@ Version 2 checks each input’s range independently. The Python runner also stop
 
 One guide rides out and both ride back. The same four guests and two assigned guides need **five seats out and six back**. These are two calls with different values for `riding`. A correct count on the way out tells you nothing about who will ride back.
 
-Compare the Python report above with the [native](website/tour-riders-blasto-native.json) and [WASI](website/tour-riders-blasto-wasi.json) results from the [seat calculation](../website/tour-riders.blasto).
+Compare the Python report above with the [native](website/tour-riders-blasto-native.json) and [WASI](website/tour-riders-blasto-wasi.json) results from the [seat calculation](website/tour-riders.blasto).
 
 ```sh
 for build in blasto-native blasto-wasi
@@ -532,13 +532,13 @@ Both checks exit 1. The first says `Missing input riding for example no-guides-r
 
 Does the page show the same total as the local WebAssembly runner? For three free items, both should show zero. If both charge a dollar, both should fail.
 
-**Source preview after 0.5.0.** Use Node 24 and the source build above. Keep the [offline website measurements](../website/spec/README.md#save-and-replay-eight-results) in `$reports`. Set `$browser` to a different folder containing a separate measurement of the [four cart examples](../website/spec/README.md#the-cart-runs-in-your-browser) through the form. Each folder needs a `cart-results.json` in the [sample format](website/cart-results.json). Both use the target `blasto-browser`.
+**Source preview after 0.5.0.** Use Node 24 and the source build above. Keep the offline website measurements in `$reports`. Set `$browser` to a different folder containing a separate measurement of the [four cart examples](website/cart.json) through the form. Each folder needs a `cart-results.json` in the [sample format](website/cart-results.json). Both use the target `blasto-browser`.
 
 ```sh
 node spec/check-website.mjs --compare-cart "$reports" "$browser"
 ```
 
-Expect `examples-match`, four passed IDs each under `offline` and `browser`, and an empty `different` list. The native and Node checkers each check both reports against the [same draft](../website/spec/cart.json). The helper shows the results only if their summaries and exit codes agree.
+Expect `examples-match`, four passed IDs each under `offline` and `browser`, and an empty `different` list. The native and Node checkers each check both reports against the [same draft](website/cart.json). The helper shows the results only if their summaries and exit codes agree.
 
 - A wrong total fails its example (exit 4). `different` lists the IDs where the two totals differ. A shared mistake appears under both `failed` lists even if `different` is empty.
 - A stale input, wrong target or missing report skips all four cases for that measurement (exit 1). The other result stays visible. There is no `different` list until both reports are valid.
@@ -547,13 +547,14 @@ Use two separate regular files. Keep the files and their parent folders trusted 
 
 ## Replay reports across all five website rules
 
-The [offline website tests](../website/spec/README.md#save-and-replay-eight-results) can save four cart totals and four greeting responses in a new folder. After you run those tests with `--save "$reports"`, keep the folder and run this from the same shell. Use Node 24 and the source build above.
+Use Node 24 and the source build above. Start with the saved cart and greeting reports.
 
 ```sh
+reports=spec/website
 node spec/check-website.mjs --reports "$reports"
 ```
 
-Expect eight passes. The eleven examples for Reserve, private test builds and table confirmations stay **skipped** (`partial`, exit 2). To try it with the two sample reports, use `--reports spec/website`.
+Expect eight passes. The eleven examples for Reserve, private test builds and table confirmations stay **skipped** (`partial`, exit 2).
 
 The helper gives the native and Node checkers the same five rules. It shows one summary if their exit codes and results agree. It reads `cart-results.json` for `blasto-browser` and `greeting-results.json` for `blasto-worker`. A requested report that is missing or stale makes the check invalid (exit 1). All examples for that rule stay skipped. Other checks still run. A wrong answer shows up under `failed` (exit 4 for valid reports). Run a rule alone for details. If either checker cannot run or their results differ, the helper stops without showing passes.
 
@@ -561,15 +562,14 @@ Use a trusted local path and regular files. The helper rejects a symbolic link f
 
 ### Include the restaurant
 
-The [growth test](../website/test-growth.mjs) and [table test](../website/test-steakhouse.mjs) measure each rule on native and WASI. To [save all eight files together](../website/spec/README.md#save-the-restaurant-checks-too), choose a fresh folder. The first command below creates its parent.
+For an offline example, combine the saved cart and greeting reports with the sample native restaurant reports.
 
 ```sh
-parent=$(mktemp -d) || exit 1
-reports="$parent/results"
-node website/test-feature.mjs --restaurant --save "$reports"
+reports=$(mktemp -d) || exit 1
+cp spec/website/cart-results.json spec/website/greeting-results.json ai/restaurant/*.json "$reports/"
 ```
 
-The folder holds the cart and greeting reports plus these six files.
+The sample includes the native column. Supply the WASI column from a separate run to compare builds.
 
 | Rule | Growth or table test | Native report | WASI report |
 | --- | --- | --- | --- |
@@ -583,11 +583,11 @@ Select one column with `--restaurant`. For WASI, use `blasto-wasi` in place of `
 node spec/check-website.mjs --reports "$reports" --restaurant blasto-native
 ```
 
-Expect 19 passes and exit 0. Without `--restaurant`, the helper skips the restaurant rules. A skipped build means there was no check. A failed `pending` example means the program allowed a build in the example without approval. Neither outcome grants permission to start a real build.
+The sample has 16 passes and three deliberate failures (`unchecked`, `pending` and `two`, exit 4). A clean run has 19 passes and exits 0. Without `--restaurant`, the helper skips the restaurant rules. A skipped build means there was no check. A failed `pending` example means the program allowed a build in the example without approval. Neither outcome grants permission to start a real build.
 
 ### Check all six restaurant reports together
 
-Did both versions wait for approval and confirm the last table just once? With [all eight files](#include-the-restaurant) in the same folder, run one check.
+Did both versions wait for approval and confirm the last table just once? With [all eight passing reports](#include-the-restaurant) in the same folder, run one check.
 
 ```sh
 node spec/check-website.mjs --reports "$reports" --restaurant both
@@ -604,7 +604,7 @@ Try these changes in a copy of the folder. Set `reports` to the copy and repeat 
 
 #### Did both versions miss the last table?
 
-Two parties ask for the last table. The [draft](../website/spec/steakhouse.json) expects one confirmation in total. If both versions report zero, both fail `two`, even though they agree. This example checks a count in one call. It cannot book a table.
+Two parties ask for the last table. The [draft](website/steakhouse.json) expects one confirmation in total. If both versions report zero, both fail `two`, even though they agree. This example checks a count in one call. It cannot book a table.
 
 Set `reports` to a fresh copy of the folder. Repeat [the same command](#check-all-six-restaurant-reports-together) with `--restaurant both` after each change.
 
@@ -641,7 +641,7 @@ One version shows Reserve too soon. The other hides a verified link. Set `report
 Did either version allow a private build too soon? Use the [saved restaurant reports](#include-the-restaurant) to check the same rule twice.
 
 ```sh
-rule=website/spec/growth-build.json
+rule=spec/website/growth-build.json
 target/release/blasto spec check "$rule" --results "$reports/blasto-native-build.json" --target blasto-native \
   --also "$rule" --results "$reports/blasto-wasi-build.json" --target blasto-wasi
 ```
@@ -658,9 +658,9 @@ For the same five rules with just two sample reports, run the Node 24 reference 
 
 ```sh
 reports=spec/website
-node spec/check.mjs website/spec/cart.json --results "$reports/cart-results.json" --target blasto-browser \
-  --also website/spec/greeting.json --results "$reports/greeting-results.json" --target blasto-worker \
-  --also website/spec/growth-reserve.json --also website/spec/growth-build.json --also website/spec/steakhouse.json
+node spec/check.mjs spec/website/cart.json --results "$reports/cart-results.json" --target blasto-browser \
+  --also spec/website/greeting.json --results "$reports/greeting-results.json" --target blasto-worker \
+  --also spec/website/growth-reserve.json --also spec/website/growth-build.json --also spec/website/steakhouse.json
 ```
 
 Expect `partial` and exit 2. Replace `node spec/check.mjs` with `target/release/blasto spec check` to see the same summary from the source build. Try the greeting report in place of the cart report. Expect `invalid` and exit 1. The four cart examples stay skipped and all four greeting examples still pass.

@@ -31,7 +31,7 @@ node ai/tour.mjs pair yes
 node ai/tour.mjs pair one
 ```
 
-The first two print `["How many of the two guides ride on the bus?"]`. In `yes`, the operator knows at least one guide rides. In `one`, the operator knows exactly how many. That command prints `[]`. Try `onsite`, `both` or `deferred` in place of `one` for the other quiet cases. Each command selects a local example. It saves no answers and leaves the [three website examples](../website/spec/tour.json) unchanged. In those examples every guide listed rides.
+The first two print `["How many of the two guides ride on the bus?"]`. In `yes`, the operator knows at least one guide rides. In `one`, the operator knows exactly how many. That command prints `[]`. Try `onsite`, `both` or `deferred` in place of `one` for the other quiet cases. Each command selects a local example. It saves no answers and leaves the [three website examples](../spec/website/tour.json) unchanged. In those examples every guide listed rides.
 
 ### The ride back
 
@@ -535,7 +535,7 @@ First · Worker greeting · Failed (override) · A request to set the hour shoul
 
 Now `free`, `override` and `visit` all fail (exit 4). Restore the original files in the first folder and only the second `visit` fails (exit 4). Restore the second greeting too and all 16 examples match (exit 0).
 
-The labels follow the folder order. Only the browser cart and Worker greeting count. Both [Spec checkers](../spec/README.md#replay-reports-across-all-five-website-rules) must agree on each folder. A missing or invalid report skips just its four examples. The summary doesn’t give the cause. Keep trusted folders and separate regular files unchanged during the check. The explanation omits paths, inputs and reported values. It runs no model, cannot prove which app ran and leaves [video playback](../website/spec/README.md#what-still-needs-review) open for review.
+The labels follow the folder order. Only the browser cart and Worker greeting count. Both [Spec checkers](../spec/README.md#replay-reports-across-all-five-website-rules) must agree on each folder. A missing or invalid report skips just its four examples. The summary doesn’t give the cause. Keep trusted folders and separate regular files unchanged during the check. The explanation omits paths, inputs and reported values. It runs no model, cannot prove which app ran and leaves video playback open for review.
 
 ### Did the second cart stop charging for free items?
 
@@ -586,7 +586,7 @@ The restaurant decides who gets the table.
 
 A missing or invalid report skips just its examples (exit 1). Replace `both` with `blasto-native` to see the three failures alone (exit 4) or `blasto-wasi` to see the skips alone. When all selected examples match, the command exits 0.
 
-For [fresh measurements](../website/spec/README.md#save-the-restaurant-checks-too), use your own trusted folder in place of `ai/restaurant`. Leave it unchanged during the check. The explanation uses [one folder check](../spec/README.md#check-all-six-restaurant-reports-together) agreed by both Spec checkers. Cart and greeting results do not affect the restaurant’s exit code. The wording comes from this checkout and omits paths and raw values. No model runs. Reports cannot prove which app ran or settle any owner decision.
+For [fresh measurements](../spec/README.md#include-the-restaurant), use your own trusted folder in place of `ai/restaurant`. Leave it unchanged during the check. The explanation uses [one folder check](../spec/README.md#check-all-six-restaurant-reports-together) agreed by both Spec checkers. Cart and greeting results do not affect the restaurant’s exit code. The wording comes from this checkout and omits paths and raw values. No model runs. Reports cannot prove which app ran or settle any owner decision.
 
 ### Compare two restaurant folders
 
@@ -613,11 +613,11 @@ The missing report gives exit 1. A stale input or wrong target marks that report
 
 In a copy of the second folder, add [the first confirmation report](restaurant/blasto-native.json) under its original name. Compare again. Both fail `two` and the second still fails `removed` (exit 4). In that copy, set `actual` to 1 for `two` and to 0 for `removed`. Now all eleven examples in the second folder match (exit 0).
 
-For [your own measurements](../website/spec/README.md#save-the-restaurant-checks-too), choose `blasto-native` or `blasto-wasi`. Keep two trusted folders with separate regular files unchanged during the check. Both [Spec checkers](../spec/README.md#check-all-six-restaurant-reports-together) must agree on each folder. The explanation omits paths and raw values. Cart and greeting results do not count. Folder order sets the direction of the comparison. Saved reports cannot establish when the app ran or who approved a change. No model runs.
+For [your own measurements](../spec/README.md#include-the-restaurant), choose `blasto-native` or `blasto-wasi`. Keep two trusted folders with separate regular files unchanged during the check. Both [Spec checkers](../spec/README.md#check-all-six-restaurant-reports-together) must agree on each folder. The explanation omits paths and raw values. Cart and greeting results do not count. Folder order sets the direction of the comparison. Saved reports cannot establish when the app ran or who approved a change. No model runs.
 
 ### Did anyone get a confirmation?
 
-Two parties ask for the last table at the same dinner time. The [draft rule](../website/spec/steakhouse.json) calls for one confirmation in total. In this [synthetic report](restaurant/blasto-native.json), neither party got one. Try the source preview offline with Node 24 and a [local release build](../docs/handoffs/README.md#check-all-three-together).
+Two parties ask for the last table at the same dinner time. The [draft rule](../spec/website/steakhouse.json) calls for one confirmation in total. In this [synthetic report](restaurant/blasto-native.json), neither party got one. Try the source preview offline with Node 24 and a [local release build](../docs/handoffs/README.md#check-all-three-together).
 
 ```sh
 node ai/explain.mjs --check-confirmations ai/restaurant --target blasto-native
@@ -638,7 +638,7 @@ node ai/explain.mjs --check-confirmations ai/restaurant --target blasto-wasi
 Table confirmations skipped. Check the report, target and local Blasto release build.
 ```
 
-Both [Spec checkers](../spec/README.md#include-the-restaurant) must agree. Missing Reserve and test build reports leave this result visible. Keep the folder trusted and unchanged during the check. The explanation uses fixed wording and omits paths and raw values. This [counting example](../website/spec/README.md#count-confirmations-for-the-last-table) handles both requests together. It cannot prevent double booking across separate calls. No model runs and no table gets booked.
+Both [Spec checkers](../spec/README.md#include-the-restaurant) must agree. Missing Reserve and test build reports leave this result visible. Keep the folder trusted and unchanged during the check. The explanation uses fixed wording and omits paths and raw values. This [counting example](../spec/README.md#include-the-restaurant) handles both requests together. It cannot prevent double booking across separate calls. No model runs and no table gets booked.
 
 #### Check both confirmation reports
 
@@ -671,7 +671,7 @@ Failed (unchecked) · The example showed Reserve before the owner verified the l
 The owner must verify that the link opens the right restaurant on OpenTable.
 ```
 
-Here `unchecked` names the [example](../website/spec/growth-reserve.json) for a new link. The check ran and failed (exit 4). In a copy of the folder, change only `actual` for `unchecked` to 0 and check that copy. All four Reserve examples should match (exit 0), even if the test build report is missing or fails.
+Here `unchecked` names the [example](../spec/website/growth-reserve.json) for a new link. The check ran and failed (exit 4). In a copy of the folder, change only `actual` for `unchecked` to 0 and check that copy. All four Reserve examples should match (exit 0), even if the test build report is missing or fails.
 
 The sample has no WASI report. Try the other target to see a skipped check (exit 1).
 
@@ -708,7 +708,7 @@ Try the same command with `ai/restaurant` in place of `reserve-demo`. Native sti
 
 ### Did the test build wait for approval?
 
-A restaurant wants its mobile app to wait for the owner’s approval before allowing a private test build. The [sample report](restaurant/blasto-native-build.json) deliberately breaks that [rule](../website/spec/growth-build.json). Try this offline with Node 24 and a [local release build](../docs/handoffs/README.md#check-all-three-together).
+A restaurant wants its mobile app to wait for the owner’s approval before allowing a private test build. The [sample report](restaurant/blasto-native-build.json) deliberately breaks that [rule](../spec/website/growth-build.json). Try this offline with Node 24 and a [local release build](../docs/handoffs/README.md#check-all-three-together).
 
 ```sh
 node ai/explain.mjs --check-build ai/restaurant --target blasto-native
@@ -731,7 +731,7 @@ Restaurant test build unchecked. Check the report, target and local Blasto relea
 
 In a copy of the folder, change only the `actual` value for `pending` to 0. The native check should now match all four examples (exit 0). A stale input anywhere in the build report withholds all four results.
 
-You can also use [saved website reports](../website/spec/README.md#save-the-restaurant-checks-too). Keep the folder trusted and unchanged during the check. [Spec](../spec/README.md#include-the-restaurant) checks the folder with both checkers. This command explains only the selected test build, so a missing Reserve report leaves its result visible. The explanation omits paths and input values. It runs no model, starts no build and cannot verify a real approval.
+You can also use [saved website reports](../spec/README.md#include-the-restaurant). Keep the folder trusted and unchanged during the check. [Spec](../spec/README.md#include-the-restaurant) checks the folder with both checkers. This command explains only the selected test build, so a missing Reserve report leaves its result visible. The explanation omits paths and input values. It runs no model, starts no build and cannot verify a real approval.
 
 #### Check both restaurant builds together
 
@@ -772,7 +772,7 @@ One guide (one-guide) · Native and WASI show the same wrong seat count.
 Two guides (two-guides) · Native matches. WASI fails.
 ```
 
-Change the WASI result for `one-guide` to 2. The first line now says the two wrong counts differ. Both comparisons exit 4. [Spec](../spec/README.md#did-both-builds-miss-the-same-seat) checks each build against the [tour examples](../website/spec/tour.json). The explanation uses both failure lists to tell which build needs attention.
+Change the WASI result for `one-guide` to 2. The first line now says the two wrong counts differ. Both comparisons exit 4. [Spec](../spec/README.md#did-both-builds-miss-the-same-seat) checks each build against the [tour examples](../spec/website/tour.json). The explanation uses both failure lists to tell which build needs attention.
 
 Use separate regular files up to 64 KiB each in a trusted folder. A missing file, a wrong target or an invalid report stops the command with exit 1 and hides both results. A missing guide count stops the comparison even when zero guides would be correct. The explanation omits counts and paths. It runs locally without a model and cannot verify which code produced the reports.
 
@@ -810,7 +810,7 @@ Free items (free) · The first report fails. The second matches.
 
 Both commands exit 4 because at least one report fails. Reverse the folders and the second report fails. Both target `blasto-browser`, so “first” and “second” follow the command order. A copy cannot prove which app ran.
 
-[Spec](../spec/README.md#what-if-both-carts-charge-for-the-free-item) checks each report against the [cart examples](../website/spec/cart.json). The explanation uses each list of failures even when `different` is empty. Exit 0 means both reports match every example. Use separate regular files up to 64 KiB each in trusted folders. If either report is missing or invalid, both paths name the same file or the checkers disagree, the command exits 1 without a comparison.
+[Spec](../spec/README.md#what-if-both-carts-charge-for-the-free-item) checks each report against the [cart examples](../spec/website/cart.json). The explanation uses each list of failures even when `different` is empty. Exit 0 means both reports match every example. Use separate regular files up to 64 KiB each in trusted folders. If either report is missing or invalid, both paths name the same file or the checkers disagree, the command exits 1 without a comparison.
 
 The explanation uses fixed wording and omits paths and totals. No prompt or model is involved. Run `node ai/test-explain.mjs` to try different mistakes in the two copies.
 

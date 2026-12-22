@@ -1,4 +1,4 @@
-# <img src="website/public/mark.svg" alt="" width="34"> Blasto
+# <img src="https://blasto.dev/mark.svg" alt="" width="34"> Blasto
 
 <p align="center">
   <strong><a href="https://blasto.dev/#examples">Try it in your browser</a></strong> ·
@@ -6,7 +6,7 @@
   <a href="https://blasto.dev/docs/">Read the docs</a> ·
   <a href="https://blasto.dev/llms.txt">For coding agents</a> ·
   <a href="GOALS.md">Our vision</a> ·
-  <a href="website/public/blasto-vision.pdf">One-page PDF</a> ·
+  <a href="https://blasto.dev/blasto-vision.pdf">One-page PDF</a> ·
   <a href="https://blasto.dev/blog/">Blog</a> ·
   <a href="https://blasto.dev/updates/">Daily updates</a>
 </p>
@@ -22,10 +22,10 @@ Three guests buy tickets for a bus tour. Their guide rides free. The booking app
 Here’s how we want the three tools to work together.
 
 1. **Blasto AI** asks, “Does the guide ride on the same bus?” You decide the rule. Everyone who rides needs a seat.
-2. **Blasto Spec** keeps [examples of that rule](website/spec/tour.json) with the project. Three guests and one guide need four seats. Four guests need six seats if both guides ride.
-3. **Blasto** runs the [seat calculation](website/tour.blasto). If a rewrite drops the guide, the test shows the missing seat before anyone books the trip.
+2. **Blasto Spec** keeps [examples of that rule](spec/website/tour.json) with the project. Three guests and one guide need four seats. Four guests need six seats if both guides ride.
+3. **Blasto** runs the [seat calculation](spec/website/tour.blasto). If a rewrite drops the guide, the test shows the missing seat before anyone books the trip.
 
-**[Try all three groups](https://blasto.dev/#projects)** or [test the rule locally](website/spec/README.md#check-the-tour-booking). The group without a guide passes even with the bug. That’s why the business detail matters.
+**[Try all three groups](https://blasto.dev/#projects)** or [test the rule locally](spec/README.md#check-tour-seats-with-the-cart-and-greeting). The group without a guide passes even with the bug. That’s why the business detail matters.
 
 **What about the ride back?** One of two guides rides to the museum with four guests. That’s five seats. If both guides ride back, they need six. In the [offline exercise](ai/README.md#the-ride-back), the assistant asks only about the ride you still need to plan. If both counts are open, [choose which ride to discuss first](ai/README.md#choose-which-ride-to-discuss-first). It uses handwritten suggestions. No model runs.
 
@@ -36,16 +36,16 @@ You can also [try a saved AI fix on a copy](docs/CHANGE_REVIEW.md) and check the
 **[Our Website Started in a Facebook Group.](https://blasto.dev/blog/the-last-table/)** Follow a Wagyu steakhouse from its first website to two mobile apps in our Blasto Vibe story. [See what you can test today](docs/showcases/steakhouse.md).
 
 <p align="center">
-  <a href="website/public/blasto.mp4">
+  <a href="https://blasto.dev/blasto.mp4">
     <picture>
-      <source media="(prefers-reduced-motion: reduce)" srcset="website/public/blasto-film.jpg">
+      <source media="(prefers-reduced-motion: reduce)" srcset="https://blasto.dev/blasto-film.jpg">
       <img src="docs/blasto-demo.webp" width="100%" alt="Blasto AI asks what you mean. Blasto Spec turns answers into tests. Build a fast app in Blasto, test it as it changes and decide what ships.">
     </picture>
   </a>
 </p>
 
 <p align="center">
-  <strong><a href="website/public/blasto.mp4">▶ Watch with sound · 32 seconds</a></strong> ·
+  <strong><a href="https://blasto.dev/blasto.mp4">▶ Watch with sound · 32 seconds</a></strong> ·
   <a href="GOALS.md#the-film-in-words">Read the film</a> ·
   <a href="https://blasto.dev/#walkthrough">See a repair step by step</a>
 </p>
@@ -56,9 +56,9 @@ Write TypeScript-style code. Blasto checks it and compiles it through safe Rust 
 
 **In development** · Spec and the assistant are [optional source previews](docs/handoffs/README.md). [Try a saved suggestion offline](ai/README.md), [draft a rule](ai/README.md#draft-a-specification-from-decisions), or [compare two versions](ai/README.md#explain-what-the-app-did). The preview uses sample data and makes no model calls.
 
-**We use it here.** Read [the first spec for blasto.dev](website/spec/). It covers tour seats, cart totals and the requests our greeting service should accept. [Explore the whole website](website/) or [see how the three projects fit together](GOALS.md#how-the-three-projects-fit-together).
+**We use it here.** Read [the first spec for blasto.dev](spec/website/). It covers tour seats, cart totals and the requests our greeting service should accept. [Explore the website](https://blasto.dev/) or [see how the three projects fit together](GOALS.md#how-the-three-projects-fit-together).
 
-**Source preview after 0.5.0.** [Blasto Spec](spec/) is built into the native command. From a source checkout, run `cargo build --release --locked` and then `target/release/blasto spec check website/spec/cart.json` to validate the four cart examples. Add `--also website/spec/greeting.json` to [check both files together](spec/README.md#check-both-website-rules-together). The checker lists all eight examples as skipped until you supply reports from your app. It works offline with any language.
+**Source preview after 0.5.0.** [Blasto Spec](spec/) is built into the native command. From a source checkout, run `cargo build --release --locked` and then `target/release/blasto spec check spec/website/cart.json` to validate the four cart examples. Add `--also spec/website/greeting.json` to [check both files together](spec/README.md#check-both-website-rules-together). The checker lists all eight examples as skipped until you supply reports from your app. It works offline with any language.
 
 **Breaking change.** Blasto 0.5.0 accepts only TypeScript-style `.blasto` files. Check `blasto --version` before running these examples. If you have 0.4.0, keep your existing compiler for older projects until you rewrite them.
 
@@ -203,16 +203,9 @@ In Blasto 0.5.0, [two books](examples/totals.blasto) cost $10 in the cart and $1
 
 ## Build a page with Blasto
 
-[The homepage](website/home.blasto) is a Blasto program. It puts the navigation, video, examples and install commands together as HTML. The [website build](website/) saves the page once and Cloudflare serves it. The [daily updates page](website/updates.blasto) and [RSS feed](https://blasto.dev/updates/feed.xml) come from the same program. These pages use local imports, so build the compiler from the current checkout. Visitors never have to compile anything.
+The Blasto Inc marketing website [blasto.dev](https://blasto.dev/) now lives in the private repository `blastoinc/website`. Its build and deployment run separately.
 
-[Build from source](#install-from-source) and try these commands in the repository.
-
-```sh
-target/release/blasto test website/home.blasto
-target/release/blasto website/home.blasto
-```
-
-The tests check links and special characters. The second command prints the page. To make your own page, try a [shop heading](docs/language/syntax.md#build-a-web-page) or [a list of shops](examples/shops.blasto). Write `<h1>{{ shop }}</h1>` in `html.template`. Blasto checks the name and escapes the text so **Tea & Cake** displays as written.
+To make your own page, try a [shop heading](docs/language/syntax.md#build-a-web-page) or [a list of shops](examples/shops.blasto). Write `<h1>{{ shop }}</h1>` in `html.template`. Blasto checks the name and escapes the text so **Tea & Cake** displays as written.
 
 Use [HTML templates](docs/language/syntax.md#html-templates) anywhere in a `.blasto` program. The [ticket desk page](examples/browser/page.blasto) uses one template for both section headings and chooses the price address at build time.
 
@@ -395,7 +388,7 @@ Want to make a game? Try the [Blasto Bug Rush prompt for Roblox Studio](examples
 
 [Run Blasto on Cloudflare](https://blasto.dev/cloudflare/) and see which data center answers. The server chooses a greeting using the current hour. Expand the example to see the Blasto code.
 
-[blasto.dev](https://blasto.dev/) runs three prebuilt examples in a separate browser worker and shows the generated Rust. The demos receive only your example inputs and return plain text. Each run has a two-second limit. See [where Blasto runs](docs/CLOUDFLARE.md) and [how to build the site](website/README.md).
+[blasto.dev](https://blasto.dev/) runs three prebuilt examples in a separate browser worker and shows the generated Rust. The demos receive only your example inputs and return plain text. Each run has a two-second limit. See [where Blasto runs](docs/CLOUDFLARE.md).
 
 ## Installers and testing
 
@@ -407,4 +400,4 @@ Run `cargo test --locked` from the repository root to test the compiler. The [bu
 
 ## License
 
-Blasto uses the [MIT License](LICENSE). The website fonts have their own licenses.
+Blasto uses the [MIT License](LICENSE).

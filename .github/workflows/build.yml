@@ -184,22 +184,6 @@ jobs:
             RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" \
             python3 -I examples/alerts/test-pipeline.py "$CLI"
           python3 examples/browser-repair/test-browser-repair.py "$CLI"
-      - name: Build and test website demos and language documentation
-        if: runner.os == 'Linux'
-        run: |
-          node website/build-edge.mjs
-          node website/test-edge.mjs
-          node website/build-demos.mjs
-          node website/test-demos.mjs
-          node website/build-docs.mjs
-          node website/test-docs.mjs
-          "$RUNNER_TEMP/worker/node_modules/.bin/wrangler" deploy --dry-run --config website/wrangler.jsonc
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        if: runner.os == 'Linux'
-        with:
-          name: blasto-dev
-          path: website/public/
-          if-no-files-found: error
       - name: Test Homebrew source installation
         if: runner.os == 'macOS'
         env:

@@ -11,7 +11,7 @@ on:
       channel:
         description: Destination
         type: choice
-        options: [all, crates, docker, npm, homebrew, github, windows, winget, website]
+        options: [all, crates, docker, npm, homebrew, github, windows, winget]
         default: all
       publish:
         description: Publish selected destinations, including any required signed release and public PR
@@ -44,7 +44,7 @@ jobs:
         run: |
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           test "$VERSION" = "$(python3 packaging/release/package.py --version)"
-          [[ "$CHANNEL" =~ ^(all|crates|docker|npm|homebrew|github|windows|winget|website)$ ]]
+          [[ "$CHANNEL" =~ ^(all|crates|docker|npm|homebrew|github|windows|winget)$ ]]
           echo "Blasto $VERSION from $GITHUB_SHA · $CHANNEL · publish = $PUBLISH" >> "$GITHUB_STEP_SUMMARY"
       - name: Check for an existing GitHub release
         id: github
@@ -114,15 +114,6 @@ jobs:
     with:
       version: ${{ inputs.version }}
       publish: ${{ inputs.publish }}
-
-  website:
-    needs: plan
-    if: inputs.channel == 'all' || inputs.channel == 'website'
-    uses: ./.github/workflows/website.yml
-    with:
-      publish: ${{ inputs.publish }}
-    secrets:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
 
   windows:
     needs: [plan, build]
@@ -218,7 +209,7 @@ jobs:
 
   report:
     if: always()
-    needs: [plan, build, crates, docker, homebrew, npm, website, windows, github, winget]
+    needs: [plan, build, crates, docker, homebrew, npm, windows, github, winget]
     runs-on: ubuntu-24.04
     permissions: {}
     steps:

@@ -4,17 +4,17 @@
 
 We want to help you catch that missing rule while you’re building the app. Once you decide that everyone riding needs a seat, the project should remember it. A new developer, another AI or a rewrite should have the same test to run.
 
-[Read the one-page PDF](website/public/blasto-vision.pdf) · [See the vision on blasto.dev](https://blasto.dev/#projects) · [Follow daily progress](https://blasto.dev/updates/) · [Subscribe via RSS](https://blasto.dev/updates/feed.xml)
+[Read the one-page PDF](https://blasto.dev/blasto-vision.pdf) · [See the vision on blasto.dev](https://blasto.dev/#projects) · [Follow daily progress](https://blasto.dev/updates/) · [Subscribe via RSS](https://blasto.dev/updates/feed.xml)
 
 ## How the three projects fit together
 
 1. **Blasto AI can ask about a missing rule.** “Does the guide ride on the same bus?” If you say yes, the booking needs four seats. If the guide meets the group there, three could be right. The person who runs the tour knows which rule applies.
-2. **Blasto Spec records the answer.** Save a plain-language rule with [examples a computer can check](website/spec/tour.json). Three guests and one guide need four seats. Four guests need six seats if both guides ride. A group of two without a guide needs two.
+2. **Blasto Spec records the answer.** Save a plain-language rule with [examples a computer can check](spec/website/tour.json). Three guests and one guide need four seats. Four guests need six seats if both guides ride. A group of two without a guide needs two.
 3. **Blasto runs the code.** Use a familiar TypeScript-style language to build a fast app. It compiles through safe Rust to native code or WebAssembly and can run offline without a model or API key. [See the targets.](#one-codebase-optimized-for-each-target)
 
 **Why keep the rule separately?** A year later, someone rewrites the app and counts paid tickets again. Their tests use only guests traveling alone. Everything passes. Run your saved examples and you see the problem immediately. The app booked three seats for four riders.
 
-**Try it today.** [Switch groups on the website](https://blasto.dev/#projects). The [source preview](website/spec/README.md#check-the-tour-booking) checks three examples on native and WebAssembly builds. In the [offline tour exercise](ai/README.md#the-ride-back), four guests have two guides. How many guides ride to the museum? How many ride back? [Pick which question comes first](ai/README.md#choose-which-ride-to-discuss-first) or put either decision off. The assistant uses handwritten suggestions. No model runs.
+**Try it today.** [Switch groups on the website](https://blasto.dev/#projects). The [source preview](spec/README.md#check-tour-seats-with-the-cart-and-greeting) checks three examples on native and WebAssembly builds. In the [offline tour exercise](ai/README.md#the-ride-back), four guests have two guides. How many guides ride to the museum? How many ride back? [Pick which question comes first](ai/README.md#choose-which-ride-to-discuss-first) or put either decision off. The assistant uses handwritten suggestions. No model runs.
 
 **Our goal is to help software recover without losing your decisions.** When a check fails, AI could propose a fix. Blasto can already [try a saved fix on a copy](docs/CHANGE_REVIEW.md). You decide what ships. Eventually a team should be able to [rebuild a feature or a whole app from its rules](PLAN.md#rebuild-and-test-from-spec) and independently check the result. A passing test covers the example you gave it.
 
@@ -42,11 +42,11 @@ You choose. Start with one rule, such as how many seats are left. Cover a whole 
 
 The [source preview](spec/) includes `blasto spec check` in the same executable as the compiler. You can keep the rules in your project and check results from programs written in any language. The checker works offline without installing another tool. It covers individual operations and short sequences of actions. Even a whole-app spec would only check what you put in it. Our goal is a report for the whole app that tells you what passed, what failed and what you haven’t checked yet. An unanswered question stays open until you decide.
 
-We started with [two parts of our own website](website/spec/). A browser should show $15 for three $5 items. A visitor should be able to ask the server for a greeting, but only the server gets to set the clock. In the source preview you can check either rule alone or [check both together](spec/README.md#check-both-website-rules-together). If you only measured the cart, the four greeting examples stay visible as skipped.
+We started with [two parts of our own website](spec/website/). A browser should show $15 for three $5 items. A visitor should be able to ask the server for a greeting, but only the server gets to set the clock. In the source preview you can check either rule alone or [check both together](spec/README.md#check-both-website-rules-together). If you only measured the cart, the four greeting examples stay visible as skipped.
 
 ### The film in words
 
-[Watch the 32-second film](website/public/blasto.mp4). A light bulb appears to an instrumental beat. Start with an idea. Code by hand or vibe code. Blasto AI asks what you mean. Your answers become tests in Blasto Spec. Build a fast app in Blasto for native code or WebAssembly. Change it. Test it again. You decide what ships.
+[Watch the 32-second film](https://blasto.dev/blasto.mp4). A light bulb appears to an instrumental beat. Start with an idea. Code by hand or vibe code. Blasto AI asks what you mean. Your answers become tests in Blasto Spec. Build a fast app in Blasto for native code or WebAssembly. Change it. Test it again. You decide what ships.
 
 ## Three projects, one class
 
@@ -193,7 +193,7 @@ Blasto [imports a small PHP function](docs/language/migration.md) with integer i
 
 ## Can Blasto build a real website?
 
-**Our goal is to write all the logic for blasto.dev in `.blasto` files.** A Blasto function creates each section of our [homepage](website/home.blasto). The build checks that native code and WebAssembly produce the same page. In the source checkout, the [first article](website/blog.blasto) shows how one [HTML template](docs/language/syntax.md#html-templates) can fill both the website and phone [menu previews](website/dining.blasto). Change the day and both show the same side dish.
+**Our goal is to write all the logic for blasto.dev in `.blasto` files.** A Blasto function creates each section of our homepage. The build checks that native code and WebAssembly produce the same page. In the source checkout, the first article shows how one [HTML template](docs/language/syntax.md#html-templates) can fill both the website and phone menu previews. Change the day and both show the same side dish.
 
 [Cloudflare serves the HTML](docs/CLOUDFLARE.md). The [greeting](https://blasto.dev/cloudflare/) runs on Cloudflare and the [cart](https://blasto.dev/#examples) runs in your browser. CSS handles layout. JavaScript still handles browser controls, starts the demos and checks incoming greeting requests. Node.js runs the build and test scripts. [See what remains](PLAN.md#write-the-website-in-blasto).
 
