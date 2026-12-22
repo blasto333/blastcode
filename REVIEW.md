@@ -14,6 +14,10 @@ In an earlier run on Linux with Python 3.12, 17 offline tests passed. These incl
 
 ## Follow one business rule from question to repair
 
+The [shop exercise](ai/README.md#would-a-reminder-at-another-price-help) compares ten synthetic preferences. Pausing 100% off one price gave five wanted reminders, three interruptions and two wrong questions. Listing every full discount in the batch avoided all three interruptions but lost all five wanted reminders. The shop stayed quiet three of those times and asked the wrong question twice. The prompt stayed at 509 UTF-8 bytes. No model ran. Each pause still applies only to the exact price and discount the owner lists.
+
+All eight offline AI suites passed over `d4d0b13`. Separate work on the same base checks a missing slot in `remove` and a changed greeting request limit. The guarded removal should still offer a fallback. Stale greetings should leave both cart reports visible.
+
 In the [website comparison](ai/README.md#did-the-second-cart-stop-charging-for-free-items), the second cart corrected a charge for free items. Swapped request numbers skipped the first greeting. Restoring them showed that the failed visit was new. The comparison requires two complete reports for that rule and keeps paths and measured values private. All eight offline AI suites and 256 synthetic comparisons passed over `64a5152`. No model ran or owner decision changed.
 
 Separate work on the same base checks that a new greeting revision skips stale reports without hiding a cart failure. A draft still needs review with `--against`. The Blasto checks cover a failed `set` at the list index and text limits and the guarded `trySet` fallback.

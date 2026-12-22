@@ -10,6 +10,18 @@ The [homepage](../../website/home.blasto) follows the same trip as the repair wa
 
 **Week of December 21.** [The Reserve button works. Which restaurant did you book?](https://blasto.dev/blog/reserve-button/) returns to Jo’s fictional steakhouse. It connects the choices from [#158](https://github.com/blasto333/blasto/pull/158) with the missed check in [#227](https://github.com/blasto333/blasto/pull/227). The reviewed local D1 export used key `reserve-destination-v1`. Native and WASI HTML matched. Checked the index, article and source links at 360 and 1440 pixels. [Website run 50933250238](https://github.com/blasto333/blasto/actions/runs/50933250238) published the [follow-up](../../website/blog/posts/2026-12-21-reserve-button.json) from `1f15dcd`. The live article counts as this week’s post.
 
+### Pause one price or both?
+
+[Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-ai-discount-deferral) · Blasto and Spec at base `d4d0b13efb6055e0c5c7ba3614a5a438dc9928f4`.
+
+In the [shop walkthrough](../../ai/README.md#pause-one-price-or-both), pausing 100% off 500 cents left the question at 501 open. Listing both prices in a local copy of `deferred` gave `[]`. The shop could still ask about rounding at 50% off and about a new price of 502 cents. Removing 501 from the list restored its question. No selection rule, default or decision changed.
+
+Run `node ai/evaluate.mjs` with Node 24. The [five pairs of synthetic preferences](../../ai/README.md#would-a-reminder-at-another-price-help) gave five wanted reminders, three interruptions and two wrong questions when only one price waited. Listing every full discount gave three correct silences, two other wanted questions, three misses in silence and two wrong questions. Reversing the saved replies changed nothing. The old sets still matched 11/12 and 10/12. The shop prompt used 509 UTF-8 bytes including the final newline. No model ran. These preferences cannot tell us what real owners want.
+
+Linux, Node 24.22.3 and the base release build. The coordinator verified `node ai/test.mjs`, `node ai/test-define.mjs`, `node ai/evaluate.mjs`, `node ai/test-explain.mjs`, `node ai/test-inspect.mjs`, `node ai/test-steps.mjs`, `node ai/test-tour.mjs` and `node ai/test-vibe.mjs`. All passed. Another 120 combinations of reply order and pauses matched expectations. Four malformed batches produced no draft. The walkthrough, new local links, `node --check ai/evaluate.mjs` and `git diff --check` passed. Full integration and site checks remain separate.
+
+**For Blasto.** Does the shop still accept 100% off at both prices on native and WASI? **For Spec.** Can a proposed full discount stay open when all covered prices pass? **Next for AI.** Try a third price after a pause. Score a new reminder against waiting for the owner to reopen a specific price. Keep [video playback](../../website/spec/README.md#what-still-needs-review) open.
+
 ### Did the second cart stop charging for free items?
 
 [Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-ai-website-changes) · Blasto and Spec at base `64a5152c06a648c6e0ebb9461123e229b3538672`.
