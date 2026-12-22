@@ -476,6 +476,24 @@ Table confirmations skipped. Check the report, target and local Blasto release b
 
 Both [Spec checkers](../spec/README.md#include-the-restaurant) must agree. Missing Reserve and test build reports leave this result visible. Keep the folder trusted and unchanged during the check. The explanation uses fixed wording and omits paths and raw values. This [counting example](../website/spec/README.md#count-confirmations-for-the-last-table) handles both requests together. It cannot prevent double booking across separate calls. No model runs and no table gets booked.
 
+#### Check both confirmation reports
+
+Neither request got a confirmation in the native example. The WASI report is missing. Check both at once to see the difference.
+
+```sh
+node ai/explain.mjs --check-confirmations ai/restaurant --target both
+```
+
+```text
+Native · Failed (two) · Neither request for the last table got a confirmation.
+WASI · Skipped all three confirmation examples. Check the report and target.
+The restaurant decides who gets the table.
+```
+
+Try [the same mistake on both targets](../spec/README.md#did-both-versions-miss-the-last-table). In a fresh folder, save the [sample](restaurant/blasto-native.json) as `blasto-native.json` and `blasto-wasi.json`. In the second copy, set `target` to `blasto-wasi`. Run the command with the new folder. Both targets fail `two` (exit 4). Change `actual` for `two` to 1 in just one file. That target now matches and the other still fails (exit 4). Correct both and all six examples match (exit 0).
+
+A missing file, stale request count, wrong target or two confirmations skips all three examples for that target (exit 1). The other result stays visible. Only the two confirmation reports count toward this command’s exit code, even when a test build fails.
+
 ### Did Reserve appear too soon?
 
 The restaurant wants to hide **Reserve** until the owner verifies the OpenTable link. In the [sample report](restaurant/blasto-native-reserve.json), the app showed Reserve too soon. Try this source preview offline with Node 24 and a [local release build](../docs/handoffs/README.md#check-all-three-together).

@@ -57,6 +57,7 @@ const build = {
     ["approved", "Failed (approved) · The example blocked an approved test build with a connected account."],
   ]),
   match: "The report matches all four restaurant test build examples.",
+  pairSkipped: "Skipped all four test build examples. Check the report and target.",
   owner: "Only the owner can approve a real build.",
   unavailable: "Restaurant test build unchecked. Check the report, target and local Blasto release build.",
 };
@@ -84,6 +85,7 @@ const confirmations = {
     ["two", "Failed (two) · Neither request for the last table got a confirmation."],
   ]),
   match: "The report matches all three examples for the last table.",
+  pairSkipped: "Skipped all three confirmation examples. Check the report and target.",
   owner: "The restaurant decides who gets the table.",
   unavailable: "Table confirmations skipped. Check the report, target and local Blasto release build.",
 };
@@ -105,11 +107,11 @@ const restaurantTargets = new Map([["blasto-native", "Native"], ["blasto-wasi", 
 function checkRestaurant(rule, args) {
   const { operation, failures, unavailable } = rule;
   const [folder, flag, target] = args;
-  const both = rule === build && target === "both";
+  const both = rule.pairSkipped !== undefined && target === "both";
   requireThat(args.length === 3 && folder.trim() && !folder.startsWith("--") && flag === "--target" &&
     (both || restaurantTargets.has(target)),
     "Usage: node ai/explain.mjs " + rule.flag + " DIR --target blasto-native|blasto-wasi" +
-    (rule === build ? "|both" : ""));
+    (rule.pairSkipped ? "|both" : ""));
   // A missing sibling report can make the group invalid even when this rule was checked.
   const { summary, status } = checkWebsite(["--reports", folder, "--restaurant", target], unavailable);
   requireThat(summary?.version === 1 && Array.isArray(summary.checks) &&
@@ -130,7 +132,7 @@ function checkRestaurant(rule, args) {
         Array.isArray(report.passed) && !report.passed.length && Array.isArray(report.failed) && !report.failed.length &&
         Array.isArray(report.skipped) && report.skipped.length === failures.size &&
         [...failures.keys()].every(id => report.skipped.includes(id)), unavailable);
-      observations.push(prefix + "Skipped all four test build examples. Check the report and target.");
+      observations.push(prefix + rule.pairSkipped);
       state = "invalid";
       continue;
     }
