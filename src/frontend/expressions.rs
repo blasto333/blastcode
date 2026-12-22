@@ -816,7 +816,8 @@ impl<'a> Parser<'a> {
         if method == "join" && args.len() <= 1 {
             self.builtins = true;
             let separator = args.first().map_or("String::from(\",\")", String::as_str);
-            return Ok(format!("blasto_text_join({receiver}, {separator})"));
+            let call = format!("blasto_text_join({receiver}, {separator})");
+            return Ok(self.mark_operator(self.source.len() - start.len(), call));
         }
         if method == "length" {
             self.rest = start;

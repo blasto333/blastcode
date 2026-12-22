@@ -997,6 +997,38 @@ function main(slot: u32): void {
     [[fruits, '3', 'true'], 0, 'Kept Plum, Pear'],
   ])
 
+  // The two-byte separator counts toward the result, even when the names fit.
+  source('private-fruit-label.blasto', `export function fruitLabel(names: string[]): string {
+    return names.join(", ");
+}`.replaceAll('\n', '\r\n'))
+  source('fruit-label.blasto', `import { fruitLabel } from "./private-fruit-label.blasto";
+function main(count: i64, last: string): void {
+    console.log(fruitLabel(["é".repeat(count), last]).bytes());
+}`)
+  checkCalculation('fruit-label', [
+    [['0', 'Pear'], 0, '6'],
+    [['524286', 'é'], 0, '1048576'],
+    [['524286', 'é!'], 1, 'text result exceeds 1 MiB in fruitLabel at line 2, column 18'],
+    [['524289', 'private-name'], 1, 'text result exceeds 1 MiB in main at line 3, column 33'],
+    [['1'], 2, 'expected argument last: string'],
+    [['private-count', 'Pear'], 2, 'expected argument count: i64'],
+  ])
+
+  // Both joins have their own location. Evaluate the list before its separator.
+  source('separator.blasto', `function main(saved: string, divider: string, copies: i64, tail: string): void {
+    console.log(saved.split(divider).join(["🍎".repeat(copies), tail].join()).bytes());
+}`)
+  checkCalculation('separator', [
+    [['Apple|Pear', '|', '0', ' '], 0, '11'],
+    [['A|B', '|', '262143', 'x'], 0, '1048576'],
+    [['A|B', '|', '262143', 'xx'], 1, 'text result exceeds 1 MiB in main at line 2, column 38'],
+    [['A', '|', '262143', 'xxx'], 0, '1'],
+    [['A', '|', '262144', ''], 1, 'text result exceeds 1 MiB in main at line 2, column 70'],
+    [['A', '|', '262145', ''], 1, 'text result exceeds 1 MiB in main at line 2, column 48'],
+    [['A', '|', '-1', ''], 1, 'repeat needs a nonnegative count in main at line 2, column 48'],
+    [['private-list', '', '-1', ''], 1, 'split needs a nonempty separator in main at line 2, column 23'],
+  ])
+
   // A missing item can take a fallback. A checked subtraction fails first.
   source('private-shelf.blasto', `export function last(names: string[]): string {
     return names[names.length // - 10
@@ -1046,7 +1078,7 @@ function main(n: u32, saved: string): void {
     checkBasket(8, '["private-input",1]', '', /invalid JSON list/)
     checkBasket(7, '[]', '', 'list index out of bounds in main at line 5, column 37')
     checkBasket(6, '[]', '', 'division by zero in main at line 6, column 34')
-    checkBasket(5, '[]', '', /text result exceeds 1 MiB/)
+    checkBasket(5, '[]', '', 'text result exceeds 1 MiB in main at line 12, column 52')
     checkBasket(4, '[]', '', 'addition overflow in main at line 13, column 41')
     checkBasket(0, '["private-input"]', '', 'subtraction overflow in main at line 14, column 27')
     checkBasket(1, '[]', '', 'subtraction overflow in main at line 14, column 31')

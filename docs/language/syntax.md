@@ -510,6 +510,26 @@ Apple
 
 When a name might already be gone, use [`if (names.tryRemove(slot))`](https://blasto.dev/docs/#keep-the-list-after-a-failed-edit) with an `else` block. If the slot is missing, the list stays unchanged.
 
+### Join fruit names
+
+Print the names on one line. `join(", ")` puts a comma and a space between each pair of names.
+
+```blasto
+function fruitLabel(names: string[]): string {
+    return names.join(", ");
+}
+
+function main(): void {
+    console.log(fruitLabel(["Apple", "Pear"]));
+}
+```
+
+```output
+Apple, Pear
+```
+
+**Source preview after 0.5.0.** The names and separators together must fit in 1 MiB of UTF-8 text. If the label is too long, native and WASI command-line programs report `text result exceeds 1 MiB in fruitLabel at line 2, column 18`. The column points to the `j` in `join`.
+
 ### Pass a list to a function
 
 A $4 sandwich, a $3 drink and a $2 cookie cost $9. Use [the same function](https://github.com/blasto333/blasto/blob/main/examples/prices.blasto) for a different order by changing the list.

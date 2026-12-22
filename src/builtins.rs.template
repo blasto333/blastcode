@@ -1,8 +1,8 @@
 // Only types emitted by the compiler can implement this private trait.
 // Append directly to one buffer, including when encoding a list.
-// Keep a loop that repeats a string from doubling it without a bound.
-// This is a limit per operation, not an overall application memory quota.
+// Bound text growth per operation, even when a loop keeps doubling a string.
 const BLASTO_MAX_TEXT: usize = 1024 * 1024;
+// __BLASTO_CLI_CALLER__
 fn blasto_check_text(len: usize) {
     assert!(len <= BLASTO_MAX_TEXT, "text result exceeds 1 MiB");
 }
@@ -82,7 +82,7 @@ fn blasto_json_encode(value: impl BlastoJson) -> String {
     blasto_check_text(out.len());
     out
 }
-
+// __BLASTO_CLI_CALLER__
 fn blasto_text_join(parts: &[String], separator: String) -> String {
     let len = parts
         .iter()
