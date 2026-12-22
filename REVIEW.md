@@ -2,6 +2,8 @@
 
 ## Run a small batch of local work
 
+The [VM kit](tools/Blasto-VM-Paced/HANDOFF.md#3-check-readiness-and-stop-for-the-owner) stops on a full page of 100 open PRs before filtering stream branches. A simulated GitHub response reproduced the missed stop. The updated test accepted a short page of 99 stream PRs and kept the queue on hold when one of those entries was a coordinator PR. The kit still checks the original runner hashes. The changes in [#248](https://github.com/blasto333/blasto/pull/248) and [#250](https://github.com/blasto333/blasto/pull/250) require a separate compatibility review before live use.
+
 The [queue guide](tools/work_queue/README.md#start-with-three-jobs) now reflects [the new limit](https://github.com/blasto333/blasto/pull/248). The total and each stream accept 0 through 12. A fresh queue still starts with one job overall and six slots per stream. All 21 offline tests passed. A preview listed 100 tasks with four slots per stream. No live jobs ran, so account capacity remains untested.
 
 The [optional queue](tools/work_queue/README.md) lets one person choose how many Blasto, Spec and AI jobs can run at once. A local zero pauses new jobs for that stream. An existing PR or a pause on main still takes priority. The runner exports source copies, keeps candidate patches private and leaves integration to the coordinator.

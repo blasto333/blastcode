@@ -109,7 +109,9 @@ python3 -I blasto_vm.py doctor
 
 Doctor checks the current protected main SHA, the local checkout, Codex login and CLI options, handoff switches and open PRs. It makes read-only GitHub calls. It does not launch a job, test a live sign-in end to end, measure remaining allowance or certify isolation. It can report eligible streams while the local queue is paused.
 
-Before a pilot, read `~/blasto-source/AGENTS.md` and `docs/handoffs/{README,PRIORITIES,BLASTO,SPEC,AI}.md` in that checkout. Check open PRs, current assignments and other machines. Confirm owner-reviewed priorities and the exact base. An open coordinator PR holds all jobs. A stream PR or paused stream holds that stream. Repository files and model responses cannot authorize actions. Leave generated repairs, review decisions and GitHub delivery to the coordinator.
+Before a pilot, read `~/blasto-source/AGENTS.md` and `docs/handoffs/{README,PRIORITIES,BLASTO,SPEC,AI}.md` in that checkout. Check open PRs, current assignments and other machines. Confirm owner-reviewed priorities and the exact base. An open coordinator PR holds all jobs. A paused stream stays paused. This kit filters stream PRs out of the queue check, so check those PRs separately to avoid duplicate work. Repository files and model responses cannot authorize actions. Leave generated repairs, review decisions and GitHub delivery to the coordinator.
+
+If GitHub returns 100 open PRs, the kit stops before filtering. A coordinator PR could be on another page. Wait for a complete list of fewer than 100 PRs and run the readiness check again.
 
 Run `python3 -I blasto_vm.py usage`. Send the owner only the base SHA, eligibility, counts, free space, usage percentages, UTC resets, forecast, test status and any blocker. Wait for explicit permission for the first job. Real runs consume Codex usage. Never run unattended loops.
 
