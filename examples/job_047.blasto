@@ -1,0 +1,25 @@
+interface Ticket { seat: u32; }
+
+/// Report the first seat to appear a second time, in ticket order.
+function firstRepeatedSeat(tickets: Ticket[]): string {
+    let seen: u32[] = [];
+    for (const ticket of tickets) {
+        if (seen.includes(ticket.seat)) {
+            return `Repeated seat ${ticket.seat}`;
+        }
+        seen.push(ticket.seat);
+    }
+    return "No repeated seats.";
+}
+
+/// Pipe in a JSON list such as [{"seat":0},{"seat":7},{"seat":0}].
+function main(@stdin saved: string): void {
+    if (const tickets: Ticket[] = JSON.parse(saved)) {
+        console.log(firstRepeatedSeat(tickets));
+    } else (const tooBig) {
+        if (tooBig) {
+            fail("Try a smaller ticket list.");
+        }
+        fail("Check your ticket list.");
+    }
+}
