@@ -159,6 +159,35 @@ Read the checks in command order. **`free` fails in the first cart and passes in
 
 Restore request 4 for `head` in the first copy and run the command again. Now `visit` passes in the first run, so its failure in the second run is new. The first cart still fails `free` (exit 4). Restore its total to 0 and only the second `visit` fails (exit 4). Restore that status to 200 and all 16 examples pass (exit 0).
 
+### Which results count after a greeting revision?
+
+Both carts still count. Even a greeting that passed needs a fresh report for the new revision.
+
+Start with [two fresh copies of the sample reports](#check-two-website-runs-together). Change just two `actual` values. Set `free` to 1 in the first cart and `visit` to 503 in the second greeting. Copy the draft too.
+
+```sh
+cp website/spec/greeting.json "$first/draft.json"
+```
+
+In `draft.json`, change only `revision` from 1 to 2. Keep `version` at 2 and both greeting reports at revision 1.
+
+```sh
+target/release/blasto spec check website/spec/cart.json --results "$first/cart-results.json" --target blasto-browser \
+  --also "$first/draft.json" --results "$first/greeting-results.json" --target blasto-worker \
+  --also website/spec/cart.json --results "$second/cart-results.json" --target blasto-browser \
+  --also "$first/draft.json" --results "$second/greeting-results.json" --target blasto-worker
+```
+
+Expect **7 passes, 1 failure and 8 skipped greetings** (exit 1). The first cart fails `free` and the second passes it. Neither greeting report can tell you whether `visit` works under revision 2. To see the old results, replace both `"$first/draft.json"` paths with `website/spec/greeting.json`. Now the first `free` and the second `visit` fail (exit 4).
+
+Review the draft separately.
+
+```sh
+target/release/blasto spec check "$first/draft.json" --against website/spec/greeting.json
+```
+
+Expect `review-needed` and `Changed revision from 1 to 2.` (exit 3). Even a matching report for the new revision cannot approve it. Keep the old reports intact and measure again if the owner adopts the draft.
+
 ## Check tour seats with the cart and greeting
 
 Three guests and a guide need four seats, even when the guide rides free. Try the [three tour bookings](../website/spec/README.md#check-the-tour-booking) alongside the eight examples above. Use Node 24 and the source build to replay the saved reports.
