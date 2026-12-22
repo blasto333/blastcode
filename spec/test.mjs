@@ -759,6 +759,50 @@ test("native and WASI test builds keep pending and unchecked failures visible wi
   }
 });
 
+test("a stale Reserve report skips one target while unchecked and pending still fail", () => {
+  const { reports: [, , reserve, build], rules: [, , , buildRule], saveReport } = websiteDrafts();
+  build.results.find(row => row.id === "pending").actual = 1;
+  saveReport(3);
+  const pending = singleWebsiteCheck(4, buildRule);
+  assert.deepEqual(pending.failed, ["pending"]);
+
+  const early = structuredClone(reserve);
+  early.results.find(row => row.id === "unchecked").actual = 1;
+  const hidden = structuredClone(reserve);
+  hidden.results.reverse();
+  hidden.results.find(row => row.id === "ready").actual = 0;
+  // A stale last input must hide even the first row's failure.
+  const stale = structuredClone(hidden);
+  stale.results.at(-1).inputs.has_link = 1;
+  const malformed = structuredClone(hidden);
+  malformed.results.at(-1).id = "private-id";
+
+  const save = (target, report) => write({ ...report, target }, "private-" + target + "-reserve.json");
+  const targets = ["blasto-native", "blasto-wasi"];
+  for (const [target, other] of [targets, targets.toReversed()]) {
+    const first = website("growth-reserve", save(target, reserve), target);
+    const second = website("growth-reserve", save(other, early), other);
+    const unchecked = singleWebsiteCheck(4, second);
+    assert.deepEqual(unchecked.failed, ["unchecked"]);
+    const rules = [first, second, buildRule];
+    for (const report of [null, malformed, stale]) {
+      if (report) save(target, report);
+      else rmSync(first[2]);
+      checkBothOrders(1, rules, [singleWebsiteCheck(1, first), unchecked, pending]);
+    }
+
+    save(target, hidden);
+    const ready = singleWebsiteCheck(4, first);
+    assert.deepEqual(ready.failed, ["ready"]);
+    checkBothOrders(4, rules, [ready, unchecked, pending]);
+    save(target, reserve);
+    const fixed = singleWebsiteCheck(0, first);
+    checkBothOrders(4, rules, [fixed, unchecked, pending]);
+    save(other, reserve);
+    checkBothOrders(4, rules, [fixed, singleWebsiteCheck(0, second), pending]);
+  }
+});
+
 test("both targets can miss the last table and recover separately while pending still fails", () => {
   const { reports: [, , , build, table], rules: [, , , buildRule], saveReport } = websiteDrafts();
   build.results.find(row => row.id === "pending").actual = 1;

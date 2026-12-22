@@ -445,6 +445,15 @@ Repeat [the folder check](#check-all-six-restaurant-reports-together) with `--re
 
 The WASI build still fails `pending` at every step. After the second step both files contain the same WASI results. The checker accepts them only in `blasto-wasi.json`. A matching target name alone cannot prove which program ran.
 
+#### What if one Reserve report is stale?
+
+One version shows Reserve too soon. The other hides a verified link. Set `reports` to a fresh copy of the eight reports. Repeat [the folder check](#check-all-six-restaurant-reports-together) with `--restaurant both` after each step.
+
+1. Set `actual` for `unchecked` to 1 in `blasto-wasi-reserve.json` and `actual` for `pending` to 1 in `blasto-native-build.json`. Both examples fail (exit 4).
+2. In `blasto-native-reserve.json`, set `actual` for `ready` to 0 and `inputs.has_link` for `missing` to 1. The checker skips all four native Reserve examples because the input is stale. WASI still fails `unchecked` and the native build fails `pending` (exit 1).
+3. Change only `inputs.has_link` back to 0. Native now fails `ready` for hiding the verified link. Both earlier failures remain (exit 4).
+4. Restore both original Reserve files. Only `pending` fails (exit 4). Restore the build file for 30 passes (exit 0).
+
 ### Check both restaurant test builds
 
 Did either version allow a private build too soon? Use the [saved restaurant reports](#include-the-restaurant) to check the same rule twice.
