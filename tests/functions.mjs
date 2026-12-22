@@ -920,6 +920,46 @@ function main(slot: u32): void {
     [[fruits, '3', '-1', 'true'], 1, 'repeat needs a nonnegative count in main at line 4, column 40'],
   ])
 
+  // Report the remove call in the imported helper.
+  source('private-remove.blasto', `export function removeFruit(slot: u32): string {
+    let names: string[] = ["Apple", "Pear"];
+    names.remove(slot);
+    return names.join(", ");
+}`.replaceAll('\n', '\r\n'))
+  source('remove-fruit.blasto', `import { removeFruit } from "./private-remove.blasto";
+function main(slot: u32): void {
+    console.log(removeFruit(slot));
+}`)
+  checkCalculation('remove-fruit', [
+    [['0'], 0, 'Pear'],
+    [['1'], 0, 'Apple'],
+    [['2'], 1, 'list index out of bounds in removeFruit at line 3, column 11'],
+    [['4294967295'], 1, 'list index out of bounds in removeFruit at line 3, column 11'],
+    [[], 2, 'expected argument slot: u32'],
+    [['private-slot'], 2, 'expected argument slot: u32'],
+  ])
+
+  // The second removal sees a shorter list. Both forms calculate the slot first.
+  source('shorten.blasto', `function main(saved: string, slot: u32, guard: boolean): void {
+    let names: string[] = JSON.parse(saved);
+    if (guard) {
+        if (names.tryRemove(slot - 1)) { console.log(names.join(", ")); }
+        else { console.log("Kept ", names.join(", ")); }
+        return;
+    }
+    names.remove(0); names.remove(slot - 1);
+    console.log(names.length);
+}`)
+  checkCalculation('shorten', [
+    [['[]', '0', 'false'], 1, 'list index out of bounds in main at line 8, column 11'],
+    [[fruits, '0', 'false'], 1, 'subtraction overflow in main at line 8, column 40'],
+    [[fruits, '1', 'false'], 0, '0'],
+    [[fruits, '2', 'false'], 1, 'list index out of bounds in main at line 8, column 28'],
+    [[fruits, '0', 'true'], 1, 'subtraction overflow in main at line 4, column 34'],
+    [[fruits, '1', 'true'], 0, 'Pear'],
+    [[fruits, '3', 'true'], 0, 'Kept Plum, Pear'],
+  ])
+
   // A missing item can take a fallback. A checked subtraction fails first.
   source('private-shelf.blasto', `export function last(names: string[]): string {
     return names[names.length // - 10

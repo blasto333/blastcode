@@ -464,6 +464,30 @@ Apple, Plum
 
 If the slot might be missing or the name too long, use [`if (names.trySet(slot, "Plum"))`](https://blasto.dev/docs/#keep-the-list-after-a-failed-edit) with an `else` block. If the replacement fails, the list keeps both original names.
 
+### Remove a fruit name
+
+Remove Pear from slot 1. Only Apple remains.
+
+```blasto
+function removeFruit(slot: u32): string {
+    let names: string[] = ["Apple", "Pear"];
+    names.remove(slot);
+    return names.join(", ");
+}
+
+function main(): void {
+    console.log(removeFruit(1));
+}
+```
+
+```output
+Apple
+```
+
+**Source preview after 0.5.0.** Try `removeFruit(2)`. There is no third name. Native and WASI command-line programs report `list index out of bounds in removeFruit at line 3, column 11`. The column points to the `r` in `remove`.
+
+When a name might already be gone, use [`if (names.tryRemove(slot))`](https://blasto.dev/docs/#keep-the-list-after-a-failed-edit) with an `else` block. If the slot is missing, the list stays unchanged.
+
 ### Pass a list to a function
 
 A $4 sandwich, a $3 drink and a $2 cookie cost $9. Use [the same function](https://github.com/blasto333/blasto/blob/main/examples/prices.blasto) for a different order by changing the list.
