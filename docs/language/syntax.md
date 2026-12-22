@@ -464,6 +464,28 @@ Apple, Plum
 
 If the slot might be missing or the name too long, use [`if (names.trySet(slot, "Plum"))`](https://blasto.dev/docs/#keep-the-list-after-a-failed-edit) with an `else` block. If the replacement fails, the list keeps both original names.
 
+### Change a fruit name by slot
+
+You can also write `names[slot] = "Plum";` to replace a name. Slot 1 changes Pear to Plum and leaves Apple in place.
+
+```blasto
+function renameFruit(slot: u32): string {
+    let names: string[] = ["Apple", "Pear"];
+    names[slot] = "Plum";
+    return names.join(", ");
+}
+
+function main(): void {
+    console.log(renameFruit(1));
+}
+```
+
+```output
+Apple, Plum
+```
+
+**Source preview after 0.5.0.** Try `renameFruit(2)`. There is no third name. Native and WASI command-line programs report `list index out of bounds in renameFruit at line 3, column 10`. The column points to the opening `[`. A replacement that takes the list over its 1 MiB text limit also points there. If the change might fail, use [`trySet`](https://blasto.dev/docs/#keep-the-list-after-a-failed-edit) to keep the original list.
+
 ### Remove a fruit name
 
 Remove Pear from slot 1. Only Apple remains.
