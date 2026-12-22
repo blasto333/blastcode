@@ -1,5 +1,9 @@
 # Blasto development review
 
+## Option 2 hosting guidance
+
+Reviewed the Worker and Docker examples, v5 contracts and project handoffs at main `1e7c204`. The [hosting plan](docs/self-hosting.md) adds no schema or runtime changes. Static review covered links and licensing scope. Implementation and cross-host checks remain open. The website lives separately.
+
 ## Check pull requests across hosts
 
 The [optional Python adapter](.github/scripts/vcs_provider.py) defaults to GitHub for an owner and repository name. A Git URL selects the host, and an explicit provider overrides it. Pass a bearer token directly to the client. The four repository bindings assume matching names under `blastoinc`. Existing GitHub setup and repair tools keep their own settings.
