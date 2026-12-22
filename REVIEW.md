@@ -358,6 +358,10 @@ A [stock label](docs/language/syntax.md#print-a-stock-label) accepts 255 apples.
 
 The second [box](docs/language/syntax.md#pick-a-box) holds eight apples. There is no third box. In the source preview, native and WASI command-line programs point to the opening bracket of the failed read. The compiler marks only strict reads and keeps the existing bounds check. [Tests](tests/functions.mjs) distinguish nested reads, earlier arithmetic errors, a missing item and a present zero. The [cart checker](verification/rattle/check.py) pins the updated panic hook. Both release rebuilds and the Linux instruction check passed. Browser and Worker bundles and failing test reports matched the previous build.
 
+## Find the missing letter
+
+Ask for the sixth [letter in Apple](docs/language/syntax.md#read-a-letter-from-a-label) and the source preview points to `charAt` in the Blasto helper. A missing box still points to the opening bracket. The CLI marks only strict character reads and reports the location without the input. [Native and WASI tests](tests/functions.mjs) distinguish two calls on one line and cover earlier failures, Unicode, guards and `??`. The [cart checker](verification/rattle/check.py) pins the updated hook. Both release rebuilds and the Linux instruction check passed. Browser and Worker bundles and failing test reports matched the base.
+
 ## Locate a stock change that cannot be reversed
 
 Reversing [a loss of six apples](docs/language/syntax.md#reverse-a-stock-change) gives three back to each of two shops. On native and WASI, reversing a loss of 128 at one shop now points to the `/=` that would exceed the `i8` limit. The command-line hook recognizes Rust’s division overflow message at a mapped operator. The [tests](tests/functions.mjs) distinguish `/` from `/=`, a zero divisor and invalid input. The [cart check](verification/rattle/check.py) pins the updated hook. Its native and WASI rebuilds and the Linux instruction check passed. Arithmetic, web modules and test reports keep their existing behavior.

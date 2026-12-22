@@ -331,6 +331,29 @@ Apples 8
 
 **Source preview after 0.5.0.** Try `pick(2)`. There is no third box. Native and WASI command-line programs report `list index out of bounds in pick at line 3, column 17`. The column points to the opening `[` in `boxes[slot]`. If a missing box should count as zero, use `return boxes[slot] ?? 0;`. To tell a missing box from an empty one, use `if (const count = boxes[slot])` with an `else` branch.
 
+### Read a letter from a label
+
+The first box says Apple. Its last letter is `e`. Count from zero for both the box and the letter.
+
+```blasto
+function letter(slot: u32, position: u32): string {
+    const names: string[] = ["Apple", "Café"];
+    return names[slot].charAt(position);
+}
+
+function main(): void {
+    console.log(letter(0, 4));
+    console.log(letter(1, 3));
+}
+```
+
+```output
+e
+é
+```
+
+**Source preview after 0.5.0.** Try `letter(0, 5)`. Native and WASI command-line programs report `string index out of bounds in letter at line 3, column 24`. That points to the `c` in `charAt`. To show a question mark for a missing letter, use `return names[slot].charAt(position) ?? "?";`. A missing box still stops at `[` on the same line. Check the box first if it might be missing.
+
 ### Pass a list to a function
 
 A $4 sandwich, a $3 drink and a $2 cookie cost $9. Use [the same function](https://github.com/blasto333/blasto/blob/main/examples/prices.blasto) for a different order by changing the list.

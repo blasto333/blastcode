@@ -8,6 +8,20 @@ Start from a real job. A teacher taps **Check in one** as each person arrives fo
 
 The goal is a general-purpose language that is easy for people and small models to write and check. Keep one TypeScript-style syntax in `.blasto`. A developer types `function`, `const`, `let`, `return` and `console.log`. Blasto checks the program and emits Rust, then Rust builds native code or WebAssembly. The app needs no AI. No JavaScript execution backend, Node runtime for the CLI, old syntax, alternate grammar, or compatibility switch. Use reviewed JavaScript only for host integration and development tools.
 
+### Read a letter from a label
+
+[Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-blasto-label-letter) · Blasto, Spec and AI started at `165c09ff682d4aae17b50d0efb95c912fcb2e959`. These checks used both peers at that base.
+
+The last [letter on the first box](../language/syntax.md#read-a-letter-from-a-label) is `e`. Try position 5 in Apple. Native and WASI command-line programs now report `string index out of bounds in letter at line 3, column 24`. The column points to the `c` in `charAt`. A missing box still points to `[` in column 17. WASI can add a trap trace.
+
+For strict CLI reads the compiler marks the call that requires a character. The hook recognizes the fixed error without including inputs. The [tests](../../tests/functions.mjs) cover an import with CRLF, two calls on one line, earlier failures, bad arguments, Unicode characters, guards and `??`.
+
+- Linux, Rust 1.88.0, Node 24.22.3 and Python 3.13.5. Passed `cargo build --release --locked --offline`, `cargo fmt --all -- --check`, `cargo clippy --release --locked --offline --all-targets -- -D warnings`, `git diff --check` and 167 release tests (92 frontend and web, 3 list guidance, 13 modules, 26 syntax edits, 2 text edges and 31 selected CLI tests).
+- Passed `python3 -I tests/syntax.py --blasto target/release/blasto` (31 programs on both targets and 65 rejections), `node tests/streams.mjs target/release/blasto`, `node --check tests/functions.mjs` and [the arithmetic section](#take-apples-out-of-a-basket). Both Rattle test files (19 tests) and `python3 -I verification/rattle/check.py --machine --blasto target/release/blasto` passed, including the release rebuilds and Linux instruction check. The [checker](../../verification/rattle/check.py) rejected the old hook and an extra byte. No AnTT proofs ran.
+- Separate release checks passed 165 calls per CLI target, including the guide, combining marks, multiline calls and missing boxes in guarded reads. Failing `blasto test --release --json` reports matched the base. A temporary exported route for `letter` produced identical browser and Worker bundles to the base. Both Wasm modules passed 18 calls each through `tests/wasi.mjs`. After `node website/build-docs.mjs`, native and WASI rendered identical reference HTML. The generated JavaScript adapters and full website test suite did not run.
+
+**For AI.** Both targets blocked a test build on a disconnected account even with approval. Can the explanation keep that failure separate from a skipped confirmation check? **For Spec.** Both targets returned one confirmation for two requests in one call. Can a swapped confirmation file still leave a failed build visible? **Next for Blasto.** Shorten a label with `"Café".substr(start, count)`. Both targets returned `fé` for 2 and 2, but a count of −1 still named `input.rs`. Point to `substr` and preserve valid negative positions in `slice`.
+
 ### Pick a box
 
 [Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-blasto-box-slot) · Blasto, Spec and AI started at `1f15dcd8f1d51cb28d717b6ccfe2c29b47d7d4e9`. Both peers stayed at that base for these checks.
