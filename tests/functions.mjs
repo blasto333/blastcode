@@ -645,6 +645,45 @@ function main(crates: u8, perCrate: u8, perBag: u8): void {
     [['0', '-128', '-1'], 1, 'multiplication overflow in main at line 2, column 24'],
   ])
 
+  // A missing box points to the opening bracket in the imported helper.
+  source('private-boxes.blasto', `export function pick(slot: u32): u32 {
+    const boxes: u32[] = [12, 8];
+    return boxes[slot];
+}`.replaceAll('\n', '\r\n'))
+  source('boxes.blasto', `import { pick } from "./private-boxes.blasto";
+function main(slot: u32): void {
+    console.log("Apples ", pick(slot));
+}`)
+  checkCalculation('boxes', [
+    [['0'], 0, 'Apples 12'],
+    [['1'], 0, 'Apples 8'],
+    [['2'], 1, 'list index out of bounds in pick at line 3, column 17'],
+    [['4294967295'], 1, 'list index out of bounds in pick at line 3, column 17'],
+    [[], 2, 'expected argument slot: u32'],
+    [[''], 2, 'expected argument slot: u32'],
+    [['private-slot'], 2, 'expected argument slot: u32'],
+    [['4294967296'], 2, 'expected argument slot: u32'],
+    [['2', 'private-extra'], 2, 'unexpected extra argument'],
+  ])
+
+  // Each bracket has a distinct location. A guarded or defaulted read can be missing.
+  source('order.blasto', `function main(slot: u32, strict: boolean): void {
+    const boxes: u32[] = [0, 8];
+    const order = [1, 2];
+    if (strict) { console.log("🍎 ", boxes[order[slot - 1]]); return; }
+    const count = boxes[slot] ?? 12;
+    if (const item = boxes[slot]) { console.log(item, " ", count); } else { console.log("Missing ", count); }
+}`)
+  checkCalculation('order', [
+    [['1', 'true'], 0, '🍎 8'],
+    [['2', 'true'], 1, 'list index out of bounds in main at line 4, column 42'],
+    [['3', 'true'], 1, 'list index out of bounds in main at line 4, column 48'],
+    [['0', 'true'], 1, 'subtraction overflow in main at line 4, column 54'],
+    [['0', 'false'], 0, '0 0'],
+    [['1', 'false'], 0, '8 8'],
+    [['2', 'false'], 0, 'Missing 12'],
+  ])
+
   // A missing item can take a fallback. A checked subtraction fails first.
   source('private-shelf.blasto', `export function last(names: string[]): string {
     return names[names.length // - 10
@@ -692,7 +731,7 @@ function main(n: u32, saved: string): void {
     checkBasket(8, '["Milk","Tea"]', 'Tea\n')
     checkBasket(8, '[]', '', 'subtraction overflow in last at line 3, column 9')
     checkBasket(8, '["private-input",1]', '', /invalid JSON list/)
-    checkBasket(7, '[]', '', /list index out of bounds/)
+    checkBasket(7, '[]', '', 'list index out of bounds in main at line 5, column 37')
     checkBasket(6, '[]', '', 'division by zero in main at line 6, column 34')
     checkBasket(5, '[]', '', /text result exceeds 1 MiB/)
     checkBasket(4, '[]', '', 'addition overflow in main at line 13, column 41')
@@ -713,6 +752,8 @@ function main(n: u32, saved: string): void {
     ['n % 2', 30, 'slice-positions'],
     ['i64(n)', 30, 'slice-positions'],
     ['i64(read(n))', 39, 'type-mismatch'],
+    ['i64([1][0])', 30, 'slice-positions'],
+    ['[1][n]', 34, 'type-mismatch'],
     ['Math.abs(n)', 30, 'slice-positions'],
     ['Math.abs(read(n))', 44, 'type-mismatch'],
     ['Math.clamp(n, 0, 2)', 30, 'slice-positions'],

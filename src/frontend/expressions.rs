@@ -237,6 +237,7 @@ impl<'a> Parser<'a> {
         while self.rest.starts_with(['.', '[']) {
             self.term(depth)?;
             value = self.read_slice(value);
+            let bracket = self.offset();
             if self.take("[") {
                 self.list_ops = true;
                 let index = self.expression(depth + 1)?;
@@ -254,7 +255,7 @@ impl<'a> Parser<'a> {
                         Hint::OptionalIndex,
                     );
                 }
-                value = format!("blasto_at({value}, {index})");
+                value = self.mark_operator(bracket, format!("blasto_at({value}, {index})"));
             } else {
                 self.expect(".")?;
                 let start = self.rest;
