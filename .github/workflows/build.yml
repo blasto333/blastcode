@@ -81,6 +81,7 @@ jobs:
           node ai/test-define.mjs
           node ai/evaluate.mjs
           BLASTO_SPEC_TEST_CLI="$CLI" node --test spec/test.mjs
+          node --test spec/contracts.test.mjs
           node ai/test-explain.mjs
           node ai/test-inspect.mjs
           node ai/test-steps.mjs

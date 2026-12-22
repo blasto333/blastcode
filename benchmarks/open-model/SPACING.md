@@ -1,6 +1,6 @@
 # Show the model where the space goes
 
-> Historical study using earlier syntax. See the [current language comparison](typescript/) and [current examples](evaluation/) for new runs. Use the [original snapshot](https://github.com/blasto333/blasto/tree/2c0977c/benchmarks/open-model) for historical commands.
+> Historical study using earlier syntax. See the [current language comparison](typescript/) and [current examples](evaluation/) for new runs. Use the [original snapshot](https://github.com/blastoinc/blasto/tree/2c0977c/benchmarks/open-model) for historical commands.
 
 Want `Cabin OAK`? Give the model the [text guide](contexts/text-v2.txt), then ask “Give main a cabin (str). Print one line with `"Cabin "`, then the cabin in uppercase.” The space before the closing quote matters.
 
@@ -29,7 +29,7 @@ We reviewed the answers before compiling them. We removed one optional outer cod
 
 We started each compiler from the same first answer. We reviewed the proposed copies and scored them with no further model calls. Neither compiler saw the expected answers or changed the original program.
 
-| Request | [Compiler from #65](https://github.com/blasto333/blasto/tree/1f89d074e9b214efa2f035c25b01939b9a8816fa) built · inputs · complete | Later preview built · inputs · complete |
+| Request | [Compiler from #65](https://github.com/blastoinc/blasto/tree/1f89d074e9b214efa2f035c25b01939b9a8816fa) built · inputs · complete | Later preview built · inputs · complete |
 | --- | --- | --- |
 | Untuned, separate | 12 · 20 · 4 | 13 · 20 · 4 |
 | Untuned, inside quotes | 14 · 65 · 13 | 16 · 75 · 15 |

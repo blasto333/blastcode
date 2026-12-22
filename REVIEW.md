@@ -2,6 +2,8 @@
 
 ## Separate the marketing website
 
+For PR #277, merging `0e7980e` kept all three conflicting files under `website/` deleted. Before this note, the non-website changes matched the patch from `main` exactly. The conflict marker scan, whitespace checks and JavaScript syntax checks passed. GitHub Actions will run the full checks.
+
 The site build and deployment moved out of the compiler workflows. The six rules now sit beside their saved reports in `spec/website/`. The workstream check still builds the tour programs on native and WASI. Local checks cover JavaScript syntax, fixture identity and workflow structure. The full Rust and Node suites await GitHub Actions.
 
 ## Run a small batch of local work
@@ -17,6 +19,12 @@ After copying each job, the runner rechecks protected main and open PRs before r
 In an earlier run on Linux with Python 3.12, 17 offline tests passed. These include pausing during setup, recovery after an interrupted settings write and rejecting changes to all existing files, including embedded tests. A separate simulation used fake GitHub and Codex commands to process 100 different tasks with five running at once. It saved 100 reports and patches. A second run submitted zero jobs. The original checkout stayed unchanged. No real sessions ran. This does not establish account capacity, model quality or the result of a live launch. Keep the queue on a dedicated machine because the CLI write sandbox does not isolate reads.
 
 ## Follow one business rule from question to repair
+
+With [two full discounts open](ai/README.md#which-reopened-price-comes-first), changing one scenario ID switched the first question in two of four batches. Reversing the files changed none. The [same 12 synthetic preferences](ai/README.md#does-renaming-a-reply-help) gave four wanted questions, six wrong ones and two interruptions each time. Two owners gained their preferred question and two lost it. The shop prompt stayed at 509 UTF-8 bytes. No model ran and no owner decision or selection rule changed.
+
+All eight offline AI suites passed over `80176b3`. An independent replay checked 288 combinations of names, file order, coverage and pauses.
+
+Keeping both names for the second price changed the first question in one of four batches. One owner gained their preferred question and one lost it. One pause hid both names. An independent replay checked 384 combinations of prices, names, pauses and reply order. Next, check what happens when one of the names is already used by a covered example.
 
 When a [reopened price had no saved reply](ai/README.md#what-if-the-reply-for-501-cents-is-missing) in the batch, [asking about rounding](ai/README.md#ask-about-rounding-or-wait) helped four fictional owners, interrupted four and gave four the wrong question. Waiting gave four correct silences and missed eight wanted questions. Restoring the reply under a new name brought back the exact question in all four batches with either choice. The shop prompt stayed at 509 UTF-8 bytes. No model ran or pricing decision changed.
 
@@ -203,6 +211,10 @@ The checker reads regular files up to 64 KiB each. It rejects duplicate keys, am
 On Linux from main `d9e09e9`, all 370 Rust tests passed with the five optional WASI cases included. The 37-test Spec suite passed with native and reference comparisons enabled. All 12 CLI integration tests passed from the Cargo package. The extracted Linux binary ran with an empty PATH and the offline npm installation passed. The build checks now exercise the MSI after repair, the SDK and the Docker image in their respective workflows. Verify each channel before announcing a release.
 
 The browser and Worker tests require the native checker for all eight [draft website cases](website/spec/). The guide checked 64 programs on native and WASI. Chromium checked links, layout, keyboard controls and playback at six widths from 320 to 1440 pixels. The shared check ran the class, cart, shop and catalog examples offline. No release is part of this change.
+
+## Check that two apps agree
+
+The [service contract preview](spec/README.md#service--cross-repo-contract-specs-version-5) compares what one app provides with what another needs. It also lists changes that could break existing callers. The Node checker has no dependencies and is separate from the native `blasto spec check`. It reads files only. Native support, sign-in changes and removed request fields remain future work. On Linux, all 16 contract tests passed on Node 20.19.2, 22.24.0 and 24.24.0.
 
 ## Check a feature with several rules
 

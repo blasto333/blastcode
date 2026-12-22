@@ -8,7 +8,7 @@ Five people fit in the pottery class. The teacher wants three seats left after t
 
 ### What if only the visit ID changes?
 
-[Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-spec-visit-id) · Tested offline with Blasto and AI at base `80176b313053b89774f6eabb0613bda3841f0387`.
+[Branch PR search](https://github.com/blastoinc/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-spec-visit-id) · Tested offline with Blasto and AI at base `80176b313053b89774f6eabb0613bda3841f0387`.
 
 The [walkthrough](../../spec/README.md#what-if-only-the-visit-id-changes) renames `visit` to `welcome` in a copy. Both old greeting reports became invalid. The first cart still failed `free` and the second passed it (7 passes, 1 failure, 8 skipped greetings, exit 1). In the [test](../../spec/test.mjs), simulated reports using `welcome` passed the first greeting and failed the second on `welcome` (exit 4 together). Even with a matching report, `--against` showed a removal and an addition for request 1 → 200 (exit 3). The website drafts and checkers stayed unchanged.
 

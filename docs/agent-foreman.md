@@ -1,6 +1,6 @@
-# Run Blasto with agent-foreman
+# Run Blasto with Blasto Core
 
-[agent-foreman](https://github.com/blasto333/agent-foreman) is a small, provider-agnostic
+[Blasto Core](https://github.com/blastoinc/core) is a small, provider-agnostic
 manager for coding agents. It runs each task in its own git worktree, saves the result as a
 patch for review, and can keep going in the background. The config in
 [`agent-foreman.json`](../agent-foreman.json) points it at this repository's live task list,
@@ -25,7 +25,7 @@ This is an optional add-on. It does not replace or change
 Install agent-foreman (Python 3.11 or newer) and sign in to Codex with your ChatGPT account:
 
 ```sh
-pip install git+https://github.com/blasto333/agent-foreman.git
+pip install git+https://github.com/blastoinc/core.git
 codex login status
 ```
 
@@ -46,7 +46,7 @@ usage. Create a `STOP` file in `.agent-foreman/` to stop `watch`. Review saved p
 ## With the Cloudflare Control Plane
 
 To watch progress, answer questions and manage machines from a browser, deploy the
-[agent-foreman control plane](https://github.com/blasto333/agent-foreman#60-second-setup) to
+[Blasto Core control plane](https://github.com/blastoinc/core#60-second-setup) to
 Cloudflare, then either pass its URL or join a machine as a worker:
 
 ```sh
@@ -60,9 +60,9 @@ Without `--execute`, the worker only registers the machine and does not take tas
 
 ## Differences from `tools/work_queue`
 
-agent-foreman does not apply the queue's per-job file rules. `tools/work_queue/run.py`
-tells each job which new files it may add and rejects edits to existing files; agent-foreman
-saves every change a job makes as `change.patch`. Until agent-foreman can enforce those
+Blasto Core does not apply the queue's per-job file rules. `tools/work_queue/run.py`
+tells each job which new files it may add and rejects edits to existing files; Blasto Core
+saves every change a job makes as `change.patch`. Until Blasto Core can enforce those
 rules, check each patch against the job's allowed paths and reject edits to existing files
 or tests during review.
 

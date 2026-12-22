@@ -900,3 +900,44 @@ Choose at most one of `--plan`, `--results REPORT`, `--compare SOURCE_ID SOURCE_
 | 2 | With `--also`, at least one report matched, some were omitted and none failed |
 | 3 | A decision changed or a question is pending |
 | 4 | At least one valid report disagrees with a saved answer. See `mismatches` for workflows and comparisons, or `failed` for one single-call report. |
+
+## Service & Cross-Repo Contract Specs (version 5)
+
+A pottery website asks a class service how many seats are left. The two apps live in separate repositories. If the service renames `seats_left`, the website breaks. A contract check catches the mismatch before you release either app.
+
+Each app keeps one JSON file. The class service lists what it [provides](examples/service-provider.json). The website lists what it [consumes](examples/service-consumer.json). This source preview needs Node 20 or later and nothing else to install. It is separate from the `blasto spec check` command, which reads versions 1 to 4.
+
+From the repository root, check that both apps agree.
+
+```sh
+node spec/contracts.mjs check spec/examples/service-provider.json spec/examples/service-consumer.json
+```
+
+Expect `{"state":"contracts-match","services":["class-api","class-website"],"checked":1,"unresolved":[]}`. Rename `seats_left` in a copy of the service file and the same check lists a `missing-response-field`.
+
+| What you want | Command |
+| --- | --- |
+| Check one file | `node spec/contracts.mjs check SPEC` |
+| Check that several apps agree | `node spec/contracts.mjs check SPEC MORE...` |
+| Also fail when a needed service has no file in the list | Add `--strict-all` |
+| Find changes that could break existing callers | `node spec/contracts.mjs check SPEC --against BASE` |
+
+Without `--strict-all`, services missing from the list appear under `unresolved` and do not fail the check. Use a separately approved copy as `BASE`. Results are always JSON. You can add `--json` to make that clear in a script.
+
+With `--against`, adding an endpoint, a response field or an optional request field is safe. These changes are breaking:
+
+- Removing an interface, capability, endpoint or response field.
+- Changing an API version or the type of a response field.
+- Requiring a new request field without a default, or making an optional one required.
+- Changing `additive_only` or `supports_unupdated_clients` from true to false.
+
+Review other edits yourself. The check does not flag changes to sign-in rules, envelopes, or removed or retyped request fields.
+
+| Exit | Meaning |
+| --- | --- |
+| 0 | Valid file, matching contracts or only safe changes |
+| 1 | Invalid file or command usage. See `errors`. |
+| 3 | A breaking change. See `breaking_changes`. |
+| 4 | The apps disagree. See `mismatches`. |
+
+Files can be up to 256 KiB. Unknown fields, duplicate keys and repeated endpoints fail. The checker compares the files only. It never contacts a service, runs an app or calls a model, so test the running apps too.
