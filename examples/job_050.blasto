@@ -1,0 +1,34 @@
+/// Try the backup only if the saved list of counts fails to load.
+function checkLists(saved: string, backup: string): string {
+    if (const counts: u8[] = JSON.parse(saved)) {
+        return "Saved list ready.";
+    } else (const tooBig) {
+        let backupStatus = "Check backup items.";
+        if (const backupCounts: u8[] = JSON.parse(backup)) {
+            backupStatus = "Backup ready.";
+        } else (const tooBig) {
+            if (tooBig) {
+                backupStatus = "Backup too large.";
+            }
+        }
+        // After the backup check, tooBig describes the saved list again.
+        const savedStatus = tooBig ? "Saved list too large." : "Check saved items.";
+        return savedStatus + " " + backupStatus;
+    }
+}
+
+// Item 1,025 is decoded as a u8 before Blasto tries to add it to the full list.
+function withExtraItem(item: u16): string {
+    return "[" + "1,".repeat(1024) + item.toString() + "]";
+}
+
+test(checkLists("[" + "1,".repeat(1023) + "1]", "[256]") === "Saved list ready.");
+test(checkLists("[256]", "[]") === "Check saved items. Backup ready.");
+test(checkLists(withExtraItem(1), withExtraItem(256)) === "Saved list too large. Check backup items.");
+test(checkLists(withExtraItem(256), withExtraItem(1)) === "Check saved items. Backup too large.");
+test(checkLists(withExtraItem(1), withExtraItem(1)) === "Saved list too large. Backup too large.");
+test(checkLists("[256]", `[1,"bad"]`) === "Check saved items. Check backup items.");
+
+function main(saved: string, backup: string): void {
+    console.log(checkLists(saved, backup));
+}
