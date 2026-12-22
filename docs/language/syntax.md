@@ -394,6 +394,28 @@ function main(): void {
 
 **Source preview after 0.5.0.** Try `label(-1)`. Native and WASI command-line programs report `repeat needs a nonnegative count in label at line 2, column 16`. That points to the `r` in `repeat`. Zero boxes give an empty string. The result must fit in 1 MiB of UTF-8 text.
 
+### Count fruit names
+
+A comma separates Apple from Pear. Split the text at the comma and count the two names.
+
+```blasto
+function countNames(separator: string): u32 {
+    return "Apple,Pear".split(separator).length;
+}
+
+function main(): void {
+    console.log(countNames(","));
+}
+```
+
+```output
+2
+```
+
+**Source preview after 0.5.0.** Try `countNames("")`. Native and WASI command-line programs report `split needs a nonempty separator in countNames at line 2, column 25`. That points to the `s` in `split`.
+
+A list can hold 1,024 parts, including empty ones. If the text has too many parts, `list limit exceeded (1024 items)` also points to `split`. [Use a fallback](https://blasto.dev/docs/#split-text-into-a-list) to ask for a shorter list or a different separator.
+
 ### Pass a list to a function
 
 A $4 sandwich, a $3 drink and a $2 cookie cost $9. Use [the same function](https://github.com/blasto333/blasto/blob/main/examples/prices.blasto) for a different order by changing the list.

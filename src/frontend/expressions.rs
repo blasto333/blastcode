@@ -270,7 +270,8 @@ impl<'a> Parser<'a> {
                         if self.rest.starts_with(')') {
                             return Ok(format!("{split}.ok()"));
                         }
-                        value = format!("&(blasto_require({split}))[..]");
+                        let required = self.require_split(start, &split);
+                        value = format!("&({required})[..]");
                     } else if matches!(property, "find" | "findLast") {
                         let read = self.array_callback(value, property, depth + 1)?;
                         if guard == Some(Guard::Lookup) && self.rest.starts_with(')') {
@@ -749,6 +750,15 @@ impl<'a> Parser<'a> {
         Ok(format!("{}{value}", self.slice_marker(start)))
     }
 
+    // Map the call that raises the split error. A final guarded split
+    // consumes the Result directly, even after an earlier strict split.
+    fn require_split(&self, start: &str, split: &str) -> String {
+        self.mark_operator(
+            self.source.len() - start.len(),
+            format!("blasto_require({split})"),
+        )
+    }
+
     fn method(
         &mut self,
         receiver: String,
@@ -789,10 +799,8 @@ impl<'a> Parser<'a> {
             self.expect(",")?;
         }
         if method == "split" && args.len() == 1 {
-            return Ok(format!(
-                "blasto_require(blasto_text_split({receiver}, {}))",
-                args[0]
-            ));
+            let split = format!("blasto_text_split({receiver}, {})", args[0]);
+            return Ok(self.require_split(start, &split));
         }
         if method == "includes" && args.len() == 1 {
             return Ok(format!("({receiver}).blasto_includes({})", args[0]));

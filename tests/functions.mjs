@@ -791,6 +791,47 @@ function main(boxes: i64): void {
     [['', '0', '1', '-1'], 1, 'repeat needs a nonnegative count in main at line 2, column 55'],
   ])
 
+  source('private-names.blasto', `export function countNames(separator: string): u32 {
+    return "Apple,Pear".split(separator).length;
+}`.replaceAll('\n', '\r\n'))
+  source('names.blasto', `import { countNames } from "./private-names.blasto";
+function main(separator: string): void {
+    console.log(countNames(separator));
+}`)
+  checkCalculation('names', [
+    [[','], 0, '2'],
+    [[';'], 0, '1'],
+    [[''], 1, 'split needs a nonempty separator in countNames at line 2, column 25'],
+    [[], 2, 'expected argument separator: string'],
+    [['', 'private-extra'], 2, 'unexpected extra argument'],
+  ])
+
+  // Only the last split takes the fallback. The row and separator are checked first.
+  source('rows.blasto', `function main(saved: string, between: string, next: string, slot: u32, size: i64, guard: boolean): void {
+    if (guard) {
+        if (const names: string[] = saved.split(between)[slot].split(next)) {
+            console.log(names.length);
+        } else { console.log("Check the list"); }
+        return;
+    }
+    console.log("🍎 ", saved.split(between)[slot].split(next.substr(0, size)).length);
+}`)
+  checkCalculation('rows', [
+    [['Apple;Pear🍵Plum🍵', ';', '🍵', '1', '1', 'false'], 0, '🍎 3'],
+    [['private-row', '', '', '1', '-1', 'false'], 1, 'split needs a nonempty separator in main at line 8, column 29'],
+    [['private-row', ';', '', '1', '-1', 'false'], 1, 'list index out of bounds in main at line 8, column 43'],
+    [['private-row', ';', '', '0', '-1', 'false'], 1, 'substr needs a nonnegative start and count in main at line 8, column 61'],
+    [['private-row', ';', 'private-separator', '0', '0', 'false'], 1, 'split needs a nonempty separator in main at line 8, column 50'],
+    [[','.repeat(1023), ';', ',', '0', '1', 'false'], 0, '🍎 1024'],
+    [[','.repeat(1024), ';', ',', '0', '1', 'false'], 1, 'list limit exceeded (1024 items) in main at line 8, column 50'],
+    [['private-row' + ';'.repeat(1024), ';', '', '0', '-1', 'false'], 1, 'list limit exceeded (1024 items) in main at line 8, column 29'],
+    [['private-row', '', '', '0', '0', 'true'], 1, 'split needs a nonempty separator in main at line 3, column 43'],
+    [['private-row' + ';'.repeat(1024), ';', '', '0', '0', 'true'], 1, 'list limit exceeded (1024 items) in main at line 3, column 43'],
+    [['private-row', ';', '', '0', '0', 'true'], 0, 'Check the list'],
+    [[','.repeat(1023), ';', ',', '0', '1', 'true'], 0, '1024'],
+    [[','.repeat(1024), ';', ',', '0', '1', 'true'], 0, 'Check the list'],
+  ])
+
   // A missing item can take a fallback. A checked subtraction fails first.
   source('private-shelf.blasto', `export function last(names: string[]): string {
     return names[names.length // - 10

@@ -372,6 +372,10 @@ Ask for the sixth [letter in Apple](docs/language/syntax.md#read-a-letter-from-a
 
 The last two letters of [Café](docs/language/syntax.md#shorten-a-label) are `fé`. In the source preview, a negative start or count points to `substr` in the Blasto helper. The CLI forwards the call location to the existing check and keeps inputs out of the message. [Native and WASI tests](tests/functions.mjs) distinguish two calls on one line, earlier errors and valid negative positions in `slice`. The [cart checker](verification/rattle/check.py) pins the updated hook. Both release rebuilds and the Linux instruction check passed. Browser and Worker bundles and failing test reports matched the base.
 
+## Find the split that failed
+
+The [fruit list](docs/language/syntax.md#count-fruit-names) has two names. The source preview points to `split` in the Blasto helper when the separator is empty or the list exceeds 1,024 parts. The CLI reports only the fixed message, function and location. [Native and WASI tests](tests/functions.mjs) distinguish two calls on one line, earlier failures and a guarded fallback. The [cart checker](verification/rattle/check.py) pins the updated hook. Both targets’ release rebuilds and the Linux instruction check passed. Browser and Worker bundles and test reports matched the base.
+
 ## Find a negative box count
 
 The [box label](docs/language/syntax.md#label-the-boxes) shows one apple per box. In the source preview, a negative count now points to `repeat` in the Blasto helper. The CLI keeps inputs private and preserves the 1 MiB limit. [Native and WASI tests](tests/functions.mjs) distinguish two calls on one line and earlier failures in the label or count. The [cart checker](verification/rattle/check.py) pins the updated hook. Both release rebuilds and the Linux instruction check passed. Browser and Worker bundles and test reports matched the base.
