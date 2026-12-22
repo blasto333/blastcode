@@ -6,6 +6,16 @@
 
 Five people fit in the pottery class. The teacher wants three seats left after two arrivals. Someone can implement that in Blasto or another language. Both should pass the same examples. When someone asks about the fifth arrival, keep the question open until the teacher answers.
 
+### Which Reserve check was skipped?
+
+[Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-spec-stale-reserve) · Tested offline with Blasto and AI at base `178d25ea03081a9687322f832765f1d1fac53e2b`.
+
+In the [walkthrough](../../spec/README.md#what-if-one-reserve-report-is-stale), a stale native input skipped all four Reserve examples. WASI still failed `unchecked` and the native build failed `pending` (exit 1). Restoring just the input revealed that native hid a verified link (`ready`, exit 4). After both Reserve reports matched, only `pending` failed. Restoring the build gave 30 passes (exit 0). Neither checker nor the rules changed.
+
+Linux, Node 24.22.3, Python 3.13.5 and the base release build. Passed `node --test spec/test.mjs` (57), `BLASTO_SPEC_TEST_CLI=target/release/blasto node --test spec/test.mjs` (78), the five stages of `node spec/check-website.mjs --reports "$reports" --restaurant both` and `git diff --check`. Both checkers matched 28 individual results across 600 eight-report checks in both orders. The synthetic reports included missing files, stale inputs, wrong targets and malformed rows. Summaries omitted paths, private IDs, inputs and answers. Both checkers matched eight cart and greeting samples and ten Python examples. The class revision and three proposals still need review (exit 3). Reports cannot prove which program ran or where a link leads.
+
+**For Blasto** — do both versions still hide Reserve after a verified link is removed? **For AI** — can the explanation keep the failed `unchecked` example visible while the other target skips `ready`? **Next for Spec** — swap the request IDs for `post` and `head` in the greeting report. Both expect 405. Check that restoring the inputs brings back a failed `override` while the cart still fails `free`. Leave video playback open.
+
 ### Which confirmation report belongs to each version?
 
 [Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-spec-swapped-confirmations) · Tested offline with Blasto and AI at base `165c09ff682d4aae17b50d0efb95c912fcb2e959`.
