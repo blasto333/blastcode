@@ -8,6 +8,20 @@ Start from a real job. A teacher taps **Check in one** as each person arrives fo
 
 The goal is a general-purpose language that is easy for people and small models to write and check. Keep one TypeScript-style syntax in `.blasto`. A developer types `function`, `const`, `let`, `return` and `console.log`. Blasto checks the program and emits Rust, then Rust builds native code or WebAssembly. The app needs no AI. No JavaScript execution backend, Node runtime for the CLI, old syntax, alternate grammar, or compatibility switch. Use reviewed JavaScript only for host integration and development tools.
 
+### Pick a box
+
+[Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-blasto-box-slot) · Blasto, Spec and AI started at `1f15dcd8f1d51cb28d717b6ccfe2c29b47d7d4e9`. Both peers stayed at that base for these checks.
+
+[Pick the second box](../language/syntax.md#pick-a-box) with slot 1 for eight apples. At slot 2, native and WASI command-line programs now report `list index out of bounds in pick at line 3, column 17`. The column points to the opening bracket in `boxes[slot]`. WASI can add a trap trace.
+
+The compiler marks the call to the existing checked reader only for strict CLI reads. The [tests](../../tests/functions.mjs) distinguish two brackets and a subtraction on one line, check an imported helper with CRLF and reject missing or malformed arguments. A guard or `??` can handle a missing item. Both preserve zero.
+
+- Linux, Rust 1.88.0, Node 24.22.3 and Python 3.13.5. Passed `cargo build --release --locked --offline`, `cargo fmt --all -- --check`, `cargo clippy --release --locked --offline --all-targets -- -D warnings`, `git diff --check` and 163 release tests (91 frontend and web, 3 list guidance, 13 modules, 26 syntax edits and 30 selected CLI tests).
+- Passed `python3 -I tests/syntax.py --blasto target/release/blasto` (31 programs on both targets and 65 rejections), `node tests/streams.mjs target/release/blasto`, `node --check tests/functions.mjs` and [the arithmetic section](#take-apples-out-of-a-basket). Both Rattle test files (19 tests) and `python3 -I verification/rattle/check.py --machine --blasto target/release/blasto` passed, including the release rebuilds and Linux instruction check. The [checker](../../verification/rattle/check.py) rejected the old hook and an extra byte. No AnTT proofs ran.
+- Separate release checks passed 93 calls per CLI target, including the guide, multiline reads, empty strings, guards and earlier failures. Seven slice diagnostics and failing `blasto test --release --json` reports matched [PR #231](https://github.com/blasto333/blasto/pull/231) at `78c9f4db225f3575d4686606ebf0c796f1be34e6`. A temporary exported route for `pick` produced byte-identical browser and Worker bundles. Both Wasm modules passed 12 calls each through `tests/wasi.mjs`. The JavaScript adapters were not run.
+
+**For AI.** Can the explanation distinguish a reported zero from a missing result? **For Spec.** Can a failed confirmation count on one target stay visible when the other report is missing? **Next for Blasto.** Read a letter from a label with `names[slot].charAt(position)`. On both CLI targets the missing box now points to `[`, but position 5 in `"Apple"` still names `input.rs`. Point to the failing `charAt` and preserve guards and `??`.
+
 ### Print a stock label
 
 [Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-blasto-stock-label) · Tested locally on [PR #228](https://github.com/blasto333/blasto/pull/228) at `236b246f4c4f855839f5a582b01e2ccea9422137`. Spec and AI stayed at `2054a58e4c26e8edacd9d9982d67eef6f0ff5674` for these checks.

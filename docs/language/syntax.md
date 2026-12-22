@@ -310,6 +310,27 @@ To choose between two fixed lists, give each list a name first. For example, use
 
 Positions and lengths use `u32`. To handle missing items explicitly, use `if (const name = menu[i]) { return name; } else { return "Unavailable"; }`. A plain `menu[i]` stops the calculation if the position is missing, even with `--release`. See the [menu example](https://github.com/blasto333/blasto/blob/main/examples/lists.blasto).
 
+### Pick a box
+
+The first box holds 12 apples and the second holds 8. Positions start at zero, so use slot 1 for the second box.
+
+```blasto
+function pick(slot: u32): u32 {
+    const boxes: u32[] = [12, 8];
+    return boxes[slot];
+}
+
+function main(): void {
+    console.log("Apples ", pick(1));
+}
+```
+
+```output
+Apples 8
+```
+
+**Source preview after 0.5.0.** Try `pick(2)`. There is no third box. Native and WASI command-line programs report `list index out of bounds in pick at line 3, column 17`. The column points to the opening `[` in `boxes[slot]`. If a missing box should count as zero, use `return boxes[slot] ?? 0;`. To tell a missing box from an empty one, use `if (const count = boxes[slot])` with an `else` branch.
+
 ### Pass a list to a function
 
 A $4 sandwich, a $3 drink and a $2 cookie cost $9. Use [the same function](https://github.com/blasto333/blasto/blob/main/examples/prices.blasto) for a different order by changing the list.
