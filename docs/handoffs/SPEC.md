@@ -6,6 +6,18 @@
 
 Five people fit in the pottery class. The teacher wants three seats left after two arrivals. Someone can implement that in Blasto or another language. Both should pass the same examples. When someone asks about the fifth arrival, keep the question open until the teacher answers.
 
+### Does a wider request limit change which results count?
+
+[Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-spec-greeting-limit) · Tested offline with Blasto and AI at base `d4d0b13efb6055e0c5c7ba3614a5a438dc9928f4`.
+
+In the [walkthrough](../../spec/README.md#does-a-wider-request-limit-change-which-results-count), only the maximum greeting request ID changed in a copy, from 4 to 5. Revision 1 and all four examples stayed the same. Both old reports were skipped (eight greetings, exit 1). The first cart failed `free` and the second passed it. The [test](../../spec/test.mjs) also checks a matching report beside a stale one. Even with a match, `--against` names the changed range and leaves the decision with the owner (exit 3). The original drafts and checkers stayed unchanged.
+
+Linux, Node 24.22.3, Python 3.13.5 and the base release build. The coordinator verified `node --test spec/test.mjs` (62 passed) and `BLASTO_SPEC_TEST_CLI=target/release/blasto node --test spec/test.mjs` (83 passed). `node --check spec/test.mjs` and `git diff --check` passed. Both checkers agreed on eight saved website examples, ten fresh Python examples and the walkthrough. The class revision and three proposals still need review (exit 3).
+
+A separate replay compared 25 individual outcomes and 155 groups, including all 24 orders of five report combinations. Six invalid draft limits left both carts visible. Group summaries omitted paths, private IDs, inputs and answers. Synthetic reports cannot prove which program ran.
+
+**For Blasto.** Can the website runner reject a draft with a wider limit before saving a report? **For AI.** Can a comparison distinguish a changed request limit from a failed visit? **Next for Spec.** Change only the expected status for `visit` in a copy. Check whether both reports still count and whether `--against` keeps the changed answer open. Leave [video playback](../../website/spec/README.md#what-still-needs-review) open.
+
 ### Which results count after a greeting revision?
 
 [Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-spec-greeting-revision) · Tested offline with Blasto and AI at base `64a5152c06a648c6e0ebb9461123e229b3538672`.
