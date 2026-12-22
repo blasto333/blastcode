@@ -75,6 +75,30 @@ The [Node 24 helper](check-website.mjs) uses separate checks on the two fixed we
 
 This is a local preview. It cannot verify who produced a report or whether the site is live. The [video playback question](../website/spec/README.md#what-still-needs-review) stays open.
 
+### What if POST and HEAD trade places?
+
+Both requests should return 405. Swapping their request numbers invalidates the greeting report. The cart check can still catch a charge for a free item.
+
+```sh
+work=$(mktemp -d)
+cp spec/website/cart-results.json spec/website/greeting-results.json "$work/"
+```
+
+Edit only the copies. In the cart, set `actual` for `free` to 1. In the greeting, set `actual` for `override` to 200 to simulate accepting a visitor’s choice of hour. Change `inputs.request` to 4 for `post` and 3 for `head`. Leave both 405s alone.
+
+```sh
+target/release/blasto spec check website/spec/cart.json --results "$work/cart-results.json" --target blasto-browser \
+  --also website/spec/greeting.json --results "$work/greeting-results.json" --target blasto-worker
+```
+
+Only `free` fails. All four greetings are skipped (exit 1). Check the greeting alone to see that `post` used request 4.
+
+```sh
+target/release/blasto spec check website/spec/greeting.json --results "$work/greeting-results.json" --target blasto-worker
+```
+
+Restore just the request numbers (`post` to 3 and `head` to 4) and check both reports together again. Now **`free` and `override` both fail** (exit 4). Restore `override` to 400 and only `free` fails (exit 4). Restore `free` to 0 and all eight pass (exit 0).
+
 ## Check tour seats with the cart and greeting
 
 Three guests and a guide need four seats, even when the guide rides free. Try the [three tour bookings](../website/spec/README.md#check-the-tour-booking) alongside the eight examples above. Use Node 24 and the source build to replay the saved reports.

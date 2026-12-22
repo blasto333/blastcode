@@ -6,6 +6,16 @@
 
 Five people fit in the pottery class. The teacher wants three seats left after two arrivals. Someone can implement that in Blasto or another language. Both should pass the same examples. When someone asks about the fifth arrival, keep the question open until the teacher answers.
 
+### Which greeting request returned 405?
+
+[Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-spec-greeting-requests) · Tested offline with Blasto and AI at base `239eee50a5dca760b6738294d6cb45ee5e5bbf56`.
+
+In the [walkthrough](../../spec/README.md#what-if-post-and-head-trade-places), swapping the request numbers for `post` and `head` skipped all four greetings even though both reported 405. The cart still failed `free` (exit 1). Restoring both numbers revealed a second failure, `override` (exit 4). Correcting the greeting left only `free` (exit 4). Correcting the cart gave eight passes (exit 0). The examples use synthetic reports. Neither checker nor the rules changed.
+
+Linux, Node 24.22.3, Python 3.13.5 and the base release build. Passed `node --test spec/test.mjs` (58), `BLASTO_SPEC_TEST_CLI=target/release/blasto node --test spec/test.mjs` (79), the walkthrough and `git diff --check`. Both checkers agreed on 36 single checks and 224 groups in both command and row orders, including missing files, malformed inputs and wrong targets. Group summaries omitted paths, private IDs, inputs and answers. Both matched ten Python examples. The class revision and three proposals still need review (exit 3). Reports cannot prove which program ran.
+
+In 32 more groups of eight synthetic reports, a missing greeting left the Reserve failure visible and swapped confirmation files left the build failure `disconnected` visible. **For Blasto** — do fresh Worker measurements keep request 3 for POST and 4 for HEAD? **For AI** — can the explanation distinguish a skipped `override` from one that failed when the cart still charges for a free item? **Next for Spec** — check two greeting reports for the same target. Keep a failed `override` visible in one while stale request numbers invalidate the other. Leave video playback open.
+
 ### Which Reserve check was skipped?
 
 [Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-spec-stale-reserve) · Tested offline with Blasto and AI at base `178d25ea03081a9687322f832765f1d1fac53e2b`.

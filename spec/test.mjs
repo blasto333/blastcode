@@ -408,6 +408,48 @@ function checkBothOrders(code, rules, expected) {
   assert.deepEqual(together(code, ...rules.toReversed()), expected.toReversed());
 }
 
+test("swapped POST and HEAD requests hide override but leave the free cart failure visible", () => {
+  const cart = read("website/cart-results.json");
+  const greeting = read("website/greeting-results.json");
+  const free = cart.results.find(row => row.id === "free");
+  const { override, post, head } = Object.fromEntries(greeting.results.map(row => [row.id, row]));
+  assert.deepEqual([post.actual, head.actual], [405, 405]);
+  free.actual = 1;
+  override.actual = 200;
+  const browser = website("cart", write(cart, "private-cart.json"), "blasto-browser");
+  const saveGreeting = (results = greeting.results) => write({ ...greeting, results }, "private-greeting.json");
+  const worker = website("greeting", saveGreeting(), "blasto-worker");
+  const rules = [browser, worker];
+  const charged = singleWebsiteCheck(4, browser);
+  assert.deepEqual(charged.failed, ["free"]);
+
+  // Even a mistake after override invalidates the whole greeting report.
+  [post.inputs.request, head.inputs.request] = [head.inputs.request, post.inputs.request];
+  for (const results of [greeting.results, greeting.results.toReversed()]) {
+    saveGreeting(results);
+    checkBothOrders(1, rules, [charged, singleWebsiteCheck(1, worker)]);
+  }
+  post.inputs.request = 3;
+  for (const request of [3, "private-request"]) {
+    head.inputs.request = request;
+    saveGreeting();
+    checkBothOrders(1, rules, [charged, singleWebsiteCheck(1, worker)]);
+  }
+
+  head.inputs.request = 4;
+  saveGreeting(greeting.results.toReversed());
+  const accepted = singleWebsiteCheck(4, worker);
+  assert.deepEqual(accepted.failed, ["override"]);
+  checkBothOrders(4, rules, [charged, accepted]);
+  override.actual = 400;
+  saveGreeting();
+  const rejected = singleWebsiteCheck(0, worker);
+  checkBothOrders(4, rules, [charged, rejected]);
+  free.actual = 0;
+  writeFileSync(browser[2], JSON.stringify(cart));
+  checkBothOrders(0, rules, [singleWebsiteCheck(0, browser), rejected]);
+});
+
 function checkTwoCarts(browserFailure) {
   const cart = file => website("cart", file, "blasto-browser");
   const sample = "website/cart-results.json";
