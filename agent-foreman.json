@@ -1,0 +1,35 @@
+{
+  "repo": ".",
+  "ref": "origin/main",
+  "tasks": "https://github.com/blasto333/blasto/blob/main/tools/work_queue/tasks.json",
+  "state_dir": ".agent-foreman",
+  "max_jobs": 12,
+  "timeout_s": 1800,
+  "poll_interval_s": 60,
+  "providers": {
+    "codex": {
+      "type": "codex",
+      "model": "gpt-6.3-astra",
+      "options": {
+        "reasoning_effort": "ultra"
+      },
+      "included_only": true,
+      "max_concurrency": 12
+    }
+  },
+  "stream_concurrency": {
+    "BLASTO": 4,
+    "SPEC": 4,
+    "AI": 4
+  },
+  "coordinator": {
+    "auto_pr": true,
+    "auto_merge": false
+  },
+  "sync_command": [
+    "git",
+    "fetch",
+    "origin",
+    "main"
+  ]
+}
