@@ -6,6 +6,18 @@
 
 Five people fit in the pottery class. The teacher wants three seats left after two arrivals. Someone can implement that in Blasto or another language. Both should pass the same examples. When someone asks about the fifth arrival, keep the question open until the teacher answers.
 
+### Which results count after a greeting revision?
+
+[Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-spec-greeting-revision) · Tested offline with Blasto and AI at base `64a5152c06a648c6e0ebb9461123e229b3538672`.
+
+In the [walkthrough](../../spec/README.md#which-results-count-after-a-greeting-revision), changing only the greeting revision in a copy skipped all eight old greetings (exit 1). The first cart failed `free` and the second passed it. Checking against revision 1 showed the second greeting failed `visit` (exit 4). The [test](../../spec/test.mjs) checks both command orders, mixed revisions and a private ID in the last row. Even a matching revision 2 report left the separate `--against` check at `review-needed` (exit 3). The drafts and checkers stayed unchanged.
+
+Linux, Node 24.22.3, Python 3.13.5 and the base release build. The coordinator verified `node --test spec/test.mjs` (61 passed) and `BLASTO_SPEC_TEST_CLI=target/release/blasto node --test spec/test.mjs` (82 passed). `node --check spec/test.mjs` and `git diff --check` passed. Both checkers agreed on the walkthrough, eight saved website examples and ten fresh Python examples. The class revision and three proposals still need review (exit 3).
+
+A separate replay covered 42 individual checks and 424 groups, including all 24 command orders for two stale greetings. Five invalid draft revisions also left both carts visible. Group summaries omitted paths, private IDs, inputs and answers. Synthetic reports cannot prove which programs ran.
+
+**For Blasto** — does a fresh run reject an unexpected greeting revision before saving reports? **For AI** — can a comparison show that `free` was corrected when neither greeting counts? **Next for Spec** — change the request limit in a copy without changing the revision. Check whether both old greeting reports are skipped and `--against` identifies the changed limit. Keep video playback open.
+
 ### Check two website runs together
 
 [Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-spec-website-sets) · Tested offline with Blasto and AI at base `3587a37a74179e6435f67e2be4e21e9ca2689795`.

@@ -20,7 +20,7 @@ const report = read("results.json");
 const proposal = read("proposal.json");
 
 function read(name) {
-  return JSON.parse(readFileSync(join(here, name), "utf8"));
+  return JSON.parse(readFileSync(resolve(here, name), "utf8"));
 }
 
 function write(data, name = "input.json") {
@@ -538,6 +538,53 @@ test("two website runs show a corrected free item and a failed visit despite a s
   checkBothOrders(4, rules, [corrected, available, corrected, unavailable]);
   copyFileSync(greeting1[2], greeting2[2]);
   checkBothOrders(0, rules, [corrected, available, corrected, available]);
+});
+
+test("a revised greeting skips both old reports but keeps both carts and still needs review", () => {
+  const baseline = "../website/spec/greeting.json";
+  const draft = write({ ...read(baseline), revision: 2 }, "private-draft.json");
+  const cart = read("website/cart-results.json");
+  cart.results.find(row => row.id === "free").actual = 1;
+  const cart1 = website("cart", write(cart, "private-first-cart.json"), "blasto-browser");
+  const cart2 = website("cart", "website/cart-results.json", "blasto-browser");
+  const charged = singleWebsiteCheck(4, cart1);
+  const corrected = singleWebsiteCheck(0, cart2);
+  assert.deepEqual(charged.failed, ["free"]);
+  assert.ok(corrected.passed.includes("free"));
+
+  const sample = "website/greeting-results.json";
+  const second = read(sample);
+  second.results.reverse();
+  second.results.find(row => row.id === "visit").actual = 503;
+  const worker = (spec, file) => [spec, "--results", file, "--target", "blasto-worker"];
+  const file = write(second, "private-second-greeting.json");
+  const before = worker(baseline, sample);
+  const after = worker(baseline, file);
+  const available = singleWebsiteCheck(0, before);
+  const unavailable = singleWebsiteCheck(4, after);
+  assert.deepEqual(unavailable.failed, ["visit"]);
+  checkBothOrders(4, [cart1, before, cart2, after], [charged, available, corrected, unavailable]);
+
+  // Only the draft revision changed. Neither old greeting counts, even the one that passed.
+  const first = worker(draft, sample);
+  const last = worker(draft, file);
+  const skipped = singleWebsiteCheck(1, first);
+  assert.equal(skipped.revision, 2);
+  assert.deepEqual(skipped.skipped, ["visit", "override", "post", "head"]);
+  assert.deepEqual(singleWebsiteCheck(1, last), skipped);
+  checkBothOrders(1, [cart1, first, cart2, last], [charged, skipped, corrected, skipped]);
+  checkBothOrders(1, [cart1, first, cart2, after], [charged, skipped, corrected, unavailable]);
+
+  const review = { state: "review-needed", changes: ["Changed revision from 1 to 2."] };
+  assert.deepEqual(run(3, draft, "--against", baseline), review);
+  const current = { ...read(sample), revision: 2 };
+  const matching = worker(draft, write(current, "private-current.json"));
+  const passed = singleWebsiteCheck(0, matching);
+  assert.deepEqual(run(3, ...matching, "--against", baseline), review);
+  current.results.at(-1).id = "private-id";
+  const invalid = worker(draft, write(current, "private-invalid.json"));
+  assert.deepEqual(singleWebsiteCheck(1, invalid), skipped);
+  checkBothOrders(1, [cart1, invalid, cart2, matching], [charged, skipped, corrected, passed]);
 });
 
 function checkTwoCarts(browserFailure) {
