@@ -370,6 +370,10 @@ Ask for the sixth [letter in Apple](docs/language/syntax.md#read-a-letter-from-a
 
 The last two letters of [Café](docs/language/syntax.md#shorten-a-label) are `fé`. In the source preview, a negative start or count points to `substr` in the Blasto helper. The CLI forwards the call location to the existing check and keeps inputs out of the message. [Native and WASI tests](tests/functions.mjs) distinguish two calls on one line, earlier errors and valid negative positions in `slice`. The [cart checker](verification/rattle/check.py) pins the updated hook. Both release rebuilds and the Linux instruction check passed. Browser and Worker bundles and failing test reports matched the base.
 
+## Find a negative box count
+
+The [box label](docs/language/syntax.md#label-the-boxes) shows one apple per box. In the source preview, a negative count now points to `repeat` in the Blasto helper. The CLI keeps inputs private and preserves the 1 MiB limit. [Native and WASI tests](tests/functions.mjs) distinguish two calls on one line and earlier failures in the label or count. The [cart checker](verification/rattle/check.py) pins the updated hook. Both release rebuilds and the Linux instruction check passed. Browser and Worker bundles and test reports matched the base.
+
 ## Locate a stock change that cannot be reversed
 
 Reversing [a loss of six apples](docs/language/syntax.md#reverse-a-stock-change) gives three back to each of two shops. On native and WASI, reversing a loss of 128 at one shop now points to the `/=` that would exceed the `i8` limit. The command-line hook recognizes Rust’s division overflow message at a mapped operator. The [tests](tests/functions.mjs) distinguish `/` from `/=`, a zero divisor and invalid input. The [cart check](verification/rattle/check.py) pins the updated hook. Its native and WASI rebuilds and the Linux instruction check passed. Arithmetic, web modules and test reports keep their existing behavior.
