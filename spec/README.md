@@ -203,6 +203,24 @@ target/release/blasto spec check "$first/draft.json" --against website/spec/gree
 
 The first command flags a difference in the report (exit 1). The second shows `Changed input request from 1 through 4 request_id to 1 through 5 request_id.` (exit 3). The [website test](../website/test-edge.mjs) still uses four fixed request IDs. The draft adds no fifth example. The owner decides whether to add one.
 
+### What if only the expected visit status changes?
+
+Both greeting reports still count. The first visit returned 200 (success) and the second returned 503 (service unavailable). Changing the answer in a copy can make the second visit pass without fixing the greeting.
+
+Start with [two fresh copies of the sample reports](#check-two-website-runs-together). Set `actual` for `free` to 1 in the first cart and for `visit` to 503 in the second greeting. Copy the draft with `cp website/spec/greeting.json "$first/draft.json"`. In that copy, change only `expected` for `visit` from 200 to 503. Keep revision 1 and all request IDs and limits.
+
+Run the [four checks that use the draft](#which-results-count-after-a-greeting-revision). **14 pass, 2 fail and none are skipped** (exit 4). The first cart still fails `free` and the second passes it. Now the first greeting fails `visit` and the second passes it.
+
+Check the second greeting alone, then use `--against` to compare the draft with the original first.
+
+```sh
+target/release/blasto spec check "$first/draft.json" --results "$second/greeting-results.json" --target blasto-worker
+target/release/blasto spec check "$first/draft.json" --against website/spec/greeting.json \
+  --results "$second/greeting-results.json" --target blasto-worker
+```
+
+The first check passes all four greetings (exit 0). The second stops for review (exit 3) with `Changed example visit from (request=1 → 200) to (request=1 → 503).` Only the owner can decide whether that change makes sense.
+
 ## Check tour seats with the cart and greeting
 
 Three guests and a guide need four seats, even when the guide rides free. Try the [three tour bookings](../website/spec/README.md#check-the-tour-booking) alongside the eight examples above. Use Node 24 and the source build to replay the saved reports.
