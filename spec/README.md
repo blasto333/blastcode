@@ -127,6 +127,38 @@ Run the command again after each change. The failed visit only appears once the 
 | Restore 200 for `visit` in the second copy | 3 pass, `override` fails | 4 pass | 4 |
 | Restore 400 for `override` in the first copy | 4 pass | 4 pass | 0 |
 
+### Check two website runs together
+
+The second cart stopped charging for free items. The second greeting failed on a normal visit. To tell whether that failure is new, you need a valid first greeting too.
+
+Make two copies of the sample reports. Each folder stands in for one run. For a real comparison, [save each run](../website/spec/README.md#save-and-replay-eight-results) in its own folder and check the reports unchanged.
+
+```sh
+first=$(mktemp -d) || exit 1
+second=$(mktemp -d) || exit 1
+cp spec/website/cart-results.json spec/website/greeting-results.json "$first/"
+cp spec/website/cart-results.json spec/website/greeting-results.json "$second/"
+```
+
+Make three edits to the copies. Leave the second cart alone.
+
+| File | Example | Change |
+| --- | --- | --- |
+| `$first/cart-results.json` | `free` | Set `actual` to 1 |
+| `$first/greeting-results.json` | `head` | Set `inputs.request` to 3 |
+| `$second/greeting-results.json` | `visit` | Set `actual` to 503 |
+
+```sh
+target/release/blasto spec check website/spec/cart.json --results "$first/cart-results.json" --target blasto-browser \
+  --also website/spec/greeting.json --results "$first/greeting-results.json" --target blasto-worker \
+  --also website/spec/cart.json --results "$second/cart-results.json" --target blasto-browser \
+  --also website/spec/greeting.json --results "$second/greeting-results.json" --target blasto-worker
+```
+
+Read the checks in command order. **`free` fails in the first cart and passes in the second.** The second greeting fails `visit`. In the first greeting, the wrong request number for `head` skips all four examples (exit 1). Even the 200 for `visit` is unchecked.
+
+Restore request 4 for `head` in the first copy and run the command again. Now `visit` passes in the first run, so its failure in the second run is new. The first cart still fails `free` (exit 4). Restore its total to 0 and only the second `visit` fails (exit 4). Restore that status to 200 and all 16 examples pass (exit 0).
+
 ## Check tour seats with the cart and greeting
 
 Three guests and a guide need four seats, even when the guide rides free. Try the [three tour bookings](../website/spec/README.md#check-the-tour-booking) alongside the eight examples above. Use Node 24 and the source build to replay the saved reports.
