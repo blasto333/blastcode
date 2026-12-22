@@ -16,7 +16,7 @@ function explain([path, ...args]) {
     "       node ai/explain.mjs --compare-cart FIRST_DIR SECOND_DIR\n" +
     "       node ai/explain.mjs --compare-tour DIR\n" +
     "       node ai/explain.mjs --check-build DIR --target blasto-native|blasto-wasi|both\n" +
-    "       node ai/explain.mjs --check-reserve DIR --target blasto-native|blasto-wasi\n" +
+    "       node ai/explain.mjs --check-reserve DIR --target blasto-native|blasto-wasi|both\n" +
     "       node ai/explain.mjs --check-confirmations DIR --target blasto-native|blasto-wasi|both");
   const spec = read(path, specLimit);
   const compareReports = spec?.version === 4 ? compareSteps : compare;

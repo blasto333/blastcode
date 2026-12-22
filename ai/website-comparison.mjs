@@ -72,6 +72,7 @@ const reserve = {
     ["ready", "Failed (ready) · The example hid Reserve despite a verified link."],
   ]),
   match: "The report matches all four Reserve examples.",
+  pairSkipped: "Skipped all four Reserve examples. Check the report and target.",
   owner: "The owner must verify that the link opens the right restaurant on OpenTable.",
   unavailable: "Reserve examples skipped. Check the report, target and local Blasto release build.",
 };
@@ -107,11 +108,10 @@ const restaurantTargets = new Map([["blasto-native", "Native"], ["blasto-wasi", 
 function checkRestaurant(rule, args) {
   const { operation, failures, unavailable } = rule;
   const [folder, flag, target] = args;
-  const both = rule.pairSkipped !== undefined && target === "both";
+  const both = target === "both";
   requireThat(args.length === 3 && folder.trim() && !folder.startsWith("--") && flag === "--target" &&
     (both || restaurantTargets.has(target)),
-    "Usage: node ai/explain.mjs " + rule.flag + " DIR --target blasto-native|blasto-wasi" +
-    (rule.pairSkipped ? "|both" : ""));
+    "Usage: node ai/explain.mjs " + rule.flag + " DIR --target blasto-native|blasto-wasi|both");
   // A missing sibling report can make the group invalid even when this rule was checked.
   const { summary, status } = checkWebsite(["--reports", folder, "--restaurant", target], unavailable);
   requireThat(summary?.version === 1 && Array.isArray(summary.checks) &&

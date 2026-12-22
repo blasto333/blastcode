@@ -93,7 +93,7 @@ The [local explanation](ai/README.md#explain-what-the-app-did) compares reports 
 
 For [the last table](ai/README.md#did-anyone-get-a-confirmation), flag the missing confirmation when two parties ask and neither gets a reply. [Check native and WASI together](ai/README.md#check-both-confirmation-reports). If both miss the table, show both failures. Correct one and keep the other visible. Two confirmations exceed the allowed range. Skip all three examples for that target and keep the other reports available. Leave bookings with the restaurant.
 
-For [the restaurant’s Reserve link](ai/README.md#did-reserve-appear-too-soon), explain when the app shows the link before the owner verifies it. Distinguish the failed `unchecked` example from a skipped report. A missing test build report should leave the Reserve failure visible. A stale input in the Reserve report should hide all four results.
+For [the restaurant’s Reserve link](ai/README.md#did-reserve-appear-too-soon), [check both versions](ai/README.md#check-both-reserve-reports). If one shows the link too soon (`unchecked`) and the other hides a verified link (`ready`), show both failures. A stale input should skip all four examples on that target. Keep the other result visible even if the test build report is missing. Leave verification with the owner.
 
 For [the restaurant’s private test build](ai/README.md#did-the-test-build-wait-for-approval), distinguish an unchecked report from a failed `pending` example. When [checking both builds](ai/README.md#check-both-restaurant-builds-together), a missing report or stale input should skip all four examples for that target. Keep the other target’s result visible even if the Reserve report is missing. Leave approval with the owner.
 
@@ -884,7 +884,7 @@ cd hello
 ../target/release/blasto run
 ```
 
-The last command prints `Hello, Blasto!`. The filename still ends in `.blasto`. Published version 0.4.0 predates this syntax change. Rehearse 0.5.0 on a reviewed commit. Verify signed downloads, registry installs and the Homebrew formula independently. Check WinGet separately after Microsoft reviews the first submission. See [the packaging tools](packaging/) and [the download guide](README.md#get-blasto).
+The last command prints `Hello, Blasto!`. The filename still ends in `.blasto`. [Blasto 0.5.0](https://github.com/blasto333/blasto/releases/tag/v0.5.0) introduced this syntax. Rehearse each new release on a reviewed commit. Verify signed downloads, registry installs and the Homebrew formula independently. Check WinGet separately after Microsoft reviews the first submission. See [the packaging tools](packaging/) and [the download guide](README.md#get-blasto).
 
 **Single-file execution since 0.2.1.** `blasto main.blasto` is shorthand for `blasto run main.blasto`. Both accept `--release` and use the same diagnostics and exit codes. Keep `blasto run` for projects with a default `src/main.blasto`.
 

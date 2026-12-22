@@ -521,6 +521,27 @@ Reserve examples skipped. Check the report, target and local Blasto release buil
 
 Both [Spec checkers](../spec/README.md#include-the-restaurant) must agree. A stale input anywhere in the Reserve report hides all four results. Keep the folder trusted and unchanged during the check. The explanation uses fixed wording and omits paths and input values. It runs no model, opens no links and cannot verify a real destination.
 
+#### Check both Reserve reports
+
+One version shows Reserve too soon. The other hides it even after the owner verifies the link. Try both mistakes with two copies of the [synthetic sample](restaurant/blasto-native-reserve.json).
+
+1. In a fresh folder named `reserve-demo`, save the sample as `blasto-native-reserve.json` and `blasto-wasi-reserve.json`.
+2. In the WASI copy only, set `target` to `blasto-wasi`. Set `actual` to 0 for both `unchecked` and `ready`. Leave the inputs alone.
+
+```sh
+node ai/explain.mjs --check-reserve reserve-demo --target both
+```
+
+```text
+Native · Failed (unchecked) · The example showed Reserve before the owner verified the link.
+WASI · Failed (ready) · The example hid Reserve despite a verified link.
+The owner must verify that the link opens the right restaurant on OpenTable.
+```
+
+Both examples fail (exit 4). Change `actual` for `unchecked` to 0 in the native copy. Only WASI still fails (exit 4). Set `actual` for `ready` to 1 in the WASI copy and all eight examples match (exit 0).
+
+Try the same command with `ai/restaurant` in place of `reserve-demo`. Native still fails `unchecked`. The missing WASI report skips all four WASI examples (exit 1). A stale input or wrong target also skips just that report. Build and confirmation failures leave the Reserve results and exit code unchanged.
+
 ### Did the test build wait for approval?
 
 A restaurant wants its mobile app to wait for the owner’s approval before allowing a private test build. The [sample report](restaurant/blasto-native-build.json) deliberately breaks that [rule](../website/spec/growth-build.json). Try this offline with Node 24 and a [local release build](../docs/handoffs/README.md#check-all-three-together).
