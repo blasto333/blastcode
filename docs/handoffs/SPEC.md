@@ -6,6 +6,18 @@
 
 Five people fit in the pottery class. The teacher wants three seats left after two arrivals. Someone can implement that in Blasto or another language. Both should pass the same examples. When someone asks about the fifth arrival, keep the question open until the teacher answers.
 
+### What if only the expected visit status changes?
+
+[Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-spec-visit-answer) · Tested offline with Blasto and AI at base `aa3db87f94729b6e5827dee58483c8f807f1a365`.
+
+In the [walkthrough](../../spec/README.md#what-if-only-the-expected-visit-status-changes), both greeting reports counted after changing only the expected `visit` status from 200 to 503 in a copy at revision 1. Now the first visit failed and the second passed. The first cart still failed `free` and the second passed it (14 passes, 2 failures, no skips, exit 4). The [test](../../spec/test.mjs) confirms that `--against` still requires review with either report (exit 3). The website drafts and checkers stayed unchanged.
+
+Linux, Node 24.22.3, Python 3.13.5 and the base release build. The coordinator verified `node --test spec/test.mjs` (63 passed) and `BLASTO_SPEC_TEST_CLI=target/release/blasto node --test spec/test.mjs` (84 passed). `node --check spec/test.mjs` and `git diff --check` passed. Both checkers agreed on eight saved website examples, ten fresh Python examples and the walkthrough. The class revision and three proposals still need review (exit 3).
+
+A separate replay compared 39 individual checks and 212 groups, including all 24 orders of six report combinations. Six invalid draft limits left both carts visible. Group summaries omitted paths, private IDs, inputs and answers. Synthetic reports cannot prove which program ran.
+
+**For Blasto.** Can the website runner measure the same status when only the expected answer changes? **For AI.** Can a comparison tell a change in the expected answer from a fix to the greeting? **Next for Spec.** Change only the wording of the `visit` rule in a copy. Check whether the results stay the same and `--against` flags the edit without quoting the text. Leave [video playback](../../website/spec/README.md#what-still-needs-review) open.
+
 ### Does a wider request limit change which results count?
 
 [Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-spec-greeting-limit) · Tested offline with Blasto and AI at base `d4d0b13efb6055e0c5c7ba3614a5a438dc9928f4`.
