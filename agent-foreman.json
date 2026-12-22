@@ -24,6 +24,12 @@
   },
   "coordinator": {
     "auto_pr": true,
-    "auto_merge": true
-  }
+    "auto_merge": false
+  },
+  "sync_command": [
+    "git",
+    "fetch",
+    "origin",
+    "main"
+  ]
 }

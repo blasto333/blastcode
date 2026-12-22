@@ -16,8 +16,8 @@ This is an optional add-on. It does not replace or change
 | --- | --- |
 | Provider | Codex CLI, `gpt-6.3-astra`, `ultra` reasoning, `included_only: true` (ChatGPT sign-in, no API key) |
 | Parallel jobs | Up to 12 total, 4 each for the BLASTO, SPEC and AI streams |
-| Base | `origin/main`, refreshed automatically in `watch` |
-| Coordinator | Opens PRs for finished patches and merges them (`auto_merge: true`) |
+| Base | `origin/main`; `sync_command` runs `git fetch origin main` before each refresh in `watch` |
+| Coordinator | Opens PRs for finished patches; `auto_merge: false`, so a person merges after review |
 | State | `.agent-foreman/` inside the checkout (ignored by the tool itself) |
 
 ## Standalone
@@ -51,10 +51,20 @@ Cloudflare, then either pass its URL or join a machine as a worker:
 
 ```sh
 agent-foreman watch -c agent-foreman.json --execute --control-plane https://<your-foreman>.workers.dev
-agent-foreman worker --control-plane https://<your-foreman>.workers.dev --token <node-token>
+agent-foreman worker --control-plane https://<your-foreman>.workers.dev --token <node-token> --execute
 ```
 
 Standalone runs keep working if the control plane is unreachable.
+
+Without `--execute`, the worker only registers the machine and does not take tasks.
+
+## Differences from `tools/work_queue`
+
+agent-foreman does not apply the queue's per-job file rules. `tools/work_queue/run.py`
+tells each job which new files it may add and rejects edits to existing files; agent-foreman
+saves every change a job makes as `change.patch`. Until agent-foreman can enforce those
+rules, check each patch against the job's allowed paths and reject edits to existing files
+or tests during review.
 
 ## Before a live run
 
