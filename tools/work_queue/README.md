@@ -40,7 +40,13 @@ python3 tools/work_queue/run.py run --count 100 --limit 3 --jobs 3 --blasto 1 --
 | `--timeout` | Seconds per job. Defaults to 1,800 and accepts up to 7,200. |
 | `--execute` | Required with `run` to start real sessions. Without it, preview only. |
 
-Local limits range from 0 to 6. Six is a queue setting, not an account entitlement. A higher limit can slow jobs down on a small machine. Check free space before starting several compiler builds.
+Choose **0 to 12** for the total (`--jobs`) and for each stream. A new queue starts with **1 job total** and a cap of **6 per stream**. To run up to 12 jobs at once, raise the total and make sure the active streams have enough slots. The batch limit still applies. Your account and machine may support fewer jobs. Check usage and free disk space before increasing the limits.
+
+Preview a split of four jobs per stream without starting any jobs or changing saved limits.
+
+```sh
+python3 tools/work_queue/run.py plan --count 100 --jobs 12 --blasto 4 --spec 4 --ai 4
+```
 
 ## Change the mix
 
