@@ -2,6 +2,8 @@
 
 ## Run a small batch of local work
 
+The [queue guide](tools/work_queue/README.md#start-with-three-jobs) now reflects [the new limit](https://github.com/blasto333/blasto/pull/248). The total and each stream accept 0 through 12. A fresh queue still starts with one job overall and six slots per stream. All 21 offline tests passed. A preview listed 100 tasks with four slots per stream. No live jobs ran, so account capacity remains untested.
+
 The [optional queue](tools/work_queue/README.md) lets one person choose how many Blasto, Spec and AI jobs can run at once. A local zero pauses new jobs for that stream. An existing PR or a pause on main still takes priority. The runner exports source copies, keeps candidate patches private and leaves integration to the coordinator.
 
 After copying each job, the runner rechecks protected main and open PRs before reserving a slot. It leaves the local limits lock free during those checks. On Linux with Python 3.13.5, all 20 offline tests passed. Three new tests reproduced the problem before the fix using mock GitHub replies and worker launches. They cover a new main commit or stream PR during copying and a coordinator PR between launches. Remote changes after the final check can still race with a launch.
