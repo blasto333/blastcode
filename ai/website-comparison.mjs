@@ -101,6 +101,13 @@ export function checkWebsiteFolders(folders) {
   return { state, observations };
 }
 
+export function compareWebsite(folders) {
+  requireThat(folders.length === 2 && folders.every(path => path.trim() && !path.startsWith("--")),
+    "Usage: node ai/explain.mjs --compare-website FIRST_DIR SECOND_DIR");
+  return compareFolders(folders, websiteRules,
+    "Cannot compare the cart and greeting. Check both folders and the local Blasto release build.");
+}
+
 const build = {
   flag: "--check-build",
   suffix: "-build.json",
@@ -278,14 +285,18 @@ export function compareRestaurant(args) {
   requireThat(args.length === 4 && [first, second].every(path => path.trim() && !path.startsWith("--")) &&
     flag === "--target" && restaurantTargets.has(target),
     "Usage: node ai/explain.mjs --compare-restaurant FIRST_DIR SECOND_DIR --target blasto-native|blasto-wasi");
-  const unavailable = "Cannot compare the restaurant. Check both folders, target and local Blasto release build.";
-  const names = restaurantRules.map(rule => target + rule.suffix);
-  const { files, reports } = checkedFolders([first, second], names, unavailable, target);
+  return compareFolders([first, second], restaurantRules,
+    "Cannot compare the restaurant. Check both folders, target and local Blasto release build.", target);
+}
 
+function compareFolders(folders, rules, unavailable, restaurant) {
+  const names = rules.map(rule => rule.filename ?? restaurant + rule.suffix);
+  const { files, reports } = checkedFolders(folders, names, unavailable, restaurant);
+  const targetLabel = restaurant ? restaurantTargets.get(restaurant) + " · " : "";
   const observations = [];
   let state = "examples-match";
-  for (const [i, rule] of restaurantRules.entries()) {
-    const prefix = restaurantTargets.get(target) + " · " + rule.label + " · ";
+  for (const [i, rule] of rules.entries()) {
+    const prefix = targetLabel + rule.label + " · ";
     const pair = reports.map(get => get(rule));
     if (pair.some(report => report.report === "invalid")) {
       state = "invalid";
@@ -310,7 +321,7 @@ export function compareRestaurant(args) {
         observations.push(prefix + change + " (" + id + ") · " + history + message);
       }
     }
-    observations.push(rule.owner);
+    if (rule.owner) observations.push(rule.owner);
   }
   return { state, observations };
 }

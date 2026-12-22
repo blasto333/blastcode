@@ -493,6 +493,33 @@ Now `free`, `override` and `visit` all fail (exit 4). Restore the original files
 
 The labels follow the folder order. Only the browser cart and Worker greeting count. Both [Spec checkers](../spec/README.md#replay-reports-across-all-five-website-rules) must agree on each folder. A missing or invalid report skips just its four examples. The summary doesn’t give the cause. Keep trusted folders and separate regular files unchanged during the check. The explanation omits paths, inputs and reported values. It runs no model, cannot prove which app ran and leaves [video playback](../website/spec/README.md#what-still-needs-review) open for review.
 
+### Did the second cart stop charging for free items?
+
+Yes. Both cart reports were complete, so we can see the correction. We can also see a failed visit in the second greeting. The first greeting was skipped, so we can’t tell whether that failure is new.
+
+Use the [two sample folders](#check-two-sets-of-carts-and-greetings) with all three edits still in place. Run this offline source preview with Node 24 and a local release build.
+
+```sh
+node ai/explain.mjs --compare-website "$first" "$second"
+```
+
+```text
+Browser cart · Corrected (free) · Only the first report failed. The cart charged for free items.
+Worker greeting · First report invalid · Skipped (visit, override, post, head) · Check the report and request numbers.
+Worker greeting · Second report · Failed (visit) · A normal visit should return HTTP 200.
+```
+
+Any missing or invalid report gives exit 1. In the first greeting, restore request 3 for `post` and 4 for `head`. Run the same command again. Now the greeting lines tell us what changed (exit 4).
+
+```text
+Worker greeting · New failure (visit) · A normal visit should return HTTP 200.
+Worker greeting · Corrected (override) · Only the first report failed. A request to set the hour should return HTTP 400.
+```
+
+Restore the second greeting from the sample. All eight examples in the second folder now pass (exit 0). The first folder still has two failures. Use `--check-website` if either folder’s failures should give exit 4.
+
+Folder order sets the direction. **Still failing** means the same example failed twice, even if the wrong answers differ. Only the browser cart and Worker greeting count. The comparison uses the same local checks and privacy rules as `--check-website`. It cannot prove which code ran or approve a change.
+
 ### Check all three restaurant rules
 
 In the [sample reports](restaurant/), the native app showed Reserve too soon, allowed a test build before approval and missed the last table. The WASI reports are missing. Try this source preview offline with Node 24 and a [local release build](../docs/handoffs/README.md#check-all-three-together).

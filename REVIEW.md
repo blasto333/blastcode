@@ -14,6 +14,10 @@ In an earlier run on Linux with Python 3.12, 17 offline tests passed. These incl
 
 ## Follow one business rule from question to repair
 
+In the [website comparison](ai/README.md#did-the-second-cart-stop-charging-for-free-items), the second cart corrected a charge for free items. Swapped request numbers skipped the first greeting. Restoring them showed that the failed visit was new. The comparison requires two complete reports for that rule and keeps paths and measured values private. All eight offline AI suites and 256 synthetic comparisons passed over `64a5152`. No model ran or owner decision changed.
+
+Separate work on the same base checks that a new greeting revision skips stale reports without hiding a cart failure. A draft still needs review with `--against`. The Blasto checks cover a failed `set` at the list index and text limits and the guarded `trySet` fallback.
+
 The [two website checks](ai/README.md#check-two-sets-of-carts-and-greetings) show a charge for free items in the first cart and a failed visit in the second greeting. Swapping two request numbers skipped the entire first greeting. Restoring them revealed a failed `override`. All eight offline AI suites passed on the changes over `3587a37`. Both Spec checkers agreed on 81 synthetic groups. The explanation omits paths and reported values. No model ran. Video playback still needs a decision.
 
 In separate checks on the same base, the Spec walkthrough showed that the second cart corrected `free` while the first greeting was stale. The Blasto change pointed to `push` in `addPlum` at line 3, column 11 when the list was full. The `tryPush` fallback still worked. Both Spec suites and 177 focused Blasto tests passed on their respective changes.

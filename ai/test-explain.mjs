@@ -165,22 +165,60 @@ function checkWebsiteFolders() {
   check(4, multiple, good, [free, visit, override], [totals, responses]);
   check(4, good, multiple, [totals, responses], [free, visit, override]);
 
+  const compare = (status, first, second, ...lines) => {
+    const run = runCommand(status, cli, "--compare-website", first, second);
+    assert.equal(run.stderr, "");
+    assert.equal(run.stdout, lines.join("\n") + "\n");
+  };
+  const correctedFree = "Browser cart · Corrected (free) · Only the first report failed. The cart charged for free items.";
+  const correctedHour = "Worker greeting · Corrected (override) · Only the first report failed. A request to set the hour should return HTTP 400.";
+  const newVisit = "Worker greeting · New failure (visit) · A normal visit should return HTTP 200.";
+  const firstInvalid = "Worker greeting · First report invalid · Skipped (visit, override, post, head) · Check the report and request numbers.";
+  const secondVisit = "Worker greeting · Second report · Failed (visit) · A normal visit should return HTTP 200.";
+  compare(1, first, second, correctedFree, firstInvalid, secondVisit);
+  compare(1, second, first,
+    "Browser cart · New failure (free) · The cart charged for free items.",
+    "Worker greeting · First report · Failed (visit) · A normal visit should return HTTP 200.",
+    "Worker greeting · Second report invalid · Skipped (visit, override, post, head) · Check the report and request numbers.");
+  compare(4, fixedInputs, second, correctedFree, newVisit, correctedHour);
+  compare(0, fixedInputs, good, correctedFree, correctedHour);
+  compare(0, good, save(cart, greeting),
+    "Browser cart · Both reports match the examples.", "Worker greeting · Both reports match the examples.");
+
+  // Different wrong values still fail the same examples. Never print those values.
+  const mixed = save(change(cart, { empty: 87654, free: 98765 }), change(greeting, { visit: 599, post: 503 }));
+  compare(4, multiple, mixed,
+    "Browser cart · New failure (empty) · The cart charged for an empty order.",
+    "Browser cart · Still failing (free) · The cart charged for free items.",
+    "Worker greeting · Still failing (visit) · A normal visit should return HTTP 200.",
+    correctedHour,
+    "Worker greeting · New failure (post) · A POST request should return HTTP 405.");
+
   // One bad row hides that report's apparent failures, including earlier rows.
   const stale = structuredClone(wrongHour);
   stale.results.at(-1).id = secret;
   for (const bad of [undefined, stale, "{" + secret, { ...down, target: cart.target }, { ...down, revision: 2 }]) {
-    check(1, save(charged, bad), fixedInputs, [free, skipGreeting], [free, override]);
+    const invalid = save(charged, bad);
+    check(1, invalid, fixedInputs, [free, skipGreeting], [free, override]);
+    compare(1, invalid, second, correctedFree,
+      bad === undefined ? firstInvalid.replace("invalid", "missing") : firstInvalid, secondVisit);
   }
-  check(1, first, save(undefined, down), [free, skipGreeting], [skipCart, visit]);
+  const noCart = save(undefined, down);
+  check(1, first, noCart, [free, skipGreeting], [skipCart, visit]);
+  const firstFree = "Browser cart · First report · Failed (free) · The cart charged for free items.";
+  const missing = "Browser cart · Second report missing · Skipped (three, empty, free, four) · Check the report and cart inputs.";
+  compare(1, first, noCart, firstFree, missing, firstInvalid, secondVisit);
+  compare(1, fixedInputs, noCart, firstFree, missing, newVisit, correctedHour);
   check(1, save(greeting, cart), good, [skipCart, skipGreeting], [totals, responses]);
-  const reject = (...args) => invoke(1, "--check-website", ...args);
-  reject(good);
-  reject(good, first, secret);
-  reject(good, join(cwd, secret));
-  reject(good, good + "/.");
   const alias = save(cart);
   linkSync(join(good, "greeting-results.json"), join(alias, "greeting-results.json"));
-  reject(good, alias);
+  for (const flag of ["--check-website", "--compare-website"]) {
+    invoke(1, flag, good);
+    invoke(1, flag, good, first, secret);
+    invoke(1, flag, first, join(cwd, secret));
+    invoke(1, flag, first, first + "/.");
+    invoke(1, flag, good, alias);
+  }
 }
 
 function checkTours() {

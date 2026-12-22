@@ -91,7 +91,7 @@ The [version 3 catalog preview](https://github.com/blasto333/blasto/pull/137) di
 
 The [local explanation](ai/README.md#explain-what-the-app-did) compares reports for one target with the same trusted decisions. Require the exact inputs, operation, revision and bounds. Check each direction. Counting pairs and then counting people should show a correction for two arrivals. Reversing the reports should reveal a new failure. A bad second report must suppress the whole explanation. Keep it out of model requests.
 
-[Check two sets of carts and greetings](ai/README.md#check-two-sets-of-carts-and-greetings). Swap POST and HEAD request numbers in the first greeting. The explanation should skip all four first greetings and still show the failed cart and second visit. Restore the request numbers to expose a failed `override`. Keep paths and reported values private.
+[Check two sets of carts and greetings](ai/README.md#check-two-sets-of-carts-and-greetings). Swap POST and HEAD request numbers in the first greeting. [Compare the folders](ai/README.md#did-the-second-cart-stop-charging-for-free-items). Show the corrected cart and the failed second visit. Only call the visit a new failure after restoring the first request numbers. Keep paths and reported values private.
 
 [Check all three restaurant rules](ai/README.md#check-all-three-restaurant-rules) from one folder summary. Show which rule and target failed even when another report is missing. A stale input should skip only its own report. Keep the other failures visible and the owner’s decisions separate.
 
