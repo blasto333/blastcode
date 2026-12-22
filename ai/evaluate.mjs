@@ -122,6 +122,47 @@ function evaluate(label, groups) {
   return { first, review };
 }
 
+// Each batch has two fictional owners with opposite preferences. Both see
+// the same suggestions under both choices. Only the scorer sees their wishes.
+function compareDiscountPauses() {
+  const context = file("context.json");
+  const baseline = JSON.parse(readFileSync(file("review.json"), "utf8"));
+  const { version, operation, revision } = baseline;
+  const full = cents => price(cents, 100);
+  // Full discounts in the batch, other replies, and the two preferred questions.
+  const batches = [
+    [[249, 251], [], [full(251), null]],
+    [[500, 501], [], [full(501), null]],
+    [[807, 811, 815], [], [full(811), null]],
+    [[395, 389], [price(395, 50)], [full(389), price(395, 50)]],
+    [[710, 719], [price(710, 0)], [full(719), price(710, 0)]],
+  ];
+  const one = { ...counts(), reminders: 0 };
+  const all = { ...counts(), reminders: 0 };
+  for (const [prices, other, preferences] of batches) {
+    const discounts = prices.map(full);
+    const files = [...discounts, ...other].map((inputs, i) => save("order-" + i + ".json", {
+      version, operation, revision, scenario: "order-" + i, inputs,
+    }));
+    for (const [score, deferred] of [[one, [discounts[0]]], [all, discounts]]) {
+      const local = { ...baseline, deferred };
+      const args = [context, "--review", save("pause.json", local)];
+      const list = run(0, ...args, ...files);
+      assert.ok(Array.isArray(list) && list.length <= 1);
+      assert.deepEqual(run(0, ...args, ...files.toReversed()), list);
+      for (const wanted of preferences) {
+        const result = outcome(list[0], wanted, local);
+        score[result]++;
+        if (result === "asked" && wanted.pct === 100) score.reminders++;
+      }
+    }
+  }
+  console.log("Defer one full discount", JSON.stringify(one));
+  console.log("Defer every full discount in the batch", JSON.stringify(all));
+  assert.deepEqual(one, { ...counts(), reminders: 5, asked: 5, noise: 3, lowerPriority: 2 });
+  assert.deepEqual(all, { ...counts(), reminders: 0, asked: 2, quiet: 3, missed: 3, lowerPriority: 2 });
+}
+
 try {
   const { review } = evaluate("Development", [["room-", classroom], ["", shop]]);
   assert.ok(review.asked >= 6 && review.quiet === 5, "Check for missed questions or unnecessary interruptions.");
@@ -131,6 +172,8 @@ try {
   assert.equal(trial.review.quiet, 6);
   assert.ok(trial.review.asked >= 4);
   assert.ok(trial.review.missed <= 1 && trial.review.lowerPriority <= 1);
+
+  compareDiscountPauses();
 
   // Measure the CLI's full prompt, including the final newline. No reply,
   // coverage, deferral or scoring label is passed to the prompt command.

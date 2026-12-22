@@ -378,6 +378,28 @@ node ai/propose.mjs ai/catalog-context.json --review ai/catalog-review.json ai/c
 
 The shop asks how to round half a cent on a 101-cent order. The catalog returns `[]`. All three item IDs are covered, even the one with no known price. A failed lookup is still an [open question](QUESTIONS.md).
 
+### Pause one price or both?
+
+You’ve put off deciding what a 500-cent order should cost with 100% off. Should the shop ask again for 501 cents? **You choose which prices can wait.**
+
+Copy [the saved reply](reply.json) and [the local review](review.json) into a fresh folder.
+
+```sh
+folder=$(mktemp -d) || exit 1
+cp ai/reply.json ai/review.json "$folder/" || exit 1
+echo "$folder"
+```
+
+In the reply copy, change `scenario` to `"second"` and `cents` to `501`. In the review copy, set `deferred` to `[{"cents":500,"pct":100}]`.
+
+```sh
+node ai/propose.mjs ai/context.json --review "$folder/review.json" ai/reply.json "$folder/reply.json"
+```
+
+Expect **What should a 501-cent order cost with 100% off?** To pause both, set `deferred` to `[{"cents":500,"pct":100},{"cents":501,"pct":100}]` in the copy. Run the same command for `[]`. Add `ai/rounding-reply.json` at the end and the shop can still ask about rounding.
+
+Each entry pauses one exact price and discount. To pause every full discount in a batch, list each distinct open pair with `pct` set to `100`. The [local list](#how-the-assistant-chooses) holds up to 64 pairs. A new price can still prompt a question. Remove an entry to reconsider it. Neither choice settles the [pricing rule](QUESTIONS.md#shop).
+
 ## Inspect an existing app
 
 **Check the counts first.** In a [combined checkout](../docs/handoffs/README.md#check-all-three-together), choose a trusted specification, a target and a saved report for the same revision. Use synthetic or authorized, sanitized data only.
@@ -813,6 +835,17 @@ Run `node ai/evaluate.mjs` to compare taking the first valid suggestion with rev
 In the second set, review avoided five repeats, three deferred questions and one unwanted interruption. It missed the reminder and put a full discount ahead of a rounding question the shop owner wanted first. These preferences are hypothetical. The exercise measures selection on saved replies. It cannot tell us how a model or real users would respond.
 
 Malformed JSON, a stale revision and an approval field are separate failures. None counts as silence. The exercise also measures each complete prompt in UTF-8 bytes, including the final newline, with a 512-byte test budget. Only the reviewed context goes to the prompt command.
+
+### Would a reminder at another price help?
+
+In each of five more batches, two fictional owners get the same suggestions. One wants a reminder at another price. The other wants quiet or a different question. For example, after pausing 100% off 249 cents, only one wants to discuss 251 cents. Run `node ai/evaluate.mjs` to score all ten preferences with [each choice](#pause-one-price-or-both).
+
+| Full discounts paused | Wanted reminders | Other wanted questions | Correct silences | Interruptions | Wrong question | Missed in silence |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| First price only | 5 | 0 | 0 | 3 | 2 | 0 |
+| Every listed price | 0 | 2 | 3 | 0 | 2 | 3 |
+
+An interruption (`noise`) means the owner wanted quiet. A wrong question (`lowerPriority`) means they wanted a different one. Pausing every listed price let two owners discuss rounding or no discount first. The same two questions displaced wanted reminders for two other owners. Reversing the replies changed no result. The shop prompt stayed at 509 UTF-8 bytes. Only the test sees the preferences. No model ran.
 
 ## Ask a question without sharing the app
 
