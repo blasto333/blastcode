@@ -636,7 +636,7 @@ fn generate_with_text(
         output.runtime(include_str!("slice.rs.template"));
     }
     if parser.builtins {
-        // Forward checked math failures only in CLI programs. Web hosts and
+        // Forward checked built-in failures only in CLI programs. Web hosts and
         // test reports keep the original helper location.
         let caller = if mode == Mode::Program {
             "#[track_caller]"

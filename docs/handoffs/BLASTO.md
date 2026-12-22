@@ -8,6 +8,20 @@ Start from a real job. A teacher taps **Check in one** as each person arrives fo
 
 The goal is a general-purpose language that is easy for people and small models to write and check. Keep one TypeScript-style syntax in `.blasto`. A developer types `function`, `const`, `let`, `return` and `console.log`. Blasto checks the program and emits Rust, then Rust builds native code or WebAssembly. The app needs no AI. No JavaScript execution backend, Node runtime for the CLI, old syntax, alternate grammar, or compatibility switch. Use reviewed JavaScript only for host integration and development tools.
 
+### Shorten a label
+
+[Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-blasto-shorten-label) · Local work based on `178d25ea03081a9687322f832765f1d1fac53e2b`. Spec and AI stayed at that base for these checks.
+
+Keep two letters of [Café](../language/syntax.md#shorten-a-label) starting at position 2 for `fé`. With a negative start or count, native and WASI command-line programs report `substr needs a nonnegative start and count in shorten at line 2, column 17`. That points to the first letter of `substr`. WASI can add a trap trace.
+
+The CLI passes the location to the existing check. The hook recognizes its fixed message without showing arguments. [Tests](../../tests/functions.mjs) cover an imported helper with CRLF, two calls on one line, a failed receiver or argument, Unicode, malformed inputs and negative positions in `slice`. A guard or `??` on a later `charAt` still handles only the missing letter.
+
+- Linux, Rust 1.88.0, Node 24.22.3 and Python 3.13.5. Passed `cargo build --release --offline --locked`, `cargo fmt --all -- --check`, `rustfmt --edition 2021 --check src/builtins.rs.template`, `cargo clippy --release --locked --offline --all-targets -- -D warnings`, `git diff --check` and 195 release tests (95 frontend and web, 3 list guidance, 13 modules, 26 syntax edits, 4 text and 54 selected CLI tests).
+- Passed `python3 -I tests/syntax.py --blasto target/release/blasto` (31 programs on both targets and 65 rejections), `node tests/streams.mjs target/release/blasto`, `node --check tests/functions.mjs` and [the arithmetic section](#take-apples-out-of-a-basket). Both Rattle test files passed (19 tests). `python3 -I verification/rattle/check.py --machine --blasto target/release/blasto` matched the direct release rebuilds and Linux instructions. The [checker](../../verification/rattle/check.py) rejected the previous hook and one extra byte. No AnTT proofs ran.
+- Separate release checks passed 248 calls per CLI target, including the guide, combining marks, multiline calls and both `i64` limits. Failing `blasto test --release --json` reports matched the base. A temporary exported route using `substr` produced byte-identical browser and Worker bundles to the base. Each Wasm module passed 38 direct calls through `tests/wasi.mjs`. After `node website/build-docs.mjs`, native and WASI rendered identical reference HTML. The generated adapters and full website test suite did not run.
+
+**For AI.** Both targets hid Reserve when a verified link was removed. Can an explanation distinguish a link left up after removal from one shown before verification? **For Spec.** Both checkers matched 30 examples in one folder with six fresh restaurant reports and the saved cart and greeting reports. Can a missing greeting leave a failed Reserve check visible? **Next for Blasto.** Print one apple for each box with `"🍎".repeat(n)`. Both targets printed two apples for 2 but named `input.rs` for −1. Point to `repeat` and keep the text size limit.
+
 ### Read a letter from a label
 
 [Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-blasto-label-letter) · Blasto, Spec and AI started at `165c09ff682d4aae17b50d0efb95c912fcb2e959`. These checks used both peers at that base.

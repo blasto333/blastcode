@@ -354,6 +354,26 @@ e
 
 **Source preview after 0.5.0.** Try `letter(0, 5)`. Native and WASI command-line programs report `string index out of bounds in letter at line 3, column 24`. That points to the `c` in `charAt`. To show a question mark for a missing letter, use `return names[slot].charAt(position) ?? "?";`. A missing box still stops at `[` on the same line. Check the box first if it might be missing.
 
+### Shorten a label
+
+The last two letters of Café are `fé`. Start at position 2, counting from zero, and keep two letters.
+
+```blasto
+function shorten(name: string, start: i64, count: i64): string {
+    return name.substr(start, count);
+}
+
+function main(): void {
+    console.log(shorten("Café", 2, 2));
+}
+```
+
+```output
+fé
+```
+
+**Source preview after 0.5.0.** Try `shorten("Café", 2, -1)`. Native and WASI command-line programs report `substr needs a nonnegative start and count in shorten at line 2, column 17`. That points to the `s` in `substr`. A count of zero gives an empty result. To count back from the end, `"Café".slice(-2, 4)` returns `"fé"`.
+
 ### Pass a list to a function
 
 A $4 sandwich, a $3 drink and a $2 cookie cost $9. Use [the same function](https://github.com/blasto333/blasto/blob/main/examples/prices.blasto) for a different order by changing the list.

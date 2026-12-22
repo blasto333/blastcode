@@ -172,7 +172,7 @@ fn blasto_text_range(value: &str, start: i64, end: i64) -> String {
     let first = offset(start);
     blasto_text_slice(value, first, (offset(end) - first).max(0))
 }
-
+// __BLASTO_CLI_CALLER__
 fn blasto_text_slice(value: impl AsRef<str>, start: i64, count: i64) -> String {
     let value = value.as_ref();
     assert!(

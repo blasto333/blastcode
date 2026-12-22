@@ -844,11 +844,15 @@ impl<'a> Parser<'a> {
             ));
         }
         args.insert(0, receiver);
-        Ok(format!(
+        let call = format!(
             "blasto_{}({})",
             entry.name.replace('.', "_"),
             args.join(", ")
-        ))
+        );
+        if method == "substr" {
+            return Ok(self.mark_operator(self.source.len() - start.len(), call));
+        }
+        Ok(call)
     }
 
     fn note_helper(&mut self, name: &str, offset: usize) {

@@ -719,6 +719,46 @@ function main(slot: u32, position: u32): void {
     [['', '0', '0', 'false'], 0, 'Missing ?'],
   ])
 
+  // A negative start or count points to the method in the imported helper.
+  source('private-short.blasto', `export function shorten(name: string, start: i64, count: i64): string {
+    return name.substr(start, count);
+}`.replaceAll('\n', '\r\n'))
+  source('short.blasto', `import { shorten } from "./private-short.blasto";
+function main(name: string, start: i64, count: i64): void {
+    console.log(shorten(name, start, count));
+}`)
+  checkCalculation('short', [
+    [['Café', '2', '2'], 0, 'fé'],
+    [['A🍵é', '1', maximum], 0, '🍵é'],
+    [['A🍵é', maximum, '1'], 0, ''],
+    [['Café', '2', '0'], 0, ''],
+    [['private-label', '-1', '2'], 1, 'substr needs a nonnegative start and count in shorten at line 2, column 17'],
+    [['Café', '2', '-1'], 1, 'substr needs a nonnegative start and count in shorten at line 2, column 17'],
+    [['', maximum, minimum], 1, 'substr needs a nonnegative start and count in shorten at line 2, column 17'],
+    [['Café', '-1'], 2, 'expected argument count: i64'],
+    [['Café', 'private-start', '2'], 2, 'expected argument start: i64'],
+    [['Café', '-1', '9223372036854775808'], 2, 'expected argument count: i64'],
+    [['Café', '2', '-1', 'private-extra'], 2, 'unexpected extra argument'],
+  ])
+
+  // A receiver and its arguments run before each call. Only charAt can be missing.
+  source('tag.blasto', `function main(name: string, slot: u32, start: i64, size: i64, count: i64, strict: boolean): void {
+    if (strict) { console.log("🍎 ", name.charAt(slot).substr(start, 1 / size).substr(0, count)); return; }
+    const c = name.substr(start, 1).charAt(0) ?? name.slice(-2, -1);
+    if (const letter = name.substr(0, count).charAt(0)) { console.log(letter, c); } else { console.log("Missing ", c); }
+}`)
+  checkCalculation('tag', [
+    [['Café', '3', '0', '1', '1', 'true'], 0, '🍎 é'],
+    [['Café', '4', '-1', '0', '-1', 'true'], 1, 'string index out of bounds in main at line 2, column 42'],
+    [['Café', '3', '-1', '0', '-1', 'true'], 1, 'division by zero in main at line 2, column 71'],
+    [['Café', '3', '-1', '1', '-1', 'true'], 1, 'substr needs a nonnegative start and count in main at line 2, column 55'],
+    [['Café', '3', '0', '1', '-1', 'true'], 1, 'substr needs a nonnegative start and count in main at line 2, column 79'],
+    [['Café', '4', '3', '0', '1', 'false'], 0, 'Cé'],
+    [['Café', '4', '4', '0', '0', 'false'], 0, 'Missing f'],
+    [['Café', '4', '-1', '0', '0', 'false'], 1, 'substr needs a nonnegative start and count in main at line 3, column 20'],
+    [['Café', '4', '4', '0', '-1', 'false'], 1, 'substr needs a nonnegative start and count in main at line 4, column 29'],
+  ])
+
   // A missing item can take a fallback. A checked subtraction fails first.
   source('private-shelf.blasto', `export function last(names: string[]): string {
     return names[names.length // - 10
@@ -793,6 +833,8 @@ function main(n: u32, saved: string): void {
     ['Math.abs(read(n))', 44, 'type-mismatch'],
     ['Math.clamp(n, 0, 2)', 30, 'slice-positions'],
     ['Math.clamp(1, 0, read(n))', 52, 'type-mismatch'],
+    ['"é".substr(n, 1)', 30, 'slice-positions'],
+    ['"é".substr(1, read(n))', 49, 'type-mismatch'],
     ['((n - 1) - 1)', 30, 'slice-positions'],
     ['read(n - 1)', 35, 'type-mismatch'],
     ['read(n + 1)', 35, 'type-mismatch'],
