@@ -20,7 +20,7 @@ const rules = [
 ];
 
 function spec(name) {
-  return fileURLToPath(new URL("../website/spec/" + name + ".json", import.meta.url));
+  return fileURLToPath(new URL("./website/" + name + ".json", import.meta.url));
 }
 
 function run(command, args) {

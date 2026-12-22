@@ -2,7 +2,7 @@
 
 Open [Actions → Release Blasto](https://github.com/blastoinc/blasto/actions/workflows/release.yml) and choose **Run workflow** on `main`. Enter the exact numeric version in [Cargo.toml](../../Cargo.toml), select a channel or `all`, and leave **Publish** unchecked to rehearse. Review the job summaries and the commit SHA. To publish, run it again on that same revision with **Publish** checked.
 
-The workflow is manual. Pushing code to GitHub does not publish to package registries. A rehearsal checks builds and registry state without publishing any versions, tags, website changes or pull requests. It cannot prove that external credentials will work. The owner’s WinGet run validates the existing public MSI on a disposable runner. The owner’s decision to sign or publish Windows files happens when starting the workflow.
+The workflow is manual. Pushing code to GitHub does not publish to package registries. A rehearsal checks builds and registry state without publishing any versions, tags or pull requests. It cannot prove that external credentials will work. The owner’s WinGet run validates the existing public MSI on a disposable runner. The owner’s decision to sign or publish Windows files happens when starting the workflow.
 
 ## Check Spec in the next release
 
@@ -16,7 +16,7 @@ Blasto 0.5.0 switches to TypeScript-style syntax. Before publishing, check the [
 2. For a staged release, publish `github` first to include Linux, macOS and signed Windows downloads. Verify the four downloads against `SHA256SUMS`. Choosing `windows` alone uses the same tag and leaves out Linux and macOS.
 3. Publish `crates`, `npm`, `docker` and `homebrew` from the same commit. Check each registry independently. The Homebrew change reaches users after the tap PR merges. If GitHub denies the workflow permission to open a PR, check the branch in the job summary. Confirm the reviewed source commit, version and digest, then open the PR manually with only `Formula/blasto.rb` changed.
 4. Run `winget` against the public signed installer. If the first Blasto package is still under review, the workflow links to the open PR and defers submission. Once Microsoft resolves it, review the outcome and rerun only `winget` for `0.5.0`. Confirm which version the catalog lists before announcing availability.
-5. Update installation instructions for verified channels and run `website` last. In an `all` run the website can deploy while the packages are still building.
+5. Update installation instructions for verified channels after publication. The private website repository handles deployment separately.
 
 ## Check the Windows installation
 
@@ -41,7 +41,6 @@ Open a new terminal and compare `blasto --version` with the catalog version.
 | `windows` | Requires the same signing environment as `github`. | Test, sign and publish only the x64 MSI, Windows ZIP and checksums on GitHub. This uses the version tag. Submit separately to WinGet. Other channels stay unchanged. |
 | `github` | Configure [individual Azure signing](../windows/SIGNING.md) and the protected environment. | Builds native archives, signs and tests the Windows EXE and MSI, substitutes the signed Windows ZIP, verifies checksums and creates a public versioned GitHub release. |
 | `winget` | Configure the [WinGet fork and submission token](../windows/WINGET.md). | Tests the signed public MSI, checks for existing submissions and opens one PR for Microsoft to review. It cannot approve the submission or accept a contributor agreement. |
-| `website` | Configure the [Cloudflare account token](../../website/README.md#publish-with-github-actions). | Rebuilds the three demos, checks the domain, deploys the website and verifies the live files. Check the displayed version and installation instructions before running. |
 
 Store credentials in [GitHub Actions secrets](https://github.com/blastoinc/blasto/settings/secrets/actions). The protected signing environment owns its Azure settings. Revoke temporary tokens when no longer needed. Use the caller filename `release.yml` for trusted publishing through the combined workflow. Running the standalone Cargo workflow via its own dispatch requires separate trust for `crates.yml` or a Cargo token.
 

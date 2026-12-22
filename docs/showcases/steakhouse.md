@@ -4,7 +4,7 @@ The owners of Alder & Ember, a high-end Wagyu steakhouse, post a photo in a loca
 
 Maya, a server, suggests a website. Neither owner has built one, so Maya looks into it and finds Blasto Vibe.
 
-<img src="../../website/public/vibe/dinner.jpg" width="230" alt="Sliced steak and a glass of red wine at a candlelit table">
+<img src="https://blasto.dev/vibe/dinner.jpg" width="230" alt="Sliced steak and a glass of red wine at a candlelit table">
 
 [This story](https://blasto.dev/blog/the-last-table/) follows the fictional restaurant through a year with [Blasto Vibe](../../PLAN.md#blasto-vibe). The workspace is a proposal. You can [try the rules offline](#try-the-source-preview) today.
 
@@ -48,7 +48,7 @@ Jo changes one menu in Blasto Vibe. The team checks the website and both apps be
 
 ## Try the source preview
 
-Switch **Tonight** to **Tomorrow** in the [story](https://blasto.dev/blog/the-last-table/). Both [menu previews](../../website/dining.blasto) should switch from charred asparagus ($16) to wild mushrooms ($18). The phone is an illustration on the page.
+Switch **Tonight** to **Tomorrow** in the [story](https://blasto.dev/blog/the-last-table/). Both menu previews should switch from charred asparagus ($16) to wild mushrooms ($18). The phone is an illustration on the page.
 
 From the repository root with Node 24, compare the [saved examples](../../ai/README.md#review-an-apps-services).
 
@@ -65,14 +65,6 @@ node ai/vibe.mjs shop develop
 
 The samples use fictional connections and handwritten replies. Blasto Vibe would give the AI only the details needed for the task. Secret values stay private. Group and account access would require an explicit link to the app.
 
-For the source preview after 0.5.0, use Rust 1.88 and the `wasm32-wasip1` target. Build from this checkout and run the [two rules](../../website/spec/README.md#check-the-reserve-link-and-a-private-build) and the separate [last-table example](../../website/test-steakhouse.mjs).
+For the source preview after 0.5.0, [check the saved restaurant reports](../../spec/README.md#include-the-restaurant). **Reserve** needs a verified link. A private build needs a connected account and the owner’s approval. The examples use yes or no inputs. They never contact a service, verify a real link, run a model or build an app.
 
-```sh
-cargo build --release --locked
-node website/test-growth.mjs
-node website/test-steakhouse.mjs
-```
-
-Blasto Spec checks eight examples on native and WASI. **Reserve** needs a verified link. A private build needs a connected account and the owner’s approval. The examples use yes or no inputs. They never contact a service, verify a real link, run a model or build an app.
-
-> **What about the last table?** The [three counts](../../website/spec/steakhouse.json) cover a single call. Two requests together return one confirmation. Two separate calls can each return one. The helper stores no bookings. [Testing simultaneous requests and retries](../../PLAN.md#test-the-last-table) remains future work.
+> **What about the last table?** The [three counts](../../spec/website/steakhouse.json) cover a single call. Two requests together return one confirmation. Two separate calls can each return one. The helper stores no bookings. [Testing simultaneous requests and retries](../../PLAN.md#test-the-last-table) remains future work.

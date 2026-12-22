@@ -8,6 +8,12 @@ The [optional Python adapter](.github/scripts/vcs_provider.py) defaults to GitHu
 
 Nine mocked adapter tests, the setup assertions and seven repair PR tests passed locally. Both YAML files parsed and the shell and Origin entry point passed syntax checks. Hosted runs, live API calls and the Rust 1.88 build remain unverified.
 
+## Separate the marketing website
+
+For PR #277, merging `0e7980e` kept all three conflicting files under `website/` deleted. Before this note, the non-website changes matched the patch from `main` exactly. The conflict marker scan, whitespace checks and JavaScript syntax checks passed. GitHub Actions will run the full checks.
+
+The site build and deployment moved out of the compiler workflows. The six rules now sit beside their saved reports in `spec/website/`. The workstream check still builds the tour programs on native and WASI. Local checks cover JavaScript syntax, fixture identity and workflow structure. The full Rust and Node suites await GitHub Actions.
+
 ## Run a small batch of local work
 
 The [VM kit](tools/Blasto-VM-Paced/HANDOFF.md#3-check-readiness-and-stop-for-the-owner) stops on a full page of 100 open PRs before filtering stream branches. A simulated GitHub response reproduced the missed stop. The updated test accepted a short page of 99 stream PRs and kept the queue on hold when one of those entries was a coordinator PR. The kit still checks the original runner hashes. The changes in [#248](https://github.com/blastoinc/blasto/pull/248) and [#250](https://github.com/blastoinc/blasto/pull/250) require a separate compatibility review before live use.

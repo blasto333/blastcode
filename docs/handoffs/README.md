@@ -2,7 +2,7 @@
 
 **[Set goals and check progress](PRIORITIES.md)** · [Language](BLASTO.md) · [Spec](SPEC.md) · [AI](AI.md) · [Pull requests](https://github.com/blastoinc/blasto/pulls)
 
-For a real project, start with the [draft spec for blasto.dev](../../website/spec/). It checks the cart in the browser and requests to the greeting service. [See the whole project](../../README.md) or [read the vision](../../GOALS.md). The class below is a small shared exercise.
+For a real project, start with the [draft spec for blasto.dev](../../spec/website/). It checks the cart in the browser and requests to the greeting service. [See the whole project](../../README.md) or [read the vision](../../GOALS.md). The class below is a small shared exercise.
 
 A teacher checks two people into a pottery class. The screen shows three seats left. A second tap by mistake? Tap **Undo**. Try five check-ins to fill the room. The count stays in your tab until you refresh.
 

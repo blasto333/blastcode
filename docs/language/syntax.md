@@ -1854,7 +1854,7 @@ function main(): void {
 </header>
 ```
 
-[Blasto’s homepage](https://github.com/blastoinc/blasto/blob/main/website/home.blasto) uses the same tools. Run `target/release/blasto website/home.blasto` from the checkout to see the complete HTML. The build saves that output as a static page.
+Run `target/release/blasto examples/shops.blasto` from the checkout to see the HTML for a list of shops.
 
 ### Split text into a list
 

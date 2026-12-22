@@ -16,11 +16,11 @@ The check prints `{"ok":true}`. The program prints `Hello, Blasto!`. Use a new d
 
 ## Check a spec offline
 
-**Source preview after 0.5.0.** A shop expects three $5 items to cost $15 and an empty cart to cost $0. A spec records rules like these as examples with the answers you expect. From the repository root, check the four examples in the [website cart spec](https://github.com/blastoinc/blasto/blob/main/website/spec/cart.json).
+**Source preview after 0.5.0.** A shop expects three $5 items to cost $15 and an empty cart to cost $0. A spec records rules like these as examples with the answers you expect. From the repository root, check the four examples in the [website cart spec](https://github.com/blastoinc/blasto/blob/main/spec/website/cart.json).
 
 ```sh
 cargo build --release --locked
-target/release/blasto spec check website/spec/cart.json
+target/release/blasto spec check spec/website/cart.json
 ```
 
 Expect `{"examples":4,"state":"valid"}`. That checks the rules file. To check an app, measure it separately and give Blasto the results. The app can use any programming language.
@@ -30,7 +30,7 @@ Try a saved report from a Python app for a pottery class. The teacher expects fi
 Use `--also FILE` for each additional rule, up to eight trusted single-call specs in all (versions 1–3). Try the two rules for this website.
 
 ```sh
-target/release/blasto spec check website/spec/cart.json --also website/spec/greeting.json
+target/release/blasto spec check spec/website/cart.json --also spec/website/greeting.json
 ```
 
 Expect `valid` with all eight examples listed as `skipped`. To check [both sample reports](https://github.com/blastoinc/blasto/tree/main/spec#check-both-website-rules-together), add `--results REPORT --target ID` after each file. Each rule lists the examples that passed, failed or were skipped. For a longer example, [check three shop rules](https://github.com/blastoinc/blasto/tree/main/spec#check-three-shop-rules) with a separate report for each.
@@ -299,7 +299,7 @@ For agents, check `ok` and the schema `blasto.builtins.v1`. Look up a `name` in 
 Run these commands from the repository root after building the compiler. They work locally without an AI model.
 
 - List the functions in a PHP file with `target/release/blasto import php examples/migration/tickets.php --list`. [Select just one](https://blasto.dev/docs/migration.md) with `--function admission`.
-- Render the [homepage](https://github.com/blastoinc/blasto/blob/main/website/home.blasto) with `target/release/blasto website/home.blasto`. See [the syntax guide](https://blasto.dev/docs/syntax.md) for HTML, JSON and string functions. Use `target/release/blasto --licenses` to see the compiler and dependency notices.
+- Render the [shop list](https://github.com/blastoinc/blasto/blob/main/examples/shops.blasto) with `target/release/blasto examples/shops.blasto`. See [the syntax guide](https://blasto.dev/docs/syntax.md) for HTML, JSON and string functions. Use `target/release/blasto --licenses` to see the compiler and dependency notices.
 - To [find a function across files](https://blasto.dev/docs/#find-a-function-in-a-project), run `target/release/blasto map examples/shopping --find grocery --json`. Add `--source` for its code or `--notes` for its project rules.
 - Before editing, [find callers, web routes and tests](https://blasto.dev/docs/documentation.md) with `target/release/blasto doc examples/tickets.blasto --affected seats`. This lists possible uses without running them.
 - [Check examples in comments](https://blasto.dev/docs/example-tests.md) with `target/release/blasto test tickets.blasto --doc` after saving the linked example. Run ordinary tests separately.

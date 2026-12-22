@@ -17,9 +17,9 @@ Cloudflare delivers the files. The browser handles the buttons and video control
 Open the [live example](https://blasto.dev/cloudflare/) and select **Run on Cloudflare**. Try it again a few seconds later. The server clock changes even if the greeting stays the same.
 
 1. Your browser requests `GET /api/greeting`. There is no form to fill out.
-2. [The Worker](../website/edge.mjs) reads the current hour in UTC. Only that number goes to the [Blasto function](../website/greeting.blasto) running as WebAssembly.
+2. The Worker reads the current hour in UTC. Only that number goes to the Blasto function running as WebAssembly.
 3. Blasto chooses morning, afternoon or evening. The Worker returns JSON with the greeting, server time and a Cloudflare data center code when available.
-4. [JavaScript](../website/public/cloudflare/guide.js) puts the reply into the page without reloading. The browser calls this live page structure the DOM. The WebAssembly program never edits it directly.
+4. [JavaScript](https://blasto.dev/cloudflare/guide.js) puts the reply into the page without reloading. The browser calls this live page structure the DOM. The WebAssembly program never edits it directly.
 
 ## How a .blasto file becomes a page
 
@@ -38,11 +38,11 @@ function main(): void {
 <h1>Tea &amp; Cake</h1>
 ```
 
-That output is HTML. The browser reads `&amp;` and displays **&**. The [real homepage](../website/home.blasto) uses the same idea for package names and other repeated text.
+That output is HTML. The browser reads `&amp;` and displays **&**. The real homepage uses the same idea for package names and other repeated text.
 
-1. **Build.** [GitHub Actions](../.github/workflows/website.yml) builds the Blasto compiler. The [site builder](../website/build-docs.mjs) runs `website/home.blasto`. Blasto translates it to Rust, Rust compiles it, and the resulting program prints the page.
-2. **Check.** The builder saves the output as `website/public/index.html`. [Tests](../website/test-docs.mjs) run the same program as WebAssembly and check that it prints identical HTML.
-3. **Publish.** With publishing enabled, [the deploy script](../website/deploy.mjs) uses Cloudflare’s Wrangler tool to upload the [public folder](../website/wrangler.jsonc). The workflow then [checks the live files](../website/verify-live.mjs).
+1. **Build.** The private website repository builds the Blasto program that prints the homepage.
+2. **Check.** The site tests compare the HTML from native and WebAssembly builds.
+3. **Publish.** The site deploys the finished files to Cloudflare separately from compiler releases.
 4. **Visit.** Cloudflare sends the finished page to the browser. A visit needs no Blasto compiler, Rust installation or running copy of `home.blasto`.
 
 ## How does JavaScript call Blasto?
@@ -70,7 +70,7 @@ Yes. The same [price rule](../examples/browser/server/quote.blasto) works with a
 
 **Yes, for the demos.** WebAssembly, often called Wasm, is a format for a compiled program. Where it runs depends on who loads it.
 
-- **A Web Worker runs in your browser.** The [demo builder](../website/build-demos.mjs) compiles the greeting, seats and cart examples ahead of time. Clicking **Run** starts a [browser worker](../website/demo-worker.js) with the selected program. It takes your inputs and returns text. It cannot read your files, access the page or make network requests. Visitors can change the inputs. Only the three reviewed programs can run.
+- **A Web Worker runs in your browser.** The demo builder compiles the greeting, seats and cart examples ahead of time. Clicking **Run** starts a browser worker with the selected program. It takes your inputs and returns text. It cannot read your files, access the page or make network requests. Visitors can change the inputs. Only the three reviewed programs can run.
 - **A Cloudflare Worker runs on Cloudflare’s servers.** Blasto builds a Wasm program and a small JavaScript file that handles web requests. The handler checks inputs, calls the Blasto function marked `@GET` and sends back JSON.
 
 ## Which code does the math?
@@ -91,7 +91,7 @@ function main(): void {
 15
 ```
 
-In the browser, [app.js](../website/public/app.js) reads the two fields. These two lines show how it runs the selected program and updates the result. The full code also checks for changes while the program is running.
+In the browser, [app.js](https://blasto.dev/app.js) reads the two fields. These two lines show how it runs the selected program and updates the result. The full code also checks for changes while the program is running.
 
 ```js
 const output = await runDemo(slug, args);
@@ -114,14 +114,4 @@ The [same cart file](../examples/migration/cart.blasto) can run in three places.
 
 ## See the page build for yourself
 
-Follow the [build setup](../README.md#install-from-source), then run these commands from the root of the current checkout. The homepage, [daily updates](../website/updates.blasto), [blog](../website/blog.blasto), language guide, contact page and Cloudflare guide share a [navigation function](../website/navigation.blasto) using the local import preview after 0.5.0. Even the [missing page](../website/missing.blasto) is a Blasto program.
-
-The first story starts as plain text in a local Cloudflare D1 database. [Pull the story with Blasto](../website/README.md#build-the-blog-from-local-d1), review the exported copy and compile it to two static pages. Cloudflare can then serve the article without a database call. This preview uses no hosted D1 database.
-
-```sh
-cargo build --release --locked
-target/release/blasto test website/home.blasto
-target/release/blasto website/home.blasto
-```
-
-The last command prints the HTML in your terminal. To include the styles, demos and documentation, follow the [local website guide](../website/README.md#build-the-demos-and-documentation). These commands leave the live site alone.
+Follow the [build setup](../README.md#install-from-source), then run `target/release/blasto examples/shops.blasto`. The program prints a list in HTML and escapes the ampersand in Tea & Cake.

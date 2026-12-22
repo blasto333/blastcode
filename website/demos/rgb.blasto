@@ -1,8 +1,0 @@
-// Average red, green and blue to get a shade of gray.
-function gray(red: u8, green: u8, blue: u8): u16 {
-    return (u16(red) + u16(green) + u16(blue)) / 3;
-}
-
-function main(): void {
-    console.log(gray(255, 96, 33));
-}

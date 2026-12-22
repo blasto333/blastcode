@@ -262,7 +262,7 @@ test("price lookup, discount and cart total give the same results separately and
 
 test("two browser reports for the same cart rule agree with the individual checks", () => {
   const cart = read("website/cart-results.json");
-  const rule = file => ["../website/spec/cart.json", "--results", file, "--target", "blasto-browser"];
+  const rule = file => ["website/cart.json", "--results", file, "--target", "blasto-browser"];
   const offline = rule("website/cart-results.json");
   cart.results[1].actual = 1;
   const browser = rule(write(cart, "private-browser.json"));
@@ -281,13 +281,13 @@ test("two browser reports for the same cart rule agree with the individual check
 });
 
 function website(name, file, target) {
-  return ["../website/spec/" + name + ".json", "--results", file, "--target", target];
+  return ["website/" + name + ".json", "--results", file, "--target", target];
 }
 
 test("tour seats, cart totals and greetings agree alone and together", () => {
   const cart = website("cart", "website/cart-results.json", "blasto-browser");
   const greeting = website("greeting", "website/greeting-results.json", "blasto-worker");
-  const partial = together(2, cart, greeting, ["../website/spec/tour.json"]);
+  const partial = together(2, cart, greeting, ["website/tour.json"]);
   assert.deepEqual(partial[2].skipped, ["one-guide", "two-guides", "guests-only"]);
   for (const target of ["blasto-native", "blasto-wasi"]) {
     const file = "website/tour-" + target + ".json";
@@ -541,7 +541,7 @@ test("two website runs show a corrected free item and a failed visit despite a s
 });
 
 function greetingDraft(changes, ...messages) {
-  const baseline = "../website/spec/greeting.json";
+  const baseline = "website/greeting.json";
   const draft = write({ ...read(baseline), ...changes }, "private-draft.json");
   const cart = read("website/cart-results.json");
   cart.results.find(row => row.id === "free").actual = 1;
@@ -601,13 +601,13 @@ test("a revised greeting skips both old reports but keeps both carts and still n
 });
 
 test("a wider request limit skips both greetings at the same revision and still needs review", () => {
-  const { inputs } = read("../website/spec/greeting.json");
+  const { inputs } = read("website/greeting.json");
   inputs.request.max = 5;
   checkStaleGreetings({ inputs }, "Changed input request from 1 through 4 request_id to 1 through 5 request_id.");
 });
 
 test("changing only the expected visit status reverses which greeting passes but still needs review", () => {
-  const { examples } = read("../website/spec/greeting.json");
+  const { examples } = read("website/greeting.json");
   examples.find(row => row.id === "visit").expected = 503;
   const { baseline, review, rules, original } = greetingDraft({ examples },
     "Changed example visit from (request=1 → 200) to (request=1 → 503).");
@@ -628,7 +628,7 @@ test("changing only the expected visit status reverses which greeting passes but
 });
 
 test("rewording the visit rule leaves both runs unchanged and needs review without quoting the rule", () => {
-  const { examples } = read("../website/spec/greeting.json");
+  const { examples } = read("website/greeting.json");
   const visit = examples.find(row => row.id === "visit");
   visit.rule = "A normal GET request returns HTTP 200.";
   const { baseline, review, rules, original } = greetingDraft({ examples }, "Changed rule text for example visit.");
@@ -651,7 +651,7 @@ test("rewording the visit rule leaves both runs unchanged and needs review witho
 });
 
 test("renaming visit skips both old greeting reports and needs review as a removal and addition", () => {
-  const { examples } = read("../website/spec/greeting.json");
+  const { examples } = read("website/greeting.json");
   examples.find(row => row.id === "visit").id = "welcome";
   const { baseline, review, rules, original } = greetingDraft({ examples },
     "Removed visit (request=1 → 200).", "Added welcome (request=1 → 200).");
@@ -781,7 +781,7 @@ test("a missing cart price and an omitted greeting leave both tour failures visi
   assert.equal(free.actual, 0);
   delete free.inputs.price;
   const cart = website("cart", write(report, "private-cart.json"), "blasto-browser");
-  const greeting = ["../website/spec/greeting.json"];
+  const greeting = ["website/greeting.json"];
   assert.deepEqual(run(1, ...cart), { state: "invalid", message: "Missing input price for example free." });
   assert.deepEqual(run(0, ...greeting), { state: "valid", examples: 4 });
 
@@ -933,7 +933,7 @@ test("inconsistent guide counts stop measurement without a partial report", () =
 
 function websiteDrafts() {
   const files = ["cart", "greeting", "growth-reserve", "growth-build", "steakhouse"]
-    .map(name => "../website/spec/" + name + ".json");
+    .map(name => "website/" + name + ".json");
   const plans = files.map(file => run(0, file, "--plan"));
 
   // Synthetic restaurant reports use answer-free plans. No site or account is needed.

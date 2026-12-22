@@ -8,7 +8,7 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import { checkRiders } from "../spec/check-riders.mjs";
-import { riderReports } from "../website/test-tour.mjs";
+import { riderReports } from "../spec/website/test-tour.mjs";
 import { compile } from "../tests/contract/targets.mjs";
 import { checkCatalog } from "./check-catalog.mjs";
 import { checkFocus } from "./check-focus.mjs";
