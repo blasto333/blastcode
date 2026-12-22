@@ -10,6 +10,10 @@ In an earlier run on Linux with Python 3.12, 17 offline tests passed. These incl
 
 ## Follow one business rule from question to repair
 
+In the [Reserve comparison](ai/README.md#check-both-reserve-reports), native showed a link before verification and WASI hid a verified link. The explanation names both failures and skips only the target whose report is missing or invalid. All eight offline AI suites and both restaurant tests passed with the changes on base `178d25e`. A separate check covered 529 synthetic pairs. Fresh runs matched all eight Reserve examples. No model ran or link opened. The owner still checks the destination.
+
+The [installation plan](PLAN.md#11-installation-and-package-manager-rollout) now points to the published 0.5.0 release. The local release build created, checked and built the sample project. Running it printed `Hello, Blasto!`. WinGet verification remains separate.
+
 On `165c09f`, [checking both confirmation reports](ai/README.md#check-both-confirmation-reports) identified two failures when neither version confirmed the last table. Correcting one kept the other failure visible. A missing or invalid report skipped only its three examples. All eight offline AI suites passed with the local changes. A separate replay checked 225 pairs with reversed rows and a failed test build. Fresh native and WASI runs matched all six counts. No model ran or booking changed.
 
 In the [restaurant build comparison](ai/README.md#check-both-restaurant-builds-together), native allowed a test build before approval and the WASI report was missing. The explanation names the failed `pending` example and the skipped target. A bad final input withholds only that target’s results. All eight offline AI suites and the restaurant growth test passed on `4ced36b` with the local changes. A separate replay covered 361 pairs without exposing private text. Fresh native and WASI measurements matched all eight build examples, even when a separate confirmation example failed in a copy. No model ran or approval changed.

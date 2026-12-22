@@ -10,6 +10,22 @@ The [homepage](../../website/home.blasto) follows the same trip as the repair wa
 
 **Week of December 21.** [The Reserve button works. Which restaurant did you book?](https://blasto.dev/blog/reserve-button/) returns to Jo’s fictional steakhouse. It connects the choices from [#158](https://github.com/blasto333/blasto/pull/158) with the missed check in [#227](https://github.com/blasto333/blasto/pull/227). The reviewed local D1 export used key `reserve-destination-v1`. Native and WASI HTML matched. Checked the index, article and source links at 360 and 1440 pixels. [Website run 50933250238](https://github.com/blasto333/blasto/actions/runs/50933250238) published the [follow-up](../../website/blog/posts/2026-12-21-reserve-button.json) from `1f15dcd`. The live article counts as this week’s post.
 
+### Which version hid a verified Reserve link?
+
+[Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-ai-compare-reserve) · Blasto and Spec at base `178d25ea03081a9687322f832765f1d1fac53e2b`.
+
+Run `node ai/explain.mjs --check-reserve ai/restaurant --target both`. In the [exercise](../../ai/README.md#check-both-reserve-reports), the native example shows Reserve too soon (`unchecked`). The sample folder has no WASI report (exit 1). In a synthetic copy, WASI hides a verified link (`ready`). Both failures appear (exit 4). A stale input or swapped target skips all four examples in that report. The [explanation](../../ai/website-comparison.mjs) uses fixed wording from this checkout and the Reserve results from [Spec’s folder summary](../../spec/README.md#check-all-six-restaurant-reports-together). Saved reports cannot establish which app ran. The owner still needs to check the destination.
+
+Both Spec checkers agreed on the walkthrough from a missing WASI report through the two mistakes and each correction (exits 1, 4, 4 and 0). In a separate copy, the native build failed `disconnected` and `pending`. With WASI confirmations in both files, native skipped three confirmation examples and WASI failed `two`. All eight Reserve examples still matched.
+
+On Linux with Node 24.22.3 and the local release build, `node ai/test-explain.mjs`, `node ai/test.mjs`, `node ai/test-define.mjs`, `node ai/evaluate.mjs`, `node ai/test-steps.mjs`, `node ai/test-inspect.mjs`, `node ai/test-tour.mjs`, `node ai/test-vibe.mjs`, `node website/test-growth.mjs`, `node website/test-steakhouse.mjs` and `git diff --check` passed. Fresh native and WASI measurements matched all eight Reserve examples. A replay with reversed rows and a failed test build checked 256 valid pairs and 273 with missing or invalid evidence. Paths and private text stayed out of the explanation. The combined workstream and full website docs checks await CI.
+
+The [question review](../../ai/evaluate.mjs) matched 10 of 12 separate synthetic tasks. It asked four useful questions, stayed quiet six times, missed one question and chose a lower priority once. Prompts for the class, shop and catalog used 463, 509 and 506 UTF-8 bytes.
+
+In a fresh `ai/propose.mjs` trial with saved replies, two fictional shop owners wanted different questions first for a 935-cent order. One wanted to discuss rounding at 30% off and the other wanted to discuss 100% off. The review picked 100% both times. Deferring either suggestion let the other through. Deferring both kept it quiet. Across five trials that gave three wanted questions, one correct silence and one lower priority. The prompt used 509 UTF-8 bytes. No model ran.
+
+**For Blasto.** Can a fresh measurement distinguish removing a verified link from adding a new one that still needs review? **For Spec.** Can a failed `disconnected` example stay visible when the confirmation files are swapped? **Next for AI.** Explain the three restaurant rules together from one check. Keep the failed rule and target visible when another report is missing. Leave decisions with the owner.
+
 ### Which version missed the last table?
 
 [Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-ai-compare-confirmations) · Tested offline with Blasto and Spec at `165c09ff682d4aae17b50d0efb95c912fcb2e959`.

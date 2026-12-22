@@ -178,13 +178,16 @@ function invalidRestaurantReports(report, swapped, field) {
   ];
 }
 
-function checkRestaurantPair(complete, { flag, suffix, field, failed, matched, skipped, owner, otherSuffix }) {
+function checkRestaurantPair(complete, {
+  flag, suffix, field, failed, matched, skipped, owner, otherSuffix, wasiValues = {}, wasiFailed = failed,
+}) {
   const firstFile = "blasto-native" + suffix + ".json";
   const secondFile = "blasto-wasi" + suffix + ".json";
   const native = fixture("restaurant/blasto-native" + suffix);
-  const wasi = { ...native, target: "blasto-wasi" };
+  const wasi = { ...change(native, wasiValues), target: "blasto-wasi" };
   const other = "blasto-native" + otherSuffix;
-  const unrelated = { [other + ".json"]: fixture("restaurant/" + other) };
+  const otherReport = fixture("restaurant/" + other);
+  const unrelated = { [other + ".json"]: otherReport };
   function check(status, folder, left, right) {
     const run = runCommand(status, cli, flag, folder, "--target", "both");
     assert.equal(run.stderr, "");
@@ -203,31 +206,31 @@ function checkRestaurantPair(complete, { flag, suffix, field, failed, matched, s
   check(0, fullGroup(0), matched, matched);
   check(4, fullGroup(4, { [firstFile]: native }), failed, matched);
   check(0, fullGroup(4, unrelated), matched, matched);
-  check(4, fullGroup(4, { ...unrelated, [firstFile]: native, [secondFile]: wasi }), failed, failed);
+  check(4, fullGroup(4, { ...unrelated, [firstFile]: native, [secondFile]: wasi }), failed, wasiFailed);
   check(1, fullGroup(1, { ...unrelated, [firstFile]: wasi, [secondFile]: native }), skipped, skipped);
   check(1, fullGroup(1, { ...unrelated, [firstFile]: native, [secondFile]: native }), failed, skipped);
-  check(1, fullGroup(1, { ...unrelated, [firstFile]: wasi, [secondFile]: wasi }), skipped, failed);
+  check(1, fullGroup(1, { ...unrelated, [firstFile]: wasi, [secondFile]: wasi }), skipped, wasiFailed);
 
   function pair(status, first, second, left, right) {
     const folder = saveReports({
       [firstFile]: first,
       [secondFile]: second,
-      "blasto-native-reserve.json": fixture("restaurant/blasto-native-reserve"),
+      ...unrelated,
       ["blasto-wasi" + otherSuffix + ".json"]: "{" + secret,
     });
     check(status, folder, left, right);
   }
   pair(0, complete[firstFile], complete[secondFile], matched, matched);
   pair(4, native, complete[secondFile], failed, matched);
-  pair(4, complete[firstFile], wasi, matched, failed);
-  pair(4, native, { ...wasi, results: wasi.results.toReversed() }, failed, failed);
+  pair(4, complete[firstFile], wasi, matched, wasiFailed);
+  pair(4, native, { ...wasi, results: wasi.results.toReversed() }, failed, wasiFailed);
   pair(1, complete[firstFile], undefined, matched, skipped);
   pair(1, undefined, complete[secondFile], skipped, matched);
   pair(1, undefined, undefined, skipped, skipped);
   for (const report of [native, wasi]) {
-    const reserve = { ...fixture("restaurant/blasto-native-reserve"), target: report.target };
-    for (const invalid of invalidRestaurantReports(report, reserve, field)) {
-      if (report === native) pair(1, invalid, wasi, skipped, failed);
+    const swapped = { ...otherReport, target: report.target };
+    for (const invalid of invalidRestaurantReports(report, swapped, field)) {
+      if (report === native) pair(1, invalid, wasi, skipped, wasiFailed);
       else pair(1, native, invalid, failed, skipped);
     }
   }
@@ -326,7 +329,13 @@ function checkRestaurant() {
     invoke(1, flag, cwd, "--target", secret);
     invoke(1, flag, cwd, "--target", "blasto-native", secret);
   }
-  invoke(1, "--check-reserve", cwd, "--target", "both");
+  checkRestaurantPair(complete, {
+    flag: "--check-reserve", suffix: "-reserve", otherSuffix: "-build", field: "verified", failed: unchecked, owner: verify,
+    wasiValues: { unchecked: 0, ready: 0 },
+    wasiFailed: "Failed (ready) · The example hid Reserve despite a verified link.\n",
+    matched: "The report matches all four Reserve examples.\n",
+    skipped: "Skipped all four Reserve examples. Check the report and target.\n",
+  });
   checkRestaurantPair(complete, {
     flag: "--check-build", suffix: "-build", otherSuffix: "", field: "approved", failed: pending, owner,
     matched: "The report matches all four restaurant test build examples.\n",
