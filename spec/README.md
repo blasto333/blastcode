@@ -431,6 +431,20 @@ Set `reports` to a fresh copy of the folder. Repeat [the same command](#check-al
 3. In the restored file, try 2 confirmations for `two`. That exceeds the limit of 1. All three examples in that file are skipped. The other two failures remain visible (exit 1). A missing file or a stale input such as 1 request for `two` has the same effect.
 4. Restore both confirmation files. Only `pending` fails (exit 4). Restore the build report for 30 passes (exit 0).
 
+#### What if the confirmation files get swapped?
+
+Start with a fresh copy of the eight reports. In `blasto-wasi.json`, set `actual` for `two` to 0. In `blasto-wasi-build.json`, set `actual` for `pending` to 1. Save a copy of both confirmation files outside the folder **after** making these edits.
+
+Repeat [the folder check](#check-all-six-restaurant-reports-together) with `--restaurant both` after each step. Leave the target names inside the files alone.
+
+| Step | Native confirmations | WASI confirmations | Exit |
+| --- | --- | --- | --- |
+| Swap the names of `blasto-native.json` and `blasto-wasi.json` | 3 skipped | 3 skipped | 1 |
+| Copy back just the saved `blasto-wasi.json` | 3 skipped | 2 pass, `two` fails | 1 |
+| Copy back the saved `blasto-native.json` too | 3 pass | 2 pass, `two` fails | 4 |
+
+The WASI build still fails `pending` at every step. After the second step both files contain the same WASI results. The checker accepts them only in `blasto-wasi.json`. A matching target name alone cannot prove which program ran.
+
 ### Check both restaurant test builds
 
 Did either version allow a private build too soon? Use the [saved restaurant reports](#include-the-restaurant) to check the same rule twice.

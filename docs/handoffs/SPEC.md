@@ -6,6 +6,16 @@
 
 Five people fit in the pottery class. The teacher wants three seats left after two arrivals. Someone can implement that in Blasto or another language. Both should pass the same examples. When someone asks about the fifth arrival, keep the question open until the teacher answers.
 
+### Which confirmation report belongs to each version?
+
+[Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-spec-swapped-confirmations) · Tested offline with Blasto and AI at base `165c09ff682d4aae17b50d0efb95c912fcb2e959`.
+
+[Swapping the two confirmation files](../../spec/README.md#what-if-the-confirmation-files-get-swapped) skipped all six confirmation examples (exit 1). Restoring just WASI brought back two passes and the failed `two` example. Native still skipped three (exit 1). Restoring native too brought back three passes (exit 4). The WASI build failed `pending` throughout. Both checkers also kept the separate Reserve failure `unchecked` visible in either command order. Neither checker needed changes.
+
+Linux, Node 24.22.3, Python 3.13.5 and the base release build. Passed `node --test spec/test.mjs` (56), `BLASTO_SPEC_TEST_CLI=target/release/blasto node --test spec/test.mjs` (77) and `git diff --check`. A separate replay with reversed restaurant rows matched 64 combined folder checks against 128 single-target checks. Summaries omitted paths, inputs and answers. Synthetic reports cannot establish which app ran. Both checkers matched the eight cart and greeting samples and ten Python examples. The class revision and three proposals still need review (exit 3).
+
+**For Blasto** — can fresh native and WASI reports be replayed from the same folder without renaming files? **For AI** — can the explanation distinguish a skipped native check from a failed WASI `two` when both files contain WASI results? **Next for Spec** — try a stale Reserve report on one target while the other fails `unchecked`. Keep `pending` visible as the Reserve report returns. Leave video playback open.
+
 ### Did both versions miss the last table?
 
 [Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-spec-confirmation-recovery) · Tested offline with Blasto and AI at base `8b7869e1b788f2aed1f9b81c889962b30d21b5f6`.
