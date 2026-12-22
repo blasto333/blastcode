@@ -1,6 +1,6 @@
 # Can a small model read a sign and write a program?
 
-> Historical study using earlier syntax. See the [current language comparison](typescript/) and [current examples](evaluation/) for new runs. Use the [original snapshot](https://github.com/blasto333/blasto/tree/2c0977c/benchmarks/open-model) for historical commands.
+> Historical study using earlier syntax. See the [current language comparison](typescript/) and [current examples](evaluation/) for new runs. Use the [original snapshot](https://github.com/blastoinc/blasto/tree/2c0977c/benchmarks/open-model) for historical commands.
 
 A sign should say `WEST exit`. Qwen guessed `WEST EXIT` with the public guide and just `EXIT` with the reading guide. We checked spaces, capitalization and every line exactly.
 
@@ -49,7 +49,7 @@ A complete answer must finish, pass every case, accept the requested types in or
 
 Two authors prepared separate reading and writing evaluations. Three other authors prepared [192 training programs](focus-train.json), each with three inputs. We used 48 patterns with four variations each. The resulting 576 training pairs share language features. They are not 576 independent programs. We removed exact source overlaps before training and verified all 768 reference cases on both targets. The checks cannot rule out similar logic expressed in different words.
 
-We pinned the tasks, guides, training code and prompt generator before generation. The baseline used only the [public guide as of #75](contexts/compose-public.txt) and the task. We used Qwen2.5-Coder-1.5B-Instruct Q4_K_M, llama.cpp b8076, one CPU slot, four threads, 4,096 context tokens, temperature 0, seed 42 and one answer per task and configuration. The limits were 64 answer tokens for reading and 384 for writing. Reading permits one optional final newline. We reviewed all 96 writing replies and nine changed copies before executing them. All six writing score files and all suggested copies matched when checked again with [the reviewed compiler](https://github.com/blasto333/blasto/commit/3dc667b3c822b739bb5e9be66f89d56e533d94a6).
+We pinned the tasks, guides, training code and prompt generator before generation. The baseline used only the [public guide as of #75](contexts/compose-public.txt) and the task. We used Qwen2.5-Coder-1.5B-Instruct Q4_K_M, llama.cpp b8076, one CPU slot, four threads, 4,096 context tokens, temperature 0, seed 42 and one answer per task and configuration. The limits were 64 answer tokens for reading and 384 for writing. Reading permits one optional final newline. We reviewed all 96 writing replies and nine changed copies before executing them. All six writing score files and all suggested copies matched when checked again with [the reviewed compiler](https://github.com/blastoinc/blasto/commit/3dc667b3c822b739bb5e9be66f89d56e533d94a6).
 
 This is one model and a small sample. The [earlier round](CARDS.md) used different tasks. Compare configurations within each round. The goal is at least 26 out of 32 on each skill, repeated on fresh programs.
 
@@ -69,7 +69,7 @@ diff -u "$b/focus-results.json" "$work/report.json"
 
 ## Train and repeat locally
 
-Follow the [pinned training setup](EXPERIMENTS.md#how-we-tested-lora) for the full checkpoint in `base` and the [inference setup](README.md#how-to-repeat-the-run) for the smaller Q4_K_M file. Use a source build with the compiler changes in [#77](https://github.com/blasto333/blasto/pull/77). Review the reference programs before running them. Keep the experiment on a disposable machine without private data, credentials or external network access.
+Follow the [pinned training setup](EXPERIMENTS.md#how-we-tested-lora) for the full checkpoint in `base` and the [inference setup](README.md#how-to-repeat-the-run) for the smaller Q4_K_M file. Use a source build with the compiler changes in [#77](https://github.com/blastoinc/blasto/pull/77). Review the reference programs before running them. Keep the experiment on a disposable machine without private data, credentials or external network access.
 
 ```bash
 set -e

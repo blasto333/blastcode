@@ -1,6 +1,6 @@
 # How much can a small model do with a short guide?
 
-> Historical study using earlier syntax. See the [current language comparison](../typescript/) and [current examples](../evaluation/) for new runs. Use the [original snapshot](https://github.com/blasto333/blasto/tree/2c0977c/benchmarks/open-model) for historical commands.
+> Historical study using earlier syntax. See the [current language comparison](../typescript/) and [current examples](../evaluation/) for new runs. Use the [original snapshot](https://github.com/blastoinc/blasto/tree/2c0977c/benchmarks/open-model) for historical commands.
 
 **Four examples saved 84% of the input tokens for writing. Both guides led to six working programs in 48 attempts.** The shorter guide solved five problems that the public guide missed and lost five others. Choose it to save space. Keep testing what the program actually does.
 
@@ -10,7 +10,7 @@ For example, ask for one line per lap, followed by `Finish`. If the runner has d
 
 ## Results on fresh programs
 
-Two authors independently prepared [eight reading questions](read.json) and [eight writing requests](write.json). We froze the [protocol](protocol.json) in [0b679f7](https://github.com/blasto333/blasto/commit/0b679f733da415680da39246f80958c5e71a8b57) before asking any model. Each row below uses the same 8 tasks × 6 models. That gives 48 attempts per skill, with only eight distinct questions. These programs are separate from the original syntax tests.
+Two authors independently prepared [eight reading questions](read.json) and [eight writing requests](write.json). We froze the [protocol](protocol.json) in [0b679f7](https://github.com/blastoinc/blasto/commit/0b679f733da415680da39246f80958c5e71a8b57) before asking any model. Each row below uses the same 8 tasks × 6 models. That gives 48 attempts per skill, with only eight distinct questions. These programs are separate from the original syntax tests.
 
 | Reading | Exact answers | Prompt tokens | Answer tokens |
 | --- | ---: | ---: | ---: |
@@ -58,7 +58,7 @@ python3 -IB report.py > /tmp/compact-report.json
 cmp results.json /tmp/compact-report.json
 ```
 
-The audit checks the [304 replies](records.jsonl), request hashes, coverage, timings, [reference observations](controls.jsonl), output checks and paired changes. It cannot prove that an operator used the claimed model or recorded the right process statuses. All reference outputs were checked on both targets. We checked for repeated sources in the training files. An additional comparison with the [508-program pool](https://github.com/blasto333/blasto/pull/115) found no matching token sequences after masking names and literals. Similar algorithms can still occur.
+The audit checks the [304 replies](records.jsonl), request hashes, coverage, timings, [reference observations](controls.jsonl), output checks and paired changes. It cannot prove that an operator used the claimed model or recorded the right process statuses. All reference outputs were checked on both targets. We checked for repeated sources in the training files. An additional comparison with the [508-program pool](https://github.com/blastoinc/blasto/pull/115) found no matching token sequences after masking names and literals. Similar algorithms can still occur.
 
 ## Run a new experiment
 

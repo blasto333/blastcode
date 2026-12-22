@@ -1,6 +1,6 @@
 # Archived multiline trials
 
-All scores on this page use the earlier Blasto grammar and prompts from [the original trial](https://github.com/blasto333/blasto/tree/b97b54bce8672b5d7ad4b1249b16cfe067baa05a/benchmarks/open-model/lines). The [saved inputs](fixtures/) and guides let us [audit the reports offline](../#rebuild-the-reports-offline). Keep the replies as data. Today's [TypeScript-style suite](../) requires a fresh run. The local score files use batch number `20261220`, independent of GitHub Actions run IDs.
+All scores on this page use the earlier Blasto grammar and prompts from [the original trial](https://github.com/blastoinc/blasto/tree/b97b54bce8672b5d7ad4b1249b16cfe067baa05a/benchmarks/open-model/lines). The [saved inputs](fixtures/) and guides let us [audit the reports offline](../#rebuild-the-reports-offline). Keep the replies as data. Today's [TypeScript-style suite](../) requires a fresh run. The local score files use batch number `20261220`, independent of GitHub Actions run IDs.
 
 ## Six models, same questions
 

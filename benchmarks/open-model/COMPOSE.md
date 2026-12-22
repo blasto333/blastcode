@@ -1,6 +1,6 @@
 # Can a small model put two pieces of text together?
 
-> Historical study using earlier syntax. See the [current language comparison](typescript/) and [current examples](evaluation/) for new runs. Use the [original snapshot](https://github.com/blasto333/blasto/tree/2c0977c/benchmarks/open-model) for historical commands.
+> Historical study using earlier syntax. See the [current language comparison](typescript/) and [current examples](evaluation/) for new runs. Use the [original snapshot](https://github.com/blastoinc/blasto/tree/2c0977c/benchmarks/open-model) for historical commands.
 
 A ferry sign should read `SANDY BAY at 9 AM`. The name arrives with extra spaces. The program needs to clean it up, put the name in capital letters and leave the time alone.
 
@@ -41,7 +41,7 @@ The reading guide with named inputs gained five predictions and lost none. That 
 
 ### A separate replay on six known mistakes
 
-Six replies put two `print` calls on separate lines without a semicolon. On these six, the [previous compiler](https://github.com/blasto333/blasto/tree/e6bd68ede37672dd75f16d9b66e050c8d1e3e4c9) gave no edits. The [development preview](../../docs/ERROR_HELP.md#missing-semicolon) suggested checked copies for five, including some that needed a text function too. Each passed all five cases on both targets. The remaining answer used an unsupported `to_lowercase` method. The compiler withheld that edit. These examples motivated the change. They do not count as new evidence that it generalizes.
+Six replies put two `print` calls on separate lines without a semicolon. On these six, the [previous compiler](https://github.com/blastoinc/blasto/tree/e6bd68ede37672dd75f16d9b66e050c8d1e3e4c9) gave no edits. The [development preview](../../docs/ERROR_HELP.md#missing-semicolon) suggested checked copies for five, including some that needed a text function too. Each passed all five cases on both targets. The remaining answer used an unsupported `to_lowercase` method. The compiler withheld that edit. These examples motivated the change. They do not count as new evidence that it generalizes.
 
 We then [checked the same compiler on new requests](CARDS.md). That study includes eight new programs that print two lines.
 
@@ -87,7 +87,7 @@ ask_text_model read-adapter reading --read --bind
 ask_text_model write-adapter text-v2
 ```
 
-Stop the server. **Review every writing reply before running it.** Use an isolated disposable environment without private files, network or credentials. Set `cli` to the absolute path of the [e3c66f5 build](https://github.com/blasto333/blasto/tree/e3c66f52b14c6c164cff8fd99ae85c3a8852b25e) with Rust 1.88, the WASI target and Node 24 installed. To repeat the checks on the saved programs, set `out="$work/replies"`. Record any differences.
+Stop the server. **Review every writing reply before running it.** Use an isolated disposable environment without private files, network or credentials. Set `cli` to the absolute path of the [e3c66f5 build](https://github.com/blastoinc/blasto/tree/e3c66f52b14c6c164cff8fd99ae85c3a8852b25e) with Rust 1.88, the WASI target and Node 24 installed. To repeat the checks on the saved programs, set `out="$work/replies"`. Record any differences.
 
 ```bash
 for arm in public named adapter; do

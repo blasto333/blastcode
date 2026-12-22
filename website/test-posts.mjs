@@ -101,8 +101,8 @@ function checkArticle(cwd) {
   const article = runNative(foreman.source, args);
   assert.equal(runWasi(foreman.source, args), article);
   const resources = [
-    ["https://foreman.blasto.dev/", "Watch the demo"],
-    ["https://github.com/blasto333/agent-foreman", "Read the setup guide"],
+    ["https://core.blasto.dev/", "Watch the demo"],
+    ["https://github.com/blastoinc/core", "Read the setup guide"],
   ];
   const nav = article.match(/<nav class="post-resources"[^>]*>([\s\S]+?)<\/nav>/);
   assert.ok(nav);
