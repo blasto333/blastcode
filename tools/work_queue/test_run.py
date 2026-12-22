@@ -48,9 +48,10 @@ class Controls(unittest.TestCase):
         self.assertEqual(queue.choose(self.tasks, pending, queue.SCOPES, limits), "SPEC-002")
         self.assertIsNone(queue.choose(self.tasks, pending, ["AI"], limits))
         self.assertIsNone(queue.choose(self.tasks, [], queue.SCOPES, dict(limits, jobs=0)))
-        for n in (-1, 7, True, None):
+        for n in (-1, 13, True, None):
             with self.assertRaises(ValueError):
                 queue.validate_caps(dict(limits, blasto=n))
+        queue.validate_caps(dict(limits, jobs=12, blasto=12))
 
     def test_live_controls_and_resume(self):
         completed = []
@@ -316,6 +317,13 @@ class Controls(unittest.TestCase):
             ]), self.assertRaises(BlockingIOError):
                 queue.run(self.opts, self.tasks)
 
+
+    def test_launch_model_and_proxy_env(self):
+        source = Path(queue.__file__).read_text()
+        self.assertIn('"--model", "gpt-6.3-astra"', source)
+        self.assertIn('model_reasoning_effort="ultra"', source)
+        self.assertIn('service_tier="fast"', source)
+        self.assertIn('"HTTPS_PROXY"', source)
 
 if __name__ == "__main__":
     unittest.main()

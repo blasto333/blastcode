@@ -189,7 +189,8 @@ def patch(job, base):
 
 
 def clean_env():
-    keep = ("PATH", "HOME", "USER", "LANG", "LC_ALL", "CODEX_HOME", "RUSTUP_HOME")
+    keep = ("PATH", "HOME", "USER", "LANG", "LC_ALL", "CODEX_HOME", "RUSTUP_HOME",
+            "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "http_proxy", "https_proxy", "no_proxy")
     return {k: os.environ[k] for k in keep if k in os.environ} | {"CARGO_NET_OFFLINE": "true"}
 
 
@@ -206,6 +207,8 @@ def launch(job):
             "--sandbox", "workspace-write", "-c", 'approval_policy="never"',
             "-c", 'web_search="disabled"', "-c", 'model_provider="openai"',
             "-c", 'forced_login_method="chatgpt"', "-c", 'shell_environment_policy.inherit="none"',
+            "--model", "gpt-6.3-astra", "-c", 'model_reasoning_effort="ultra"',
+            "-c", 'service_tier="fast"',
             "-c", 'sandbox_workspace_write.network_access=false',
             "-c", 'sandbox_workspace_write.exclude_slash_tmp=true',
             "-c", 'sandbox_workspace_write.exclude_tmpdir_env_var=true']
@@ -303,8 +306,8 @@ def caps(opts, defaults=None):
 
 def validate_caps(values):
     require(isinstance(values, dict) and set(values) == {"jobs", "blasto", "spec", "ai"}
-            and all(type(n) is int and 0 <= n <= 6 for n in values.values()),
-            "Use 0 to 6 jobs for each limit")
+            and all(type(n) is int and 0 <= n <= 12 for n in values.values()),
+            "Use 0 to 12 jobs for each limit")
     return values
 
 
@@ -357,7 +360,7 @@ def dispatch(opts, tasks, sha, base, states):
     pending = {}
     stopped = threading.Event()
     seen_limits = None
-    with futures.ThreadPoolExecutor(max_workers=6) as pool:
+    with futures.ThreadPoolExecutor(max_workers=12) as pool:
         while pending or (planned and submitted < opts.limit):
             if (state / "STOP").exists():
                 stopped.set()
@@ -464,7 +467,7 @@ def main():
     parser.add_argument("--state", type=Path, default=Path.home() / ".blasto-work")
     parser.add_argument("--count", type=int, choices=[50, 100], default=50)
     parser.add_argument("--limit", type=int, default=3, help="Maximum new jobs this invocation")
-    parser.add_argument("--jobs", type=int, help="Total concurrent jobs, 0 to 6 (initially 1)")
+    parser.add_argument("--jobs", type=int, help="Total concurrent jobs, 0 to 12 (initially 1)")
     for role in SCOPES:
         parser.add_argument("--" + role.lower(), type=int, help=role + " maximum, 0 pauses")
     parser.add_argument("--timeout", type=int, default=1800, help="Seconds per job")
