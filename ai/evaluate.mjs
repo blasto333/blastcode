@@ -12,6 +12,8 @@ const file = name => fileURLToPath(new URL(name, import.meta.url));
 const seats = guests => ({ guests });
 const price = (cents, pct) => ({ cents, pct });
 const item = id => ({ item: id });
+const full = cents => price(cents, 100);
+const shopReview = JSON.parse(readFileSync(file("review.json"), "utf8"));
 
 // Each row names a task, the suggested inputs in order, the desired question
 // inputs (null means stay quiet), and any inputs set aside by this owner.
@@ -122,13 +124,33 @@ function evaluate(label, groups) {
   return { first, review };
 }
 
+function saveOrders(orders) {
+  const { version, operation, revision } = shopReview;
+  return orders.map((inputs, i) => save("order-" + i + ".json", {
+    version, operation, revision, scenario: "order-" + i, inputs,
+  }));
+}
+
+function reviewOrders(files, deferred) {
+  const local = { ...shopReview, deferred };
+  const args = [file("context.json"), "--review", save("pause.json", local)];
+  const list = run(0, ...args, ...files);
+  assert.ok(Array.isArray(list) && list.length <= 1);
+  assert.deepEqual(run(0, ...args, ...files.toReversed()), list);
+  return { question: list[0], local };
+}
+
 // Each batch has two fictional owners with opposite preferences. Both see
 // the same suggestions under both choices. Only the scorer sees their wishes.
+function scoreOrders(score, { question, local }, preferences) {
+  for (const wanted of preferences) {
+    const result = outcome(question, wanted, local);
+    score[result]++;
+    if (result === "asked" && wanted.pct === 100) score.reminders++;
+  }
+}
+
 function compareDiscountPauses() {
-  const context = file("context.json");
-  const baseline = JSON.parse(readFileSync(file("review.json"), "utf8"));
-  const { version, operation, revision } = baseline;
-  const full = cents => price(cents, 100);
   // Full discounts in the batch, other replies, and the two preferred questions.
   const batches = [
     [[249, 251], [], [full(251), null]],
@@ -141,21 +163,9 @@ function compareDiscountPauses() {
   const all = { ...counts(), reminders: 0 };
   for (const [prices, other, preferences] of batches) {
     const discounts = prices.map(full);
-    const files = [...discounts, ...other].map((inputs, i) => save("order-" + i + ".json", {
-      version, operation, revision, scenario: "order-" + i, inputs,
-    }));
-    for (const [score, deferred] of [[one, [discounts[0]]], [all, discounts]]) {
-      const local = { ...baseline, deferred };
-      const args = [context, "--review", save("pause.json", local)];
-      const list = run(0, ...args, ...files);
-      assert.ok(Array.isArray(list) && list.length <= 1);
-      assert.deepEqual(run(0, ...args, ...files.toReversed()), list);
-      for (const wanted of preferences) {
-        const result = outcome(list[0], wanted, local);
-        score[result]++;
-        if (result === "asked" && wanted.pct === 100) score.reminders++;
-      }
-    }
+    const files = saveOrders([...discounts, ...other]);
+    scoreOrders(one, reviewOrders(files, [discounts[0]]), preferences);
+    scoreOrders(all, reviewOrders(files, discounts), preferences);
   }
   console.log("Defer one full discount", JSON.stringify(one));
   console.log("Defer every full discount in the batch", JSON.stringify(all));
@@ -163,7 +173,39 @@ function compareDiscountPauses() {
   assert.deepEqual(all, { ...counts(), reminders: 0, asked: 2, quiet: 3, missed: 3, lowerPriority: 2 });
 }
 
+function compareThirdPrice(prompt) {
+  // Full discounts in arrival order, other replies, paired preferences
+  // on arrival of the third price, and the price explicitly reopened later.
+  const batches = [
+    [[500, 501, 502], [], [full(502), null], 501],
+    [[920, 910, 899], [], [full(899), null], 920],
+    [[258, 255, 253], [price(255, 50)], [full(253), price(255, 50)], 255],
+    [[680, 690, 695], [price(695, 0)], [full(695), price(695, 0)], 680],
+  ];
+  const remind = { ...counts(), reminders: 0 };
+  const wait = { ...counts(), reminders: 0 };
+  for (const [prices, other, preferences, reopen] of batches) {
+    const discounts = prices.map(full);
+    const paused = discounts.slice(0, 2);
+    const files = saveOrders([...discounts, ...other]);
+    assert.equal(reviewOrders(files.slice(0, 2), paused).question, undefined);
+    scoreOrders(remind, reviewOrders(files, paused), preferences);
+    scoreOrders(wait, reviewOrders(files, discounts), preferences);
+
+    // A later owner action is a separate check, never a predicted preference.
+    const remaining = discounts.filter(inputs => inputs.cents !== reopen);
+    assert.deepEqual(reviewOrders(files, remaining).question?.inputs, full(reopen));
+  }
+  assert.equal(run(0, file("context.json")), prompt);
+  assert.doesNotMatch(prompt, /order-|covered|deferred|preferences|reopen|500|501|502/);
+  console.log("Ask at the third price", JSON.stringify(remind));
+  console.log("Pause all three until reopened", JSON.stringify(wait));
+  assert.deepEqual(remind, { ...counts(), reminders: 4, asked: 4, noise: 2, lowerPriority: 2 });
+  assert.deepEqual(wait, { ...counts(), reminders: 0, asked: 2, quiet: 2, missed: 2, lowerPriority: 2 });
+}
+
 try {
+  const shopPrompt = run(0, file("context.json"));
   const { review } = evaluate("Development", [["room-", classroom], ["", shop]]);
   assert.ok(review.asked >= 6 && review.quiet === 5, "Check for missed questions or unnecessary interruptions.");
 
@@ -174,6 +216,7 @@ try {
   assert.ok(trial.review.missed <= 1 && trial.review.lowerPriority <= 1);
 
   compareDiscountPauses();
+  compareThirdPrice(shopPrompt);
 
   // Measure the CLI's full prompt, including the final newline. No reply,
   // coverage, deferral or scoring label is passed to the prompt command.

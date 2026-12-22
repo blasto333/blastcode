@@ -14,6 +14,10 @@ In an earlier run on Linux with Python 3.12, 17 offline tests passed. These incl
 
 ## Follow one business rule from question to repair
 
+After two full discounts were paused, a [third price](ai/README.md#ask-at-a-third-price-or-wait) prompted four wanted reminders, two interruptions and two wrong questions across eight synthetic preferences. Pausing all three prices let the shop ask two wanted questions about other discounts. It missed four reminders, twice in silence and twice with the wrong question. Reopening one earlier price restored its question in all four batches.
+
+The [walkthrough](ai/README.md#reopen-one-of-three-prices) and 192 separate combinations of pauses and reply order passed over `aa3db87`. The shop prompt stayed at 509 UTF-8 bytes. Only the test sees the preferences. No model ran. The owner still decides when to reopen a price. Next, try a missing reply for that price.
+
 The [shop exercise](ai/README.md#would-a-reminder-at-another-price-help) compares ten synthetic preferences. Pausing 100% off one price gave five wanted reminders, three interruptions and two wrong questions. Listing every full discount in the batch avoided all three interruptions but lost all five wanted reminders. The shop stayed quiet three of those times and asked the wrong question twice. The prompt stayed at 509 UTF-8 bytes. No model ran. Each pause still applies only to the exact price and discount the owner lists.
 
 All eight offline AI suites passed over `d4d0b13`. Separate work on the same base checks a missing slot in `remove` and a changed greeting request limit. The guarded removal should still offer a fallback. Stale greetings should leave both cart reports visible.
