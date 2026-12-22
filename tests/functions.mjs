@@ -875,6 +875,51 @@ function main(saved: string): void {
     [[',', 'private-count', 'true'], 2, 'expected argument copies: i64'],
   ])
 
+  // The missing slot belongs to the set call in the imported helper.
+  source('private-replace.blasto', `export function replaceFruit(slot: u32): string {
+    let names: string[] = ["Apple", "Pear"];
+    names.set(slot, "Plum");
+    return names.join(", ");
+}`.replaceAll('\n', '\r\n'))
+  source('replace.blasto', `import { replaceFruit } from "./private-replace.blasto";
+function main(slot: u32): void {
+    console.log(replaceFruit(slot));
+}`)
+  checkCalculation('replace', [
+    [['0'], 0, 'Plum, Pear'],
+    [['1'], 0, 'Apple, Plum'],
+    [['2'], 1, 'list index out of bounds in replaceFruit at line 3, column 11'],
+    [['4294967295'], 1, 'list index out of bounds in replaceFruit at line 3, column 11'],
+    [[], 2, 'expected argument slot: u32'],
+    [['private-slot'], 2, 'expected argument slot: u32'],
+  ])
+
+  // Evaluate the position and value before checking the replacement, even with trySet.
+  source('change.blasto', `function main(saved: string, slot: u32, copies: i64, guard: boolean): void {
+    let names: string[] = JSON.parse(saved);
+    if (guard) {
+        if (names.trySet(slot - 1, "é".repeat(copies))) { console.log(names.length); }
+        else { console.log(names.join(", ")); }
+        return;
+    }
+    names.set(0, "🍎"); names.set(slot - 1, "é".repeat(copies));
+    console.log(names.length);
+}`)
+  const fruits = '["Plum","Pear"]'
+  checkCalculation('change', [
+    [['[]', '0', '-1', 'false'], 1, 'list index out of bounds in main at line 8, column 11'],
+    [[fruits, '0', '-1', 'false'], 1, 'subtraction overflow in main at line 8, column 39'],
+    [[fruits, '3', '-1', 'false'], 1, 'repeat needs a nonnegative count in main at line 8, column 48'],
+    [[fruits, '3', '524287', 'false'], 1, 'list index out of bounds in main at line 8, column 30'],
+    [[fruits, '2', '524286', 'false'], 0, '2'],
+    [[fruits, '2', '524287', 'false'], 1, 'list text limit exceeded (1 MiB) in main at line 8, column 30'],
+    [[fruits, '2', '524286', 'true'], 0, '2'],
+    [[fruits, '2', '524287', 'true'], 0, 'Plum, Pear'],
+    [[fruits, '3', '1', 'true'], 0, 'Plum, Pear'],
+    [[fruits, '0', '-1', 'true'], 1, 'subtraction overflow in main at line 4, column 31'],
+    [[fruits, '3', '-1', 'true'], 1, 'repeat needs a nonnegative count in main at line 4, column 40'],
+  ])
+
   // A missing item can take a fallback. A checked subtraction fails first.
   source('private-shelf.blasto', `export function last(names: string[]): string {
     return names[names.length // - 10
