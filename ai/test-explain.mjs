@@ -178,20 +178,20 @@ function invalidRestaurantReports(report, swapped, field) {
   ];
 }
 
-function checkBuildPair(complete) {
-  const native = fixture("restaurant/blasto-native-build");
+function checkRestaurantPair(complete, { flag, suffix, field, failed, matched, skipped, owner, otherSuffix }) {
+  const firstFile = "blasto-native" + suffix + ".json";
+  const secondFile = "blasto-wasi" + suffix + ".json";
+  const native = fixture("restaurant/blasto-native" + suffix);
   const wasi = { ...native, target: "blasto-wasi" };
-  const fixed = report => change(report, { pending: 0 });
-  const failed = "Failed (pending) · The example allowed a test build before the owner approved it.\n";
-  const matched = "The report matches all four restaurant test build examples.\n";
-  const skipped = "Skipped all four test build examples. Check the report and target.\n";
+  const other = "blasto-native" + otherSuffix;
+  const unrelated = { [other + ".json"]: fixture("restaurant/" + other) };
   function check(status, folder, left, right) {
-    const run = runCommand(status, cli, "--check-build", folder, "--target", "both");
+    const run = runCommand(status, cli, flag, folder, "--target", "both");
     assert.equal(run.stderr, "");
-    assert.equal(run.stdout, "Native · " + left + "WASI · " + right + "Only the owner can approve a real build.\n");
+    assert.equal(run.stdout, "Native · " + left + "WASI · " + right + owner);
   }
 
-  // Check the full group's exit separately. A failed confirmation leaves both builds unchanged.
+  // Only this pair counts toward the explanation's exit, even when another rule fails.
   function fullGroup(status, overrides) {
     const folder = saveReports({ ...complete, ...overrides });
     const checker = fileURLToPath(new URL("../spec/check-website.mjs", import.meta.url));
@@ -201,37 +201,38 @@ function checkBuildPair(complete) {
     return folder;
   }
   check(0, fullGroup(0), matched, matched);
-  check(4, fullGroup(4, { "blasto-native-build.json": native }), failed, matched);
-  check(0, fullGroup(4, { "blasto-native.json": fixture("restaurant/blasto-native") }), matched, matched);
+  check(4, fullGroup(4, { [firstFile]: native }), failed, matched);
+  check(0, fullGroup(4, unrelated), matched, matched);
+  check(4, fullGroup(4, { ...unrelated, [firstFile]: native, [secondFile]: wasi }), failed, failed);
+  check(1, fullGroup(1, { ...unrelated, [firstFile]: wasi, [secondFile]: native }), skipped, skipped);
+  check(1, fullGroup(1, { ...unrelated, [firstFile]: native, [secondFile]: native }), failed, skipped);
+  check(1, fullGroup(1, { ...unrelated, [firstFile]: wasi, [secondFile]: wasi }), skipped, failed);
 
   function pair(status, first, second, left, right) {
     const folder = saveReports({
-      "blasto-native-build.json": first,
-      "blasto-wasi-build.json": second,
+      [firstFile]: first,
+      [secondFile]: second,
       "blasto-native-reserve.json": fixture("restaurant/blasto-native-reserve"),
-      "blasto-wasi.json": "{" + secret,
+      ["blasto-wasi" + otherSuffix + ".json"]: "{" + secret,
     });
     check(status, folder, left, right);
   }
-  pair(0, fixed(native), fixed(wasi), matched, matched);
-  pair(4, native, fixed(wasi), failed, matched);
-  pair(4, fixed(native), wasi, matched, failed);
+  pair(0, complete[firstFile], complete[secondFile], matched, matched);
+  pair(4, native, complete[secondFile], failed, matched);
+  pair(4, complete[firstFile], wasi, matched, failed);
   pair(4, native, { ...wasi, results: wasi.results.toReversed() }, failed, failed);
-  pair(1, fixed(native), undefined, matched, skipped);
-  pair(1, undefined, fixed(wasi), skipped, matched);
+  pair(1, complete[firstFile], undefined, matched, skipped);
+  pair(1, undefined, complete[secondFile], skipped, matched);
   pair(1, undefined, undefined, skipped, skipped);
-  pair(1, wasi, native, skipped, skipped);
   for (const report of [native, wasi]) {
     const reserve = { ...fixture("restaurant/blasto-native-reserve"), target: report.target };
-    for (const invalid of invalidRestaurantReports(report, reserve, "approved")) {
+    for (const invalid of invalidRestaurantReports(report, reserve, field)) {
       if (report === native) pair(1, invalid, wasi, skipped, failed);
       else pair(1, native, invalid, failed, skipped);
     }
   }
-  invoke(1, "--check-build", join(cwd, secret), "--target", "both");
-  invoke(1, "--check-build", cwd, "--target", "both", secret);
-  invoke(1, "--check-reserve", cwd, "--target", "both");
-  invoke(1, "--check-confirmations", cwd, "--target", "both");
+  invoke(1, flag, join(cwd, secret), "--target", "both");
+  invoke(1, flag, cwd, "--target", "both", secret);
 }
 
 function checkRestaurant() {
@@ -325,7 +326,17 @@ function checkRestaurant() {
     invoke(1, flag, cwd, "--target", secret);
     invoke(1, flag, cwd, "--target", "blasto-native", secret);
   }
-  checkBuildPair(complete);
+  invoke(1, "--check-reserve", cwd, "--target", "both");
+  checkRestaurantPair(complete, {
+    flag: "--check-build", suffix: "-build", otherSuffix: "", field: "approved", failed: pending, owner,
+    matched: "The report matches all four restaurant test build examples.\n",
+    skipped: "Skipped all four test build examples. Check the report and target.\n",
+  });
+  checkRestaurantPair(complete, {
+    flag: "--check-confirmations", suffix: "", otherSuffix: "-build", field: "requests", failed: missed, owner: booking,
+    matched: "The report matches all three examples for the last table.\n",
+    skipped: "Skipped all three confirmation examples. Check the report and target.\n",
+  });
 }
 
 function measured({ operation, revision, inputs, output, examples }, target, values) {

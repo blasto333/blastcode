@@ -6,9 +6,21 @@
 
 The [homepage](../../website/home.blasto) follows the same trip as the repair walkthrough. A guide rides free but still needs a seat. Compare [three groups](../../website/spec/tour.json) against the actual calculation with `node website/test-tour.mjs`.
 
-**December 21 daily update.** On `4ec45c3`, the [new entry](../../website/updates.json) covers [the missing guide count](https://github.com/blasto333/blasto/pull/187) through `2026-12-21T12:01:16Z`. The update tests and date check passed. Check the dated page and RSS together in the site build. The vision still describes Blasto Vibe as a planned self-hosted workspace.
+**December 21 daily update.** On `4ec45c3`, the [new entry](../../website/updates.json) covers [the missing guide count](https://github.com/blasto333/blasto/pull/187) through `2026-12-21T12:01:16Z`. The update tests and date check passed. The [dated page](https://blasto.dev/updates/2026-12-21/) is live. The vision still describes Blasto Vibe as a planned self-hosted workspace.
 
-**Week of December 21.** [The Reserve button works. Which restaurant did you book?](../../website/blog/posts/2026-12-21-reserve-button.json) returns to Jo’s fictional steakhouse. It connects the choices from [#158](https://github.com/blasto333/blasto/pull/158) with the missed check in [#227](https://github.com/blasto333/blasto/pull/227). The reviewed local D1 export used key `reserve-destination-v1`. Native and WASI HTML matched. Checked the index, article and source links at 360 and 1440 pixels. Count it once when first published. After delivery verify `/blog/`, `/blog/reserve-button/` and their styles.
+**Week of December 21.** [The Reserve button works. Which restaurant did you book?](https://blasto.dev/blog/reserve-button/) returns to Jo’s fictional steakhouse. It connects the choices from [#158](https://github.com/blasto333/blasto/pull/158) with the missed check in [#227](https://github.com/blasto333/blasto/pull/227). The reviewed local D1 export used key `reserve-destination-v1`. Native and WASI HTML matched. Checked the index, article and source links at 360 and 1440 pixels. [Website run 50933250238](https://github.com/blasto333/blasto/actions/runs/50933250238) published the [follow-up](../../website/blog/posts/2026-12-21-reserve-button.json) from `1f15dcd`. The live article counts as this week’s post.
+
+### Which version missed the last table?
+
+[Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-ai-compare-confirmations) · Tested offline with Blasto and Spec at `165c09ff682d4aae17b50d0efb95c912fcb2e959`.
+
+Run `node ai/explain.mjs --check-confirmations ai/restaurant --target both`. The [synthetic example](../../ai/README.md#check-both-confirmation-reports) fails `two` on native and skips three examples on WASI (exit 1). When both versions reported zero confirmations for two requests, both failed. Correcting either left the other failure visible (exit 4). A stale request count, swapped target or second confirmation skipped only that report. The [explanation](../../ai/website-comparison.mjs) uses [Spec’s folder summary](../../spec/README.md#did-both-versions-miss-the-last-table) and fixed wording. Saved reports cannot verify which code ran or who gets the table. No model ran or booking changed.
+
+Linux, Node 24.22.3 and the local release build. Passed `node ai/test-explain.mjs`, `node ai/test.mjs`, `node ai/test-define.mjs`, `node ai/evaluate.mjs`, `node ai/test-steps.mjs`, `node ai/test-inspect.mjs`, `node ai/test-tour.mjs`, `node ai/test-vibe.mjs`, `node website/test-steakhouse.mjs` and `git diff --check`. Fresh native and WASI measurements matched all six examples (exit 0), even after a separate build failed `pending` in a copy. A separate replay with reversed rows checked 64 valid pairs and 161 pairs with missing or invalid evidence. Paths and private text stayed out of the explanation.
+
+The [saved question review](../../ai/evaluate.mjs) matched 10 of 12 separate synthetic tasks. It asked four useful questions, stayed quiet six times, missed one question and chose a lower priority once. Prompts for the class, shop and catalog measured 463, 509 and 506 UTF-8 bytes.
+
+**For Blasto.** Does removing a verified link hide Reserve on both targets? **For Spec.** Can a stale Reserve report leave a failed `unchecked` example visible on the other target? **Next for AI.** Check both Reserve reports together. If one version shows the link too soon and the other hides a verified link, show both failures. Leave link verification with the owner.
 
 ### Which version allowed a test build too soon?
 
