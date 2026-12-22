@@ -1029,6 +1029,38 @@ function main(count: i64, last: string): void {
     [['private-list', '', '-1', ''], 1, 'split needs a nonempty separator in main at line 2, column 23'],
   ])
 
+  // Each divider grows by one byte. Count the unchanged text too.
+  source('private-fruit-list.blasto', `export function fruitList(saved: string): string {
+    return saved.replaceAll("|", ", ");
+}`.replaceAll('\n', '\r\n'))
+  source('fruit-list.blasto', `import { fruitList } from "./private-fruit-list.blasto";
+function main(count: i64, tail: string): void {
+    console.log(fruitList("|".repeat(count) + tail).bytes());
+}`)
+  checkCalculation('fruit-list', [
+    [['0', 'Apple|Pear|Plum'], 0, '17'],
+    [['524288', ''], 0, '1048576'],
+    [['524288', 'x'], 1, 'text result exceeds 1 MiB in fruitList at line 2, column 18'],
+    [['1048577', 'private-name'], 1, 'text result exceeds 1 MiB in main at line 3, column 31'],
+    [['1'], 2, 'expected argument tail: string'],
+    [['private-count', 'Pear'], 2, 'expected argument count: i64'],
+  ])
+
+  // Check each result separately, after the receiver, search and replacement.
+  source('replacements.blasto', `function main(copies: i64, search: i64, size: i64, tail: string): void {
+    console.log("a".repeat(copies).replaceAll("a".repeat(search), "é".repeat(size)).replaceAll("é", tail).bytes());
+}`)
+  checkCalculation('replacements', [
+    [['5', '2', '1', '🍎'], 0, '9'],
+    [['5', '0', '1', '🍎'], 0, '5'],
+    [['524288', '1', '1', 'é'], 0, '1048576'],
+    [['524289', '1', '1', ''], 1, 'text result exceeds 1 MiB in main at line 2, column 36'],
+    [['262145', '1', '1', '🍎'], 1, 'text result exceeds 1 MiB in main at line 2, column 85'],
+    [['1', '0', '524289', ''], 1, 'text result exceeds 1 MiB in main at line 2, column 71'],
+    [['1', '-1', '-1', ''], 1, 'repeat needs a nonnegative count in main at line 2, column 51'],
+    [['-1', '-1', '-1', ''], 1, 'repeat needs a nonnegative count in main at line 2, column 21'],
+  ])
+
   // A missing item can take a fallback. A checked subtraction fails first.
   source('private-shelf.blasto', `export function last(names: string[]): string {
     return names[names.length // - 10

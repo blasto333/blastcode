@@ -1892,6 +1892,26 @@ function main(): void {
 Check the list and separator.
 ```
 
+### Replace the dividers in a fruit list
+
+Turn `Apple|Pear|Plum` into a label. Use `replaceAll` to change each bar to a comma and a space.
+
+```blasto
+function fruitList(saved: string): string {
+    return saved.replaceAll("|", ", ");
+}
+
+function main(): void {
+    console.log(fruitList("Apple|Pear|Plum"));
+}
+```
+
+```output
+Apple, Pear, Plum
+```
+
+**Source preview after 0.5.0.** If the new label exceeds 1 MiB of UTF-8 text, native and WASI command-line programs report `text result exceeds 1 MiB in fruitList at line 2, column 18`. The column points to the `r` in `replaceAll`.
+
 ### Other small functions
 
 [Look up library functions](https://blasto.dev/docs/#look-up-library-functions) in your copy of the compiler for examples and types.

@@ -858,7 +858,7 @@ impl<'a> Parser<'a> {
             entry.name.replace('.', "_"),
             args.join(", ")
         );
-        if matches!(method, "substr" | "repeat") {
+        if matches!(method, "substr" | "repeat" | "replaceAll") {
             return Ok(self.mark_operator(self.source.len() - start.len(), call));
         }
         Ok(call)
