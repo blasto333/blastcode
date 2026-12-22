@@ -440,6 +440,30 @@ function main(): void {
 
 When the list might be full, use [`if (names.tryPush("Plum"))`](https://blasto.dev/docs/#keep-the-list-after-a-failed-edit) with an `else` block. If the new name won't fit, the list stays unchanged.
 
+### Replace a fruit name
+
+Change Pear to Plum. Count from zero, so Apple is in slot 0 and Pear is in slot 1.
+
+```blasto
+function replaceFruit(slot: u32): string {
+    let names: string[] = ["Apple", "Pear"];
+    names.set(slot, "Plum");
+    return names.join(", ");
+}
+
+function main(): void {
+    console.log(replaceFruit(1));
+}
+```
+
+```output
+Apple, Plum
+```
+
+**Source preview after 0.5.0.** Try `replaceFruit(2)`. There is no third name. Native and WASI command-line programs report `list index out of bounds in replaceFruit at line 3, column 11`. The column points to the `s` in `set`. A replacement that takes the list over its 1 MiB text limit also points there.
+
+If the slot might be missing or the name too long, use [`if (names.trySet(slot, "Plum"))`](https://blasto.dev/docs/#keep-the-list-after-a-failed-edit) with an `else` block. If the replacement fails, the list keeps both original names.
+
 ### Pass a list to a function
 
 A $4 sandwich, a $3 drink and a $2 cookie cost $9. Use [the same function](https://github.com/blasto333/blasto/blob/main/examples/prices.blasto) for a different order by changing the list.

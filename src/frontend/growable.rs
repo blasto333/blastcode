@@ -94,7 +94,7 @@ impl Parser<'_> {
         }
         let line = self.line();
         // #[track_caller] points at the generated method, just after the dot.
-        let marker = if method == "push" {
+        let marker = if matches!(method, "push" | "set") {
             self.operator_marker(self.offset() + name.len() + 1)
                 .unwrap_or_default()
         } else {
