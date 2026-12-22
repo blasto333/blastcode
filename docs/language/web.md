@@ -1,6 +1,6 @@
 # Local HTTP routes
 
-Serve a greeting from your computer. Save this as `greeting.blasto` in the [Blasto checkout](https://github.com/blasto333/blasto).
+Serve a greeting from your computer. Save this as `greeting.blasto` in the [Blasto checkout](https://github.com/blastoinc/blasto).
 
 ```blasto
 /// Return the greeting for the home page.
@@ -65,7 +65,7 @@ Stop the server with Ctrl+C.
 
 ## Find a menu item
 
-The [menu](https://github.com/blasto333/blasto/blob/main/examples/menu.blasto) has tea and soup. Ask for a third item and the app says `No item here.` The next person can still look up the soup.
+The [menu](https://github.com/blastoinc/blasto/blob/main/examples/menu.blasto) has tea and soup. Ask for a third item and the app says `No item here.` The next person can still look up the soup.
 
 ```blasto
 /// Look up a menu item by position, starting at zero.
@@ -110,7 +110,7 @@ The first returns `{"item":"Soup"}`. The second returns `{"item":"No item here."
 
 ## Limit a GET input
 
-**Source preview.** The [catalog](https://github.com/blasto333/blasto/blob/main/examples/catalog/price.blasto) accepts item numbers 1 through 3. Item 2 is free. Item 3 has no price yet. Item 0 is outside the catalog.
+**Source preview.** The [catalog](https://github.com/blastoinc/blasto/blob/main/examples/catalog/price.blasto) accepts item numbers 1 through 3. Item 2 is free. Item 3 has no price yet. Item 0 is outside the catalog.
 
 Build from source to try `@GET("/price", "price", item >= 1 && item <= 3)`. Released 0.5.0 supports only an upper limit.
 
@@ -155,7 +155,7 @@ For a standalone server built with the source preview, pass the option when star
 
 ## Use Apache or Nginx
 
-**Ticket desk example.** Five tickets cost $20. Apache or Nginx serves the [browser files](https://github.com/blasto333/blasto/tree/main/examples/browser/public) and forwards requests for `/quote` to a standalone Blasto server on the same computer.
+**Ticket desk example.** Five tickets cost $20. Apache or Nginx serves the [browser files](https://github.com/blastoinc/blasto/tree/main/examples/browser/public) and forwards requests for `/quote` to a standalone Blasto server on the same computer.
 
 Stop the greeting server with Ctrl+C to free port 3000. From the repository root, build and start the price server.
 
@@ -174,7 +174,7 @@ curl -sS 'http://127.0.0.1:3000/quote?quantity=5'
 {"dollars":20}
 ```
 
-Follow the [Apache and Nginx examples](https://github.com/blasto333/blasto/tree/main/examples/browser/proxy) to build the browser files and connect the page to this server. The browser checks the seating locally. The server sets the price.
+Follow the [Apache and Nginx examples](https://github.com/blastoinc/blasto/tree/main/examples/browser/proxy) to build the browser files and connect the page to this server. The browser checks the seating locally. The server sets the price.
 
 ## Use CGI on shared hosting
 
@@ -182,7 +182,7 @@ A shared host can run the same ticket price route without root access or a serve
 
 Ask your provider whether your plan allows native CGI programs and passes `PATH_INFO` to them. A cPanel account alone does not guarantee either feature.
 
-- Build `tickets.cgi` with `--emit=cgi` on a machine that matches the host’s operating system, processor and system libraries. Follow the [CGI walkthrough](https://github.com/blasto333/blasto/tree/main/examples/browser/cgi).
+- Build `tickets.cgi` with `--emit=cgi` on a machine that matches the host’s operating system, processor and system libraries. Follow the [CGI walkthrough](https://github.com/blastoinc/blasto/tree/main/examples/browser/cgi).
 - Upload the executable to the host’s CGI folder. Set the file permissions your provider requires to run it.
 - For a host using `cgi-bin`, open `/cgi-bin/tickets.cgi/quote?quantity=5` on your site. The host passes `/quote` as `PATH_INFO`. Five tickets should return `{"dollars":20}`.
 
@@ -198,13 +198,13 @@ The server prints one JSON line to standard error when a handler panics, returns
 
 Use a positive whole number of milliseconds. The same flag works when starting a compiled server. The timer covers only the handler. For each function, another result resets the failure count. Repeated failures generate one `repeated_500` event per streak. The `panic` and `slow` events are separate. To limit noise, each function can print up to ten reports of each kind per one-minute window. Leave off the flag to disable reports. In the source preview, caught handler errors stay out of the terminal by default, even when Rust backtraces are enabled.
 
-[Try the alert receiver](https://github.com/blasto333/blasto/tree/main/examples/alerts) with three sample reports. It can also accept filtered OpenTelemetry logs and custom New Relic or Datadog webhooks. It saves a private record for review. You still need a test that shows what went wrong.
+[Try the alert receiver](https://github.com/blastoinc/blasto/tree/main/examples/alerts) with three sample reports. It can also accept filtered OpenTelemetry logs and custom New Relic or Datadog webhooks. It saves a private record for review. You still need a test that shows what went wrong.
 
 ## Try a fix on your computer
 
 **Local experiment.** Use a real terminal on Linux, Node.js 22+, Rust with `wasm32-wasip1` and the current checkout. Use only trusted examples with made-up data. This is a separate local server. It cannot update an existing service.
 
-The [tour booking example](https://github.com/blasto333/blasto/blob/main/examples/repair/seats.blasto) counts only the three paying guests. The guide rides free but still needs a seat. To reserve all four seats, a saved reply suggests `guests + staff`. Start the experiment from the repository root.
+The [tour booking example](https://github.com/blastoinc/blasto/blob/main/examples/repair/seats.blasto) counts only the three paying guests. The guide rides free but still needs a seat. To reserve all four seats, a saved reply suggests `guests + staff`. Start the experiment from the repository root.
 
 ```sh
 rustup target add wasm32-wasip1
@@ -245,7 +245,7 @@ Run `target/release/blasto doc greeting.blasto --json`. In `functions`, find `he
 }
 ```
 
-Ordinary functions and `main` omit `route`. The [repository example](https://github.com/blasto333/blasto/blob/main/examples/web.blasto) includes a second route with inputs. Its [generated JSON](https://blasto.dev/docs/routes.json) lists each parameter's `name` and inclusive `max`.
+Ordinary functions and `main` omit `route`. The [repository example](https://github.com/blastoinc/blasto/blob/main/examples/web.blasto) includes a second route with inputs. Its [generated JSON](https://blasto.dev/docs/routes.json) lists each parameter's `name` and inclusive `max`.
 
 In the source preview, a positive minimum adds `min`. For example, `target/release/blasto doc examples/catalog/price.blasto --json` shows `{"name":"item","min":1,"max":3}` in `params`. An omitted `min` means zero.
 

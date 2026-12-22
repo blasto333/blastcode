@@ -894,7 +894,7 @@ fn recovery_hints_match_in_terminal_and_json_without_copying_source() {
         }
         assert_eq!(
             docs,
-            format!("https://github.com/blasto333/blasto/blob/main/docs/ERROR_HELP.md#{section}")
+            format!("https://github.com/blastoinc/blasto/blob/main/docs/ERROR_HELP.md#{section}")
         );
         let machine = work.output(&["check", file, "--json"]);
         assert_eq!(machine.status.code(), Some(1));

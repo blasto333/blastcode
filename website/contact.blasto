@@ -31,14 +31,14 @@ function main(): void {
       </svg>
       <h2 id="questions">Have a question?</h2>
       <p>Use GitHub Issues to ask about Blasto, report a bug or suggest a change.</p>
-      <a class="button" href="https://github.com/blasto333/blasto/issues">Open GitHub Issues <svg width="16" height="16" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+      <a class="button" href="https://github.com/blastoinc/blasto/issues">Open GitHub Issues <svg width="16" height="16" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
       <p class="notice">Posts are public. Please leave out sensitive information.</p>
     </section>
   </main>
   <footer class="wrap">
     <a class="wordmark" href="/"><img src="/mark.svg" width="30" height="27" alt="">Blasto</a>
     <a href="/docs/">Documentation</a>
-    <a href="https://github.com/blasto333/blasto">GitHub <svg width="13" height="13" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+    <a href="https://github.com/blastoinc/blasto">GitHub <svg width="13" height="13" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
   </footer>
 </body>
 </html>`);

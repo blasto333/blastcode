@@ -11,7 +11,7 @@ import tempfile
 import time
 
 ROOT=Path(__file__).resolve().parent
-URL="https://github.com/blasto333/blasto.git"
+URL="https://github.com/blastoinc/blasto.git"
 PRIVATE = ("fake-private-value", "fake-server-secret", "test-only")
 
 # Serve a synthetic account over the actual line-oriented app-server protocol.
@@ -128,9 +128,9 @@ import os,json,sys
 from pathlib import Path
 d=Path.home()
 if os.environ.get('GH_HOST')!='github.com' or 'GH_TOKEN' in os.environ:sys.exit(9)
-if sys.argv[1:]==['api','repos/blasto333/blasto/branches/main']:
+if sys.argv[1:]==['api','repos/blastoinc/blasto/branches/main']:
  print(json.dumps(dict(protected=not (d/'unprotected').exists(),commit=dict(sha=(d/'base').read_text()))))
-elif sys.argv[1:]==['api','repos/blasto333/blasto/pulls?state=open&per_page=100']:
+elif sys.argv[1:]==['api','repos/blastoinc/blasto/pulls?state=open&per_page=100']:
  print((d/'pulls').read_text())
 else:sys.exit(5)
 """)

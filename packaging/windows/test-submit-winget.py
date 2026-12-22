@@ -21,7 +21,7 @@ class ReadOnlyTests(unittest.TestCase):
         with patch.dict(os.environ, {"WINGET_READ_TOKEN": "read-fixture"}, clear=True), \
                 patch.object(winget, "urlopen") as send:
             send.return_value.__enter__.return_value = StringIO("{}")
-            self.assertEqual(winget.api("/repos/blasto333/blasto"), {})
+            self.assertEqual(winget.api("/repos/blastoinc/blasto"), {})
             request = send.call_args.args[0]
             self.assertEqual(request.get_method(), "GET")
             self.assertEqual(request.get_header("Authorization"), "Bearer read-fixture")
@@ -45,7 +45,7 @@ class SubmissionTests(unittest.TestCase):
         self.responses = {
             "/user": {"login": "blasto333"},
             winget.FORK: {"parent": {"full_name": "microsoft/winget-pkgs"}},
-            f"/repos/blasto333/blasto/releases/tags/v{VERSION}": {
+            f"/repos/blastoinc/blasto/releases/tags/v{VERSION}": {
                 "draft": False, "assets": [{"name": "SHA256SUMS"}, {"name": f"Blasto-{VERSION}-x64.msi"}],
             },
             f"{PACKAGE_DIR}/{VERSION}": None,

@@ -96,7 +96,7 @@ An assistant should find the right file, explain what happens and fix a mistake 
 
 A coding assistant should recognize familiar names, get a short [language guide](docs/language/) and ask the compiler for exact types. Keep [one grammar](verification/syntax/) for people and models. Use `const` for fixed names and `let` when a value changes. [Write a type](docs/language/syntax.md#give-a-local-value-a-type) when the compiler needs help.
 
-In [PR #117](https://github.com/blasto333/blasto/pull/117), familiar syntax and library calls took the models from 2 working programs to 11 in 192 attempts. That was an early experiment. In a [separate six-model study](benchmarks/open-model/typescript/), accepting `+` between two strings helped six more attempts compile. None of those six gave all the right answers. That’s why we check reading, writing and repairs separately and run the finished Blasto code on Linux and WebAssembly.
+In [PR #117](https://github.com/blastoinc/blasto/pull/117), familiar syntax and library calls took the models from 2 working programs to 11 in 192 attempts. That was an early experiment. In a [separate six-model study](benchmarks/open-model/typescript/), accepting `+` between two strings helped six more attempts compile. None of those six gave all the right answers. That’s why we check reading, writing and repairs separately and run the finished Blasto code on Linux and WebAssembly.
 
 Can a model find a bug in a folder of files, predict what happens and fix just the broken function? [Test it with and without a project map](benchmarks/open-model/project-tasks/). Check the time and cost alongside the result.
 
@@ -171,7 +171,7 @@ In this checkout, [one cart calculation imported from PHP](examples/migration/) 
 
 ## How Docker picks the right binary
 
-Docker selects a Linux image for your processor. The same image name works on both Intel and Apple Silicon Macs. Use [`blasto333/blasto:0.5.0`](https://hub.docker.com/r/blasto333/blasto/tags) for TypeScript-style Blasto or [build your own app image](examples/docker/).
+Docker selects a Linux image for your processor. The same image name works on both Intel and Apple Silicon Macs. Use [`blastoinc/blasto:0.5.0`](https://hub.docker.com/r/blastoinc/blasto/tags) for TypeScript-style Blasto or [build your own app image](examples/docker/).
 
 ## One request, several operating systems
 

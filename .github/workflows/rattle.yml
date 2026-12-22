@@ -22,8 +22,8 @@ concurrency:
 jobs:
   verify:
     if: >-
-      github.repository == 'blasto333/blasto' && github.repository_id == '1502668050' &&
-      github.repository_owner_id == '2765230' && github.event.repository.visibility == 'public' &&
+      github.repository == 'blastoinc/blasto' && github.repository_id == '1502668050' &&
+      github.repository_owner_id == '372207722' && github.event.repository.visibility == 'public' &&
       github.ref == 'refs/heads/main' && github.ref_protected &&
       (github.event_name == 'push' ||
         (github.event_name == 'workflow_dispatch' && github.actor_id == '2765230' &&

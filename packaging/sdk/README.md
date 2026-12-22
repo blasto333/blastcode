@@ -4,13 +4,13 @@
 
 This optional SDK runs on x86-64 GNU/Linux with glibc. The manual GitHub Actions workflow packages the SDK as a build artifact. The standard package registries distribute the thin CLI, which uses the host's Rust compiler.
 
-For the Windows x64 CLI, see the [Windows guide](https://github.com/blasto333/blasto/tree/main/packaging/windows) for downloads and build tools.
+For the Windows x64 CLI, see the [Windows guide](https://github.com/blastoinc/blasto/tree/main/packaging/windows) for downloads and build tools.
 
 The SDK bundles Blasto, a pinned Rust 1.88 compiler for the GNU/Linux x64 host, the Linux x64 musl and `wasm32-wasip1` target libraries, a linker and precompiled HTTP dependencies. Once extracted, it can build native programs, standalone HTTP servers and WASI modules offline without a prior installation of Rust, Cargo, Node.js or a C compiler. Keep the directory together. The archive includes an `AGENTS.md` guide and the language reference under `docs/language/` so coding agents can work offline. The toolchain is for Blasto builds and does not install a general Rust development environment.
 
 ## Download and verify
 
-Open [Build offline SDK](https://github.com/blasto333/blasto/actions/workflows/sdk.yml) in GitHub Actions. Choose a successful run on `main` for the commit you want. Maintainers can start a build manually with **Run workflow** on `main`. This workflow does not publish a registry release.
+Open [Build offline SDK](https://github.com/blastoinc/blasto/actions/workflows/sdk.yml) in GitHub Actions. Choose a successful run on `main` for the commit you want. Maintainers can start a build manually with **Run workflow** on `main`. This workflow does not publish a registry release.
 
 Download the `blasto-sdk-linux-x64` artifact. Unzip the GitHub Actions download first. In the directory containing the archive and `SHA256SUMS`, check the checksum before extracting. These example filenames assume a build from a 0.5.0 checkout. Use the version in your archive.
 

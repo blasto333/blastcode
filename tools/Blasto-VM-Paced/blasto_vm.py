@@ -20,14 +20,14 @@ PREVIEW = ROOT / "preview"
 HOME = Path.home().resolve()
 SOURCE = HOME / "blasto-source"
 STATE = HOME / ".blasto-work"
-URL = "https://github.com/blasto333/blasto.git"
+URL = "https://github.com/blastoinc/blasto.git"
 QUEUE = "tools/work_queue/"
 PRIORITIES = "docs/handoffs/PRIORITIES.md"
 PINS = {
-    QUEUE + "run.py": "7b301f477c72b44690880273a85543706ebbf07486c3dafdd72dfd5e752f0088",
+    QUEUE + "run.py": "04cd29f606dd9ce605285825852cd0c9b377d6e80df39975dd1a5043259a127f",
     QUEUE + "test_run.py": "97d5073b74aa39688a4ffd2c1af6e533ec76e68ebeacc31e8be53caa668a5d8e",
     QUEUE + "tasks.json": "9520a88fa4c0545937119f2d8f7bf2316a62eb8e4ee85e95de8f6f26e6d476cc",
-    PRIORITIES: "e3bf247585ecfd992b47d76869cb33e2741ddb063809783639ba8a8688a7698e",
+    PRIORITIES: "bc2abb5d0de09e0015fb9a150a7bfc9ae740052859c91339487e84d32a73df8b",
 }
 ROLES = ("blasto", "spec", "ai")
 DEFAULT = dict(jobs=0, blasto=1, spec=1, ai=1)

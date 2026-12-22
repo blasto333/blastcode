@@ -111,7 +111,7 @@ for (const [slug, description, file = slug] of chapters) {
   // when publishing the standalone guides alongside the language chapters.
   const chapter = readFileSync(join(root, "docs/language", file + ".md"), "utf8")
     .replaceAll("\r\n", "\n").trim()
-    .replaceAll("](language/", "](https://github.com/blasto333/blasto/blob/main/docs/language/");
+    .replaceAll("](language/", "](https://github.com/blastoinc/blasto/blob/main/docs/language/");
   const title = chapter.match(/^# (.+)$/m)[1];
   publish("docs/" + slug + ".md", chapter + "\n");
   index.push("- [" + title + "](https://blasto.dev/docs/" + slug + ".md): " + description);
@@ -127,7 +127,7 @@ index.push("", "## Optional", "",
   "- [Built-in functions](https://blasto.dev/docs/builtins.json) from `blasto doc --builtins --json` in the latest source. Check signatures before calling Rust-backed functions.",
   "- [Example function index](https://blasto.dev/docs/tickets.json): Compiler-generated signatures and descriptions.",
   "- [Example routes](https://blasto.dev/docs/routes.json): Paths, input bounds and JSON response fields.",
-  "- [Repository](https://github.com/blasto333/blasto): Source, examples and installation instructions."
+  "- [Repository](https://github.com/blastoinc/blasto): Source, examples and installation instructions."
 );
 publish("llms.txt", index.join("\n") + "\n");
 for (const [name, flag] of [["short", "--agent"], ["text", "--agent=text"], ["read", "--agent=read"], ["examples", "--agent=examples"]]) {

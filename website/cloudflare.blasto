@@ -102,7 +102,7 @@ test(greet(9) === "Good morning");
       <pre><code>{{ example }}</code></pre>
       <p>Blasto prints <code>{{ result }}</code>.</p>
 `),
-        `      <p><a href="https://github.com/blasto333/blasto/blob/main/website/greeting.blasto">Full program and tests</a> · <a href="https://github.com/blasto333/blasto/blob/main/website/public/cloudflare/guide.js">How JavaScript updates the page</a></p>
+        `      <p><a href="https://github.com/blastoinc/blasto/blob/main/website/greeting.blasto">Full program and tests</a> · <a href="https://github.com/blastoinc/blasto/blob/main/website/public/cloudflare/guide.js">How JavaScript updates the page</a></p>
     </details>`
     ].join("");
 }
@@ -125,7 +125,7 @@ shop.seating(5); // 'Two rows'`;
         <pre><code>{{ example }}</code></pre>
         <p><strong>Blasto 0.5.0.</strong> Build a trusted Blasto function with <code>--emit=browser --function seating</code>. Blasto creates the WebAssembly file and the JavaScript loader used above.</p>
 `),
-        `        <a href="https://github.com/blasto333/blasto/tree/main/examples/browser">Try the seating example on your computer</a>
+        `        <a href="https://github.com/blastoinc/blasto/tree/main/examples/browser">Try the seating example on your computer</a>
       </details>
 `
     ].join("");
@@ -139,13 +139,13 @@ function guide(): string {
         <article>`,
         place("01", "At build time", "GitHub Actions runs a Blasto program that writes this page as HTML. Cloudflare sends you the finished page when you visit."),
         `
-          <a href="https://github.com/blasto333/blasto/blob/main/website/cloudflare.blasto">See this page in Blasto</a>
+          <a href="https://github.com/blastoinc/blasto/blob/main/website/cloudflare.blasto">See this page in Blasto</a>
         </article>
         <article>`,
         place("02", "On a server", "A Cloudflare Worker reads the current hour in UTC. Blasto runs there as WebAssembly and chooses a greeting. JavaScript puts the reply on this page without reloading it."),
         `
-          <a href="https://github.com/blasto333/blasto/blob/main/website/greeting.blasto">Read the greeting function</a>
-          <a href="https://github.com/blasto333/blasto/blob/main/website/spec/greeting.json">See the rules for greeting requests</a>
+          <a href="https://github.com/blastoinc/blasto/blob/main/website/greeting.blasto">Read the greeting function</a>
+          <a href="https://github.com/blastoinc/blasto/blob/main/website/spec/greeting.json">See the rules for greeting requests</a>
         </article>
         <article>`,
         place("03", "In your browser", "Try the cart on our homepage. Your browser runs a prebuilt WebAssembly program in a Web Worker. Change the quantity and your device calculates the new total."),
@@ -157,11 +157,11 @@ function guide(): string {
         browser_example(),
         `      <details class="source" id="own-hosting">
         <summary>Can I run this on my own hosting?</summary>
-        <p><strong>Shared hosting.</strong> Ask if your host allows native CGI programs. If it does, <a href="https://github.com/blasto333/blasto/tree/main/examples/browser/cgi">build the ticket example with <code>--emit=cgi</code></a>. Your host starts the program for each price request.</p>
-        <p><strong>Your own server.</strong> Build with <code>--emit=server</code> and keep the ticket program running. <a href="https://github.com/blasto333/blasto/tree/main/examples/browser/proxy">Set up Apache or Nginx</a> to serve the page and send price requests to that program.</p>
+        <p><strong>Shared hosting.</strong> Ask if your host allows native CGI programs. If it does, <a href="https://github.com/blastoinc/blasto/tree/main/examples/browser/cgi">build the ticket example with <code>--emit=cgi</code></a>. Your host starts the program for each price request.</p>
+        <p><strong>Your own server.</strong> Build with <code>--emit=server</code> and keep the ticket program running. <a href="https://github.com/blastoinc/blasto/tree/main/examples/browser/proxy">Set up Apache or Nginx</a> to serve the page and send price requests to that program.</p>
         <p>The browser example and CGI support need Blasto 0.5.0.</p>
       </details>
-      <a class="button outline" href="https://github.com/blasto333/blasto/blob/main/docs/CLOUDFLARE.md">Read the full guide on GitHub</a>
+      <a class="button outline" href="https://github.com/blastoinc/blasto/blob/main/docs/CLOUDFLARE.md">Read the full guide on GitHub</a>
     </section>`
     ].join("");
 }
@@ -172,7 +172,7 @@ function page_end(): string {
     <a class="wordmark" href="/"><img src="/mark.svg" width="30" height="27" alt="">Blasto</a>
     <a href="/contact/">Contact</a>
     <a href="/docs/">Documentation</a>
-    <a href="https://github.com/blasto333/blasto">GitHub</a>
+    <a href="https://github.com/blastoinc/blasto">GitHub</a>
   </footer>
 </body>
 </html>`;

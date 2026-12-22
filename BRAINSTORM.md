@@ -10,7 +10,7 @@ This is a design notebook for review. The [language guide](docs/language/) cover
 
 **Decision for Blasto 0.5.0.** Use TypeScript-style syntax for all Blasto programs. A single parser written in Rust reads `.blasto` files and generates safe Rust. Rust builds native programs or WebAssembly. The compiler needs no Node.js installation. [Build from source](README.md#install-from-source) to try it. Published 0.4.0 packages used the earlier syntax. This compiler has no compatibility mode.
 
-[PR #117](https://github.com/blasto333/blasto/pull/117) found that familiar calls helped small models finish more programs. In [a new study](benchmarks/open-model/typescript/), supporting string addition helped six more answers compile. All six still failed some tests. An agent can pick familiar words and still put the wrong label on the wrong value. Show the expected output and let the compiler check an example.
+[PR #117](https://github.com/blastoinc/blasto/pull/117) found that familiar calls helped small models finish more programs. In [a new study](benchmarks/open-model/typescript/), supporting string addition helped six more answers compile. All six still failed some tests. An agent can pick familiar words and still put the wrong label on the wrong value. Show the expected output and let the compiler check an example.
 
 | Stage | What that means |
 | --- | --- |

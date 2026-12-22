@@ -15,7 +15,7 @@ For [Blasto, Spec and AI](docs/handoffs/README.md), check the current handoffs o
 - When parallel work will save time, use available subagents for focused work in this session. Launch separate Cloud tasks for independent work that benefits from another workspace, such as preparing unseen tests while training an adapter. Check active tasks first to avoid duplicates. Keep dependent steps together.
 - Give each task a distinct branch from current `main`, a narrow set of files, a result to deliver and checks to run. Assign one person or agent to combine shared documentation and verify the combined result. Keep training and evaluation authors separate.
 - Confirm each Cloud task actually started. Share its link or ID when available. A branch, worktree or PR does not create a session or increase its agent limit.
-- If a useful task cannot start, say why and immediately give the owner one ready-to-paste prompt per independent task. Repeat as new work becomes ready. Include `blasto333/blasto`, the branch, allowed files, goal, tests and PR instructions. Keep working on anything unblocked. Skip duplicate prompts and tasks already claimed.
+- If a useful task cannot start, say why and immediately give the owner one ready-to-paste prompt per independent task. Repeat as new work becomes ready. Include `blastoinc/blasto`, the branch, allowed files, goal, tests and PR instructions. Keep working on anything unblocked. Skip duplicate prompts and tasks already claimed.
 - All tasks follow the same approval and review rules. Keep credentials and private data out of prompts. Delegation does not grant permission to merge, deploy, release or spend money.
 
 ## Keep the owner in control of repairs

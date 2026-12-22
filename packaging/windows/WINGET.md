@@ -2,10 +2,10 @@
 
 Check the [first submission for 0.3.0](https://github.com/microsoft/winget-pkgs/pull/511276) before submitting another version. The TypeScript-style examples require Blasto 0.5.0. See the [Windows guide](README.md) for signed downloads, Rust and build tools.
 
-After Microsoft merges the submission, check `winget show --id Blasto333.Blasto --exact --source winget`. **Use this installation command only after 0.5.0 appears in the catalog.**
+After Microsoft merges the submission, check `winget show --id BlastoInc.Blasto --exact --source winget`. **Use this installation command only after 0.5.0 appears in the catalog.**
 
 ```powershell
-winget install --id Blasto333.Blasto --exact --source winget --version 0.5.0
+winget install --id BlastoInc.Blasto --exact --source winget --version 0.5.0
 ```
 
 ## Submit a release
@@ -26,6 +26,6 @@ The workflow checks for duplicates before Windows validation and again before wr
 
 With **Publish** checked, a missing signed release or missing submission credentials fails the workflow. An existing fork branch named `blasto-<version>` without a detected pull request requires manual review. The workflow never overwrites that branch.
 
-A successful submission opens a pull request containing only the three manifests under `manifests/b/Blasto333/Blasto/<version>/`. Follow the link in the run summary to review Microsoft's checks. Complete any requested [contributor agreement](https://cla.opensource.microsoft.com/) personally. Registry availability depends on Microsoft's review and merge.
+A successful submission opens a pull request containing only the three manifests under `manifests/b/BlastoInc/Blasto/<version>/`. Follow the link in the run summary to review Microsoft's checks. Complete any requested [contributor agreement](https://cla.opensource.microsoft.com/) personally. Registry availability depends on Microsoft's review and merge.
 
 See the [manual submission checklist](README.md#test-and-submit) for local verification.

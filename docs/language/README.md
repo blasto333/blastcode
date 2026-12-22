@@ -22,7 +22,7 @@ function main(price: u32, quantity: u32): void {
 
 ## Run your first file
 
-Install [Rust](https://rustup.rs/) 1.88+, C build tools and a native linker. Use [a Blasto 0.5.0 package](https://github.com/blasto333/blasto#get-blasto) or [build from source](https://github.com/blasto333/blasto#install-from-source). Open a terminal in the folder containing `main.blasto`. Check the version first. Blasto 0.4.0 uses earlier syntax and cannot run these examples.
+Install [Rust](https://rustup.rs/) 1.88+, C build tools and a native linker. Use [a Blasto 0.5.0 package](https://github.com/blastoinc/blasto#get-blasto) or [build from source](https://github.com/blastoinc/blasto#install-from-source). Open a terminal in the folder containing `main.blasto`. Check the version first. Blasto 0.4.0 uses earlier syntax and cannot run these examples.
 
 ```sh
 blasto --version
@@ -37,7 +37,7 @@ To catch a pricing mistake after an edit, add `test(total(5, 3) === 15);` betwee
 
 You can use the **Blasto** language on its own to [test a saved fix on a copy](https://blasto.dev/docs/#check-a-browser-failure).
 
-Two optional source previews after 0.5.0 show [how the three projects fit together](https://github.com/blasto333/blasto/blob/main/GOALS.md#how-the-three-projects-fit-together). **Blasto AI** uses saved suggestions to raise questions about missing cases. For a tour, an assistant could ask “Does the guide need a seat?” You decide the rule. With **Blasto Spec**, you can record examples and check saved results against them. Each passing check covers only the case you wrote down.
+Two optional source previews after 0.5.0 show [how the three projects fit together](https://github.com/blastoinc/blasto/blob/main/GOALS.md#how-the-three-projects-fit-together). **Blasto AI** uses saved suggestions to raise questions about missing cases. For a tour, an assistant could ask “Does the guide need a seat?” You decide the rule. With **Blasto Spec**, you can record examples and check saved results against them. Each passing check covers only the case you wrote down.
 
 ## Try the website examples
 
@@ -47,15 +47,15 @@ Each example runs in a separate Web Worker. Blasto gives the example its inputs 
 
 For a server example, [run the live greeting](https://blasto.dev/cloudflare/). A Cloudflare Worker runs the Blasto function on each request. The browser uses JavaScript to display the answer.
 
-Want your own web page to show **Two rows** for five guests? The [browser example](https://github.com/blasto333/blasto/tree/main/examples/browser) lets JavaScript call `shop.seating(5)` on the visitor’s device. Follow **Call Blasto from JavaScript** in the [compiler guide](https://blasto.dev/docs/cli.md) to build the two files with `--emit=browser`.
+Want your own web page to show **Two rows** for five guests? The [browser example](https://github.com/blastoinc/blasto/tree/main/examples/browser) lets JavaScript call `shop.seating(5)` on the visitor’s device. Follow **Call Blasto from JavaScript** in the [compiler guide](https://blasto.dev/docs/cli.md) to build the two files with `--emit=browser`.
 
-On shared hosting, you can use [CGI](https://github.com/blasto333/blasto/tree/main/examples/browser/cgi) with `--emit=cgi`. If your hosting plan allows native CGI programs, the web server can run the ticket price calculation for each request without giving you administrator access.
+On shared hosting, you can use [CGI](https://github.com/blastoinc/blasto/tree/main/examples/browser/cgi) with `--emit=cgi`. If your hosting plan allows native CGI programs, the web server can run the ticket price calculation for each request without giving you administrator access.
 
 ## Where can I run it?
 
 **Blasto 0.5.0 uses TypeScript-style syntax.** The compiler checks your `.blasto` file and turns it into safe Rust. Rust builds a native app or WebAssembly. A native app runs without Node.js or an AI account. The [Linux x64 offline SDK](https://blasto.dev/docs/sdk.md) bundles the tools for its own compiler version.
 
-You just ran a command-line program. You can also [package a program in Docker](https://github.com/blasto333/blasto/tree/main/examples/docker) or [start a web server](https://blasto.dev/docs/#start-the-server). The [project goals](https://github.com/blasto333/blasto/blob/main/GOALS.md#one-codebase-optimized-for-each-target) cover phone apps and embedded devices, which are still planned.
+You just ran a command-line program. You can also [package a program in Docker](https://github.com/blastoinc/blasto/tree/main/examples/docker) or [start a web server](https://blasto.dev/docs/#start-the-server). The [project goals](https://github.com/blastoinc/blasto/blob/main/GOALS.md#one-codebase-optimized-for-each-target) cover phone apps and embedded devices, which are still planned.
 
 ## Try typed inputs
 
@@ -69,7 +69,7 @@ Read the [syntax](https://blasto.dev/docs/syntax.md) and [compiler commands](htt
 
 ## Make a short list in HTML
 
-A single line of HTML can repeat for each shop in a list. Try [shops.blasto](https://github.com/blasto333/blasto/blob/main/examples/shops.blasto) from the repository root. The first build needs a C compiler and downloads the project’s dependencies.
+A single line of HTML can repeat for each shop in a list. Try [shops.blasto](https://github.com/blastoinc/blasto/blob/main/examples/shops.blasto) from the repository root. The first build needs a C compiler and downloads the project’s dependencies.
 
 ```sh
 cargo build --release --locked
@@ -81,7 +81,7 @@ Use `html.template` for text in HTML in any `.blasto` file. You need no template
 
 ## Count a guest list
 
-A guest list arrives as one line of text. [Split the names](https://blasto.dev/docs/#split-text-into-a-list) and [pass the list to a function](https://blasto.dev/docs/#pass-a-list-to-a-function). This [program](https://github.com/blasto333/blasto/blob/main/examples/guests.blasto) skips blank names and prints `3`.
+A guest list arrives as one line of text. [Split the names](https://blasto.dev/docs/#split-text-into-a-list) and [pass the list to a function](https://blasto.dev/docs/#pass-a-list-to-a-function). This [program](https://github.com/blastoinc/blasto/blob/main/examples/guests.blasto) skips blank names and prints `3`.
 
 ```sh
 printf '%s\n' 'Sam, Lee, Jo' | target/release/blasto examples/guests.blasto
@@ -91,21 +91,21 @@ Run `target/release/blasto doc --builtins` for [examples of each library functio
 
 ## Group related functions
 
-Run `target/release/blasto examples/totals.blasto`. It shows the price before and after delivery. [Namespaces](https://github.com/blasto333/blasto/blob/main/docs/language/syntax.md#group-helpers-with-namespaces) let both functions use the name `total` in a single file.
+Run `target/release/blasto examples/totals.blasto`. It shows the price before and after delivery. [Namespaces](https://github.com/blastoinc/blasto/blob/main/docs/language/syntax.md#group-helpers-with-namespaces) let both functions use the name `total` in a single file.
 
 ## Give an item a name and price
 
-[Two menu items](https://github.com/blasto333/blasto/blob/main/examples/products.blasto) form a list of records. Run `target/release/blasto examples/products.blasto` for the total or `target/release/blasto doc examples/products.blasto` to see the fields.
+[Two menu items](https://github.com/blastoinc/blasto/blob/main/examples/products.blasto) form a list of records. Run `target/release/blasto examples/products.blasto` for the total or `target/release/blasto doc examples/products.blasto` to see the fields.
 
 ## Check off the milk
 
-Run `target/release/blasto examples/groceries.blasto`. [Handle a damaged list](https://github.com/blasto333/blasto/blob/main/examples/first-item.blasto) with `if (const …)`. The same check lets a [menu](https://github.com/blasto333/blasto/blob/main/examples/menu.blasto) handle a missing item. [Reopen a saved list](https://github.com/blasto333/blasto/blob/main/examples/reload.blasto) with `JSON.parse`, [read a file](https://blasto.dev/docs/cli.md) with `@stdin` or start an empty [shopping list](https://github.com/blasto333/blasto/blob/main/examples/groceries.blasto). Add two cartons of milk, check off the second and remove the first. The program prints `true` because the remaining carton is checked off.
+Run `target/release/blasto examples/groceries.blasto`. [Handle a damaged list](https://github.com/blastoinc/blasto/blob/main/examples/first-item.blasto) with `if (const …)`. The same check lets a [menu](https://github.com/blastoinc/blasto/blob/main/examples/menu.blasto) handle a missing item. [Reopen a saved list](https://github.com/blastoinc/blasto/blob/main/examples/reload.blasto) with `JSON.parse`, [read a file](https://blasto.dev/docs/cli.md) with `@stdin` or start an empty [shopping list](https://github.com/blastoinc/blasto/blob/main/examples/groceries.blasto). Add two cartons of milk, check off the second and remove the first. The program prints `true` because the remaining carton is checked off.
 
 In the same checkout, run `target/release/blasto examples/remove-item.blasto`. [Try to remove a second item](https://blasto.dev/docs/#keep-the-list-after-a-failed-edit) when there is only one. The program explains why it couldn’t do that and shows the unchanged list.
 
 ## Turn a test into a game
 
-[Blasto Bug Rush](https://github.com/blasto333/blasto/tree/main/examples/roblox) is a prompt for Roblox Studio. Fix a roller coaster by choosing how to count its seats. The example includes two tests you can run in Blasto. Roblox uses Luau to run the ride.
+[Blasto Bug Rush](https://github.com/blastoinc/blasto/tree/main/examples/roblox) is a prompt for Roblox Studio. Fix a roller coaster by choosing how to count its seats. The example includes two tests you can run in Blasto. Roblox uses Luau to run the ride.
 
 With a source build after 0.5.0, [read one ticket from JSON](https://blasto.dev/docs/#read-one-ticket-from-json). The first ticket shows `Seat 7`. The second has no seat number, so the program prints `Check your ticket.`
 

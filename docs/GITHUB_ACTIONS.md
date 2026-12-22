@@ -2,7 +2,7 @@
 
 Use the workflow, compiler, examples and saved replies from the same commit. This checkout uses TypeScript-style Blasto. A reply made for an older source revision fails the revision check.
 
-**Start without an API key.** In [Test Blasto examples](https://github.com/blasto333/blasto/actions/workflows/repair.yml), select **Run workflow**. Pick the branch `main` and keep the defaults. Select **Run workflow** again.
+**Start without an API key.** In [Test Blasto examples](https://github.com/blastoinc/blasto/actions/workflows/repair.yml), select **Run workflow**. Pick the branch `main` and keep the defaults. Select **Run workflow** again.
 
 Blasto checks five working examples on Linux and in WebAssembly. The summary shows how many tests passed. **Try a fix** starts unchecked. A test-only run never downloads a model or requests provider credentials.
 
@@ -15,7 +15,7 @@ Only the `blasto333` account can run these jobs. GitHub may show the button to o
 
 ## Verify the cart with Rattle
 
-Open [Verify Blasto cart rules with Rattle](https://github.com/blasto333/blasto/actions/workflows/rattle.yml). As the owner, choose **Run workflow**, select `main` and run it. There are no inputs, secrets or model settings to configure. The same check runs automatically after changes to the compiler, the cart, the WASI runner, the proof or its workflow reach protected `main`.
+Open [Verify Blasto cart rules with Rattle](https://github.com/blastoinc/blasto/actions/workflows/rattle.yml). As the owner, choose **Run workflow**, select `main` and run it. There are no inputs, secrets or model settings to configure. The same check runs automatically after changes to the compiler, the cart, the WASI runner, the proof or its workflow reach protected `main`.
 
 The summary reports the results of nineteen proofs about the [cart calculations](../verification/rattle/Cart.antt), checks on the compiled program and ten deliberate mistakes the proof checker must catch. Pull requests check the calculation, the proof file and the program on Linux and WebAssembly without starting AnTT. [The verification guide](../verification/rattle/) explains what a failure means.
 
@@ -72,7 +72,7 @@ The defaults favor small, low-cost models for short calculations. The project ha
 
 Choose only the provider you want. You need API access and a model ID available to that account. A chat subscription may have separate billing. A hosted suggestion can incur charges even if verification later rejects it.
 
-1. Open [Blasto → Settings → Environments](https://github.com/blasto333/blasto/settings/environments). Select **New environment**, enter `blasto-models` and choose **Configure environment**. If it already exists, open it.
+1. Open [Blasto → Settings → Environments](https://github.com/blastoinc/blasto/settings/environments). Select **New environment**, enter `blasto-models` and choose **Configure environment**. If it already exists, open it.
 2. Under **Deployment branches and tags**, choose **Selected branches and tags**. Add a **Branch** rule for `main` only. Leave tags out.
 3. Under **Required reviewers**, add `blasto333`. Allow self-review if you are the only reviewer. Disable administrator bypass, then save. This gives you an approval step before a hosted call.
 4. Inside that environment, scroll to **Environment variables**. Click **Add environment variable**. Copy the variable name from the table and enter the model ID from your provider’s console.
@@ -106,10 +106,10 @@ Only the final job can create a branch and draft. It accepts a single changed ca
 **No extra environment, token or key is needed for Auto PR.** GitHub supplies a temporary `GITHUB_TOKEN`. Keep the default workflow permissions read-only. Only the draft job asks for write access to contents and pull requests. To inspect the setting with an administrator login, run the command below. A `true` result allows workflows with the right permissions to create PRs.
 
 ```sh
-gh api repos/blasto333/blasto/actions/permissions/workflow --jq .can_approve_pull_request_reviews
+gh api repos/blastoinc/blasto/actions/permissions/workflow --jq .can_approve_pull_request_reviews
 ```
 
-- GitHub may block PR creation with the built-in token. Check the summary for a link to open the draft manually from the verified branch. To inspect the setting, open [Actions → General](https://github.com/blasto333/blasto/settings/actions) and look under **Workflow permissions**. **Allow GitHub Actions to create and approve pull requests** is repository-wide. You can leave it off and use the manual link. The workflow never approves a PR.
+- GitHub may block PR creation with the built-in token. Check the summary for a link to open the draft manually from the verified branch. To inspect the setting, open [Actions → General](https://github.com/blastoinc/blasto/settings/actions) and look under **Workflow permissions**. **Allow GitHub Actions to create and approve pull requests** is repository-wide. You can leave it off and use the manual link. The workflow never approves a PR.
 - Require human approval for anything involving authentication, permissions, payments or other sensitive behavior. Inspect the one-line diff and select **Ready for review**. Approve any pending CI runs when prompted. If checks are missing, check the PR's Actions tab and follow GitHub's [workflow trigger rules](https://docs.github.com/actions/using-workflows/triggering-a-workflow). Require all checks and Codex review of the latest commit. Resolve every comment before merging.
 - A GitHub **Review deployments** prompt for `blasto-models` permits the hosted request. It makes no production changes. Re-running the model job may incur another charge.
 

@@ -32,7 +32,7 @@ function display_date(day: string): string {
 }
 
 function source_link(pr: u32): string {
-    return [`<a href="https://github.com/blasto333/blasto/pull/`, pr.toString(), `">`,
+    return [`<a href="https://github.com/blastoinc/blasto/pull/`, pr.toString(), `">`,
         html.template("See the work on GitHub #{{ pr }}"), `</a>`].join("");
 }
 
@@ -115,7 +115,7 @@ function render_post(rows: PostRow[], slug: string, day: string, label: string):
     <a class="wordmark" href="/">Blasto</a>
     <a href="/blog/">Blog</a>
     <a href="/updates/">Daily updates</a>
-    <a href="https://github.com/blasto333/blasto">GitHub</a>
+    <a href="https://github.com/blastoinc/blasto">GitHub</a>
   </footer>
 </body>
 </html>`);

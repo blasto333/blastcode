@@ -41,8 +41,8 @@ jobs:
   controls:
     name: Replay reviewed project references on native and WASI
     if: >-
-      github.repository == 'blasto333/blasto' && github.repository_id == '1502668050' &&
-      github.repository_owner_id == '2765230' && github.ref == 'refs/heads/main' &&
+      github.repository == 'blastoinc/blasto' && github.repository_id == '1502668050' &&
+      github.repository_owner_id == '372207722' && github.ref == 'refs/heads/main' &&
       ((github.event_name == 'schedule' && github.run_attempt == 1) ||
        (github.event_name == 'workflow_dispatch' && github.actor_id == '2765230' &&
         github.actor == 'blasto333' && github.triggering_actor == 'blasto333'))

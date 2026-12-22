@@ -12,7 +12,7 @@ RUN cargo build --release --locked --offline
 # Blasto invokes rustc and the system linker when compiling user programs.
 FROM toolchain
 LABEL org.opencontainers.image.title="Blasto" \
-      org.opencontainers.image.source="https://github.com/blasto333/blasto" \
+      org.opencontainers.image.source="https://github.com/blastoinc/blasto" \
       org.opencontainers.image.licenses="MIT"
 WORKDIR /work
 # Bypass rustup's per-user configuration, including overrides from mounted projects.

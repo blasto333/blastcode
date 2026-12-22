@@ -4,7 +4,7 @@
 manager for coding agents. It runs each task in its own git worktree, saves the result as a
 patch for review, and can keep going in the background. The config in
 [`agent-foreman.json`](../agent-foreman.json) points it at this repository's live task list,
-[`tools/work_queue/tasks.json`](https://github.com/blasto333/blasto/blob/main/tools/work_queue/tasks.json),
+[`tools/work_queue/tasks.json`](https://github.com/blastoinc/blasto/blob/main/tools/work_queue/tasks.json),
 so new tasks added there are picked up on the next poll.
 
 This is an optional add-on. It does not replace or change

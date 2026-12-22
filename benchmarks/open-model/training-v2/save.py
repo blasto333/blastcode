@@ -9,7 +9,7 @@ import sys
 HERE = Path(__file__).absolute().parent
 ROOT = HERE.parents[2]
 GENERATED = Path("benchmarks/open-model/training-v2/generated")
-REPO = "blasto333/blasto"
+REPO = "blastoinc/blasto"
 URL = f"https://github.com/{REPO}"
 OWNER_ID = "2765230"
 sys.path.insert(0, str(HERE))
@@ -29,7 +29,7 @@ def metadata():
     expected = {
         "GITHUB_ACTIONS": "true", "GITHUB_EVENT_NAME": "workflow_dispatch",
         "GITHUB_REPOSITORY": REPO, "GITHUB_REPOSITORY_ID": "1502668050",
-        "GITHUB_REPOSITORY_OWNER_ID": OWNER_ID, "GITHUB_ACTOR_ID": OWNER_ID,
+        "GITHUB_REPOSITORY_OWNER_ID": "372207722", "GITHUB_ACTOR_ID": OWNER_ID,
         "GITHUB_ACTOR": "blasto333", "GITHUB_TRIGGERING_ACTOR": "blasto333",
         "GITHUB_REF": "refs/heads/main",
         "GITHUB_WORKFLOW_REF": f"{REPO}/.github/workflows/training.yml@refs/heads/main",

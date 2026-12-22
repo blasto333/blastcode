@@ -24,7 +24,7 @@ Why check the route too? Lowering the maximum discount from 100% to 99% leaves b
 
 **Source preview.** Use this branch’s compiler for the exported class and shop helpers. With just this checkout, run `node --test tests/contract/measure.test.mjs` to exercise all fifteen supported combinations and invalid plans. The original command above still writes the version 1 report.
 
-In a combined checkout with [Spec #137](https://github.com/blasto333/blasto/pull/137) at `4b3df1c` or a compatible revision, try this from the root. Node 24 builds and runs the reviewed example locally.
+In a combined checkout with [Spec #137](https://github.com/blastoinc/blasto/pull/137) at `4b3df1c` or a compatible revision, try this from the root. Node 24 builds and runs the reviewed example locally.
 
 ```sh
 work=$(mktemp -d)
@@ -45,7 +45,7 @@ Select the program and target yourself. The class, shop and cart use version 2 p
 
 ## Tell a free item from an unknown price
 
-The [catalog](../../examples/catalog/) is a separate version 3 experiment. Check out [Spec #137](https://github.com/blasto333/blasto/pull/137) at `a6c8c4a` or a compatible revision alongside this source build. Use the same target for the runner and the checker.
+The [catalog](../../examples/catalog/) is a separate version 3 experiment. Check out [Spec #137](https://github.com/blastoinc/blasto/pull/137) at `a6c8c4a` or a compatible revision alongside this source build. Use the same target for the runner and the checker.
 
 ```sh
 work=$(mktemp -d)

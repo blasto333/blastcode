@@ -1,15 +1,15 @@
 # Windows x64 installer
 
-Download the [signed Blasto 0.5.0 MSI](https://github.com/blasto333/blasto/releases/download/v0.5.0/Blasto-0.5.0-x64.msi) or the [ZIP with the signed compiler](https://github.com/blasto333/blasto/releases/download/v0.5.0/blasto-0.5.0-win32-x64.zip). Compare the file with [SHA256SUMS](https://github.com/blasto333/blasto/releases/download/v0.5.0/SHA256SUMS).
+Download the [signed Blasto 0.5.0 MSI](https://github.com/blastoinc/blasto/releases/download/v0.5.0/Blasto-0.5.0-x64.msi) or the [ZIP with the signed compiler](https://github.com/blastoinc/blasto/releases/download/v0.5.0/blasto-0.5.0-win32-x64.zip). Compare the file with [SHA256SUMS](https://github.com/blastoinc/blasto/releases/download/v0.5.0/SHA256SUMS).
 
-**The 0.4.0 compiler cannot run the 0.5.0 examples.** For older projects, use the [signed 0.4.0 MSI](https://github.com/blasto333/blasto/releases/download/v0.4.0/Blasto-0.4.0-x64.msi) or [the ZIP with the signed compiler](https://github.com/blasto333/blasto/releases/download/v0.4.0/blasto-0.4.0-win32-x64.zip). Compare the download with [SHA256SUMS](https://github.com/blasto333/blasto/releases/download/v0.4.0/SHA256SUMS).
+**The 0.4.0 compiler cannot run the 0.5.0 examples.** For older projects, use the [signed 0.4.0 MSI](https://github.com/blastoinc/blasto/releases/download/v0.4.0/Blasto-0.4.0-x64.msi) or [the ZIP with the signed compiler](https://github.com/blastoinc/blasto/releases/download/v0.4.0/blasto-0.4.0-win32-x64.zip). Compare the download with [SHA256SUMS](https://github.com/blastoinc/blasto/releases/download/v0.4.0/SHA256SUMS).
 
-WinGet updates separately. To check the catalog, open PowerShell and run `winget show --id Blasto333.Blasto --exact --source winget`.
+WinGet updates separately. To check the catalog, open PowerShell and run `winget show --id BlastoInc.Blasto --exact --source winget`.
 
 **Once the catalog lists 0.5.0**, you can install it with WinGet.
 
 ```powershell
-winget install --id Blasto333.Blasto --exact --source winget --version 0.5.0
+winget install --id BlastoInc.Blasto --exact --source winget --version 0.5.0
 ```
 
 The WiX package installs `blasto.exe` under Program Files for all users and adds its directory to the machine PATH. Open a fresh terminal after installing and run `blasto --version` and `blasto doctor`. Native builds need Rust 1.88 or newer, MSVC C++ build tools and the Windows SDK. The MSI leaves those dependencies alone.
@@ -47,7 +47,7 @@ The script verifies the pinned digest before administrative extraction, checks t
 
 ### Test and submit
 
-1. Confirm that the tag's MIT license and the exact MSI at `https://github.com/blasto333/blasto/releases/download/v<version>/Blasto-<version>-x64.msi` are publicly accessible and the downloaded SHA-256 matches the manifest. Replace `<version>` throughout with the signed release version.
+1. Confirm that the tag's MIT license and the exact MSI at `https://github.com/blastoinc/blasto/releases/download/v<version>/Blasto-<version>-x64.msi` are publicly accessible and the downloaded SHA-256 matches the manifest. Replace `<version>` throughout with the signed release version.
 2. In a disposable Windows environment, follow the [first-time contributor checklist](https://github.com/microsoft/winget-pkgs/blob/master/doc/FirstContribution.md). Enable local manifests in an elevated shell if needed.
 
    ```powershell
@@ -58,4 +58,4 @@ The script verifies the pinned digest before administrative extraction, checks t
    ```
 
 3. Check `blasto run examples/hello.blasto` from a new shell in the matching release checkout, then test repair and uninstall. Verify that unrelated PATH entries and project files stay intact. Keep the WiX upgrade code stable and test upgrades once a prior version exists.
-4. Check for [pending submissions](WINGET.md#run-and-review) before submitting the three manifest files under `manifests/b/Blasto333/Blasto/<version>/` in one pull request to `microsoft/winget-pkgs`. Wait for the first submission to be resolved before submitting another version. Monitor validation and follow any contributor agreement instructions personally.
+4. Check for [pending submissions](WINGET.md#run-and-review) before submitting the three manifest files under `manifests/b/BlastoInc/Blasto/<version>/` in one pull request to `microsoft/winget-pkgs`. Wait for the first submission to be resolved before submitting another version. Monitor validation and follow any contributor agreement instructions personally.

@@ -55,7 +55,7 @@ function main(): void { console.log(remaining(2)); }
 
 ## Import a local calculation
 
-**Source preview.** Three bags of apples at 125 cents each cost 375 cents. The [market program](https://github.com/blasto333/blasto/blob/main/examples/market/main.blasto) keeps the price per bag in `main.blasto`. It shares the calculation in [prices.blasto](https://github.com/blasto333/blasto/blob/main/examples/market/prices.blasto) so another program can use it too.
+**Source preview.** Three bags of apples at 125 cents each cost 375 cents. The [market program](https://github.com/blastoinc/blasto/blob/main/examples/market/main.blasto) keeps the price per bag in `main.blasto`. It shares the calculation in [prices.blasto](https://github.com/blastoinc/blasto/blob/main/examples/market/prices.blasto) so another program can use it too.
 
 Start `main.blasto` with `import { Order, subtotal } from "./prices.blasto";`. In `prices.blasto`, `export interface Order` describes the purchase and `export function subtotal` calculates the cost. The market program builds an `Order` and calls `subtotal(order)`.
 
@@ -70,7 +70,7 @@ target/release/blasto run examples/market/main.blasto -- 3
 
 The last command prints `375`. The route `GET /apples?bags=3` returns `{"cents":375}`. It accepts 1 through 6 bags.
 
-[A second command](https://github.com/blasto333/blasto/tree/main/examples/market#add-up-saved-orders) reads one order per line and imports the same `Order` and `subtotal`. Three bags at 125 cents each and two at 50 cents each add up to `475`. The command prints a total only after checking every nonblank line.
+[A second command](https://github.com/blastoinc/blasto/tree/main/examples/market#add-up-saved-orders) reads one order per line and imports the same `Order` and `subtotal`. Three bags at 125 cents each and two at 50 cents each add up to `475`. The command prints a total only after checking every nonblank line.
 
 - Keep `main`, tests, routes and `void` functions in the entry file. A library can contain imports, interfaces and functions that return values. Blasto checks every file it loads.
 - Put imports before declarations. In each file, import each name you need once, directly from the file that exports it. Include interfaces used in parameter and return types and any that Blasto infers from objects. Use plain names without aliases or wildcards. An optional comma can follow the last name.
@@ -159,7 +159,7 @@ function main(): void {
 
 ### Check each price
 
-How many menu items cost $5 or less? The $4 and $5 items qualify, so [this example](https://github.com/blasto333/blasto/blob/main/examples/affordable.blasto) prints `2`.
+How many menu items cost $5 or less? The $4 and $5 items qualify, so [this example](https://github.com/blastoinc/blasto/blob/main/examples/affordable.blasto) prints `2`.
 
 ```blasto
 /// Count menu items that cost at most the given amount.
@@ -187,7 +187,7 @@ function main(): void {
 2
 ```
 
-- `for (const price of prices)` gives you each price in order. You can also write `for (const price of [4, 5, 6])`. Use a [counted loop](https://github.com/blasto333/blasto/blob/main/examples/order.blasto) when you need the positions.
+- `for (const price of prices)` gives you each price in order. You can also write `for (const price of [4, 5, 6])`. Use a [counted loop](https://github.com/blastoinc/blasto/blob/main/examples/order.blasto) when you need the positions.
 - Use parentheses for the condition. Braces group statements. In `main`, `for (let seat = 1; seat < 4; seat++) { console.log(seat); }` prints 1, 2 and 3 on separate lines.
 - The `if` block adds one to the count only when the price is within your limit. A block can contain several statements. Use `else if` to try another condition and `else` for everything left over. Both are optional here.
 - Leave off the semicolon after a block. A single statement such as `if (ready) return 1;` can omit braces. Use braces for declarations and for multiple statements.
@@ -260,7 +260,7 @@ false
 
 ### Find a snack within budget
 
-**Source preview after 0.5.0.** With $3, [this program](https://github.com/blasto333/blasto/blob/main/examples/pick-snack.blasto) picks the apple. With $1, it prints `No match`. If you have $4, both snacks qualify and the toast comes first.
+**Source preview after 0.5.0.** With $3, [this program](https://github.com/blastoinc/blasto/blob/main/examples/pick-snack.blasto) picks the apple. With $1, it prints `No match`. If you have $4, both snacks qualify and the toast comes first.
 
 ```blasto
 interface Snack { name: string; price: u32; }
@@ -308,7 +308,7 @@ A fixed list such as `const prices = [4, 5, 6];` holds 1 to 64 values of the sam
 
 To choose between two fixed lists, give each list a name first. For example, use `const small = [1]; const large = [2, 3];` and then `total(ready ? large : small)`.
 
-Positions and lengths use `u32`. To handle missing items explicitly, use `if (const name = menu[i]) { return name; } else { return "Unavailable"; }`. A plain `menu[i]` stops the calculation if the position is missing, even with `--release`. See the [menu example](https://github.com/blasto333/blasto/blob/main/examples/lists.blasto).
+Positions and lengths use `u32`. To handle missing items explicitly, use `if (const name = menu[i]) { return name; } else { return "Unavailable"; }`. A plain `menu[i]` stops the calculation if the position is missing, even with `--release`. See the [menu example](https://github.com/blastoinc/blasto/blob/main/examples/lists.blasto).
 
 ### Pick a box
 
@@ -532,7 +532,7 @@ Apple, Pear
 
 ### Pass a list to a function
 
-A $4 sandwich, a $3 drink and a $2 cookie cost $9. Use [the same function](https://github.com/blasto333/blasto/blob/main/examples/prices.blasto) for a different order by changing the list.
+A $4 sandwich, a $3 drink and a $2 cookie cost $9. Use [the same function](https://github.com/blastoinc/blasto/blob/main/examples/prices.blasto) for a different order by changing the list.
 
 ```blasto
 /// Add the prices in any order.
@@ -619,7 +619,7 @@ Milk, Bread
 
 ### Reuse a helper on a list
 
-Print `Jo, Lee` on a guest list. [This example](https://github.com/blasto333/blasto/blob/main/examples/guest-names.blasto) trims extra spaces and skips a blank entry. Passing a helper by name is a **source preview after 0.5.0**.
+Print `Jo, Lee` on a guest list. [This example](https://github.com/blastoinc/blasto/blob/main/examples/guest-names.blasto) trims extra spaces and skips a blank entry. Passing a helper by name is a **source preview after 0.5.0**.
 
 ```blasto
 /// Remove spaces around a guest's name.
@@ -696,7 +696,7 @@ Run `target/release/blasto examples/seat-numbers.blasto`. Change the condition t
 
 ## Keep a name and price together with records
 
-Tea costs $4 and soup costs $5. [This lunch order](https://github.com/blasto333/blasto/blob/main/examples/products.blasto) prints `9`. An **interface** describes a record. Each product keeps a name and a price together.
+Tea costs $4 and soup costs $5. [This lunch order](https://github.com/blastoinc/blasto/blob/main/examples/products.blasto) prints `9`. An **interface** describes a record. Each product keeps a name and a price together.
 
 ```blasto
 interface Product { name: string; price: u32; }
@@ -772,7 +772,7 @@ No price
 
 ### Pass a record to a helper
 
-[This menu](https://github.com/blasto333/blasto/blob/main/examples/tea.blasto) prints `Tea` and its price, `4`. One helper makes a product. The other reads its price.
+[This menu](https://github.com/blastoinc/blasto/blob/main/examples/tea.blasto) prints `Tea` and its price, `4`. One helper makes a product. The other reads its price.
 
 ```blasto
 interface Product { name: string; price: u32; }
@@ -813,7 +813,7 @@ For `suggest-tests`, choose a helper that takes individual values and returns on
 
 ## Grow a shopping list
 
-You put two cartons of milk on your [shopping list](https://github.com/blasto333/blasto/blob/main/examples/groceries.blasto). You check off the second carton and remove the first. Is the remaining carton checked off? The program prints `true`.
+You put two cartons of milk on your [shopping list](https://github.com/blastoinc/blasto/blob/main/examples/groceries.blasto). You check off the second carton and remove the first. Is the remaining carton checked off? The program prints `true`.
 
 ```blasto
 interface Item { name: string; bought: boolean; }
@@ -858,7 +858,7 @@ true
 
 ## Keep the list after a failed edit
 
-You have one item in your cart. Someone tries to remove the second item. [This program](https://github.com/blasto333/blasto/blob/main/examples/remove-item.blasto) explains what happened and shows that the milk is still there.
+You have one item in your cart. Someone tries to remove the second item. [This program](https://github.com/blastoinc/blasto/blob/main/examples/remove-item.blasto) explains what happened and shows that the milk is still there.
 
 ```blasto
 function main(): void {
@@ -887,7 +887,7 @@ Change `1` to `0` to remove the first item. Now you see `Removed.` and an empty 
 
 ## Read one ticket from JSON
 
-**Source preview after 0.5.0.** The [ticket reader](https://github.com/blasto333/blasto/blob/main/examples/read-ticket.blasto) shows seat 7 for the first ticket. The second ticket has no seat number, so it asks you to check it.
+**Source preview after 0.5.0.** The [ticket reader](https://github.com/blastoinc/blasto/blob/main/examples/read-ticket.blasto) shows seat 7 for the first ticket. The second ticket has no seat number, so it asks you to check it.
 
 ```blasto
 interface Ticket { seat: u32; }
@@ -951,7 +951,7 @@ function main(): void {
 
 Use `JSON.parse` with a list type to start a growable list. For a list of records, each object must have every declared field exactly once, in any order. Extra fields, wrong types, out-of-range integers, decimals, `null` and nested lists are rejected. Strings can contain Unicode and JSON escapes.
 
-The input limit is 1 MiB of UTF-8 text including spaces and punctuation. The [list limits](https://blasto.dev/docs/#growable-list-limits) still apply. A browser function accepts up to 4,096 bytes per string input. A plain `let` declaration stops the call on invalid data. Use `if (const …)` to decide how to respond. Keep the original until the call succeeds. This [example](https://github.com/blasto333/blasto/blob/main/examples/reload.blasto) reads text you pass in and never opens a file.
+The input limit is 1 MiB of UTF-8 text including spaces and punctuation. The [list limits](https://blasto.dev/docs/#growable-list-limits) still apply. A browser function accepts up to 4,096 bytes per string input. A plain `let` declaration stops the call on invalid data. Use `if (const …)` to decide how to respond. Keep the original until the call succeeds. This [example](https://github.com/blastoinc/blasto/blob/main/examples/reload.blasto) reads text you pass in and never opens a file.
 
 ### Find a mistake in a saved list
 
@@ -963,7 +963,7 @@ Use `if (const …)` for your own response. The failure branch runs quietly. It 
 
 ## Handle a damaged list
 
-An empty list is fine. A file with a missing closing bracket needs attention. Try the [first item example](https://github.com/blasto333/blasto/blob/main/examples/first-item.blasto) to see the difference.
+An empty list is fine. A file with a missing closing bracket needs attention. Try the [first item example](https://github.com/blastoinc/blasto/blob/main/examples/first-item.blasto) to see the difference.
 
 ```blasto
 /// Show the first item, or explain why there is none.
@@ -1026,7 +1026,7 @@ Ready
 Check the names.
 ```
 
-The name in `else (const tooBig)` holds a read-only `boolean`. Pick your own name and use it only inside that block. The [save example](https://github.com/blasto333/blasto/blob/main/examples/check-list.blasto) uses the same check in `main`.
+The name in `else (const tooBig)` holds a read-only `boolean`. Pick your own name and use it only inside that block. The [save example](https://github.com/blastoinc/blasto/blob/main/examples/check-list.blasto) uses the same check in `main`.
 
 - `true` means the JSON text exceeded 1 MiB or adding the next item exceeded a list limit. Exactly 1,024 names fit if the text fits.
 - `false` means Blasto found bad data, such as a missing bracket or a number in a list of names.
@@ -1058,7 +1058,7 @@ Whitespace separates tokens. Newlines do not end statements. Outside strings, `/
 
 ## Typed arguments
 
-A group of three arrives when four seats are available. The [gate example](https://github.com/blasto333/blasto/blob/main/examples/gate.blasto) takes a name, the available seats and the group size, in that order.
+A group of three arrives when four seats are available. The [gate example](https://github.com/blastoinc/blasto/blob/main/examples/gate.blasto) takes a name, the available seats and the group size, in that order.
 
 ```sh
 target/release/blasto run examples/gate.blasto -- Alex 4 3
@@ -1517,7 +1517,7 @@ All eight integer types accept strings of decimal digits from `0` to `9`. Leadin
 
 Use `if (const …)` for input that might be wrong. A direct call such as `u32("12")` stops the program if conversion fails. The error leaves out the input text. AI replacement expressions keep their existing numeric conversions only.
 
-Try [adding expenses from a file](https://github.com/blasto333/blasto/blob/main/examples/expenses.blasto). Each line holds one whole-dollar amount. The program skips blank lines and prints the total only when all entries are valid. It uses a larger type for the total. The example uses [the list limit](https://blasto.dev/docs/#growable-list-limits) of 1,024 parts including blank lines and the empty part after a final newline.
+Try [adding expenses from a file](https://github.com/blastoinc/blasto/blob/main/examples/expenses.blasto). Each line holds one whole-dollar amount. The program skips blank lines and prints the total only when all entries are valid. It uses a larger type for the total. The example uses [the list limit](https://blasto.dev/docs/#growable-list-limits) of 1,024 parts including blank lines and the empty part after a final newline.
 
 ```sh
 printf '4\n5\n' | target/release/blasto examples/expenses.blasto
@@ -1633,7 +1633,7 @@ Write `test(left === right);` outside functions. Both values must have the same 
 
 ## Test a rule across several prices
 
-If you buy nothing, the cart should cost $0. The [empty cart example](https://github.com/blasto333/blasto/blob/main/examples/empty-cart.blasto) checks that rule for 16 prices.
+If you buy nothing, the cart should cost $0. The [empty cart example](https://github.com/blastoinc/blasto/blob/main/examples/empty-cart.blasto) checks that rule for 16 prices.
 
 ```blasto
 /// A cart with no items costs nothing.
@@ -1669,7 +1669,7 @@ For a helper that returns an uppercase label for each box, `test.each(1, 3, n =>
 
 If a local variable and a namespace share a name, a built-in method such as `city.trim()` acts on the local value. Outside its scope, the same call can refer to a helper in the `city` namespace.
 
-Two books cost $10. With delivery, the bill comes to $12. In [totals.blasto](https://github.com/blasto333/blasto/blob/main/examples/totals.blasto), both helpers use the short name `total`. The part before the dot tells you which total you’re asking for.
+Two books cost $10. With delivery, the bill comes to $12. In [totals.blasto](https://github.com/blastoinc/blasto/blob/main/examples/totals.blasto), both helpers use the short name `total`. The part before the dot tells you which total you’re asking for.
 
 ```blasto
 /// Each book costs $5.
@@ -1703,7 +1703,7 @@ function main(): void {
 
 ## Built-in functions
 
-Use `target/release/blasto` for the examples. Run `target/release/blasto doc --builtins` to list the functions and examples in your build. For HTML templates, try [shops.blasto](https://github.com/blasto333/blasto/blob/main/examples/shops.blasto).
+Use `target/release/blasto` for the examples. Run `target/release/blasto doc --builtins` to list the functions and examples in your build. For HTML templates, try [shops.blasto](https://github.com/blastoinc/blasto/blob/main/examples/shops.blasto).
 
 Send a list of three prices as JSON. Blasto creates a string containing the prices. The same code runs on your computer or in WebAssembly.
 
@@ -1754,7 +1754,7 @@ function main(): void {
 
 Use `html.template` in any `.blasto` file. Put the HTML in quotes or backticks. The compiler checks the names. The result is a string you can return, save or print.
 
-The same template syntax works on the command line, in the browser, on a standalone server, in a Cloudflare Worker and in CGI. An `@GET` handler returns the string inside JSON. To build a complete HTML page, print the result at build time like the [ticket desk](https://github.com/blasto333/blasto/blob/main/examples/browser/page.blasto).
+The same template syntax works on the command line, in the browser, on a standalone server, in a Cloudflare Worker and in CGI. An `@GET` handler returns the string inside JSON. To build a complete HTML page, print the result at build time like the [ticket desk](https://github.com/blastoinc/blasto/blob/main/examples/browser/page.blasto).
 
 - `{{ shop }}` fills in a string, whole number or boolean. Blasto escapes `&`, `<`, `>` and both kinds of quotes once. Pass the original value.
 - Use one name at a time. Do calculations and call functions in Blasto first, then use the result’s name in the template.
@@ -1773,9 +1773,9 @@ function main(): void {
 <p>Open</p>
 ```
 
-The condition must be a boolean. Close each branch’s HTML tags inside that branch. In [the ticket desk](https://github.com/blasto333/blasto/tree/main/examples/browser), `{% if cgi %}` chooses the price address when the page is built. The browser uses the same JavaScript in both cases.
+The condition must be a boolean. Close each branch’s HTML tags inside that branch. In [the ticket desk](https://github.com/blastoinc/blasto/tree/main/examples/browser), `{% if cgi %}` chooses the price address when the page is built. The browser uses the same JavaScript in both cases.
 
-Make one list item for each shop. In [shops.blasto](https://github.com/blasto333/blasto/blob/main/examples/shops.blasto), the line break after `</li>` repeats with each name.
+Make one list item for each shop. In [shops.blasto](https://github.com/blastoinc/blasto/blob/main/examples/shops.blasto), the line break after `</li>` repeats with each name.
 
 ```blasto
 function main(): void {
@@ -1854,7 +1854,7 @@ function main(): void {
 </header>
 ```
 
-[Blasto’s homepage](https://github.com/blasto333/blasto/blob/main/website/home.blasto) uses the same tools. Run `target/release/blasto website/home.blasto` from the checkout to see the complete HTML. The build saves that output as a static page.
+[Blasto’s homepage](https://github.com/blastoinc/blasto/blob/main/website/home.blasto) uses the same tools. Run `target/release/blasto website/home.blasto` from the checkout to see the complete HTML. The build saves that output as a static page.
 
 ### Split text into a list
 
@@ -1873,7 +1873,7 @@ function main(): void {
 Sam
 ```
 
-Use a nonempty separator. Each match ends one part. Two commas in a row leave an empty part. Splitting an empty string gives one empty part. The [guest list program](https://github.com/blasto333/blasto/blob/main/examples/guests.blasto) trims spaces and skips blank names.
+Use a nonempty separator. Each match ends one part. Two commas in a row leave an empty part. Splitting an empty string gives one empty part. The [guest list program](https://github.com/blastoinc/blasto/blob/main/examples/guests.blasto) trims spaces and skips blank names.
 
 Use `if (const …)` if the separator comes from a person. You can clean the text first with `saved.trim().split(separator)`. Only the final split uses the fallback. An empty separator or a result over the [list limits](https://blasto.dev/docs/#growable-list-limits) takes the `else` branch. The plain declaration above stops the calculation in either case.
 
@@ -1937,7 +1937,7 @@ A dotted call like `cart.total(2)` selects a built-in function or a helper in th
 
 ## Compact grammar
 
-[Core syntax v2](https://github.com/blasto333/blasto/tree/main/verification/syntax) checks working programs and expected errors. The [downloadable grammar](https://blasto.dev/docs/blasto.ebnf) uses EBNF. Quoted tokens are literal. Brackets mark optional parts and braces mark repetition. Use `break` and `continue` only inside a loop.
+[Core syntax v2](https://github.com/blastoinc/blasto/tree/main/verification/syntax) checks working programs and expected errors. The [downloadable grammar](https://blasto.dev/docs/blasto.ebnf) uses EBNF. Quoted tokens are literal. Brackets mark optional parts and braces mark repetition. Use `break` and `continue` only inside a loop.
 
 ```text
 file    = { import } (entry | library)

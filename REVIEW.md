@@ -2,9 +2,9 @@
 
 ## Run a small batch of local work
 
-The [VM kit](tools/Blasto-VM-Paced/HANDOFF.md#3-check-readiness-and-stop-for-the-owner) stops on a full page of 100 open PRs before filtering stream branches. A simulated GitHub response reproduced the missed stop. The updated test accepted a short page of 99 stream PRs and kept the queue on hold when one of those entries was a coordinator PR. The kit still checks the original runner hashes. The changes in [#248](https://github.com/blasto333/blasto/pull/248) and [#250](https://github.com/blasto333/blasto/pull/250) require a separate compatibility review before live use.
+The [VM kit](tools/Blasto-VM-Paced/HANDOFF.md#3-check-readiness-and-stop-for-the-owner) stops on a full page of 100 open PRs before filtering stream branches. A simulated GitHub response reproduced the missed stop. The updated test accepted a short page of 99 stream PRs and kept the queue on hold when one of those entries was a coordinator PR. The kit still checks the original runner hashes. The changes in [#248](https://github.com/blastoinc/blasto/pull/248) and [#250](https://github.com/blastoinc/blasto/pull/250) require a separate compatibility review before live use.
 
-The [queue guide](tools/work_queue/README.md#start-with-three-jobs) now reflects [the new limit](https://github.com/blasto333/blasto/pull/248). The total and each stream accept 0 through 12. A fresh queue still starts with one job overall and six slots per stream. All 21 offline tests passed. A preview listed 100 tasks with four slots per stream. No live jobs ran, so account capacity remains untested.
+The [queue guide](tools/work_queue/README.md#start-with-three-jobs) now reflects [the new limit](https://github.com/blastoinc/blasto/pull/248). The total and each stream accept 0 through 12. A fresh queue still starts with one job overall and six slots per stream. All 21 offline tests passed. A preview listed 100 tasks with four slots per stream. No live jobs ran, so account capacity remains untested.
 
 The [optional queue](tools/work_queue/README.md) lets one person choose how many Blasto, Spec and AI jobs can run at once. A local zero pauses new jobs for that stream. An existing PR or a pause on main still takes priority. The runner exports source copies, keeps candidate patches private and leaves integration to the coordinator.
 
@@ -120,9 +120,9 @@ The site build checks the links and PDF file markers. The [public comparison](we
 
 The original homepage used a pottery waiting list to connect the tools. The tour example above replaces it. The class exercise remains in the guides. Blasto Vibe is still planned. The website and CLI downloads are separate. The new shared menu uses local imports from the current compiler.
 
-[Daily updates](website/README.md#daily-updates) are reviewed public notes, distinct from private progress reports. The first three dates use [the cart](https://github.com/blasto333/blasto/pull/4), [TypeScript-style syntax](https://github.com/blasto333/blasto/pull/129) and [the seat counter](https://github.com/blasto333/blasto/pull/147). Blasto renders the page and RSS from one input. Each date has a stable link. No runtime requests, tracking scripts or subscription accounts are needed.
+[Daily updates](website/README.md#daily-updates) are reviewed public notes, distinct from private progress reports. The first three dates use [the cart](https://github.com/blastoinc/blasto/pull/4), [TypeScript-style syntax](https://github.com/blastoinc/blasto/pull/129) and [the seat counter](https://github.com/blastoinc/blasto/pull/147). Blasto renders the page and RSS from one input. Each date has a stable link. No runtime requests, tracking scripts or subscription accounts are needed.
 
-The December 21 [update](website/updates.json) uses [Spec #187](https://github.com/blasto333/blasto/pull/187) to show why a four-seat total still needs a confirmed guide count. The source preview names the missing count and leaves the decision to the tour operator. `node website/test-updates.mjs` passed. `prepareUpdates` returned December 21 in New York and preserved all three earlier entries.
+The December 21 [update](website/updates.json) uses [Spec #187](https://github.com/blastoinc/blasto/pull/187) to show why a four-seat total still needs a confirmed guide count. The source preview names the missing count and leaves the decision to the tour operator. `node website/test-updates.mjs` passed. `prepareUpdates` returned December 21 in New York and preserved all three earlier entries.
 
 Check the order, time zone boundaries, rejected input, escaping and native/WASI output in the docs suite. Compare all five headers. Local Chromium checks covered 17 widths from 320 to 1600 pixels, the update links, class exercise, repair walkthrough and browser demo. The existing release commands and workflow files are unchanged.
 
@@ -230,17 +230,17 @@ From `5335921`, [the cart comparison](spec/README.md#compare-the-browser-and-off
 
 ## Show the incorrect shopping list position
 
-[The new diagnostic](https://github.com/blasto333/blasto/pull/161) points to the bad argument in text and JSON. It explains that only text slices accept negative positions. It leaves the choice of items to the developer. Native, WASI, browser and local Worker builds rejected the same three invalid examples without writing an artifact. Compound expressions can still receive a general error.
+[The new diagnostic](https://github.com/blastoinc/blasto/pull/161) points to the bad argument in text and JSON. It explains that only text slices accept negative positions. It leaves the choice of items to the developer. Native, WASI, browser and local Worker builds rejected the same three invalid examples without writing an artifact. Compound expressions can still receive a general error.
 
 ## Replay measurements from the site tests
 
-At base `dd04fc3`, the [reference checker](https://github.com/blasto333/blasto/pull/159) and the native checker agreed on all 32 selections of matching reports for the five website rules. They also agreed on 25 groups that mixed outcomes. Supplying just the cart and greeting leaves the other eleven examples skipped. The full set of 19 used synthetic data. Grouped errors omit stale prices and invalid example names.
+At base `dd04fc3`, the [reference checker](https://github.com/blastoinc/blasto/pull/159) and the native checker agreed on all 32 selections of matching reports for the five website rules. They also agreed on 25 groups that mixed outcomes. Supplying just the cart and greeting leaves the other eleven examples skipped. The full set of 19 used synthetic data. Grouped errors omit stale prices and invalid example names.
 
 The [new command](website/spec/README.md#save-and-replay-eight-results) checked four fresh cart totals and four greeting responses offline. Both checkers matched all eight measurements. Tests also rejected changed answers, swapped reports, an existing folder and a link back to public assets. The browser test uses the local WebAssembly host. No request reached Cloudflare.
 
 ## Separate staff assignments from riders
 
-Four guests have two guides. If one guide meets them at the museum, the bus needs five seats. [The Blasto program](website/tour-riders.blasto) passes only the guides riding to the same function that builds the homepage. [The offline checks](website/spec/README.md#how-many-guides-ride) use the separate draft from [PR #178](https://github.com/blasto333/blasto/pull/178). The original trip reports keep their existing inputs.
+Four guests have two guides. If one guide meets them at the museum, the bus needs five seats. [The Blasto program](website/tour-riders.blasto) passes only the guides riding to the same function that builds the homepage. [The offline checks](website/spec/README.md#how-many-guides-ride) use the separate draft from [PR #178](https://github.com/blastoinc/blasto/pull/178). The original trip reports keep their existing inputs.
 
 Both native and WASI returned 4, 5 and 6 for zero, one and two guides riding. A separate trip with two guests and one guide returned 3. Missing and malformed rider counts stopped before printing a total. When two guides ride but only one is assigned, the program asks the operator to check the numbers. The app enforces that relationship. The draft checks each field separately.
 
@@ -260,7 +260,7 @@ Three guests and a guide need four seats. If both builds report three, they agre
 
 On `7673065`, [checking both builds](spec/README.md#which-build-missed-the-guide) with `--tour both` gives 14 passes on the saved reports. The cart and greeting each run once. A changed copy missed a guide on WASI. When the native report was also missing, the checker skipped its three examples and still showed the WASI failure. Both checkers agreed across all 24 rule orders. This replays examples without running the booking app.
 
-On `a16b5e4`, the [offline test](website/spec/README.md#save-the-tour-checks-too) matched 4, 6 and 2 seats on both native and WASI. The two summaries share the same eight cart and greeting results. The [folder checker in PR #174](https://github.com/blasto333/blasto/pull/174) replayed all 11 examples for each target. A wrong count failed with exit 4 and a swapped target with exit 1. Neither left a saved folder. These checks cover three trips where all the listed guides ride.
+On `a16b5e4`, the [offline test](website/spec/README.md#save-the-tour-checks-too) matched 4, 6 and 2 seats on both native and WASI. The two summaries share the same eight cart and greeting results. The [folder checker in PR #174](https://github.com/blastoinc/blasto/pull/174) replayed all 11 examples for each target. A wrong count failed with exit 4 and a swapped target with exit 1. Neither left a saved folder. These checks cover three trips where all the listed guides ride.
 
 ## Tell a missing count from zero
 
@@ -268,7 +268,7 @@ Starting from `f502fc6`, [the ride home](website/spec/README.md#how-many-guides-
 
 ## Save the restaurant results alongside the cart
 
-The [offline site test](website/spec/README.md#save-the-restaurant-checks-too) now keeps the same six restaurant reports it checks before cleanup. Starting on `2100750`, replay with [the folder checker](https://github.com/blasto333/blasto/pull/164) matched 19 examples for each choice of restaurant target. A changed WASI confirmation and a swapped target both prevented a save. The default still produces only the cart and greeting.
+The [offline site test](website/spec/README.md#save-the-restaurant-checks-too) now keeps the same six restaurant reports it checks before cleanup. Starting on `2100750`, replay with [the folder checker](https://github.com/blastoinc/blasto/pull/164) matched 19 examples for each choice of restaurant target. A changed WASI confirmation and a swapped target both prevented a save. The default still produces only the cart and greeting.
 
 In a separate offline check with local Chromium 156 and Playwright 1.62.1, the homepage ran its prebuilt cart in four fresh workers at each width. At 1280 and 390 pixels the form displayed the same four totals as the saved report, in order ($15, $0, $0 and $28). This checked the local page and its worker policy. It does not measure live Cloudflare availability or cover other browsers.
 
@@ -276,7 +276,7 @@ In a separate offline check with local Chromium 156 and Playwright 1.62.1, the h
 
 From `5335921`, the [local browser test](website/spec/README.md#measure-the-cart-in-chromium) held the first worker until the price changed. The first answer was 15 and stayed hidden. The next run showed 21. A copy that displayed the late answer failed. A second copy that timed out also failed. Neither saved a report.
 
-With Chromium 156 and Playwright 1.62.1, the four totals at 1280 and 390 pixels matched the local runner. Both checkers in [the comparison](https://github.com/blasto333/blasto/pull/169) agreed. Only the cart examples are saved. The edit check is a separate browser test. The site code and build dependencies are unchanged.
+With Chromium 156 and Playwright 1.62.1, the four totals at 1280 and 390 pixels matched the local runner. Both checkers in [the comparison](https://github.com/blastoinc/blasto/pull/169) agreed. Only the cart examples are saved. The edit check is a separate browser test. The site code and build dependencies are unchanged.
 
 ## Check two website rules together
 
@@ -292,7 +292,7 @@ The homepage, README and [32-second film](website/public/blasto.mp4) tell one st
 
 The film uses original instrumental music and on-screen text. The homepage offers a description and GitHub has a silent preview, a reduced-motion poster and a [text version](GOALS.md#the-film-in-words). The [class example](GOALS.md#three-projects-one-class) with Undo remains in the guide. The separate five-step repair walkthrough still shows who reviews the proposed fix.
 
-The [website spec](website/spec/) records four browser cart totals in whole dollars and four HTTP response codes. The site tests use fixed calls. They always compare the results locally. With [Spec](https://github.com/blasto333/blasto/pull/137) present, the build also checks two fresh reports. The [offline replay](website/spec/README.md#save-and-replay-eight-results) saves the two reports in a fresh local folder only after both tests and the combined check pass. The eight results describe the local builds. They cannot establish live availability or prove which build produced a saved file.
+The [website spec](website/spec/) records four browser cart totals in whole dollars and four HTTP response codes. The site tests use fixed calls. They always compare the results locally. With [Spec](https://github.com/blastoinc/blasto/pull/137) present, the build also checks two fresh reports. The [offline replay](website/spec/README.md#save-and-replay-eight-results) saves the two reports in a fresh local folder only after both tests and the combined check pass. The eight results describe the local builds. They cannot establish live availability or prove which build produced a saved file.
 
 The first combined Linux run paired Spec `6629f39` and Blasto `1fe67ff` with the AI branch. All 62 Spec and measurement tests passed. The joint guide ran 64 programs on native and WASI, including the language branch’s additions. On AI alone, 56 programs matched. Chromium checked six widths from 320 to 1440 pixels, the four cart results, keyboard controls, video playback and seeking. No deployment or package changes were made.
 
@@ -306,17 +306,17 @@ On [12 synthetic tasks](ai/evaluate.mjs), taking the first valid suggestion matc
 
 The [combined check](docs/handoffs/README.md#local-question-review) tried a temporary calculation that counts pairs. It gave four seats left after two arrivals. Blasto Spec flagged that case on native and WASI. The original program gave three and passed. The [local explanation](ai/README.md#explain-what-the-app-did) showed which case improved. Reversing the reports showed a new mismatch and exit 4. Swapped row order made no difference. A stale input in the second report withheld both. The fifth arrival remains open even though the app already says **Class full**.
 
-The [Spec preview](https://github.com/blasto333/blasto/pull/137) also checked seven Python measurements against the class, shop and cart. Reusing a report after changing two guests to three failed even with the same example ID and answer. So did changing a limit, a unit or the target. The same checks passed for all 11 Blasto combinations for those three apps. The version 1 reports still need a separate input mapping check.
+The [Spec preview](https://github.com/blastoinc/blasto/pull/137) also checked seven Python measurements against the class, shop and cart. Reusing a report after changing two guests to three failed even with the same example ID and answer. So did changing a limit, a unit or the target. The same checks passed for all 11 Blasto combinations for those three apps. The version 1 reports still need a separate input mapping check.
 
-The [Blasto preview](https://github.com/blasto333/blasto/pull/138) built both versions of the class page from the same source as the Worker. Its browser tests passed in the combined checkout. The class uses `export function`, available only in that preview.
+The [Blasto preview](https://github.com/blastoinc/blasto/pull/138) built both versions of the class page from the same source as the Worker. Its browser tests passed in the combined checkout. The class uses `export function`, available only in that preview.
 
-The [draft command](ai/define.mjs) turned two sample decisions into the same cases as Spec. It preserved both when adding one guest. IDs, inputs and expected counts matched the independent [candidate specification](https://github.com/blasto333/blasto/blob/ba82b37b57af0f4d3782d2a724d49bc519a295b4/spec/room-candidate.json). Wording can differ. AI skipped the new case and still asked about five. Spec required review and the Blasto runner refused the candidate. The [homepage](website/home.blasto) lets the teacher preview any of six possible counts without saving a decision.
+The [draft command](ai/define.mjs) turned two sample decisions into the same cases as Spec. It preserved both when adding one guest. IDs, inputs and expected counts matched the independent [candidate specification](https://github.com/blastoinc/blasto/blob/ba82b37b57af0f4d3782d2a724d49bc519a295b4/spec/room-candidate.json). Wording can differ. AI skipped the new case and still asked about five. Spec required review and the Blasto runner refused the candidate. The [homepage](website/home.blasto) lets the teacher preview any of six possible counts without saving a decision.
 
 The [version 3 catalog check](ai/check-catalog.mjs) matched all three lookups on Python and the four Blasto targets. Swapping a free item with a missing price failed two cases. Substituting zero for missing failed one. A failed run produced no report. AI asked about an item only after removing it from a temporary copy.
 
 The [inspection command](ai/inspect.mjs) checks exact coverage along with the report. Reordered cases passed. Changed IDs, missing rows and swapped inputs stopped inspection. A mismatch showed the observations and held back new questions. The [shop rehearsal](ai/check-shop.mjs) added half of 100 cents in a separate candidate. Python measured 50 cents. A simulated result of 51 cents failed that example and the two pricing questions stayed open. Both the class and shop candidates still required independent review.
 
-For [Spec’s migration exercise](https://github.com/blasto333/blasto/blob/bb333bf8f6b07a632aebc7692d925f05a7e6dd86/spec/README.md#check-a-migration), the in-memory SQLite history matched Python and the four Blasto targets. A copy with the old 200-cent price for the free item failed all five comparisons. This checks the latest catalog price only. How to display an earlier receipt remains open.
+For [Spec’s migration exercise](https://github.com/blastoinc/blasto/blob/bb333bf8f6b07a632aebc7692d925f05a7e6dd86/spec/README.md#check-a-migration), the in-memory SQLite history matched Python and the four Blasto targets. A copy with the old 200-cent price for the free item failed all five comparisons. This checks the latest catalog price only. How to display an earlier receipt remains open.
 
 The [step explanations](ai/steps.mjs) show the expected and reported values after each action. In offline Chromium a temporary class page ignored Undo. Only morning step 3 failed. Reset restored the correct count. A cart report lost two free samples while the total stayed at zero. The [sequence tests](ai/test-steps.mjs) caught both kinds of mismatch and rejected changes to the starting values, action order, quantities and units. Whether an accidental refresh should clear the count remains [open](ai/QUESTIONS.md).
 
@@ -326,7 +326,7 @@ Offline AI tests, 37 Spec tests and 22 measurement tests passed. The local Worke
 
 The [assistant prototype](ai/) asks what happens when a class fills up. It validates one saved suggestion and uses a fixed question template. The draft has no expected answer and no approval mechanism. The [integration check](docs/handoffs/README.md) compares program results and checks the new question separately. The language and Spec files are in independent PRs. The shop case remains a regression test. No model call, package or live service changes.
 
-**[Blasto 0.5.0](README.md#get-blasto)** is available through [GitHub downloads](https://github.com/blasto333/blasto/releases/tag/v0.5.0), [npm](https://www.npmjs.com/package/blasto/v/0.5.0), [crates.io](https://crates.io/crates/blasto/0.5.0), the [project Homebrew tap](Formula/blasto.rb) and [Docker Hub](https://hub.docker.com/r/blasto333/blasto/tags). Microsoft reviews WinGet separately.
+**[Blasto 0.5.0](README.md#get-blasto)** is available through [GitHub downloads](https://github.com/blastoinc/blasto/releases/tag/v0.5.0), [npm](https://www.npmjs.com/package/blasto/v/0.5.0), [crates.io](https://crates.io/crates/blasto/0.5.0), the [project Homebrew tap](Formula/blasto.rb) and [Docker Hub](https://hub.docker.com/r/blastoinc/blasto/tags). Microsoft reviews WinGet separately.
 
 ## Source preview after 0.5.0
 
@@ -342,7 +342,7 @@ The [assistant prototype](ai/) asks what happens when a class fills up. It valid
 
 This is a breaking change. A file still ends in `.blasto`, but programs written for 0.4.0 need to be rewritten. Check the CLI version before using examples or asking a model to write code. The compiler and package versions come from Cargo. The dependency versions stay the same.
 
-The [release rehearsal](https://github.com/blasto333/blasto/actions/runs/50581884926) passed on the [reviewed commit](https://github.com/blasto333/blasto/commit/3e915890e5abcd59be2876e6ba1c28b69d8065eb). The ticket program printed 15 for 5 and 3 on Linux and WASI. Both packaged examples also ran on both targets. The syntax suite passed 14 positive cases and 26 expected rejections. We verified all four GitHub download checksums, the published Linux CLI, npm and Cargo installs, both Docker architectures and the Homebrew tap. The [WinGet check](https://github.com/blasto333/blasto/actions/runs/50585165641) deferred 0.5.0 while Microsoft reviews the [initial submission](https://github.com/microsoft/winget-pkgs/pull/511276). Once Microsoft resolves it, check the catalog and rerun just the WinGet channel for 0.5.0.
+The [release rehearsal](https://github.com/blastoinc/blasto/actions/runs/50581884926) passed on the [reviewed commit](https://github.com/blastoinc/blasto/commit/3e915890e5abcd59be2876e6ba1c28b69d8065eb). The ticket program printed 15 for 5 and 3 on Linux and WASI. Both packaged examples also ran on both targets. The syntax suite passed 14 positive cases and 26 expected rejections. We verified all four GitHub download checksums, the published Linux CLI, npm and Cargo installs, both Docker architectures and the Homebrew tap. The [WinGet check](https://github.com/blastoinc/blasto/actions/runs/50585165641) deferred 0.5.0 while Microsoft reviews the [initial submission](https://github.com/microsoft/winget-pkgs/pull/511276). Once Microsoft resolves it, check the catalog and rerun just the WinGet channel for 0.5.0.
 
 ## Read the last shopping item
 
@@ -482,7 +482,7 @@ The language changed in 0.5.0. [Build from this checkout](README.md#install-from
 
 ### Design and review
 
-- [PR #117](https://github.com/blasto333/blasto/pull/117) showed the value of familiar syntax and methods. Its experiment used a TypeScript parser and a second frontend. This branch implements its useful patterns inside the existing Rust recursive descent parser. There is one checked compilation path, with no syntax flag or fallback.
+- [PR #117](https://github.com/blastoinc/blasto/pull/117) showed the value of familiar syntax and methods. Its experiment used a TypeScript parser and a second frontend. This branch implements its useful patterns inside the existing Rust recursive descent parser. There is one checked compilation path, with no syntax flag or fallback.
 - [Syntax and tests](verification/syntax/) cover typed declarations, interfaces, object literals, typed arrays, conditionals, early returns, counted loops, iteration, checked indexing, text and exact output. Integer types remain precise, including `u64` and `i64`. Overflow stops execution. Integers and strings never implicitly convert to one another.
 - This is a deliberately bounded language. Use explicit function signatures, flat objects and array callbacks that return one expression. String indexing counts Unicode scalar values. Reading a missing element stops the program unless the code handles the missing value. [See examples and limits](docs/language/syntax.md).
 - The [agent guides](src/agent/) and diagnostics use the same grammar as the compiler. A model can return a whole function for a supported repair. The tool checks the requested identity, revision and scope, then tests the permitted expression on a copy. Tests can miss a mistake. Keep sensitive edits and deployment under human control.
@@ -499,7 +499,7 @@ In a follow-up with the same six models, showing one separate failing example he
 
 ### Review checks
 
-[PR #129](https://github.com/blasto333/blasto/pull/129) identified three cases to keep covered. An object can have its own `length` field. An expected test result can use a conditional expression. Spaces and tabs after a documentation test must never hide a failure. We verified all three on native Linux and WASI, including a deliberate failure reported on the second comment line. A separate scope check also ensures a local string’s method takes precedence over a similarly named namespace helper.
+[PR #129](https://github.com/blastoinc/blasto/pull/129) identified three cases to keep covered. An object can have its own `length` field. An expected test result can use a conditional expression. Spaces and tabs after a documentation test must never hide a failure. We verified all three on native Linux and WASI, including a deliberate failure reported on the second comment line. A separate scope check also ensures a local string’s method takes precedence over a similarly named namespace helper.
 
 The [training input check](benchmarks/open-model/training-v2/README.md#check-the-pilot-adapter-inputs) used the cached Qwen tokenizer and all four pilot datasets. The 576 focused reading pairs now fit their 320-token limit, with answers intact. The remaining 208 pairs still fit 256 tokens. No adapter was trained.
 
@@ -513,7 +513,7 @@ All 17 original programs, three read outputs, three build references and three i
 
 ### Practice with 880 TypeScript-style programs
 
-The [training archive](benchmarks/open-model/training-v2/) started with 508 programs and 1,272 input cases. The [first teacher batch](https://github.com/blasto333/blasto/pull/120) saved eight more. The [next run](https://github.com/blasto333/blasto/actions/runs/50553823194) found no remaining lessons. It stopped before a paid call.
+The [training archive](benchmarks/open-model/training-v2/) started with 508 programs and 1,272 input cases. The [first teacher batch](https://github.com/blastoinc/blasto/pull/120) saved eight more. The [next run](https://github.com/blastoinc/blasto/actions/runs/50553823194) found no remaining lessons. It stopped before a paid call.
 
 We added 44 programs ranging from short helpers to four apps of 93–96 nonblank lines, and 320 combinations of 20 calculations with 16 independent follow-up steps. We ported the generators, practice apps, teacher checks and reading prompts to TypeScript-style Blasto. All 6,413 cases, including the 5,091 new ones, passed on both native Linux and WASI in offline sandboxes. The 880 programs have 673 distinct patterns according to the duplicate screen. We also checked [two public exercises](benchmarks/open-model/training-v2/external/) on 22 cases outside the pool.
 
@@ -549,7 +549,7 @@ With the earlier syntax, the first local Qwen 1.5B trial found 7 of 9 files for 
 
 The [instruction inspection](verification/rattle/README.md#check-the-linux-instructions) runs on the Linux x86-64 release built with runtime inputs. It distinguishes the cart product from decimal input parsing and checks the overflow jump, panic location and unsigned print path. The PR job and the protected Rattle job request this check explicitly. Other targets retain their existing checks.
 
-With the wider product checks from [#125](https://github.com/blasto333/blasto/pull/125), the combined suite passed eight instruction tests and eleven mapping tests locally. Linux and WASI each matched two direct builds and passed 41 cart cases, two release boundaries and 16 runtime checks. The protected workflow also checks 19 arithmetic proofs and rejects ten deliberately wrong models. These checks add evidence about one executable. The [proof gaps](verification/rattle/COMPILER.md) still include mapping the machine instructions to the arithmetic model.
+With the wider product checks from [#125](https://github.com/blastoinc/blasto/pull/125), the combined suite passed eight instruction tests and eleven mapping tests locally. Linux and WASI each matched two direct builds and passed 41 cart cases, two release boundaries and 16 runtime checks. The protected workflow also checks 19 arithmetic proofs and rejects ten deliberately wrong models. These checks add evidence about one executable. The [proof gaps](verification/rattle/COMPILER.md) still include mapping the machine instructions to the arithmetic model.
 
 ## Find a function across Blasto files
 
@@ -718,7 +718,7 @@ The immediate target is a useful language for everyday programs. Spend about 70%
 
 ## A short demo and Windows installation
 
-The [earlier video](https://github.com/blasto333/blasto/blob/ad53138f5ffd7c9cd23da57736f7ec270f4b1cb4/website/public/blasto.mp4) illustrates the owner's decision to request a fix and review a one-line draft. It plays on demand with a text description and no external player. The homepage uses the video in place of a separate graphic and keeps the written steps behind one link. Check the poster, playback and WinGet copy button at desktop and phone widths. [Microsoft's first WinGet review](https://github.com/microsoft/winget-pkgs/pull/511276) is still open. Keep the signed MSI as the Windows download until the package appears in the catalog.
+The [earlier video](https://github.com/blastoinc/blasto/blob/ad53138f5ffd7c9cd23da57736f7ec270f4b1cb4/website/public/blasto.mp4) illustrates the owner's decision to request a fix and review a one-line draft. It plays on demand with a text description and no external player. The homepage uses the video in place of a separate graphic and keeps the written steps behind one link. Check the poster, playback and WinGet copy button at desktop and phone widths. [Microsoft's first WinGet review](https://github.com/microsoft/winget-pkgs/pull/511276) is still open. Keep the signed MSI as the Windows download until the package appears in the catalog.
 
 ## Try these first
 
@@ -946,7 +946,7 @@ In the source checkout after 0.4.0, run `target/release/blasto examples/totals.b
 
 ## Release lookup
 
-The [0.4.0 rehearsal](https://github.com/blasto333/blasto/actions/runs/50457386064) reached the WinGet availability check after building the native archives. GitHub returned HTTP 403 on an anonymous release lookup. Both availability checks now use the workflow's built-in read-only access. The [offline test](packaging/windows/test-submit-winget.py) checks that the reader cannot create a branch. The separate submission job still requires `WINGET_TOKEN`.
+The [0.4.0 rehearsal](https://github.com/blastoinc/blasto/actions/runs/50457386064) reached the WinGet availability check after building the native archives. GitHub returned HTTP 403 on an anonymous release lookup. Both availability checks now use the workflow's built-in read-only access. The [offline test](packaging/windows/test-submit-winget.py) checks that the reader cannot create a branch. The separate submission job still requires `WINGET_TOKEN`.
 
 ## Registry guides
 
@@ -954,7 +954,7 @@ Use a [short Cargo guide](packaging/crates/README.md) for the package and keep t
 
 ## Packaging 0.4.0
 
-The [release run](https://github.com/blasto333/blasto/actions/runs/50458480990) tested the Homebrew formula and pushed its branch. Repository permissions prevented the workflow from opening a PR. We opened [the formula PR](https://github.com/blasto333/blasto/pull/23) separately and kept the existing permissions. Check individual destinations before retrying any job. Verified the public npm and Cargo versions, both Linux architectures on Docker Hub, and the checksums of all four GitHub downloads. The [WinGet rehearsal](https://github.com/blasto333/blasto/actions/runs/50458408274) passed. The first catalog review is still pending.
+The [release run](https://github.com/blastoinc/blasto/actions/runs/50458480990) tested the Homebrew formula and pushed its branch. Repository permissions prevented the workflow from opening a PR. We opened [the formula PR](https://github.com/blastoinc/blasto/pull/23) separately and kept the existing permissions. Check individual destinations before retrying any job. Verified the public npm and Cargo versions, both Linux architectures on Docker Hub, and the checksums of all four GitHub downloads. The [WinGet rehearsal](https://github.com/blastoinc/blasto/actions/runs/50458408274) passed. The first catalog review is still pending.
 
 We also ran the [PHP cart](examples/migration/cart.php) through the existing Rust importer. Three items at $5 each produced $15 in the Blasto example. The proposed [parser comparison](PLAN.md#8-convert-existing-projects-and-reuse-their-packages) adds no dependency to this release.
 
@@ -1019,7 +1019,7 @@ The preview can contact [OpenAI, Anthropic or Google Gemini](docs/language/fix.m
 
 [GitHub Actions setup](docs/GITHUB_ACTIONS.md) describes the manual `Test Blasto examples` workflow. Only the repository owner can run the jobs on `main`. The workflow checks the original and rerun actors. Tests alone never request a key or model. A separate choice allows one proposal after a failure. Hosted credentials belong in `blasto-models`. The [Windows signing environment](packaging/windows/SIGNING.md#connect-an-existing-public-trust-profile) is separate.
 
-The [CI step](.github/workflows/build.yml) checked 15 assertions in five examples on native and WASI. [Workflow tests](.github/scripts/test-repair.py) covered a passing suite, a failing calculation on `main`, unrelated failures, forks, public PRs and target disagreements. Only eligible failures on `main` expose the repair link. The manual picker labels the real examples `WORKS` and the deliberately broken demo `BROKEN`. Synthetic replies verified a cart fix in a temporary copy, rejected a proposal that failed the extra example and produced a patch for a deliberately broken copy of the tickets example. The working example failure stayed red. The tests never edited the checkout. The owner’s [test-only result](https://github.com/blasto333/blasto/actions/runs/50449103694) passed 15 checks per target and skipped model jobs. In separate owner trials, [Qwen on the runner](https://github.com/blasto333/blasto/actions/runs/50449173345) and [Claude](https://github.com/blasto333/blasto/actions/runs/50449292832) each corrected the $8 cart to $15. Both suggestions passed three visible tests and one extra test on both targets. This is evidence for one calculation. It does not establish a general success rate or compare model cost.
+The [CI step](.github/workflows/build.yml) checked 15 assertions in five examples on native and WASI. [Workflow tests](.github/scripts/test-repair.py) covered a passing suite, a failing calculation on `main`, unrelated failures, forks, public PRs and target disagreements. Only eligible failures on `main` expose the repair link. The manual picker labels the real examples `WORKS` and the deliberately broken demo `BROKEN`. Synthetic replies verified a cart fix in a temporary copy, rejected a proposal that failed the extra example and produced a patch for a deliberately broken copy of the tickets example. The working example failure stayed red. The tests never edited the checkout. The owner’s [test-only result](https://github.com/blastoinc/blasto/actions/runs/50449103694) passed 15 checks per target and skipped model jobs. In separate owner trials, [Qwen on the runner](https://github.com/blastoinc/blasto/actions/runs/50449173345) and [Claude](https://github.com/blastoinc/blasto/actions/runs/50449292832) each corrected the $8 cart to $15. Both suggestions passed three visible tests and one extra test on both targets. This is evidence for one calculation. It does not establish a general success rate or compare model cost.
 
 ### Drafts for real failures
 
@@ -1033,15 +1033,15 @@ The [manual workflow](docs/GITHUB_ACTIONS.md#open-a-draft-pr-for-a-real-regressi
 
 The [standalone signing workflow](packaging/windows/SIGNING.md#test-one-signature-without-making-a-release) can check one executable from the reviewed main commit without a matching release tag. This test uses the protected environment, verifies the expected individual publisher, signature and timestamp, then discards the executable. The release route keeps the separate MSI checks. A successful unsigned build alone does not establish access to Azure.
 
-The [signing trial](https://github.com/blasto333/blasto/actions/runs/50448166112) built the executable. The first two attempts stopped during Azure login. After the [app access checks](packaging/windows/SIGNING.md#azure-reports-no-subscriptions-found), [attempt 3](https://github.com/blasto333/blasto/actions/runs/50448166112/attempts/3) signed and timestamped one EXE, verified Windows trust and the expected publisher, and discarded the signed file. The trial published nothing. The [migration script](.github/Blasto-Move-Azure.py) can narrow six repository variables to the protected signing environment. It grants no Azure access. [Simulated tests](.github/test-move-azure.py) covered preview, conflicting values, incomplete copies, changes before deletion and reruns. Live settings require the owner’s GitHub CLI access.
+The [signing trial](https://github.com/blastoinc/blasto/actions/runs/50448166112) built the executable. The first two attempts stopped during Azure login. After the [app access checks](packaging/windows/SIGNING.md#azure-reports-no-subscriptions-found), [attempt 3](https://github.com/blastoinc/blasto/actions/runs/50448166112/attempts/3) signed and timestamped one EXE, verified Windows trust and the expected publisher, and discarded the signed file. The trial published nothing. The [migration script](.github/Blasto-Move-Azure.py) can narrow six repository variables to the protected signing environment. It grants no Azure access. [Simulated tests](.github/test-move-azure.py) covered preview, conflicting values, incomplete copies, changes before deletion and reruns. Live settings require the owner’s GitHub CLI access.
 
-The [first combined run](https://github.com/blasto333/blasto/actions/runs/50450911099) received all six variables, but the publisher value was empty on both attempts. It stopped before signing. The [caller](.github/workflows/release.yml) now passes the repository publisher as a distinct fallback to signing and WinGet. Each protected job prefers its own environment secret and checks the exact name. Workflow lint and a simulated selection check cover this change. The [successful run](https://github.com/blasto333/blasto/actions/runs/50451595545) signed and tested version 0.3.0. Both public downloads matched the published SHA-256 checksums.
+The [first combined run](https://github.com/blastoinc/blasto/actions/runs/50450911099) received all six variables, but the publisher value was empty on both attempts. It stopped before signing. The [caller](.github/workflows/release.yml) now passes the repository publisher as a distinct fallback to signing and WinGet. Each protected job prefers its own environment secret and checks the exact name. Workflow lint and a simulated selection check cover this change. The [successful run](https://github.com/blastoinc/blasto/actions/runs/50451595545) signed and tested version 0.3.0. Both public downloads matched the published SHA-256 checksums.
 
 ### Windows signing and WinGet controls
 
 Manual Windows signing and WinGet validation and submission require the owner on the main branch for both the original run and any rerun. Preserve the branch policy and the Azure environment identity. Old workflow reruns retain the original code for 30 days. The repository collaborator check found only the owner with push access. [Keep access restricted](packaging/windows/SIGNING.md#protect-github-access) during that window or retain an owner reviewer. PR and model approvals stay separate.
 
-[WinGet validation](https://github.com/blasto333/blasto/actions/runs/50451882520) passed the public file and publisher checks but rejected the lowercase type in the schema URL. The generator now uses `defaultLocale` in both places. The [next run](https://github.com/blasto333/blasto/actions/runs/50454072199) passed that step without a reviewer prompt. WinGet 1.11.510 warned about all three 1.28.0 URLs. Use a common schema version of 1.10.0 from that client, and keep warnings blocking. The signed bytes stay unchanged. Microsoft’s catalog review is a separate step.
+[WinGet validation](https://github.com/blastoinc/blasto/actions/runs/50451882520) passed the public file and publisher checks but rejected the lowercase type in the schema URL. The generator now uses `defaultLocale` in both places. The [next run](https://github.com/blastoinc/blasto/actions/runs/50454072199) passed that step without a reviewer prompt. WinGet 1.11.510 warned about all three 1.28.0 URLs. Use a common schema version of 1.10.0 from that client, and keep warnings blocking. The signed bytes stay unchanged. Microsoft’s catalog review is a separate step.
 
 ### Windows-only downloads
 
@@ -1065,7 +1065,7 @@ Verified with synthetic local OTLP, New Relic and Datadog requests, replay and r
 
 Use the [PR checklist](AGENTS.md#use-a-pull-request-for-every-change) for every change, including website and formula updates. A green build alone does not settle review feedback. Check the latest commit, every conversation and the final review status. Keep release approval separate.
 
-The [GitHub ruleset](https://github.com/blasto333/blasto/settings/rules/29965230) requires a PR, resolved conversations and the Linux, macOS, Windows and packaging checks on `main`. The API reported an empty bypass list. [CodeQL](https://github.com/blasto333/blasto/actions/runs/50445521635) completed its initial analyses. An administrator can inspect the remaining security settings with `python3 .github/Blasto-GitHub.py` from a checkout using their own GitHub CLI login. This integration cannot confirm the private Dependabot or secret protection settings. Review the output before using `--apply` to configure missing protections. The script checks each change separately. Review any partial failures in GitHub settings. This is a manual administration tool. CI never receives an admin credential.
+The [GitHub ruleset](https://github.com/blastoinc/blasto/settings/rules/29965230) requires a PR, resolved conversations and the Linux, macOS, Windows and packaging checks on `main`. The API reported an empty bypass list. [CodeQL](https://github.com/blastoinc/blasto/actions/runs/50445521635) completed its initial analyses. An administrator can inspect the remaining security settings with `python3 .github/Blasto-GitHub.py` from a checkout using their own GitHub CLI login. This integration cannot confirm the private Dependabot or secret protection settings. Review the output before using `--apply` to configure missing protections. The script checks each change separately. Review any partial failures in GitHub settings. This is a manual administration tool. CI never receives an admin credential.
 
 ## Introducing Blasto
 
@@ -1081,7 +1081,7 @@ The [cart walkthrough](docs/language/sdk.md#reproduce-the-bug-before-asking-for-
 
 - Keep the existing bounded input format. Send only the selected source on the first run. After the worker confirms its limits, a second run can also receive a reply. Neither run accepts hidden tests, model credentials or permission to edit files. Review the returned example and expression before sharing them.
 - [Worker tests](tests/isolated.mjs) cover missing function names, extra flags and unexpected input bytes. The [SDK acceptance check](packaging/sdk/test.py) compares the exact JSON and rejects an old revision, an incorrect constant, an extra test and a print call. It also checks that the source and saved answer stay unchanged.
-- [The Linux SDK run](https://github.com/blasto333/blasto/actions/runs/50478200890) passed the isolated request, reply and rejection cases.
+- [The Linux SDK run](https://github.com/blastoinc/blasto/actions/runs/50478200890) passed the isolated request, reply and rejection cases.
 
 ### Read the report before asking a model
 
@@ -1094,7 +1094,7 @@ The [cart walkthrough](docs/language/sdk.md#reproduce-the-bug-before-asking-for-
 
 The optional Linux x64 SDK can run tests and verify a saved fix or generated expression with `--isolate`, including extra cases from `--hidden-tests`. A local Docker container gets a read-only toolchain, a temporary workspace and no external network. Its first job is to verify the kernel limits. A successful handshake permits the CLI to send the selected inputs. The worker has no route to apply changes or call a model. [Setup and limits](docs/language/sdk.md#check-a-fix-in-docker) explain the requirements.
 
-The development machine's Docker engine cannot enforce CPU limits. The command correctly stopped before sending the source. The [Linux runner](https://github.com/blasto333/blasto/actions/runs/50445445463) passed native and WASI tests, checked the saved cart fix and rejected a regression. The [SDK workflow](.github/workflows/sdk.yml) also checks generated code and additional cases. These checks do not establish safety for arbitrary hostile programs. Docker, the SDK and the host kernel remain trusted.
+The development machine's Docker engine cannot enforce CPU limits. The command correctly stopped before sending the source. The [Linux runner](https://github.com/blastoinc/blasto/actions/runs/50445445463) passed native and WASI tests, checked the saved cart fix and rejected a regression. The [SDK workflow](.github/workflows/sdk.yml) also checks generated code and additional cases. These checks do not establish safety for arbitrary hostile programs. Docker, the SDK and the host kernel remain trusted.
 
 ## Run the cart from assembly
 
@@ -1133,7 +1133,7 @@ The [brainstorm](BRAINSTORM.md) separates 0.4.0 source behavior from experiments
 
 ## Concurrent test folders
 
-[Windows CI](https://github.com/blasto333/blasto/actions/runs/50729459983/job/156539748678) reported that a temporary directory already existed during a project notes test. Two threads can share the same process ID and clock reading. The compiler now tries up to 64 names and only uses a directory it created. Other errors return immediately.
+[Windows CI](https://github.com/blastoinc/blasto/actions/runs/50729459983/job/156539748678) reported that a temporary directory already existed during a project notes test. Two threads can share the same process ID and clock reading. The compiler now tries up to 64 names and only uses a directory it created. Other errors return immediately.
 
 On Linux, eight threads sharing one reading of the system clock got separate folders and left the first folder intact. This passed 100 consecutive runs. All 173 compiler unit tests passed with eight test threads. The project notes and limits are unchanged.
 

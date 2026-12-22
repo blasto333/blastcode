@@ -21,7 +21,7 @@ permissions:
 
 jobs:
   linux:
-    if: github.repository == 'blasto333/blasto' && (github.ref == 'refs/heads/main' || github.event_name == 'pull_request')
+    if: github.repository == 'blastoinc/blasto' && (github.ref == 'refs/heads/main' || github.event_name == 'pull_request')
     runs-on: ubuntu-22.04
     timeout-minutes: 25
     env:

@@ -40,8 +40,8 @@ try {
 
 # The Windows 2025 runner uses WinGet 1.11, which ships these 1.10 schemas.
 $schemaVersion = '1.10.0'
-$id = 'Blasto333.Blasto'
-$repo = 'https://github.com/blasto333/blasto'
+$id = 'BlastoInc.Blasto'
+$repo = 'https://github.com/blastoinc/blasto'
 $productCode = [guid]::Parse((Get-ProductCode)).ToString('B').ToUpperInvariant()
 $dir = "$outDir/winget/$version"
 New-Item -Path $dir -ItemType Directory -Force | Out-Null
@@ -58,7 +58,7 @@ ManifestVersion: $schemaVersion
 PackageIdentifier: $id
 PackageVersion: $version
 PackageLocale: en-US
-Publisher: Blasto333
+Publisher: BlastoInc
 PackageName: Blasto
 PackageUrl: $repo
 License: MIT

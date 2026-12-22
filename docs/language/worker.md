@@ -1,16 +1,16 @@
 # Say hello with a local Worker
 
-[Try the live greeting](https://blasto.dev/cloudflare/). Click **Run on Cloudflare**. A server checks the time in UTC and passes just the hour to a [Blasto function](https://github.com/blasto333/blasto/blob/main/website/greeting.blasto). The function runs as WebAssembly and picks a greeting. The server returns the greeting, time and data center code when available. JavaScript updates the page without a reload.
+[Try the live greeting](https://blasto.dev/cloudflare/). Click **Run on Cloudflare**. A server checks the time in UTC and passes just the hour to a [Blasto function](https://github.com/blastoinc/blasto/blob/main/website/greeting.blasto). The function runs as WebAssembly and picks a greeting. The server returns the greeting, time and data center code when available. JavaScript updates the page without a reload.
 
-The [cart demo](https://blasto.dev/#examples) also uses WebAssembly. It runs in your browser. The difference is where the calculation happens. Read [the guide](https://github.com/blasto333/blasto/blob/main/docs/CLOUDFLARE.md) to compare all three ways to use Blasto on the web.
+The [cart demo](https://blasto.dev/#examples) also uses WebAssembly. It runs in your browser. The difference is where the calculation happens. Read [the guide](https://github.com/blastoinc/blasto/blob/main/docs/CLOUDFLARE.md) to compare all three ways to use Blasto on the web.
 
-In the [ticket example](https://github.com/blasto333/blasto/tree/main/examples/browser), select five tickets. The browser calls `shop.seating(5)` to show **Two rows**. Click **Ask for a price** and the [Worker](https://github.com/blasto333/blasto/blob/main/examples/browser/server/quote.blasto) checks the count and calculates $20. First generate the page from [page.blasto](https://github.com/blasto333/blasto/blob/main/examples/browser/page.blasto) with `target/release/blasto run examples/browser/page.blasto -- false > examples/browser/public/index.html`. The ticket desk keeps the price calculation on the server. For a public calculation, the [source preview](https://blasto.dev/docs/#build-the-same-calculation-for-a-page-and-a-worker) can build both targets from one file. Build the browser helper with `--emit=browser --function seating` and the server’s `@GET` routes with `--emit=worker`. See **Call Blasto from JavaScript** in the [compiler guide](https://blasto.dev/docs/cli.md).
+In the [ticket example](https://github.com/blastoinc/blasto/tree/main/examples/browser), select five tickets. The browser calls `shop.seating(5)` to show **Two rows**. Click **Ask for a price** and the [Worker](https://github.com/blastoinc/blasto/blob/main/examples/browser/server/quote.blasto) checks the count and calculates $20. First generate the page from [page.blasto](https://github.com/blastoinc/blasto/blob/main/examples/browser/page.blasto) with `target/release/blasto run examples/browser/page.blasto -- false > examples/browser/public/index.html`. The ticket desk keeps the price calculation on the server. For a public calculation, the [source preview](https://blasto.dev/docs/#build-the-same-calculation-for-a-page-and-a-worker) can build both targets from one file. Build the browser helper with `--emit=browser --function seating` and the server’s `@GET` routes with `--emit=worker`. See **Call Blasto from JavaScript** in the [compiler guide](https://blasto.dev/docs/cli.md).
 
 Try your own “Hello, Blasto!” Worker locally without a Cloudflare account.
 
 ## Build and start a Worker
 
-Use the [Blasto 0.5.0 source](https://github.com/blasto333/blasto) with Rust 1.88+, Cargo, rustup and a native linker. Install Node.js 22.19+ with npm to run Wrangler, Cloudflare’s development server. From the project folder, run these commands.
+Use the [Blasto 0.5.0 source](https://github.com/blastoinc/blasto) with Rust 1.88+, Cargo, rustup and a native linker. Install Node.js 22.19+ with npm to run Wrangler, Cloudflare’s development server. From the project folder, run these commands.
 
 ```sh
 cargo build --release --locked
@@ -45,7 +45,7 @@ This check covers local build requirements. Test the compiled Worker separately 
 
 ## Use a shopping cart instead
 
-[The cart](https://github.com/blasto333/blasto/blob/main/examples/migration/cart.blasto) uses a function imported from PHP. Three $5 items cost $15. Run it on your computer first.
+[The cart](https://github.com/blastoinc/blasto/blob/main/examples/migration/cart.blasto) uses a function imported from PHP. Three $5 items cost $15. Run it on your computer first.
 
 ```sh
 target/release/blasto run examples/migration/cart.blasto -- 5 3
@@ -73,4 +73,4 @@ The compiler uses your `@GET` declarations and checks the entire file, including
 - `routes.json` lists each path, response field and input limit for agents. In the [source preview](https://blasto.dev/docs/#limit-a-get-input), a parameter can also include a positive `min`. If omitted, the minimum is zero.
 - `wrangler.jsonc` configures local development on `127.0.0.1:8844`.
 
-The [offline SDK](https://blasto.dev/docs/sdk.md) can build these files with `./bin/blasto`. Node.js is needed for the Wrangler commands. The [example tests](https://github.com/blasto333/blasto/tree/main/examples/worker) cover the supported routes locally. Use trusted programs. There is no CPU limit for a handler in the adapter. The live greeting runs a single reviewed handler. Check production limits and performance for your own application.
+The [offline SDK](https://blasto.dev/docs/sdk.md) can build these files with `./bin/blasto`. Node.js is needed for the Wrangler commands. The [example tests](https://github.com/blastoinc/blasto/tree/main/examples/worker) cover the supported routes locally. Use trusted programs. There is no CPU limit for a handler in the adapter. The live greeting runs a single reviewed handler. Check production limits and performance for your own application.

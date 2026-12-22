@@ -9,7 +9,7 @@ REAL = shutil.which("gh", path=rest)
 if not REAL:
     sys.exit("gh not found")
 args = sys.argv[1:]
-if args == ["api", "repos/blasto333/blasto/pulls?state=open&per_page=100"]:
+if args == ["api", "repos/blastoinc/blasto/pulls?state=open&per_page=100"]:
     import subprocess
     p = subprocess.run([REAL, *args], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE)
     if p.returncode:

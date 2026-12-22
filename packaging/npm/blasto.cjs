@@ -9,7 +9,7 @@ function fail(message) {
 }
 
 const target = process.platform + '-' + process.arch
-const pkg = '@blasto333/blasto-' + target
+const pkg = '@blastoinc/blasto-' + target
 if (!(blastoBundled?.includes(target) || optionalDependencies?.[pkg] === version) ||
     (process.platform === 'linux' && !process.report.getReport().header.glibcVersionRuntime)) {
   fail('Unsupported Node platform: ' + target + '. Supported: linux-x64 (glibc), darwin-arm64, win32-x64.')

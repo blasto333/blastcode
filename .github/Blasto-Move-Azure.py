@@ -7,8 +7,9 @@ import shutil
 import subprocess
 import sys
 
-REPO = "blasto333/blasto"
+REPO = "blastoinc/blasto"
 OWNER = 2765230
+REPO_OWNER = 372207722
 BASE = "repos/" + REPO
 ENV = "blasto-windows-signing"
 DEST = BASE + "/environments/" + ENV
@@ -47,9 +48,9 @@ def api(path, method="GET", body=None):
 def check_destination():
     require(api("user")["id"] == OWNER, "Sign into gh as blasto333.")
     repo = api(BASE)
-    require(repo["id"] == 1502668050 and repo["owner"]["id"] == OWNER and
+    require(repo["id"] == 1502668050 and repo["owner"]["id"] == REPO_OWNER and
             repo["full_name"] == REPO and repo["permissions"]["admin"],
-            "Expected admin access to blasto333/blasto.")
+            "Expected admin access to blastoinc/blasto.")
     current = api(DEST)
     rules = current["protection_rules"]
     reviewers = [v for r in rules if r["type"] == "required_reviewers" for v in r["reviewers"]]

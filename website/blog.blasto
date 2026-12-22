@@ -123,10 +123,10 @@ function sources(): string {
     <section class="story-notes">
       <div class="story-mark">Try it today</div>
       <h2>What would you keep if you rebuilt the app?</h2>
-      <p>Jo’s rules for the <a href="https://github.com/blasto333/blasto/blob/main/website/spec/growth-reserve.json">Reserve button</a> and the <a href="https://github.com/blasto333/blasto/blob/main/website/spec/growth-build.json">private build</a> are written in Blasto Spec. The examples above use the <a href="https://github.com/blasto333/blasto/blob/main/website/growth.blasto">same Blasto functions</a> tested against those rules. They use sample answers and never contact a service.</p>
+      <p>Jo’s rules for the <a href="https://github.com/blastoinc/blasto/blob/main/website/spec/growth-reserve.json">Reserve button</a> and the <a href="https://github.com/blastoinc/blasto/blob/main/website/spec/growth-build.json">private build</a> are written in Blasto Spec. The examples above use the <a href="https://github.com/blastoinc/blasto/blob/main/website/growth.blasto">same Blasto functions</a> tested against those rules. They use sample answers and never contact a service.</p>
       <p>Switch between <a href="/#vibe">develop, build and deploy</a> to see what Blasto AI could learn from a saved list of connections.</p>
-      <p>This page is written in <a href="https://github.com/blasto333/blasto/blob/main/website/blog.blasto">Blasto</a>. We built it from a reviewed copy of the story pulled from a local Cloudflare D1 database. Reading it needs no database call.</p>
-      <a class="story-go" href="https://github.com/blasto333/blasto/blob/main/docs/showcases/steakhouse.md">Explore the project on GitHub →</a>
+      <p>This page is written in <a href="https://github.com/blastoinc/blasto/blob/main/website/blog.blasto">Blasto</a>. We built it from a reviewed copy of the story pulled from a local Cloudflare D1 database. Reading it needs no database call.</p>
+      <a class="story-go" href="https://github.com/blastoinc/blasto/blob/main/docs/showcases/steakhouse.md">Explore the project on GitHub →</a>
     </section>`;
 }
 
@@ -206,7 +206,7 @@ function main(@stdin data: string, format: string): void {
     <a class="wordmark" href="/">Blasto</a>
     <a href="/blog/">Blog</a>
     <a href="/updates/">Daily updates</a>
-    <a href="https://github.com/blasto333/blasto">GitHub</a>
+    <a href="https://github.com/blastoinc/blasto">GitHub</a>
   </footer>
 </body>
 </html>`);

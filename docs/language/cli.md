@@ -16,7 +16,7 @@ The check prints `{"ok":true}`. The program prints `Hello, Blasto!`. Use a new d
 
 ## Check a spec offline
 
-**Source preview after 0.5.0.** A shop expects three $5 items to cost $15 and an empty cart to cost $0. A spec records rules like these as examples with the answers you expect. From the repository root, check the four examples in the [website cart spec](https://github.com/blasto333/blasto/blob/main/website/spec/cart.json).
+**Source preview after 0.5.0.** A shop expects three $5 items to cost $15 and an empty cart to cost $0. A spec records rules like these as examples with the answers you expect. From the repository root, check the four examples in the [website cart spec](https://github.com/blastoinc/blasto/blob/main/website/spec/cart.json).
 
 ```sh
 cargo build --release --locked
@@ -33,13 +33,13 @@ Use `--also FILE` for each additional rule, up to eight trusted single-call spec
 target/release/blasto spec check website/spec/cart.json --also website/spec/greeting.json
 ```
 
-Expect `valid` with all eight examples listed as `skipped`. To check [both sample reports](https://github.com/blasto333/blasto/tree/main/spec#check-both-website-rules-together), add `--results REPORT --target ID` after each file. Each rule lists the examples that passed, failed or were skipped. For a longer example, [check three shop rules](https://github.com/blasto333/blasto/tree/main/spec#check-three-shop-rules) with a separate report for each.
+Expect `valid` with all eight examples listed as `skipped`. To check [both sample reports](https://github.com/blastoinc/blasto/tree/main/spec#check-both-website-rules-together), add `--results REPORT --target ID` after each file. Each rule lists the examples that passed, failed or were skipped. For a longer example, [check three shop rules](https://github.com/blastoinc/blasto/tree/main/spec#check-three-shop-rules) with a separate report for each.
 
-For one file, add `--plan` to get inputs without answers or `--against BASE` to review a change. Read [the Spec guide](https://github.com/blasto333/blasto/tree/main/spec) for comparisons, questions and steps. The checker prints JSON. Exit 0 means valid or matched, 1 invalid, 2 partial (some reports were omitted and the rest matched), 3 review needed and 4 mismatch. No app, compiler toolchain or model runs during a check.
+For one file, add `--plan` to get inputs without answers or `--against BASE` to review a change. Read [the Spec guide](https://github.com/blastoinc/blasto/tree/main/spec) for comparisons, questions and steps. The checker prints JSON. Exit 0 means valid or matched, 1 invalid, 2 partial (some reports were omitted and the rest matched), 3 review needed and 4 mismatch. No app, compiler toolchain or model runs during a check.
 
 ## Try the guest list
 
-From the [repository](https://github.com/blasto333/blasto) root, build the compiler and try the guest list. The `--` separates compiler options from your program's arguments.
+From the [repository](https://github.com/blastoinc/blasto) root, build the compiler and try the guest list. The `--` separates compiler options from your program's arguments.
 
 ```sh
 cargo build --release --locked
@@ -62,7 +62,7 @@ Try these commands separately from the same folder. Use `target/release/blasto.e
 - [Serve a page](https://blasto.dev/docs/web.md) with `target/release/blasto serve examples/web.blasto --port 3000`. Open `http://127.0.0.1:3000/`. Stop with Ctrl+C.
 - **Source preview after 0.5.0.** Run `target/release/blasto check examples/menu.blasto --expect-get /menu --json` to [check which paths are public](https://blasto.dev/docs/#check-what-is-public). Apply the same check when building the server, CGI program or Worker.
 - **Source preview after 0.5.0.** Add `--threads 4` to `serve` or start a compiled [local server](https://blasto.dev/docs/web.md) with `--threads 4` to run separate handlers on four workers. Use 1 to 64. The default is 1 and live hotfix trials require 1.
-- Add `--watch-ms 500` to `serve` to report server errors and slow replies. Use [alert intake](https://github.com/blasto333/blasto/tree/main/examples/alerts) separately to save incidents with `blasto alerts`. It needs Linux or macOS and Node.js 22+.
+- Add `--watch-ms 500` to `serve` to report server errors and slow replies. Use [alert intake](https://github.com/blastoinc/blasto/tree/main/examples/alerts) separately to save incidents with `blasto alerts`. It needs Linux or macOS and Node.js 22+.
 - [Try a saved fix locally](https://blasto.dev/docs/web.md) with `serve --live-hotfix`. This experiment needs an interactive terminal, `--function`, `--reply` and `--hidden-tests`. Ordinary servers have no trial controls.
 - [Build a local Worker](https://blasto.dev/docs/worker.md) with `target/release/blasto build examples/web.blasto --emit=worker --release -o target/hello-worker`. Use a new output directory.
 - [Request a missing expression](https://blasto.dev/docs/generation.md) with `target/release/blasto generate examples/generation/quote.blasto --function quote --json`.
@@ -73,7 +73,7 @@ Try these commands separately from the same folder. Use `target/release/blasto.e
 
 ## Read a grocery list from a file
 
-Yesterday you saved milk in a text file. Today you want to add bread. Build [pantry.blasto](https://github.com/blasto333/blasto/blob/main/examples/pantry.blasto) once. The program runs on its own after that.
+Yesterday you saved milk in a text file. Today you want to add bread. Build [pantry.blasto](https://github.com/blastoinc/blasto/blob/main/examples/pantry.blasto) once. The program runs on its own after that.
 
 Run these commands from the repository root on macOS or Linux. Start with a new `pantry` executable name.
 
@@ -120,7 +120,7 @@ The first command saves `["Milk","Bread"]` in `today.json`. Check that it succee
 
 ### Stop a save if the file is damaged
 
-The [check-list program](https://github.com/blasto333/blasto/blob/main/examples/check-list.blasto) copies a list of names only if every item is readable. A missing closing bracket should give you a clear message. Try this with a fresh output name.
+The [check-list program](https://github.com/blastoinc/blasto/blob/main/examples/check-list.blasto) copies a list of names only if every item is readable. A missing closing bracket should give you a clear message. Try this with a fresh output name.
 
 ```sh
 printf '%s' '[' | target/release/blasto run examples/check-list.blasto --save-as checked.json
@@ -178,17 +178,17 @@ target/release/blasto doc --agent --json
 
 The second command returns `blasto.agent.v1` with the same text in `guide`. The website serves [the short guide](https://blasto.dev/llms-short.txt), [an index](https://blasto.dev/llms.txt) and [the full reference](https://blasto.dev/llms-full.txt). Use the local guide to match your compiler version.
 
-[Six small models tried the new syntax](https://github.com/blasto333/blasto/tree/main/benchmarks/open-model/typescript). With the same 48 answers, adding string addition and `charAt` raised the number of Blasto programs that compiled from 30 to 37. In both runs, just 13 passed the signature and output tests. Of the 48 TypeScript answers, 47 passed static checks. We never ran the TypeScript answers. Ask for examples of the expected behavior and check them separately.
+[Six small models tried the new syntax](https://github.com/blastoinc/blasto/tree/main/benchmarks/open-model/typescript). With the same 48 answers, adding string addition and `charAt` raised the number of Blasto programs that compiled from 30 to 37. In both runs, just 13 passed the signature and output tests. Of the 48 TypeScript answers, 47 passed static checks. We never ran the TypeScript answers. Ask for examples of the expected behavior and check them separately.
 
-The studies below used earlier syntax and guides. Treat their results as historical. For a small program with labels, two lines, a choice or a helper, try [four examples](https://blasto.dev/llms-examples.txt). Get the same guide offline with `target/release/blasto doc --agent=examples`. It asks the model to write only the program. Give it your own tests afterward. [Compare two sets of results](https://github.com/blasto333/blasto/blob/main/benchmarks/open-model/REPEAT.md).
+The studies below used earlier syntax and guides. Treat their results as historical. For a small program with labels, two lines, a choice or a helper, try [four examples](https://blasto.dev/llms-examples.txt). Get the same guide offline with `target/release/blasto doc --agent=examples`. It asks the model to write only the program. Give it your own tests afterward. [Compare two sets of results](https://github.com/blastoinc/blasto/blob/main/benchmarks/open-model/REPEAT.md).
 
-If an agent swaps two inputs, give it the first line too. For a podcast, try `function main(seconds: u32, show: string): void {` and ask for the whole file. [We tried this with two models](https://github.com/blasto333/blasto/blob/main/benchmarks/open-model/INPUTS.md). Both used the right types more often. Check the output as well.
+If an agent swaps two inputs, give it the first line too. For a podcast, try `function main(seconds: u32, show: string): void {` and ask for the whole file. [We tried this with two models](https://github.com/blastoinc/blasto/blob/main/benchmarks/open-model/INPUTS.md). Both used the right types more often. Check the output as well.
 
-To ask what a program prints, give the model the input names and values, such as `name = "Jo"`. Have it predict each line. For trusted code, run the program to check its answer. [See what changed when we named the inputs](https://github.com/blasto333/blasto/blob/main/benchmarks/open-model/CARDS.md).
+To ask what a program prints, give the model the input names and values, such as `name = "Jo"`. Have it predict each line. For trusted code, run the program to check its answer. [See what changed when we named the inputs](https://github.com/blastoinc/blasto/blob/main/benchmarks/open-model/CARDS.md).
 
-In a [second set of exercises](https://github.com/blasto333/blasto/blob/main/benchmarks/open-model/FOCUS.md), Qwen got 19 of 32 predictions right with the reading guide and named inputs. Four examples helped it write 22 of 32 programs correctly. One compiler pass fixed one more. Check what the code does, especially when you asked for a helper.
+In a [second set of exercises](https://github.com/blastoinc/blasto/blob/main/benchmarks/open-model/FOCUS.md), Qwen got 19 of 32 predictions right with the reading guide and named inputs. Four examples helped it write 22 of 32 programs correctly. One compiler pass fixed one more. Check what the code does, especially when you asked for a helper.
 
-On the previous syntax, in a [six-model comparison](https://github.com/blasto333/blasto/tree/main/benchmarks/open-model/compact), four examples saved 84% of the input tokens for writing. Both guides produced six working programs in 48 attempts. The two guides solved different problems. Keep a test for an empty input or a count of zero. The [benchmark guide](https://github.com/blasto333/blasto/blob/main/benchmarks/open-model/compact/ACTIONS.md) explains how to measure your model's accuracy and speed.
+On the previous syntax, in a [six-model comparison](https://github.com/blastoinc/blasto/tree/main/benchmarks/open-model/compact), four examples saved 84% of the input tokens for writing. Both guides produced six working programs in 48 attempts. The two guides solved different problems. Keep a test for an empty input or a count of zero. The [benchmark guide](https://github.com/blastoinc/blasto/blob/main/benchmarks/open-model/compact/ACTIONS.md) explains how to measure your model's accuracy and speed.
 
 ## Pick a guide for a specific task
 
@@ -199,11 +199,11 @@ target/release/blasto doc --agent=text
 target/release/blasto doc --agent=read
 ```
 
-When you need an exact word, put it in quotes. Try “Take a count. Print `"full"` for eight or more seats and `"open"` for fewer.” Check seven and eight. See [what the model got right and wrong](https://github.com/blasto333/blasto/blob/main/benchmarks/open-model/LABELS.md).
+When you need an exact word, put it in quotes. Try “Take a count. Print `"full"` for eight or more seats and `"open"` for fewer.” Check seven and eight. See [what the model got right and wrong](https://github.com/blastoinc/blasto/blob/main/benchmarks/open-model/LABELS.md).
 
-[Try a ferry sign](https://github.com/blasto333/blasto/blob/main/benchmarks/open-model/COMPOSE.md). Given `"  Sandy Bay "` and `"9 AM"`, the program should print `SANDY BAY at 9 AM`. A text guide helped the model put the pieces on one line. For two lines, [use two console.log calls](https://blasto.dev/docs/#missing-semicolon).
+[Try a ferry sign](https://github.com/blastoinc/blasto/blob/main/benchmarks/open-model/COMPOSE.md). Given `"  Sandy Bay "` and `"9 AM"`, the program should print `SANDY BAY at 9 AM`. A text guide helped the model put the pieces on one line. For two lines, [use two console.log calls](https://blasto.dev/docs/#missing-semicolon).
 
-Want `Seat 7`? Ask for `"Seat "` followed by the seat number. Put the space inside the quotes. In [16 short requests](https://github.com/blasto333/blasto/blob/main/benchmarks/open-model/SPACING.md), that helped a small model keep the spaces in its answers. Check punctuation too. One program printed five dashes where we asked for three.
+Want `Seat 7`? Ask for `"Seat "` followed by the seat number. Put the space inside the quotes. In [16 short requests](https://github.com/blastoinc/blasto/blob/main/benchmarks/open-model/SPACING.md), that helped a small model keep the spaces in its answers. Check punctuation too. One program printed five dashes where we asked for three.
 
 The current text guide uses [template strings](https://blasto.dev/docs/#build-a-label-with-a-template-string). Use the guide that comes with your compiler.
 
@@ -211,17 +211,17 @@ Use the second command for the [reading guide](https://blasto.dev/llms-read.txt)
 
 Each command prints instructions. It never reads your project, runs code or contacts a model. Add `--json` for the same `blasto.agent.v1` format. Choose one guide at a time. Keep private code and inputs out of prompts sent to external services.
 
-Want to teach a model? [Download practice programs from GitHub](https://github.com/blasto333/blasto/tree/main/benchmarks/open-model/training-v2). Start with a short calculation or try a whole cabin booking report. Keep practice separate from the new problems you use to measure progress.
+Want to teach a model? [Download practice programs from GitHub](https://github.com/blastoinc/blasto/tree/main/benchmarks/open-model/training-v2). Start with a short calculation or try a whole cabin booking report. Keep practice separate from the new problems you use to measure progress.
 
-Start with the plain model. In [a small experiment](https://github.com/blasto333/blasto/blob/main/benchmarks/open-model/EXPERIMENTS.md#text-adapter), an optional add-on called LoRA helped a model write text programs but made it worse at predicting what code prints. The guides work without any extra training.
+Start with the plain model. In [a small experiment](https://github.com/blastoinc/blasto/blob/main/benchmarks/open-model/EXPERIMENTS.md#text-adapter), an optional add-on called LoRA helped a model write text programs but made it worse at predicting what code prints. The guides work without any extra training.
 
-[Two small models](https://github.com/blasto333/blasto/blob/main/benchmarks/open-model/SMOL.md) did better with the short guides. Still, try an input that could expose a mistake. We asked for a lowercase file name. One program ran and turned `Soup` into `Soup.txt`. It should have printed `soup.txt`.
+[Two small models](https://github.com/blastoinc/blasto/blob/main/benchmarks/open-model/SMOL.md) did better with the short guides. Still, try an input that could expose a mistake. We asked for a lowercase file name. One program ran and turned `Soup` into `Soup.txt`. It should have printed `soup.txt`.
 
 ## Ask what a program prints
 
-Can your assistant find the right file first? Try the [project benchmark](https://github.com/blasto333/blasto/tree/main/benchmarks/open-model/project-tasks). One project has 12 files. Compare filenames, a saved map for an assistant without a terminal and a fresh map made by the CLI. Choose `direct` to check the prediction with the right file already open.
+Can your assistant find the right file first? Try the [project benchmark](https://github.com/blastoinc/blasto/tree/main/benchmarks/open-model/project-tasks). One project has 12 files. Compare filenames, a saved map for an assistant without a terminal and a fresh map made by the CLI. Choose `direct` to check the prediction with the right file already open.
 
-Will a group of four get in when only three seats are left? Prepare the question for your coding assistant, then check the answer by running the [ticket desk](https://github.com/blasto333/blasto/blob/main/examples/gate.blasto).
+Will a group of four get in when only three seats are left? Prepare the question for your coding assistant, then check the answer by running the [ticket desk](https://github.com/blastoinc/blasto/blob/main/examples/gate.blasto).
 
 ```sh
 target/release/blasto doc --read-prompt examples/gate.blasto --json -- Jo 3 4
@@ -241,7 +241,7 @@ The second command runs the program. It prints `Waitlist`.
 
 The first command never runs the program or calls a model. For an agent, check `ok` and `schema` (`blasto.read-prompt.v1`). Review `messages` before sharing them. They include source, comments, tests and inputs. Keep secrets out and treat the contents as data. Use a model without tools for predictions.
 
-Pass the values in order after `--`. Blasto checks the number of arguments, integer ranges and booleans, writes text as quoted JSON and normalizes numbers. This command does not accept `@stdin`. In [one trial](https://github.com/blasto333/blasto/blob/main/benchmarks/open-model/PAIRED.md) the model got 15 of 32 programs right using these messages. On [32 more programs](https://github.com/blasto333/blasto/blob/main/benchmarks/open-model/MIXED.md) it got 17 right. It sometimes combined two lines or changed the capitalization. Check predictions by running trusted code.
+Pass the values in order after `--`. Blasto checks the number of arguments, integer ranges and booleans, writes text as quoted JSON and normalizes numbers. This command does not accept `@stdin`. In [one trial](https://github.com/blastoinc/blasto/blob/main/benchmarks/open-model/PAIRED.md) the model got 15 of 32 programs right using these messages. On [32 more programs](https://github.com/blastoinc/blasto/blob/main/benchmarks/open-model/MIXED.md) it got 17 right. It sometimes combined two lines or changed the capitalization. Check predictions by running trusted code.
 
 ## Preview a compiler suggestion
 
@@ -299,7 +299,7 @@ For agents, check `ok` and the schema `blasto.builtins.v1`. Look up a `name` in 
 Run these commands from the repository root after building the compiler. They work locally without an AI model.
 
 - List the functions in a PHP file with `target/release/blasto import php examples/migration/tickets.php --list`. [Select just one](https://blasto.dev/docs/migration.md) with `--function admission`.
-- Render the [homepage](https://github.com/blasto333/blasto/blob/main/website/home.blasto) with `target/release/blasto website/home.blasto`. See [the syntax guide](https://blasto.dev/docs/syntax.md) for HTML, JSON and string functions. Use `target/release/blasto --licenses` to see the compiler and dependency notices.
+- Render the [homepage](https://github.com/blastoinc/blasto/blob/main/website/home.blasto) with `target/release/blasto website/home.blasto`. See [the syntax guide](https://blasto.dev/docs/syntax.md) for HTML, JSON and string functions. Use `target/release/blasto --licenses` to see the compiler and dependency notices.
 - To [find a function across files](https://blasto.dev/docs/#find-a-function-in-a-project), run `target/release/blasto map examples/shopping --find grocery --json`. Add `--source` for its code or `--notes` for its project rules.
 - Before editing, [find callers, web routes and tests](https://blasto.dev/docs/documentation.md) with `target/release/blasto doc examples/tickets.blasto --affected seats`. This lists possible uses without running them.
 - [Check examples in comments](https://blasto.dev/docs/example-tests.md) with `target/release/blasto test tickets.blasto --doc` after saving the linked example. Run ordinary tests separately.
@@ -367,7 +367,7 @@ blasto build main.blasto --release --target wasm32-wasip1 -o target/main.wasm
 
 Three $5 mugs cost $15. You can see the instructions that calculate the total, then check that a program built from those instructions gives the same answer.
 
-Build the [cart](https://github.com/blasto333/blasto/blob/main/examples/migration/cart.blasto) on x86-64 Linux. Run each command from the repository root.
+Build the [cart](https://github.com/blastoinc/blasto/blob/main/examples/migration/cart.blasto) on x86-64 Linux. Run each command from the repository root.
 
 ```sh
 target/release/blasto build examples/migration/cart.blasto --release -o target/cart
@@ -379,7 +379,7 @@ The program prints `15`. Open `target/cart.s` in a text editor. On our x86-64 bu
 
 A `.s` file is text. An assembler turns it into machine code. A linker adds the libraries and startup code the program needs. A normal `blasto build` handles this for you.
 
-To check those steps separately, use Blasto 0.5.0 with Rust 1.88.0, Python 3.9+, `cc`, `ar`, Node.js 22+ and the `wasm32-wasip1` target. Run the [assembly check](https://github.com/blasto333/blasto/blob/main/tests/assembly.py).
+To check those steps separately, use Blasto 0.5.0 with Rust 1.88.0, Python 3.9+, `cc`, `ar`, Node.js 22+ and the `wasm32-wasip1` target. Run the [assembly check](https://github.com/blastoinc/blasto/blob/main/tests/assembly.py).
 
 ```sh
 python3 tests/assembly.py --blasto target/release/blasto
@@ -395,13 +395,13 @@ Look for `cgi` under `build` in `target/release/blasto --help`. From the reposit
 target/release/blasto build examples/browser/server/quote.blasto --emit=cgi --release -o target/tickets.cgi
 ```
 
-The build saves one executable for the current machine. Omit `--target`. Keep the `.blasto` extension on the source file. Without `-o`, this command writes `target/blasto/release/quote.cgi`. Your web host starts the program for each request. Check the [CGI walkthrough](https://github.com/blasto333/blasto/tree/main/examples/browser/cgi) for system requirements, file permissions and a test request.
+The build saves one executable for the current machine. Omit `--target`. Keep the `.blasto` extension on the source file. Without `-o`, this command writes `target/blasto/release/quote.cgi`. Your web host starts the program for each request. Check the [CGI walkthrough](https://github.com/blastoinc/blasto/tree/main/examples/browser/cgi) for system requirements, file permissions and a test request.
 
 ## Call Blasto from JavaScript
 
-Four guests fit in one row. For five guests, the page shows **Two rows**. JavaScript displays the answer. A [Blasto function](https://github.com/blasto333/blasto/blob/main/examples/browser/client/rows.blasto) works it out in your browser without sending the guest count to a server. Try groups of one to eight.
+Four guests fit in one row. For five guests, the page shows **Two rows**. JavaScript displays the answer. A [Blasto function](https://github.com/blastoinc/blasto/blob/main/examples/browser/client/rows.blasto) works it out in your browser without sending the guest count to a server. Try groups of one to eight.
 
-From the [repository](https://github.com/blasto333/blasto) root, build the compiler and install the WebAssembly target. Look for `browser` under `build` in the help. Start with a new `public` folder for this example.
+From the [repository](https://github.com/blastoinc/blasto) root, build the compiler and install the WebAssembly target. Look for `browser` under `build` in the help. Start with a new `public` folder for this example.
 
 ```sh
 cargo build --release --locked
@@ -434,19 +434,19 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory public
 
 Open `http://127.0.0.1:8000/` to see **Two rows**. Change `5` to `4` in the page and reload to see **One row**. Press Ctrl+C to stop the server.
 
-Try the [shopping list](https://github.com/blasto333/blasto/tree/main/examples/shopping) in the repository. A Blasto template builds the page. The browser calls `shop.item(name, bought)`. The Blasto function uses a [helper that returns a record](https://github.com/blasto333/blasto/blob/main/examples/shopping/list.blasto), then passes it to `JSON.stringify`. JavaScript reads the JSON and saves the item locally.
+Try the [shopping list](https://github.com/blastoinc/blasto/tree/main/examples/shopping) in the repository. A Blasto template builds the page. The browser calls `shop.item(name, bought)`. The Blasto function uses a [helper that returns a record](https://github.com/blastoinc/blasto/blob/main/examples/shopping/list.blasto), then passes it to `JSON.stringify`. JavaScript reads the JSON and saves the item locally.
 
 ### Choose a browser function
 
 - In 0.5.0, keep browser code in a file without routes. Keep `main` for command-line use or leave it empty. The compiler checks it and the browser skips it. Choose one helper that returns a value with `--function`. The name `then` is reserved for JavaScript promises.
-- Treat browser files and results as public. Keep secrets, permission checks and final decisions on the server. See the [browser example](https://github.com/blasto333/blasto/tree/main/examples/browser).
+- Treat browser files and results as public. Keep secrets, permission checks and final decisions on the server. See the [browser example](https://github.com/blastoinc/blasto/tree/main/examples/browser).
 - `await Blasto.load()` looks for `program.wasm` beside `blasto.mjs`. You can pass a same-origin URL string or `URL` object. In Node.js, pass a precompiled `WebAssembly.Module`. Load only reviewed files from fixed locations. Never let a visitor choose the program or its URL.
 - Call `shop.seating(5)` without `await`. Each call runs synchronously in a fresh WebAssembly instance. Long calculations can block the page. Failed loads reject the promise and failed calls throw an error.
 - `seating` is a method on the JavaScript object. The generated module passes WASI arguments to the compiled program and reads its printed result. The Wasm file has no direct `seating` export.
 
 ### Build the same calculation for a page and a Worker
 
-**Source preview.** The [pottery class](https://github.com/blasto333/blasto/tree/main/examples/check-in) shows three seats left after two arrivals. From this checkout, use a new directory for each build.
+**Source preview.** The [pottery class](https://github.com/blastoinc/blasto/tree/main/examples/check-in) shows three seats left after two arrivals. From this checkout, use a new directory for each build.
 
 ```sh
 rustup target add wasm32-wasip1

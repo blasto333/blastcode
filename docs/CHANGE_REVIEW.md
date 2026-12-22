@@ -6,7 +6,7 @@ Use `blasto diff before.blasto after.blasto` to compare two files. It reads and 
 
 ## Try it on a copy
 
-Use Rust 1.88+ and Cargo from the [project checkout](https://github.com/blasto333/blasto). The saved fix also needs Node.js 22+ and the Rust `wasm32-wasip1` target. These commands use a temporary folder in Bash.
+Use Rust 1.88+ and Cargo from the [project checkout](https://github.com/blastoinc/blasto). The saved fix also needs Node.js 22+ and the Rust `wasm32-wasip1` target. These commands use a temporary folder in Bash.
 
 ```sh
 cargo build --release --locked
@@ -31,7 +31,7 @@ Try changing `"/seats"` to `"/guestlist"` in the copy. Run the last command agai
 
 ## Review a record
 
-Save a copy of [products.blasto](https://github.com/blasto333/blasto/blob/main/examples/products.blasto) as `copy.blasto` in the project root. In the copy, change `interface Product { name: string; price: u32; }` to `interface Product { price: u32; name: string; }`. Compare the two files.
+Save a copy of [products.blasto](https://github.com/blastoinc/blasto/blob/main/examples/products.blasto) as `copy.blasto` in the project root. In the copy, change `interface Product { name: string; price: u32; }` to `interface Product { price: u32; name: string; }`. Compare the two files.
 
 ```sh
 target/release/blasto diff examples/products.blasto copy.blasto

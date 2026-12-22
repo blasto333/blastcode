@@ -19,7 +19,7 @@ A program can [read a number from text](https://blasto.dev/docs/#read-a-number-f
 
 ## Check a saved suggestion
 
-[The shopping cart](https://github.com/blasto333/blasto/blob/main/examples/cart.blasto) adds $5 and 3 when it should multiply them. Run these commands separately. The first fails on purpose. The second checks a proposed fix without editing the file or contacting a model.
+[The shopping cart](https://github.com/blastoinc/blasto/blob/main/examples/cart.blasto) adds $5 and 3 when it should multiply them. Run these commands separately. The first fails on purpose. The second checks a proposed fix without editing the file or contacting a model.
 
 ```sh
 target/release/blasto test examples/cart.blasto
@@ -34,7 +34,7 @@ With the Linux x64 SDK for Blasto 0.5.0, [reproduce the bug and check the fix in
 
 Three $7 items cost $21. A program that always answers `21` passes that test. Try two $4 items and the mistake shows up. The right answer is $8.
 
-[Try five bugs](https://github.com/blasto333/blasto/blob/main/benchmarks/README.md#check-50-repairs-offline) without a model. Use Python 3.9+, Node.js 22+ and a source build with the WASI target installed. From the repository root, run this command.
+[Try five bugs](https://github.com/blastoinc/blasto/blob/main/benchmarks/README.md#check-50-repairs-offline) without a model. Use Python 3.9+, Node.js 22+ and a source build with the WASI target installed. From the repository root, run this command.
 
 ```sh
 python3 benchmarks/repairs.py --quick

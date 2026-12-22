@@ -35,7 +35,7 @@ env:
 
 jobs:
   check:
-    if: github.repository == 'blasto333/blasto' && github.ref == 'refs/heads/main'
+    if: github.repository == 'blastoinc/blasto' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
@@ -57,8 +57,8 @@ jobs:
     needs: check
     if: >-
       needs.check.outputs.ready == 'true' && github.event_name == 'workflow_dispatch' &&
-      github.repository == 'blasto333/blasto' && github.repository_id == '1502668050' &&
-      github.repository_owner_id == '2765230' && github.actor_id == '2765230' &&
+      github.repository == 'blastoinc/blasto' && github.repository_id == '1502668050' &&
+      github.repository_owner_id == '372207722' && github.actor_id == '2765230' &&
       github.actor == 'blasto333' && github.triggering_actor == 'blasto333' &&
       github.ref == 'refs/heads/main'
     runs-on: windows-2025
@@ -76,7 +76,7 @@ jobs:
           . ./packaging/windows/common.ps1
           if ($version -cne $env:VERSION_INPUT) { throw 'Unexpected release version.' }
           if (!$env:PUBLISHER) { throw 'Configure AZURE_SIGNER_NAME in blasto-windows-signing.' }
-          $base = "https://github.com/blasto333/blasto/releases/download/v$version"
+          $base = "https://github.com/blastoinc/blasto/releases/download/v$version"
           $file = Split-Path -Leaf $msi
           New-Item -ItemType Directory -Force $outDir | Out-Null
           Invoke-WebRequest "$base/SHA256SUMS" -OutFile "$outDir/SHA256SUMS"
@@ -114,8 +114,8 @@ jobs:
     needs: validate
     if: >-
       inputs.publish && github.event_name == 'workflow_dispatch' &&
-      github.repository == 'blasto333/blasto' && github.repository_id == '1502668050' &&
-      github.repository_owner_id == '2765230' && github.actor_id == '2765230' &&
+      github.repository == 'blastoinc/blasto' && github.repository_id == '1502668050' &&
+      github.repository_owner_id == '372207722' && github.actor_id == '2765230' &&
       github.actor == 'blasto333' && github.triggering_actor == 'blasto333' &&
       github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04

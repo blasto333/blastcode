@@ -2,7 +2,7 @@
 
 Put a $5 mug in your cart. You owe $5. Take it out. You owe $0. Can we check those two rules for every price and catch a compiler that turns multiplication into addition?
 
-Open [Verify Blasto cart rules with Rattle](https://github.com/blasto333/blasto/actions/workflows/rattle.yml) to see the latest result. The owner can select **Run workflow** on `main`. No API key or AI model is involved.
+Open [Verify Blasto cart rules with Rattle](https://github.com/blastoinc/blasto/actions/workflows/rattle.yml) to see the latest result. The owner can select **Run workflow** on `main`. No API key or AI model is involved.
 
 ## What a green check means
 

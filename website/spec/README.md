@@ -2,7 +2,7 @@
 
 **Draft for review.** A spec describes what people should be able to count on. The [homepage](../home.blasto) shows how a tour operator can catch a missing seat. You can also check the cart and greeting on [this website](../). The [Alder & Ember walkthrough](../../docs/showcases/steakhouse.md) adds three rules for a fictional steakhouse. You can test each rule independently.
 
-[Full Blasto project](../../README.md) · [Three projects, one vision](../../GOALS.md) · [Homepage source](../home.blasto) · [Blasto Spec PR](https://github.com/blasto333/blasto/pull/137)
+[Full Blasto project](../../README.md) · [Three projects, one vision](../../GOALS.md) · [Homepage source](../home.blasto) · [Blasto Spec PR](https://github.com/blastoinc/blasto/pull/137)
 
 ## What should a visitor be able to do?
 
@@ -211,7 +211,7 @@ The [optional browser test](../test-cart-browser.mjs) makes that edit while the 
 
 **Source preview after 0.5.0.** Use the local site build above, Node 24, Playwright and Chromium. The test uses Playwright’s Chromium by default. To use an installed copy on Linux, set `CHROMIUM_PATH` to its full path. These are optional test tools. Run from the project root with the `playwright` package available to Node.
 
-The last step uses [the cart comparison added in #169](https://github.com/blasto333/blasto/pull/169). Keep the two reports in separate folders.
+The last step uses [the cart comparison added in #169](https://github.com/blastoinc/blasto/pull/169). Keep the two reports in separate folders.
 
 ```sh
 parent=$(mktemp -d) || exit 1

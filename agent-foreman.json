@@ -1,7 +1,7 @@
 {
   "repo": ".",
   "ref": "origin/main",
-  "tasks": "https://github.com/blasto333/blasto/blob/main/tools/work_queue/tasks.json",
+  "tasks": "https://github.com/blastoinc/blasto/blob/main/tools/work_queue/tasks.json",
   "state_dir": ".agent-foreman",
   "max_jobs": 12,
   "timeout_s": 1800,

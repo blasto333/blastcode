@@ -8,7 +8,7 @@ The manual [Windows signing workflow](../../.github/workflows/windows-sign.yml) 
 
 **Already verified? Start here.** In [Azure](https://portal.azure.com/), open **Artifact Signing Accounts → your account → Certificate profiles**. Look for an **Active** profile of type **Public Trust**. If only the identity is complete, create a Public Trust certificate profile from that identity. Keep using the individual Blasto identity. Skip the initial verification steps below.
 
-1. Protect the [GitHub signing environment](https://github.com/blasto333/blasto/settings/environments) using [the settings below](#protect-github-access) before granting Azure access.
+1. Protect the [GitHub signing environment](https://github.com/blastoinc/blasto/settings/environments) using [the settings below](#protect-github-access) before granting Azure access.
 2. Open **Microsoft Entra ID → App registrations**. Select your dedicated Blasto app. If needed, select **New registration**, enter `Blasto Windows signing`, choose **Single tenant**, leave the redirect URI empty and select **Register**. Keep the app separate from other products.
 3. In that app, open **Certificates & secrets → Federated credentials → Add credential → Other issuer**. Copy the issuer, subject and audience from [Protect GitHub access](#protect-github-access). Name the credential `blasto-main-signing`. OIDC lets GitHub request short-lived access during an approved job.
 4. In the Azure signing account, select the **certificate profile**. In **Access control (IAM) → Add role assignment**, select **Artifact Signing Certificate Profile Signer**. Choose **User, group, or service principal** and select the Blasto app. Review the [profile scope](https://learn.microsoft.com/azure/artifact-signing/tutorial-assign-roles) before assigning. Grant signing access only to the selected profile.
@@ -52,7 +52,7 @@ In the Entra app, add a federated credential using **Other issuer** with the exa
 | Field | Value |
 | --- | --- |
 | Issuer | `https://token.actions.githubusercontent.com` |
-| Subject | `repo:blasto333@2765230/blasto@1502668050:environment:blasto-windows-signing` |
+| Subject | `repo:blastoinc@372207722/blasto@1502668050:environment:blasto-windows-signing` |
 | Audience | `api://AzureADTokenExchange` |
 
 Add these settings **inside that GitHub environment**. OIDC login requires no client secret or private key.
@@ -90,7 +90,7 @@ If the release stops at `Check the AZURE_SIGNER_NAME secret`, confirm the spelli
 
 ## Test one signature without making a release
 
-Open [Prepare Blasto for Windows signing](https://github.com/blasto333/blasto/actions/workflows/windows-sign.yml) and select **Run workflow** on `main`. Enter the numeric version from the current `Cargo.toml`. Check **Test current main**. For an unsigned rehearsal, leave **Sign with the individual Blasto profile** unchecked. For a real signature test, check both boxes.
+Open [Prepare Blasto for Windows signing](https://github.com/blastoinc/blasto/actions/workflows/windows-sign.yml) and select **Run workflow** on `main`. Enter the numeric version from the current `Cargo.toml`. Check **Test current main**. For an unsigned rehearsal, leave **Sign with the individual Blasto profile** unchecked. For a real signature test, check both boxes.
 
 Before starting, check the workflow commit, profile, expected name and any Azure signing costs. The job builds and tests the exact commit and records the unsigned EXE hash before signing. The real test signs and timestamps one Windows executable, verifies trust and the publisher, then removes the executable. Only the unsigned input is stored temporarily as a workflow artifact. GitHub job logs are public. The test does not sign an installer, upload signed files, create tags or publish releases.
 
@@ -102,7 +102,7 @@ For other login failures, compare the tenant, subscription, app ID and federated
 
 The app must have access to the subscription that contains the signing profile. A successful login as the account owner does not grant the application access.
 
-1. In **Artifact Signing Accounts → your account → Overview**, compare the **Subscription ID** with `AZURE_SUBSCRIPTION_ID` in the [signing environment](https://github.com/blasto333/blasto/settings/environments). Note the **Resource group**.
+1. In **Artifact Signing Accounts → your account → Overview**, compare the **Subscription ID** with `AZURE_SUBSCRIPTION_ID` in the [signing environment](https://github.com/blastoinc/blasto/settings/environments). Note the **Resource group**.
 2. In **Microsoft Entra ID → App registrations → All applications**, find the application by `AZURE_CLIENT_ID`. Compare its **Directory (tenant) ID** to `AZURE_TENANT_ID` and to the subscription's directory.
 3. Open [Azure Cloud Shell](https://shell.azure.com/) in that directory and choose **Bash**. Run the following block to check the app and profile. Enter the four GitHub variable values and the Azure resource group at the prompts. Keep account details private.
 

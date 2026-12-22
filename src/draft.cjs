@@ -38,7 +38,7 @@ function checkout() {
     git('remote', 'get-url', '--push', '--all', 'origin') === origin,
     'Use one github.com HTTPS or SSH origin without credentials or rewrites.')
   const repo = match[1]
-  check(repo.toLowerCase() !== 'blasto333/blasto' || file !== 'examples/cart.blasto',
+  check(repo.toLowerCase() !== 'blastoinc/blasto' || file !== 'examples/cart.blasto',
     'The intentional Blasto demo stays broken. Use a preview instead.')
   const base = git('rev-parse', 'HEAD')
   const blob = git('rev-parse', base + ':' + file)
