@@ -10,6 +10,20 @@ The [homepage](../../website/home.blasto) follows the same trip as the repair wa
 
 **Week of December 21.** [The Reserve button works. Which restaurant did you book?](https://blasto.dev/blog/reserve-button/) returns to Jo’s fictional steakhouse. It connects the choices from [#158](https://github.com/blasto333/blasto/pull/158) with the missed check in [#227](https://github.com/blasto333/blasto/pull/227). The reviewed local D1 export used key `reserve-destination-v1`. Native and WASI HTML matched. Checked the index, article and source links at 360 and 1440 pixels. [Website run 50933250238](https://github.com/blasto333/blasto/actions/runs/50933250238) published the [follow-up](../../website/blog/posts/2026-12-21-reserve-button.json) from `1f15dcd`. The live article counts as this week’s post.
 
+### Did the second cart stop charging for free items?
+
+[Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-ai-website-changes) · Blasto and Spec at base `64a5152c06a648c6e0ebb9461123e229b3538672`.
+
+Run `node ai/explain.mjs --compare-website "$first" "$second"` on the [two edited folders](../../ai/README.md#did-the-second-cart-stop-charging-for-free-items). The second cart corrected `free`. The second greeting failed `visit`. Swapped request numbers left the first visit unchecked (exit 1). Restoring the numbers showed a new failure on `visit` and a correction on `override` (exit 4). Restoring the second greeting gave eight matches in the second folder (exit 0).
+
+The [comparison](../../ai/website-comparison.mjs) uses the same logic as `--compare-restaurant`. Both Spec checkers must agree on each folder. A bad report leaves its partner visible on its own. With complete reports, only the second folder determines the exit code. The original `--check-website` still counts failures in either folder. Neither command reveals paths or measured values. Reports cannot prove which code ran.
+
+Linux, Node 24.22.3 and the base release build. The coordinator verified `node ai/test-explain.mjs`, `node ai/test.mjs`, `node ai/test-define.mjs`, `node ai/evaluate.mjs`, `node ai/test-steps.mjs`, `node ai/test-inspect.mjs`, `node ai/test-tour.mjs` and `node ai/test-vibe.mjs`. All passed. In 256 more synthetic comparisons, four exited 0, twelve exited 4 and 240 skipped at least one report (exit 1). A separate replay with `target/release/blasto spec check` and `node spec/check.mjs` using `--also` agreed at all three stages (exits 1, 4, 4). `git diff --check` passed. Full integration and site checks remain separate.
+
+The [question review](../../ai/evaluate.mjs) matched 11 of 12 development tasks and 10 of 12 separate tasks. In seven fresh shop trials, the [local review](../../ai/questions.mjs) asked three wanted questions, stayed quiet twice, chose one lower priority and interrupted once. Deferring 100% off 249 cents still allowed a question about 251 cents when the fictional owner wanted to pause both. Reversing replies left each choice unchanged. A wrong operation, stale revision or supplied answer stopped three other batches. The shop prompt used 509 UTF-8 bytes. No model ran or owner decision changed.
+
+**For Blasto.** Can two fresh runs still replay with the same cart inputs and request numbers? **For Spec.** If one greeting matches a new draft, can a reviewer still see that the draft needs approval? **Next for AI.** Test whether a shop owner who defers a full discount wants the same question for a different price. Measure useful reminders and interruptions with saved replies before changing any default. Leave [video playback](../../website/spec/README.md#what-still-needs-review) open.
+
 ### Did the greeting fail or get skipped?
 
 [Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-ai-website-sets) · Blasto and Spec at base `3587a37a74179e6435f67e2be4e21e9ca2689795`.
