@@ -1,0 +1,41 @@
+{
+  "version": 5,
+  "kind": "service",
+  "service": "class-website",
+  "repo": "example/class-website",
+  "revision": 1,
+  "purpose": "Show open pottery classes and let guests book a seat.",
+  "runtime": ["browser"],
+  "compatibility": {
+    "policy": "rolling",
+    "min_client_api_version": "v1",
+    "supports_unupdated_clients": true,
+    "rules": []
+  },
+  "invariants": [
+    { "id": "show-real-count", "rule": "Show the seat count from the class service.", "severity": "must" }
+  ],
+  "provides": [],
+  "consumes": [
+    {
+      "service": "class-api",
+      "interface": "class.bookings",
+      "api_version": "v1",
+      "required_capabilities": ["seats.read", "bookings.create"],
+      "required_endpoints": [
+        {
+          "method": "GET",
+          "path": "/v1/classes/{id}",
+          "required_response_fields": ["name", "seats_left"]
+        },
+        {
+          "method": "POST",
+          "path": "/v1/bookings",
+          "required_request_fields": ["class_id"],
+          "required_response_fields": ["booking_id"]
+        }
+      ],
+      "fallback_behavior": "Hide the Book button and ask the guest to call the studio."
+    }
+  ]
+}
