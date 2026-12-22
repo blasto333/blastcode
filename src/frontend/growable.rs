@@ -94,12 +94,9 @@ impl Parser<'_> {
         }
         let line = self.line();
         // #[track_caller] points at the generated method, just after the dot.
-        let marker = if matches!(method, "push" | "set") {
-            self.operator_marker(self.offset() + name.len() + 1)
-                .unwrap_or_default()
-        } else {
-            String::new()
-        };
+        let marker = self
+            .operator_marker(self.offset() + name.len() + 1)
+            .unwrap_or_default();
         self.expect(path)?;
         let arguments = self.update_arguments(name, method)?;
         self.expect(";")?;

@@ -8,6 +8,18 @@ Start from a real job. A teacher taps **Check in one** as each person arrives fo
 
 The goal is a general-purpose language that is easy for people and small models to write and check. Keep one TypeScript-style syntax in `.blasto`. A developer types `function`, `const`, `let`, `return` and `console.log`. Blasto checks the program and emits Rust, then Rust builds native code or WebAssembly. The app needs no AI. No JavaScript execution backend, Node runtime for the CLI, old syntax, alternate grammar, or compatibility switch. Use reviewed JavaScript only for host integration and development tools.
 
+### Remove a fruit name
+
+[Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-blasto-remove-source) · Local checks used Blasto, Spec and AI at `d4d0b13efb6055e0c5c7ba3614a5a438dc9928f4` with only these Blasto changes.
+
+[Removing Pear](../language/syntax.md#remove-a-fruit-name) leaves Apple. Slot 2 used to point to `input.rs`. Native and WASI commands now report `list index out of bounds in removeFruit at line 3, column 11`. The compiler marks the `r` in `remove` just as it marks `push` and `set`. The message omits inputs and paths. WASI can add a trap trace. A missing slot leaves the list unchanged with `tryRemove`. Errors while calculating the slot keep their own locations in both forms.
+
+- Linux, Rust 1.88.0, Node 24.22.3 and Python 3.13.5. Passed `cargo build --release --locked --offline`, `cargo fmt --all -- --check`, `cargo clippy --release --locked --offline --all-targets -- -D warnings`, `git diff --check` and 184 release tests (101 unit, 3 list guidance, 13 modules, 10 parallel map, 26 syntax edits, 2 text and 29 selected CLI tests).
+- Passed `python3 -I tests/syntax.py --blasto target/release/blasto` (31 programs on both targets and 65 rejections) and `node --check tests/functions.mjs`. The coordinator ran `node tests/streams.mjs target/release/blasto`, [the function tests](../../tests/functions.mjs) through the basket checks and `node website/build-docs.mjs` (16 chapters), then checked the guide at 360 and 1440 pixels.
+- On each target 81 calls covered the guide, imports, repeated removals, multiline records, full lists, the UTF-8 limit and earlier errors. The coordinator checked another 42 cases per target. All 48 `check --json` results matched the base. A local fruit route passed `doctor --target=cloudflare-workers`. A temporary Rust test compared browser and Worker dispatch with the base. The Rust, metadata and Wasm matched byte for byte. Each raw module passed 12 calls through `tests/wasi.mjs`. The generated adapters and full website suite did not run.
+
+**For AI.** Can a shop owner defer one discount question and still see a different price? **For Spec.** Does a changed greeting limit leave both carts visible? **Next for Blasto.** Try `names[slot] = "Plum";`. Slot 1 printed `Apple, Plum` on both targets. Slot 2 still named `input.rs`. Point to the opening bracket and preserve earlier errors.
+
 ### Replace a fruit name
 
 [Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-blasto-set-source) · Local checks used Blasto, Spec and AI at `64a5152c06a648c6e0ebb9461123e229b3538672` with only these Blasto changes.
