@@ -1,6 +1,6 @@
 # Do four examples help a small model write Blasto?
 
-> Historical study using earlier syntax. See the [current language comparison](typescript/) and [current examples](evaluation/) for new runs. Use the [original snapshot](https://github.com/blastoinc/blasto/tree/2c0977c/benchmarks/open-model) for historical commands.
+> Historical study using earlier syntax. See the [current language comparison](typescript/) and [current examples](evaluation/) for new runs. Use the [original snapshot](https://github.com/blasto333/blasto/tree/2c0977c/benchmarks/open-model) for historical commands.
 
 A cinema charges $4 for a child’s ticket. We asked a small model what a program prints for an 11-year-old buying two tickets. It guessed `Child` and `88`. A shorter reading guide gave `Child` and `28`. With the same guide and the inputs labeled `age = 11` and `tickets = 2`, it got both lines right.
 
@@ -95,7 +95,7 @@ ask_examples_model write-cards cards
 
 Restart with the same settings and `--lora` pointing to the [text adapter](EXPERIMENTS.md#how-we-tested-lora). Verify its SHA-256. In the same shell run `ask_examples_model read-adapter reading --read --bind` and `ask_examples_model write-adapter cards`. Stop the server.
 
-**Review every writing reply before checking the copies.** Use an isolated disposable machine without credentials, network or private files. Set `cli` to the absolute path of the [compiler build](https://github.com/blastoinc/blasto/tree/826384fcf60966af79ad8ceeb912f0ca948a3a73) with Rust 1.88, WASI and Node 24. To replay saved replies instead, set `out="$work/replies"` and skip creating copies.
+**Review every writing reply before checking the copies.** Use an isolated disposable machine without credentials, network or private files. Set `cli` to the absolute path of the [compiler build](https://github.com/blasto333/blasto/tree/826384fcf60966af79ad8ceeb912f0ca948a3a73) with Rust 1.88, WASI and Node 24. To replay saved replies instead, set `out="$work/replies"` and skip creating copies.
 
 ```bash
 python3 -I "$b/verify_data.py" --cards --blasto "$cli"

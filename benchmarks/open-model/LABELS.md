@@ -1,6 +1,6 @@
 # Can a small model follow an exact request?
 
-> Historical study using earlier syntax. See the [current language comparison](typescript/) and [current examples](evaluation/) for new runs. Use the [original snapshot](https://github.com/blastoinc/blasto/tree/2c0977c/benchmarks/open-model) for historical commands.
+> Historical study using earlier syntax. See the [current language comparison](typescript/) and [current examples](evaluation/) for new runs. Use the [original snapshot](https://github.com/blasto333/blasto/tree/2c0977c/benchmarks/open-model) for historical commands.
 
 Ask for `"express"` or `"local"` by name. When a train code started with EX, our model first printed the letters `EX`. With quotation marks around the two output words, it printed `express`.
 
@@ -72,7 +72,7 @@ diff -u "$b/labels-results.json" "$work/summary.json"
 
 ## Repeat with the model
 
-Use the [pinned local server](README.md#how-to-repeat-the-run), Rust 1.88 with `wasm32-wasip1` and Node 24 on Linux. Build the current source with `cargo build --release --locked`. Set `old` to the absolute path of a separate build at [3c95b15](https://github.com/blastoinc/blasto/tree/3c95b159003a278bb495bb8f87d552990219e1f3). Start with the untuned server. Run these commands in Bash.
+Use the [pinned local server](README.md#how-to-repeat-the-run), Rust 1.88 with `wasm32-wasip1` and Node 24 on Linux. Build the current source with `cargo build --release --locked`. Set `old` to the absolute path of a separate build at [3c95b15](https://github.com/blasto333/blasto/tree/3c95b159003a278bb495bb8f87d552990219e1f3). Start with the untuned server. Run these commands in Bash.
 
 ```bash
 set -e

@@ -4,7 +4,7 @@ If a program prints a song and then an album, the model needs to return both lin
 
 ## What goes into training?
 
-[The trainer](fit.py) reads a frozen list of 516 verified TypeScript-style Blasto practice programs from [this revision](https://github.com/blastoinc/blasto/commit/0f5a573ca64d7cb242bc242105ea84fdc24f7a4c). For each program, it takes the first input whose answer contains a line break. This gives 177 examples. The [duplicate check](../training-v2/diversity.py) estimates 89 different code patterns. Related examples share logic.
+[The trainer](fit.py) reads a frozen list of 516 verified TypeScript-style Blasto practice programs from [this revision](https://github.com/blasto333/blasto/commit/0f5a573ca64d7cb242bc242105ea84fdc24f7a4c). For each program, it takes the first input whose answer contains a line break. This gives 177 examples. The [duplicate check](../training-v2/diversity.py) estimates 89 different code patterns. Related examples share logic.
 
 | Practice source | Examples |
 | --- | ---: |

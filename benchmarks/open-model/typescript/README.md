@@ -57,7 +57,7 @@ Both Blasto groups had 13 answers that passed static checks and 18 that repeated
 
 ## Replay of PR #117
 
-The [earlier experiment](https://github.com/blastoinc/blasto/pull/117) measured different models and tasks. Its 96 questions were already known when this compiler was built. Six reference programs shared an approximate code shape with the converted training pool. None matched token for token. These models ran without Blasto training. Its repair prompts required a single replacement line. On the Blasto side, 73 of 192 repairs hit the token limit and only 20 replies fit the one-line rule. None passed checking. We kept the old protocol for this replay.
+The [earlier experiment](https://github.com/blasto333/blasto/pull/117) measured different models and tasks. Its 96 questions were already known when this compiler was built. Six reference programs shared an approximate code shape with the converted training pool. None matched token for token. These models ran without Blasto training. Its repair prompts required a single replacement line. On the Blasto side, 73 of 192 repairs hit the token limit and only 20 replies fit the one-line rule. None passed checking. We kept the old protocol for this replay.
 
 | Out of 192 attempts per skill | PR #117 expanded frontend | New Rust frontend | TypeScript |
 | --- | ---: | ---: | ---: |
@@ -71,7 +71,7 @@ The [earlier experiment](https://github.com/blastoinc/blasto/pull/117) measured 
 
 Three additional answers compiled. LFM2 350M's shift and zigzag and LFM2 700M's wave reused names from the guide, so none had the right signature. No working programs were lost. Qwen 1.5B's incorrect unsigned zigzag program failed on both platforms with different exit statuses. Both failures count against it. The TypeScript answers that passed repair checks could still remove the print statement. The numbers from these two studies do not isolate the effect of a changed prompt, model or language.
 
-[Replayed measurements](pr117.csv) · [Fixture data](pr117.jsonl) · [Pinned original questions, prompts, models and scores](https://github.com/blastoinc/blasto/tree/203c9df3f12365b463ad1925835cf2310002d1b6/experiments/typescript-blasto/study)
+[Replayed measurements](pr117.csv) · [Fixture data](pr117.jsonl) · [Pinned original questions, prompts, models and scores](https://github.com/blasto333/blasto/tree/203c9df3f12365b463ad1925835cf2310002d1b6/experiments/typescript-blasto/study)
 
 The replay reads the archived familiar-API and TypeScript replies as data from the pinned Git commit. It never loads the experimental compiler. The fixture file stores the 96 familiar-API reference programs, the matching cases and both arms' repair starters. Every model answered 32 questions of each kind. The three families were SmolLM2 135M and 360M, LFM2 350M and 700M, and Qwen2.5-Coder 0.5B and 1.5B. Both arms had the same budgets of 64, 384 and 64 tokens. These timing records include eight overlapping requests per batch. The TypeScript arm was collected separately.
 

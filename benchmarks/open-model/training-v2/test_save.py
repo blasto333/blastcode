@@ -32,10 +32,10 @@ class Save(unittest.TestCase):
         self.enterContext(patch.dict(sys.modules, {"verify_teacher": module}))
         self.encoded = base64.b64encode(json.dumps(self.rows, separators=(",", ":")).encode()).decode()
         env = {"GITHUB_ACTIONS": "true", "GITHUB_EVENT_NAME": "workflow_dispatch",
-               "GITHUB_REPOSITORY": "blastoinc/blasto", "GITHUB_REPOSITORY_ID": "1502668050",
+               "GITHUB_REPOSITORY": "blasto333/blasto", "GITHUB_REPOSITORY_ID": "1502668050",
                "GITHUB_ACTOR_ID": "2765230", "GITHUB_REPOSITORY_OWNER_ID": "2765230",
                "GITHUB_ACTOR": "blasto333", "GITHUB_TRIGGERING_ACTOR": "blasto333",
-               "GITHUB_WORKFLOW_REF": "blastoinc/blasto/.github/workflows/training.yml@refs/heads/main",
+               "GITHUB_WORKFLOW_REF": "blasto333/blasto/.github/workflows/training.yml@refs/heads/main",
                "GITHUB_REF": "refs/heads/main", "GITHUB_SHA": BASE, "GITHUB_RUN_ID": "42",
                "GITHUB_RUN_ATTEMPT": "2", "GH_TOKEN": "fake-token", "VERIFIED": self.encoded}
         self.enterContext(patch.dict(os.environ, env, clear=True))
@@ -59,8 +59,8 @@ class Save(unittest.TestCase):
 
     def gh(self, cmd, *, input, **kwargs):
         self.assertEqual(cmd[:4], ["gh", "api", "--hostname", "github.com"])
-        self.assertTrue(cmd[4].startswith("repos/blastoinc/blasto/"))
-        endpoint = cmd[4].removeprefix("repos/blastoinc/blasto/")
+        self.assertTrue(cmd[4].startswith("repos/blasto333/blasto/"))
+        endpoint = cmd[4].removeprefix("repos/blasto333/blasto/")
         self.assertTrue(kwargs["check"])
         if input:
             self.assertEqual(cmd[5:], ["--method", "POST", "--input", "-"])

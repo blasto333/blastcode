@@ -86,7 +86,7 @@ python3 -IB benchmarks/open-model/project-tasks/trial.py controls --blasto targe
 
 ## First local trial
 
-This pilot and the six-model trial used the [earlier programs and prompts](https://github.com/blastoinc/blasto/tree/b06c84d1445d32150248bea29f36af828870f177/benchmarks/open-model/project-tasks). Keep their results separate from new runs.
+This pilot and the six-model trial used the [earlier programs and prompts](https://github.com/blasto333/blasto/tree/b06c84d1445d32150248bea29f36af828870f177/benchmarks/open-model/project-tasks). Keep their results separate from new runs.
 
 [Saved answers and digests](evidence/) from Qwen2.5-Coder 1.5B show seven correct file selections in nine reading attempts. None gave the required helper name and output. A simpler follow-up asked for output alone. The model again found seven files and got zero complete outputs. It sometimes omitted a line. For repair it located four files in nine attempts and produced zero accepted fixes. Its one weather program failed compilation.
 

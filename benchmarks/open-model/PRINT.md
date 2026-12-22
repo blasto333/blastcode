@@ -1,6 +1,6 @@
 # Can a small model print a label and a number?
 
-> Historical study using earlier syntax. See the [current language comparison](typescript/) and [current examples](evaluation/) for new runs. Use the [original snapshot](https://github.com/blastoinc/blasto/tree/2c0977c/benchmarks/open-model) for historical commands.
+> Historical study using earlier syntax. See the [current language comparison](typescript/) and [current examples](evaluation/) for new runs. Use the [original snapshot](https://github.com/blasto333/blasto/tree/2c0977c/benchmarks/open-model) for historical commands.
 
 A bus stop sign should say `Stop 7`. The [new syntax](../../docs/language/syntax.md#print-a-label-and-a-number) lets a program write `print("Stop ", 7)`. The number stays a number. Each comma adds another piece to the same line. Spaces go inside the quotes.
 
@@ -10,7 +10,7 @@ On 24 new requests, the same model went from **1 complete program to 4** when we
 
 We froze [24 tasks](print-writing.json) before generation. An independent author wrote eight for combining strings, eight for mixing numbers and text and eight for changing text before printing. Each has five inputs. Tasks reuse familiar operations and some themes from earlier examples. We chose this topic because the model tried several values in one print in the [earlier study](PAIRED.md).
 
-We gave untuned Qwen2.5-Coder-1.5B-Instruct one guide and the task. The public guide was the entire `llms.txt` from [the prior compiler](https://github.com/blastoinc/blasto/commit/20b0aa149ed315766f386431a0803430c9272090). No reference program, cases, answers, extra tools, retry, LoRA or compiler edits went into these 72 first answers. Each compiler scored the exact same replies. We reviewed every answer before compiling it. Input and reply tokens are totals per guide and are counted just once.
+We gave untuned Qwen2.5-Coder-1.5B-Instruct one guide and the task. The public guide was the entire `llms.txt` from [the prior compiler](https://github.com/blasto333/blasto/commit/20b0aa149ed315766f386431a0803430c9272090). No reference program, cases, answers, extra tools, retry, LoRA or compiler edits went into these 72 first answers. Each compiler scored the exact same replies. We reviewed every answer before compiling it. Input and reply tokens are totals per guide and are counted just once.
 
 | Guide | Compiler | Built /24 | Cases /120 | All outputs /24 | Also correct types /24 | Input tokens | Reply tokens |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -42,7 +42,7 @@ With suggestions, the new guide gained `bookmark`, `divider`, `forecast`, `huddl
 
 Use the [pinned model, checksums and local server command](README.md#how-to-repeat-the-run) with llama.cpp b8076, Q4_K_M weights, one CPU slot, four threads and a context of 4,096 tokens. The script uses temperature zero, seed 42 and up to 384 reply tokens. No public CI job contacts the model.
 
-Run these commands from the repository root with Bash and Python 3.12. Use Rust 1.88 with the `wasm32-wasip1` target and Node 24. Build the [earlier source](https://github.com/blastoinc/blasto/tree/20b0aa149ed315766f386431a0803430c9272090) separately and set `old` to the absolute path of its Blasto executable. That merge has the same tree as the tested PR head `eb910be`. Use this checkout for all scripts.
+Run these commands from the repository root with Bash and Python 3.12. Use Rust 1.88 with the `wasm32-wasip1` target and Node 24. Build the [earlier source](https://github.com/blasto333/blasto/tree/20b0aa149ed315766f386431a0803430c9272090) separately and set `old` to the absolute path of its Blasto executable. That merge has the same tree as the tested PR head `eb910be`. Use this checkout for all scripts.
 
 ```bash
 set -e
