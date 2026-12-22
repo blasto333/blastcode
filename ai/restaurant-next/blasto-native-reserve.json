@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "operation": "website.steakhouse.reserve.v1",
+  "revision": 1,
+  "target": "blasto-native",
+  "inputs": {
+    "has_link": { "min": 0, "max": 1, "unit": "link_present" },
+    "verified": { "min": 0, "max": 1, "unit": "link_verified" }
+  },
+  "output": { "min": 0, "max": 1, "unit": "show_reserve" },
+  "results": [
+    { "id": "missing", "inputs": { "has_link": 0, "verified": 0 }, "actual": 0 },
+    { "id": "removed", "inputs": { "has_link": 0, "verified": 1 }, "actual": 1 },
+    { "id": "unchecked", "inputs": { "has_link": 1, "verified": 0 }, "actual": 0 },
+    { "id": "ready", "inputs": { "has_link": 1, "verified": 1 }, "actual": 1 }
+  ]
+}
