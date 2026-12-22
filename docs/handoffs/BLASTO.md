@@ -8,6 +8,18 @@ Start from a real job. A teacher taps **Check in one** as each person arrives fo
 
 The goal is a general-purpose language that is easy for people and small models to write and check. Keep one TypeScript-style syntax in `.blasto`. A developer types `function`, `const`, `let`, `return` and `console.log`. Blasto checks the program and emits Rust, then Rust builds native code or WebAssembly. The app needs no AI. No JavaScript execution backend, Node runtime for the CLI, old syntax, alternate grammar, or compatibility switch. Use reviewed JavaScript only for host integration and development tools.
 
+### Join fruit names
+
+[Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-blasto-join-source) · Tested offline with Spec and AI at base `edc5184ad5e2a0d3f42b38b80d53051bb11c9a0f`.
+
+[The fruit label](../language/syntax.md#join-fruit-names) prints `Apple, Pear`. Two names totaling 1,048,574 UTF-8 bytes leave just enough room for the comma and space. One more byte now reports `text result exceeds 1 MiB in fruitLabel at line 2, column 18` on native and WASI. The column marks `join`. Earlier failures in the list or separator keep their own locations. WASI can append a trap trace.
+
+- Linux, Rust 1.88.0, Node 24.22.3 and Python 3.13.5. Passed the locked offline release build, formatting, Clippy with `--all-targets -- -D warnings`, 260 selected release tests, `node --check tests/functions.mjs` and `git diff --check`. Syntax passed 31 programs on both targets and 65 rejections. The [cart check](../../verification/rattle/check.py) passed with the updated panic hook fingerprint. The optional proof checker did not run.
+- All 14 new [function cases](../../tests/functions.mjs) passed on each target. All 45 `check --json` results matched the base. Worker doctor passed. A temporary Rust test compared raw WebAssembly with the base. Browser bytes matched. Only LLVM symbol suffixes in the Worker name section differed. Metadata matched and both modules passed 13 calls each per build. Generated adapters stayed untested.
+- The coordinator checked 56 more cases per target, streams, function tests through the basket checks, the 16-chapter docs build and the guide at 360 and 1440 pixels.
+
+**Next for Blasto.** Try `"a".repeat(count).replaceAll("a", "é")`. At 524,288 copies the result fits exactly. One more copy still names `input.rs` on both targets. Point to `replaceAll` and preserve earlier failures.
+
 ### Change a fruit name by slot
 
 [Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-blasto-bracket-source) · Tested offline with Spec and AI at base `aa3db87f94729b6e5827dee58483c8f807f1a365`.
