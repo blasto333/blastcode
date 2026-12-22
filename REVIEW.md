@@ -14,6 +14,10 @@ In an earlier run on Linux with Python 3.12, 17 offline tests passed. These incl
 
 ## Follow one business rule from question to repair
 
+The [two website checks](ai/README.md#check-two-sets-of-carts-and-greetings) show a charge for free items in the first cart and a failed visit in the second greeting. Swapping two request numbers skipped the entire first greeting. Restoring them revealed a failed `override`. All eight offline AI suites passed on the changes over `3587a37`. Both Spec checkers agreed on 81 synthetic groups. The explanation omits paths and reported values. No model ran. Video playback still needs a decision.
+
+In separate checks on the same base, the Spec walkthrough showed that the second cart corrected `free` while the first greeting was stale. The Blasto change pointed to `push` in `addPlum` at line 3, column 11 when the list was full. The `tryPush` fallback still worked. Both Spec suites and 177 focused Blasto tests passed on their respective changes.
+
 The [two restaurant folders](ai/README.md#compare-two-restaurant-folders) show a correction and a new mistake on the same Reserve button. The second sample waits for verification but still shows the button after the link is removed. Its missing confirmation report leaves the first failure visible. The comparison uses both Spec checkers on each folder and keeps paths and private text out of the explanation. All eight offline AI suites and both restaurant tests passed on the changes over `a87d2e3`. Both checkers agreed on 128 separate synthetic groups. No model ran. Link checks, build approvals and booking decisions stay with people.
 
 The [restaurant explanation](ai/README.md#check-all-three-restaurant-rules) now shows Reserve, test builds and table confirmations from one folder check. The sample failed three native examples and skipped all three missing WASI reports. A bad report hides only its own results. All eight offline AI suites and both restaurant tests passed with the changes on base `239eee5`. Both Spec checkers agreed on 81 synthetic groups. No model ran. The explanation cannot verify the destination, approve a build or assign the table.

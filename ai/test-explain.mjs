@@ -119,6 +119,70 @@ function checkCarts() {
   compare(1, first, correct, secret);
 }
 
+function checkWebsiteFolders() {
+  const cart = sample("website/cart-results");
+  const greeting = sample("website/greeting-results");
+  const save = (totals, responses) => saveReports({
+    "cart-results.json": totals, "greeting-results.json": responses,
+  });
+  const check = (status, first, second, firstLines, secondLines) => {
+    const run = runCommand(status, cli, "--check-website", first, second);
+    assert.equal(run.stderr, "");
+    assert.equal(run.stdout, [
+      ...firstLines.map(line => "First · " + line),
+      ...secondLines.map(line => "Second · " + line),
+    ].join("\n") + "\n");
+  };
+  const totals = "Browser cart · All four totals match.";
+  const responses = "Worker greeting · All four responses match.";
+  const free = "Browser cart · Failed (free) · The cart charged for free items.";
+  const visit = "Worker greeting · Failed (visit) · A normal visit should return HTTP 200.";
+  const override = "Worker greeting · Failed (override) · A request to set the hour should return HTTP 400.";
+  const skipCart = "Browser cart · Skipped (three, empty, free, four) · Check the report and cart inputs.";
+  const skipGreeting = "Worker greeting · Skipped (visit, override, post, head) · Check the report and request numbers.";
+
+  const charged = change(cart, { free: 1 });
+  const wrongHour = change(greeting, { override: 200 });
+  const swapped = structuredClone(wrongHour);
+  const post = swapped.results.find(row => row.id === "post");
+  const head = swapped.results.find(row => row.id === "head");
+  [post.inputs, head.inputs] = [head.inputs, post.inputs]; // Both answers still say 405.
+  const down = change(greeting, { visit: 503 });
+  down.results.reverse();
+  const first = save(charged, swapped);
+  const second = save(cart, down);
+  const fixedInputs = save(charged, wrongHour);
+  const good = save(cart, greeting);
+  check(1, first, second, [free, skipGreeting], [totals, visit]);
+  check(1, second, first, [totals, visit], [free, skipGreeting]);
+  check(4, fixedInputs, second, [free, override], [totals, visit]);
+  check(4, fixedInputs, good, [free, override], [totals, responses]);
+  check(4, good, second, [totals, responses], [totals, visit]);
+  check(0, good, save(cart, greeting), [totals, responses], [totals, responses]);
+
+  // The greeting rows are reversed. Show both failures in rule order under the same folder.
+  const multiple = save(charged, change(down, { override: 200 }));
+  check(4, multiple, good, [free, visit, override], [totals, responses]);
+  check(4, good, multiple, [totals, responses], [free, visit, override]);
+
+  // One bad row hides that report's apparent failures, including earlier rows.
+  const stale = structuredClone(wrongHour);
+  stale.results.at(-1).id = secret;
+  for (const bad of [undefined, stale, "{" + secret, { ...down, target: cart.target }, { ...down, revision: 2 }]) {
+    check(1, save(charged, bad), fixedInputs, [free, skipGreeting], [free, override]);
+  }
+  check(1, first, save(undefined, down), [free, skipGreeting], [skipCart, visit]);
+  check(1, save(greeting, cart), good, [skipCart, skipGreeting], [totals, responses]);
+  const reject = (...args) => invoke(1, "--check-website", ...args);
+  reject(good);
+  reject(good, first, secret);
+  reject(good, join(cwd, secret));
+  reject(good, good + "/.");
+  const alias = save(cart);
+  linkSync(join(good, "greeting-results.json"), join(alias, "greeting-results.json"));
+  reject(good, alias);
+}
+
 function checkTours() {
   const native = sample("website/tour-blasto-native");
   const wasi = sample("website/tour-blasto-wasi");
@@ -526,9 +590,10 @@ try {
   absent.actual = null;
   explain(1, catalog, "python", prices);
   checkCarts();
+  checkWebsiteFolders();
   checkTours();
   checkRestaurant();
-  console.log("Checked explanations by input, report order, target, privacy, missing prices, carts, tours, restaurant test builds, Reserve links and table confirmations.");
+  console.log("Checked explanations by input, report order, target, privacy, missing prices, carts, greetings, tours, restaurant test builds, Reserve links and table confirmations.");
 } finally {
   rmSync(cwd, { recursive: true, force: true });
 }

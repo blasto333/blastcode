@@ -10,6 +10,20 @@ The [homepage](../../website/home.blasto) follows the same trip as the repair wa
 
 **Week of December 21.** [The Reserve button works. Which restaurant did you book?](https://blasto.dev/blog/reserve-button/) returns to Jo’s fictional steakhouse. It connects the choices from [#158](https://github.com/blasto333/blasto/pull/158) with the missed check in [#227](https://github.com/blasto333/blasto/pull/227). The reviewed local D1 export used key `reserve-destination-v1`. Native and WASI HTML matched. Checked the index, article and source links at 360 and 1440 pixels. [Website run 50933250238](https://github.com/blasto333/blasto/actions/runs/50933250238) published the [follow-up](../../website/blog/posts/2026-12-21-reserve-button.json) from `1f15dcd`. The live article counts as this week’s post.
 
+### Did the greeting fail or get skipped?
+
+[Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-ai-website-sets) · Blasto and Spec at base `3587a37a74179e6435f67e2be4e21e9ca2689795`.
+
+Run `node ai/explain.mjs --check-website "$first" "$second"` with the [two sample folders](../../ai/README.md#check-two-sets-of-carts-and-greetings). Swapped POST and HEAD requests skipped all four first greetings, including `override`. The first cart failed `free`, the second cart passed and the second greeting failed `visit` (exit 1). Restoring the request numbers exposed the failed `override` (exit 4). Restoring both original reports in the first folder left only `visit` (exit 4). Restoring the second greeting gave 16 passes (exit 0).
+
+The [explanation](../../ai/website-comparison.mjs) uses one [agreed summary](../../spec/README.md#replay-reports-across-all-five-website-rules) per folder. The labels follow command order. A skipped report cannot tell us whether a result changed. Paths, inputs and measured values stay private. The saved reports cannot prove which app ran.
+
+Linux, Node 24.22.3 and the local release build. Passed `node ai/test-explain.mjs`, `node ai/test.mjs`, `node ai/test-define.mjs`, `node ai/evaluate.mjs`, `node ai/test-steps.mjs`, `node ai/test-inspect.mjs`, `node ai/test-tour.mjs`, `node ai/test-vibe.mjs` and `git diff --check`. Both Spec checkers also agreed on 81 groups of four synthetic reports with reversed rows, wrong answers, swapped requests and private IDs. One group matched, 15 failed and 65 skipped at least one report. Full integration and website tests remain separate.
+
+The [question review](../../ai/evaluate.mjs) matched 11 of 12 development tasks and 10 of 12 separate tasks. In seven more synthetic trials with `node ai/propose.mjs` and saved replies, reusing the covered ID `two` for five arrivals hid the capacity question. A fresh ID restored it. Deferring capacity kept the review quiet even when a teacher wanted a reminder at four arrivals. Three questions and two silences matched the preferences. Two questions were missed. Three invalid batches gave no output on stdout. The class prompt used 463 UTF-8 bytes. No model ran or owner decision changed.
+
+**For Blasto.** Can two fresh local website runs keep the same request numbers? **For Spec.** Does a new greeting revision leave both carts visible when the old greetings are skipped? **Next for AI.** Show which mistakes changed between folders when both reports for that rule are valid. Check a corrected `free` alongside an unchecked first `visit`. Leave [video playback](../../website/spec/README.md#what-still-needs-review) open.
+
 ### What changed between restaurant checks?
 
 [Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-ai-compare-restaurant) · Blasto and Spec at base `a87d2e3cf3cf34548ef1683c33aa74f628593981`.
