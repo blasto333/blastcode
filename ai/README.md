@@ -422,6 +422,18 @@ To wait, add `{"cents":101,"pct":50}` to `deferred` in the review copy and run a
 
 The shop reviews only the replies you list. If you name a file it can’t read, the review stops with exit 1 and no question list.
 
+### Which reopened price comes first?
+
+Reopen 500 and 501 cents together. In the [three-price example](#reopen-one-of-three-prices), set `deferred` in the review copy to `[{"cents":502,"pct":100}]`.
+
+```sh
+node ai/propose.mjs ai/context.json --review "$folder/review.json" ai/reply.json "$folder/reply.json" "$folder/third.json"
+```
+
+Expect **What should a 500-cent order cost with 100% off?** Both full discounts have equal priority. The scenario ID `full` comes before `second`.
+
+In `"$folder/reply.json"`, change only `scenario` from `"second"` to `"early"`. Run again. Now the shop asks about **501 cents** because `early` comes before `full`. Reversing the reply files gives the same question. To discuss 500 cents first, add `{"cents":501,"pct":100}` back to `deferred`. The [comparison](#does-renaming-a-reply-help) shows why the ID alone can’t tell us what the owner wants.
+
 ## Inspect an existing app
 
 **Check the counts first.** In a [combined checkout](../docs/handoffs/README.md#check-all-three-together), choose a trusted specification, a target and a saved report for the same revision. Use synthetic or authorized, sanitized data only.
@@ -892,6 +904,14 @@ Run `node ai/evaluate.mjs` for four batches [missing a reply](#what-if-the-reply
 | Pause rounding too | 0 | 4 | 0 | 0 | 8 |
 
 Neither choice could bring back the missing question. In a separate check, restoring the reply under a new name brought it back in all four batches with either choice. Only the test sees these preferences. The shop prompt stayed at 509 UTF-8 bytes including the final newline. No model ran. The owner still decides how to price the order.
+
+### Does renaming a reply help?
+
+Run `node ai/evaluate.mjs` to [reopen two full discounts](#which-reopened-price-comes-first) in four batches. In each batch, two fictional owners each want a different price first. A third wants rounding or quiet.
+
+Changing one scenario ID switched the question in two batches. One went from 500 to 501 cents and the other from 835 to 820. Two owners gained the question they wanted and two lost it. Both runs gave **four wanted questions, six wrong questions and two interruptions** across the same 12 preferences.
+
+Pausing either full discount left the other open. Pausing both still allowed rounding at the same price. Only the test saw the preferences. The shop prompt stayed at 509 UTF-8 bytes including the final newline. No model ran.
 
 ## Ask a question without sharing the app
 

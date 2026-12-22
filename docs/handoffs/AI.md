@@ -10,6 +10,18 @@ The [homepage](../../website/home.blasto) follows the same trip as the repair wa
 
 **Week of December 21.** [The Reserve button works. Which restaurant did you book?](https://blasto.dev/blog/reserve-button/) returns to Jo’s fictional steakhouse. It connects the choices from [#158](https://github.com/blasto333/blasto/pull/158) with the missed check in [#227](https://github.com/blasto333/blasto/pull/227). The reviewed local D1 export used key `reserve-destination-v1`. Native and WASI HTML matched. Checked the index, article and source links at 360 and 1440 pixels. [Website run 50933250238](https://github.com/blasto333/blasto/actions/runs/50933250238) published the [follow-up](../../website/blog/posts/2026-12-21-reserve-button.json) from `1f15dcd`. The live article counts as this week’s post.
 
+### Reopen two full discounts
+
+[Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-ai-two-discounts) · Blasto and Spec at base `80176b313053b89774f6eabb0613bda3841f0387`.
+
+In the [shop walkthrough](../../ai/README.md#which-reopened-price-comes-first), renaming the 501-cent scenario from `second` to `early` put it ahead of `full` at 500 cents. Pausing 501 again restored the 500-cent question. Reversing the files changed nothing.
+
+Run `node ai/evaluate.mjs` for [four batches](../../ai/README.md#does-renaming-a-reply-help). The first question changed in two. Both runs gave four wanted questions, six wrong questions and two interruptions across 12 synthetic preferences. Two owners gained the question they wanted and two lost it. The shop prompt stayed at 509 UTF-8 bytes including the final newline. No model ran. Real preferences remain unknown. Selection rules and owner decisions stayed unchanged.
+
+Linux, Node 24.22.3 and Python 3.13.5. The coordinator verified all eight offline AI suites passed, including `node ai/test-explain.mjs`. The walkthrough, eight local links, `node --check ai/evaluate.mjs` and `git diff --check` passed. An independent replay checked 288 combinations of scenario IDs, filenames, reply order, coverage and pauses. Four invalid trailing replies, overlapping coverage and a private description produced no draft or prompt.
+
+**For Blasto.** Can a shop runner reuse the same inputs under a new case ID? **For Spec.** Which saved reports still count after renaming a case? **Next for AI.** Give one price two names alongside another open price. Measure how adding the second name affects the first question and check that a single pause covers both names. Keep [video playback](../../website/spec/README.md#what-still-needs-review) open.
+
 ### Reopen a price without its saved reply
 
 [Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-ai-reopen-price) · Blasto and Spec at base `edc5184ad5e2a0d3f42b38b80d53051bb11c9a0f`.

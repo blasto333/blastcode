@@ -255,6 +255,56 @@ function compareMissingReply(prompt) {
   assert.deepEqual(wait, { ...counts(), reminders: 0, quiet: 4, missed: 8 });
 }
 
+function compareReopenedPrices(prompt) {
+  // Keep the first ID "full". Change only the second ID in the same file.
+  // Each row gives both prices, the old and new IDs, the expected prices
+  // before and after, and an optional rounding question.
+  const batches = [
+    [500, 501, "second", "early", 500, 501],
+    [820, 835, "early", "second", 835, 820, price(835, 50)],
+    [697, 651, "second", "later", 697, 697],
+    [439, 427, "early", "first", 427, 427, price(439, 50)],
+  ];
+  const before = { ...counts(), reminders: 0 };
+  const after = { ...counts(), reminders: 0 };
+  let changed = 0;
+  const { version, operation, revision } = shopReview;
+  const reply = (name, scenario, inputs) => save(name, { version, operation, revision, scenario, inputs });
+  const paused = full(502);
+  for (const [a, b, oldId, newId, oldPrice, newPrice, rounding] of batches) {
+    const first = full(a);
+    const second = full(b);
+    const files = [reply("aside.json", "aside", paused), reply("first.json", "full", first)];
+    if (rounding) files.push(reply("partial.json", "partial", rounding));
+    function check(id, expected) {
+      const batch = [...files, reply("second.json", id, second)];
+      // Pausing both still permits a different discount at the same price.
+      assert.deepEqual(reviewOrders(batch, [paused, first, second]).question?.inputs, rounding);
+      assert.deepEqual(reviewOrders(batch, [paused, first]).question?.inputs, second);
+      assert.deepEqual(reviewOrders(batch, [paused, second]).question?.inputs, first);
+      const result = reviewOrders(batch, [paused]);
+      assert.deepEqual(result.question.inputs, full(expected));
+      assert.equal(result.question.scenario, expected === a ? "full" : id);
+      assert.equal(result.question.question, `What should a ${expected}-cent order cost with 100% off?`);
+      return result;
+    }
+    const original = check(oldId, oldPrice);
+    const renamed = check(newId, newPrice);
+    // Score the question shown to the owner, even when its ID has changed.
+    if (!same(original.question.inputs, renamed.question.inputs)) changed++;
+    const preferences = [first, second, rounding ?? null];
+    scoreOrders(before, original, preferences);
+    scoreOrders(after, renamed, preferences);
+  }
+  assert.equal(run(0, file("context.json")), prompt);
+  assert.doesNotMatch(prompt, /aside|second|early|later|first|partial|820|835|697|651|439|427/);
+  console.log("Two reopened full discounts before renaming", JSON.stringify(before));
+  console.log("After renaming one scenario", JSON.stringify(after), "changed prices", changed, "of", batches.length);
+  assert.equal(changed, 2);
+  assert.deepEqual(before, { ...counts(), reminders: 4, asked: 4, noise: 2, lowerPriority: 6 });
+  assert.deepEqual(after, before);
+}
+
 try {
   const shopPrompt = run(0, file("context.json"));
   const { review } = evaluate("Development", [["room-", classroom], ["", shop]]);
@@ -269,6 +319,7 @@ try {
   compareDiscountPauses();
   compareThirdPrice(shopPrompt);
   compareMissingReply(shopPrompt);
+  compareReopenedPrices(shopPrompt);
 
   // Measure the CLI's full prompt, including the final newline. No reply,
   // coverage, deferral or scoring label is passed to the prompt command.
