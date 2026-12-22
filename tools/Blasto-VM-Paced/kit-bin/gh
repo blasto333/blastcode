@@ -9,15 +9,17 @@ REAL = shutil.which("gh", path=rest)
 if not REAL:
     sys.exit("gh not found")
 args = sys.argv[1:]
-if len(args) == 2 and args[0] == "api" and args[1].startswith("repos/blasto333/blasto/pulls?state=open"):
+if args == ["api", "repos/blasto333/blasto/pulls?state=open&per_page=100"]:
     import subprocess
     p = subprocess.run([REAL, *args], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE)
     if p.returncode:
         sys.exit(p.returncode)
     pulls = json.loads(p.stdout)
-    if isinstance(pulls, list):
-        pulls = [pr for pr in pulls
-                 if not str(pr.get("head", {}).get("ref", "")).startswith("codex/stream-")]
+    # Check the original page before filtering. A later page may hold the queue.
+    if not isinstance(pulls, list) or len(pulls) >= 100:
+        sys.exit("Incomplete PR list")
+    pulls = [pr for pr in pulls
+             if not str(pr.get("head", {}).get("ref", "")).startswith("codex/stream-")]
     sys.stdout.write(json.dumps(pulls))
     sys.exit(0)
 os.execv(REAL, [REAL, *args])

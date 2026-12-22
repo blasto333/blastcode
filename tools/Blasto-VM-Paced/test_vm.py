@@ -224,6 +224,18 @@ else:sys.exit(5)
         scenario.write_text("ok")
         def hold(name):
             (home/"pulls").write_text(json.dumps([{"head":{"ref":"codex/"+name}}]))
+        # A coordinator hold could be on page two. Filtering must not turn a
+        # full page into a short one that the queue treats as complete.
+        page = [{"head": {"ref": f"codex/stream-ai-example-{i}"}} for i in range(100)]
+        (home/"pulls").write_text(json.dumps(page))
+        vm("doctor", success=False)
+        vm(*args, success=False)
+        check(not log.exists(), "incomplete PR list allowed a launch")
+        (home/"pulls").write_text(json.dumps(page[:99]))
+        check("BLASTO, SPEC" in vm("doctor"), "short page was rejected")
+        (home/"pulls").write_text(json.dumps(page[:98] + [{"head": {"ref": "codex/coord-review"}}]))
+        vm(*args, success=False)
+        check(not log.exists(), "stream filtering hid a coordinator hold")
         hold("coord-review")
         vm(*args,success=False)
         check(not log.exists(),"unexpected launch")
