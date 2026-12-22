@@ -80,12 +80,12 @@ def report_ci_failure(candidate):
     sha = env.get("GITHUB_SHA", "")
     if (candidate and env.get("GITHUB_EVENT_NAME") == "push"
             and env.get("GITHUB_REF") == "refs/heads/main"
-            and env.get("GITHUB_REPOSITORY") == "blasto333/blasto"
+            and env.get("GITHUB_REPOSITORY") == "blastoinc/blasto"
             and env.get("GITHUB_REPOSITORY_ID") == "1502668050"
             and re.fullmatch("[0-9a-f]{40}", sha)):
         path, name, _ = PROJECTS[candidate]
         summary(f"`{name}` in `{path.relative_to(ROOT)}` failed at `{sha}`. "
-                "The owner can [run the example tests](https://github.com/blasto333/blasto/actions/workflows/repair.yml) "
+                "The owner can [run the example tests](https://github.com/blastoinc/blasto/actions/workflows/repair.yml) "
                 "on the latest `main` and select **Try a fix**. Auto PR can open a draft for review.")
     raise SystemExit("Example tests failed. CI did not request a model or a repair.")
 

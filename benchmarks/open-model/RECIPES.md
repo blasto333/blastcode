@@ -22,7 +22,7 @@ The baseline uses a [saved copy of llms.txt](evaluation/llms.txt) and the questi
 
 ## Work on a project
 
-The [project suite in PR #124](https://github.com/blasto333/blasto/pull/124) adds these recipes when merged. It starts with a playbill, a podcast and a station, spanning 1, 4 and 12 files. Larger production applications still need their own trials.
+The [project suite in PR #124](https://github.com/blastoinc/blasto/pull/124) adds these recipes when merged. It starts with a playbill, a podcast and a station, spanning 1, 4 and 12 files. Larger production applications still need their own trials.
 
 1. Run **Check Blasto project controls**. Choose a seed to try another set of inputs. The weekly check rotates seeds. Save the same seed for every model.
 2. In **Collect Blasto project answers**, choose `all` sizes, one repeat and `local-six`. Start with `read` and `direct` to give each model the right file. Then compare `files`, `saved` and `cli` with the same questions. The runner reads the map on behalf of the model. The saved version works without a terminal.
@@ -31,7 +31,7 @@ The [project suite in PR #124](https://github.com/blasto333/blasto/pull/124) add
 
 ## Make more practice and test sets
 
-**For practice**, [generate training examples](training-v2/) and verify the expected output on both targets before accepting the draft PR. [PR #123](https://github.com/blasto333/blasto/pull/123) adds batches and **Export Blasto practice examples** by program size. Leave paid calls off for a preview. Adding practice programs does not change the frozen [adapter training set](lines/FIT.md).
+**For practice**, [generate training examples](training-v2/) and verify the expected output on both targets before accepting the draft PR. [PR #123](https://github.com/blastoinc/blasto/pull/123) adds batches and **Export Blasto practice examples** by program size. Leave paid calls off for a preview. Adding practice programs does not change the frozen [adapter training set](lines/FIT.md).
 
 **For testing**, use a separate author and a different problem. Write the question and expected results first. Include a normal input, an empty or small one, the exact cutoff and a value on each side. Check that the original bug actually fails. Keep the answers, fixes and related variants out of the prompts and training data. [Build a new suite](lines/#add-a-new-suite) in a PR and keep the old results. Rerun both the old and new settings on the new questions.
 

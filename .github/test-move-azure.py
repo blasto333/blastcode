@@ -18,7 +18,7 @@ changes = []
 policy = [{"name": "main", "type": "branch"}]
 metadata = {
     "user": {"id": move.OWNER},
-    move.BASE: {"id": 1502668050, "owner": {"id": move.OWNER}, "full_name": move.REPO,
+    move.BASE: {"id": 1502668050, "owner": {"id": move.REPO_OWNER}, "full_name": move.REPO,
                 "permissions": {"admin": True}},
     move.DEST: {"id": 10, "name": move.ENV, "can_admins_bypass": True,
                 "protection_rules": [{"type": "required_reviewers", "reviewers": [

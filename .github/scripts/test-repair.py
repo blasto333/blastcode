@@ -50,12 +50,12 @@ class Fixture(BaseHTTPRequestHandler):
 
 def test_ci(folder):
     output, summary = folder / "ci-output", folder / "ci-summary"
-    push = {"GITHUB_REPOSITORY": "blasto333/blasto", "GITHUB_REPOSITORY_ID": "1502668050",
+    push = {"GITHUB_REPOSITORY": "blastoinc/blasto", "GITHUB_REPOSITORY_ID": "1502668050",
             "GITHUB_EVENT_NAME": "push", "GITHUB_REF": "refs/heads/main", "GITHUB_SHA": "a" * 40,
             "GITHUB_OUTPUT": str(output), "GITHUB_STEP_SUMMARY": str(summary),
             "TRY_FIX": "true", "OPEN_PR": "true", "MODEL_ID": "fixture",
             **{name.upper() + "_API_KEY": "fixture" for name in repair.HOSTED}}
-    link = "https://github.com/blasto333/blasto/actions/workflows/repair.yml"
+    link = "https://github.com/blastoinc/blasto/actions/workflows/repair.yml"
     failures = {}
 
     def cli(command, *, env, **kwargs):

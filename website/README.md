@@ -36,7 +36,7 @@ Read [Our Website Started in a Facebook Group.](https://blasto.dev/blog/the-last
 
 **Build it now from the reviewed snapshot.** Run `node website/build-docs.mjs` after the [build setup](#build-the-demos-and-documentation). This is the standard CI path. No database or Wrangler installation is needed to render the blog.
 
-**Optional local D1 preview from [PR #155](https://github.com/blasto333/blasto/pull/155).** The first post is an immutable document in a local Cloudflare D1 database. Its [reviewed export](blog/the-last-table.json) travels with the source so CI can build the same pages without database access. Use the following commands only with a source build that includes #155. Use Linux or macOS with Wrangler 4 on PATH. If your CLI lacks these commands, use the ordinary site build below. The 0.5.0 download predates that command. The site build needs Node and the Rust build described below. Run from the repository root in Bash.
+**Optional local D1 preview from [PR #155](https://github.com/blastoinc/blasto/pull/155).** The first post is an immutable document in a local Cloudflare D1 database. Its [reviewed export](blog/the-last-table.json) travels with the source so CI can build the same pages without database access. Use the following commands only with a source build that includes #155. Use Linux or macOS with Wrangler 4 on PATH. If your CLI lacks these commands, use the ordinary site build below. The 0.5.0 download predates that command. The site build needs Node and the Rust build described below. Run from the repository root in Bash.
 
 ```bash
 set -eo pipefail
@@ -183,8 +183,8 @@ Create an [account API token](https://dash.cloudflare.com/?to=/:account/api-toke
 | Zone | Zone | Read |
 | Zone | DNS | Read |
 
-Store the token as the [Actions repository secret](https://github.com/blasto333/blasto/settings/secrets/actions/new) `CLOUDFLARE_API_TOKEN`. Keep it out of commits and chat. The account permission can deploy Workers across the selected account. Revoke the token after deployment if ongoing access is unnecessary.
+Store the token as the [Actions repository secret](https://github.com/blastoinc/blasto/settings/secrets/actions/new) `CLOUDFLARE_API_TOKEN`. Keep it out of commits and chat. The account permission can deploy Workers across the selected account. Revoke the token after deployment if ongoing access is unnecessary.
 
-Run [Publish blasto.dev](https://github.com/blasto333/blasto/actions/workflows/website.yml) from `main`. With **Deploy** unchecked it compiles the pages, three browser programs and the server greeting, compares WebAssembly with native output and checks Wrangler packaging without Cloudflare credentials. Check **Deploy** to publish.
+Run [Publish blasto.dev](https://github.com/blastoinc/blasto/actions/workflows/website.yml) from `main`. With **Deploy** unchecked it compiles the pages, three browser programs and the server greeting, compares WebAssembly with native output and checks Wrangler packaging without Cloudflare credentials. Check **Deploy** to publish.
 
 [deploy.mjs](deploy.mjs) checks the active zone, Worker routes, apex address records and existing custom domain before publishing. It uploads the Worker and assets with Wrangler and attaches only the apex using Cloudflare's single-domain API. It stops on a conflicting site. If a first deployment uploads the Worker but fails during hostname setup, check that the Worker is this build before attaching the domain in Cloudflare. [verify-live.mjs](verify-live.mjs) then checks the greeting, server time, HTTPS, the content security policy, the missing-page response and the released files against the build. DNS and certificate issuance can take longer than this check. Retry the verification separately if needed.

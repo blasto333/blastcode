@@ -1,6 +1,6 @@
 # Blasto registry copy
 
-**Release 0.5.0.** Use each section only after verifying that version on the corresponding registry. Packages can arrive at different times. If a channel still offers 0.4.0, [build from source](https://github.com/blasto333/blasto#install-from-source) to try the new syntax.
+**Release 0.5.0.** Use each section only after verifying that version on the corresponding registry. Packages can arrive at different times. If a channel still offers 0.4.0, [build from source](https://github.com/blastoinc/blasto#install-from-source) to try the new syntax.
 
 ## Project overview
 
@@ -8,7 +8,7 @@ Build a fast app and keep its business rules in tests. If an AI suggests a fix, 
 
 Start with a single `.blasto` file. Use `blasto check` for diagnostics, `blasto run` to compile and run a project, and `blasto build` to save a native executable. WebAssembly commands target WASI Preview 1 and require the Rust `wasm32-wasip1` target and a compatible runtime.
 
-[Source and installation guide](https://github.com/blasto333/blasto#readme) · [Examples](https://github.com/blasto333/blasto/tree/main/examples) · [Report an issue](https://github.com/blasto333/blasto/issues) · [MIT license](https://github.com/blasto333/blasto/blob/main/LICENSE)
+[Source and installation guide](https://github.com/blastoinc/blasto#readme) · [Examples](https://github.com/blastoinc/blasto/tree/main/examples) · [Report an issue](https://github.com/blastoinc/blasto/issues) · [MIT license](https://github.com/blastoinc/blasto/blob/main/LICENSE)
 
 ### GitHub About
 
@@ -20,7 +20,7 @@ Build fast apps in a TypeScript-style language. Test an AI fix against your busi
 
 `programming-language` `compiler` `rust` `webassembly` `wasi` `native-code` `ai-assisted-development` `coding-agents` `code-generation` `automated-program-repair` `cloudflare-workers`
 
-### [Docker Hub](https://hub.docker.com/r/blasto333/blasto)
+### [Docker Hub](https://hub.docker.com/r/blastoinc/blasto)
 
 **Short description**
 
@@ -33,7 +33,7 @@ Try Blasto 0.5.0 without installing Rust on your computer. This image runs the B
 Check the bundled toolchain with one command.
 
 ```sh
-docker run --rm --network none blasto333/blasto:0.5.0 doctor
+docker run --rm --network none blastoinc/blasto:0.5.0 doctor
 ```
 
 ### [npm](https://www.npmjs.com/package/blasto)
@@ -56,20 +56,20 @@ blasto --version
 blasto doctor
 ```
 
-### [Homebrew tap](https://github.com/blasto333/blasto/blob/main/Formula/blasto.rb)
+### [Homebrew tap](https://github.com/blastoinc/blasto/blob/main/Formula/blasto.rb)
 
 Install Blasto from the project's own tap on macOS or Linux. Homebrew verifies the source archive and supplies Rust. Native builds also need the system linker.
 
 ```sh
-brew tap blasto333/tap https://github.com/blasto333/blasto.git
-brew install blasto333/tap/blasto
+brew tap blastoinc/tap https://github.com/blastoinc/blasto.git
+brew install blastoinc/tap/blasto
 blasto --version
 blasto doctor
 ```
 
 ### Windows x64 and WinGet
 
-Check [GitHub Releases](https://github.com/blasto333/blasto/releases) for the signed 0.5.0 MSI. To build programs, install Rust 1.88 or newer, the MSVC C++ build tools and the Windows SDK.
+Check [GitHub Releases](https://github.com/blastoinc/blasto/releases) for the signed 0.5.0 MSI. To build programs, install Rust 1.88 or newer, the MSVC C++ build tools and the Windows SDK.
 
 **After 0.5.0 appears in the WinGet catalog**, you can install it from PowerShell.
 
@@ -100,7 +100,7 @@ These snippets are proposals for future package updates. They do not change exis
   "description": "Blasto compiler and CLI for native programs and WASI WebAssembly commands",
   "keywords": ["blasto", "compiler", "programming-language", "rust", "cli", "webassembly", "wasi"],
   "homepage": "https://blasto.dev",
-  "bugs": "https://github.com/blasto333/blasto/issues"
+  "bugs": "https://github.com/blastoinc/blasto/issues"
 }
 ```
 
@@ -110,7 +110,7 @@ These snippets are proposals for future package updates. They do not change exis
 description = "Compiler and CLI for Blasto, a typed language for native code and WASI WebAssembly"
 keywords = ["compiler", "language", "cli", "webassembly", "wasi"]
 categories = ["compilers", "command-line-utilities"]
-repository = "https://github.com/blasto333/blasto"
+repository = "https://github.com/blastoinc/blasto"
 ```
 
 ### Homebrew formula
@@ -121,11 +121,11 @@ desc "Blasto compiler for native code and WebAssembly"
 
 ### WinGet metadata
 
-Check the catalog with `winget show --id Blasto333.Blasto --exact --source winget` before announcing availability. Follow the [Windows packaging guide](https://github.com/blasto333/blasto/tree/main/packaging/windows) for release checks.
+Check the catalog with `winget show --id Blasto333.Blasto --exact --source winget` before announcing availability. Follow the [Windows packaging guide](https://github.com/blastoinc/blasto/tree/main/packaging/windows) for release checks.
 
 ```yaml
 PackageName: Blasto
-PackageUrl: https://github.com/blasto333/blasto
+PackageUrl: https://github.com/blastoinc/blasto
 License: MIT
 ShortDescription: Blasto compiler for native code and WebAssembly
 Description: >-

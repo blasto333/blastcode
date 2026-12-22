@@ -31,7 +31,7 @@ env:
 
 jobs:
   verify:
-    if: github.repository == 'blasto333/blasto' && github.ref == 'refs/heads/main'
+    if: github.repository == 'blastoinc/blasto' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:

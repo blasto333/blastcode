@@ -1,6 +1,6 @@
 # Release Blasto
 
-Open [Actions → Release Blasto](https://github.com/blasto333/blasto/actions/workflows/release.yml) and choose **Run workflow** on `main`. Enter the exact numeric version in [Cargo.toml](../../Cargo.toml), select a channel or `all`, and leave **Publish** unchecked to rehearse. Review the job summaries and the commit SHA. To publish, run it again on that same revision with **Publish** checked.
+Open [Actions → Release Blasto](https://github.com/blastoinc/blasto/actions/workflows/release.yml) and choose **Run workflow** on `main`. Enter the exact numeric version in [Cargo.toml](../../Cargo.toml), select a channel or `all`, and leave **Publish** unchecked to rehearse. Review the job summaries and the commit SHA. To publish, run it again on that same revision with **Publish** checked.
 
 The workflow is manual. Pushing code to GitHub does not publish to package registries. A rehearsal checks builds and registry state without publishing any versions, tags, website changes or pull requests. It cannot prove that external credentials will work. The owner’s WinGet run validates the existing public MSI on a disposable runner. The owner’s decision to sign or publish Windows files happens when starting the workflow.
 
@@ -34,7 +34,7 @@ Open a new terminal and compare `blasto --version` with the catalog version.
 
 | Channel | Setup | What a publish run does |
 | --- | --- | --- |
-| `crates` | Prefer [crates.io trusted publishing](https://crates.io/docs/trusted-publishing) for `blasto333/blasto` and `release.yml` with no environment. A configured `CARGO_REGISTRY_TOKEN` takes precedence. | Runs tests, checks the Cargo package and dry run, publishes an unused version and tests a clean install. |
+| `crates` | Prefer [crates.io trusted publishing](https://crates.io/docs/trusted-publishing) for `blastoinc/blasto` and `release.yml` with no environment. A configured `CARGO_REGISTRY_TOKEN` takes precedence. | Runs tests, checks the Cargo package and dry run, publishes an unused version and tests a clean install. |
 | `docker` | Store a write-enabled `DOCKERHUB_TOKEN` for `blasto333` and keep the repository public. | Tests both Linux architectures, publishes versioned images and an index tagged with the version and `latest`, then verifies anonymous access. Existing versions leave tags unchanged. |
 | `npm` | Configure [npm trusted publishing](../npm/README.md#configure-trusted-publishing) for `release.yml`. | Validates the standalone archive, tests the launcher and publishes a new version with provenance. Its bundled Windows CLI comes from the native build. Windows installer signing is separate. |
 | `homebrew` | Uses the built-in Actions token. | Pins and checks the source archive, tests the formula on macOS and opens or reuses a PR. [The project tap](../homebrew/) updates only after review and merge. Homebrew Core has its own review process. |
@@ -43,7 +43,7 @@ Open a new terminal and compare `blasto --version` with the catalog version.
 | `winget` | Configure the [WinGet fork and submission token](../windows/WINGET.md). | Tests the signed public MSI, checks for existing submissions and opens one PR for Microsoft to review. It cannot approve the submission or accept a contributor agreement. |
 | `website` | Configure the [Cloudflare account token](../../website/README.md#publish-with-github-actions). | Rebuilds the three demos, checks the domain, deploys the website and verifies the live files. Check the displayed version and installation instructions before running. |
 
-Store credentials in [GitHub Actions secrets](https://github.com/blasto333/blasto/settings/secrets/actions). The protected signing environment owns its Azure settings. Revoke temporary tokens when no longer needed. Use the caller filename `release.yml` for trusted publishing through the combined workflow. Running the standalone Cargo workflow via its own dispatch requires separate trust for `crates.yml` or a Cargo token.
+Store credentials in [GitHub Actions secrets](https://github.com/blastoinc/blasto/settings/secrets/actions). The protected signing environment owns its Azure settings. Revoke temporary tokens when no longer needed. Use the caller filename `release.yml` for trusted publishing through the combined workflow. Running the standalone Cargo workflow via its own dispatch requires separate trust for `crates.yml` or a Cargo token.
 
 ## Recovering from a partial release
 

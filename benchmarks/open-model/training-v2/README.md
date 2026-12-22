@@ -60,7 +60,7 @@ To add a skill, add a new calculation, matching Blasto source and independent ch
 
 ### With GPT, Claude or Gemini
 
-1. On `main` open **Actions → [Generate Blasto training programs](https://github.com/blasto333/blasto/actions/workflows/training.yml) → Run workflow**. Only the owner can request a batch. Choose a provider and 1, 4 or 8 programs. Leave **Allow one paid call** off for a preview. The summary shows the number left and maximum request count.
+1. On `main` open **Actions → [Generate Blasto training programs](https://github.com/blastoinc/blasto/actions/workflows/training.yml) → Run workflow**. Only the owner can request a batch. Choose a provider and 1, 4 or 8 programs. Leave **Allow one paid call** off for a preview. The summary shows the number left and maximum request count.
 2. Pick a model supporting structured JSON. Leave `model_id` blank for your [environment default](../../../docs/GITHUB_ACTIONS.md#set-up-claude-openai-or-gemini-manually) or supply a model ID for this run. Check the provider's terms on training and publication. To spend money, start with one, check the cost box and approve the protected environment if prompted.
 3. The teacher gets a guide and up to eight numeric exercises. It sees names, tasks and function headers. Tests and answers stay private to the verifier. A confirmed run allows one request with up to 4,096 output tokens and a 60-second timeout. Input tokens may also cost money. There are no automatic retries. A rerun cannot make another call.
 4. A separate job without a model key checks the structure, supplies `main` and tests the proposed helpers on native Linux and WASI in isolated Docker containers. The job stops if isolation fails. Failed or duplicate helpers are dropped. If none pass, no PR opens.
@@ -80,7 +80,7 @@ The [duplicate screen](diversity.py) ignores names, literal values and comments 
 
 ## Download practice examples from GitHub
 
-1. The repository owner can open **Actions → [Export Blasto practice examples](https://github.com/blasto333/blasto/actions/workflows/practice.yml) → Run workflow** on `main`. Choose `all`, `short`, `medium` or `long` for the chat files. Start a fresh run for each export.
+1. The repository owner can open **Actions → [Export Blasto practice examples](https://github.com/blastoinc/blasto/actions/workflows/practice.yml) → Run workflow** on `main`. Choose `all`, `short`, `medium` or `long` for the chat files. Start a fresh run for each export.
 2. Check the counts in the run summary. The workflow reproduces `composed.json` and tests both exporters offline. It needs no model keys and never runs the Blasto programs, calls a model or trains one.
 3. Under **Artifacts**, download `blasto-practice-<size>` within 14 days and unzip it. Every download includes the full `pool.jsonl` archive. The size choice filters `read.jsonl`, `read-all.jsonl` and `write.jsonl`. Choose `long` for four writing examples and 39 predictions in `read-all.jsonl`. The original reading-only file is empty for that size.
 

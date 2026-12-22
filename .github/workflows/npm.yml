@@ -19,7 +19,7 @@ env:
 
 jobs:
   check:
-    if: github.repository == 'blasto333/blasto' && github.ref == 'refs/heads/main'
+    if: github.repository == 'blastoinc/blasto' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
@@ -38,7 +38,7 @@ jobs:
           status=$(curl -sS --retry 3 -o "$RUNNER_TEMP/npm.json" -w '%{http_code}' "${NPM_CONFIG_REGISTRY}blasto/$VERSION")
           case "$status" in
             200)
-              jq -e --arg v "$VERSION" '.name == "blasto" and .version == $v and .repository.url == "git+https://github.com/blasto333/blasto.git"' "$RUNNER_TEMP/npm.json"
+              jq -e --arg v "$VERSION" '.name == "blasto" and .version == $v and .repository.url == "git+https://github.com/blastoinc/blasto.git"' "$RUNNER_TEMP/npm.json"
               echo "npm blasto@$VERSION already exists. Skipping publication." >> "$GITHUB_STEP_SUMMARY"
               ;;
             404)
@@ -60,7 +60,7 @@ jobs:
         run: |
           tar -xOzf "$ARCHIVE" package/package.json | jq -e --arg v "$VERSION" '
             .name == "blasto" and .version == $v and .bin.blasto == "blasto.cjs" and
-            .repository.url == "git+https://github.com/blasto333/blasto.git" and
+            .repository.url == "git+https://github.com/blastoinc/blasto.git" and
             .blastoBundled == ["linux-x64", "darwin-arm64", "win32-x64"] and
             (.scripts == null and .dependencies == null and .optionalDependencies == null and .publishConfig == null)'
           tar -tzf "$ARCHIVE" | sort > "$RUNNER_TEMP/npm-files"

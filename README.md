@@ -64,14 +64,14 @@ Write TypeScript-style code. Blasto checks it and compiles it through safe Rust 
 
 ## Get Blasto
 
-Install [Blasto 0.5.0](https://github.com/blasto333/blasto/releases/tag/v0.5.0) to run these examples. Working on an older project? Use the [0.4.0 examples](https://github.com/blasto333/blasto/tree/v0.4.0/examples) with that compiler.
+Install [Blasto 0.5.0](https://github.com/blastoinc/blasto/releases/tag/v0.5.0) to run these examples. Working on an older project? Use the [0.4.0 examples](https://github.com/blastoinc/blasto/tree/v0.4.0/examples) with that compiler.
 
 | Choose your setup | Where to start |
 | --- | --- |
-| Windows x64 · 0.5.0 | [Signed MSI](https://github.com/blasto333/blasto/releases/download/v0.5.0/Blasto-0.5.0-x64.msi) · [Compiler ZIP](https://github.com/blasto333/blasto/releases/download/v0.5.0/blasto-0.5.0-win32-x64.zip) · [Checksums](https://github.com/blasto333/blasto/releases/download/v0.5.0/SHA256SUMS) |
+| Windows x64 · 0.5.0 | [Signed MSI](https://github.com/blastoinc/blasto/releases/download/v0.5.0/Blasto-0.5.0-x64.msi) · [Compiler ZIP](https://github.com/blastoinc/blasto/releases/download/v0.5.0/blasto-0.5.0-win32-x64.zip) · [Checksums](https://github.com/blastoinc/blasto/releases/download/v0.5.0/SHA256SUMS) |
 | WinGet · [in review](https://github.com/microsoft/winget-pkgs/pull/511276) | Use the MSI for now. Once the catalog lists 0.5.0, run `winget install --id Blasto333.Blasto --exact --source winget --version 0.5.0`. |
 | Package managers · 0.5.0 | [Cargo](#install-with-cargo) · [npm or Homebrew](#install-with-npm-or-homebrew) · [Docker](#run-with-docker) |
-| More downloads · 0.5.0 | [Linux x64](https://github.com/blasto333/blasto/releases/download/v0.5.0/blasto-0.5.0-linux-x64.tar.gz) · [Mac with Apple silicon](https://github.com/blasto333/blasto/releases/download/v0.5.0/blasto-0.5.0-darwin-arm64.tar.gz) · [Source](#install-from-source) |
+| More downloads · 0.5.0 | [Linux x64](https://github.com/blastoinc/blasto/releases/download/v0.5.0/blasto-0.5.0-linux-x64.tar.gz) · [Mac with Apple silicon](https://github.com/blastoinc/blasto/releases/download/v0.5.0/blasto-0.5.0-darwin-arm64.tar.gz) · [Source](#install-from-source) |
 
 Check the [build tools](#choose-your-development-tools) for your computer. Open a new terminal and run `blasto --version` and `blasto doctor` after installation. Try [test coverage](#find-a-missing-test) or [a draft PR from a crash](#from-a-crash-to-a-draft-pr).
 
@@ -132,23 +132,23 @@ blasto doctor
 **[Homebrew](packaging/homebrew/)** installs Rust for you on macOS or Linux. Add the project’s package repository once.
 
 ```sh
-brew tap blasto333/tap https://github.com/blasto333/blasto.git
-brew install blasto333/tap/blasto
+brew tap blastoinc/tap https://github.com/blastoinc/blasto.git
+brew install blastoinc/tap/blasto
 blasto doctor
 ```
 
 ## Run with Docker
 
-The [Docker image](https://hub.docker.com/r/blasto333/blasto) includes the compiler and build tools for Linux amd64 and arm64.
+The [Docker image](https://hub.docker.com/r/blastoinc/blasto) includes the compiler and build tools for Linux amd64 and arm64.
 
 ```sh
-docker run --rm --network none blasto333/blasto:0.5.0 doctor
+docker run --rm --network none blastoinc/blasto:0.5.0 doctor
 ```
 
 Run the [ticket example](#run-a-single-file) from the folder containing `main.blasto`. The container can read your source folder but cannot write to it.
 
 ```sh
-docker run --rm --network none -v "$PWD:/work:ro" blasto333/blasto:0.5.0 run main.blasto -- 5 3
+docker run --rm --network none -v "$PWD:/work:ro" blastoinc/blasto:0.5.0 run main.blasto -- 5 3
 ```
 
 ## Build a program with lists and functions
@@ -251,7 +251,7 @@ The Blasto compiler generates Rust and uses the Rust toolchain to build your pro
 
 ## Install from source
 
-Install the [development tools](#choose-your-development-tools) including a C compiler. Cargo downloads the locked dependencies for Tree-sitter and its PHP grammar on the first build. Installed programs run without Tree-sitter or PHP. Download or clone [the repository](https://github.com/blasto333/blasto), then run these commands from its top directory. This keeps your installed version separate.
+Install the [development tools](#choose-your-development-tools) including a C compiler. Cargo downloads the locked dependencies for Tree-sitter and its PHP grammar on the first build. Installed programs run without Tree-sitter or PHP. Download or clone [the repository](https://github.com/blastoinc/blasto), then run these commands from its top directory. This keeps your installed version separate.
 
 ```sh
 cargo build --release --locked

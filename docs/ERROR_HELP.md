@@ -222,7 +222,7 @@ Use one equals sign in `const seats = 4;` and three in `test(3 + 1 === 4);`. Wri
 
 ## Unknown field
 
-A product can keep its name and price together in one object. If `tea.cost` fails, find `interface Product` in the file and check its field names. The [menu](https://github.com/blasto333/blasto/blob/main/examples/products.blasto) calls this field `price`, so write `tea.price`.
+A product can keep its name and price together in one object. If `tea.cost` fails, find `interface Product` in the file and check its field names. The [menu](https://github.com/blastoinc/blasto/blob/main/examples/products.blasto) calls this field `price`, so write `tea.price`.
 
 ## Unknown name
 

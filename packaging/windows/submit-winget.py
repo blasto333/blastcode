@@ -75,7 +75,7 @@ def existing(version):
 
 
 def check(version):
-    release = api(f"/repos/blasto333/blasto/releases/tags/v{version}", optional=True)
+    release = api(f"/repos/blastoinc/blasto/releases/tags/v{version}", optional=True)
     expected = {"SHA256SUMS", f"Blasto-{version}-x64.msi"}
     if not release or release["draft"] or not expected <= {a["name"] for a in release["assets"]}:
         report(f"WinGet is waiting for the public v{version} MSI and SHA256SUMS.")
@@ -121,7 +121,7 @@ def submit(version):
     })["sha"]
     api(FORK + "/git/refs", {"ref": "refs/heads/" + branch, "sha": commit})
     body = (f"Submit {PACKAGE} {version} for Windows x64.\n\n"
-            f"Release: https://github.com/blasto333/blasto/releases/tag/v{version}\n\n"
+            f"Release: https://github.com/blastoinc/blasto/releases/tag/v{version}\n\n"
             "The Windows runner validated the manifests and installed the signed MSI with WinGet.")
     pr = api(UPSTREAM + "/pulls", {"title": title, "head": "blasto333:" + branch, "base": base, "body": body})
     report(f"Submitted for WinGet review at https://github.com/microsoft/winget-pkgs/pull/{int(pr['number'])}")

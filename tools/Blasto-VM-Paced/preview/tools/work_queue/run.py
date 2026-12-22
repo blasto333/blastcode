@@ -16,7 +16,7 @@ import tarfile
 import tempfile
 import threading
 
-REPO = "blasto333/blasto"
+REPO = "blastoinc/blasto"
 CATALOG = Path(__file__).with_name("tasks.json")
 INPUTS = ("src", "tests", "examples", "docs", "spec", "ai", "website", "verification/syntax",
           "LICENSE", "THIRD_PARTY_NOTICES.txt", "Cargo.toml", "Cargo.lock", "GOALS.md", "README.md")

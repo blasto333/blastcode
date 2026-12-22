@@ -17,7 +17,7 @@ env:
 
 jobs:
   check:
-    if: github.repository == 'blasto333/blasto' && github.ref == 'refs/heads/main'
+    if: github.repository == 'blastoinc/blasto' && github.ref == 'refs/heads/main'
     runs-on: macos-15
     timeout-minutes: 20
     outputs:
@@ -45,12 +45,12 @@ jobs:
           HOMEBREW_NO_AUTO_UPDATE: '1'
           HOMEBREW_NO_ANALYTICS: '1'
         run: |
-          brew tap blasto333/preview "$GITHUB_WORKSPACE"
-          cp "$RUNNER_TEMP/blasto.rb" "$(brew --repo blasto333/preview)/Formula/blasto.rb"
-          brew install --build-from-source blasto333/preview/blasto
+          brew tap blastoinc/preview "$GITHUB_WORKSPACE"
+          cp "$RUNNER_TEMP/blasto.rb" "$(brew --repo blastoinc/preview)/Formula/blasto.rb"
+          brew install --build-from-source blastoinc/preview/blasto
           test "$(blasto --version)" = "blasto $VERSION"
-          brew test blasto333/preview/blasto
-          brew uninstall blasto333/preview/blasto
+          brew test blastoinc/preview/blasto
+          brew uninstall blastoinc/preview/blasto
           echo "Homebrew tap candidate $VERSION passed installation and tests on macOS." >> "$GITHUB_STEP_SUMMARY"
 
   publish:

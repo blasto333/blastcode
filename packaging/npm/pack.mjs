@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 export const name = 'blasto'
-export const nativeName = target => '@blasto333/blasto-' + target
+export const nativeName = target => '@blastoinc/blasto-' + target
 const cargo = readFileSync(new URL('../../Cargo.toml', import.meta.url), 'utf8')
 export const version = cargo.match(/^version\s*=\s*"([0-9a-zA-Z.+-]+)"\s*$/m)?.[1]
 if (!version) throw new Error('Missing version in Cargo.toml')
@@ -29,7 +29,7 @@ function archive(output, metadata, files) {
       version,
       license: 'MIT',
       files: [...Object.keys(files), 'LICENSE'],
-      repository: { type: 'git', url: 'git+https://github.com/blasto333/blasto.git' },
+      repository: { type: 'git', url: 'git+https://github.com/blastoinc/blasto.git' },
       ...metadata,
     }
     writeFileSync(join(stage, 'package.json'), JSON.stringify(manifest, null, 2) + '\n')
@@ -88,8 +88,8 @@ export function packLauncher(output, standaloneRoot) {
     name,
     description: 'Blasto compiler and CLI for native programs and WASI WebAssembly commands',
     keywords: ['blasto', 'compiler', 'programming-language', 'rust', 'cli', 'webassembly', 'wasi'],
-    homepage: 'https://github.com/blasto333/blasto#readme',
-    bugs: 'https://github.com/blasto333/blasto/issues',
+    homepage: 'https://github.com/blastoinc/blasto#readme',
+    bugs: 'https://github.com/blastoinc/blasto/issues',
     engines: { node: '>=22' },
     bin: { blasto: 'blasto.cjs' },
     ...(standaloneRoot

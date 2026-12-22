@@ -11,7 +11,7 @@ from pathlib import Path
 from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[2]
-BASE = "https://github.com/blasto333/blasto/archive/"
+BASE = "https://github.com/blastoinc/blasto/archive/"
 VERSION = r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}"
 
 

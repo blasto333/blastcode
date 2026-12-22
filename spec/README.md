@@ -830,7 +830,7 @@ Step 0 is the starting output. Steps 1 onward follow the order in the plan. A mi
 
 ## Check the offline pottery page
 
-You can also measure what the buttons do. This optional test needs the [Blasto source preview at `ce2ce47`](https://github.com/blasto333/blasto/tree/ce2ce4723374ddc901a6ae152bb9ef42868cf797/examples/check-in) in a separate checkout. Use its local release build with Rust 1.88 and the WASI target. The released 0.5.0 CLI lacks the required exports. The Spec checkout needs Node 24, Playwright and Chromium for this test only. If using system Chromium, set `CHROMIUM_PATH` to its executable.
+You can also measure what the buttons do. This optional test needs the [Blasto source preview at `ce2ce47`](https://github.com/blastoinc/blasto/tree/ce2ce4723374ddc901a6ae152bb9ef42868cf797/examples/check-in) in a separate checkout. Use its local release build with Rust 1.88 and the WASI target. The released 0.5.0 CLI lacks the required exports. The Spec checkout needs Node 24, Playwright and Chromium for this test only. If using system Chromium, set `CHROMIUM_PATH` to its executable.
 
 From the Spec checkout, set `BLASTO_DIR` to the absolute path of the trusted preview checkout. Use a freshly built file. **Only run a build whose source you trust.** This test executes the page's JavaScript and WebAssembly.
 

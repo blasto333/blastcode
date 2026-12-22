@@ -6,7 +6,7 @@ In Blasto 0.5.0, one command can find that mistake, ask a local or hosted model 
 
 ## Try it without installing a model
 
-Use the [source checkout](https://github.com/blasto333/blasto) with Rust 1.88+, Cargo, a native linker and Node.js 22+. Run these commands from the project folder.
+Use the [source checkout](https://github.com/blastoinc/blasto) with Rust 1.88+, Cargo, a native linker and Node.js 22+. Run these commands from the project folder.
 
 ```sh
 cargo build --release --locked
@@ -81,7 +81,7 @@ An empty cart should always cost $0. Add `test.each(0, 16, price => total(price,
 
 A mug costs $5. Buy none and you owe $0. Buy one and you owe $5. Would those answers still make sense at every other price?
 
-The [GitHub Action](https://github.com/blasto333/blasto/actions/workflows/rattle.yml) uses AnTT, the proof checker from [Rattle](https://github.com/anthropics/rattle/tree/main/antt). It reads the calculation in [the Blasto cart](https://github.com/blasto333/blasto/blob/main/examples/empty-cart.blasto) and the Rust code Blasto generates. In a math model, we prove the calculations agree, both cart rules hold and neither total gets too large if the price fits.
+The [GitHub Action](https://github.com/blastoinc/blasto/actions/workflows/rattle.yml) uses AnTT, the proof checker from [Rattle](https://github.com/anthropics/rattle/tree/main/antt). It reads the calculation in [the Blasto cart](https://github.com/blastoinc/blasto/blob/main/examples/empty-cart.blasto) and the Rust code Blasto generates. In a math model, we prove the calculations agree, both cart rules hold and neither total gets too large if the price fits.
 
 What if the compiler adds the numbers by mistake? We change the Rust calculation in a copy and check that the proof fails. If both copies use addition, they agree but both cart rules fail.
 
@@ -93,7 +93,7 @@ Can we tell before multiplying? With four mugs and a display that stops at $9, e
 
 For the real program, we check that Blasto’s program matches a direct build of the Rust we inspected, byte for byte. We run the cart and 41 test cases on Linux and WebAssembly.
 
-A compiler could work out the cost of an empty cart ahead of time. So we also run a copy where you type in the price and quantity. For two items, we try the highest price that works and the next price, where the program must report an overflow. For the Linux x86-64 copy, we also inspect the instructions that multiply the numbers. If the answer is too big, the program must jump to the error handler. Otherwise it prints the total. This checks one build. Proving the compiler works for every program is still a long-term goal. [See what the workflow checks](https://github.com/blasto333/blasto/tree/main/verification/rattle) and the [long-term compiler goal](https://github.com/blasto333/blasto/blob/main/verification/rattle/COMPILER.md).
+A compiler could work out the cost of an empty cart ahead of time. So we also run a copy where you type in the price and quantity. For two items, we try the highest price that works and the next price, where the program must report an overflow. For the Linux x86-64 copy, we also inspect the instructions that multiply the numbers. If the answer is too big, the program must jump to the error handler. Otherwise it prints the total. This checks one build. Proving the compiler works for every program is still a long-term goal. [See what the workflow checks](https://github.com/blastoinc/blasto/tree/main/verification/rattle) and the [long-term compiler goal](https://github.com/blastoinc/blasto/blob/main/verification/rattle/COMPILER.md).
 
 ## Fix a bug with a local model
 
@@ -115,7 +115,7 @@ Start a local [llama.cpp](https://github.com/ggml-org/llama.cpp) server with an 
 target/release/blasto fix examples/cart.blasto --provider openai --model qwen2.5-coder-1.5b-instruct --port 18437
 ```
 
-Blasto gives the local model one example of how to answer. It rejects malformed replies and tests the suggestion on a copy. Leave off `--apply` to keep the original file. The [small-model experiment](https://github.com/blasto333/blasto/tree/main/benchmarks/open-model) gives the server settings and separate results for writing whole programs.
+Blasto gives the local model one example of how to answer. It rejects malformed replies and tests the suggestion on a copy. Leave off `--apply` to keep the original file. The [small-model experiment](https://github.com/blastoinc/blasto/tree/main/benchmarks/open-model) gives the server settings and separate results for writing whole programs.
 
 ## Save a verified change
 
@@ -130,7 +130,7 @@ The program now prints `15`. Blasto saves an independent copy of the original in
 
 ## Find a missing test
 
-Use Rust 1.88+ and Node.js 22+. The [ticket example](https://github.com/blasto333/blasto/blob/main/examples/tickets.blasto) checks two groups. Both include staff. What if two guests arrive without staff?
+Use Rust 1.88+ and Node.js 22+. The [ticket example](https://github.com/blastoinc/blasto/blob/main/examples/tickets.blasto) checks two groups. Both include staff. What if two guests arrive without staff?
 
 ```sh
 cargo build --release --locked
@@ -173,7 +173,7 @@ The [connection guide](https://blasto.dev/docs/connect.md) shows when to use `--
 
 **Example from the repository.** The tour booking page shows three seats for three paying guests and a guide. The guide rides free but needs a seat, so your browser test expects four. The program’s own test covers two guests traveling without a guide. It passes even when the calculation ignores staff.
 
-The [browser repair example](https://github.com/blasto333/blasto/tree/main/examples/browser-repair) takes the counts from a Selenium or Playwright test and adds the failing case to a copy of the program. Keep page contents, addresses and logs out of the report.
+The [browser repair example](https://github.com/blastoinc/blasto/tree/main/examples/browser-repair) takes the counts from a Selenium or Playwright test and adds the failing case to a copy of the program. Keep page contents, addresses and logs out of the report.
 
 Both native and WebAssembly builds must give the same wrong answer. The example checks a saved reply offline and writes a separate candidate. Only choosing `--model` requests a new suggestion. Review the change and run the original browser test against the candidate. Your source and tests stay in place.
 
@@ -189,7 +189,7 @@ When a model returns a whole function in `replace`, Blasto can keep just the exp
 
 Only `blasto333` can start this workflow. It runs only on `main`.
 
-- Open [Test Blasto examples](https://github.com/blasto333/blasto/actions/workflows/repair.yml) and select **Run workflow**.
+- Open [Test Blasto examples](https://github.com/blastoinc/blasto/actions/workflows/repair.yml) and select **Run workflow**.
 - For tests only, choose `examples (WORKS)` and leave **Try a fix** unchecked, the default.
 - To try a repair, choose `cart-demo (BROKEN)` and check **Try a fix**. Keep `runner` and leave **Model ID** blank to use Qwen on GitHub’s standard Linux runner.
 - Select **Run workflow** and open the results. For a verified fix, download **verified-repair** under **Artifacts**. The patch and report are public for seven days. Keep private data out of the examples.
@@ -202,13 +202,13 @@ The regular Linux build tests the working examples without a model. If an eligib
 
 Only the owner can check **Try a fix**. It starts off. **Auto PR** starts on for a real failure in `examples`. Clear it for a patch only. With the defaults, the workflow just runs tests. A fresh job rechecks the same answer on both targets without asking the model again. A separate job can propose a single calculation on a new branch. Review the draft and wait for CI. Require human approval for sensitive changes, including payments, authentication and permissions. The workflow never merges or deploys a fix.
 
-GitHub supplies the draft job’s token automatically. If GitHub blocks draft creation, check the job summary for a manual link. The [setup guide](https://github.com/blasto333/blasto/blob/main/docs/GITHUB_ACTIONS.md) covers permissions and reviews. The deliberate `cart-demo` bug stays in place and cannot create a PR.
+GitHub supplies the draft job’s token automatically. If GitHub blocks draft creation, check the job summary for a manual link. The [setup guide](https://github.com/blastoinc/blasto/blob/main/docs/GITHUB_ACTIONS.md) covers permissions and reviews. The deliberate `cart-demo` bug stays in place and cannot create a PR.
 
 ## Optional hosted models on GitHub
 
 To configure model IDs and API keys together, run `python3 .github/Blasto-Models.py` from an up-to-date checkout on your own computer. The script suggests a model for each provider. It hides API keys as you type. Add `--check` to list missing settings without changing them.
 
-Follow the [GitHub Actions setup guide](https://github.com/blasto333/blasto/blob/main/docs/GITHUB_ACTIONS.md) to restrict the [blasto-models environment](https://github.com/blasto333/blasto/settings/environments) to `main`. Save your provider’s API key as a secret. Never paste it into the workflow form.
+Follow the [GitHub Actions setup guide](https://github.com/blastoinc/blasto/blob/main/docs/GITHUB_ACTIONS.md) to restrict the [blasto-models environment](https://github.com/blastoinc/blasto/settings/environments) to `main`. Save your provider’s API key as a secret. Never paste it into the workflow form.
 
 - `anthropic` (Claude) uses secret `ANTHROPIC_API_KEY` and variable `ANTHROPIC_MODEL`.
 - `openai` uses secret `OPENAI_API_KEY` and variable `OPENAI_MODEL`.

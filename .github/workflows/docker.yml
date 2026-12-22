@@ -18,7 +18,7 @@ on:
         type: boolean
         default: false
       username:
-        description: Docker Hub account with write access to blasto333/blasto
+        description: Docker Hub account with write access to blastoinc/blasto
         type: string
         default: blasto333
 
@@ -26,12 +26,12 @@ permissions:
   contents: read
 
 env:
-  IMAGE: blasto333/blasto
+  IMAGE: blastoinc/blasto
 concurrency: blasto-dockerhub
 
 jobs:
   registry:
-    if: github.ref == 'refs/heads/main' && github.repository == 'blasto333/blasto'
+    if: github.ref == 'refs/heads/main' && github.repository == 'blastoinc/blasto'
     runs-on: ubuntu-24.04
     outputs:
       push: ${{ steps.tag.outputs.push }}
@@ -45,7 +45,7 @@ jobs:
           PUBLISH: ${{ inputs.publish }}
         run: |
           version=$(python3 packaging/release/package.py --version)
-          url="https://hub.docker.com/v2/namespaces/blasto333/repositories/blasto/tags/$version"
+          url="https://hub.docker.com/v2/namespaces/blastoinc/repositories/blasto/tags/$version"
           status=$(curl -sS --retry 3 -w '%{http_code}' -o tag.json "$url")
           case "$status" in
             200)

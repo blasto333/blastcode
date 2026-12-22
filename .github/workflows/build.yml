@@ -206,10 +206,10 @@ jobs:
           HOMEBREW_NO_AUTO_UPDATE: '1'
           HOMEBREW_NO_ANALYTICS: '1'
         run: |
-          brew tap blasto333/preview "$GITHUB_WORKSPACE"
-          brew install --build-from-source blasto333/preview/blasto
-          brew test blasto333/preview/blasto
-          brew uninstall blasto333/preview/blasto
+          brew tap blastoinc/preview "$GITHUB_WORKSPACE"
+          brew install --build-from-source blastoinc/preview/blasto
+          brew test blastoinc/preview/blasto
+          brew uninstall blastoinc/preview/blasto
       - name: Build and test unsigned MSI
         if: runner.os == 'Windows'
         shell: pwsh

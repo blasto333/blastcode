@@ -1,6 +1,6 @@
 # Import PHP functions
 
-Add two numbers in PHP, then run the same calculation in Blasto. Start with [examples/migration/add.php](https://github.com/blasto333/blasto/blob/main/examples/migration/add.php).
+Add two numbers in PHP, then run the same calculation in Blasto. Start with [examples/migration/add.php](https://github.com/blastoinc/blasto/blob/main/examples/migration/add.php).
 
 ```php
 <?php
@@ -52,7 +52,7 @@ target/release/blasto run add.blasto
 
 Use `--list` to see which functions Blasto can import from a PHP file. Tree-sitter reads the file without running it.
 
-In [tickets.php](https://github.com/blasto333/blasto/blob/main/examples/migration/tickets.php), two guests and one staff member need three seats. First, find the functions in the file.
+In [tickets.php](https://github.com/blastoinc/blasto/blob/main/examples/migration/tickets.php), two guests and one staff member need three seats. First, find the functions in the file.
 
 ```sh
 target/release/blasto import php examples/migration/tickets.php --list
@@ -110,11 +110,11 @@ target/release/blasto run tickets.blasto
 
 ## Use an imported function on the web
 
-The [shopping cart](https://github.com/blasto333/blasto/tree/main/examples/migration) imports a PHP calculation and calls it from a Blasto web route. [Try the same file on your computer and in a local Worker](https://blasto.dev/docs/worker.md).
+The [shopping cart](https://github.com/blastoinc/blasto/tree/main/examples/migration) imports a PHP calculation and calls it from a Blasto web route. [Try the same file on your computer and in a local Worker](https://blasto.dev/docs/worker.md).
 
 ## Check a fix after importing
 
-The [cart check](https://github.com/blasto333/blasto/tree/main/examples/migration#repair-an-imported-cart) breaks a temporary copy so three $5 items cost $8. It tries two saved fixes without calling a model. An extra cart catches a guess that every item costs $5.
+The [cart check](https://github.com/blastoinc/blasto/tree/main/examples/migration#repair-an-imported-cart) breaks a temporary copy so three $5 items cost $8. It tries two saved fixes without calling a model. An extra cart catches a guess that every item costs $5.
 
 Use the source build with Python 3.11+, Node.js 22.19+, the WASI target and Docker.
 
@@ -158,7 +158,7 @@ Open `http://127.0.0.1:3000/cart?price=5&quantity=3` in your browser. Look for `
 3. Change the formula to `quantity * price`, save and type `reload` again. This time you see `Loaded new cart.`
 4. Type `quit` to stop. The file you edited stays where you saved it.
 
-The [preview](https://github.com/blasto333/blasto/blob/main/examples/migration/cart_dev.py) runs the tests on native and WASI builds. It checks five orders against PHP and rejects four invalid requests before switching. If you edit the file again during the build, type `reload` once more to check the latest version.
+The [preview](https://github.com/blastoinc/blasto/blob/main/examples/migration/cart_dev.py) runs the tests on native and WASI builds. It checks five orders against PHP and rejects four invalid requests before switching. If you edit the file again during the build, type `reload` once more to check the latest version.
 
 Python keeps the local address open. A compiled Blasto [CGI program](https://blasto.dev/docs/web.md) answers each cart request. This example accepts only the sample cart route. It runs on your computer without calling AI, changing the source file or publishing anything.
 
@@ -200,4 +200,4 @@ Blasto also accepts these features.
 - `str_repeat("Hi", 2)` becomes `"Hi".repeat(2)`. Use a string and a nonnegative integer. Both replacements and repeats must fit in 1 MiB of UTF-8 text.
 - Keep files within 256 KiB and 128 functions, with up to 32 parameters per function. Split long or deeply nested calculations into smaller helpers.
 
-Compare results against 64-bit PHP before switching callers. Keep every intermediate value within `i64`. PHP can switch to floating point on overflow. Blasto checks overflow. Keep generated text within the 1 MiB limit per join, replacement, repeat or JSON call. Avoid division by zero and dividing the minimum signed integer by `-1`. The [comparison guide](https://github.com/blasto333/blasto/tree/main/examples/migration) shows how to test a larger function.
+Compare results against 64-bit PHP before switching callers. Keep every intermediate value within `i64`. PHP can switch to floating point on overflow. Blasto checks overflow. Keep generated text within the 1 MiB limit per join, replacement, repeat or JSON call. Avoid division by zero and dividing the minimum signed integer by `-1`. The [comparison guide](https://github.com/blastoinc/blasto/tree/main/examples/migration) shows how to test a larger function.

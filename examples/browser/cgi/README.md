@@ -12,7 +12,7 @@ A host that supports only PHP or FastCGI may not allow this. Build on a compatib
 
 ## Make the upload folder
 
-From the [repository](https://github.com/blasto333/blasto) root, use Rust 1.88+, Cargo, a native linker, rustup and Python 3.9+. Check that the CLI lists `cgi` and `--emit=browser`.
+From the [repository](https://github.com/blastoinc/blasto) root, use Rust 1.88+, Cargo, a native linker, rustup and Python 3.9+. Check that the CLI lists `cgi` and `--emit=browser`.
 
 ```sh
 cargo build --release --locked

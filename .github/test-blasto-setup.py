@@ -52,7 +52,7 @@ def mock_gh(args, **options):
     method = args[args.index("--method") + 1]
     path = args[args.index("--method") + 2]
     if method == "GET":
-        result = {"user": {"id": settings.OWNER}, repo: {"owner": {"id": settings.OWNER},
+        result = {"user": {"id": settings.OWNER}, repo: {"owner": {"id": settings.REPO_OWNER},
             "id": 1502668050, "permissions": {"admin": True}, "default_branch": "main",
             "full_name": settings.REPO},
             repo + "/environments?per_page=100": {"environments": created, "total_count": len(created)},

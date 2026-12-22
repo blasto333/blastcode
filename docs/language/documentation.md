@@ -2,7 +2,7 @@
 
 Why does a booking for three guests need four seats? A staff member joins them and needs a seat too. Explain who counts in a `///` comment above the function. Blasto turns these comments and function signatures into Markdown or JSON.
 
-Use [examples/tickets.blasto](https://github.com/blasto333/blasto/blob/main/examples/tickets.blasto) in the checkout.
+Use [examples/tickets.blasto](https://github.com/blastoinc/blasto/blob/main/examples/tickets.blasto) in the checkout.
 
 ```blasto
 /// Count seats needed for a group.
@@ -34,11 +34,11 @@ target/release/blasto test examples/tickets.blasto
 
 `doc` checks types without running the program. Redirect its output to a new file to save it. The website rebuilds both formats from this example.
 
-With [namespaces](https://github.com/blasto333/blasto/blob/main/docs/language/syntax.md#group-helpers-with-namespaces), use the full name. For example, `target/release/blasto doc examples/totals.blasto --affected cart.total` finds `invoice.total`, `main` and two tests. The report keeps names separate even when two functions end in `total`.
+With [namespaces](https://github.com/blastoinc/blasto/blob/main/docs/language/syntax.md#group-helpers-with-namespaces), use the full name. For example, `target/release/blasto doc examples/totals.blasto --affected cart.total` finds `invoice.total`, `main` and two tests. The report keeps names separate even when two functions end in `total`.
 
 ## Look up a record
 
-What do you need to create a product? In the [lunch example](https://github.com/blasto333/blasto/blob/main/examples/products.blasto), each product needs a name and a price.
+What do you need to create a product? In the [lunch example](https://github.com/blastoinc/blasto/blob/main/examples/products.blasto), each product needs a name and a price.
 
 ```sh
 target/release/blasto doc examples/products.blasto
@@ -83,7 +83,7 @@ For tools, check `ok` and the `blasto.map.v1` schema.
 
 ## Trace a price across files
 
-**Source preview.** The [market program](https://github.com/blasto333/blasto/blob/main/docs/language/syntax.md#import-a-local-calculation) uses `subtotal` to work out that three bags of apples cost 375 cents. Before changing that calculation, find the route and three tests that use it. Released Blasto 0.5.0 lacks local imports. Build the preview from the repository root.
+**Source preview.** The [market program](https://github.com/blastoinc/blasto/blob/main/docs/language/syntax.md#import-a-local-calculation) uses `subtotal` to work out that three bags of apples cost 375 cents. Before changing that calculation, find the route and three tests that use it. Released Blasto 0.5.0 lacks local imports. Build the preview from the repository root.
 
 ```sh
 cargo build --release --locked
@@ -101,7 +101,7 @@ The map reads imports only from files included in the search. It allows up to 64
 
 ## Share a map with a file-only agent
 
-An assistant that can read files can open [blasto-map.json](https://github.com/blasto333/blasto/blob/main/examples/shopping/blasto-map.json). Search for `grocery`. The entry points to line 4 of `list.blasto` and tests on lines 13 and 14. Read those lines to see the code. A chat without file access needs an upload.
+An assistant that can read files can open [blasto-map.json](https://github.com/blastoinc/blasto/blob/main/examples/shopping/blasto-map.json). Search for `grocery`. The entry points to line 4 of `list.blasto` and tests on lines 13 and 14. Read those lines to see the code. A chat without file access needs an upload.
 
 Run these commands from the repository root.
 
@@ -116,13 +116,13 @@ The snapshot contains relative paths, names, signatures, record fields, routes, 
 
 ## Help an assistant pick a file
 
-Five students fill a class of five. The app says “Class full.” [Should it invite the next visitor to join a waiting list?](https://github.com/blasto333/blasto/tree/main/ai#ask-a-question-without-sharing-the-app) The teacher decides.
+Five students fill a class of five. The app says “Class full.” [Should it invite the next visitor to join a waiting list?](https://github.com/blastoinc/blasto/tree/main/ai#ask-a-question-without-sharing-the-app) The teacher decides.
 
 In this source exercise, looking up the seat counter in the project or in a checked snapshot leads to the same short prompt. The map and the code stay local. The exercise uses saved replies and calls no model.
 
 Suppose you need the shopping list. Give your assistant a few filenames from the map and show each function’s name and inputs. Ask it to choose one of those files. Check that its answer is in the list before opening anything. Then read the code to make sure it does what you need.
 
-The [file lookup experiment](https://github.com/blasto333/blasto/tree/main/benchmarks/open-model/lines) tries this with four choices. It checks the live map and the saved copy agree. When the assistant has the right file, [ask what the program prints](https://blasto.dev/docs/#ask-what-a-program-prints). If you expect several lines, show a short example with each line in order.
+The [file lookup experiment](https://github.com/blastoinc/blasto/tree/main/benchmarks/open-model/lines) tries this with four choices. It checks the live map and the saved copy agree. When the assistant has the right file, [ask what the program prints](https://blasto.dev/docs/#ask-what-a-program-prints). If you expect several lines, show a short example with each line in order.
 
 ## Add a project rule
 
@@ -132,7 +132,7 @@ The map can also show a short note you maintain. Try the shopping example.
 target/release/blasto map examples/shopping --find grocery --notes --json
 ```
 
-Blasto reads `blasto.context.json` in the folder you chose only with `--notes`. It requires one match. The [sample file](https://github.com/blasto333/blasto/blob/main/examples/shopping/blasto.context.json) uses the relative file name with `/` separators and the exact function name.
+Blasto reads `blasto.context.json` in the folder you chose only with `--notes`. It requires one match. The [sample file](https://github.com/blastoinc/blasto/blob/main/examples/shopping/blasto.context.json) uses the relative file name with `/` separators and the exact function name.
 
 ```json
 {
@@ -158,7 +158,7 @@ target/release/blasto doc examples/tickets.blasto --affected seats
 target/release/blasto doc examples/tickets.blasto --affected seats --json
 ```
 
-A change to the [cart total](https://github.com/blasto333/blasto/blob/main/examples/migration/cart.blasto) could change the price a customer sees. Find the web address and tests to check.
+A change to the [cart total](https://github.com/blastoinc/blasto/blob/main/examples/migration/cart.blasto) could change the price a customer sees. Find the web address and tests to check.
 
 ```sh
 target/release/blasto doc examples/migration/cart.blasto --affected total
@@ -187,7 +187,7 @@ For programs with imports in the source preview, the selected function and each 
 
 ## Share your web routes
 
-A teammate wants to know what your server sends back. Give them a file they can open in an API viewer. For the [web example](https://github.com/blasto333/blasto/blob/main/examples/web.blasto), it shows that `GET /` returns a greeting in a field called `message`.
+A teammate wants to know what your server sends back. Give them a file they can open in an API viewer. For the [web example](https://github.com/blastoinc/blasto/blob/main/examples/web.blasto), it shows that `GET /` returns a greeting in a field called `message`.
 
 ```sh
 cargo build --release --locked

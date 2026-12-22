@@ -2,7 +2,7 @@
 
 The bot needs shell access on a Linux VM to use this kit. The Blasto queue needs no xAI key. Keep your existing bot credentials separate. An assistant with only a chat window can explain these commands but cannot manage processes on the VM.
 
-[Blasto](https://github.com/blasto333/blasto) · [Reviewed queue PR #210](https://github.com/blasto333/blasto/pull/210) · [Current queue guide](https://github.com/blasto333/blasto/tree/main/tools/work_queue) · [Priorities](https://github.com/blasto333/blasto/blob/main/docs/handoffs/PRIORITIES.md)
+[Blasto](https://github.com/blastoinc/blasto) · [Reviewed queue PR #210](https://github.com/blastoinc/blasto/pull/210) · [Current queue guide](https://github.com/blastoinc/blasto/tree/main/tools/work_queue) · [Priorities](https://github.com/blastoinc/blasto/blob/main/docs/handoffs/PRIORITIES.md)
 
 ## How usage pacing works
 
@@ -97,7 +97,7 @@ python3 -I blasto_vm.py status
 
 The first two Python commands use fake CLIs or offline data only. Also run the offline meter, pacing and simulation checks above. The plan is a catalog preview and ignores saved limits. Setup runs the upstream tests and clones the public repository’s `main` branch over HTTPS to `~/blasto-source`. It creates a private 100-task queue at `~/.blasto-work` with zero active slots and a cap of one per stream. The first status should show 40, 30 and 30 waiting. Repeating setup on an existing queue stops without replacing it. Use `status` instead.
 
-If you only need to test the upstream runner, use `python3 -I blasto_vm.py test`. The bundled `preview/` files come from [Blasto 8b7869e](https://github.com/blasto333/blasto/tree/8b7869e1b788f2aed1f9b81c889962b30d21b5f6/tools/work_queue). The wrapper checks exact file hashes for the runner, its tests, task list and priorities. If any change, review the new version before updating the kit. Do not bypass a mismatch. The kit’s checksum list detects transport damage. Get the kit directly from the owner.
+If you only need to test the upstream runner, use `python3 -I blasto_vm.py test`. The bundled `preview/` files come from [Blasto 8b7869e](https://github.com/blastoinc/blasto/tree/8b7869e1b788f2aed1f9b81c889962b30d21b5f6/tools/work_queue). The wrapper checks exact file hashes for the runner, its tests, task list and priorities. If any change, review the new version before updating the kit. Do not bypass a mismatch. The kit’s checksum list detects transport damage. Get the kit directly from the owner.
 
 ## 3. Check readiness and stop for the owner
 

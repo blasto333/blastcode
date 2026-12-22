@@ -493,7 +493,7 @@ The command uses fixed wording and checks both reports with Spec before showing 
 
 Keep the explanation local. It contains decisions and observations. A report cannot prove which code ran, when it ran or whether anyone approved the change. Unmeasured cases stay open.
 
-For a [catalog migration](https://github.com/blasto333/blasto/blob/bb333bf8f6b07a632aebc7692d925f05a7e6dd86/spec/README.md#check-a-migration), `sqlite` also works for revision 1. Spec uses synthetic price history in memory. AI explains one target at a time. Use Spec’s `--compare` for two different targets. It flags either program giving a wrong answer, even when both make the same mistake.
+For a [catalog migration](https://github.com/blastoinc/blasto/blob/bb333bf8f6b07a632aebc7692d925f05a7e6dd86/spec/README.md#check-a-migration), `sqlite` also works for revision 1. Spec uses synthetic price history in memory. AI explains one target at a time. Use Spec’s `--compare` for two different targets. It flags either program giving a wrong answer, even when both make the same mistake.
 
 ### Check two sets of carts and greetings
 
@@ -818,7 +818,7 @@ The explanation uses fixed wording and omits paths and totals. No prompt or mode
 
 Tap **Check in one** twice, then **Undo**. You should see one guest and four seats left. Reset the class and the counter goes back to five seats. Checking only that last screen could hide a broken Undo.
 
-Use the [ordered examples from Spec](https://github.com/blasto333/blasto/blob/6629f39414a63e7aa0e9c21fd19e95231eef74c1/spec/README.md) in a combined checkout. Run these commands from the root.
+Use the [ordered examples from Spec](https://github.com/blastoinc/blasto/blob/6629f39414a63e7aa0e9c21fd19e95231eef74c1/spec/README.md) in a combined checkout. Run these commands from the root.
 
 ```sh
 work=$(mktemp -d)
@@ -947,6 +947,6 @@ Expect `review-needed` and exit 3. The teacher can record five arrivals and zero
 
 Run `node ai/check-workstreams.mjs` with all three projects, the source-built CLI and Python 3.11 or newer. It compares the measured results with the teacher’s examples. A temporary program reports four seats left after two arrivals. The original correctly reports three. Neither run checks the message on the page.
 
-The [Spec preview](https://github.com/blasto333/blasto/pull/137) supplies a version 2 plan with IDs and inputs for separate Python and [Blasto runners](https://github.com/blasto333/blasto/pull/138). The integration check compares those cases with the local review file and selects each target independently. It rejects a stale report even if the example ID and expected answer stayed the same. Keep the plan, the baseline differences and both programs’ results out of prompts. Blasto’s version 1 reports still rely on a separately checked mapping between IDs and inputs.
+The [Spec preview](https://github.com/blastoinc/blasto/pull/137) supplies a version 2 plan with IDs and inputs for separate Python and [Blasto runners](https://github.com/blastoinc/blasto/pull/138). The integration check compares those cases with the local review file and selects each target independently. It rejects a stale report even if the example ID and expected answer stayed the same. Keep the plan, the baseline differences and both programs’ results out of prompts. Blasto’s version 1 reports still rely on a separately checked mapping between IDs and inputs.
 
 The separate version 3 catalog check uses Python and all four Blasto targets. Swapping a zero price and a missing price must fail two examples. Turning the unknown price into zero must fail one. Keep the decision and the actual result local. The [catalog review file](catalog-review.json) needs only the IDs and inputs.

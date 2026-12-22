@@ -20,7 +20,7 @@ concurrency: blasto-dev-production
 
 jobs:
   site:
-    if: github.repository == 'blasto333/blasto' && github.ref == 'refs/heads/main'
+    if: github.repository == 'blastoinc/blasto' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:

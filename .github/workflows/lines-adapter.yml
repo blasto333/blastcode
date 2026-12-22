@@ -12,7 +12,7 @@ jobs:
   train:
     if: >-
       github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
-      github.repository == 'blasto333/blasto' && github.repository_id == '1502668050' &&
+      github.repository == 'blastoinc/blasto' && github.repository_id == '1502668050' &&
       github.repository_owner_id == '2765230' && github.actor_id == '2765230' &&
       github.actor == 'blasto333' && github.triggering_actor == 'blasto333' &&
       github.run_attempt == 1

@@ -1,4 +1,4 @@
-"""Generate a formula for blasto333/homebrew-tap from the final release archives."""
+"""Generate a formula for blastoinc/homebrew-tap from the final release archives."""
 
 import argparse
 import hashlib

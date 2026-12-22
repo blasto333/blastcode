@@ -57,7 +57,7 @@ function main(@stdin markdown: string): void {
   <footer class="wrap">
     <a class="wordmark" href="/"><img src="/mark.svg" width="30" height="27" alt="">Blasto</a>
     <a href="/contact/">Contact</a>
-    <a href="https://github.com/blasto333/blasto/issues" aria-label="Report an issue">Issues <svg width="13" height="13" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+    <a href="https://github.com/blastoinc/blasto/issues" aria-label="Report an issue">Issues <svg width="13" height="13" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
     <a href="#">Back to top ↑</a>
   </footer>
 </body>

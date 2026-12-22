@@ -2,7 +2,7 @@
 
 **[TypeScript-style Blasto compared with TypeScript](typescript/)** uses six small models to read, write and repair programs. On the first run both languages scored 11/48 reading. Blasto solved 13/48 writing tasks on both Linux and WASI. TypeScript was only checked statically. See the study for signatures, compile rates, speed, token counts and the repairs that failed an extra check.
 
-Use the [current fixtures](evaluation/) for new runs and [these separate training programs](training-v2/) for practice. The reports below describe earlier experiments. Their saved replies, prompts and scores preserve the original evidence. To reproduce the original collection commands, use the [pre-migration snapshot](https://github.com/blasto333/blasto/tree/2c0977c/benchmarks/open-model).
+Use the [current fixtures](evaluation/) for new runs and [these separate training programs](training-v2/) for practice. The reports below describe earlier experiments. Their saved replies, prompts and scores preserve the original evidence. To reproduce the original collection commands, use the [pre-migration snapshot](https://github.com/blastoinc/blasto/tree/2c0977c/benchmarks/open-model).
 
 **[Pick a test recipe](RECIPES.md)** for reading, writing, fixing a bug or training a small model. [Check multiline answers and file choices](lines/).
 
@@ -75,7 +75,7 @@ The revised guide costs more. On those eight tasks, Qwen read 18,246 prompt toke
 
 ## How to repeat the run
 
-- Use [Blasto e932b5d](https://github.com/blasto333/blasto/tree/e932b5dab418821366ea4d75cae6c25877058e74) for both guides. Keep the scripts from this directory. We used Linux x86-64, an AMD EPYC 9V74 CPU, Rust 1.88.0 with the `wasm32-wasip1` target, Node 24.22.3 and Python 3.12.14.
+- Use [Blasto e932b5d](https://github.com/blastoinc/blasto/tree/e932b5dab418821366ea4d75cae6c25877058e74) for both guides. Keep the scripts from this directory. We used Linux x86-64, an AMD EPYC 9V74 CPU, Rust 1.88.0 with the `wasm32-wasip1` target, Node 24.22.3 and Python 3.12.14.
 - Download [Qwen2.5-Coder-1.5B-Instruct Q4_K_M](https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF/resolve/f86cb2c1fa58255f8052cc32aeede1b7482d4361/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf) as `qwen.gguf`. Its SHA-256 is `cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046`.
 - Use [llama.cpp b8076](https://github.com/ggml-org/llama.cpp/releases/download/b8076/llama-b8076-bin-ubuntu-x64.tar.gz) with archive SHA-256 `76ea35f22639c3bdf4524f0e1248d6bad0b2e758c0f898bc29611b9bdcc73e44`. Put the unpacked server on your path and start it in a separate terminal.
 

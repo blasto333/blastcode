@@ -9,14 +9,14 @@ Blasto 0.5.0 uses TypeScript-style syntax. The project tap pins the verified 0.5
 Register this repository as the tap. The explicit URL is needed because the repository is named `blasto`.
 
 ```sh
-brew tap blasto333/tap https://github.com/blasto333/blasto.git
-brew install blasto333/tap/blasto
-brew test blasto333/tap/blasto
+brew tap blastoinc/tap https://github.com/blastoinc/blasto.git
+brew install blastoinc/tap/blasto
+brew test blastoinc/tap/blasto
 blasto --version
 blasto doctor
 ```
 
-Check the installed version against the [formula on main](https://github.com/blasto333/blasto/blob/main/Formula/blasto.rb). For subsequent updates, run `brew update` and `brew upgrade blasto333/tap/blasto`. To remove the CLI, run `brew uninstall blasto333/tap/blasto`.
+Check the installed version against the [formula on main](https://github.com/blastoinc/blasto/blob/main/Formula/blasto.rb). For subsequent updates, run `brew update` and `brew upgrade blastoinc/tap/blasto`. To remove the CLI, run `brew uninstall blastoinc/tap/blasto`.
 
 ## Using Windows x64?
 
@@ -43,13 +43,13 @@ If GitHub blocks automatic PR creation, the job fails with a comparison link in 
 From the root of a Git checkout on the pull request branch, use a separate local tap. Homebrew clones the checked-out commit. The formula still builds the pinned source archive. Start without another installation of Blasto.
 
 ```sh
-brew tap blasto333/preview "$PWD"
-brew install blasto333/preview/blasto
-brew test blasto333/preview/blasto
+brew tap blastoinc/preview "$PWD"
+brew install blastoinc/preview/blasto
+brew test blastoinc/preview/blasto
 blasto doctor
 ```
 
-When switching to the main tap, run `brew uninstall blasto333/preview/blasto` and `brew untap blasto333/preview` first.
+When switching to the main tap, run `brew uninstall blastoinc/preview/blasto` and `brew untap blastoinc/preview` first.
 
 ## Future binary distribution
 

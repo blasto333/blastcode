@@ -157,13 +157,13 @@ try {
   assert.ok(release, "Show the Windows download version");
   for (const download of [`Blasto-${release}-x64.msi`, `blasto-${release}-win32-x64.zip`,
     `blasto-${release}-linux-x64.tar.gz`, `blasto-${release}-darwin-arm64.tar.gz`, "SHA256SUMS"]) {
-    const url = `https://github.com/blasto333/blasto/releases/download/v${release}/${download}`;
+    const url = `https://github.com/blastoinc/blasto/releases/download/v${release}/${download}`;
     assert.ok(asset("index.html").includes(url) && read("README.md").includes(url), url);
   }
   blasto("build", home, "--release", "--target", "wasm32-wasip1", "-o", "home.wasm");
   const rendered = execFileSync(process.execPath, ["--no-warnings", join(root, "tests/wasi.mjs"), "home.wasm"], options);
   assert.equal(rendered, asset("index.html"), "Native and WASI homepages must match");
-  assert.ok(rendered.includes("github.com/blasto333/blasto/blob/main/website/home.blasto"));
+  assert.ok(rendered.includes("github.com/blastoinc/blasto/blob/main/website/home.blasto"));
   assert.deepEqual(JSON.parse(blasto("test", home, "--json")).ok, true);
   const readme = read("README.md");
   const story = rendered.match(/<section [^>]*id="story"[\s\S]*?<\/section>/)[0];
@@ -198,9 +198,9 @@ try {
   assert.ok(projects.includes('href="#site-spec"'));
   const siteSpec = rendered.match(/<aside id="site-spec"[\s\S]*?<\/aside>/)[0];
   for (const path of ["", "/tree/main/website", "/tree/main/website/spec"]) {
-    assert.ok(siteSpec.includes('href="https://github.com/blasto333/blasto' + path + '"'));
+    assert.ok(siteSpec.includes('href="https://github.com/blastoinc/blasto' + path + '"'));
   }
-  assert.ok(asset("cloudflare/index.html").includes('href="https://github.com/blasto333/blasto/blob/main/website/spec/greeting.json"'));
+  assert.ok(asset("cloudflare/index.html").includes('href="https://github.com/blastoinc/blasto/blob/main/website/spec/greeting.json"'));
   assert.ok(readme.includes("website/spec/") && read("website/spec/README.md").includes("cart.json"));
   assert.ok(siteSpec.includes('href="/docs/#check-a-spec-offline"'));
   assert.ok(asset("docs/cli.md").includes("## Check a spec offline"));
@@ -214,8 +214,8 @@ try {
   assert.ok(read("GOALS.md").includes("After Undo there should be four seats left."));
   const trip = JSON.parse(read("website/spec/tour.json"));
   assert.ok(projects.includes("Three tickets. Four seats."));
-  assert.ok(projects.includes('href="https://github.com/blasto333/blasto/blob/main/website/spec/tour.json"'));
-  assert.ok(projects.includes('href="https://github.com/blasto333/blasto/blob/main/website/tour.blasto"'));
+  assert.ok(projects.includes('href="https://github.com/blastoinc/blasto/blob/main/website/spec/tour.json"'));
+  assert.ok(projects.includes('href="https://github.com/blastoinc/blasto/blob/main/website/tour.blasto"'));
   assert.ok(projects.includes("<legend>How many seats should the app reserve?</legend>"));
   assert.ok(projects.includes("The app counts paid tickets. Guides ride free. Pick a group to see who gets a seat."));
   assert.deepEqual([...projects.matchAll(/name="party" id="party-([a-z]+)"( checked)?>/g)]
@@ -238,7 +238,7 @@ try {
     assert.ok(row.includes('<strong class="' + status + '">' + outcome + '</strong>'));
   }
   assert.ok(projects.includes("When everyone pays, counting tickets gives the right answer. That test alone would miss the bug."));
-  assert.ok(projects.includes('href="https://github.com/blasto333/blasto/blob/main/ai/README.md#ask-about-a-tour"'));
+  assert.ok(projects.includes('href="https://github.com/blastoinc/blasto/blob/main/ai/README.md#ask-about-a-tour"'));
   assert.ok(read("ai/README.md").includes("## Ask about a tour\n"));
   for (const args of [["open"], ["pair", "yes"]]) {
     const questions = JSON.parse(execFileSync(process.execPath, ["ai/tour.mjs", ...args],
@@ -273,12 +273,12 @@ try {
   }
   assert.ok(readme.includes('href="GOALS.md"') && readme.includes('href="#get-blasto"'));
   assert.ok(readme.includes("## Get Blasto"));
-  assert.ok(rendered.includes('href="https://github.com/blasto333/blasto/blob/main/GOALS.md"'));
+  assert.ok(rendered.includes('href="https://github.com/blastoinc/blasto/blob/main/GOALS.md"'));
   assert.ok(full.includes("GOALS.md#one-codebase-optimized-for-each-target"));
   for (const section of ["test-a-rule-across-several-prices", "keep-a-rule-during-a-fix", "check-the-cart-with-rattle"]) {
     assert.ok(full.toLowerCase().replaceAll(" ", "-").includes("##-" + section + "\n"));
   }
-  assert.ok(full.includes("https://github.com/blasto333/blasto/actions/workflows/rattle.yml"));
+  assert.ok(full.includes("https://github.com/blastoinc/blasto/actions/workflows/rattle.yml"));
   assert.ok(full.includes("### Put a price in a table"));
   assert.ok(rendered.includes('href="/cloudflare/"'));
   // Keep the same links, order and GitHub button on every page with a main menu.
@@ -406,9 +406,9 @@ try {
     assert.ok(page.includes('href="/updates/">← All daily updates</a>'));
     const cardTitle = page.match(/<title>([^<]+)<\/title>/)[1];
     assert.ok(page.includes('property="og:title" content="' + cardTitle + '"'));
-    assert.ok(page.includes('href="https://github.com/blasto333/blasto/pull/' + pr + '"'));
+    assert.ok(page.includes('href="https://github.com/blastoinc/blasto/pull/' + pr + '"'));
     assert.equal(page.match(/<article /g).length, 1);
-    assert.ok(journal.includes('href="https://github.com/blasto333/blasto/pull/' + pr + '"'));
+    assert.ok(journal.includes('href="https://github.com/blastoinc/blasto/pull/' + pr + '"'));
     assert.ok(rss.includes("<pubDate>" + rfc + "</pubDate>"));
   }
   assert.deepEqual(JSON.parse(blasto("test", daily, "--json")).ok, true);
@@ -728,7 +728,7 @@ try {
     assert.ok(asset(path).includes('href="/contact/"'), path + " must link to project contact");
   }
   const contact = asset("contact/index.html");
-  for (const expected of ["Christopher Muench", 'href="https://blasto.dev"', 'href="https://github.com/blasto333/blasto/issues"']) {
+  for (const expected of ["Christopher Muench", 'href="https://blasto.dev"', 'href="https://github.com/blastoinc/blasto/issues"']) {
     assert.ok(contact.includes(expected), "Missing project contact detail");
   }
   console.log(programs.length + " documented programs match native and WASI output. JSON examples match the CLI.");

@@ -11,7 +11,7 @@ import json
 import subprocess
 import sys
 
-REPO = "blasto333/blasto"
+REPO = "blastoinc/blasto"
 RULESET = "/rulesets/29965230"
 HOSTS = ("linux-x64", "darwin-arm64", "win32-x64")
 CHECKS = [f"Build and test ({host})" for host in HOSTS] + ["package"]

@@ -9,7 +9,7 @@ import sys
 HERE = Path(__file__).absolute().parent
 ROOT = HERE.parents[2]
 GENERATED = Path("benchmarks/open-model/training-v2/generated")
-REPO = "blasto333/blasto"
+REPO = "blastoinc/blasto"
 URL = f"https://github.com/{REPO}"
 OWNER_ID = "2765230"
 sys.path.insert(0, str(HERE))

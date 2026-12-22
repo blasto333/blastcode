@@ -1,6 +1,6 @@
 # What helped a small model read and write Blasto?
 
-> Historical study using earlier syntax. See the [current language comparison](typescript/) and [current examples](evaluation/) for new runs. Use the [original snapshot](https://github.com/blasto333/blasto/tree/2c0977c/benchmarks/open-model) for historical commands.
+> Historical study using earlier syntax. See the [current language comparison](typescript/) and [current examples](evaluation/) for new runs. Use the [original snapshot](https://github.com/blastoinc/blasto/tree/2c0977c/benchmarks/open-model) for historical commands.
 
 Give the model a short guide for the job. When asking what code prints, put each input next to its name. When asking for text code, check the answer and review the compiler's suggestions on a copy.
 
@@ -46,7 +46,7 @@ The text guide produced fewer programs that compiled and more that worked. With 
 
 ## Repeat the comparison
 
-From the repository root on Linux, use Python 3.12, Node, Rust with the `wasm32-wasip1` target and the [pinned model and server command](README.md#how-to-repeat-the-run). Use this checkout for the scripts and scoring compiler. Build [a02ea87](https://github.com/blasto333/blasto/tree/a02ea877288e9317be97c50e85e58c4d4a667860) separately and set `old` to the absolute path to that Blasto binary. Use Bash. Keep the model server local and out of public CI.
+From the repository root on Linux, use Python 3.12, Node, Rust with the `wasm32-wasip1` target and the [pinned model and server command](README.md#how-to-repeat-the-run). Use this checkout for the scripts and scoring compiler. Build [a02ea87](https://github.com/blastoinc/blasto/tree/a02ea877288e9317be97c50e85e58c4d4a667860) separately and set `old` to the absolute path to that Blasto binary. Use Bash. Keep the model server local and out of public CI.
 
 ```bash
 set -e

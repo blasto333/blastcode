@@ -31,7 +31,7 @@ jobs:
       released: ${{ steps.github.outputs.released }}
     steps:
       - name: Require the upstream main branch
-        run: test "$GITHUB_REPOSITORY" = blasto333/blasto && test "$GITHUB_REF" = refs/heads/main
+        run: test "$GITHUB_REPOSITORY" = blastoinc/blasto && test "$GITHUB_REF" = refs/heads/main
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           persist-credentials: false

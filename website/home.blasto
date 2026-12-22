@@ -101,7 +101,7 @@ function story(): string {
     return `    <section class="wrap" id="story" aria-labelledby="story-title">
       <h2 id="story-title">How Blasto started</h2>
       <p>Over dinner, my friend Charlie suggested I build a programming language. Later, Slack conversations with <a href="https://github.com/serhii-antifieiev">Serhii Antifieiev</a> got me asking a bigger question. How do we know AI built what we meant? <span>— Chris Muench</span></p>
-      <a href="https://github.com/blasto333/blasto/blob/main/GOALS.md#how-blasto-started">Read the full story →</a>
+      <a href="https://github.com/blastoinc/blasto/blob/main/GOALS.md#how-blasto-started">Read the full story →</a>
     </section>`;
 }
 
@@ -167,7 +167,7 @@ function projects(): string {
       `,
         html.template(`<p class="vision-close"><strong>How many of the two guides ride on the bus?</strong> Say you assign two guides to four guests. Book {{ neither }} seats if both guides meet them there, {{ one }} if one rides and {{ both }} if both ride.</p>`),
         `
-      <p class="today"><strong>What works today?</strong> In the <a href="https://github.com/blasto333/blasto/blob/main/ai/README.md#ask-about-a-tour">offline exercise</a>, the assistant uses handwritten suggestions. It asks for a count if you’ve only said yes and stays quiet once you give one. No model runs. We use <a href="https://github.com/blasto333/blasto/blob/main/website/tour.blasto">Blasto</a> to count riders and Blasto Spec to check all three groups against <a href="https://github.com/blasto333/blasto/blob/main/website/spec/tour.json">the saved rule</a>.</p>
+      <p class="today"><strong>What works today?</strong> In the <a href="https://github.com/blastoinc/blasto/blob/main/ai/README.md#ask-about-a-tour">offline exercise</a>, the assistant uses handwritten suggestions. It asks for a count if you’ve only said yes and stays quiet once you give one. No model runs. We use <a href="https://github.com/blastoinc/blasto/blob/main/website/tour.blasto">Blasto</a> to count riders and Blasto Spec to check all three groups against <a href="https://github.com/blastoinc/blasto/blob/main/website/spec/tour.json">the saved rule</a>.</p>
       <div class="vision-links">
         <a class="textlink" href="#walkthrough">See how to fix the booking app <span aria-hidden="true">→</span></a>
         <a class="textlink" href="#site-spec">See what else we test <span aria-hidden="true">↓</span></a>
@@ -199,9 +199,9 @@ function projects(): string {
           <p>Switch tasks to see which services the restaurant would need. Each app would list its connections and the names of its keys. The keys themselves stay private.</p>
           <p>Start with one rule. Over time, our goal is to let you rebuild a feature or the whole app from those rules and test the result independently. <strong>You decide what goes live.</strong></p>
           <div class="vision-links">
-            <a class="textlink" href="https://github.com/blasto333/blasto/tree/main/ai#review-an-apps-services">Try it offline <span aria-hidden="true">→</span></a>
-            <a class="textlink" href="https://github.com/blasto333/blasto/blob/main/GOALS.md">Full vision <span aria-hidden="true">→</span></a>
-            <a class="textlink" href="https://github.com/blasto333/blasto/blob/main/PLAN.md#blasto-vibe">Roadmap <span aria-hidden="true">→</span></a>
+            <a class="textlink" href="https://github.com/blastoinc/blasto/tree/main/ai#review-an-apps-services">Try it offline <span aria-hidden="true">→</span></a>
+            <a class="textlink" href="https://github.com/blastoinc/blasto/blob/main/GOALS.md">Full vision <span aria-hidden="true">→</span></a>
+            <a class="textlink" href="https://github.com/blastoinc/blasto/blob/main/PLAN.md#blasto-vibe">Roadmap <span aria-hidden="true">→</span></a>
             <a class="textlink" href="/updates/">Daily updates <span aria-hidden="true">→</span></a>
           </div>
         </div>
@@ -284,7 +284,7 @@ function walkthrough(): string {
             <button type="button" id="next-step">Next →</button>
           </div>
         </div>
-        <p class="tour-note">Try this <a href="https://github.com/blasto333/blasto/blob/main/docs/CHANGE_REVIEW.md">saved fix locally</a>. The GitHub steps are an illustration. This example cannot open a PR. <a href="/docs/#send-a-fix-for-review-on-github">How Auto PR works</a> · <a href="/docs/#find-a-missing-test">Find a missing test</a></p>
+        <p class="tour-note">Try this <a href="https://github.com/blastoinc/blasto/blob/main/docs/CHANGE_REVIEW.md">saved fix locally</a>. The GitHub steps are an illustration. This example cannot open a PR. <a href="/docs/#send-a-fix-for-review-on-github">How Auto PR works</a> · <a href="/docs/#find-a-missing-test">Find a missing test</a></p>
         <p class="tour-note"><a href="/docs/#connect-ai-and-open-a-draft-pr">Connect AI and GitHub</a> to open a draft when a test repeats a crash. <a href="/docs/#check-a-browser-failure">Try the missing seat in a browser test</a> or <a href="/docs/#spot-a-server-problem">save a server alert for review</a>.</p>
       </div>
     </section>`
@@ -343,9 +343,9 @@ function examples(): string {
         <p>We check the cart, the tour and the <a href="/cloudflare/">Cloudflare greeting</a> before publishing the site. Each check covers only the examples we recorded.</p>
         <p>Building from source? <a href="/docs/#check-a-spec-offline">Try <code>blasto spec check</code></a> in the preview after 0.5.0.</p>
         <div class="vision-links">
-          <a class="textlink" href="https://github.com/blasto333/blasto/tree/main/website/spec">Read the site spec <span aria-hidden="true">→</span></a>
-          <a class="textlink" href="https://github.com/blasto333/blasto/tree/main/website">Website source <span aria-hidden="true">→</span></a>
-          <a class="textlink" href="https://github.com/blasto333/blasto">Full project on GitHub <span aria-hidden="true">→</span></a>
+          <a class="textlink" href="https://github.com/blastoinc/blasto/tree/main/website/spec">Read the site spec <span aria-hidden="true">→</span></a>
+          <a class="textlink" href="https://github.com/blastoinc/blasto/tree/main/website">Website source <span aria-hidden="true">→</span></a>
+          <a class="textlink" href="https://github.com/blastoinc/blasto">Full project on GitHub <span aria-hidden="true">→</span></a>
         </div>
       </aside>
       <noscript>Enable JavaScript to run the examples, or install Blasto below.</noscript>
@@ -360,7 +360,7 @@ function repair(): string {
         <h2 id="repair-title">From a failing test to a fix.</h2>
         <p>One version of the cart adds 5 and 3. It charges $8 instead of $15. That’s $7 lost on one order. Select <strong>Saved fix</strong> to see the change a model suggested.</p>
         <p>This example runs offline.</p>
-        <p>The <a href="https://github.com/blasto333/blasto#install-from-source">development build</a> can <a href="/docs/#find-a-small-example-to-review">show where two fixes disagree</a>. You choose the right answer and <a href="/docs/#keep-the-example-as-a-test">save it as a test</a>.</p>
+        <p>The <a href="https://github.com/blastoinc/blasto#install-from-source">development build</a> can <a href="/docs/#find-a-small-example-to-review">show where two fixes disagree</a>. You choose the right answer and <a href="/docs/#keep-the-example-as-a-test">save it as a test</a>.</p>
         <a class="textlink" href="/docs/#fix-a-bug-with-a-local-model">Ask a local model with Ollama <span aria-hidden="true">→</span></a>
       </div>
       <div class="commands">
@@ -438,17 +438,17 @@ function server(): string {
         <p>On Linux, <a href="/docs/#try-a-fix-on-your-computer">try a saved fix on your computer</a>. You control when to try it, keep it for this session or switch back.</p>
       </div>
       <div class="commands">
-        <div class="pane-head"><span>From a <a href="https://github.com/blasto333/blasto">source checkout</a></span><button data-copy="serve">Copy commands</button></div>
+        <div class="pane-head"><span>From a <a href="https://github.com/blastoinc/blasto">source checkout</a></span><button data-copy="serve">Copy commands</button></div>
         <pre id="serve" tabindex="0">cargo build --release --locked
 ./target/release/blasto serve examples/web.blasto</pre>
-        <p>You can <a href="https://github.com/blasto333/blasto/tree/main/examples/alerts">collect alerts</a> from OpenTelemetry, New Relic or Datadog on a separate machine. <a href="https://github.com/blasto333/blasto/blob/main/examples/alerts/CLOUD.md">Read filtered cloud logs</a> or <a href="https://github.com/blasto333/blasto/blob/main/examples/alerts/QUEUE.md">preview one crash</a> without calling AI.</p>
+        <p>You can <a href="https://github.com/blastoinc/blasto/tree/main/examples/alerts">collect alerts</a> from OpenTelemetry, New Relic or Datadog on a separate machine. <a href="https://github.com/blastoinc/blasto/blob/main/examples/alerts/CLOUD.md">Read filtered cloud logs</a> or <a href="https://github.com/blastoinc/blasto/blob/main/examples/alerts/QUEUE.md">preview one crash</a> without calling AI.</p>
         <p>Open <code>http://127.0.0.1:3000/</code> on your machine. Expect <code>{"message":"Hello, Blasto!"}</code>. The first build downloads the Rust web libraries.</p>
       </div>
     </section>`;
 }
 
 function download(version: string, file: string, label: string): string {
-    const url = ["https://github.com/blasto333/blasto/releases/download/v", version, "/", file].join("");
+    const url = ["https://github.com/blastoinc/blasto/releases/download/v", version, "/", file].join("");
     return link(url, label, false);
 }
 
@@ -466,7 +466,7 @@ function downloads(version: string): string {
         "        <p>", html.template("<strong>More downloads · v{{ version }}</strong><br>"),
         download(version, linux, "Linux x64"), " · ",
         download(version, mac, "Mac with Apple silicon"), " · ",
-        "<a href=\"https://github.com/blasto333/blasto#install-from-source\">Source</a></p>\n"
+        "<a href=\"https://github.com/blastoinc/blasto#install-from-source\">Source</a></p>\n"
     ].join("");
 }
 
@@ -503,10 +503,10 @@ blasto run`].join("");
 blasto doctor
 blasto new hello
 blasto hello/src/main.blasto`].join("");
-    const brew_setup = `brew tap blasto333/tap https://github.com/blasto333/blasto.git
-brew install blasto333/tap/blasto
+    const brew_setup = `brew tap blastoinc/tap https://github.com/blastoinc/blasto.git
+brew install blastoinc/tap/blasto
 blasto doctor`;
-    const docker_setup = ["docker run --rm --network none blasto333/blasto:", docker, " doctor"].join("");
+    const docker_setup = ["docker run --rm --network none blastoinc/blasto:", docker, " doctor"].join("");
 
     return [
         `      <div class="commands methods">
@@ -535,7 +535,7 @@ blasto doctor`;
         <details name="method">
 `,
         package_title("Docker", docker),
-        commands("docker", "Linux amd64 and arm64", "https://hub.docker.com/r/blasto333/blasto", docker_setup, false),
+        commands("docker", "Linux amd64 and arm64", "https://hub.docker.com/r/blastoinc/blasto", docker_setup, false),
         `        </details>
       </div>`
     ].join("");
@@ -552,7 +552,7 @@ function install(github: string, cargo: string, npm: string, homebrew: string, d
         downloads(github),
         `        <p>Cargo and npm need <a href="https://rustup.rs/">Rust 1.88 or later</a> and a native linker. Homebrew installs Rust for you. Docker includes the full toolchain.</p>
         <p>Building offline on Linux x64? The <a href="/docs/#offline-sdk-for-linux-x64">preview SDK</a> includes the compiler, linker and web libraries, plus a local guide for coding agents. You can also <a href="/docs/#check-a-fix-in-docker">check a saved fix in Docker</a>.</p>
-        <a class="textlink" href="https://github.com/blasto333/blasto#get-blasto">Read the installation guide `,
+        <a class="textlink" href="https://github.com/blastoinc/blasto#get-blasto">Read the installation guide `,
         external_arrow(),
         `</a>
       </div>
@@ -566,13 +566,13 @@ function footer(): string {
     return [
         `  <footer class="wrap">
     <a class="wordmark" href="/"><img src="/mark.svg" width="30" height="27" alt="">Blasto</a>
-    <a href="https://github.com/blasto333/blasto/blob/main/website/home.blasto">Built with Blasto</a>
+    <a href="https://github.com/blastoinc/blasto/blob/main/website/home.blasto">Built with Blasto</a>
     <a href="#story">Our story</a>
-    <a href="https://github.com/blasto333/blasto/blob/main/GOALS.md">Our goals</a>
+    <a href="https://github.com/blastoinc/blasto/blob/main/GOALS.md">Our goals</a>
     <a href="/updates/">Daily updates</a>
     <a href="#repair">Repair</a>
     <a href="/contact/">Contact</a>
-    <a href="https://github.com/blasto333/blasto/issues" aria-label="Report an issue">Issues `,
+    <a href="https://github.com/blastoinc/blasto/issues" aria-label="Report an issue">Issues `,
         external_arrow(),
         `</a>
     <a href="#title">Back to top ↑</a>

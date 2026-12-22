@@ -9,7 +9,7 @@ import subprocess
 
 repair = runpy.run_path(str(Path(__file__).with_name("repair-example.py")))
 require, summary = repair["require"], repair["summary"]
-REPO = "blasto333/blasto"
+REPO = "blastoinc/blasto"
 URL = f"https://github.com/{REPO}"
 LIMIT = 16 * 1024
 

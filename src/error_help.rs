@@ -115,7 +115,7 @@ impl Hint {
             Self::Type => ("type-mismatch", "Match the expected type. For integers, consider a checked conversion such as `u32(value)`."),
         };
         let docs =
-            format!("https://github.com/blasto333/blasto/blob/main/docs/ERROR_HELP.md#{section}");
+            format!("https://github.com/blastoinc/blasto/blob/main/docs/ERROR_HELP.md#{section}");
         if json {
             format!(r#","hint":{},"docs":{}"#, quoted(hint), quoted(&docs))
         } else {

@@ -10,8 +10,9 @@ import subprocess
 import sys
 import warnings
 
-REPO = "blasto333/blasto"
+REPO = "blastoinc/blasto"
 OWNER = 2765230
+REPO_OWNER = 372207722
 ENV = "blasto-models"
 BASE = "repos/" + REPO
 PATH = BASE + "/environments/" + ENV
@@ -172,7 +173,7 @@ def main():
             "Run in a private interactive terminal. Do not pipe credentials.")
     require(api("user")["id"] == OWNER, "Use gh auth login with the blasto333 account.")
     repo = api(BASE)
-    require(repo["id"] == 1502668050 and repo["owner"]["id"] == OWNER and
+    require(repo["id"] == 1502668050 and repo["owner"]["id"] == REPO_OWNER and
             repo["full_name"] == REPO and repo["default_branch"] == "main" and
             repo["permissions"]["admin"], "Expected the original Blasto repository and its owner.")
     print("GitHub target is " + REPO + " / " + ENV)

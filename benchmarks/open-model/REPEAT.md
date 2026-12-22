@@ -1,6 +1,6 @@
 # Will the same guide work on new programs?
 
-> Historical study using earlier syntax. See the [current language comparison](typescript/) and [current examples](evaluation/) for new runs. Use the [original snapshot](https://github.com/blasto333/blasto/tree/2c0977c/benchmarks/open-model) for historical commands.
+> Historical study using earlier syntax. See the [current language comparison](typescript/) and [current examples](evaluation/) for new runs. Use the [original snapshot](https://github.com/blastoinc/blasto/tree/2c0977c/benchmarks/open-model) for historical commands.
 
 A desk card should show a name, three dashes and the name again. The compiler helped Qwen trim the name. The program then ran, but it printed five dashes. Only a test caught the difference.
 
@@ -75,7 +75,7 @@ The [report](fresh-v2-results.json) includes which answers improved and which go
 
 ## Repeat the experiment
 
-We used Qwen2.5-Coder-1.5B-Instruct Q4_K_M on CPU, llama.cpp b8076, temperature 0, seed 42, one reply per prompt, 4,096 context tokens and caps of 64 reading and 384 writing tokens. The public baseline is the [archived guide](contexts/compose-public.txt) from the first set. The adapter and [compiler](https://github.com/blasto333/blasto/commit/3dc667b3c822b739bb5e9be66f89d56e533d94a6) stayed fixed.
+We used Qwen2.5-Coder-1.5B-Instruct Q4_K_M on CPU, llama.cpp b8076, temperature 0, seed 42, one reply per prompt, 4,096 context tokens and caps of 64 reading and 384 writing tokens. The public baseline is the [archived guide](contexts/compose-public.txt) from the first set. The adapter and [compiler](https://github.com/blastoinc/blasto/commit/3dc667b3c822b739bb5e9be66f89d56e533d94a6) stayed fixed.
 
 Use the [first run instructions](FOCUS.md#train-and-repeat-locally) including the isolation and review steps. Keep `train.py --focus` if rebuilding the original adapter. For the new reference check, generation, correction, scoring and summary commands replace `--focus` with `--fresh-v2`. Compare against `fresh-v2-results.json`. Review each new loop and helper before marking any answer complete.
 
