@@ -91,6 +91,8 @@ The [version 3 catalog preview](https://github.com/blasto333/blasto/pull/137) di
 
 The [local explanation](ai/README.md#explain-what-the-app-did) compares reports for one target with the same trusted decisions. Require the exact inputs, operation, revision and bounds. Check each direction. Counting pairs and then counting people should show a correction for two arrivals. Reversing the reports should reveal a new failure. A bad second report must suppress the whole explanation. Keep it out of model requests.
 
+[Check all three restaurant rules](ai/README.md#check-all-three-restaurant-rules) from one folder summary. Show which rule and target failed even when another report is missing. A stale input should skip only its own report. Keep the other failures visible and the owner’s decisions separate.
+
 For [the last table](ai/README.md#did-anyone-get-a-confirmation), flag the missing confirmation when two parties ask and neither gets a reply. [Check native and WASI together](ai/README.md#check-both-confirmation-reports). If both miss the table, show both failures. Correct one and keep the other visible. Two confirmations exceed the allowed range. Skip all three examples for that target and keep the other reports available. Leave bookings with the restaurant.
 
 For [the restaurant’s Reserve link](ai/README.md#did-reserve-appear-too-soon), [check both versions](ai/README.md#check-both-reserve-reports). If one shows the link too soon (`unchecked`) and the other hides a verified link (`ready`), show both failures. A stale input should skip all four examples on that target. Keep the other result visible even if the test build report is missing. Leave verification with the owner.

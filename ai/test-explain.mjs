@@ -244,11 +244,24 @@ function checkRestaurant() {
   const verify = "The owner must verify that the link opens the right restaurant on OpenTable.\n";
   const booking = "The restaurant decides who gets the table.\n";
   const missed = "Failed (two) · Neither request for the last table got a confirmation.\n";
-  const tableMatch = "The report matches all three examples for the last table.\n" + booking;
-  const buildMatch = "The report matches all four restaurant test build examples.\n" + owner;
-  const reserveMatch = "The report matches all four Reserve examples.\n" + verify;
+  const tableOK = "The report matches all three examples for the last table.\n";
+  const buildOK = "The report matches all four restaurant test build examples.\n";
+  const reserveOK = "The report matches all four Reserve examples.\n";
+  const tableSkip = "Skipped all three confirmation examples. Check the report and target.\n";
+  const buildSkip = "Skipped all four test build examples. Check the report and target.\n";
+  const reserveSkip = "Skipped all four Reserve examples. Check the report and target.\n";
+  const tableMatch = tableOK + booking;
+  const buildMatch = buildOK + owner;
+  const reserveMatch = reserveOK + verify;
   const pending = "Failed (pending) · The example allowed a test build before the owner approved it.\n";
   const unchecked = "Failed (unchecked) · The example showed Reserve before the owner verified the link.\n";
+  const disconnected = "Failed (disconnected) · The example allowed a test build without a connection.\n";
+  const hiddenLink = "Failed (ready) · The example hid Reserve despite a verified link.\n";
+  function group(status, files, target, expected) {
+    const run = runCommand(status, cli, "--check-restaurant", saveReports(files), "--target", target);
+    assert.equal(run.stderr, "");
+    assert.equal(run.stdout, expected);
+  }
   for (const target of ["blasto-native", "blasto-wasi"]) {
     const table = target + ".json";
     const unconfirmed = { ...fixture("restaurant/blasto-native"), target };
@@ -264,6 +277,15 @@ function checkRestaurant() {
       [reserve]: change(earlyLink, { unchecked: 0 }),
     };
     Object.assign(complete, correct);
+    const prefix = target === "blasto-native" ? "Native · " : "WASI · ";
+    group(0, correct, target, prefix + "Reserve · " + reserveMatch +
+      prefix + "Test build · " + buildMatch + prefix + "Confirmations · " + tableMatch);
+    group(4, { [reserve]: earlyLink, [build]: earlyBuild, [table]: unconfirmed }, target,
+      prefix + "Reserve · " + unchecked + verify + prefix + "Test build · " + pending + owner +
+      prefix + "Confirmations · " + missed + booking);
+    group(1, { [table]: unconfirmed, [build]: "{" + secret }, target,
+      prefix + "Reserve · " + reserveSkip + verify + prefix + "Test build · " + buildSkip + owner +
+      prefix + "Confirmations · " + missed + booking);
     const checkTable = (status, files) => invoke(status, "--check-confirmations", saveReports(files), "--target", target);
     const checkBuild = (status, files) => invoke(status, "--check-build", saveReports(files), "--target", target);
     const checkReserve = (status, files) => invoke(status, "--check-reserve", saveReports(files), "--target", target);
@@ -324,27 +346,61 @@ function checkRestaurant() {
       checkReserve(1, { ...both, [reserve]: invalid });
     }
   }
-  for (const flag of ["--check-build", "--check-reserve", "--check-confirmations"]) {
+  for (const flag of ["--check-build", "--check-reserve", "--check-confirmations", "--check-restaurant"]) {
     invoke(1, flag);
     invoke(1, flag, cwd, "--target", secret);
     invoke(1, flag, cwd, "--target", "blasto-native", secret);
   }
+  invoke(1, "--check-restaurant", join(cwd, secret), "--target", "both");
+
+  const links = "Native · Reserve · " + reserveOK + "WASI · Reserve · " + reserveOK + verify;
+  const builds = "Native · Test build · " + buildOK + "WASI · Test build · " + buildOK + owner;
+  const tables = "Native · Confirmations · " + tableOK + "WASI · Confirmations · " + tableOK + booking;
+  group(0, complete, "both", links + builds + tables);
+  group(0, { ...complete, "cart-results.json": change(complete["cart-results.json"], { free: 1 }) },
+    "both", links + builds + tables);
+  const restaurant = { ...complete, "cart-results.json": undefined, "greeting-results.json": undefined };
+  group(0, restaurant, "both", links + builds + tables);
+  const failures = {
+    ...restaurant,
+    "blasto-native-reserve.json": change(complete["blasto-native-reserve.json"], { ready: 0 }),
+    "blasto-wasi-reserve.json": change(complete["blasto-wasi-reserve.json"], { unchecked: 1 }),
+    "blasto-native-build.json": change(complete["blasto-native-build.json"], { disconnected: 1, pending: 1 }),
+    "blasto-wasi.json": change(complete["blasto-wasi.json"], { two: 0 }),
+  };
+  failures["blasto-native-build.json"].results.reverse();
+  const failedLinks = "Native · Reserve · " + hiddenLink + "WASI · Reserve · " + unchecked + verify;
+  const failedBuilds = "Native · Test build · " + disconnected + "Native · Test build · " + pending +
+    "WASI · Test build · " + buildOK + owner;
+  const failedTables = "Native · Confirmations · " + tableOK + "WASI · Confirmations · " + missed + booking;
+  group(4, failures, "both", failedLinks + failedBuilds + failedTables);
+
+  // A stale Reserve input, a missing build and a private ID withhold just those reports.
+  const stale = structuredClone(failures["blasto-native-reserve.json"]);
+  stale.results.at(-1).inputs.verified = 0;
+  const privateTable = structuredClone(complete["blasto-native.json"]);
+  privateTable.results.at(-1).id = secret;
+  group(1, { ...failures, "blasto-native-reserve.json": stale, "blasto-wasi-build.json": undefined,
+    "blasto-native.json": privateTable }, "both",
+    "Native · Reserve · " + reserveSkip + "WASI · Reserve · " + unchecked + verify +
+    "Native · Test build · " + disconnected + "Native · Test build · " + pending + "WASI · Test build · " + buildSkip + owner +
+    "Native · Confirmations · " + tableSkip + "WASI · Confirmations · " + missed + booking);
+  group(1, { ...failures, "blasto-wasi.json": failures["blasto-native.json"],
+    "blasto-native.json": failures["blasto-wasi.json"] }, "both", failedLinks + failedBuilds +
+    "Native · Confirmations · " + tableSkip + "WASI · Confirmations · " + tableSkip + booking);
+
   checkRestaurantPair(complete, {
     flag: "--check-reserve", suffix: "-reserve", otherSuffix: "-build", field: "verified", failed: unchecked, owner: verify,
     wasiValues: { unchecked: 0, ready: 0 },
-    wasiFailed: "Failed (ready) · The example hid Reserve despite a verified link.\n",
-    matched: "The report matches all four Reserve examples.\n",
-    skipped: "Skipped all four Reserve examples. Check the report and target.\n",
+    wasiFailed: hiddenLink, matched: reserveOK, skipped: reserveSkip,
   });
   checkRestaurantPair(complete, {
     flag: "--check-build", suffix: "-build", otherSuffix: "", field: "approved", failed: pending, owner,
-    matched: "The report matches all four restaurant test build examples.\n",
-    skipped: "Skipped all four test build examples. Check the report and target.\n",
+    matched: buildOK, skipped: buildSkip,
   });
   checkRestaurantPair(complete, {
     flag: "--check-confirmations", suffix: "", otherSuffix: "-build", field: "requests", failed: missed, owner: booking,
-    matched: "The report matches all three examples for the last table.\n",
-    skipped: "Skipped all three confirmation examples. Check the report and target.\n",
+    matched: tableOK, skipped: tableSkip,
   });
 }
 
