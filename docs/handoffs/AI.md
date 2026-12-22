@@ -10,6 +10,18 @@ The [homepage](../../website/home.blasto) follows the same trip as the repair wa
 
 **Week of December 21.** [The Reserve button works. Which restaurant did you book?](https://blasto.dev/blog/reserve-button/) returns to Jo’s fictional steakhouse. It connects the choices from [#158](https://github.com/blasto333/blasto/pull/158) with the missed check in [#227](https://github.com/blasto333/blasto/pull/227). The reviewed local D1 export used key `reserve-destination-v1`. Native and WASI HTML matched. Checked the index, article and source links at 360 and 1440 pixels. [Website run 50933250238](https://github.com/blasto333/blasto/actions/runs/50933250238) published the [follow-up](../../website/blog/posts/2026-12-21-reserve-button.json) from `1f15dcd`. The live article counts as this week’s post.
 
+### Reopen a price without its saved reply
+
+[Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-ai-reopen-price) · Blasto and Spec at base `edc5184ad5e2a0d3f42b38b80d53051bb11c9a0f`.
+
+In the [shop walkthrough](../../ai/README.md#what-if-the-reply-for-501-cents-is-missing), omitting the reply for 501 cents left rounding open. Pausing that question gave `[]`. Naming an unreadable file instead stopped the review with exit 1. Restoring the reply under a new name brought back the full discount question in all four batches with either choice. Pausing it again still worked.
+
+Run `node ai/evaluate.mjs` for [12 synthetic preferences](../../ai/README.md#ask-about-rounding-or-wait). Rounding helped four times, interrupted four times and gave four owners the wrong question. Waiting meant four correct silences and eight missed questions. The shop prompt stayed at 509 UTF-8 bytes including the final newline. No model ran. Real preferences remain unknown. Selection rules and owner decisions stayed unchanged.
+
+Linux, Node 24.22.3 and Python 3.13.5. The coordinator verified all eight offline AI suites passed, including `node ai/test-explain.mjs`. The walkthrough, seven new local links, `node --check ai/evaluate.mjs` and `git diff --check` passed. An independent replay checked 252 combinations of pauses and reply order. Eight invalid trailing files, three invalid reviews and a private description produced no draft or prompt.
+
+**For Blasto.** Can the shop test full and partial discounts at the same price on native and WASI? **For Spec.** Can a draft cover one discount while leaving the other open? **Next for AI.** Reopen two full discounts at once. Measure how renaming a reply affects which question comes first. Keep [video playback](../../website/spec/README.md#what-still-needs-review) open.
+
 ### Ask at a third price or wait?
 
 [Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-ai-third-price) · Blasto and Spec at base `aa3db87f94729b6e5827dee58483c8f807f1a365`.

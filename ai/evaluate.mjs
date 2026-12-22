@@ -140,8 +140,8 @@ function reviewOrders(files, deferred) {
   return { question: list[0], local };
 }
 
-// Each batch has two fictional owners with opposite preferences. Both see
-// the same suggestions under both choices. Only the scorer sees their wishes.
+// Each batch gives fictional owners the same suggestions under both choices.
+// Only the scorer sees their different preferences.
 function scoreOrders(score, { question, local }, preferences) {
   for (const wanted of preferences) {
     const result = outcome(question, wanted, local);
@@ -204,6 +204,57 @@ function compareThirdPrice(prompt) {
   assert.deepEqual(wait, { ...counts(), reminders: 0, asked: 2, quiet: 2, missed: 2, lowerPriority: 2 });
 }
 
+function compareMissingReply(prompt) {
+  // Each trio wants rounding, quiet or the missing full discount respectively.
+  // Reopen one price, keep two paused and vary which price needs rounding.
+  const batches = [
+    [501, [500, 502], price(101, 50)],
+    [743, [745, 747], price(743, 50)],
+    [271, [238, 262], price(262, 25)],
+    [909, [916, 914], price(909, 35)],
+  ];
+  const ask = { ...counts(), reminders: 0 };
+  const wait = { ...counts(), reminders: 0 };
+  const { version, operation, revision } = shopReview;
+  for (const [cents, others, rounding] of batches) {
+    const reopened = full(cents);
+    const paused = others.map(full);
+    const original = saveOrders([...paused, rounding, reopened]);
+    const allPaused = [...paused, rounding, reopened];
+    assert.equal(reviewOrders(original, allPaused).question, undefined);
+    const files = original.slice(0, -1);
+    const preferences = [rounding, null, reopened];
+    const available = reviewOrders(files, paused);
+    const waiting = reviewOrders(files, [...paused, rounding]);
+    assert.deepEqual(available.question?.inputs, rounding);
+    assert.equal(waiting.question, undefined);
+    scoreOrders(ask, available, preferences);
+    scoreOrders(wait, waiting, preferences);
+
+    // Returning the reply under a new ID is a separate event. Neither choice
+    // about rounding should hide it. Pausing the price again still should.
+    const restored = save("restored.json", {
+      version, operation, revision, scenario: "restored", inputs: { pct: 100, cents },
+    });
+    const returned = [...files, restored];
+    for (const { local } of [available, waiting]) {
+      const { question } = reviewOrders(returned, local.deferred);
+      assert.equal(question.scenario, "restored");
+      assert.deepEqual(question.inputs, reopened);
+      assert.equal(question.question, `What should a ${cents}-cent order cost with 100% off?`);
+    }
+    assert.equal(reviewOrders(returned, allPaused).question, undefined);
+  }
+  // An unreadable path in the batch is an error, never a successful wait.
+  run(1, file("context.json"), "--review", file("review.json"), file("rounding-reply.json"), "missing.json");
+  assert.equal(run(0, file("context.json")), prompt);
+  assert.doesNotMatch(prompt, /restored|rounding|743|262|909/);
+  console.log("Ask about rounding without the full discount reply", JSON.stringify(ask));
+  console.log("Wait for the missing reply", JSON.stringify(wait));
+  assert.deepEqual(ask, { ...counts(), reminders: 0, asked: 4, noise: 4, lowerPriority: 4 });
+  assert.deepEqual(wait, { ...counts(), reminders: 0, quiet: 4, missed: 8 });
+}
+
 try {
   const shopPrompt = run(0, file("context.json"));
   const { review } = evaluate("Development", [["room-", classroom], ["", shop]]);
@@ -217,6 +268,7 @@ try {
 
   compareDiscountPauses();
   compareThirdPrice(shopPrompt);
+  compareMissingReply(shopPrompt);
 
   // Measure the CLI's full prompt, including the final newline. No reply,
   // coverage, deferral or scoring label is passed to the prompt command.

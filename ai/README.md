@@ -410,6 +410,18 @@ node ai/propose.mjs ai/context.json --review "$folder/review.json" ai/reply.json
 
 Expect **What should a 502-cent order cost with 100% off?** Add `{"cents":502,"pct":100}` to `deferred` in the review copy and run again for `[]`. Remove only the entry for 501 cents. The same command now asks about 501 cents. [Compare both choices](#ask-at-a-third-price-or-wait) before deciding when you want a reminder.
 
+### What if the reply for 501 cents is missing?
+
+Keep [501 cents open](#reopen-one-of-three-prices) and leave its reply out of the command. The shop can still ask **How should the shop round half a cent when a 101-cent order is 50% off?**
+
+```sh
+node ai/propose.mjs ai/context.json --review "$folder/review.json" ai/reply.json "$folder/third.json" ai/rounding-reply.json
+```
+
+To wait, add `{"cents":101,"pct":50}` to `deferred` in the review copy and run again for `[]`. Copy `"$folder/reply.json"` to `"$folder/restored.json"`, change its `scenario` to `"restored"` and append `"$folder/restored.json"` to the command. The 501-cent question returns whether you paused rounding or left it open.
+
+The shop reviews only the replies you list. If you name a file it can’t read, the review stops with exit 1 and no question list.
+
 ## Inspect an existing app
 
 **Check the counts first.** In a [combined checkout](../docs/handoffs/README.md#check-all-three-together), choose a trusted specification, a target and a saved report for the same revision. Use synthetic or authorized, sanitized data only.
@@ -869,6 +881,17 @@ Two owners have paused the same two full discounts. A third price arrives. One w
 Waiting avoided two interruptions and left room for two wanted questions about rounding or no discount. It also missed four wanted reminders, twice in silence and twice by asking a different question.
 
 Later, [reopening one earlier price](#reopen-one-of-three-prices) brought back that exact question in all four batches. We scored the third price separately from this owner action. Reversing the replies changed nothing. The shop prompt stayed at 509 UTF-8 bytes including the final newline. Only the test sees the preferences. No model ran and the default stays the same.
+
+### Ask about rounding or wait?
+
+Run `node ai/evaluate.mjs` for four batches [missing a reply](#what-if-the-reply-for-501-cents-is-missing). In each, one fictional owner wants rounding, one wants quiet and one wants the full discount they reopened.
+
+| Choice | Wanted questions | Correct silences | Interruptions | Wrong question | Missed in silence |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Ask about rounding | 4 | 0 | 4 | 4 | 0 |
+| Pause rounding too | 0 | 4 | 0 | 0 | 8 |
+
+Neither choice could bring back the missing question. In a separate check, restoring the reply under a new name brought it back in all four batches with either choice. Only the test sees these preferences. The shop prompt stayed at 509 UTF-8 bytes including the final newline. No model ran. The owner still decides how to price the order.
 
 ## Ask a question without sharing the app
 
