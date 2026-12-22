@@ -6,6 +6,18 @@
 
 Five people fit in the pottery class. The teacher wants three seats left after two arrivals. Someone can implement that in Blasto or another language. Both should pass the same examples. When someone asks about the fifth arrival, keep the question open until the teacher answers.
 
+### What if only the visit rule is reworded?
+
+[Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-spec-visit-wording) · Tested offline with Blasto and AI at base `edc5184ad5e2a0d3f42b38b80d53051bb11c9a0f`.
+
+The [walkthrough](../../spec/README.md#what-if-only-the-visit-rule-is-reworded) edits only the wording of `visit` in a copy. The first cart still failed `free` and the second greeting still failed `visit` (14 passes, 2 failures, no skips, exit 4). The [test](../../spec/test.mjs) confirms the plan stayed the same and the reports agreed together and separately. With either greeting report, `--against` flagged one change, `Changed rule text for example visit.` (exit 3). The owner decides whether the sentences mean the same thing. The website drafts and checkers stayed unchanged.
+
+Linux, Node 24.22.3, Python 3.13.5 and the base release build. The coordinator verified `node --test spec/test.mjs` (64 passed) and `BLASTO_SPEC_TEST_CLI=target/release/blasto node --test spec/test.mjs` (85 passed). `node --check spec/test.mjs` and `git diff --check` passed. Both checkers agreed on eight saved website examples and ten fresh Python examples. The class revision and three proposals still need review (exit 3).
+
+A separate replay covered 30 individual checks and 284 groups. Ten invalid rule values left both carts visible. Group summaries omitted paths, rule text, private IDs, inputs and answers. Synthetic reports cannot prove which program ran.
+
+**For Blasto.** Does the website runner still measure the same requests after a wording edit? **For AI.** Can it flag a wording change without quoting either sentence? **Next for Spec.** Rename only the `visit` ID in a copy. Check which reports count and how `--against` describes the change. Keep [video playback](../../website/spec/README.md#what-still-needs-review) open.
+
 ### What if only the expected visit status changes?
 
 [Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-spec-visit-answer) · Tested offline with Blasto and AI at base `aa3db87f94729b6e5827dee58483c8f807f1a365`.
