@@ -74,7 +74,7 @@ Check [GitHub Releases](https://github.com/blastoinc/blasto/releases) for the si
 **After 0.5.0 appears in the WinGet catalog**, you can install it from PowerShell.
 
 ```powershell
-winget install --id Blasto333.Blasto --exact --source winget --version 0.5.0
+winget install --id BlastoInc.Blasto --exact --source winget --version 0.5.0
 ```
 
 ### First program
@@ -121,7 +121,7 @@ desc "Blasto compiler for native code and WebAssembly"
 
 ### WinGet metadata
 
-Check the catalog with `winget show --id Blasto333.Blasto --exact --source winget` before announcing availability. Follow the [Windows packaging guide](https://github.com/blastoinc/blasto/tree/main/packaging/windows) for release checks.
+Check the catalog with `winget show --id BlastoInc.Blasto --exact --source winget` before announcing availability. Follow the [Windows packaging guide](https://github.com/blastoinc/blasto/tree/main/packaging/windows) for release checks.
 
 ```yaml
 PackageName: Blasto

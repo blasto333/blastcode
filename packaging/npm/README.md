@@ -40,10 +40,10 @@ Run `blasto cart.blasto`. Change the quantity to `4` and run it again. The total
 
 ## Windows x64 without npm
 
-Check [GitHub Releases](https://github.com/blastoinc/blasto/releases) for the signed 0.5.0 MSI. If you prefer WinGet, check `winget show --id Blasto333.Blasto --exact --source winget` first. Once the catalog lists 0.5.0, run this command in PowerShell.
+Check [GitHub Releases](https://github.com/blastoinc/blasto/releases) for the signed 0.5.0 MSI. If you prefer WinGet, check `winget show --id BlastoInc.Blasto --exact --source winget` first. Once the catalog lists 0.5.0, run this command in PowerShell.
 
 ```powershell
-winget install --id Blasto333.Blasto --exact --source winget --version 0.5.0
+winget install --id BlastoInc.Blasto --exact --source winget --version 0.5.0
 ```
 
 Open a new terminal and run `blasto doctor`. Building programs requires Rust, the MSVC C++ build tools and the Windows SDK.

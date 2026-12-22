@@ -69,7 +69,7 @@ Install [Blasto 0.5.0](https://github.com/blastoinc/blasto/releases/tag/v0.5.0) 
 | Choose your setup | Where to start |
 | --- | --- |
 | Windows x64 · 0.5.0 | [Signed MSI](https://github.com/blastoinc/blasto/releases/download/v0.5.0/Blasto-0.5.0-x64.msi) · [Compiler ZIP](https://github.com/blastoinc/blasto/releases/download/v0.5.0/blasto-0.5.0-win32-x64.zip) · [Checksums](https://github.com/blastoinc/blasto/releases/download/v0.5.0/SHA256SUMS) |
-| WinGet · [in review](https://github.com/microsoft/winget-pkgs/pull/511276) | Use the MSI for now. Once the catalog lists 0.5.0, run `winget install --id Blasto333.Blasto --exact --source winget --version 0.5.0`. |
+| WinGet · [in review](https://github.com/microsoft/winget-pkgs/pull/511276) | Use the MSI for now. Once the catalog lists 0.5.0, run `winget install --id BlastoInc.Blasto --exact --source winget --version 0.5.0`. |
 | Package managers · 0.5.0 | [Cargo](#install-with-cargo) · [npm or Homebrew](#install-with-npm-or-homebrew) · [Docker](#run-with-docker) |
 | More downloads · 0.5.0 | [Linux x64](https://github.com/blastoinc/blasto/releases/download/v0.5.0/blasto-0.5.0-linux-x64.tar.gz) · [Mac with Apple silicon](https://github.com/blastoinc/blasto/releases/download/v0.5.0/blasto-0.5.0-darwin-arm64.tar.gz) · [Source](#install-from-source) |
 

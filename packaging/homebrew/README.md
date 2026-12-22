@@ -23,7 +23,7 @@ Check the installed version against the [formula on main](https://github.com/bla
 See the [Windows guide](../windows/README.md) for signed downloads and build tools. **After WinGet lists 0.5.0**, you can use PowerShell instead.
 
 ```powershell
-winget install --id Blasto333.Blasto --exact --source winget --version 0.5.0
+winget install --id BlastoInc.Blasto --exact --source winget --version 0.5.0
 ```
 
 ## Publish the tap

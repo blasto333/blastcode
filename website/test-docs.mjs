@@ -38,7 +38,7 @@ assert.equal(asset("docs/language.md"), full);
 assert.equal(asset("index.html").match(/<video\b/g)?.length, 1);
 assert.ok(asset("index.html").includes('preload="none" controls playsinline'));
 assert.ok(asset("index.html").includes('data-copy="winget"'));
-assert.ok(asset("index.html").includes('winget install --id Blasto333.Blasto --exact --source winget'));
+assert.ok(asset("index.html").includes('winget install --id BlastoInc.Blasto --exact --source winget'));
 for (const id of ["seat-count", "seat-request", "seat-check", "seat-pr", "seat-review"]) {
   assert.ok(asset("index.html").includes('aria-controls="' + id + '"'));
   assert.ok(asset("index.html").includes('<article id="' + id + '"'));

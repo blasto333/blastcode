@@ -20,12 +20,12 @@ Blasto 0.5.0 switches to TypeScript-style syntax. Before publishing, check the [
 
 ## Check the Windows installation
 
-After the GitHub release, verify the signed `Blasto-0.5.0-x64.msi` against the published `SHA256SUMS`. Check the catalog with `winget show --id Blasto333.Blasto --exact --source winget`.
+After the GitHub release, verify the signed `Blasto-0.5.0-x64.msi` against the published `SHA256SUMS`. Check the catalog with `winget show --id BlastoInc.Blasto --exact --source winget`.
 
 **Only after the catalog lists 0.5.0**, test installation in PowerShell on a clean Windows x64 machine.
 
 ```powershell
-winget install --id Blasto333.Blasto --exact --source winget --version 0.5.0
+winget install --id BlastoInc.Blasto --exact --source winget --version 0.5.0
 ```
 
 Open a new terminal and compare `blasto --version` with the catalog version.

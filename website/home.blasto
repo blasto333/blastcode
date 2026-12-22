@@ -493,7 +493,7 @@ test(commands("start", "Shell", "", "build && run", true) === `          <div cl
 `);
 
 function install_commands(cargo: string, npm: string, homebrew: string, docker: string): string {
-    const winget = "winget install --id Blasto333.Blasto --exact --source winget --version 0.5.0";
+    const winget = "winget install --id BlastoInc.Blasto --exact --source winget --version 0.5.0";
     const cargo_setup = ["cargo install blasto@", cargo, ` --locked
 blasto doctor
 blasto new hello

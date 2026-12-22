@@ -12,8 +12,8 @@ from urllib.request import Request, urlopen
 
 UPSTREAM = "/repos/microsoft/winget-pkgs"
 FORK = "/repos/blasto333/winget-pkgs"
-PACKAGE = "Blasto333.Blasto"
-PREFIX = "manifests/b/Blasto333/Blasto"
+PACKAGE = "BlastoInc.Blasto"
+PREFIX = "manifests/b/BlastoInc/Blasto"
 
 
 def api(path, body=None, *, optional=False):

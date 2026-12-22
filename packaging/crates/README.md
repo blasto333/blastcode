@@ -46,10 +46,10 @@ A program that adds one seat to every booking would pass this test. What if two 
 
 ## Windows x64
 
-Check [GitHub Releases](https://github.com/blastoinc/blasto/releases) for the signed 0.5.0 MSI. If you prefer WinGet, check `winget show --id Blasto333.Blasto --exact --source winget` first. Once the catalog lists 0.5.0, run this command in PowerShell.
+Check [GitHub Releases](https://github.com/blastoinc/blasto/releases) for the signed 0.5.0 MSI. If you prefer WinGet, check `winget show --id BlastoInc.Blasto --exact --source winget` first. Once the catalog lists 0.5.0, run this command in PowerShell.
 
 ```powershell
-winget install --id Blasto333.Blasto --exact --source winget --version 0.5.0
+winget install --id BlastoInc.Blasto --exact --source winget --version 0.5.0
 ```
 
 Open a new terminal and run `blasto doctor`. For native builds install Rust, MSVC C++ build tools and the Windows SDK.
