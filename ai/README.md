@@ -911,6 +911,8 @@ Run `node ai/evaluate.mjs` to [reopen two full discounts](#which-reopened-price-
 
 Changing one scenario ID switched the question in two batches. One went from 500 to 501 cents and the other from 835 to 820. Two owners gained the question they wanted and two lost it. Both runs gave **four wanted questions, six wrong questions and two interruptions** across the same 12 preferences.
 
+Keeping both names changed the first question in just **one of four** batches compared with the original replies. Adding `early` alongside `second` moved 501 cents ahead of 500. Adding `second` alongside `early` left 835 cents first. One owner gained their preferred question and one lost it. To put off 501 cents under both names, list `{"cents":501,"pct":100}` just once in `deferred`.
+
 Pausing either full discount left the other open. Pausing both still allowed rounding at the same price. Only the test saw the preferences. The shop prompt stayed at 509 UTF-8 bytes including the final newline. No model ran.
 
 ## Ask a question without sharing the app

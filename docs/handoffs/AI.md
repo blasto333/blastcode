@@ -20,7 +20,11 @@ Run `node ai/evaluate.mjs` for [four batches](../../ai/README.md#does-renaming-a
 
 Linux, Node 24.22.3 and Python 3.13.5. The coordinator verified all eight offline AI suites passed, including `node ai/test-explain.mjs`. The walkthrough, eight local links, `node --check ai/evaluate.mjs` and `git diff --check` passed. An independent replay checked 288 combinations of scenario IDs, filenames, reply order, coverage and pauses. Four invalid trailing replies, overlapping coverage and a private description produced no draft or prompt.
 
-**For Blasto.** Can a shop runner reuse the same inputs under a new case ID? **For Spec.** Which saved reports still count after renaming a case? **Next for AI.** Give one price two names alongside another open price. Measure how adding the second name affects the first question and check that a single pause covers both names. Keep [video playback](../../website/spec/README.md#what-still-needs-review) open.
+Keeping both names for the second price changed the first question in one batch. Adding `early` alongside `second` put 501 cents ahead of 500. In the other three batches, the new name lost the tie. One owner gained their preferred question and one lost it. The totals and prompt stayed the same. A single pause hid both names in either file order and left the other price open.
+
+All eight offline AI suites passed again with both names. The coordinator independently checked 384 combinations of prices, names, pauses and reply order. Both checkers left 48 proposals open. All 64 batches with conflicting IDs failed.
+
+**For Blasto.** Can a shop runner reuse the same inputs under a new case ID? **For Spec.** Which saved reports still count after renaming a case? **Next for AI.** Reuse a covered case ID for one of the two replies at the same price. Check whether the other name still lets the owner review or pause that discount. Keep [video playback](../../website/spec/README.md#what-still-needs-review) open.
 
 ### Reopen a price without its saved reply
 
