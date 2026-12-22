@@ -416,6 +416,30 @@ function main(): void {
 
 A list can hold 1,024 parts, including empty ones. If the text has too many parts, `list limit exceeded (1024 items)` also points to `split`. [Use a fallback](https://blasto.dev/docs/#split-text-into-a-list) to ask for a shorter list or a different separator.
 
+### Add a fruit name
+
+Add Plum to Apple and Pear. The list now has three names.
+
+```blasto
+function addPlum(saved: string): u32 {
+    let names: string[] = saved.split(",");
+    names.push("Plum");
+    return names.length;
+}
+
+function main(): void {
+    console.log(addPlum("Apple,Pear"));
+}
+```
+
+```output
+3
+```
+
+**Source preview after 0.5.0.** If the list already has 1,024 names, native and WASI command-line programs report `list limit exceeded (1024 items) in addPlum at line 3, column 11`. The column points to the `p` in `push`. Adding too much text also points there.
+
+When the list might be full, use [`if (names.tryPush("Plum"))`](https://blasto.dev/docs/#keep-the-list-after-a-failed-edit) with an `else` block. If the new name won't fit, the list stays unchanged.
+
 ### Pass a list to a function
 
 A $4 sandwich, a $3 drink and a $2 cookie cost $9. Use [the same function](https://github.com/blasto333/blasto/blob/main/examples/prices.blasto) for a different order by changing the list.

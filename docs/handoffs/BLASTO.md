@@ -8,6 +8,18 @@ Start from a real job. A teacher taps **Check in one** as each person arrives fo
 
 The goal is a general-purpose language that is easy for people and small models to write and check. Keep one TypeScript-style syntax in `.blasto`. A developer types `function`, `const`, `let`, `return` and `console.log`. Blasto checks the program and emits Rust, then Rust builds native code or WebAssembly. The app needs no AI. No JavaScript execution backend, Node runtime for the CLI, old syntax, alternate grammar, or compatibility switch. Use reviewed JavaScript only for host integration and development tools.
 
+### Add a fruit name
+
+[Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-blasto-push-source) · Local checks used Blasto, Spec and AI at `3587a37a74179e6435f67e2be4e21e9ca2689795` with only these Blasto changes.
+
+Adding Plum to [Apple and Pear](../language/syntax.md#add-a-fruit-name) gives three names. With 1,024 names, native and WASI commands report `list limit exceeded (1024 items) in addPlum at line 3, column 11`. That points to the `p` in `push`. The 1 MiB text limit also points to the failed addition. The compiler marks the strict call and the CLI hook recognizes the fixed text limit message. Neither message includes paths or inputs. WASI can add a trap trace. An earlier failure in `split` or the argument keeps its own location. A failed `tryPush` leaves the list unchanged.
+
+- Linux, Rust 1.88.0, Node 24.22.3 and Python 3.13.5. Passed `cargo build --release --locked --offline`, `cargo fmt --all -- --check`, `cargo clippy --release --locked --offline --all-targets -- -D warnings`, `git diff --check` and 177 release tests (92 frontend and web, 6 backend, 3 list guidance, 13 modules, 26 syntax edits, 4 text, 10 parallel map and 23 selected CLI tests).
+- Passed `python3 -I tests/syntax.py --blasto target/release/blasto` (31 programs on both targets and 65 rejections) and `node --check tests/functions.mjs`. The coordinator ran `node tests/streams.mjs target/release/blasto`, [the function tests](../../tests/functions.mjs) through the basket checks and `node website/build-docs.mjs` (16 chapters). Both Rattle test files passed (19 tests). The [checker](../../verification/rattle/check.py) rejected the previous hook and one extra byte. `python3 -I verification/rattle/check.py --machine --blasto target/release/blasto` matched the release rebuilds and Linux instructions. No AnTT proofs ran.
+- The guide printed `3` on both targets. Another 90 calls per target checked records, multiline calls, empty and Unicode text, both limits and guarded edits. Thirteen `check --json` results matched the base. So did four `test --release --json` reports per target, including a runtime failure. A temporary route appending a name gave byte-identical browser and Worker bundles. Each Wasm module passed 14 calls through `tests/wasi.mjs`. The generated adapters and full website suite did not run.
+
+**For AI.** Can a comparison show a corrected cart total alongside a skipped greeting? **For Spec.** If two sets of reports disagree on a visit, can a stale greeting leave the other failure visible? **Next for Blasto.** Replace Pear in Apple and Pear with `names.set(slot, "Plum")`. Slot 1 worked on both targets. Slot 2 still named `input.rs`. Point to `set` and keep the `trySet` fallback.
+
 ### Count fruit names
 
 [Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-blasto-split-names) · Local checks used Blasto, Spec and AI at `a87d2e3cf3cf34548ef1683c33aa74f628593981` with only these Blasto changes.

@@ -832,6 +832,49 @@ function main(separator: string): void {
     [[','.repeat(1024), ';', ',', '0', '1', 'true'], 0, 'Check the list'],
   ])
 
+  // A full list fails at push in the imported helper. A longer input fails at split.
+  source('private-fruit.blasto', `export function addPlum(saved: string): u32 {
+    let names: string[] = saved.split(",");
+    names.push("Plum");
+    return names.length;
+}`.replaceAll('\n', '\r\n'))
+  source('fruit.blasto', `import { addPlum } from "./private-fruit.blasto";
+function main(saved: string): void {
+    console.log(addPlum(saved));
+}`)
+  checkCalculation('fruit', [
+    [['Apple,Pear'], 0, '3'],
+    [['Pear,'.repeat(1022) + 'Apple'], 0, '1024'],
+    [['Pear,'.repeat(1023) + 'private-apple'], 1, 'list limit exceeded (1024 items) in addPlum at line 3, column 11'],
+    [['Pear,'.repeat(1024) + 'private-apple'], 1, 'list limit exceeded (1024 items) in addPlum at line 2, column 33'],
+    [[], 2, 'expected argument saved: string'],
+  ])
+
+  // Each push has its own location. Even a guarded update must evaluate its argument.
+  source('append.blasto', `function main(saved: string, copies: i64, guard: boolean): void {
+    let names: string[] = saved.split(",");
+    if (guard) {
+        if (names.tryPush("é".repeat(copies))) { console.log(names.length); }
+        else { console.log("Full ", names.length, " ", names[0]); }
+        return;
+    }
+    names.push("🍎"); names.push("é".repeat(copies));
+    console.log(names.length);
+}`)
+  checkCalculation('append', [
+    [[','.repeat(1021), '0', 'false'], 0, '1024'],
+    [[','.repeat(1022), '0', 'false'], 1, 'list limit exceeded (1024 items) in main at line 8, column 28'],
+    [[','.repeat(1023), '-1', 'false'], 1, 'list limit exceeded (1024 items) in main at line 8, column 11'],
+    [[','.repeat(1022), '-1', 'false'], 1, 'repeat needs a nonnegative count in main at line 8, column 37'],
+    [['', '524286', 'false'], 0, '3'],
+    [['', '524287', 'false'], 1, 'list text limit exceeded (1 MiB) in main at line 8, column 28'],
+    [['Plum', '524286', 'true'], 0, '2'],
+    [['Plum', '524287', 'true'], 0, 'Full 1 Plum'],
+    [['Plum' + ','.repeat(1023), '0', 'true'], 0, 'Full 1024 Plum'],
+    [[','.repeat(1023), '-1', 'true'], 1, 'repeat needs a nonnegative count in main at line 4, column 31'],
+    [[',', 'private-count', 'true'], 2, 'expected argument copies: i64'],
+  ])
+
   // A missing item can take a fallback. A checked subtraction fails first.
   source('private-shelf.blasto', `export function last(names: string[]): string {
     return names[names.length // - 10
