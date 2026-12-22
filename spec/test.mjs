@@ -832,6 +832,19 @@ test("all six restaurant reports keep failures separate beside the cart and gree
       .with(6, singleWebsiteCheck(4, rules[6])).with(7, singleWebsiteCheck(4, rules[7]));
     assert.deepEqual(wrong.map(item => item.failed), [[], [], ["unchecked"], [], [], [], ["pending"], ["two"]]);
 
+    // Swap the passing and failing confirmations. Restore each in isolation.
+    const confirmed = { ...table, target: first };
+    save(4, lost);
+    save(7, confirmed);
+    const swapped = wrong.with(4, singleWebsiteCheck(1, rules[4])).with(7, singleWebsiteCheck(1, rules[7]));
+    checkBothOrders(1, rules, swapped);
+    save(4, confirmed);
+    checkBothOrders(1, rules, swapped.with(4, wrong[4]));
+    save(4, lost);
+    save(7, lost);
+    checkBothOrders(1, rules, swapped.with(7, wrong[7]));
+    save(4, confirmed);
+
     // The stale link hides unchecked. The missing confirmations hide two, but pending still fails.
     const stale = structuredClone(link);
     stale.results.at(-1).inputs.verified = 0;

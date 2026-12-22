@@ -512,6 +512,38 @@ test("the selected restaurant target requires all three reports and ignores othe
   for (const [file, original] of builds) writeFileSync(file, original);
   const all = code => replay(code, folder, "--restaurant", "both");
   assert.deepEqual(all(0).checks, combined);
+
+  function change(file, id, actual) {
+    const report = JSON.parse(readFileSync(file, "utf8"));
+    report.results.find(row => row.id === id).actual = actual;
+    writeFileSync(file, JSON.stringify(report));
+  }
+
+  // The folder pins each target even when both files contain the same report.
+  const native = join(folder, "blasto-native.json");
+  const wasi = join(folder, "blasto-wasi.json");
+  const build = join(folder, "blasto-wasi-build.json");
+  change(build, "pending", 1);
+  change(wasi, "two", 0);
+  const confirmed = readFileSync(native);
+  copyFileSync(wasi, native);
+  writeFileSync(wasi, confirmed);
+  const swapped = all(1).checks;
+  assert.deepEqual(swapped.map(item => item.failed), [[], [], [], [], [], [], ["pending"], []]);
+  for (const i of [4, 7]) {
+    assert.equal(swapped[i].target, combined[i].target);
+    assert.equal(swapped[i].report, "invalid");
+    assert.deepEqual(swapped[i].skipped, ["none", "one", "two"]);
+  }
+  copyFileSync(native, wasi);
+  const restored = replay(4, folder, "--restaurant", "blasto-wasi").checks[4];
+  assert.deepEqual(restored.failed, ["two"]);
+  assert.deepEqual(all(1).checks, swapped.with(7, restored));
+  writeFileSync(native, confirmed);
+  assert.deepEqual(all(4).checks, swapped.with(7, restored).with(4, combined[4]));
+
+  writeFileSync(build, builds.get(build));
+  change(wasi, "two", 1);
   rmSync(join(folder, "blasto-native-reserve.json"));
   const missing = all(1);
   assert.deepEqual(missing.checks[2].skipped, combined[2].passed);
@@ -519,12 +551,7 @@ test("the selected restaurant target requires all three reports and ignores othe
 
   // Even without either native growth report, both confirmation checks still run.
   rmSync(join(folder, "blasto-native-build.json"));
-  for (const target of ["blasto-native", "blasto-wasi"]) {
-    const file = join(folder, target + ".json");
-    const lost = JSON.parse(readFileSync(file, "utf8"));
-    lost.results.find(row => row.id === "two").actual = 0;
-    writeFileSync(file, JSON.stringify(lost));
-  }
+  for (const file of [native, wasi]) change(file, "two", 0);
   const shared = all(1).checks;
   assert.deepEqual(shared[3].skipped, combined[3].passed);
   assert.deepEqual(shared.map(item => item.failed), [[], [], [], [], ["two"], [], [], ["two"]]);
