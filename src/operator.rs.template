@@ -13,7 +13,8 @@ fn blasto_operator_hook() {
             Some("absolute value exceeds i64") => "absolute value overflow",
             Some("Math.clamp needs low <= high") => "Math.clamp limits reversed",
             Some(problem @ ("list index out of bounds" | "string index out of bounds"
-                | "substr needs a nonnegative start and count")) => problem,
+                | "substr needs a nonnegative start and count"
+                | "repeat needs a nonnegative count")) => problem,
             Some(problem) if matches!(
                 problem.strip_prefix("invalid decimal or integer out of range for "),
                 Some("u8" | "u16" | "u32" | "u64" | "i8" | "i16" | "i32" | "i64")

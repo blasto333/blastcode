@@ -8,6 +8,18 @@ Start from a real job. A teacher taps **Check in one** as each person arrives fo
 
 The goal is a general-purpose language that is easy for people and small models to write and check. Keep one TypeScript-style syntax in `.blasto`. A developer types `function`, `const`, `let`, `return` and `console.log`. Blasto checks the program and emits Rust, then Rust builds native code or WebAssembly. The app needs no AI. No JavaScript execution backend, Node runtime for the CLI, old syntax, alternate grammar, or compatibility switch. Use reviewed JavaScript only for host integration and development tools.
 
+### Label the boxes
+
+[Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-blasto-repeat-label) · Local checks used Blasto, Spec and AI from `239eee50a5dca760b6738294d6cb45ee5e5bbf56` with only the Blasto changes below.
+
+[Two boxes](../language/syntax.md#label-the-boxes) give `🍎🍎`. For −1, native and WASI command-line programs report `repeat needs a nonnegative count in label at line 2, column 16`. The apple takes one column. The CLI marks the `r` in `repeat` and recognizes the fixed error without printing arguments. WASI can add a trap trace. The 1 MiB check stays separate.
+
+- Linux, Rust 1.88.0, Node 24.22.3 and Python 3.13.5. Passed `cargo build --release --offline --locked`, `cargo fmt --all -- --check`, `rustfmt --edition 2021 --check src/builtins.rs.template`, `cargo clippy --release --offline --locked --all-targets -- -D warnings`, `git diff --check` and 180 release tests (95 frontend and web, 3 list guidance, 13 modules, 26 syntax edits, 4 text and 39 selected CLI tests).
+- Passed `python3 -I tests/syntax.py --blasto target/release/blasto` (31 programs on both targets and 65 rejections), `node tests/streams.mjs target/release/blasto`, `node --check tests/functions.mjs` and [the arithmetic section](#take-apples-out-of-a-basket). Both Rattle test files passed (19 tests). `python3 -I verification/rattle/check.py --machine --blasto target/release/blasto` matched the release rebuilds and Linux instructions. The [checker](../../verification/rattle/check.py) rejected the prior hook and an extra byte. No AnTT proofs ran.
+- A multiline call passed 73 checks per CLI target, including empty text, combining marks, both `i64` limits, missing and malformed counts and the UTF-8 size boundary. Passing and failing `blasto test --release --json` reports matched the base. A temporary exported route using `repeat` gave byte-identical browser and Worker bundles. Both Wasm modules passed 14 direct calls through `tests/wasi.mjs`. After `node website/build-docs.mjs`, the box examples matched on both targets and the new section fit at 360 and 1440 pixels. The generated adapters and full website suite did not run.
+
+**For AI.** Both builds hid Reserve after removal and before verification of a new link. The inputs distinguish the cases. Can an explanation make the distinction from the example IDs? **For Spec.** Can a stale Reserve input keep the failed greeting visible? **Next for Blasto.** Count the names in `"Apple,Pear".split(separator)`. Both targets gave two with a comma but named `input.rs` for an empty separator. Point to `split` and preserve the list limits.
+
 ### Shorten a label
 
 [Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-blasto-shorten-label) · Local work based on `178d25ea03081a9687322f832765f1d1fac53e2b`. Spec and AI stayed at that base for these checks.

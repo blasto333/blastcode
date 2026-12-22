@@ -759,6 +759,38 @@ function main(name: string, start: i64, count: i64): void {
     [['Café', '4', '4', '0', '-1', 'false'], 1, 'substr needs a nonnegative start and count in main at line 4, column 29'],
   ])
 
+  // The apple takes four bytes but only one column in the imported helper.
+  source('private-label.blasto', `export function label(boxes: i64): string {
+    return "🍎".repeat(boxes);
+}`.replaceAll('\n', '\r\n'))
+  source('stickers.blasto', `import { label } from "./private-label.blasto";
+function main(boxes: i64): void {
+    console.log(label(boxes));
+}`)
+  checkCalculation('stickers', [
+    [['2'], 0, '🍎🍎'],
+    [['0'], 0, ''],
+    [['-1'], 1, 'repeat needs a nonnegative count in label at line 2, column 16'],
+    [[minimum], 1, 'repeat needs a nonnegative count in label at line 2, column 16'],
+    [[], 2, 'expected argument boxes: i64'],
+    [['private-count'], 2, 'expected argument boxes: i64'],
+    [['9223372036854775808'], 2, 'expected argument boxes: i64'],
+    [['-1', 'private-extra'], 2, 'unexpected extra argument'],
+  ])
+
+  // Evaluate the label and count before repeat, even when the label is empty.
+  source('copies.blasto', `function main(name: string, size: i64, pack: i64, copies: i64): void {
+    console.log(name.substr(0, size).repeat(2 / pack).repeat(copies));
+}`)
+  checkCalculation('copies', [
+    [['Café', '4', '2', '2'], 0, 'CaféCafé'],
+    [['', '0', '1', maximum], 0, ''],
+    [['private-label', '-1', '0', '-1'], 1, 'substr needs a nonnegative start and count in main at line 2, column 22'],
+    [['private-label', '1', '0', '-1'], 1, 'division by zero in main at line 2, column 47'],
+    [['private-label', '1', '-1', '-1'], 1, 'repeat needs a nonnegative count in main at line 2, column 38'],
+    [['', '0', '1', '-1'], 1, 'repeat needs a nonnegative count in main at line 2, column 55'],
+  ])
+
   // A missing item can take a fallback. A checked subtraction fails first.
   source('private-shelf.blasto', `export function last(names: string[]): string {
     return names[names.length // - 10
@@ -835,6 +867,8 @@ function main(n: u32, saved: string): void {
     ['Math.clamp(1, 0, read(n))', 52, 'type-mismatch'],
     ['"é".substr(n, 1)', 30, 'slice-positions'],
     ['"é".substr(1, read(n))', 49, 'type-mismatch'],
+    ['"é".repeat(n)', 30, 'slice-positions'],
+    ['"é".repeat(read(n))', 46, 'type-mismatch'],
     ['((n - 1) - 1)', 30, 'slice-positions'],
     ['read(n - 1)', 35, 'type-mismatch'],
     ['read(n + 1)', 35, 'type-mismatch'],

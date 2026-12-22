@@ -374,6 +374,26 @@ fé
 
 **Source preview after 0.5.0.** Try `shorten("Café", 2, -1)`. Native and WASI command-line programs report `substr needs a nonnegative start and count in shorten at line 2, column 17`. That points to the `s` in `substr`. A count of zero gives an empty result. To count back from the end, `"Café".slice(-2, 4)` returns `"fé"`.
 
+### Label the boxes
+
+Print one apple for each box. Two boxes need two apples.
+
+```blasto
+function label(boxes: i64): string {
+    return "🍎".repeat(boxes);
+}
+
+function main(): void {
+    console.log(label(2));
+}
+```
+
+```output
+🍎🍎
+```
+
+**Source preview after 0.5.0.** Try `label(-1)`. Native and WASI command-line programs report `repeat needs a nonnegative count in label at line 2, column 16`. That points to the `r` in `repeat`. Zero boxes give an empty string. The result must fit in 1 MiB of UTF-8 text.
+
 ### Pass a list to a function
 
 A $4 sandwich, a $3 drink and a $2 cookie cost $9. Use [the same function](https://github.com/blasto333/blasto/blob/main/examples/prices.blasto) for a different order by changing the list.

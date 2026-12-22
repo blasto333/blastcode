@@ -214,7 +214,7 @@ fn blasto_text_replace(value: String, old: String, new: String) -> String {
     out.push_str(&value[start..]);
     out
 }
-
+// __BLASTO_CLI_CALLER__
 fn blasto_text_repeat(value: String, times: i64) -> String {
     assert!(times >= 0, "repeat needs a nonnegative count");
     if value.is_empty() {
