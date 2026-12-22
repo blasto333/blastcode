@@ -14,6 +14,10 @@ In an earlier run on Linux with Python 3.12, 17 offline tests passed. These incl
 
 ## Follow one business rule from question to repair
 
+When a [reopened price had no saved reply](ai/README.md#what-if-the-reply-for-501-cents-is-missing) in the batch, [asking about rounding](ai/README.md#ask-about-rounding-or-wait) helped four fictional owners, interrupted four and gave four the wrong question. Waiting gave four correct silences and missed eight wanted questions. Restoring the reply under a new name brought back the exact question in all four batches with either choice. The shop prompt stayed at 509 UTF-8 bytes. No model ran or pricing decision changed.
+
+All eight offline AI suites passed over `edc5184`. A separate replay checked 252 combinations of pauses and reply order. Supplying an unreadable path stopped the entire review. Next, reopen two prices at once and check whether renaming a reply changes which question comes first.
+
 After two full discounts were paused, a [third price](ai/README.md#ask-at-a-third-price-or-wait) prompted four wanted reminders, two interruptions and two wrong questions across eight synthetic preferences. Pausing all three prices let the shop ask two wanted questions about other discounts. It missed four reminders, twice in silence and twice with the wrong question. Reopening one earlier price restored its question in all four batches.
 
 The [walkthrough](ai/README.md#reopen-one-of-three-prices) and 192 separate combinations of pauses and reply order passed over `aa3db87`. The shop prompt stayed at 509 UTF-8 bytes. Only the test sees the preferences. No model ran. The owner still decides when to reopen a price. Next, try a missing reply for that price.
