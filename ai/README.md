@@ -390,7 +390,7 @@ cp ai/reply.json ai/review.json "$folder/" || exit 1
 echo "$folder"
 ```
 
-In the reply copy, change `scenario` to `"second"` and `cents` to `501`. In the review copy, set `deferred` to `[{"cents":500,"pct":100}]`.
+In the reply copy, change `scenario` to `"second"` and `cents` inside `inputs` to `501`. In the review copy, set `deferred` to `[{"cents":500,"pct":100}]`.
 
 ```sh
 node ai/propose.mjs ai/context.json --review "$folder/review.json" ai/reply.json "$folder/reply.json"
@@ -399,6 +399,16 @@ node ai/propose.mjs ai/context.json --review "$folder/review.json" ai/reply.json
 Expect **What should a 501-cent order cost with 100% off?** To pause both, set `deferred` to `[{"cents":500,"pct":100},{"cents":501,"pct":100}]` in the copy. Run the same command for `[]`. Add `ai/rounding-reply.json` at the end and the shop can still ask about rounding.
 
 Each entry pauses one exact price and discount. To pause every full discount in a batch, list each distinct open pair with `pct` set to `100`. The [local list](#how-the-assistant-chooses) holds up to 64 pairs. A new price can still prompt a question. Remove an entry to reconsider it. Neither choice settles the [pricing rule](QUESTIONS.md#shop).
+
+### Reopen one of three prices
+
+Start with both full discounts [paused](#pause-one-price-or-both). In the same folder, make another copy of `ai/reply.json` called `third.json`. Set `scenario` to `"third"` and `cents` inside `inputs` to `502`.
+
+```sh
+node ai/propose.mjs ai/context.json --review "$folder/review.json" ai/reply.json "$folder/reply.json" "$folder/third.json"
+```
+
+Expect **What should a 502-cent order cost with 100% off?** Add `{"cents":502,"pct":100}` to `deferred` in the review copy and run again for `[]`. Remove only the entry for 501 cents. The same command now asks about 501 cents. [Compare both choices](#ask-at-a-third-price-or-wait) before deciding when you want a reminder.
 
 ## Inspect an existing app
 
@@ -846,6 +856,19 @@ In each of five more batches, two fictional owners get the same suggestions. One
 | Every listed price | 0 | 2 | 3 | 0 | 2 | 3 |
 
 An interruption (`noise`) means the owner wanted quiet. A wrong question (`lowerPriority`) means they wanted a different one. Pausing every listed price let two owners discuss rounding or no discount first. The same two questions displaced wanted reminders for two other owners. Reversing the replies changed no result. The shop prompt stayed at 509 UTF-8 bytes. Only the test sees the preferences. No model ran.
+
+### Ask at a third price or wait?
+
+Two owners have paused the same two full discounts. A third price arrives. One wants a reminder. The other wants quiet or a question about a different discount. Run `node ai/evaluate.mjs` to score four new pairs of fictional owners. Each pair gets the same saved replies.
+
+| Full discounts paused | Wanted reminders | Other wanted questions | Correct silences | Interruptions | Wrong question | Missed in silence |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| First two prices | 4 | 0 | 0 | 2 | 2 | 0 |
+| All three prices | 0 | 2 | 2 | 0 | 2 | 2 |
+
+Waiting avoided two interruptions and left room for two wanted questions about rounding or no discount. It also missed four wanted reminders, twice in silence and twice by asking a different question.
+
+Later, [reopening one earlier price](#reopen-one-of-three-prices) brought back that exact question in all four batches. We scored the third price separately from this owner action. Reversing the replies changed nothing. The shop prompt stayed at 509 UTF-8 bytes including the final newline. Only the test sees the preferences. No model ran and the default stays the same.
 
 ## Ask a question without sharing the app
 

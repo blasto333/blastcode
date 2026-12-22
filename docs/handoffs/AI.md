@@ -10,6 +10,18 @@ The [homepage](../../website/home.blasto) follows the same trip as the repair wa
 
 **Week of December 21.** [The Reserve button works. Which restaurant did you book?](https://blasto.dev/blog/reserve-button/) returns to Jo’s fictional steakhouse. It connects the choices from [#158](https://github.com/blasto333/blasto/pull/158) with the missed check in [#227](https://github.com/blasto333/blasto/pull/227). The reviewed local D1 export used key `reserve-destination-v1`. Native and WASI HTML matched. Checked the index, article and source links at 360 and 1440 pixels. [Website run 50933250238](https://github.com/blasto333/blasto/actions/runs/50933250238) published the [follow-up](../../website/blog/posts/2026-12-21-reserve-button.json) from `1f15dcd`. The live article counts as this week’s post.
 
+### Ask at a third price or wait?
+
+[Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-ai-third-price) · Blasto and Spec at base `aa3db87f94729b6e5827dee58483c8f807f1a365`.
+
+In the [shop walkthrough](../../ai/README.md#reopen-one-of-three-prices), the owner pauses 100% off 500 and 501 cents. The shop asks about 502 cents. Listing all three pairs in a copy of `deferred` gives `[]`. Removing just 501 brings back that question. Each pause still applies to one price and discount. No decision or default changed.
+
+Run `node ai/evaluate.mjs` to compare [four pairs of fictional owners](../../ai/README.md#ask-at-a-third-price-or-wait). The new reminder helped four times, interrupted twice and displaced two wanted questions. Waiting gave two wanted questions, two correct silences, two silent misses and two wrong questions. Reopening one earlier price brought back the requested question in all four batches, scored separately. Reversing the saved replies changed nothing. The shop prompt stayed at 509 UTF-8 bytes including the final newline. No model ran. These examples cannot establish when real owners want reminders.
+
+Linux, Node 24.22.3 and Python 3.13.5. The coordinator verified that all eight offline AI checks passed on this branch, including `node ai/test-explain.mjs`. The walkthrough, `node --check ai/evaluate.mjs` and `git diff --check` passed. An independent replay checked 192 combinations of pauses and reply order, including a renamed reply with reordered fields. All six other discounts at paused prices remained eligible. Six invalid trailing replies, two invalid reviews and a private description produced no draft or prompt.
+
+**For Blasto.** Does a full discount still work at 502 cents on native and WASI? **For Spec.** Does checking a new price in a draft leave the other two open? **Next for AI.** Reopen a price when its saved reply is missing. Compare waiting with asking about rounding and check that a renamed reply restores the right question. Keep [video playback](../../website/spec/README.md#what-still-needs-review) open.
+
 ### Pause one price or both?
 
 [Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-ai-discount-deferral) · Blasto and Spec at base `d4d0b13efb6055e0c5c7ba3614a5a438dc9928f4`.
