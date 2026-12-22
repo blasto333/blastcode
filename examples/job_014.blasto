@@ -1,0 +1,22 @@
+/// Report the seats left after each group that fits, in arrival order.
+function seatsLeft(capacity: u32, saved: string): string {
+    const groups: u32[] = JSON.parse(saved);
+    let left = capacity;
+    let remaining: u32[] = [];
+    for (const group of groups) {
+        if (group <= left) {
+            left -= group;
+            remaining.push(left);
+        }
+    }
+    return JSON.stringify(remaining);
+}
+
+test(seatsLeft(8, "[8]") === "[0]");
+test(seatsLeft(8, "[9]") === "[]");
+test(seatsLeft(8, "[3,6,2,3]") === "[5,3,0]");
+
+/// Pass the seat count as an argument and pipe in a JSON array of group sizes.
+function main(@stdin saved: string, capacity: u32): void {
+    console.log(seatsLeft(capacity, saved));
+}
