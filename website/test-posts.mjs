@@ -95,6 +95,16 @@ function checkArticle(cwd) {
   }
 
   const page = render(source);
+  assert.ok(!page.includes("post-resources"));
+  const foreman = readPosts(join(root, "website/blog/posts")).find(post => post.slug === "agent-foreman");
+  const args = [foreman.slug, foreman.day];
+  const article = runNative(foreman.source, args);
+  assert.equal(runWasi(foreman.source, args), article);
+  assert.ok(article.includes('<a href="https://foreman.blasto.dev/">Watch the demo</a>'));
+  assert.ok(article.includes('<a href="https://github.com/blasto333/agent-foreman">Read the setup guide</a>'));
+  const other = runNative(foreman.source, ["agent-foreman-notes", foreman.day]);
+  assert.ok(other.includes("https://foreman.blasto.dev"));
+  assert.doesNotMatch(other, /post-resources|href="https:\/\/(foreman\.blasto\.dev|github\.com\/blasto333\/agent-foreman)/);
   assert.ok(page.includes('rel="canonical" href="https://blasto.dev/blog/one-seat-left/"'));
   assert.ok(page.includes('<time datetime="2024-02-29">February 29, 2024</time>'));
   assert.ok(page.includes("<h1>" + rows[0].title + "</h1>"));
