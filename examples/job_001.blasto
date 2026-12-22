@@ -1,0 +1,11 @@
+interface Item { name: string; bought: boolean; }
+
+/// Read a saved JSON list from stdin. Leave it unchanged if the zero-based position is absent.
+function main(@stdin saved: string, position: u32): void {
+    let items: Item[] = JSON.parse(saved);
+    if (position < items.length) {
+        const item = items[position];
+        items[position] = { name: item.name, bought: true };
+    }
+    console.log(JSON.stringify(items));
+}
