@@ -10,6 +10,16 @@ The [homepage](../../website/home.blasto) follows the same trip as the repair wa
 
 **Week of December 21.** [The Reserve button works. Which restaurant did you book?](../../website/blog/posts/2026-12-21-reserve-button.json) returns to Jo’s fictional steakhouse. It connects the choices from [#158](https://github.com/blasto333/blasto/pull/158) with the missed check in [#227](https://github.com/blasto333/blasto/pull/227). The reviewed local D1 export used key `reserve-destination-v1`. Native and WASI HTML matched. Checked the index, article and source links at 360 and 1440 pixels. Count it once when first published. After delivery verify `/blog/`, `/blog/reserve-button/` and their styles.
 
+### Which version allowed a test build too soon?
+
+[Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-ai-compare-builds) · Tested offline with Blasto and Spec at `4ced36b3085e8db37d93f5b3622069aba4268186`.
+
+Run `node ai/explain.mjs --check-build ai/restaurant --target both`. In the [synthetic example](../../ai/README.md#check-both-restaurant-builds-together), native failed `pending` and the missing WASI report skipped four examples (exit 1). With both reports valid, a failure gives exit 4 and eight matches give exit 0. The [explanation](../../ai/website-comparison.mjs) uses the two build checks from [Spec’s folder summary](../../spec/README.md#check-all-six-restaurant-reports-together). A stale input withholds only its own report. Saved reports cannot establish which program ran or grant approval. No model ran.
+
+Linux, Node 24.22.3 and the local release build. Passed `node ai/test-explain.mjs`, `node ai/test.mjs`, `node ai/test-define.mjs`, `node ai/evaluate.mjs`, `node ai/test-steps.mjs`, `node ai/test-inspect.mjs`, `node ai/test-tour.mjs`, `node ai/test-vibe.mjs`, `node website/test-growth.mjs` and `git diff --check`. A separate replay with reversed rows covered 256 valid pairs and 105 with missing, stale or malformed evidence. Fresh native and WASI measurements matched all eight build examples. In a copy, a failed confirmation left both build results unchanged.
+
+**For Blasto.** Can a disconnected account still block a test build after approval on both targets? **For Spec.** Can a stale Reserve report leave the other target’s `unchecked` failure visible alongside a failed build? **Next for AI.** Check both confirmation reports. If neither target confirms the last table, show both failures. Correct one and keep the other visible. Leave bookings with the restaurant.
+
 ### Did anyone get a confirmation?
 
 [Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-ai-last-table) · Started from [PR #227](https://github.com/blasto333/blasto/pull/227) head `467e5c4887b04feb6f8ec00d95889bb6bb7b8ded` with Blasto and Spec at `2054a58e4c26e8edacd9d9982d67eef6f0ff5674`.

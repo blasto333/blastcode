@@ -15,7 +15,7 @@ function explain([path, ...args]) {
     "Usage: node ai/explain.mjs SPEC --target TARGET REPORT [SECOND_REPORT]\n" +
     "       node ai/explain.mjs --compare-cart FIRST_DIR SECOND_DIR\n" +
     "       node ai/explain.mjs --compare-tour DIR\n" +
-    "       node ai/explain.mjs --check-build DIR --target blasto-native|blasto-wasi\n" +
+    "       node ai/explain.mjs --check-build DIR --target blasto-native|blasto-wasi|both\n" +
     "       node ai/explain.mjs --check-reserve DIR --target blasto-native|blasto-wasi\n" +
     "       node ai/explain.mjs --check-confirmations DIR --target blasto-native|blasto-wasi");
   const spec = read(path, specLimit);
@@ -28,6 +28,7 @@ function explain([path, ...args]) {
 try {
   const result = explain(process.argv.slice(2));
   console.log(result.observations.join("\n"));
+  if (result.state === "invalid") process.exitCode = 1;
   if (result.state === "mismatch") process.exitCode = 4;
 } catch (error) {
   console.error(error.message);
