@@ -450,6 +450,51 @@ test("swapped POST and HEAD requests hide override but leave the free cart failu
   checkBothOrders(0, rules, [singleWebsiteCheck(0, browser), rejected]);
 });
 
+test("two Worker greeting reports keep a failed override visible when the other has stale requests", () => {
+  const sample = "website/greeting-results.json";
+  const first = read(sample);
+  const second = read(sample);
+  const worker = file => website("greeting", file, "blasto-worker");
+  first.results.find(row => row.id === "override").actual = 200;
+  const before = worker(write(first, "private-first.json"));
+  const after = worker(join(tmp, "private-second.json"));
+  const rules = [before, after];
+  const accepted = singleWebsiteCheck(4, before);
+  assert.deepEqual(accepted.failed, ["override"]);
+  assert.deepEqual(accepted.passed, ["visit", "post", "head"]);
+
+  // A stale request in the second report must hide even its earlier failed GET.
+  const { visit, post, head } = Object.fromEntries(second.results.map(row => [row.id, row]));
+  visit.actual = 503;
+  [post.inputs.request, head.inputs.request] = [head.inputs.request, post.inputs.request];
+  const save = report => writeFileSync(after[2], JSON.stringify(report));
+  for (const report of [
+    second,
+    { ...second, results: second.results.toReversed() },
+    { ...first, target: "blasto-browser" },
+    { ...first, results: first.results.with(-1, { ...first.results.at(-1), id: "private-id" }) },
+  ]) {
+    save(report);
+    const invalid = singleWebsiteCheck(1, after);
+    assert.deepEqual(invalid.skipped, ["visit", "override", "post", "head"]);
+    checkBothOrders(1, rules, [accepted, invalid]);
+  }
+
+  post.inputs.request = 3;
+  head.inputs.request = 4;
+  second.results.reverse();
+  save(second);
+  const unavailable = singleWebsiteCheck(4, after);
+  assert.deepEqual(unavailable.failed, ["visit"]);
+  checkBothOrders(4, rules, [accepted, unavailable]);
+  visit.actual = 200;
+  save(second);
+  const restored = singleWebsiteCheck(0, after);
+  checkBothOrders(4, rules, [accepted, restored]);
+  copyFileSync(join(here, sample), before[2]);
+  checkBothOrders(0, rules, [singleWebsiteCheck(0, before), restored]);
+});
+
 function checkTwoCarts(browserFailure) {
   const cart = file => website("cart", file, "blasto-browser");
   const sample = "website/cart-results.json";

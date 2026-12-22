@@ -99,6 +99,34 @@ target/release/blasto spec check website/spec/greeting.json --results "$work/gre
 
 Restore just the request numbers (`post` to 3 and `head` to 4) and check both reports together again. Now **`free` and `override` both fail** (exit 4). Restore `override` to 400 and only `free` fails (exit 4). Restore `free` to 0 and all eight pass (exit 0).
 
+### Which greeting report failed?
+
+Suppose one run let a visitor set the hour. A later run mixed up the POST and HEAD request numbers. You can still see the first mistake.
+
+Use `--also` to check the same draft twice. Both reports use `blasto-worker` and `--compare` requires two different targets. Read the two entries in command order. The summary leaves out file paths.
+
+```sh
+work=$(mktemp -d)
+cp spec/website/greeting-results.json "$work/first.json"
+cp spec/website/greeting-results.json "$work/second.json"
+```
+
+In `first.json`, set `actual` for `override` to 200. In `second.json`, set `actual` for `visit` to 503 to simulate an unavailable service. In that second copy, also set `inputs.request` to 4 for `post` and 3 for `head`.
+
+```sh
+target/release/blasto spec check website/spec/greeting.json --results "$work/first.json" --target blasto-worker \
+  --also website/spec/greeting.json --results "$work/second.json" --target blasto-worker
+```
+
+Run the command again after each change. The failed visit only appears once the second report has the right inputs.
+
+| Step | First report | Second report | Exit |
+| --- | --- | --- | --- |
+| Check the edited copies | 3 pass, `override` fails | 4 skipped | 1 |
+| Restore request 3 for `post` and 4 for `head` in the second copy | 3 pass, `override` fails | 3 pass, `visit` fails | 4 |
+| Restore 200 for `visit` in the second copy | 3 pass, `override` fails | 4 pass | 4 |
+| Restore 400 for `override` in the first copy | 4 pass | 4 pass | 0 |
+
 ## Check tour seats with the cart and greeting
 
 Three guests and a guide need four seats, even when the guide rides free. Try the [three tour bookings](../website/spec/README.md#check-the-tour-booking) alongside the eight examples above. Use Node 24 and the source build to replay the saved reports.

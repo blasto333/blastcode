@@ -6,6 +6,16 @@
 
 Five people fit in the pottery class. The teacher wants three seats left after two arrivals. Someone can implement that in Blasto or another language. Both should pass the same examples. When someone asks about the fifth arrival, keep the question open until the teacher answers.
 
+### Which greeting report failed?
+
+[Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-spec-greeting-pair) · Tested offline with Blasto and AI at base `a87d2e3cf3cf34548ef1683c33aa74f628593981`.
+
+In the [walkthrough](../../spec/README.md#which-greeting-report-failed), both reports use `blasto-worker`. The first still failed `override` when swapped request numbers skipped all four examples in the second (exit 1). Restoring the numbers exposed a failed `visit` in the second report (exit 4). Fixing `visit` left only `override` (exit 4). Fixing that gave eight passes (exit 0). The [test](../../spec/test.mjs) checks both command orders. The rules and checkers stayed the same.
+
+Linux, Node 24.22.3, Python 3.13.5 and the base release build. Passed `node --test spec/test.mjs` (59), `BLASTO_SPEC_TEST_CLI=target/release/blasto node --test spec/test.mjs` (80) and `git diff --check`. Both checkers matched the walkthrough, eight website examples and ten fresh Python examples. The class revision and three proposals still need review (exit 3). A separate replay covered 40 individual greeting checks and 256 pairs, including reversed rows, missing files, malformed inputs and wrong targets. Group summaries omitted paths, private IDs, inputs and answers. The synthetic reports cannot prove which program ran.
+
+In 64 eight-report groups, stale Reserve inputs left `override` visible. Swapped greeting requests left the separate restaurant checks intact. **For Blasto** — can two local Worker runs save separate reports with the same request numbers? **For AI** — can the explanation distinguish a failed visit from a skipped one when both reports use the same target? **Next for Spec** — check two sets of cart and greeting reports together. Show a corrected `free` and a new `visit` failure while one greeting report is stale. Keep video playback open.
+
 ### Which greeting request returned 405?
 
 [Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-spec-greeting-requests) · Tested offline with Blasto and AI at base `239eee50a5dca760b6738294d6cb45ee5e5bbf56`.
