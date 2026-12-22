@@ -1,7 +1,7 @@
 // Combined checkout only. These reports are synthetic, not evidence of a run.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { linkSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -278,6 +278,65 @@ function checkRestaurant() {
     };
     Object.assign(complete, correct);
     const prefix = target === "blasto-native" ? "Native · " : "WASI · ";
+    const compare = (status, first, second, expected) => {
+      const run = runCommand(status, cli, "--compare-restaurant", first, second, "--target", target);
+      assert.equal(run.stderr, "");
+      assert.equal(run.stdout, expected);
+    };
+    const linkPrefix = prefix + "Reserve · ";
+    const buildPrefix = prefix + "Test build · ";
+    const tablePrefix = prefix + "Confirmations · ";
+    const matched = "Both reports match the examples.\n";
+    const removed = " (removed) · The example showed Reserve after the link was removed.\n";
+    const before = saveReports({ [reserve]: earlyLink, [build]: earlyBuild, [table]: unconfirmed });
+    const after = {
+      [reserve]: { ...fixture("restaurant-next/blasto-native-reserve"), target },
+      [build]: { ...fixture("restaurant-next/blasto-native-build"), target },
+    };
+    after[reserve].results.reverse();
+    const fixed = line => line.replace("Failed", "Corrected").replace(" · ", " · Only the first report failed. ");
+    const corrected = linkPrefix + fixed(unchecked) + verify + buildPrefix + fixed(pending) + owner;
+    const changes = linkPrefix + "New failure" + removed + corrected;
+    const partial = changes + tablePrefix + "First report · " + missed +
+      tablePrefix + "Second report missing · " + tableSkip + booking;
+    compare(1, before, saveReports(after), partial);
+    if (target === "blasto-native") {
+      compare(1, fileURLToPath(new URL("restaurant/", import.meta.url)),
+        fileURLToPath(new URL("restaurant-next/", import.meta.url)), partial);
+    }
+    const current = saveReports({ ...after, [table]: unconfirmed });
+    compare(4, before, current, changes + tablePrefix + missed.replace("Failed", "Still failing") + booking);
+    compare(4, current, before, linkPrefix + fixed("Failed" + removed) +
+      linkPrefix + unchecked.replace("Failed", "New failure") + verify +
+      buildPrefix + pending.replace("Failed", "New failure") + owner +
+      tablePrefix + missed.replace("Failed", "Still failing") + booking);
+    compare(0, before, saveReports(correct), corrected + tablePrefix + fixed(missed) + booking);
+    const unrelated = { "cart-results.json": change(correct["cart-results.json"], { free: 1 }),
+      "greeting-results.json": undefined };
+    compare(0, saveReports(correct), saveReports({ ...correct, ...unrelated }), linkPrefix + matched + verify +
+      buildPrefix + matched + owner + tablePrefix + matched + booking);
+
+    // A wrong target hides even a valid-looking failure. Later failures stay visible.
+    const swapped = { ...earlyLink, target: target === "blasto-native" ? "blasto-wasi" : "blasto-native" };
+    compare(1, saveReports(correct), saveReports({ [reserve]: swapped, [build]: earlyBuild, [table]: unconfirmed }),
+      linkPrefix + "First report · " + reserveOK + linkPrefix + "Second report invalid · " + reserveSkip + verify +
+      buildPrefix + pending.replace("Failed", "New failure") + owner +
+      tablePrefix + missed.replace("Failed", "New failure") + booking);
+
+    const invalid = structuredClone(earlyLink);
+    invalid.results.at(-1).inputs.verified = 0;
+    const hiddenTable = structuredClone(unconfirmed);
+    hiddenTable.results.at(-1).id = secret;
+    const badFolder = saveReports({ [reserve]: invalid, [build]: unconfirmed, [table]: hiddenTable });
+    compare(1, badFolder, before,
+      linkPrefix + "First report invalid · " + reserveSkip + linkPrefix + "Second report · " + unchecked + verify +
+      buildPrefix + "First report invalid · " + buildSkip + buildPrefix + "Second report · " + pending + owner +
+      tablePrefix + "First report invalid · " + tableSkip + tablePrefix + "Second report · " + missed + booking);
+    compare(1, saveReports({}), badFolder,
+      linkPrefix + "First report missing · " + reserveSkip + linkPrefix + "Second report invalid · " + reserveSkip + verify +
+      buildPrefix + "First report missing · " + buildSkip + buildPrefix + "Second report invalid · " + buildSkip + owner +
+      tablePrefix + "First report missing · " + tableSkip + tablePrefix + "Second report invalid · " + tableSkip + booking);
+
     group(0, correct, target, prefix + "Reserve · " + reserveMatch +
       prefix + "Test build · " + buildMatch + prefix + "Confirmations · " + tableMatch);
     group(4, { [reserve]: earlyLink, [build]: earlyBuild, [table]: unconfirmed }, target,
@@ -352,6 +411,17 @@ function checkRestaurant() {
     invoke(1, flag, cwd, "--target", "blasto-native", secret);
   }
   invoke(1, "--check-restaurant", join(cwd, secret), "--target", "both");
+  const compare = (...args) => invoke(1, "--compare-restaurant", ...args);
+  compare(cwd, cwd + "/.", "--target", "blasto-native");
+  compare(cwd, join(cwd, secret), "--target", "blasto-native");
+  const left = saveReports(complete);
+  const right = saveReports({});
+  compare(left, right, "--target", "both");
+  compare(left, right, "--target", secret);
+  compare(left, right, "--target", "blasto-wasi", secret);
+  compare(cwd, "--target", "blasto-native");
+  linkSync(join(left, "blasto-native.json"), join(right, "blasto-native.json"));
+  compare(left, right, "--target", "blasto-native");
 
   const links = "Native · Reserve · " + reserveOK + "WASI · Reserve · " + reserveOK + verify;
   const builds = "Native · Test build · " + buildOK + "WASI · Test build · " + buildOK + owner;

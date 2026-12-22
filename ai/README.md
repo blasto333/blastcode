@@ -475,6 +475,33 @@ A missing or invalid report skips just its examples (exit 1). Replace `both` wit
 
 For [fresh measurements](../website/spec/README.md#save-the-restaurant-checks-too), use your own trusted folder in place of `ai/restaurant`. Leave it unchanged during the check. The explanation uses [one folder check](../spec/README.md#check-all-six-restaurant-reports-together) agreed by both Spec checkers. Cart and greeting results do not affect the restaurant’s exit code. The wording comes from this checkout and omits paths and raw values. No model runs. Reports cannot prove which app ran or settle any owner decision.
 
+### Compare two restaurant folders
+
+The second sample waits for the owner to check a new link. But it still shows **Reserve** after the link is removed. Did either request for the last table get a confirmation? The second folder has no confirmation report, so that question stays open.
+
+Try the [first](restaurant/) and [second](restaurant-next/) synthetic folders with Node 24 and a [local release build](../docs/handoffs/README.md#check-all-three-together). Choose one target for both folders.
+
+```sh
+node ai/explain.mjs --compare-restaurant ai/restaurant ai/restaurant-next --target blasto-native
+```
+
+```text
+Native · Reserve · New failure (removed) · The example showed Reserve after the link was removed.
+Native · Reserve · Corrected (unchecked) · Only the first report failed. The example showed Reserve before the owner verified the link.
+The owner must verify that the link opens the right restaurant on OpenTable.
+Native · Test build · Corrected (pending) · Only the first report failed. The example allowed a test build before the owner approved it.
+Only the owner can approve a real build.
+Native · Confirmations · First report · Failed (two) · Neither request for the last table got a confirmation.
+Native · Confirmations · Second report missing · Skipped all three confirmation examples. Check the report and target.
+The restaurant decides who gets the table.
+```
+
+The missing report gives exit 1. A stale input or wrong target marks that report invalid and also gives exit 1. A result from the other folder stays visible on its own. Only two complete reports for the same rule can show a correction or a new failure.
+
+In a copy of the second folder, add [the first confirmation report](restaurant/blasto-native.json) under its original name. Compare again. Both fail `two` and the second still fails `removed` (exit 4). In that copy, set `actual` to 1 for `two` and to 0 for `removed`. Now all eleven examples in the second folder match (exit 0).
+
+For [your own measurements](../website/spec/README.md#save-the-restaurant-checks-too), choose `blasto-native` or `blasto-wasi`. Keep two trusted folders with separate regular files unchanged during the check. Both [Spec checkers](../spec/README.md#check-all-six-restaurant-reports-together) must agree on each folder. The explanation omits paths and raw values. Cart and greeting results do not count. Folder order sets the direction of the comparison. Saved reports cannot establish when the app ran or who approved a change. No model runs.
+
 ### Did anyone get a confirmation?
 
 Two parties ask for the last table at the same dinner time. The [draft rule](../website/spec/steakhouse.json) calls for one confirmation in total. In this [synthetic report](restaurant/blasto-native.json), neither party got one. Try the source preview offline with Node 24 and a [local release build](../docs/handoffs/README.md#check-all-three-together).

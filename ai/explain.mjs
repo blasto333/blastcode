@@ -3,10 +3,11 @@ import { compare } from "./observations.mjs";
 import { specLimit } from "./spec-check.mjs";
 import { compareSteps } from "./steps.mjs";
 import {
-  checkBuild, checkConfirmations, checkReserve, checkRestaurant, compareCart, compareTour,
+  checkBuild, checkConfirmations, checkReserve, checkRestaurant, compareCart, compareRestaurant, compareTour,
 } from "./website-comparison.mjs";
 
 function explain([path, ...args]) {
+  if (path === "--compare-restaurant") return compareRestaurant(args);
   if (path === "--check-restaurant") return checkRestaurant(args);
   if (path === "--check-build") return checkBuild(args);
   if (path === "--check-reserve") return checkReserve(args);
@@ -18,6 +19,7 @@ function explain([path, ...args]) {
     "Usage: node ai/explain.mjs SPEC --target TARGET REPORT [SECOND_REPORT]\n" +
     "       node ai/explain.mjs --compare-cart FIRST_DIR SECOND_DIR\n" +
     "       node ai/explain.mjs --compare-tour DIR\n" +
+    "       node ai/explain.mjs --compare-restaurant FIRST_DIR SECOND_DIR --target blasto-native|blasto-wasi\n" +
     "       node ai/explain.mjs --check-restaurant DIR --target blasto-native|blasto-wasi|both\n" +
     "       node ai/explain.mjs --check-build DIR --target blasto-native|blasto-wasi|both\n" +
     "       node ai/explain.mjs --check-reserve DIR --target blasto-native|blasto-wasi|both\n" +

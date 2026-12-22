@@ -10,6 +10,24 @@ The [homepage](../../website/home.blasto) follows the same trip as the repair wa
 
 **Week of December 21.** [The Reserve button works. Which restaurant did you book?](https://blasto.dev/blog/reserve-button/) returns to Jo’s fictional steakhouse. It connects the choices from [#158](https://github.com/blasto333/blasto/pull/158) with the missed check in [#227](https://github.com/blasto333/blasto/pull/227). The reviewed local D1 export used key `reserve-destination-v1`. Native and WASI HTML matched. Checked the index, article and source links at 360 and 1440 pixels. [Website run 50933250238](https://github.com/blasto333/blasto/actions/runs/50933250238) published the [follow-up](../../website/blog/posts/2026-12-21-reserve-button.json) from `1f15dcd`. The live article counts as this week’s post.
 
+### What changed between restaurant checks?
+
+[Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-ai-compare-restaurant) · Blasto and Spec at base `a87d2e3cf3cf34548ef1683c33aa74f628593981`.
+
+Run `node ai/explain.mjs --compare-restaurant ai/restaurant ai/restaurant-next --target blasto-native`. In the [synthetic example](../../ai/README.md#compare-two-restaurant-folders), the second folder corrects `unchecked` and `pending` but fails `removed`. Its missing confirmation report leaves the first failure on `two` visible (exit 1). Restoring the first report in a copy shows that both fail `two` (exit 4). Correcting `removed` and `two` in that copy gives eleven matches (exit 0). The [explanation](../../ai/website-comparison.mjs) uses one [agreed summary](../../spec/README.md#check-all-six-restaurant-reports-together) per folder. Only the selected target’s restaurant reports count. The owner verifies the destination and approves builds. The restaurant assigns the table.
+
+Both Spec checkers agreed on the walkthrough and 128 separate groups of three synthetic restaurant reports. For each target, each report matched, failed every example, was missing or had a private ID in the final row. Reversed rows worked. Two groups matched, 14 failed and 112 skipped at least one report. The summaries omitted private text and paths.
+
+The comparison rejects a repeated device and inode pair across the folders and their selected reports. In a separate simulation with one hard link per file, an identical pair stopped the comparison before it called the checker stub. Changing the device or the inode reached the stub. No mounts were created.
+
+Linux, Node 24.22.3, Python 3.13.5 and the local release build. Passed `node ai/test-explain.mjs`, `node ai/test.mjs`, `node ai/test-define.mjs`, `node ai/evaluate.mjs`, `node ai/test-steps.mjs`, `node ai/test-inspect.mjs`, `node ai/test-tour.mjs`, `node ai/test-vibe.mjs`, `node website/test-growth.mjs`, `node website/test-steakhouse.mjs` and `git diff --check`. The comparison tests cover both folder orders and targets, invalid reports, aliases and private text. Saved reports cannot prove which program ran. The combined workstream and full website docs checks remain separate.
+
+The [question review](../../ai/evaluate.mjs) matched 11 of 12 development tasks and 10 of 12 separate synthetic tasks. The latter gave four wanted questions, six correct silences, one miss and one lower priority. The class, shop and catalog prompts used 463, 509 and 506 UTF-8 bytes including the final newline.
+
+In six fresh trials with `node ai/propose.mjs` and saved replies, a temporary [catalog review](../../ai/catalog-review.json) left item 2 open. A suggestion for it named `item-1` reused a covered ID and missed the question. Naming it `second` recovered the question, alone and alongside the first suggestion in either order. Deferring item 2 or suggesting covered item 3 under a new name gave two correct silences. Three more batches with a private field, stale revision or conflicting ID gave no output on stdout. No model ran or selection rule changed.
+
+**For Blasto.** Can a fresh test hide Reserve when a new link replaces one the owner already checked? **For Spec.** Does a skipped greeting leave the cart failure `free` visible in each folder? **Next for AI.** Explain two saved greeting reports alongside a failing cart. Distinguish a skipped `override` after swapped request numbers from an actual failure. Leave the video decision open.
+
 ### Which restaurant rules failed?
 
 [Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-ai-restaurant-rules) · Blasto and Spec at base `239eee50a5dca760b6738294d6cb45ee5e5bbf56`.

@@ -1,6 +1,9 @@
 // The labels and explanations come from this checkout, never from a report.
 import { spawnSync } from "node:child_process";
+import { lstatSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 import { requireThat } from "./context.mjs";
 
 const cart = {
@@ -49,13 +52,14 @@ export function compareTour(folders) {
 
 const build = {
   flag: "--check-build",
+  suffix: "-build.json",
   label: "Test build",
   operation: "website.steakhouse.test-build.v1",
   failures: new Map([
-    ["suggested", "Failed (suggested) · The example allowed a test build on a suggestion alone."],
-    ["disconnected", "Failed (disconnected) · The example allowed a test build without a connection."],
-    ["pending", "Failed (pending) · The example allowed a test build before the owner approved it."],
-    ["approved", "Failed (approved) · The example blocked an approved test build with a connected account."],
+    ["suggested", "The example allowed a test build on a suggestion alone."],
+    ["disconnected", "The example allowed a test build without a connection."],
+    ["pending", "The example allowed a test build before the owner approved it."],
+    ["approved", "The example blocked an approved test build with a connected account."],
   ]),
   match: "The report matches all four restaurant test build examples.",
   skipped: "Skipped all four test build examples. Check the report and target.",
@@ -65,13 +69,14 @@ const build = {
 
 const reserve = {
   flag: "--check-reserve",
+  suffix: "-reserve.json",
   label: "Reserve",
   operation: "website.steakhouse.reserve.v1",
   failures: new Map([
-    ["missing", "Failed (missing) · The example showed Reserve without a link."],
-    ["removed", "Failed (removed) · The example showed Reserve after the link was removed."],
-    ["unchecked", "Failed (unchecked) · The example showed Reserve before the owner verified the link."],
-    ["ready", "Failed (ready) · The example hid Reserve despite a verified link."],
+    ["missing", "The example showed Reserve without a link."],
+    ["removed", "The example showed Reserve after the link was removed."],
+    ["unchecked", "The example showed Reserve before the owner verified the link."],
+    ["ready", "The example hid Reserve despite a verified link."],
   ]),
   match: "The report matches all four Reserve examples.",
   skipped: "Skipped all four Reserve examples. Check the report and target.",
@@ -81,12 +86,13 @@ const reserve = {
 
 const confirmations = {
   flag: "--check-confirmations",
+  suffix: ".json",
   label: "Confirmations",
   operation: "website.steakhouse.confirmations.v1",
   failures: new Map([
-    ["none", "Failed (none) · The example confirmed a table without a request."],
-    ["one", "Failed (one) · The only request for the last table got no confirmation."],
-    ["two", "Failed (two) · Neither request for the last table got a confirmation."],
+    ["none", "The example confirmed a table without a request."],
+    ["one", "The only request for the last table got no confirmation."],
+    ["two", "Neither request for the last table got a confirmation."],
   ]),
   match: "The report matches all three examples for the last table.",
   skipped: "Skipped all three confirmation examples. Check the report and target.",
@@ -94,10 +100,12 @@ const confirmations = {
   unavailable: "Table confirmations skipped. Check the report, target and local Blasto release build.",
 };
 
+const restaurantRules = [reserve, build, confirmations];
+
 export function checkRestaurant(args) {
   return checkRestaurantReports({
     flag: "--check-restaurant",
-    rules: [reserve, build, confirmations],
+    rules: restaurantRules,
     unavailable: "Cannot check the restaurant. Check the reports folder, target and local Blasto release build.",
   }, args);
 }
@@ -124,35 +132,124 @@ function checkRestaurantReports(command, args) {
   requireThat(args.length === 3 && folder.trim() && !folder.startsWith("--") && flag === "--target" &&
     (both || restaurantTargets.has(target)),
     "Usage: node ai/explain.mjs " + command.flag + " DIR --target blasto-native|blasto-wasi|both");
-  // Read one agreed summary. Cart and greeting results don't affect the restaurant's exit code.
-  const { summary, status } = checkWebsite(["--reports", folder, "--restaurant", target], unavailable);
-  requireThat(summary?.version === 1 && Array.isArray(summary.checks) &&
-    summary.state === ({ 0: "examples-match", 1: "invalid", 4: "mismatch" })[status], unavailable);
   const targets = both ? [...restaurantTargets.keys()] : [target];
-
+  const reports = restaurantReports(folder, target, unavailable);
   const observations = [];
   let state = "examples-match";
   for (const rule of rules) {
-    const matches = summary.checks.filter(item => item?.operation === rule.operation);
-    requireThat(matches.length === targets.length, unavailable);
     for (const selected of targets) {
-      const report = matches.find(item => item.target === selected);
-      requireThat(report?.revision === 1, unavailable);
+      const report = reports(rule, selected);
       let prefix = both || grouped ? restaurantTargets.get(selected) + " · " : "";
       if (grouped) prefix += rule.label + " · ";
       // A single report keeps its original error. In a group, show the other results too.
-      if ((both || grouped) && report.report === "invalid") {
-        requireSkipped(report, rule.failures, status, unavailable);
-        observations.push(prefix + rule.skipped);
+      if (report.report === "invalid") {
+        requireThat(both || grouped, unavailable);
         state = "invalid";
-        continue;
+      } else if (report.failed.length && state !== "invalid") {
+        state = "mismatch";
       }
-      requireComplete(report, rule.failures, unavailable);
-      if (!report.failed.length) observations.push(prefix + rule.match);
+      observations.push(...describeReport(rule, report, prefix));
+    }
+    observations.push(rule.owner);
+  }
+  return { state, observations };
+}
+
+// Read one agreed summary. Cart and greeting results don't affect the restaurant's exit code.
+function restaurantReports(folder, target, unavailable) {
+  const { summary, status } = checkWebsite(["--reports", folder, "--restaurant", target], unavailable);
+  requireThat(summary?.version === 1 && Array.isArray(summary.checks) &&
+    summary.state === ({ 0: "examples-match", 1: "invalid", 4: "mismatch" })[status], unavailable);
+  return (rule, selected = target) => {
+    const matches = summary.checks.filter(item => item?.operation === rule.operation);
+    requireThat(matches.length === (target === "both" ? restaurantTargets.size : 1), unavailable);
+    const report = matches.find(item => item.target === selected);
+    requireThat(report?.revision === 1, unavailable);
+    if (report.report === "invalid") requireSkipped(report, rule.failures, status, unavailable);
+    else requireComplete(report, rule.failures, unavailable);
+    return report;
+  };
+}
+
+function describeReport(rule, report, prefix) {
+  if (report.report === "invalid") return [prefix + rule.skipped];
+  if (!report.failed.length) return [prefix + rule.match];
+  const lines = [];
+  for (const [id, message] of rule.failures) {
+    if (report.failed.includes(id)) lines.push(prefix + "Failed (" + id + ") · " + message);
+  }
+  return lines;
+}
+
+// Spec treats absent and malformed reports alike. Check only file metadata to
+// distinguish them, reject aliases and catch changes between folder checks.
+function restaurantFiles(folders, target, unavailable) {
+  try {
+    const seen = new Set();
+    function remember({ dev, ino }) {
+      const key = dev + "/" + ino;
+      requireThat(!seen.has(key), unavailable);
+      seen.add(key);
+      return key;
+    }
+    return folders.map(folder => {
+      const dir = lstatSync(folder, { bigint: true });
+      requireThat(dir.isDirectory(), unavailable);
+      const key = remember(dir);
+      const reports = restaurantRules.map(rule => {
+        const info = lstatSync(join(folder, target + rule.suffix), { bigint: true, throwIfNoEntry: false });
+        if (!info) return null;
+        requireThat(info.isFile() && info.nlink === 1n, unavailable);
+        // A single file can be mounted at another path without a second hard link.
+        remember(info);
+        const { dev, ino, size, mtimeNs, ctimeNs } = info;
+        return { dev, ino, size, mtimeNs, ctimeNs };
+      });
+      return { key, reports };
+    });
+  } catch {
+    throw Error(unavailable);
+  }
+}
+
+export function compareRestaurant(args) {
+  const [first, second, flag, target] = args;
+  requireThat(args.length === 4 && [first, second].every(path => path.trim() && !path.startsWith("--")) &&
+    flag === "--target" && restaurantTargets.has(target),
+    "Usage: node ai/explain.mjs --compare-restaurant FIRST_DIR SECOND_DIR --target blasto-native|blasto-wasi");
+  const unavailable = "Cannot compare the restaurant. Check both folders, target and local Blasto release build.";
+  const folders = [resolve(first), resolve(second)];
+  const files = restaurantFiles(folders, target, unavailable);
+  const reports = folders.map(folder => restaurantReports(folder, target, unavailable));
+  requireThat(isDeepStrictEqual(files, restaurantFiles(folders, target, unavailable)), unavailable);
+
+  const observations = [];
+  let state = "examples-match";
+  for (const [i, rule] of restaurantRules.entries()) {
+    const prefix = restaurantTargets.get(target) + " · " + rule.label + " · ";
+    const pair = reports.map(get => get(rule));
+    if (pair.some(report => report.report === "invalid")) {
+      state = "invalid";
+      // With no comparable result, keep the other report visible on its own.
+      for (const [side, report] of pair.entries()) {
+        const label = side === 0 ? "First report" : "Second report";
+        const missing = !files[side].reports[i];
+        requireThat(!missing || report.report === "invalid", unavailable);
+        const reason = missing ? " missing" : report.report === "invalid" ? " invalid" : "";
+        observations.push(...describeReport(rule, report, prefix + label + reason + " · "));
+      }
+    } else {
+      const [before, after] = pair.map(report => report.failed);
+      if (after.length && state !== "invalid") state = "mismatch";
+      if (!before.length && !after.length) observations.push(prefix + "Both reports match the examples.");
       for (const [id, message] of rule.failures) {
-        if (report.failed.includes(id)) observations.push(prefix + message);
+        const wasWrong = before.includes(id);
+        const nowWrong = after.includes(id);
+        if (!wasWrong && !nowWrong) continue;
+        const change = !wasWrong ? "New failure" : nowWrong ? "Still failing" : "Corrected";
+        const history = nowWrong ? "" : "Only the first report failed. ";
+        observations.push(prefix + change + " (" + id + ") · " + history + message);
       }
-      if (report.failed.length && state !== "invalid") state = "mismatch";
     }
     observations.push(rule.owner);
   }
