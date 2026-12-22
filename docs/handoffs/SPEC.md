@@ -6,6 +6,18 @@
 
 Five people fit in the pottery class. The teacher wants three seats left after two arrivals. Someone can implement that in Blasto or another language. Both should pass the same examples. When someone asks about the fifth arrival, keep the question open until the teacher answers.
 
+### Check two website runs together
+
+[Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-spec-website-sets) · Tested offline with Blasto and AI at base `3587a37a74179e6435f67e2be4e21e9ca2689795`.
+
+In the [walkthrough](../../spec/README.md#check-two-website-runs-together), `free` failed in the first cart and passed in the second. The second greeting failed `visit`. The stale first greeting skipped all four examples (exit 1). Only after restoring the first `head` request could we tell that `visit` had passed before (exit 4). Restoring the first cart left only `visit` (exit 4). Restoring the second greeting gave 16 passes (exit 0). The [test](../../spec/test.mjs) also checks that an invalid second cart hides the correction while both failures stay visible. The drafts and checkers stayed unchanged.
+
+Linux, Node 24.22.3, Python 3.13.5 and the base release build. The coordinator verified `node --test spec/test.mjs` (60 passed) and `BLASTO_SPEC_TEST_CLI=target/release/blasto node --test spec/test.mjs` (81 passed). `git diff --check` passed. Both checkers agreed on the walkthrough, eight saved website examples and ten fresh Python examples. The class revision and three proposals still need review (exit 3).
+
+A separate replay covered 36 individual checks and 400 groups, including all 24 command orders with a stale first greeting. It covered reversed rows, omitted reports, missing files, malformed inputs and wrong targets. Group summaries omitted paths, private IDs, inputs and answers. Synthetic reports cannot establish which programs ran.
+
+**For Blasto** — can two [fresh runs](../../website/spec/README.md#save-and-replay-eight-results) replay together without renaming files? **For AI** — can the explanation identify the cart correction while the first visit remains unchecked? **Next for Spec** — try a different greeting revision in a temporary copy. Check that old greeting reports are skipped, cart results stay visible and the draft still needs a separate `--against` review. Keep video playback open.
+
 ### Which greeting report failed?
 
 [Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-spec-greeting-pair) · Tested offline with Blasto and AI at base `a87d2e3cf3cf34548ef1683c33aa74f628593981`.

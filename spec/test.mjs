@@ -495,6 +495,51 @@ test("two Worker greeting reports keep a failed override visible when the other 
   checkBothOrders(0, rules, [singleWebsiteCheck(0, before), restored]);
 });
 
+test("two website runs show a corrected free item and a failed visit despite a stale first greeting", () => {
+  const cart = read("website/cart-results.json");
+  const greeting = read("website/greeting-results.json");
+  const firstCart = read("website/cart-results.json");
+  const firstGreeting = read("website/greeting-results.json");
+  firstCart.results.find(row => row.id === "free").actual = 1;
+  firstGreeting.results.find(row => row.id === "head").inputs.request = 3;
+  cart.results.reverse();
+  greeting.results.reverse();
+  greeting.results.find(row => row.id === "visit").actual = 503;
+
+  const cart1 = website("cart", write(firstCart, "private-first-cart.json"), "blasto-browser");
+  const greeting1 = website("greeting", write(firstGreeting, "private-first-greeting.json"), "blasto-worker");
+  const cart2 = website("cart", write(cart, "private-second-cart.json"), "blasto-browser");
+  const greeting2 = website("greeting", write(greeting, "private-second-greeting.json"), "blasto-worker");
+  const rules = [cart1, greeting1, cart2, greeting2];
+  const charged = singleWebsiteCheck(4, cart1);
+  const stale = singleWebsiteCheck(1, greeting1);
+  const corrected = singleWebsiteCheck(0, cart2);
+  const unavailable = singleWebsiteCheck(4, greeting2);
+  assert.deepEqual(charged.failed, ["free"]);
+  assert.ok(corrected.passed.includes("free"));
+  assert.deepEqual(stale.skipped, ["visit", "override", "post", "head"]);
+  assert.deepEqual(unavailable.failed, ["visit"]);
+  checkBothOrders(1, rules, [charged, stale, corrected, unavailable]);
+  assert.deepEqual(together(1, cart2, greeting2, cart1, greeting1), [corrected, unavailable, charged, stale]);
+
+  // An invalid second cart also withholds the correction. Both failures still count.
+  const malformed = structuredClone(cart);
+  malformed.results.at(-1).id = "private-id";
+  writeFileSync(cart2[2], JSON.stringify(malformed));
+  checkBothOrders(1, rules, [charged, stale, singleWebsiteCheck(1, cart2), unavailable]);
+  writeFileSync(cart2[2], JSON.stringify(cart));
+
+  // Only a valid first greeting can establish that visit passed before.
+  copyFileSync(join(here, "website/greeting-results.json"), greeting1[2]);
+  const available = singleWebsiteCheck(0, greeting1);
+  assert.ok(available.passed.includes("visit"));
+  checkBothOrders(4, rules, [charged, available, corrected, unavailable]);
+  copyFileSync(cart2[2], cart1[2]);
+  checkBothOrders(4, rules, [corrected, available, corrected, unavailable]);
+  copyFileSync(greeting1[2], greeting2[2]);
+  checkBothOrders(0, rules, [corrected, available, corrected, available]);
+});
+
 function checkTwoCarts(browserFailure) {
   const cart = file => website("cart", file, "blasto-browser");
   const sample = "website/cart-results.json";
