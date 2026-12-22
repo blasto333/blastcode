@@ -50,6 +50,57 @@ export function compareTour(folders) {
   return compare(tour, folders);
 }
 
+const websiteRules = [
+  {
+    label: "Browser cart",
+    filename: "cart-results.json",
+    operation: "website.cart.total.v1",
+    target: "blasto-browser",
+    failures: new Map([
+      ["three", "The total for three items was wrong."],
+      ["empty", "The cart charged for an empty order."],
+      ["free", "The cart charged for free items."],
+      ["four", "The total for four items was wrong."],
+    ]),
+    match: "All four totals match.",
+    skipped: "Skipped (three, empty, free, four) · Check the report and cart inputs.",
+  },
+  {
+    label: "Worker greeting",
+    filename: "greeting-results.json",
+    operation: "website.greeting.status.v1",
+    target: "blasto-worker",
+    failures: new Map([
+      ["visit", "A normal visit should return HTTP 200."],
+      ["override", "A request to set the hour should return HTTP 400."],
+      ["post", "A POST request should return HTTP 405."],
+      ["head", "A HEAD request should return HTTP 405."],
+    ]),
+    match: "All four responses match.",
+    skipped: "Skipped (visit, override, post, head) · Check the report and request numbers.",
+  },
+];
+
+// Check both sets independently. A skipped greeting says nothing about a fix or a regression.
+export function checkWebsiteFolders(folders) {
+  requireThat(folders.length === 2 && folders.every(path => path.trim() && !path.startsWith("--")),
+    "Usage: node ai/explain.mjs --check-website FIRST_DIR SECOND_DIR");
+  const unavailable = "Cannot check the cart and greeting. Check both folders and the local Blasto release build.";
+  const { reports } = checkedFolders(folders, websiteRules.map(rule => rule.filename), unavailable);
+  const observations = [];
+  let state = "examples-match";
+  for (const [side, get] of reports.entries()) {
+    const label = side === 0 ? "First" : "Second";
+    for (const rule of websiteRules) {
+      const report = get(rule);
+      if (report.report === "invalid") state = "invalid";
+      else if (report.failed.length && state !== "invalid") state = "mismatch";
+      observations.push(...describeReport(rule, report, label + " · " + rule.label + " · "));
+    }
+  }
+  return { state, observations };
+}
+
 const build = {
   flag: "--check-build",
   suffix: "-build.json",
@@ -133,7 +184,7 @@ function checkRestaurantReports(command, args) {
     (both || restaurantTargets.has(target)),
     "Usage: node ai/explain.mjs " + command.flag + " DIR --target blasto-native|blasto-wasi|both");
   const targets = both ? [...restaurantTargets.keys()] : [target];
-  const reports = restaurantReports(folder, target, unavailable);
+  const reports = folderReports(folder, unavailable, target);
   const observations = [];
   let state = "examples-match";
   for (const rule of rules) {
@@ -155,14 +206,16 @@ function checkRestaurantReports(command, args) {
   return { state, observations };
 }
 
-// Read one agreed summary. Cart and greeting results don't affect the restaurant's exit code.
-function restaurantReports(folder, target, unavailable) {
-  const { summary, status } = checkWebsite(["--reports", folder, "--restaurant", target], unavailable);
+// Without --restaurant, Spec leaves the restaurant examples skipped (partial on success).
+function folderReports(folder, unavailable, restaurant) {
+  const args = ["--reports", folder];
+  if (restaurant) args.push("--restaurant", restaurant);
+  const { summary, status } = checkWebsite(args, unavailable);
   requireThat(summary?.version === 1 && Array.isArray(summary.checks) &&
-    summary.state === ({ 0: "examples-match", 1: "invalid", 4: "mismatch" })[status], unavailable);
-  return (rule, selected = target) => {
+    summary.state === ({ 0: "examples-match", 1: "invalid", 2: "partial", 4: "mismatch" })[status], unavailable);
+  return (rule, selected = rule.target ?? restaurant) => {
     const matches = summary.checks.filter(item => item?.operation === rule.operation);
-    requireThat(matches.length === (target === "both" ? restaurantTargets.size : 1), unavailable);
+    requireThat(matches.length === (restaurant === "both" ? restaurantTargets.size : 1), unavailable);
     const report = matches.find(item => item.target === selected);
     requireThat(report?.revision === 1, unavailable);
     if (report.report === "invalid") requireSkipped(report, rule.failures, status, unavailable);
@@ -183,7 +236,7 @@ function describeReport(rule, report, prefix) {
 
 // Spec treats absent and malformed reports alike. Check only file metadata to
 // distinguish them, reject aliases and catch changes between folder checks.
-function restaurantFiles(folders, target, unavailable) {
+function reportFiles(folders, filenames, unavailable) {
   try {
     const seen = new Set();
     function remember({ dev, ino }) {
@@ -196,8 +249,8 @@ function restaurantFiles(folders, target, unavailable) {
       const dir = lstatSync(folder, { bigint: true });
       requireThat(dir.isDirectory(), unavailable);
       const key = remember(dir);
-      const reports = restaurantRules.map(rule => {
-        const info = lstatSync(join(folder, target + rule.suffix), { bigint: true, throwIfNoEntry: false });
+      const reports = filenames.map(filename => {
+        const info = lstatSync(join(folder, filename), { bigint: true, throwIfNoEntry: false });
         if (!info) return null;
         requireThat(info.isFile() && info.nlink === 1n, unavailable);
         // A single file can be mounted at another path without a second hard link.
@@ -212,16 +265,22 @@ function restaurantFiles(folders, target, unavailable) {
   }
 }
 
+function checkedFolders(paths, filenames, unavailable, restaurant) {
+  const folders = paths.map(path => resolve(path));
+  const files = reportFiles(folders, filenames, unavailable);
+  const reports = folders.map(folder => folderReports(folder, unavailable, restaurant));
+  requireThat(isDeepStrictEqual(files, reportFiles(folders, filenames, unavailable)), unavailable);
+  return { files, reports };
+}
+
 export function compareRestaurant(args) {
   const [first, second, flag, target] = args;
   requireThat(args.length === 4 && [first, second].every(path => path.trim() && !path.startsWith("--")) &&
     flag === "--target" && restaurantTargets.has(target),
     "Usage: node ai/explain.mjs --compare-restaurant FIRST_DIR SECOND_DIR --target blasto-native|blasto-wasi");
   const unavailable = "Cannot compare the restaurant. Check both folders, target and local Blasto release build.";
-  const folders = [resolve(first), resolve(second)];
-  const files = restaurantFiles(folders, target, unavailable);
-  const reports = folders.map(folder => restaurantReports(folder, target, unavailable));
-  requireThat(isDeepStrictEqual(files, restaurantFiles(folders, target, unavailable)), unavailable);
+  const names = restaurantRules.map(rule => target + rule.suffix);
+  const { files, reports } = checkedFolders([first, second], names, unavailable, target);
 
   const observations = [];
   let state = "examples-match";
@@ -262,7 +321,8 @@ function checkWebsite(args, unavailable) {
   const run = spawnSync(process.execPath, [checker, ...args], {
     env: {}, encoding: "utf8", timeout: 12000,
   });
-  requireThat(!run.error && !run.stderr && [0, 1, 4].includes(run.status), unavailable);
+  const partial = args[0] === "--reports" && args.length === 2 && run.status === 2;
+  requireThat(!run.error && !run.stderr && (partial || [0, 1, 4].includes(run.status)), unavailable);
   try {
     return { summary: JSON.parse(run.stdout), status: run.status };
   } catch {

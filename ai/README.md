@@ -451,6 +451,48 @@ Keep the explanation local. It contains decisions and observations. A report can
 
 For a [catalog migration](https://github.com/blasto333/blasto/blob/bb333bf8f6b07a632aebc7692d925f05a7e6dd86/spec/README.md#check-a-migration), `sqlite` also works for revision 1. Spec uses synthetic price history in memory. AI explains one target at a time. Use Spec’s `--compare` for two different targets. It flags either program giving a wrong answer, even when both make the same mistake.
 
+### Check two sets of carts and greetings
+
+The first cart charged for free items. The second greeting failed on a normal visit. Was that visit working before? A mix-up in the first report means we can’t tell yet.
+
+Try this source preview offline with Node 24 and a [local release build](../docs/handoffs/README.md#check-all-three-together). Make two copies of the [sample reports](../spec/website/).
+
+```sh
+first=$(mktemp -d)
+second=$(mktemp -d)
+cp spec/website/cart-results.json spec/website/greeting-results.json "$first/"
+cp spec/website/cart-results.json spec/website/greeting-results.json "$second/"
+```
+
+Edit only the copies.
+
+| Folder | File | Change |
+| --- | --- | --- |
+| First | `cart-results.json` | Set `actual` for `free` to 1. |
+| First | `greeting-results.json` | Set `actual` for `override` to 200. Swap the request numbers by setting `inputs.request` to 4 for `post` and 3 for `head`. |
+| Second | `greeting-results.json` | Set `actual` for `visit` to 503. |
+
+```sh
+node ai/explain.mjs --check-website "$first" "$second"
+```
+
+```text
+First · Browser cart · Failed (free) · The cart charged for free items.
+First · Worker greeting · Skipped (visit, override, post, head) · Check the report and request numbers.
+Second · Browser cart · All four totals match.
+Second · Worker greeting · Failed (visit) · A normal visit should return HTTP 200.
+```
+
+Both POST and HEAD still say 405. The [swapped requests](../spec/README.md#what-if-post-and-head-trade-places) make all four first greetings unreliable, even `override` (exit 1). Restore just those numbers to 3 for `post` and 4 for `head`. Run the command again. The second line changes to
+
+```text
+First · Worker greeting · Failed (override) · A request to set the hour should return HTTP 400.
+```
+
+Now `free`, `override` and `visit` all fail (exit 4). Restore the original files in the first folder and only the second `visit` fails (exit 4). Restore the second greeting too and all 16 examples match (exit 0).
+
+The labels follow the folder order. Only the browser cart and Worker greeting count. Both [Spec checkers](../spec/README.md#replay-reports-across-all-five-website-rules) must agree on each folder. A missing or invalid report skips just its four examples. The summary doesn’t give the cause. Keep trusted folders and separate regular files unchanged during the check. The explanation omits paths, inputs and reported values. It runs no model, cannot prove which app ran and leaves [video playback](../website/spec/README.md#what-still-needs-review) open for review.
+
 ### Check all three restaurant rules
 
 In the [sample reports](restaurant/), the native app showed Reserve too soon, allowed a test build before approval and missed the last table. The WASI reports are missing. Try this source preview offline with Node 24 and a [local release build](../docs/handoffs/README.md#check-all-three-together).
