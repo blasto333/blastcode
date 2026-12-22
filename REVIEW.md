@@ -14,6 +14,12 @@ In an earlier run on Linux with Python 3.12, 17 offline tests passed. These incl
 
 ## Follow one business rule from question to repair
 
+With [two full discounts open](ai/README.md#which-reopened-price-comes-first), changing one scenario ID switched the first question in two of four batches. Reversing the files changed none. The [same 12 synthetic preferences](ai/README.md#does-renaming-a-reply-help) gave four wanted questions, six wrong ones and two interruptions each time. Two owners gained their preferred question and two lost it. The shop prompt stayed at 509 UTF-8 bytes. No model ran and no owner decision or selection rule changed.
+
+All eight offline AI suites passed over `80176b3`. An independent replay checked 288 combinations of names, file order, coverage and pauses.
+
+Keeping both names for the second price changed the first question in one of four batches. One owner gained their preferred question and one lost it. One pause hid both names. An independent replay checked 384 combinations of prices, names, pauses and reply order. Next, check what happens when one of the names is already used by a covered example.
+
 When a [reopened price had no saved reply](ai/README.md#what-if-the-reply-for-501-cents-is-missing) in the batch, [asking about rounding](ai/README.md#ask-about-rounding-or-wait) helped four fictional owners, interrupted four and gave four the wrong question. Waiting gave four correct silences and missed eight wanted questions. Restoring the reply under a new name brought back the exact question in all four batches with either choice. The shop prompt stayed at 509 UTF-8 bytes. No model ran or pricing decision changed.
 
 All eight offline AI suites passed over `edc5184`. A separate replay checked 252 combinations of pauses and reply order. Supplying an unreadable path stopped the entire review. Next, reopen two prices at once and check whether renaming a reply changes which question comes first.
