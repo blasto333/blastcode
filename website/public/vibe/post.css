@@ -27,6 +27,8 @@
 }
 .post a:hover { text-decoration: underline }
 .post p + a { display: inline-block; margin-top: 14px; padding-block: 4px }
+.post-resources { flex-wrap: wrap; gap: 4px 20px; margin-top: 12px }
+.post-resources a { padding-block: 6px; text-decoration: underline }
 .post h1, .post h2 {
   font: 400 clamp(40px, 6vw, 70px)/1.04 Georgia, "Times New Roman", serif;
   letter-spacing: -.045em;

@@ -36,6 +36,18 @@ function source_link(pr: u32): string {
         html.template("See the work on GitHub #{{ pr }}"), `</a>`].join("");
 }
 
+// Keep destinations in the template. The article supplies plain text only.
+function resources(slug: string): string {
+    if (slug === "agent-foreman") {
+        return `
+        <nav class="post-resources" aria-label="Agent Foreman">
+          <a href="https://foreman.blasto.dev/">Watch the demo</a>
+          <a href="https://github.com/blasto333/agent-foreman">Read the setup guide</a>
+        </nav>`;
+    }
+    return "";
+}
+
 function opening(cover: PostRow, slug: string, day: string, label: string): string {
     const title = cover.title;
     const summary = cover.story;
@@ -70,7 +82,7 @@ function opening(cover: PostRow, slug: string, day: string, label: string): stri
         </div>
         `, html.template(`<h1>{{ title }}</h1>
         <p>{{ summary }}</p>`), `
-        `, source_link(cover.pr), `
+        `, source_link(cover.pr), resources(slug), `
       </header>`].join("");
 }
 
