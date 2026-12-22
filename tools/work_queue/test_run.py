@@ -322,7 +322,7 @@ class Controls(unittest.TestCase):
         source = Path(queue.__file__).read_text()
         self.assertIn('"--model", "gpt-6.3-astra"', source)
         self.assertIn('model_reasoning_effort="ultra"', source)
-        self.assertIn('service_tier="fast"', source)
+        self.assertNotIn('service_tier', source)
         self.assertIn('"HTTPS_PROXY"', source)
 
 if __name__ == "__main__":
