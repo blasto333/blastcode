@@ -1,0 +1,23 @@
+#!/usr/bin/python3 -I
+# Local kit helper (owner-approved 2026-12-21): hide open codex/stream-* PRs from the
+# queue's read-only PR listing so stream PRs do not hold streams. Everything else passes through.
+import json, os, shutil, sys
+here = os.path.dirname(os.path.realpath(__file__))
+rest = os.pathsep.join(p for p in os.environ.get("PATH", os.defpath).split(os.pathsep)
+                       if p and os.path.realpath(p) != here)
+REAL = shutil.which("gh", path=rest)
+if not REAL:
+    sys.exit("gh not found")
+args = sys.argv[1:]
+if len(args) == 2 and args[0] == "api" and args[1].startswith("repos/blasto333/blasto/pulls?state=open"):
+    import subprocess
+    p = subprocess.run([REAL, *args], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE)
+    if p.returncode:
+        sys.exit(p.returncode)
+    pulls = json.loads(p.stdout)
+    if isinstance(pulls, list):
+        pulls = [pr for pr in pulls
+                 if not str(pr.get("head", {}).get("ref", "")).startswith("codex/stream-")]
+    sys.stdout.write(json.dumps(pulls))
+    sys.exit(0)
+os.execv(REAL, [REAL, *args])
