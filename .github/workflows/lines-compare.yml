@@ -24,7 +24,7 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
       github.repository == 'blastoinc/blasto' && github.repository_id == '1502668050' &&
-      github.repository_owner_id == '2765230' && github.actor_id == '2765230' &&
+      github.repository_owner_id == '372207722' && github.actor_id == '2765230' &&
       github.actor == 'blasto333' && github.triggering_actor == 'blasto333' &&
       github.run_attempt == 1
     runs-on: ubuntu-24.04
@@ -54,7 +54,7 @@ jobs:
               (.id | tostring) == $id and (.workflow_id | tostring) == $wid and
               .path == (".github/workflows/" + $file) and .event == "workflow_dispatch" and
               .repository.id == 1502668050 and .head_repository.id == 1502668050 and
-              .repository.owner.id == 2765230 and .head_branch == "main" and .head_sha == env.GITHUB_SHA and
+              .repository.owner.id == 372207722 and .head_branch == "main" and .head_sha == env.GITHUB_SHA and
               .actor.id == 2765230 and .triggering_actor.id == 2765230 and
               .run_attempt == 1 and .status == "completed" and .conclusion == "success"'
             gh api "$api/runs/$run/attempts/1/jobs" | jq -e --arg job "$job" '

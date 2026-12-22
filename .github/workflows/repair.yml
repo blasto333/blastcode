@@ -40,7 +40,7 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' &&
       github.repository == 'blastoinc/blasto' && github.repository_id == '1502668050' &&
-      github.repository_owner_id == '2765230' && github.actor_id == '2765230' &&
+      github.repository_owner_id == '372207722' && github.actor_id == '2765230' &&
       github.actor == 'blasto333' && github.triggering_actor == 'blasto333' &&
       github.ref == 'refs/heads/main' && github.event.repository.visibility == 'public'
     runs-on: ubuntu-24.04
