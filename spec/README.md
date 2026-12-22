@@ -188,6 +188,21 @@ target/release/blasto spec check "$first/draft.json" --against website/spec/gree
 
 Expect `review-needed` and `Changed revision from 1 to 2.` (exit 3). Even a matching report for the new revision cannot approve it. Keep the old reports intact and measure again if the owner adopts the draft.
 
+### Does a wider request limit change which results count?
+
+Yes. Both greeting reports record a maximum request ID of 4. Raising that limit to 5 makes both reports stale, even though all four examples still fit.
+
+Use the [same copies](#which-results-count-after-a-greeting-revision). In `$first/draft.json`, put `revision` back to 1 and change `inputs.request.max` from 4 to 5. Leave the reports alone. Run the four checks together again. The first cart still fails `free` and the second passes it. All eight greetings are skipped (exit 1).
+
+Check one report on its own, then compare the draft with the original.
+
+```sh
+target/release/blasto spec check "$first/draft.json" --results "$first/greeting-results.json" --target blasto-worker
+target/release/blasto spec check "$first/draft.json" --against website/spec/greeting.json
+```
+
+The first command flags a difference in the report (exit 1). The second shows `Changed input request from 1 through 4 request_id to 1 through 5 request_id.` (exit 3). The [website test](../website/test-edge.mjs) still uses four fixed request IDs. The draft adds no fifth example. The owner decides whether to add one.
+
 ## Check tour seats with the cart and greeting
 
 Three guests and a guide need four seats, even when the guide rides free. Try the [three tour bookings](../website/spec/README.md#check-the-tour-booking) alongside the eight examples above. Use Node 24 and the source build to replay the saved reports.

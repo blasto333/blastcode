@@ -540,9 +540,9 @@ test("two website runs show a corrected free item and a failed visit despite a s
   checkBothOrders(0, rules, [corrected, available, corrected, available]);
 });
 
-test("a revised greeting skips both old reports but keeps both carts and still needs review", () => {
+function checkGreetingDraft(changes, message) {
   const baseline = "../website/spec/greeting.json";
-  const draft = write({ ...read(baseline), revision: 2 }, "private-draft.json");
+  const draft = write({ ...read(baseline), ...changes }, "private-draft.json");
   const cart = read("website/cart-results.json");
   cart.results.find(row => row.id === "free").actual = 1;
   const cart1 = website("cart", write(cart, "private-first-cart.json"), "blasto-browser");
@@ -565,26 +565,38 @@ test("a revised greeting skips both old reports but keeps both carts and still n
   assert.deepEqual(unavailable.failed, ["visit"]);
   checkBothOrders(4, [cart1, before, cart2, after], [charged, available, corrected, unavailable]);
 
-  // Only the draft revision changed. Neither old greeting counts, even the one that passed.
+  // Neither old greeting counts against the draft, even the one that passed.
   const first = worker(draft, sample);
   const last = worker(draft, file);
   const skipped = singleWebsiteCheck(1, first);
-  assert.equal(skipped.revision, 2);
+  assert.equal(skipped.revision, changes.revision ?? 1);
   assert.deepEqual(skipped.skipped, ["visit", "override", "post", "head"]);
   assert.deepEqual(singleWebsiteCheck(1, last), skipped);
   checkBothOrders(1, [cart1, first, cart2, last], [charged, skipped, corrected, skipped]);
   checkBothOrders(1, [cart1, first, cart2, after], [charged, skipped, corrected, unavailable]);
 
-  const review = { state: "review-needed", changes: ["Changed revision from 1 to 2."] };
+  const review = { state: "review-needed", changes: [message] };
   assert.deepEqual(run(3, draft, "--against", baseline), review);
-  const current = { ...read(sample), revision: 2 };
+  const current = { ...read(sample), ...changes };
   const matching = worker(draft, write(current, "private-current.json"));
   const passed = singleWebsiteCheck(0, matching);
+  checkBothOrders(1, [cart1, matching, cart2, last], [charged, passed, corrected, skipped]);
   assert.deepEqual(run(3, ...matching, "--against", baseline), review);
+  assert.deepEqual(run(3, draft, "--against", baseline, "--plan"), { state: "review-needed" });
   current.results.at(-1).id = "private-id";
   const invalid = worker(draft, write(current, "private-invalid.json"));
   assert.deepEqual(singleWebsiteCheck(1, invalid), skipped);
   checkBothOrders(1, [cart1, invalid, cart2, matching], [charged, skipped, corrected, passed]);
+}
+
+test("a revised greeting skips both old reports but keeps both carts and still needs review", () => {
+  checkGreetingDraft({ revision: 2 }, "Changed revision from 1 to 2.");
+});
+
+test("a wider request limit skips both greetings at the same revision and still needs review", () => {
+  const { inputs } = read("../website/spec/greeting.json");
+  inputs.request.max = 5;
+  checkGreetingDraft({ inputs }, "Changed input request from 1 through 4 request_id to 1 through 5 request_id.");
 });
 
 function checkTwoCarts(browserFailure) {
