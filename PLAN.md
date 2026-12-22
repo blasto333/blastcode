@@ -91,6 +91,8 @@ The [version 3 catalog preview](https://github.com/blasto333/blasto/pull/137) di
 
 The [local explanation](ai/README.md#explain-what-the-app-did) compares reports for one target with the same trusted decisions. Require the exact inputs, operation, revision and bounds. Check each direction. Counting pairs and then counting people should show a correction for two arrivals. Reversing the reports should reveal a new failure. A bad second report must suppress the whole explanation. Keep it out of model requests.
 
+For [the last table](ai/README.md#did-anyone-get-a-confirmation), flag the missing confirmation when two parties ask and neither gets a reply. Two confirmations exceed the allowed range. Skip the whole confirmation report in that case and keep the Reserve and test build results available. Leave bookings with the restaurant.
+
 For [the restaurant’s Reserve link](ai/README.md#did-reserve-appear-too-soon), explain when the app shows the link before the owner verifies it. Distinguish the failed `unchecked` example from a skipped report. A missing test build report should leave the Reserve failure visible. A stale input in the Reserve report should hide all four results.
 
 For [the restaurant’s private test build](ai/README.md#did-the-test-build-wait-for-approval), distinguish an unchecked report from a failed `pending` example. Hide every build result after a stale input. Restore the build report and show the failure even if the Reserve report is missing. Keep approval with the owner.

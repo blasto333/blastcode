@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "operation": "website.steakhouse.confirmations.v1",
+  "revision": 1,
+  "target": "blasto-native",
+  "inputs": {
+    "requests": { "min": 0, "max": 2, "unit": "requests" }
+  },
+  "output": { "min": 0, "max": 1, "unit": "confirmations" },
+  "results": [
+    { "id": "none", "inputs": { "requests": 0 }, "actual": 0 },
+    { "id": "one", "inputs": { "requests": 1 }, "actual": 1 },
+    { "id": "two", "inputs": { "requests": 2 }, "actual": 0 }
+  ]
+}

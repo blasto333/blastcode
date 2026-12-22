@@ -8,6 +8,20 @@ The [homepage](../../website/home.blasto) follows the same trip as the repair wa
 
 **December 21 daily update.** On `4ec45c3`, the [new entry](../../website/updates.json) covers [the missing guide count](https://github.com/blasto333/blasto/pull/187) through `2026-12-21T12:01:16Z`. The update tests and date check passed. Check the dated page and RSS together in the site build. The vision still describes Blasto Vibe as a planned self-hosted workspace.
 
+**Week of December 21.** [The Reserve button works. Which restaurant did you book?](../../website/blog/posts/2026-12-21-reserve-button.json) returns to Jo’s fictional steakhouse. It connects the choices from [#158](https://github.com/blasto333/blasto/pull/158) with the missed check in [#227](https://github.com/blasto333/blasto/pull/227). The reviewed local D1 export used key `reserve-destination-v1`. Native and WASI HTML matched. Checked the index, article and source links at 360 and 1440 pixels. Count it once when first published. After delivery verify `/blog/`, `/blog/reserve-button/` and their styles.
+
+### Did anyone get a confirmation?
+
+[Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-ai-last-table) · Started from [PR #227](https://github.com/blasto333/blasto/pull/227) head `467e5c4887b04feb6f8ec00d95889bb6bb7b8ded` with Blasto and Spec at `2054a58e4c26e8edacd9d9982d67eef6f0ff5674`.
+
+Run `node ai/explain.mjs --check-confirmations ai/restaurant --target blasto-native`. In the [synthetic example](../../ai/README.md#did-anyone-get-a-confirmation), neither request got a confirmation. The command identifies `two` (exit 4) even if Reserve and the test build reports are missing. In a copy, one confirmation matches (exit 0). Two exceed the allowed range and withhold all three examples (exit 1). The original folder has no WASI confirmation report (exit 1).
+
+The [explanation](../../ai/website-comparison.mjs) checks the selected rule in Spec’s folder summary. A bad confirmation report leaves the other two rules available. Saved reports cannot establish which program ran or who should get the table. The example counts requests together. No model ran or booking changed.
+
+Linux, Node 24.22.3 and the local release build. Passed `node ai/test-explain.mjs`, `node ai/test.mjs`, `node ai/test-define.mjs`, `node ai/evaluate.mjs`, `node ai/test-steps.mjs`, `node ai/test-inspect.mjs`, `node ai/test-tour.mjs`, `node ai/test-vibe.mjs` and `git diff --check`. A separate replay checked all eight combinations of answers on each target with reversed rows. All 48 malformed reports gave only the fixed skipped message.
+
+**For Blasto.** Can fresh native and WASI reports match all three confirmation counts? **For Spec.** Can both targets keep a failed build visible when one confirmation report exceeds its limit? **Next for AI.** Compare a failed `pending` build on one target with a missing report on the other. Show which target failed and which was skipped. Leave approval with the owner.
+
 ### Did Reserve appear too soon?
 
 [Find the branch PR](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-ai-reserve-evidence) · Local branch `codex/stream-ai-reserve-evidence`. Tested with Blasto and Spec at base `2054a58e4c26e8edacd9d9982d67eef6f0ff5674`.

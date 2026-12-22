@@ -10,6 +10,10 @@ In an earlier run on Linux with Python 3.12, 17 offline tests passed. These incl
 
 ## Follow one business rule from question to repair
 
+The [Reserve button story](website/blog/posts/2026-12-21-reserve-button.json) asks whether the booking link goes to the right restaurant. Blasto can test whether the button waited for the owner’s check. The owner still has to open the link. The local D1 round trip preserved the document byte for byte, and native and WASI rendered the same page. The blog index and article fit phone and desktop widths.
+
+In the [last table example](ai/README.md#did-anyone-get-a-confirmation), two requests got no confirmation. The offline explanation identified `two` even when both other restaurant reports were missing. Two confirmations withheld the entire report, including an earlier failure. The Reserve and test build failures stayed visible. All eight AI suites passed on the local change over `467e5c4`. A separate replay covered 16 combinations across native and WASI and rejected 48 invalid reports without exposing private text. No model ran or booking changed.
+
 On `2054a58`, the [Reserve example](ai/README.md#did-reserve-appear-too-soon) showed the link before the owner verified it. The explanation identifies the failed `unchecked` example even when the test build report is missing. A missing or stale Reserve report skips all four examples. Both restaurant commands use the same checks on Spec’s results. All eight offline AI suites passed. A separate replay covered 32 combinations across native and WASI and withheld all 34 malformed reports. No model ran or link opened.
 
 The [restaurant test build](ai/README.md#did-the-test-build-wait-for-approval) failed `pending` when a sample allowed a build before owner approval. A missing Reserve report left that failure visible. A stale input in the build report made the whole build unchecked. The explanation uses Spec’s checked IDs and fixed wording. All eight offline AI suites passed. A separate check covered 32 combinations across native and WASI and withheld all 24 malformed cases. No model ran or approval changed.

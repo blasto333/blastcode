@@ -1,0 +1,27 @@
+[
+  {
+    "title": "The Reserve button works. Which restaurant did you book?",
+    "story": "Imagine tapping Reserve on Alder & Ember’s website. OpenTable loads, you pick Friday at seven, and the confirmation names a different steakhouse. Every click worked. The restaurant still lost your booking.",
+    "pr": 158
+  },
+  {
+    "title": "One question before the button goes live",
+    "story": "Jo, the owner in our fictional story, wants to take reservations online. A developer could show the button as soon as someone pastes a link. Jo needs one more step. She opens that link, checks the restaurant name and address, and only then lets guests use it.",
+    "pr": 158
+  },
+  {
+    "title": "What happens when the link changes?",
+    "story": "Try “Would you show Reserve?” in our first story. Pick “Link added” and the site keeps the phone number. Pick “Link verified” and guests can continue to OpenTable. Now choose “No link.” The phone number is back. If Jo replaces the link, she needs to check the new destination too.",
+    "pr": 158
+  },
+  {
+    "title": "Catch the mistake before a guest does",
+    "story": "We gave Blasto AI a sample report where the button appeared too early. It pointed to the missed check. When we took away the report, it said the examples were skipped. One result tells a developer to fix the button. The other tells them to rerun the test. You can try both cases offline in the source preview linked below.",
+    "pr": 227
+  },
+  {
+    "title": "Jo still checks the address",
+    "story": "Blasto Spec can check whether the site respected Jo’s decision. The offline test never opens OpenTable, so it can’t tell which restaurant is at the other end. That’s the question to ask the owner each time the link changes.",
+    "pr": 227
+  }
+]
