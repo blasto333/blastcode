@@ -8,6 +8,18 @@ Start from a real job. A teacher taps **Check in one** as each person arrives fo
 
 The goal is a general-purpose language that is easy for people and small models to write and check. Keep one TypeScript-style syntax in `.blasto`. A developer types `function`, `const`, `let`, `return` and `console.log`. Blasto checks the program and emits Rust, then Rust builds native code or WebAssembly. The app needs no AI. No JavaScript execution backend, Node runtime for the CLI, old syntax, alternate grammar, or compatibility switch. Use reviewed JavaScript only for host integration and development tools.
 
+### Replace the dividers in a fruit list
+
+[Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-blasto-replace-source) · Tested offline with Spec and AI at base `80176b313053b89774f6eabb0613bda3841f0387`.
+
+[The fruit list](../language/syntax.md#replace-the-dividers-in-a-fruit-list) prints `Apple, Pear, Plum`. Replacing 524,288 bars with a comma and space fills 1 MiB. One extra byte now reports `text result exceeds 1 MiB in fruitList at line 2, column 18` on native and WASI. The column marks `replaceAll`. Earlier failures in the original text, search or replacement keep their own locations. WASI can append a trap trace.
+
+- Linux, Rust 1.88.0, Node 24.22.3 and Python 3.13.5. Passed the locked offline release build, formatting, Clippy with `--all-targets -- -D warnings`, 210 selected release tests, `node --check tests/functions.mjs` and `git diff --check`. Syntax passed 31 programs on both targets and 65 rejections.
+- All 14 new [function cases](../../tests/functions.mjs) passed on each target. All 51 `check --json` results matched the base. Worker doctor passed. A temporary Rust test reproduced identical browser and Worker Rust, metadata and raw WebAssembly. Each module passed 14 calls per build through `tests/wasi.mjs`. Generated adapters stayed untested.
+- The coordinator checked 66 more cases per target, streams, function tests through the basket checks, the 16-chapter guide and layouts at 360 and 1440 pixels. The [cart checks](../../verification/rattle/) passed with `test_mapping.py` and `check.py --machine`. The optional proof checker did not run.
+
+**Next for Blasto.** Try `html.escape("&".repeat(count))`. At 209,715 copies the result takes 1,048,575 bytes. One more copy still names `input.rs` on both targets. Point to `html.escape` and preserve earlier errors.
+
 ### Join fruit names
 
 [Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-blasto-join-source) · Tested offline with Spec and AI at base `edc5184ad5e2a0d3f42b38b80d53051bb11c9a0f`.

@@ -189,7 +189,7 @@ fn blasto_text_slice(value: impl AsRef<str>, start: i64, count: i64) -> String {
     blasto_check_text(end);
     tail[..end].to_owned()
 }
-
+// __BLASTO_CLI_CALLER__
 fn blasto_text_replace(value: String, old: String, new: String) -> String {
     let matches = if old.is_empty() {
         0
