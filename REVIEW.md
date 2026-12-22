@@ -346,6 +346,10 @@ A [sale and a delivery](docs/language/syntax.md#measure-a-stock-change) can move
 
 [Six apples arrive](docs/language/syntax.md#limit-a-stock-change) and four fit on the shelf. In the source preview, a negative shelf limit now points to `Math.clamp` in the Blasto helper. The CLI forwards the call location to the existing bounds check. [Native and WASI tests](tests/functions.mjs) distinguish two nested calls from earlier errors in their arguments. The [cart checker](verification/rattle/check.py) pins the updated panic hook. Both release rebuilds and the Linux instruction check passed. Browser and Worker Wasm and failing test reports matched the base builds.
 
+## Find a count that will not fit on a label
+
+A [stock label](docs/language/syntax.md#print-a-stock-label) accepts 255 apples. For 256, the source preview now points to `u8(count)` in the Blasto helper. Strict command-line conversions mark the call and discard the conversion error before reporting its location. A guarded conversion can still choose `else`. [Native and WASI tests](tests/functions.mjs) cover both paths, earlier argument failures and invalid input. The [cart checker](verification/rattle/check.py) pins the updated hook. Both release rebuilds and the Linux instruction check passed. Browser and Worker Wasm and failing test reports matched PR #228.
+
 ## Locate a stock change that cannot be reversed
 
 Reversing [a loss of six apples](docs/language/syntax.md#reverse-a-stock-change) gives three back to each of two shops. On native and WASI, reversing a loss of 128 at one shop now points to the `/=` that would exceed the `i8` limit. The command-line hook recognizes Rust’s division overflow message at a mapped operator. The [tests](tests/functions.mjs) distinguish `/` from `/=`, a zero divisor and invalid input. The [cart check](verification/rattle/check.py) pins the updated hook. Its native and WASI rebuilds and the Linux instruction check passed. Arithmetic, web modules and test reports keep their existing behavior.

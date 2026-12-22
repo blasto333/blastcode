@@ -438,6 +438,41 @@ function main(change: i64, limit: i64): void {
     [['6', '2', '4', '0', '0', 'true'], 1, 'Math.clamp limits reversed in main at line 2, column 30'],
   ])
 
+  // A label can hold up to 255 apples. Report the conversion in the imported helper.
+  source('private-stock.blasto', `export function label(count: u16): u8 {
+    return u8(count);
+}`.replaceAll('\n', '\r\n'))
+  source('label.blasto', `import { label } from "./private-stock.blasto";
+function main(count: u16): void {
+    console.log("Apples ", label(count));
+}`)
+  checkCalculation('label', [
+    [['0'], 0, 'Apples 0'],
+    [['255'], 0, 'Apples 255'],
+    [['256'], 1, 'invalid decimal or integer out of range for u8 in label at line 2, column 12'],
+    [['65535'], 1, 'invalid decimal or integer out of range for u8 in label at line 2, column 12'],
+    [[], 2, 'expected argument count: u16'],
+    [[''], 2, 'expected argument count: u16'],
+    [['private-count'], 2, 'expected argument count: u16'],
+    [['65536'], 2, 'expected argument count: u16'],
+    [['256', 'private-extra'], 2, 'unexpected extra argument'],
+  ])
+
+  // The first failing call wins. Only the final conversion in a guard can choose else.
+  source('labels.blasto', `function main(raw: string, shops: u16, show: boolean): void {
+    const each = show ? u8(checked_u16(raw) / shops) : 0;
+    if (const count = checked_u8(u16(raw))) { console.log("🍎 ", each, " ", count); } else { console.log("🍎 ", each, " Too many"); }
+}`)
+  checkCalculation('labels', [
+    [['255', '1', 'true'], 0, '🍎 255 255'],
+    [['256', '2', 'true'], 0, '🍎 128 Too many'],
+    [['256', '0', 'false'], 0, '🍎 0 Too many'],
+    [['private-count', '0', 'false'], 1, 'invalid decimal or integer out of range for u16 in main at line 3, column 34'],
+    [['private-count', '0', 'true'], 1, 'invalid decimal or integer out of range for u16 in main at line 2, column 28'],
+    [['256', '0', 'true'], 1, 'division by zero in main at line 2, column 45'],
+    [['256', '1', 'true'], 1, 'invalid decimal or integer out of range for u8 in main at line 2, column 25'],
+  ])
+
   // Splitting a change and then reversing it can overflow at either division.
   source('private-stock.blasto', `export function undoChange(change: i8, shops: i8): i8 {
     let each = change / shops;
@@ -676,6 +711,8 @@ function main(n: u32, saved: string): void {
     ['n * 2', 30, 'slice-positions'],
     ['n / 2', 30, 'slice-positions'],
     ['n % 2', 30, 'slice-positions'],
+    ['i64(n)', 30, 'slice-positions'],
+    ['i64(read(n))', 39, 'type-mismatch'],
     ['Math.abs(n)', 30, 'slice-positions'],
     ['Math.abs(read(n))', 44, 'type-mismatch'],
     ['Math.clamp(n, 0, 2)', 30, 'slice-positions'],
