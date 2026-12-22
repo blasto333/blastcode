@@ -451,6 +451,30 @@ Keep the explanation local. It contains decisions and observations. A report can
 
 For a [catalog migration](https://github.com/blasto333/blasto/blob/bb333bf8f6b07a632aebc7692d925f05a7e6dd86/spec/README.md#check-a-migration), `sqlite` also works for revision 1. Spec uses synthetic price history in memory. AI explains one target at a time. Use Spec’s `--compare` for two different targets. It flags either program giving a wrong answer, even when both make the same mistake.
 
+### Check all three restaurant rules
+
+In the [sample reports](restaurant/), the native app showed Reserve too soon, allowed a test build before approval and missed the last table. The WASI reports are missing. Try this source preview offline with Node 24 and a [local release build](../docs/handoffs/README.md#check-all-three-together).
+
+```sh
+node ai/explain.mjs --check-restaurant ai/restaurant --target both
+```
+
+```text
+Native · Reserve · Failed (unchecked) · The example showed Reserve before the owner verified the link.
+WASI · Reserve · Skipped all four Reserve examples. Check the report and target.
+The owner must verify that the link opens the right restaurant on OpenTable.
+Native · Test build · Failed (pending) · The example allowed a test build before the owner approved it.
+WASI · Test build · Skipped all four test build examples. Check the report and target.
+Only the owner can approve a real build.
+Native · Confirmations · Failed (two) · Neither request for the last table got a confirmation.
+WASI · Confirmations · Skipped all three confirmation examples. Check the report and target.
+The restaurant decides who gets the table.
+```
+
+A missing or invalid report skips just its examples (exit 1). Replace `both` with `blasto-native` to see the three failures alone (exit 4) or `blasto-wasi` to see the skips alone. When all selected examples match, the command exits 0.
+
+For [fresh measurements](../website/spec/README.md#save-the-restaurant-checks-too), use your own trusted folder in place of `ai/restaurant`. Leave it unchanged during the check. The explanation uses [one folder check](../spec/README.md#check-all-six-restaurant-reports-together) agreed by both Spec checkers. Cart and greeting results do not affect the restaurant’s exit code. The wording comes from this checkout and omits paths and raw values. No model runs. Reports cannot prove which app ran or settle any owner decision.
+
 ### Did anyone get a confirmation?
 
 Two parties ask for the last table at the same dinner time. The [draft rule](../website/spec/steakhouse.json) calls for one confirmation in total. In this [synthetic report](restaurant/blasto-native.json), neither party got one. Try the source preview offline with Node 24 and a [local release build](../docs/handoffs/README.md#check-all-three-together).

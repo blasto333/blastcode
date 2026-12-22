@@ -10,6 +10,8 @@ In an earlier run on Linux with Python 3.12, 17 offline tests passed. These incl
 
 ## Follow one business rule from question to repair
 
+The [restaurant explanation](ai/README.md#check-all-three-restaurant-rules) now shows Reserve, test builds and table confirmations from one folder check. The sample failed three native examples and skipped all three missing WASI reports. A bad report hides only its own results. All eight offline AI suites and both restaurant tests passed with the changes on base `239eee5`. Both Spec checkers agreed on 81 synthetic groups. No model ran. The explanation cannot verify the destination, approve a build or assign the table.
+
 In the [Reserve comparison](ai/README.md#check-both-reserve-reports), native showed a link before verification and WASI hid a verified link. The explanation names both failures and skips only the target whose report is missing or invalid. All eight offline AI suites and both restaurant tests passed with the changes on base `178d25e`. A separate check covered 529 synthetic pairs. Fresh runs matched all eight Reserve examples. No model ran or link opened. The owner still checks the destination.
 
 The [installation plan](PLAN.md#11-installation-and-package-manager-rollout) now points to the published 0.5.0 release. The local release build created, checked and built the sample project. Running it printed `Hello, Blasto!`. WinGet verification remains separate.

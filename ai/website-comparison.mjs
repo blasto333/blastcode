@@ -49,6 +49,7 @@ export function compareTour(folders) {
 
 const build = {
   flag: "--check-build",
+  label: "Test build",
   operation: "website.steakhouse.test-build.v1",
   failures: new Map([
     ["suggested", "Failed (suggested) · The example allowed a test build on a suggestion alone."],
@@ -57,13 +58,14 @@ const build = {
     ["approved", "Failed (approved) · The example blocked an approved test build with a connected account."],
   ]),
   match: "The report matches all four restaurant test build examples.",
-  pairSkipped: "Skipped all four test build examples. Check the report and target.",
+  skipped: "Skipped all four test build examples. Check the report and target.",
   owner: "Only the owner can approve a real build.",
   unavailable: "Restaurant test build unchecked. Check the report, target and local Blasto release build.",
 };
 
 const reserve = {
   flag: "--check-reserve",
+  label: "Reserve",
   operation: "website.steakhouse.reserve.v1",
   failures: new Map([
     ["missing", "Failed (missing) · The example showed Reserve without a link."],
@@ -72,13 +74,14 @@ const reserve = {
     ["ready", "Failed (ready) · The example hid Reserve despite a verified link."],
   ]),
   match: "The report matches all four Reserve examples.",
-  pairSkipped: "Skipped all four Reserve examples. Check the report and target.",
+  skipped: "Skipped all four Reserve examples. Check the report and target.",
   owner: "The owner must verify that the link opens the right restaurant on OpenTable.",
   unavailable: "Reserve examples skipped. Check the report, target and local Blasto release build.",
 };
 
 const confirmations = {
   flag: "--check-confirmations",
+  label: "Confirmations",
   operation: "website.steakhouse.confirmations.v1",
   failures: new Map([
     ["none", "Failed (none) · The example confirmed a table without a request."],
@@ -86,64 +89,73 @@ const confirmations = {
     ["two", "Failed (two) · Neither request for the last table got a confirmation."],
   ]),
   match: "The report matches all three examples for the last table.",
-  pairSkipped: "Skipped all three confirmation examples. Check the report and target.",
+  skipped: "Skipped all three confirmation examples. Check the report and target.",
   owner: "The restaurant decides who gets the table.",
   unavailable: "Table confirmations skipped. Check the report, target and local Blasto release build.",
 };
 
+export function checkRestaurant(args) {
+  return checkRestaurantReports({
+    flag: "--check-restaurant",
+    rules: [reserve, build, confirmations],
+    unavailable: "Cannot check the restaurant. Check the reports folder, target and local Blasto release build.",
+  }, args);
+}
+
 export function checkConfirmations(args) {
-  return checkRestaurant(confirmations, args);
+  return checkRestaurantReports(confirmations, args);
 }
 
 export function checkBuild(args) {
-  return checkRestaurant(build, args);
+  return checkRestaurantReports(build, args);
 }
 
 export function checkReserve(args) {
-  return checkRestaurant(reserve, args);
+  return checkRestaurantReports(reserve, args);
 }
 
 const restaurantTargets = new Map([["blasto-native", "Native"], ["blasto-wasi", "WASI"]]);
 
-function checkRestaurant(rule, args) {
-  const { operation, failures, unavailable } = rule;
+function checkRestaurantReports(command, args) {
+  const { rules = [command], unavailable } = command;
   const [folder, flag, target] = args;
   const both = target === "both";
+  const grouped = rules.length > 1;
   requireThat(args.length === 3 && folder.trim() && !folder.startsWith("--") && flag === "--target" &&
     (both || restaurantTargets.has(target)),
-    "Usage: node ai/explain.mjs " + rule.flag + " DIR --target blasto-native|blasto-wasi|both");
-  // A missing sibling report can make the group invalid even when this rule was checked.
+    "Usage: node ai/explain.mjs " + command.flag + " DIR --target blasto-native|blasto-wasi|both");
+  // Read one agreed summary. Cart and greeting results don't affect the restaurant's exit code.
   const { summary, status } = checkWebsite(["--reports", folder, "--restaurant", target], unavailable);
   requireThat(summary?.version === 1 && Array.isArray(summary.checks) &&
     summary.state === ({ 0: "examples-match", 1: "invalid", 4: "mismatch" })[status], unavailable);
-  const matches = summary.checks.filter(item => item?.operation === operation);
   const targets = both ? [...restaurantTargets.keys()] : [target];
-  requireThat(matches.length === targets.length, unavailable);
 
   const observations = [];
   let state = "examples-match";
-  for (const selected of targets) {
-    const report = matches.find(item => item.target === selected);
-    requireThat(report?.revision === 1, unavailable);
-    const prefix = both ? restaurantTargets.get(selected) + " · " : "";
-    // Spec skips the entire target for a missing or invalid report.
-    if (both && report.report === "invalid") {
-      requireThat(status === 1 && report.file === "valid" &&
-        Array.isArray(report.passed) && !report.passed.length && Array.isArray(report.failed) && !report.failed.length &&
-        Array.isArray(report.skipped) && report.skipped.length === failures.size &&
-        [...failures.keys()].every(id => report.skipped.includes(id)), unavailable);
-      observations.push(prefix + rule.pairSkipped);
-      state = "invalid";
-      continue;
+  for (const rule of rules) {
+    const matches = summary.checks.filter(item => item?.operation === rule.operation);
+    requireThat(matches.length === targets.length, unavailable);
+    for (const selected of targets) {
+      const report = matches.find(item => item.target === selected);
+      requireThat(report?.revision === 1, unavailable);
+      let prefix = both || grouped ? restaurantTargets.get(selected) + " · " : "";
+      if (grouped) prefix += rule.label + " · ";
+      // A single report keeps its original error. In a group, show the other results too.
+      if ((both || grouped) && report.report === "invalid") {
+        requireSkipped(report, rule.failures, status, unavailable);
+        observations.push(prefix + rule.skipped);
+        state = "invalid";
+        continue;
+      }
+      requireComplete(report, rule.failures, unavailable);
+      if (!report.failed.length) observations.push(prefix + rule.match);
+      for (const [id, message] of rule.failures) {
+        if (report.failed.includes(id)) observations.push(prefix + message);
+      }
+      if (report.failed.length && state !== "invalid") state = "mismatch";
     }
-    requireComplete(report, failures, unavailable);
-    if (!report.failed.length) observations.push(prefix + rule.match);
-    for (const [id, message] of failures) {
-      if (report.failed.includes(id)) observations.push(prefix + message);
-    }
-    if (report.failed.length && state !== "invalid") state = "mismatch";
+    observations.push(rule.owner);
   }
-  observations.push(rule.owner);
   return { state, observations };
 }
 
@@ -159,6 +171,13 @@ function checkWebsite(args, unavailable) {
   } catch {
     throw Error(unavailable);
   }
+}
+
+function requireSkipped(report, labels, status, unavailable) {
+  requireThat(status === 1 && report.file === "valid" &&
+    Array.isArray(report.passed) && !report.passed.length && Array.isArray(report.failed) && !report.failed.length &&
+    Array.isArray(report.skipped) && report.skipped.length === labels.size &&
+    [...labels.keys()].every(id => report.skipped.includes(id)), unavailable);
 }
 
 function requireComplete(report, labels, unavailable) {
