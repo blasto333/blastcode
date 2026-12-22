@@ -1,0 +1,37 @@
+// Pipe in a JSON array such as [{"label":"Tea & Cake","quantity":3,"unitCents":125}].
+interface Order {
+    label: string;
+    quantity: u16;
+    unitCents: u16;
+}
+
+/// Keep each line as plain text until the template escapes it.
+function packingSlip(orders: Order[]): string {
+    let lines: string[] = [];
+    let totalUnits = u64(0);
+    let totalCents = u64(0);
+    for (const order of orders) {
+        const quantity = u64(order.quantity);
+        const subtotal = quantity * u64(order.unitCents);
+        totalUnits += quantity;
+        totalCents += subtotal;
+        lines.push(`${quantity} × ${order.label} — ${order.unitCents}¢ each, ${subtotal}¢ total`);
+    }
+
+    const hasItems = orders.length > 0;
+    return html.template(`<h1>Packing slip</h1>
+{% if hasItems %}<ul>
+{% for line in lines %}  <li>{{ line }}</li>
+{% endfor %}</ul>
+{% else %}<p>No items to pack.</p>
+{% endif %}<p>Total units <strong>{{ totalUnits }}</strong></p>
+<p>Total in cents <strong>{{ totalCents }}</strong></p>`);
+}
+
+function main(@stdin saved: string): void {
+    if (const orders: Order[] = JSON.parse(saved)) {
+        console.log(packingSlip(orders));
+    } else {
+        fail("Check the order list.");
+    }
+}
