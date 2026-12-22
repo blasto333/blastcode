@@ -349,7 +349,14 @@ impl<'a> Parser<'a> {
                         if self.rest.starts_with("??") {
                             return self.fallback(read, depth, fallback);
                         }
-                        value = format!(r#"{read}.expect("string index out of bounds")"#);
+                        let message = "string index out of bounds";
+                        value = if self.cli_function.is_some() {
+                            // Mark expect itself, even when the receiver or index has other sites.
+                            let call = format!(r#"Option::expect({read}, "{message}")"#);
+                            self.mark_operator(self.source.len() - start.len(), call)
+                        } else {
+                            format!(r#"{read}.expect("{message}")"#)
+                        };
                     } else {
                         value = self.method(value, property, depth + 1, start)?;
                         if matches!(property, "map" | "parallelMap" | "filter" | "split") {

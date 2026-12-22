@@ -684,6 +684,41 @@ function main(slot: u32): void {
     [['2', 'false'], 0, 'Missing 12'],
   ])
 
+  // A missing label fails at the bracket. A missing letter fails at charAt.
+  source('private-labels.blasto', `export function letter(slot: u32, position: u32): string {
+    const names: string[] = ["Apple", "Café"];
+    return names[slot].charAt(position);
+}`.replaceAll('\n', '\r\n'))
+  source('letters.blasto', `import { letter } from "./private-labels.blasto";
+function main(slot: u32, position: u32): void {
+    console.log(letter(slot, position));
+}`)
+  checkCalculation('letters', [
+    [['0', '4'], 0, 'e'],
+    [['1', '3'], 0, 'é'],
+    [['0', '5'], 1, 'string index out of bounds in letter at line 3, column 24'],
+    [['1', '4294967295'], 1, 'string index out of bounds in letter at line 3, column 24'],
+    [['2', '5'], 1, 'list index out of bounds in letter at line 3, column 17'],
+    [['2'], 2, 'expected argument position: u32'],
+    [['2', 'private-position'], 2, 'expected argument position: u32'],
+  ])
+
+  // The first failing read wins. A guard or fallback handles only its final read.
+  source('initial.blasto', `function main(name: string, position: u32, next: u32, strict: boolean): void {
+    if (strict) { console.log("🍎 ", name.charAt(position - 1).charAt(next)); return; }
+    const fallback = name.charAt(position) ?? "?";
+    if (const c = name.charAt(position)) { console.log(c, fallback); } else { console.log("Missing ", fallback); }
+}`)
+  checkCalculation('initial', [
+    [['é🍵', '2', '0', 'true'], 0, '🍎 🍵'],
+    [['é🍵', '3', '1', 'true'], 1, 'string index out of bounds in main at line 2, column 42'],
+    [['private-label', '1', '1', 'true'], 1, 'string index out of bounds in main at line 2, column 63'],
+    [['', '0', '1', 'true'], 1, 'subtraction overflow in main at line 2, column 58'],
+    [['é🍵', '1', '0', 'false'], 0, '🍵🍵'],
+    [['é🍵', '2', '0', 'false'], 0, 'Missing ?'],
+    [['', '0', '0', 'false'], 0, 'Missing ?'],
+  ])
+
   // A missing item can take a fallback. A checked subtraction fails first.
   source('private-shelf.blasto', `export function last(names: string[]): string {
     return names[names.length // - 10
