@@ -8,6 +8,18 @@ Start from a real job. A teacher taps **Check in one** as each person arrives fo
 
 The goal is a general-purpose language that is easy for people and small models to write and check. Keep one TypeScript-style syntax in `.blasto`. A developer types `function`, `const`, `let`, `return` and `console.log`. Blasto checks the program and emits Rust, then Rust builds native code or WebAssembly. The app needs no AI. No JavaScript execution backend, Node runtime for the CLI, old syntax, alternate grammar, or compatibility switch. Use reviewed JavaScript only for host integration and development tools.
 
+### Change a fruit name by slot
+
+[Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-blasto-bracket-source) · Tested offline with Spec and AI at base `aa3db87f94729b6e5827dee58483c8f807f1a365`.
+
+[Changing slot 1](../language/syntax.md#change-a-fruit-name-by-slot) prints `Apple, Plum`. Slot 2 used to name `input.rs`. Native and WASI commands now report `list index out of bounds in renameFruit at line 3, column 10`. The compiler marks `[` for both a missing slot and a replacement over the list text limit. Earlier errors in the index or value keep their own locations. WASI can add a trap trace.
+
+- Linux, Rust 1.88.0, Node 24.22.3 and Python 3.13.5. Passed the locked offline release build, formatting, Clippy with `--all-targets -- -D warnings`, 184 release tests, `node --check tests/functions.mjs` and `git diff --check`. `python3 -I tests/syntax.py --blasto target/release/blasto` passed 31 programs on both targets and 65 rejections.
+- On each target 83 calls covered the guide, imports, nested reads, records, skipped writes and UTF-8 limits. All 86 `check --json` results matched the base. Worker doctor passed. A temporary Rust test reproduced identical browser and Worker Rust, metadata and raw Wasm from the base and branch. Each module passed 12 calls through `tests/wasi.mjs`.
+- The coordinator checked another 42 cases per target, `tests/streams.mjs`, [function tests](../../tests/functions.mjs) through the basket checks, the 16-chapter docs build and layouts at 360 and 1440 pixels. The generated adapters and full website suite did not run.
+
+**Next for Blasto.** Try `names.join(", ")` with two names totaling 1,048,574 bytes. The separator fits exactly. One more byte still names `input.rs` on both targets. Point to `join` and preserve earlier errors.
+
 ### Remove a fruit name
 
 [Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-blasto-remove-source) · Local checks used Blasto, Spec and AI at `d4d0b13efb6055e0c5c7ba3614a5a438dc9928f4` with only these Blasto changes.

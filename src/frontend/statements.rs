@@ -274,12 +274,14 @@ impl<'a> Parser<'a> {
         if counter.is_some_and(|counter| counter != name) {
             return self.error("update the loop counter in the last part of a counted for loop");
         }
+        let bracket = self.offset();
         if prefix.is_none() && counter.is_none() && self.take("[") {
+            let marker = self.operator_marker(bracket).unwrap_or_default();
             let index = self.expression(0)?;
             self.expect("]")?;
             self.expect("=")?;
             let value = self.expression(0)?;
-            return Ok(format!("v_{name}.blasto_set({index}, {value});"));
+            return Ok(format!("v_{name}.{marker}blasto_set({index}, {value});"));
         }
         if self.is_field_assignment() {
             return self.error("interface fields are read-only");
@@ -610,7 +612,7 @@ mod tests {
         let code = translate(source).unwrap();
         assert!(code.has_mutation);
         assert!(code.rust.contains("let v_values = &mut BlastoList::<u32>"));
-        assert!(code.rust.contains("v_values.blasto_set(0, 5);"));
+        assert!(code.rust.contains("v_values.\nblasto_set(0, 5);"));
     }
 
     #[test]

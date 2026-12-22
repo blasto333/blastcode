@@ -920,6 +920,43 @@ function main(slot: u32): void {
     [[fruits, '3', '-1', 'true'], 1, 'repeat needs a nonnegative count in main at line 4, column 40'],
   ])
 
+  // A bracket may be on a different line from the list name.
+  source('private-rename.blasto', `export function renameFruit(slot: u32): string {
+    let names: string[] = ["Apple", "Pear"];
+    names
+        [slot] = "Plum";
+    return names.join(", ");
+}`.replaceAll('\n', '\r\n'))
+  source('rename.blasto', `import { renameFruit } from "./private-rename.blasto";
+function main(slot: u32): void {
+    console.log(renameFruit(slot));
+}`)
+  checkCalculation('rename', [
+    [['0'], 0, 'Plum, Pear'],
+    [['1'], 0, 'Apple, Plum'],
+    [['2'], 1, 'list index out of bounds in renameFruit at line 4, column 9'],
+    [['4294967295'], 1, 'list index out of bounds in renameFruit at line 4, column 9'],
+    [[], 2, 'expected argument slot: u32'],
+    [['private-slot'], 2, 'expected argument slot: u32'],
+  ])
+
+  // Both writes and the read have distinct locations. Check the index and value first.
+  source('rewrite.blasto', `function main(saved: string, slot: u32, copies: i64): void {
+    let names: string[] = JSON.parse(saved);
+    names[0] = "🍎"; names [slot - 1] = names[1].repeat(copies);
+    console.log(names.length);
+}`)
+  const pair = '["Plum","é"]'
+  checkCalculation('rewrite', [
+    [['[]', '0', '-1'], 1, 'list index out of bounds in main at line 3, column 10'],
+    [[pair, '0', '-1'], 1, 'subtraction overflow in main at line 3, column 33'],
+    [['["Plum"]', '3', '-1'], 1, 'list index out of bounds in main at line 3, column 45'],
+    [[pair, '3', '-1'], 1, 'repeat needs a nonnegative count in main at line 3, column 49'],
+    [[pair, '3', '524287'], 1, 'list index out of bounds in main at line 3, column 27'],
+    [[pair, '2', '524286'], 0, '2'],
+    [[pair, '2', '524287'], 1, 'list text limit exceeded (1 MiB) in main at line 3, column 27'],
+  ])
+
   // Report the remove call in the imported helper.
   source('private-remove.blasto', `export function removeFruit(slot: u32): string {
     let names: string[] = ["Apple", "Pear"];
