@@ -40,9 +40,9 @@ function source_link(pr: u32): string {
 function resources(slug: string): string {
     if (slug === "agent-foreman") {
         return `
-        <nav class="post-resources" aria-label="Agent Foreman">
-          <a href="https://foreman.blasto.dev/">Watch the demo</a>
-          <a href="https://github.com/blasto333/agent-foreman">Read the setup guide</a>
+        <nav class="post-resources" aria-label="Blasto Core">
+          <a href="https://core.blasto.dev/">Watch the demo</a>
+          <a href="https://github.com/blastoinc/core">Read the setup guide</a>
         </nav>`;
     }
     return "";

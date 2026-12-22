@@ -1,6 +1,6 @@
 # Help a small model read and write Blasto
 
-> Historical study using earlier syntax. See the [current language comparison](typescript/) and [current examples](evaluation/) for new runs. Use the [original snapshot](https://github.com/blasto333/blasto/tree/2c0977c/benchmarks/open-model) for historical commands.
+> Historical study using earlier syntax. See the [current language comparison](typescript/) and [current examples](evaluation/) for new runs. Use the [original snapshot](https://github.com/blastoinc/blasto/tree/2c0977c/benchmarks/open-model) for historical commands.
 
 **Give the model a short writing guide. When asking it to read code, label the inputs. Run trusted code to check the answer.** Our [text adapter](#text-adapter) improved writing on a small set of text requests but made reading worse. Keep LoRA adapters experimental.
 
@@ -49,7 +49,7 @@ On the [earlier eight tasks](holdout.json) the short guide and the previous guid
 
 ## One chance to correct a compile error
 
-We took the eight short-guide programs that failed compilation. We sent each first error, its position and any compiler hint to the original untuned model. We used the [new diagnostics](https://github.com/blasto333/blasto/commit/00697ed35c797174676ed30cfb94547d46087317). The model saw no expected outputs. With the rejected answer in its history, it repeated all eight replies exactly. In a separate trial without the failed answer it changed six. **Neither approach rescued a program.** Each trial starts from the same eight failures. Programs that compiled on the first attempt are carried forward untouched.
+We took the eight short-guide programs that failed compilation. We sent each first error, its position and any compiler hint to the original untuned model. We used the [new diagnostics](https://github.com/blastoinc/blasto/commit/00697ed35c797174676ed30cfb94547d46087317). The model saw no expected outputs. With the rejected answer in its history, it repeated all eight replies exactly. In a separate trial without the failed answer it changed six. **Neither approach rescued a program.** Each trial starts from the same eight failures. Programs that compiled on the first attempt are carried forward untouched.
 
 The first retry used 6,470 extra prompt tokens and 564 answer tokens. Starting fresh used 5,866 and 512. We then tried compiler suggestions without a second model request.
 
@@ -83,7 +83,7 @@ We saw `1..=n` in saved replies, then added [inclusive ranges](../../docs/langua
 | Short | 8 / 11 | 8 / 11 |
 | Short with library examples | 9 / 12 | 9 / 12 |
 
-Each score counts complete tasks out of 32. All three prompts gained `squares`. The short prompts also gained `stamps` and `payments` directly. The previous guide needed the suggested assignment changes for those two. No previously passing task failed. To repeat the comparison, keep the replies unchanged and run the compiler trial with the build from [PR 59](https://github.com/blasto333/blasto/pull/59) and then with inclusive ranges. Use different output directories.
+Each score counts complete tasks out of 32. All three prompts gained `squares`. The short prompts also gained `stamps` and `payments` directly. The previous guide needed the suggested assignment changes for those two. No previously passing task failed. To repeat the comparison, keep the replies unchanged and run the compiler trial with the build from [PR 59](https://github.com/blastoinc/blasto/pull/59) and then with inclusive ranges. Use different output directories.
 
 ## Working with text
 
@@ -111,7 +111,7 @@ For example, we asked for a bin label in capitals with extra spaces removed. Giv
 | [Earlier 16](text-writing.json) | Text guide | 6 | 25/80 | 5 | 7,595 | 551 |
 | Earlier 16 | Same guide with LoRA | 11 | 35/80 | 7 | 7,595 | 777 |
 
-We fixed the [guide](contexts/text.txt), settings and training plan before scoring. Only the task and guide went into each request. The main comparison uses 16 new requests with five inputs each. We checked the first reply by hand for safety, then required a working build, every expected line on native Linux and WASI, matching input types and passing inline tests. No compiler edits or retries. We used the [compiler from PR 61](https://github.com/blasto333/blasto/pull/61) for the new answers. We reused the earlier untuned replies for both replays.
+We fixed the [guide](contexts/text.txt), settings and training plan before scoring. Only the task and guide went into each request. The main comparison uses 16 new requests with five inputs each. We checked the first reply by hand for safety, then required a working build, every expected line on native Linux and WASI, matching input types and passing inline tests. No compiler edits or retries. We used the [compiler from PR 61](https://github.com/blastoinc/blasto/pull/61) for the new answers. We reused the earlier untuned replies for both replays.
 
 - On new requests the adapter gained `bin`, `datestamp` and `route` and lost none. Ten programs still failed. A solution that compiles can still be wrong. The gate program printed two versions of a gate code instead of adding the word “Gate”.
 - On earlier requests it gained `caption`, `preview` and `route` and lost `padding`. The two suites use `route` for different requests. The adapter repeated code up to the 384-token limit on `lettering` and `rotation`. Both counted as failures.

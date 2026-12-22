@@ -1,6 +1,6 @@
 # Do the short guides help a second model?
 
-> Historical study using earlier syntax. See the [current language comparison](typescript/) and [current examples](evaluation/) for new runs. Use the [original snapshot](https://github.com/blasto333/blasto/tree/2c0977c/benchmarks/open-model) for historical commands.
+> Historical study using earlier syntax. See the [current language comparison](typescript/) and [current examples](evaluation/) for new runs. Use the [original snapshot](https://github.com/blastoinc/blasto/tree/2c0977c/benchmarks/open-model) for historical commands.
 
 **Yes, on these tasks.** Give a small model the [short guide](contexts/short-v3.txt) to write a program. When asking what one prints, use the [reading guide](contexts/reading.txt) and put each input beside its name. Then run trusted code to check the answer.
 
@@ -86,7 +86,7 @@ ask_plain_model read-named reading --read --bind
 ask_plain_model write-short short-v3
 ```
 
-Stop the server. **Review every writing reply before compiling.** Work in an isolated disposable environment without network access, credentials or private files. Set `cli` to the absolute path of the [e3c66f5 release build](https://github.com/blasto333/blasto/tree/e3c66f52b14c6c164cff8fd99ae85c3a8852b25e) with Rust 1.88, Node 24 and the `wasm32-wasip1` target installed. For a fresh run, ask that compiler for one pass on copies. To rerun the saved programs, set `out="$work/replies"` and skip this step.
+Stop the server. **Review every writing reply before compiling.** Work in an isolated disposable environment without network access, credentials or private files. Set `cli` to the absolute path of the [e3c66f5 release build](https://github.com/blastoinc/blasto/tree/e3c66f52b14c6c164cff8fd99ae85c3a8852b25e) with Rust 1.88, Node 24 and the `wasm32-wasip1` target installed. For a fresh run, ask that compiler for one pass on copies. To rerun the saved programs, set `out="$work/replies"` and skip this step.
 
 ```bash
 for key in baseline short; do

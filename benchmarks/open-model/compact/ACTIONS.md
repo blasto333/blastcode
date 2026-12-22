@@ -8,7 +8,7 @@ The source workflow uses the [TypeScript-style fixtures](../evaluation/) and che
 
 ## Try a small run
 
-1. Open **Actions → [Benchmark Blasto models](https://github.com/blasto333/blasto/actions/workflows/benchmark.yml) → Run workflow**. Choose `main`.
+1. Open **Actions → [Benchmark Blasto models](https://github.com/blastoinc/blasto/actions/workflows/benchmark.yml) → Run workflow**. Choose `main`.
 2. Pick `qwen15`, suite `compact`, skill `read`, guide `public`, limit `2`, repeats `1` and budget `standard`. Leave `model_id` blank and `confirm_cost` unchecked.
 3. Select **Run workflow**. Reading scores appear in **Summary**. Choose `write` or `both` on a new run to collect programs for review.
 
@@ -51,7 +51,7 @@ Check access and prices before selecting `confirm_cost`. The workflow checks key
 
 1. Wait for the benchmark to finish. Copy the number after `/actions/runs/` in its URL. Download and unzip one artifact, such as `benchmark-qwen15`. Its **Collect qwen15** job must have succeeded. Other models may have failed. Cancelled runs are ineligible. Both workflows keep artifacts for **14 days**.
 2. Read every writing reply in `answers.json` without running it. Stop if anything looks unsafe. Verify the unchanged file's SHA-256 fingerprint against the benchmark summary with `sha256sum answers.json` on Linux or `shasum -a 256 answers.json` on macOS.
-3. Open **[Score reviewed Blasto programs](https://github.com/blasto333/blasto/actions/workflows/score-benchmark.yml) → Run workflow**. Enter the number in `run_id`, keep `source` set to `benchmark` and choose the individual model, such as `qwen15`. Paste only the 64 lowercase hexadecimal characters into `reviewed`. Leave `edits` blank. Scoring checks reference programs first, then runs reviewed answers in offline containers. It calls no model.
+3. Open **[Score reviewed Blasto programs](https://github.com/blastoinc/blasto/actions/workflows/score-benchmark.yml) → Run workflow**. Enter the number in `run_id`, keep `source` set to `benchmark` and choose the individual model, such as `qwen15`. Paste only the 64 lowercase hexadecimal characters into `reviewed`. Leave `edits` blank. Scoring checks reference programs first, then runs reviewed answers in offline containers. It calls no model.
 4. If `scores-qwen15` contains `suggestions.json`, inspect every edited copy. Verify that file's fingerprint against the scoring summary. To test those copies, start another scoring run with the original inputs plus this second fingerprint in `edits`.
 
 Both scoring steps require the original `main` commit. If it has changed, start a new benchmark.
@@ -60,13 +60,13 @@ Both scoring steps require the original `main` commit. If it has changed, start 
 
 Use this separate recipe to check whether a [reading adapter](../lines/FIT.md) also changes how well Qwen writes programs. The same 12 writing tasks run with each of two guides.
 
-1. On `main`, run **[Train and compare the Blasto reading adapter](https://github.com/blasto333/blasto/actions/workflows/lines-adapter.yml)**. Wait for success. Download `reading-adapter-qwen05` within 14 days and unzip it.
+1. On `main`, run **[Train and compare the Blasto reading adapter](https://github.com/blastoinc/blasto/actions/workflows/lines-adapter.yml)**. Wait for success. Download `reading-adapter-qwen05` within 14 days and unzip it.
 2. Open `comparison/base.json` as text. Inspect all 24 writing replies. Stop on any unsafe code. Compare the file's SHA-256 with the matching line in the training run summary.
 3. Start **Score reviewed Blasto programs** on that same revision of `main`. Use the training run's ID, `source` set to `base`, model `qwen05` and the reviewed file's SHA-256. Leave `edits` blank.
 4. Repeat steps 2 and 3 with `comparison/adapter.json`, `source` set to `adapter` and its own SHA-256. Scoring never loads the model or adapter.
 5. Compare `scores-qwen05-base` and `scores-qwen05-adapter`. Each contains `source.json` with the source, run ID, model and reviewed digest. Compare matching guides and inspect the requested helpers and loops. To test compiler edits, review the suggestions for each source separately and repeat its scoring run with the matching `edits` digest.
 
-6. On the same revision, run **[Compare reviewed Blasto adapter scores](https://github.com/blasto333/blasto/actions/workflows/lines-compare.yml)** with the training run ID and the two completed scoring run IDs. If you reviewed suggestions, use the final run for each side. The summary shows gains and losses on the same programs.
+6. On the same revision, run **[Compare reviewed Blasto adapter scores](https://github.com/blastoinc/blasto/actions/workflows/lines-compare.yml)** with the training run ID and the two completed scoring run IDs. If you reviewed suggestions, use the final run for each side. The summary shows gains and losses on the same programs.
 
 For an offline check, unzip the training artifact into `training` and the two reviewed scores into `base-scores` and `adapter-scores`. From the repository root, run the following command with Python 3.12 or later.
 
