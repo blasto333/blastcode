@@ -627,6 +627,29 @@ test("changing only the expected visit status reverses which greeting passes but
   checkBothOrders(1, rules.with(1, invalid), [charged, singleWebsiteCheck(1, invalid), corrected, matched]);
 });
 
+test("rewording the visit rule leaves both runs unchanged and needs review without quoting the rule", () => {
+  const { examples } = read("../website/spec/greeting.json");
+  const visit = examples.find(row => row.id === "visit");
+  visit.rule = "A normal GET request returns HTTP 200.";
+  const { baseline, review, rules, original } = greetingDraft({ examples }, "Changed rule text for example visit.");
+  const [, first, , last] = rules;
+  assert.deepEqual(run(0, first[0], "--plan"), run(0, baseline, "--plan"));
+  assert.deepEqual(singleWebsiteCheck(0, first), original[1]);
+  assert.deepEqual(singleWebsiteCheck(4, last), original[3]);
+  checkBothOrders(4, rules, original);
+  for (const report of [first, last]) {
+    assert.deepEqual(run(3, ...report, "--against", baseline), review);
+  }
+
+  // A rule must fit on one line. Only the report using the malformed copy is skipped.
+  visit.rule += "\nprivate-note";
+  const malformed = first.with(0, write({ ...read(baseline), examples }, "private-malformed.json"));
+  run(1, ...malformed, "--against", baseline);
+  const invalid = { file: "invalid", report: "skipped", passed: [], failed: [], skipped: [],
+    message: "Check this spec separately. Use a single-call spec (versions 1–3)." };
+  checkBothOrders(1, rules.with(1, malformed), original.with(1, invalid));
+});
+
 function checkTwoCarts(browserFailure) {
   const cart = file => website("cart", file, "blasto-browser");
   const sample = "website/cart-results.json";

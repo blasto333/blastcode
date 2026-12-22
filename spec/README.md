@@ -221,6 +221,23 @@ target/release/blasto spec check "$first/draft.json" --against website/spec/gree
 
 The first check passes all four greetings (exit 0). The second stops for review (exit 3) with `Changed example visit from (request=1 → 200) to (request=1 → 503).` Only the owner can decide whether that change makes sense.
 
+### What if only the visit rule is reworded?
+
+Rewording the rule gives the same results as the original draft. The visit that returned 200 passes and the one that returned 503 fails. The owner still gets to review the edit.
+
+Keep the [two runs from the previous example](#what-if-only-the-expected-visit-status-changes). Copy the original draft again with `cp website/spec/greeting.json "$first/draft.json"` to restore the expected status of 200. In that copy, change only `rule` for `visit` to `"A normal GET request returns HTTP 200."`.
+
+Run the [four checks together](#which-results-count-after-a-greeting-revision). Only the first cart’s `free` and the second greeting’s `visit` fail. **14 pass, 2 fail and none are skipped** (exit 4).
+
+Compare the wording with the original, using the first greeting’s passing report.
+
+```sh
+target/release/blasto spec check "$first/draft.json" --against website/spec/greeting.json \
+  --results "$first/greeting-results.json" --target blasto-worker
+```
+
+Expect `review-needed` and `Changed rule text for example visit.` (exit 3). The checker quotes neither version. Read the two files to decide whether they mean the same thing.
+
 ## Check tour seats with the cart and greeting
 
 Three guests and a guide need four seats, even when the guide rides free. Try the [three tour bookings](../website/spec/README.md#check-the-tour-booking) alongside the eight examples above. Use Node 24 and the source build to replay the saved reports.
