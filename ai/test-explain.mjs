@@ -22,11 +22,16 @@ function explain(status, spec, target, ...reports) {
   return invoke(status, ...files);
 }
 
-function invoke(status, ...files) {
-  const run = spawnSync(process.execPath, [cli, ...files], { cwd, encoding: "utf8", timeout: 15000, env: {} });
+function runCommand(status, ...args) {
+  const run = spawnSync(process.execPath, args, { cwd, encoding: "utf8", timeout: 15000, env: {} });
   if (run.error) throw run.error;
   assert.ok(!(run.stdout + run.stderr).includes(secret));
   assert.equal(run.status, status, run.stderr);
+  return run;
+}
+
+function invoke(status, ...files) {
+  const run = runCommand(status, cli, ...files);
   if (status === 1) {
     assert.equal(run.stdout, "");
     assert.ok(run.stderr.trim());
@@ -173,7 +178,64 @@ function invalidRestaurantReports(report, swapped, field) {
   ];
 }
 
+function checkBuildPair(complete) {
+  const native = fixture("restaurant/blasto-native-build");
+  const wasi = { ...native, target: "blasto-wasi" };
+  const fixed = report => change(report, { pending: 0 });
+  const failed = "Failed (pending) · The example allowed a test build before the owner approved it.\n";
+  const matched = "The report matches all four restaurant test build examples.\n";
+  const skipped = "Skipped all four test build examples. Check the report and target.\n";
+  function check(status, folder, left, right) {
+    const run = runCommand(status, cli, "--check-build", folder, "--target", "both");
+    assert.equal(run.stderr, "");
+    assert.equal(run.stdout, "Native · " + left + "WASI · " + right + "Only the owner can approve a real build.\n");
+  }
+
+  // Check the full group's exit separately. A failed confirmation leaves both builds unchanged.
+  function fullGroup(status, overrides) {
+    const folder = saveReports({ ...complete, ...overrides });
+    const checker = fileURLToPath(new URL("../spec/check-website.mjs", import.meta.url));
+    const group = runCommand(status, checker, "--reports", folder, "--restaurant", "both");
+    assert.equal(group.stderr, "");
+    assert.equal(JSON.parse(group.stdout).checks.length, 8);
+    return folder;
+  }
+  check(0, fullGroup(0), matched, matched);
+  check(4, fullGroup(4, { "blasto-native-build.json": native }), failed, matched);
+  check(0, fullGroup(4, { "blasto-native.json": fixture("restaurant/blasto-native") }), matched, matched);
+
+  function pair(status, first, second, left, right) {
+    const folder = saveReports({
+      "blasto-native-build.json": first,
+      "blasto-wasi-build.json": second,
+      "blasto-native-reserve.json": fixture("restaurant/blasto-native-reserve"),
+      "blasto-wasi.json": "{" + secret,
+    });
+    check(status, folder, left, right);
+  }
+  pair(0, fixed(native), fixed(wasi), matched, matched);
+  pair(4, native, fixed(wasi), failed, matched);
+  pair(4, fixed(native), wasi, matched, failed);
+  pair(4, native, { ...wasi, results: wasi.results.toReversed() }, failed, failed);
+  pair(1, fixed(native), undefined, matched, skipped);
+  pair(1, undefined, fixed(wasi), skipped, matched);
+  pair(1, undefined, undefined, skipped, skipped);
+  pair(1, wasi, native, skipped, skipped);
+  for (const report of [native, wasi]) {
+    const reserve = { ...fixture("restaurant/blasto-native-reserve"), target: report.target };
+    for (const invalid of invalidRestaurantReports(report, reserve, "approved")) {
+      if (report === native) pair(1, invalid, wasi, skipped, failed);
+      else pair(1, native, invalid, failed, skipped);
+    }
+  }
+  invoke(1, "--check-build", join(cwd, secret), "--target", "both");
+  invoke(1, "--check-build", cwd, "--target", "both", secret);
+  invoke(1, "--check-reserve", cwd, "--target", "both");
+  invoke(1, "--check-confirmations", cwd, "--target", "both");
+}
+
 function checkRestaurant() {
+  const complete = {};
   const owner = "Only the owner can approve a real build.\n";
   const verify = "The owner must verify that the link opens the right restaurant on OpenTable.\n";
   const booking = "The restaurant decides who gets the table.\n";
@@ -197,6 +259,7 @@ function checkRestaurant() {
       [build]: change(earlyBuild, { pending: 0 }),
       [reserve]: change(earlyLink, { unchecked: 0 }),
     };
+    Object.assign(complete, correct);
     const checkTable = (status, files) => invoke(status, "--check-confirmations", saveReports(files), "--target", target);
     const checkBuild = (status, files) => invoke(status, "--check-build", saveReports(files), "--target", target);
     const checkReserve = (status, files) => invoke(status, "--check-reserve", saveReports(files), "--target", target);
@@ -262,6 +325,7 @@ function checkRestaurant() {
     invoke(1, flag, cwd, "--target", secret);
     invoke(1, flag, cwd, "--target", "blasto-native", secret);
   }
+  checkBuildPair(complete);
 }
 
 function measured({ operation, revision, inputs, output, examples }, target, values) {

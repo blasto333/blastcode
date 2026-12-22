@@ -95,7 +95,7 @@ For [the last table](ai/README.md#did-anyone-get-a-confirmation), flag the missi
 
 For [the restaurant’s Reserve link](ai/README.md#did-reserve-appear-too-soon), explain when the app shows the link before the owner verifies it. Distinguish the failed `unchecked` example from a skipped report. A missing test build report should leave the Reserve failure visible. A stale input in the Reserve report should hide all four results.
 
-For [the restaurant’s private test build](ai/README.md#did-the-test-build-wait-for-approval), distinguish an unchecked report from a failed `pending` example. Hide every build result after a stale input. Restore the build report and show the failure even if the Reserve report is missing. Keep approval with the owner.
+For [the restaurant’s private test build](ai/README.md#did-the-test-build-wait-for-approval), distinguish an unchecked report from a failed `pending` example. When [checking both builds](ai/README.md#check-both-restaurant-builds-together), a missing report or stale input should skip all four examples for that target. Keep the other target’s result visible even if the Reserve report is missing. Leave approval with the owner.
 
 For [the tour builds](ai/README.md#which-tour-build-missed-a-seat), make both builds miss a seat in one booking and only WASI miss a seat in another. Repeat with native as the only failure on the second booking. Distinguish two different wrong answers from the same wrong answer. Withhold both results if a guide count or a whole report is missing. Keep counts and paths private.
 

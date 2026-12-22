@@ -100,28 +100,49 @@ export function checkReserve(args) {
   return checkRestaurant(reserve, args);
 }
 
+const restaurantTargets = new Map([["blasto-native", "Native"], ["blasto-wasi", "WASI"]]);
+
 function checkRestaurant(rule, args) {
   const { operation, failures, unavailable } = rule;
   const [folder, flag, target] = args;
+  const both = rule === build && target === "both";
   requireThat(args.length === 3 && folder.trim() && !folder.startsWith("--") && flag === "--target" &&
-    ["blasto-native", "blasto-wasi"].includes(target),
-    "Usage: node ai/explain.mjs " + rule.flag + " DIR --target blasto-native|blasto-wasi");
+    (both || restaurantTargets.has(target)),
+    "Usage: node ai/explain.mjs " + rule.flag + " DIR --target blasto-native|blasto-wasi" +
+    (rule === build ? "|both" : ""));
   // A missing sibling report can make the group invalid even when this rule was checked.
   const { summary, status } = checkWebsite(["--reports", folder, "--restaurant", target], unavailable);
   requireThat(summary?.version === 1 && Array.isArray(summary.checks) &&
     summary.state === ({ 0: "examples-match", 1: "invalid", 4: "mismatch" })[status], unavailable);
   const matches = summary.checks.filter(item => item?.operation === operation);
-  const [report] = matches;
-  requireThat(matches.length === 1 && report.target === target && report.revision === 1, unavailable);
-  requireComplete(report, failures, unavailable);
+  const targets = both ? [...restaurantTargets.keys()] : [target];
+  requireThat(matches.length === targets.length, unavailable);
 
   const observations = [];
-  for (const [id, message] of failures) {
-    if (report.failed.includes(id)) observations.push(message);
+  let state = "examples-match";
+  for (const selected of targets) {
+    const report = matches.find(item => item.target === selected);
+    requireThat(report?.revision === 1, unavailable);
+    const prefix = both ? restaurantTargets.get(selected) + " · " : "";
+    // Spec skips the entire target for a missing or invalid report.
+    if (both && report.report === "invalid") {
+      requireThat(status === 1 && report.file === "valid" &&
+        Array.isArray(report.passed) && !report.passed.length && Array.isArray(report.failed) && !report.failed.length &&
+        Array.isArray(report.skipped) && report.skipped.length === failures.size &&
+        [...failures.keys()].every(id => report.skipped.includes(id)), unavailable);
+      observations.push(prefix + "Skipped all four test build examples. Check the report and target.");
+      state = "invalid";
+      continue;
+    }
+    requireComplete(report, failures, unavailable);
+    if (!report.failed.length) observations.push(prefix + rule.match);
+    for (const [id, message] of failures) {
+      if (report.failed.includes(id)) observations.push(prefix + message);
+    }
+    if (report.failed.length && state !== "invalid") state = "mismatch";
   }
-  if (!observations.length) observations.push(rule.match);
   observations.push(rule.owner);
-  return { state: report.report, observations };
+  return { state, observations };
 }
 
 // Both Spec checkers must agree. Keep their diagnostics private.

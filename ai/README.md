@@ -530,6 +530,24 @@ In a copy of the folder, change only the `actual` value for `pending` to 0. The 
 
 You can also use [saved website reports](../website/spec/README.md#save-the-restaurant-checks-too). Keep the folder trusted and unchanged during the check. [Spec](../spec/README.md#include-the-restaurant) checks the folder with both checkers. This command explains only the selected test build, so a missing Reserve report leaves its result visible. The explanation omits paths and input values. It runs no model, starts no build and cannot verify a real approval.
 
+#### Check both restaurant builds together
+
+The native example allowed a test build too soon. The sample folder has no WASI build report. Check both at once to see which failed and which was skipped.
+
+```sh
+node ai/explain.mjs --check-build ai/restaurant --target both
+```
+
+```text
+Native · Failed (pending) · The example allowed a test build before the owner approved it.
+WASI · Skipped all four test build examples. Check the report and target.
+Only the owner can approve a real build.
+```
+
+A missing or invalid build report skips all four examples for that target (exit 1). The other result stays visible. Both [Spec checkers](../spec/README.md#check-all-six-restaurant-reports-together) must agree. Only the two build reports count toward this command’s exit code.
+
+In a fresh folder, save the [sample](restaurant/blasto-native-build.json) as `blasto-native-build.json` and `blasto-wasi-build.json`. In the second copy, set `target` to `blasto-wasi` and change `actual` for `pending` to 0. Run the same command with the new folder. WASI now matches and native still fails (exit 4). Correct `pending` in the native copy too and all eight examples match (exit 0). These synthetic reports cannot establish which code ran or grant approval.
+
 ### Which tour build missed a seat?
 
 Both builds can miss the same guide. One can also get a second booking wrong. In a [combined checkout](../docs/handoffs/README.md#check-all-three-together) with a local release build, copy the two sample reports to a fresh folder.

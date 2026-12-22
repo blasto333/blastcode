@@ -10,6 +10,8 @@ In an earlier run on Linux with Python 3.12, 17 offline tests passed. These incl
 
 ## Follow one business rule from question to repair
 
+In the [restaurant build comparison](ai/README.md#check-both-restaurant-builds-together), native allowed a test build before approval and the WASI report was missing. The explanation names the failed `pending` example and the skipped target. A bad final input withholds only that target’s results. All eight offline AI suites and the restaurant growth test passed on `4ced36b` with the local changes. A separate replay covered 361 pairs without exposing private text. Fresh native and WASI measurements matched all eight build examples, even when a separate confirmation example failed in a copy. No model ran or approval changed.
+
 The [Reserve button story](website/blog/posts/2026-12-21-reserve-button.json) asks whether the booking link goes to the right restaurant. Blasto can test whether the button waited for the owner’s check. The owner still has to open the link. The local D1 round trip preserved the document byte for byte, and native and WASI rendered the same page. The blog index and article fit phone and desktop widths.
 
 In the [last table example](ai/README.md#did-anyone-get-a-confirmation), two requests got no confirmation. The offline explanation identified `two` even when both other restaurant reports were missing. Two confirmations withheld the entire report, including an earlier failure. The Reserve and test build failures stayed visible. All eight AI suites passed on the local change over `467e5c4`. A separate replay covered 16 combinations across native and WASI and rejected 48 invalid reports without exposing private text. No model ran or booking changed.
