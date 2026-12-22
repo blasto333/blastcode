@@ -238,6 +238,25 @@ target/release/blasto spec check "$first/draft.json" --against website/spec/gree
 
 Expect `review-needed` and `Changed rule text for example visit.` (exit 3). The checker quotes neither version. Read the two files to decide whether they mean the same thing.
 
+### What if only the visit ID changes?
+
+The checker skips both old greeting reports. It needs one result for each example ID, even when the request and expected status stay the same.
+
+Start with [two fresh copies of the sample reports](#check-two-website-runs-together). Set `actual` for `free` to 1 in the first cart and for `visit` to 503 in the second greeting. Copy the draft with `cp website/spec/greeting.json "$first/draft.json"`. In the draft copy, change only `"id": "visit"` to `"id": "welcome"`.
+
+Run the [four checks together](#which-results-count-after-a-greeting-revision). Expect **7 passes, 1 failure and 8 skipped greetings** (exit 1). The first cart fails `free` and the second passes it. Both greeting checks skip `welcome`, `override`, `post` and `head`.
+
+Check the first greeting on its own, then compare the draft with the original.
+
+```sh
+target/release/blasto spec check "$first/draft.json" --results "$first/greeting-results.json" --target blasto-worker
+target/release/blasto spec check "$first/draft.json" --against website/spec/greeting.json
+```
+
+The first command reports `Unknown or repeated result ID.` (exit 1). The second asks for review (exit 3) with `Removed visit (request=1 → 200).` and `Added welcome (request=1 → 200).`
+
+The [website test](../website/test-edge.mjs) still calls request 1 `visit`. If the owner adopts the new ID, update the test and measure again. Keep the old reports intact.
+
 ## Check tour seats with the cart and greeting
 
 Three guests and a guide need four seats, even when the guide rides free. Try the [three tour bookings](../website/spec/README.md#check-the-tour-booking) alongside the eight examples above. Use Node 24 and the source build to replay the saved reports.
