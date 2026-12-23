@@ -106,6 +106,42 @@ fn standalone_check_and_plans_expose_only_the_interface_and_calls() {
 }
 
 #[test]
+fn describe_has_its_own_help_and_leaves_check_messages_unchanged() {
+    let work = Work::new(&[]);
+    let text = |args: &[&str]| {
+        let out = work.command().args(args).output().unwrap();
+        assert!(out.status.success(), "{args:?}: {out:?}");
+        String::from_utf8(out.stdout).unwrap()
+    };
+    let check = text(&["check", "--help"]);
+    assert!(
+        check.ends_with("\nNothing here runs your app, calls a model or approves a decision.\n")
+    );
+    assert!(!check.contains("describe"), "{check}");
+    let all = text(&["--help"]);
+    let describe = text(&["describe", "--help"]);
+    for option in [
+        "spec describe",
+        "--language",
+        "--out",
+        "--ai",
+        "calls an AI model",
+    ] {
+        assert!(all.contains(option), "{all}");
+        assert!(describe.contains(option), "{describe}");
+    }
+    let reply = work.check(1, &[]);
+    let message = reply["message"].as_str().unwrap();
+    assert!(message.starts_with("Usage: blasto spec check SPEC"));
+    assert!(!message.contains("describe"), "{message}");
+    // Mistakes in describe are plain text, away from the description on stdout.
+    let out = work.command().arg("describe").output().unwrap();
+    assert_eq!(out.status.code(), Some(1), "{out:?}");
+    assert!(out.stdout.is_empty(), "{out:?}");
+    assert!(String::from_utf8_lossy(&out.stderr).contains("There is no spec folder here"));
+}
+
+#[test]
 fn invalid_options_return_json_and_exit_one() {
     let work = Work::new(&["room.json", "room-results-v2.json", "room-proposal.json"]);
     for args in [

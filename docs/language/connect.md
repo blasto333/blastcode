@@ -29,7 +29,7 @@ Prefer [a hosted model](https://blasto.dev/docs/fix.md)? Replace `MODEL_ID` with
 
 Blasto saves only the provider and model in `~/.blasto/ai` on your computer. Run setup again to change them. Never paste keys into commands or files. Setup makes no AI request.
 
-Add `--configured` to `fix`, `suggest-tests` or [generate](https://blasto.dev/docs/generation.md) to use your saved choice. Without that flag, Blasto ignores it. Hosted requests may cost money. Check permission to share code first.
+Add `--configured` to `fix`, `suggest-tests` or [generate](https://blasto.dev/docs/generation.md) to use your saved choice. Without that flag, those commands ignore it. The source preview of [`blasto spec describe`](https://blasto.dev/docs/cli.md#describe-an-app-from-its-specs) uses your saved choice without a flag and sends it your spec files. Hosted requests may cost money. Check permission to share code first.
 
 ## Ask for a test idea
 

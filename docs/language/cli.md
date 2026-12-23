@@ -37,6 +37,20 @@ Expect `valid` with all eight examples listed as `skipped`. To check [both sampl
 
 For one file, add `--plan` to get inputs without answers or `--against BASE` to review a change. Read [the Spec guide](https://github.com/blastoinc/blasto/tree/main/spec) for comparisons, questions and steps. The checker prints JSON. Exit 0 means valid or matched, 1 invalid, 2 partial (some reports were omitted and the rest matched), 3 review needed and 4 mismatch. No app, compiler toolchain or model runs during a check.
 
+## Describe an app from its specs
+
+**Source preview after 0.5.0.** Someone new wants to know what your app does. This command sends your spec files to an AI and prints a description in plain words.
+
+```sh
+blasto spec describe
+blasto spec describe spec/room.blastospec spec/cart.blastospec
+blasto spec describe spec --language es --out description.txt
+```
+
+The first command reads every `.blastospec` file directly inside the `spec` folder. Files ending in `.json` still work. If the same spec has both endings, only the `.blastospec` file is read. The second reads two files. The third writes in Spanish and saves a new file. Specs can be in any language, and the default output is English.
+
+It uses your saved [`blasto connect ai`](https://blasto.dev/docs/connect.md) choice. Without one, it uses Claude Code or Codex, whichever you have installed and signed in, in that order. Add `--ai claude`, `--ai codex` or `--ai saved` to choose. Never pass a key. A hosted AI may cost money or count toward your plan. Check the text against your specs before you share it. Read [the Spec guide](https://github.com/blastoinc/blasto/tree/main/spec#describe-an-app-in-plain-words) for limits and errors.
+
 ## Try the guest list
 
 From the [repository](https://github.com/blastoinc/blasto) root, build the compiler and try the guest list. The `--` separates compiler options from your program's arguments.

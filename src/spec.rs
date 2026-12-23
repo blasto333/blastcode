@@ -1,6 +1,8 @@
 //! Offline checks of decisions and observations. A spec can never run a program.
+//! Only `describe` calls a model, to put the rules in plain words.
 mod changes;
 mod data;
+mod describe;
 mod group;
 mod single;
 mod workflows;
@@ -25,8 +27,8 @@ Use --compare to check two reports or --proposal to review an open question.
 Repeat --also to check up to 8 single-call specs. Give each report its own
 --target. Without a report, that file's examples are skipped.
 Output is JSON. Exit 0 means valid or matched, 1 invalid, 2 partial (some
-reports omitted and the rest matched), 3 review needed, 4 mismatch.
-Nothing here runs your app, calls a model or approves a decision.";
+reports omitted and the rest matched), 3 review needed, 4 mismatch.";
+const OFFLINE: &str = "runs your app, calls a model or approves a decision.";
 
 #[derive(Default)]
 struct Options<'a> {
@@ -172,8 +174,15 @@ fn check(args: &[String]) -> Result<(u8, Value)> {
 pub(super) fn execute(args: &[String]) -> ExitCode {
     let help = |s: &str| matches!(s, "--help" | "-h");
     match args {
-        [flag] if help(flag) => (),
-        [cmd, flag] if cmd == "check" && help(flag) => (),
+        [flag] if help(flag) => println!(
+            "{USAGE}\n       {}\n\n{HELP}\nA check never {OFFLINE}\n\n{}",
+            describe::USAGE,
+            describe::HELP
+        ),
+        [cmd, flag] if cmd == "check" && help(flag) => {
+            println!("{USAGE}\n\n{HELP}\nNothing here {OFFLINE}");
+        }
+        [cmd, rest @ ..] if cmd == "describe" => return describe::execute(rest),
         _ => {
             let (code, response) = check(args)
                 .unwrap_or_else(|message| (1, json!({"state":"invalid","message":message})));
@@ -181,6 +190,5 @@ pub(super) fn execute(args: &[String]) -> ExitCode {
             return ExitCode::from(code);
         }
     }
-    println!("{USAGE}\n\n{HELP}");
     ExitCode::SUCCESS
 }
