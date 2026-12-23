@@ -12,7 +12,7 @@ Put the import at the top of the file. Name each function you want.
 import { get, post } from "blasto:http";
 ```
 
-The path starts with `blasto:`. The module comes with the compiler, so there is no package to install by hand. Each file imports the names it uses. Some modules share a name, such as `get`, `join`, `getSecret` or `apiGet`. Import those in separate files.
+The path starts with `blasto:`. The module comes with the compiler, so there is no package to install by hand. Each file imports the names it uses. Some modules share a name, such as `get`, `join`, `getSecret`, `apiGet` or `deleteFile`. Import those in separate files.
 
 Need something that is not in the list below? You can also [use a Rust crate or write a little Rust](rust-interop.md).
 
@@ -30,6 +30,9 @@ Need something that is not in the list below? You can also [use a Rust crate or 
 | [`blasto:azure`](azure.md) | Saves files, sends messages and reads secrets on Azure. | The official Azure SDK for Rust | Not supported |
 | [`blasto:digitalocean`](digitalocean.md) | Saves files in Spaces and calls the DigitalOcean API. | `aws-sdk-s3` for Spaces and `reqwest` for the API | Not supported |
 | [`blasto:cloudflare`](cloudflare.md) | Saves files in R2 and text in Workers KV, and calls the Cloudflare API. | `aws-sdk-s3` for R2 and `reqwest` for the rest | R2 and KV bindings, and Cloudflare's `fetch` |
+| [`blasto:bunny`](bunny.md) | Saves files in Bunny Storage and clears old copies from its delivery network. | `reqwest` | Cloudflare's `fetch` |
+| [`blasto:dropbox`](dropbox.md) | Saves, reads and lists files in Dropbox. | `dropbox-sdk`, the official package, with `reqwest` | Cloudflare's `fetch` |
+| [`blasto:gdrive`](gdrive.md) | Saves, reads and finds files in Google Drive. | `reqwest`, with Google's `google-cloud-auth` for the sign-in | Cloudflare's `fetch` |
 | [`blasto:fs`](core-modules.md#files-and-folders) | Reads and saves files. | Rust's own `std::fs` | Not supported |
 | [`blasto:path`](core-modules.md#file-paths) | Works with the names of files and folders. | Rust's own `std::path` | JavaScript with the same rules |
 | [`blasto:env`](core-modules.md#settings-from-the-environment) | Reads settings from outside the program. | Rust's own `std::env` | Variables and secrets of the Worker |
@@ -42,10 +45,10 @@ Need something that is not in the list below? You can also [use a Rust crate or 
 | [`blasto:sync`](core-modules.md#shared-values) | Keeps values that every part of a running program can use. | Rust's own `std::sync` | Not supported |
 | [`blasto:crypto`](crypto.md) | Locks private text, protects passwords, signs messages and makes random values. | `aes-gcm`, `argon2`, `hmac` and `sha2` | Cloudflare's Web Crypto, without password hashing |
 
-The native column names the main Rust package each module uses. `blasto:fs`, `blasto:path`, `blasto:env`, `blasto:process` and `blasto:sync` need no package, since Rust already includes that code. The two database modules also use `tokio` and `serde_json`. The five cloud modules also use `tokio`. `blasto:redis`, `blasto:gcp` and `blasto:azure` also use `rustls` for secure connections. Spaces and R2 accept the same requests as Amazon S3, so those modules use the S3 package from AWS. `blasto:crypto` also uses `rand`, `uuid`, `base64` and `hex`. An unknown name stops the check and lists the choices.
+The native column names the main Rust package each module uses. `blasto:fs`, `blasto:path`, `blasto:env`, `blasto:process` and `blasto:sync` need no package, since Rust already includes that code. The two database modules also use `tokio` and `serde_json`. The five cloud modules also use `tokio`. The three modules for online files also use `serde_json`, and `blasto:gdrive` uses `tokio` too. `blasto:redis`, `blasto:gcp`, `blasto:azure` and `blasto:gdrive` also use `rustls` for secure connections. Spaces and R2 accept the same requests as Amazon S3, so those modules use the S3 package from AWS. `blasto:crypto` also uses `rand`, `uuid`, `base64` and `hex`. An unknown name stops the check and lists the choices.
 
 ```text
-unknown standard library module `blasto:web`. Choose from `blasto:http`, `blasto:sql`, `blasto:mongodb`, `blasto:redis`, `blasto:memcached`, `blasto:aws`, `blasto:gcp`, `blasto:azure`, `blasto:digitalocean`, `blasto:cloudflare`, `blasto:fs`, `blasto:path`, `blasto:env`, `blasto:time`, `blasto:json`, `blasto:regex`, `blasto:url`, `blasto:compress`, `blasto:process`, `blasto:sync`, `blasto:crypto`
+unknown standard library module `blasto:web`. Choose from `blasto:http`, `blasto:sql`, `blasto:mongodb`, `blasto:redis`, `blasto:memcached`, `blasto:aws`, `blasto:gcp`, `blasto:azure`, `blasto:digitalocean`, `blasto:cloudflare`, `blasto:bunny`, `blasto:dropbox`, `blasto:gdrive`, `blasto:fs`, `blasto:path`, `blasto:env`, `blasto:time`, `blasto:json`, `blasto:regex`, `blasto:url`, `blasto:compress`, `blasto:process`, `blasto:sync`, `blasto:crypto`
 ```
 
 ## Handle a failure
@@ -72,8 +75,11 @@ A database or cache address works the same way, since it often holds a password.
 | `blasto:mongodb` | `MONGODB_URI` |
 | `blasto:redis` | `REDIS_URL` |
 | `blasto:memcached` | `MEMCACHED_URL` |
+| `blasto:bunny` | `BUNNY_STORAGE_KEY`, `BUNNY_STORAGE_ZONE`, `BUNNY_STORAGE_REGION` and `BUNNY_API_KEY` |
+| `blasto:dropbox` | `DROPBOX_ACCESS_TOKEN` |
+| `blasto:gdrive` | `GOOGLE_DRIVE_ACCESS_TOKEN` |
 
-The cloud modules sign in with fixed variables or with a sign-in that your computer or host already has. No option accepts a key. See [AWS](aws.md#sign-in-without-a-key-in-the-code), [Google Cloud](gcp.md#sign-in-without-a-key-in-the-code), [Azure](azure.md#sign-in-without-a-key-in-the-code), [DigitalOcean](digitalocean.md#keep-keys-out-of-the-code) and [Cloudflare](cloudflare.md#use-it-in-a-native-program).
+The cloud modules sign in with fixed variables or with a sign-in that your computer or host already has. No option accepts a key. See [AWS](aws.md#sign-in-without-a-key-in-the-code), [Google Cloud](gcp.md#sign-in-without-a-key-in-the-code), [Azure](azure.md#sign-in-without-a-key-in-the-code), [DigitalOcean](digitalocean.md#keep-keys-out-of-the-code) and [Cloudflare](cloudflare.md#use-it-in-a-native-program). A native program can also use a Google sign-in for [Google Drive](gdrive.md#sign-in-without-a-key-in-the-code).
 
 `blasto:crypto` has no variable of its own. Name one in `keyEnv` each time you use a key.
 
@@ -81,7 +87,7 @@ The program reads the value of `MENU_TOKEN` when it runs. The compiler rejects t
 
 ## Where modules work
 
-| Build | `blasto:http`, `blasto:sql`, `blasto:redis`, `blasto:crypto`, `blasto:path`, `blasto:env`, `blasto:time`, `blasto:json`, `blasto:regex`, `blasto:url`, `blasto:compress` and `blasto:cloudflare` | `blasto:mongodb`, `blasto:memcached`, `blasto:aws`, `blasto:gcp`, `blasto:azure`, `blasto:digitalocean`, `blasto:fs`, `blasto:process` and `blasto:sync` |
+| Build | `blasto:http`, `blasto:sql`, `blasto:redis`, `blasto:crypto`, `blasto:cloudflare`, `blasto:bunny`, `blasto:dropbox`, `blasto:gdrive`, `blasto:path`, `blasto:env`, `blasto:time`, `blasto:json`, `blasto:regex`, `blasto:url` and `blasto:compress` | `blasto:mongodb`, `blasto:memcached`, `blasto:aws`, `blasto:gcp`, `blasto:azure`, `blasto:digitalocean`, `blasto:fs`, `blasto:process` and `blasto:sync` |
 | --- | --- | --- |
 | `run`, `build` and `build --emit=rust` | Yes | Yes |
 | `serve` and `build --emit=server` | Yes | Yes, except [`exit`](core-modules.md#in-a-server) |
@@ -100,7 +106,7 @@ A native program that calls a module with a Rust package uses [Cargo](https://do
 
 - Build once with `build`, then start the finished program. `run` builds again each time.
 - Cargo picks the newest matching versions of these packages. Two builds on different days can use different versions.
-- The AWS, Google and Azure packages stay at fixed versions that work with Rust 1.88. The packages they depend on can still change.
+- The AWS, Google, Azure and Dropbox packages stay at fixed versions that work with Rust 1.88. The packages they depend on can still change.
 - The offline SDK cannot download packages, so it cannot build native programs that need them. It can still build a Worker.
 - A program that calls no module builds as before and downloads nothing. The same is true if it calls only `blasto:fs`, `blasto:path`, `blasto:env`, `blasto:process` and `blasto:sync`. Those programs also build with the offline SDK.
 

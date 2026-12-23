@@ -1,0 +1,136 @@
+const BLASTO_BUNNY_WAIT: std::time::Duration = std::time::Duration::from_secs(__BLASTO_SECONDS__);
+
+// The blocking client must stay off the server's Tokio threads, so every call
+// runs on its own thread. The client itself is shared.
+fn blasto_bunny_transport(request: BlastoBunnyRequest) -> Result<String, String> {
+    use std::sync::mpsc::RecvTimeoutError;
+
+    let (sender, receiver) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let _ = sender.send(blasto_bunny_exchange(request));
+    });
+    receiver
+        .recv_timeout(BLASTO_BUNNY_WAIT)
+        .unwrap_or_else(|error| match error {
+            RecvTimeoutError::Timeout => Err("bunny.net took too long to answer".into()),
+            RecvTimeoutError::Disconnected => Err("the bunny.net call failed".into()),
+        })
+}
+
+fn blasto_bunny_client() -> Option<&'static reqwest::blocking::Client> {
+    static CLIENT: std::sync::OnceLock<Option<reqwest::blocking::Client>> =
+        std::sync::OnceLock::new();
+    CLIENT
+        .get_or_init(|| {
+            // A redirect could carry the key to another site.
+            reqwest::blocking::Client::builder()
+                .timeout(BLASTO_BUNNY_WAIT)
+                .redirect(reqwest::redirect::Policy::none())
+                .user_agent("blasto")
+                .build()
+                .ok()
+        })
+        .as_ref()
+}
+
+fn blasto_bunny_env(key: &str) -> Result<String, String> {
+    std::env::var(key)
+        .ok()
+        .filter(|value| !value.is_empty())
+        .ok_or_else(|| format!("missing environment variable {key}"))
+}
+
+fn blasto_bunny_address(request: &BlastoBunnyRequest) -> Result<String, String> {
+    if request.action == "purgeCache" {
+        return Ok(request.path.clone());
+    }
+    let zone = blasto_bunny_env(request.zone_env)?;
+    if !blasto_bunny_zone(&zone) {
+        let key = request.zone_env;
+        return Err(format!(
+            "environment variable {key} is not a storage zone name"
+        ));
+    }
+    let key = request.region_env;
+    let region = match blasto_bunny_env(key) {
+        Err(reason) if request.region_required => return Err(reason),
+        region => region.unwrap_or_default(),
+    };
+    let site = blasto_bunny_site(&region)
+        .ok_or_else(|| format!("environment variable {key} is not a region such as ny"))?;
+    Ok(format!("https://{site}/{zone}/{}", request.path))
+}
+
+fn blasto_bunny_exchange(request: BlastoBunnyRequest) -> Result<String, String> {
+    use std::io::Read;
+
+    let secret = blasto_bunny_env(request.key_env)?;
+    let mut key = reqwest::header::HeaderValue::from_str(&secret).map_err(|_| {
+        let key = request.key_env;
+        format!("environment variable {key} is not a valid key")
+    })?;
+    key.set_sensitive(true);
+    let url = blasto_bunny_address(&request)?;
+    let client = blasto_bunny_client().ok_or("could not start the HTTP client")?;
+    let method = reqwest::Method::from_bytes(request.method.as_bytes())
+        .map_err(|_| "unsupported HTTP method")?;
+    let mut call = client.request(method, url).header("AccessKey", key);
+    if matches!(request.method, "PUT" | "POST") {
+        // An empty body still needs a length.
+        call = call
+            .header("Content-Type", "application/octet-stream")
+            .body(request.body);
+    }
+    let reply = call.send().map_err(|error| blasto_bunny_reason(&error))?;
+    let status = reply.status();
+    if !status.is_success() {
+        return Err(blasto_bunny_rejected(request.action, status.as_u16()));
+    }
+    if !matches!(request.action, "getFile" | "listFiles") {
+        return Ok("OK".into());
+    }
+    // A list arrives with more details than the program gets.
+    let list = request.action == "listFiles";
+    let times = if list { 8 } else { 1 };
+    let limit = times * BLASTO_BUNNY_LIMIT as u64;
+    let mut bytes = Vec::new();
+    reply
+        .take(limit + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|_| "could not read the reply")?;
+    if !list {
+        return blasto_bunny_text(bytes);
+    }
+    if bytes.len() as u64 > limit {
+        return Err("the file or list exceeds 1 MiB".into());
+    }
+    blasto_bunny_list(&bytes)
+}
+
+fn blasto_bunny_list(bytes: &[u8]) -> Result<String, String> {
+    let found: Vec<serde_json::Value> =
+        serde_json::from_slice(bytes).map_err(|_| "bunny.net sent an unexpected list")?;
+    let items: Vec<_> = found
+        .iter()
+        .map(|item| {
+            let folder = item["IsDirectory"].as_bool().unwrap_or(false);
+            serde_json::json!({
+                "name": item["ObjectName"].as_str().unwrap_or_default(),
+                "type": if folder { "folder" } else { "file" },
+            })
+        })
+        .collect();
+    blasto_bunny_text(serde_json::Value::Array(items).to_string().into_bytes())
+}
+
+// Never print the error itself. It can contain the full address.
+fn blasto_bunny_reason(error: &reqwest::Error) -> String {
+    let reason = if error.is_timeout() {
+        "bunny.net took too long to answer"
+    } else if error.is_connect() {
+        "could not connect to bunny.net"
+    } else {
+        "the bunny.net call failed"
+    };
+    reason.into()
+}

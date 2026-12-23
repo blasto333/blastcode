@@ -10,13 +10,16 @@ use std::path::PathBuf;
 
 mod aws;
 mod azure;
+mod bunny;
 mod cloudflare;
 mod compress;
 mod crypto;
 mod digitalocean;
+mod dropbox;
 mod env;
 mod fs;
 mod gcp;
+mod gdrive;
 mod http;
 mod json;
 mod memcached;
@@ -42,6 +45,9 @@ static MODULES: &[&Module] = &[
     &azure::MODULE,
     &digitalocean::MODULE,
     &cloudflare::MODULE,
+    &bunny::MODULE,
+    &dropbox::MODULE,
+    &gdrive::MODULE,
     &fs::MODULE,
     &path::MODULE,
     &env::MODULE,
@@ -459,6 +465,7 @@ function main(): void { console.log(page()); }"#;
             "azure_security_keyvault_secrets",
             "azure-reqwest",
         ];
+        let storage = ["dropbox-sdk", "google-cloud-auth"];
         let core = ["chrono", "regex", "url", "flate2", "base64"];
         let crypto = [
             "aes-gcm", "argon2", "base64", "hex", "hmac", "rand", "sha2", "uuid",
@@ -467,13 +474,8 @@ function main(): void { console.log(page()); }"#;
             let unix = base.replace("\r\n", "\n");
             for base in [unix.replace('\n', "\r\n"), unix] {
                 let text = manifest(&base, MODULES);
-                for name in shared
-                    .iter()
-                    .chain(&single)
-                    .chain(&cloud)
-                    .chain(&core)
-                    .chain(&crypto)
-                {
+                let names = shared.iter().chain(&single).chain(&cloud);
+                for name in names.chain(&storage).chain(&core).chain(&crypto) {
                     let start = format!("{name} = ");
                     let lines = text.lines().filter(|line| line.starts_with(&start));
                     assert_eq!(lines.count(), 1, "{name}");
@@ -598,6 +600,64 @@ function main(): void {}"#;
                 assert!(line.contains("version = \"="), "{line}");
             }
         }
+    }
+
+    const FILES: &str = r#"import { getFile } from "blasto:bunny";
+import { listFolder } from "blasto:dropbox";
+import { upload } from "blasto:gdrive";
+@GET("/menu") function menu(): string {
+    const page = getFile("today.txt") ?? "Tea";
+    const list = listFolder("/menus") ?? "[]";
+    return upload("today.txt", page) ?? list;
+}
+function main(): void {}"#;
+
+    #[test]
+    fn all_three_file_services_fit_in_one_server() {
+        let mut code = translate(FILES, Mode::Server);
+        let modules = link(&mut code, Host::Server);
+        assert_eq!(modules.len(), 3);
+        assert!(!code.rust.contains("network is off"));
+        assert!(!code.rust.contains("__BLASTO"));
+        assert_eq!(code.rust.matches("from_secs(4)").count(), 3);
+        assert_eq!(code.lines.len(), code.rust.lines().count());
+
+        // They share one HTTP client with `blasto:http`, on the same terms.
+        let line = http::MODULE.crates.trim_end();
+        for module in &modules {
+            assert!(module.crates.lines().any(|other| other == line));
+        }
+        let text = manifest(MANIFEST, &modules);
+        assert_eq!(text.lines().filter(|other| *other == line).count(), 1);
+        // An SDK release that needs a newer Rust than 1.88 would not build.
+        for start in ["dropbox-sdk = ", "google-cloud-auth = "] {
+            let line = text.lines().find(|line| line.starts_with(start));
+            assert!(line.unwrap().contains("version = \"="), "{start}");
+        }
+    }
+
+    #[test]
+    fn all_three_file_services_fit_in_one_worker() {
+        let mut code = translate(FILES, Mode::Server);
+        let worker = std::iter::once("--emit=worker".to_string());
+        let opt = Options::parse("build", worker).unwrap();
+        assert!(check_target(&code, &opt).is_ok());
+        let modules = link(&mut code, Host::Worker);
+        assert!(!code.rust.contains("network is off"));
+        for native in ["reqwest::", "dropbox_sdk::", "tokio::", "std::env::var("] {
+            assert!(!code.rust.contains(native), "{native}");
+        }
+        assert_eq!(code.lines.len(), code.rust.lines().count());
+        let script = worker_hosts(&modules);
+        let hosts = "{ bunny: host_bunny, dropbox: host_dropbox, gdrive: host_gdrive }";
+        assert!(script.contains(hosts));
+        for module in &modules {
+            let start = format!("async function host_{}(request, env) {{", module.name);
+            assert_eq!(script.matches(&start).count(), 1);
+        }
+        assert_eq!(script.matches("await fetch(").count(), 3);
+        assert_eq!(script.matches("redirect: 'manual'").count(), 3);
+        assert_eq!(script.matches("AbortSignal.timeout(30000)").count(), 3);
     }
 
     #[test]

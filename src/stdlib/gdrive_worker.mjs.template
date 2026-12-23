@@ -1,0 +1,84 @@
+// Call the Google Drive API with Workers fetch. A reply starts with "=" for
+// text or "!" for a reason. Reasons never repeat a name, an ID or a token.
+async function host_gdrive(request, env) {
+  const maxBytes = 1024 * 1024
+  const { action, method, url, type, body, token } = request
+  const secret = env?.[token]
+  if (typeof secret !== 'string' || !secret) return `!missing environment variable ${token}`
+  if (!/^[!-~]+$/.test(secret)) return `!environment variable ${token} is not a valid token`
+  // A long list can take several requests, so one limit covers them all.
+  const signal = AbortSignal.timeout(30000)
+  const stop = (reason) => {
+    throw { reason }
+  }
+  const send = async (address) => {
+    const headers = { Authorization: `Bearer ${secret}`, 'User-Agent': 'blasto' }
+    if (type) headers['Content-Type'] = type
+    const response = await fetch(address, {
+      method,
+      headers,
+      body: type ? body : undefined,
+      // A redirect could carry the token to another site.
+      redirect: 'manual',
+      signal,
+    })
+    if (response.ok) return response
+    // Keep only the fixed word that names the problem.
+    const problem = await response.json().catch(() => null)
+    const word = /^[A-Za-z]*/.exec(String(problem?.error?.errors?.[0]?.reason ?? ''))[0]
+    return stop(`HTTP ${response.status} ${word}`)
+  }
+  try {
+    if (action === 'listFiles') {
+      const items = []
+      let size = 2
+      let address = url
+      for (;;) {
+        const page = await (await send(address)).json().catch(() => null)
+        if (!page || typeof page !== 'object') return '!Google Drive sent an unexpected reply'
+        for (const file of page.files ?? []) {
+          const { id = '', name = '', mimeType = '' } = file
+          const item = JSON.stringify({ id, name, mimeType })
+          size += new TextEncoder().encode(item).byteLength + (items.length ? 1 : 0)
+          items.push(item)
+        }
+        if (size > maxBytes) return '!the file or list exceeds 1 MiB'
+        if (!page.nextPageToken) return `=[${items.join(',')}]`
+        address = `${url}&pageToken=${encodeURIComponent(page.nextPageToken)}`
+      }
+    }
+    const response = await send(url)
+    if (action === 'deleteFile') {
+      await response.body?.cancel()
+      return '=OK'
+    }
+    if (action === 'upload') {
+      const file = await response.json().catch(() => null)
+      if (typeof file?.id !== 'string') return '!Google Drive sent an unexpected reply'
+      return '=' + file.id
+    }
+    const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true })
+    let size = 0
+    let text = ''
+    for await (const chunk of response.body ?? []) {
+      size += chunk.byteLength
+      if (size > maxBytes) return '!the file or list exceeds 1 MiB'
+      try {
+        text += decoder.decode(chunk, { stream: true })
+      } catch {
+        return '!the file is not UTF-8 text'
+      }
+    }
+    try {
+      text += decoder.decode()
+    } catch {
+      return '!the file is not UTF-8 text'
+    }
+    return text.includes('\0') ? '!the file is not UTF-8 text' : '=' + text
+  } catch (error) {
+    if (typeof error?.reason === 'string') return `!${error.reason}`
+    return error?.name === 'TimeoutError'
+      ? '!Google Drive took too long to answer'
+      : '!the Google Drive call failed'
+  }
+}

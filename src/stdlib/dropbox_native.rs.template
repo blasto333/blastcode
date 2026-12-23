@@ -1,0 +1,246 @@
+const BLASTO_DROPBOX_WAIT: std::time::Duration = std::time::Duration::from_secs(__BLASTO_SECONDS__);
+
+// The blocking client must stay off the server's Tokio threads, so every call
+// runs on its own thread. A long list can take several requests, so one limit
+// covers them all.
+fn blasto_dropbox_transport(request: BlastoDropboxRequest) -> Result<String, String> {
+    use std::sync::mpsc::RecvTimeoutError;
+
+    let (sender, receiver) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let _ = sender.send(blasto_dropbox_exchange(request));
+    });
+    receiver
+        .recv_timeout(BLASTO_DROPBOX_WAIT)
+        .unwrap_or_else(|error| match error {
+            RecvTimeoutError::Timeout => Err("Dropbox took too long to answer".into()),
+            RecvTimeoutError::Disconnected => Err("the Dropbox call failed".into()),
+        })
+}
+
+fn blasto_dropbox_http() -> Option<&'static reqwest::blocking::Client> {
+    static CLIENT: std::sync::OnceLock<Option<reqwest::blocking::Client>> =
+        std::sync::OnceLock::new();
+    CLIENT
+        .get_or_init(|| {
+            // A redirect could carry the token to another site.
+            reqwest::blocking::Client::builder()
+                .timeout(BLASTO_DROPBOX_WAIT)
+                .redirect(reqwest::redirect::Policy::none())
+                .build()
+                .ok()
+        })
+        .as_ref()
+}
+
+// The official SDK writes each request and reads each reply. Its own HTTP
+// client has no time limit, so send its requests with reqwest instead.
+struct BlastoDropboxClient {
+    http: &'static reqwest::blocking::Client,
+    token: std::sync::Arc<String>,
+}
+
+struct BlastoDropboxCall(reqwest::blocking::RequestBuilder);
+
+impl dropbox_sdk::client_trait::HttpRequest for BlastoDropboxCall {
+    fn set_header(self, name: &str, value: &str) -> Self {
+        Self(self.0.header(name, value))
+    }
+}
+
+impl dropbox_sdk::client_trait::HttpClient for BlastoDropboxClient {
+    type Request = BlastoDropboxCall;
+
+    fn new_request(&self, url: &str) -> Self::Request {
+        BlastoDropboxCall(self.http.post(url))
+    }
+
+    fn token(&self) -> Option<std::sync::Arc<String>> {
+        Some(self.token.clone())
+    }
+
+    fn execute(
+        &self,
+        request: Self::Request,
+        body: &[u8],
+    ) -> Result<dropbox_sdk::client_trait::HttpRequestResultRaw, dropbox_sdk::Error> {
+        use std::io::Read;
+
+        let reply =
+            request
+                .0
+                .body(body.to_vec())
+                .send()
+                .map_err(|error| -> dropbox_sdk::Error {
+                    dropbox_sdk::Error::HttpClient(Box::new(error))
+                })?;
+        let result = reply.headers().get("Dropbox-API-Result");
+        let result = result.and_then(|value| String::from_utf8(value.as_bytes().to_vec()).ok());
+        Ok(dropbox_sdk::client_trait::HttpRequestResultRaw {
+            status: reply.status().as_u16(),
+            result_header: result,
+            content_length: reply.content_length(),
+            // Stop early, so a huge reply cannot fill the memory.
+            body: Box::new(reply.take(8 * BLASTO_DROPBOX_LIMIT as u64)),
+        })
+    }
+}
+
+impl dropbox_sdk::client_trait::UserAuthClient for BlastoDropboxClient {}
+
+fn blasto_dropbox_exchange(request: BlastoDropboxRequest) -> Result<String, String> {
+    use dropbox_sdk::sync_routes::files;
+    use dropbox_sdk::types::files as types;
+    use std::io::Read;
+
+    let key = request.token_env;
+    let token = std::env::var(key)
+        .ok()
+        .filter(|token| !token.is_empty())
+        .ok_or_else(|| format!("missing environment variable {key}"))?;
+    if !blasto_dropbox_token(&token) {
+        return Err(format!("environment variable {key} is not a valid token"));
+    }
+    let client = BlastoDropboxClient {
+        http: blasto_dropbox_http().ok_or("could not start the HTTP client")?,
+        token: std::sync::Arc::new(token),
+    };
+    match request.action {
+        "upload" => {
+            let file = types::UploadArg::new(request.path).with_mode(types::WriteMode::Overwrite);
+            files::upload(&client, &file, request.body.as_bytes()).map_err(|error| {
+                blasto_dropbox_reason(error, |problem| match problem {
+                    types::UploadError::Path(problem) => blasto_dropbox_write(&problem.reason),
+                    _ => "",
+                })
+            })?;
+            Ok("OK".into())
+        }
+        "deleteFile" => {
+            let file = types::DeleteArg::new(request.path);
+            files::delete_v2(&client, &file).map_err(|error| {
+                blasto_dropbox_reason(error, |problem| match problem {
+                    types::DeleteError::PathLookup(problem) => blasto_dropbox_lookup(problem),
+                    types::DeleteError::PathWrite(problem) => blasto_dropbox_write(problem),
+                    types::DeleteError::TooManyWriteOperations => "too_many_write_operations",
+                    _ => "",
+                })
+            })?;
+            Ok("OK".into())
+        }
+        "listFolder" => {
+            let folder = types::ListFolderArg::new(request.path).with_limit(500);
+            let mut page = files::list_folder(&client, &folder).map_err(|error| {
+                blasto_dropbox_reason(error, |problem| match problem {
+                    types::ListFolderError::Path(problem) => blasto_dropbox_lookup(problem),
+                    _ => "",
+                })
+            })?;
+            let mut text = String::from("[");
+            loop {
+                for item in page.entries.iter().filter_map(blasto_dropbox_item) {
+                    if text.len() > 1 {
+                        text.push(',');
+                    }
+                    text.push_str(&item);
+                }
+                if !page.has_more || text.len() > BLASTO_DROPBOX_LIMIT {
+                    break;
+                }
+                let next = types::ListFolderContinueArg::new(page.cursor);
+                page = files::list_folder_continue(&client, &next).map_err(|error| {
+                    blasto_dropbox_reason(error, |problem| match problem {
+                        types::ListFolderContinueError::Path(problem) => {
+                            blasto_dropbox_lookup(problem)
+                        }
+                        _ => "",
+                    })
+                })?;
+            }
+            text.push(']');
+            blasto_dropbox_text(text.into_bytes())
+        }
+        _ => {
+            let file = types::DownloadArg::new(request.path);
+            let reply = files::download(&client, &file, None, None).map_err(|error| {
+                blasto_dropbox_reason(error, |problem| match problem {
+                    types::DownloadError::Path(problem) => blasto_dropbox_lookup(problem),
+                    types::DownloadError::UnsupportedFile => "unsupported_file",
+                    _ => "",
+                })
+            })?;
+            let mut bytes = Vec::new();
+            reply
+                .body
+                .ok_or("could not read the reply")?
+                .take(BLASTO_DROPBOX_LIMIT as u64 + 1)
+                .read_to_end(&mut bytes)
+                .map_err(|_| "could not read the reply")?;
+            blasto_dropbox_text(bytes)
+        }
+    }
+}
+
+fn blasto_dropbox_item(item: &dropbox_sdk::types::files::Metadata) -> Option<String> {
+    use dropbox_sdk::types::files::Metadata;
+
+    let (name, path, kind) = match item {
+        Metadata::File(file) => (&file.name, &file.path_display, "file"),
+        Metadata::Folder(folder) => (&folder.name, &folder.path_display, "folder"),
+        Metadata::Deleted(_) => return None,
+    };
+    let path = path.as_deref().unwrap_or_default();
+    Some(serde_json::json!({ "name": name, "path": path, "type": kind }).to_string())
+}
+
+fn blasto_dropbox_lookup(problem: &dropbox_sdk::types::files::LookupError) -> &'static str {
+    use dropbox_sdk::types::files::LookupError;
+
+    match problem {
+        LookupError::NotFound => "not_found",
+        LookupError::NotFile => "not_file",
+        LookupError::NotFolder => "not_folder",
+        LookupError::MalformedPath(_) => "malformed_path",
+        _ => "",
+    }
+}
+
+fn blasto_dropbox_write(problem: &dropbox_sdk::types::files::WriteError) -> &'static str {
+    use dropbox_sdk::types::files::WriteError;
+
+    match problem {
+        WriteError::Conflict(_) => "conflict",
+        WriteError::InsufficientSpace => "insufficient_space",
+        WriteError::NoWritePermission => "no_write_permission",
+        WriteError::MalformedPath(_) => "malformed_path",
+        WriteError::DisallowedName => "disallowed_name",
+        WriteError::TooManyWriteOperations => "too_many_write_operations",
+        _ => "",
+    }
+}
+
+// Never print the error itself. It can contain a path or a reply.
+fn blasto_dropbox_reason<E>(error: dropbox_sdk::Error<E>, tag: fn(&E) -> &'static str) -> String {
+    use dropbox_sdk::Error;
+
+    let status = match error {
+        Error::Api(problem) => return blasto_dropbox_rejected(409, tag(&problem)),
+        Error::BadRequest(_) => 400,
+        Error::Authentication(_) => 401,
+        Error::AccessDenied(_) => 403,
+        Error::RateLimited { .. } => 429,
+        Error::ServerError(_) => 500,
+        Error::UnexpectedHttpError { code, .. } => code,
+        Error::HttpClient(error) => {
+            let reason = match error.downcast_ref::<reqwest::Error>() {
+                Some(error) if error.is_timeout() => "Dropbox took too long to answer",
+                Some(error) if error.is_connect() => "could not connect to Dropbox",
+                Some(_) => "the Dropbox call failed",
+                None => "could not read the reply",
+            };
+            return reason.into();
+        }
+        _ => return "Dropbox sent an unexpected reply".into(),
+    };
+    blasto_dropbox_rejected(status, "")
+}
