@@ -1,0 +1,14 @@
+fn blasto_compress_transport(action: &str, data: &str) -> Result<String, String> {
+    let reasons = [
+        BLASTO_COMPRESS_BASE64,
+        BLASTO_COMPRESS_GZIP,
+        BLASTO_COMPRESS_LARGE,
+        BLASTO_COMPRESS_TEXT,
+    ];
+    blasto_std_host(&format!(
+        r#"{{"module":"compress","action":{},"data":{},"reasons":[{}]}}"#,
+        quoted(action),
+        quoted(data),
+        reasons.map(quoted).join(",")
+    ))
+}

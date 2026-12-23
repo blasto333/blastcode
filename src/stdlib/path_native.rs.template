@@ -1,0 +1,38 @@
+fn blasto_path_transport(action: &str, path: &str, child: &str) -> Result<String, String> {
+    use std::path::{Component, Path, PathBuf};
+
+    let path = Path::new(path);
+    let result = match action {
+        "join" => path.join(child),
+        // The top folder has no parent, so it stays as it is.
+        "dirname" => path.parent().unwrap_or(path).components().collect(),
+        "basename" => path.file_name().map(PathBuf::from).unwrap_or_default(),
+        "extension" => path.extension().map(PathBuf::from).unwrap_or_default(),
+        _ => {
+            let mut clean = PathBuf::new();
+            for part in path.components() {
+                match part {
+                    Component::CurDir => {}
+                    Component::ParentDir => {
+                        let last = clean.components().next_back();
+                        if matches!(last, Some(Component::Normal(_))) {
+                            clean.pop();
+                        } else if !clean.has_root() {
+                            clean.push("..");
+                        }
+                    }
+                    part => clean.push(part),
+                }
+            }
+            clean
+        }
+    };
+    let text = result
+        .into_os_string()
+        .into_string()
+        .map_err(|_| "the path is not UTF-8 text")?;
+    if text.is_empty() && matches!(action, "dirname" | "normalize") {
+        return Ok(".".into());
+    }
+    Ok(text)
+}

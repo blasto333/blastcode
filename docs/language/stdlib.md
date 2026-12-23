@@ -1,6 +1,6 @@
 # Standard library
 
-**Source preview.** A Blasto program can work out the price of a meal by itself. To read today's menu from a web service or a database, it needs help from outside. The standard library gives it that help in small modules.
+**Source preview.** A Blasto program can work out the price of a meal by itself. To read today's menu from a file, a web service or a database, it needs help from outside. The standard library gives it that help in small modules.
 
 These modules are not in a published release yet. [Build Blasto from source](https://github.com/blastoinc/blasto#install-from-source) and use `target/release/blasto`.
 
@@ -12,7 +12,7 @@ Put the import at the top of the file. Name each function you want.
 import { get, post } from "blasto:http";
 ```
 
-The path starts with `blasto:`. The module comes with the compiler, so there is no package to install by hand. Each file imports the names it uses. Some modules share a name, such as `get`, `getSecret` or `apiGet`. Import those in separate files.
+The path starts with `blasto:`. The module comes with the compiler, so there is no package to install by hand. Each file imports the names it uses. Some modules share a name, such as `get`, `join`, `getSecret` or `apiGet`. Import those in separate files.
 
 ## Choose a module
 
@@ -28,17 +28,27 @@ The path starts with `blasto:`. The module comes with the compiler, so there is 
 | [`blasto:azure`](azure.md) | Saves files, sends messages and reads secrets on Azure. | The official Azure SDK for Rust | Not supported |
 | [`blasto:digitalocean`](digitalocean.md) | Saves files in Spaces and calls the DigitalOcean API. | `aws-sdk-s3` for Spaces and `reqwest` for the API | Not supported |
 | [`blasto:cloudflare`](cloudflare.md) | Saves files in R2 and text in Workers KV, and calls the Cloudflare API. | `aws-sdk-s3` for R2 and `reqwest` for the rest | R2 and KV bindings, and Cloudflare's `fetch` |
+| [`blasto:fs`](core-modules.md#files-and-folders) | Reads and saves files. | Rust's own `std::fs` | Not supported |
+| [`blasto:path`](core-modules.md#file-paths) | Works with the names of files and folders. | Rust's own `std::path` | JavaScript with the same rules |
+| [`blasto:env`](core-modules.md#settings-from-the-environment) | Reads settings from outside the program. | Rust's own `std::env` | Variables and secrets of the Worker |
+| [`blasto:time`](core-modules.md#dates-and-time) | Tells the time and writes dates. | `chrono` | `Date` |
+| [`blasto:json`](core-modules.md#json-text) | Finds a value in JSON and tidies the text. | `serde_json` | `JSON` |
+| [`blasto:regex`](core-modules.md#search-with-a-pattern) | Finds and replaces text with a pattern. | `regex` | `RegExp` |
+| [`blasto:url`](core-modules.md#web-addresses) | Takes a web address apart or builds one. | `url` | `URL` |
+| [`blasto:compress`](core-modules.md#make-text-smaller) | Makes long text smaller. | `flate2` and `base64` | `CompressionStream` and `DecompressionStream` |
+| [`blasto:process`](core-modules.md#other-programs) | Reads arguments, runs another program and sets the exit code. | Rust's own `std::process` | Not supported |
+| [`blasto:sync`](core-modules.md#shared-values) | Keeps values that every part of a running program can use. | Rust's own `std::sync` | Not supported |
 | [`blasto:crypto`](crypto.md) | Locks private text, protects passwords, signs messages and makes random values. | `aes-gcm`, `argon2`, `hmac` and `sha2` | Cloudflare's Web Crypto, without password hashing |
 
-The native column names the main Rust package each module uses. The two database modules also use `tokio` and `serde_json`. The five cloud modules also use `tokio`. `blasto:redis`, `blasto:gcp` and `blasto:azure` also use `rustls` for secure connections. Spaces and R2 accept the same requests as Amazon S3, so those modules use the S3 package from AWS. `blasto:crypto` also uses `rand`, `uuid`, `base64` and `hex`. An unknown name stops the check and lists the choices.
+The native column names the main Rust package each module uses. `blasto:fs`, `blasto:path`, `blasto:env`, `blasto:process` and `blasto:sync` need no package, since Rust already includes that code. The two database modules also use `tokio` and `serde_json`. The five cloud modules also use `tokio`. `blasto:redis`, `blasto:gcp` and `blasto:azure` also use `rustls` for secure connections. Spaces and R2 accept the same requests as Amazon S3, so those modules use the S3 package from AWS. `blasto:crypto` also uses `rand`, `uuid`, `base64` and `hex`. An unknown name stops the check and lists the choices.
 
 ```text
-unknown standard library module `blasto:web`. Choose from `blasto:http`, `blasto:sql`, `blasto:mongodb`, `blasto:redis`, `blasto:memcached`, `blasto:aws`, `blasto:gcp`, `blasto:azure`, `blasto:digitalocean`, `blasto:cloudflare`, `blasto:crypto`
+unknown standard library module `blasto:web`. Choose from `blasto:http`, `blasto:sql`, `blasto:mongodb`, `blasto:redis`, `blasto:memcached`, `blasto:aws`, `blasto:gcp`, `blasto:azure`, `blasto:digitalocean`, `blasto:cloudflare`, `blasto:fs`, `blasto:path`, `blasto:env`, `blasto:time`, `blasto:json`, `blasto:regex`, `blasto:url`, `blasto:compress`, `blasto:process`, `blasto:sync`, `blasto:crypto`
 ```
 
 ## Handle a failure
 
-A call to a module can fail. The service may be down, or the address or key may be wrong. Every module gives you the same three choices.
+A call can fail. The service may be down, or a file may be missing. Every module gives you the same three choices.
 
 - **Stop.** Use the call by itself. If it fails, the program stops and prints the reason and the line.
 - **Use a backup.** Write `get(url) ?? "closed"` to use other text when the call fails.
@@ -69,29 +79,29 @@ The program reads the value of `MENU_TOKEN` when it runs. The compiler rejects t
 
 ## Where modules work
 
-| Build | `blasto:http`, `blasto:sql`, `blasto:redis`, `blasto:crypto` and `blasto:cloudflare` | `blasto:mongodb`, `blasto:memcached`, `blasto:aws`, `blasto:gcp`, `blasto:azure` and `blasto:digitalocean` |
+| Build | `blasto:http`, `blasto:sql`, `blasto:redis`, `blasto:crypto`, `blasto:path`, `blasto:env`, `blasto:time`, `blasto:json`, `blasto:regex`, `blasto:url`, `blasto:compress` and `blasto:cloudflare` | `blasto:mongodb`, `blasto:memcached`, `blasto:aws`, `blasto:gcp`, `blasto:azure`, `blasto:digitalocean`, `blasto:fs`, `blasto:process` and `blasto:sync` |
 | --- | --- | --- |
 | `run`, `build` and `build --emit=rust` | Yes | Yes |
-| `serve` and `build --emit=server` | Yes | Yes |
+| `serve` and `build --emit=server` | Yes | Yes, except [`exit`](core-modules.md#in-a-server) |
 | `build --emit=worker` | Yes. SQL calls use D1, Redis calls use Workers KV and Cloudflare calls use bindings. Crypto calls use Web Crypto. | No |
 | `check` and `doc` | Yes | Yes |
 | `test` | Offline | Offline |
 | `--emit=browser`, `--emit=cgi`, `--emit=asm` and `--target` | No | No |
 
-Where the table says no, the compiler stops and points to the call. `check` and `doc` never send a request. In `test`, every call fails with `the network is off in tests`. For `blasto:crypto` the reason is `crypto calls are off in tests`.
+Where the table says no, the compiler stops and points to the call. `check` and `doc` never send a request, open a file or start a program. In `test`, calls fail with a reason such as `the network is off in tests` or `files are off in tests`. For `blasto:crypto` the reason is `crypto calls are off in tests`. The exceptions are `blasto:path`, and `encode` and `decode` from `blasto:url`. They only work with text you give them, so they run in tests too.
 
 Tests stay offline so they give the same answer each time. Use a backup or an `else` block to test what your program does when a service is down.
 
 ## Before the first build
 
-A native program that calls a module uses [Cargo](https://doc.rust-lang.org/cargo/), Rust's build tool. Cargo downloads the Rust packages that the module needs. The first build needs a network connection and can take a few minutes.
+A native program that calls a module with a Rust package uses [Cargo](https://doc.rust-lang.org/cargo/), Rust's build tool. Cargo downloads the Rust packages that the module needs. The first build needs a network connection and can take a few minutes.
 
 - Build once with `build`, then start the finished program. `run` builds again each time.
 - Cargo picks the newest matching versions of these packages. Two builds on different days can use different versions.
 - The AWS, Google and Azure packages stay at fixed versions that work with Rust 1.88. The packages they depend on can still change.
-- The offline SDK cannot download packages, so it cannot build these native programs. It can still build a Worker.
-- A program that calls no module builds as before and downloads nothing.
+- The offline SDK cannot download packages, so it cannot build native programs that need them. It can still build a Worker.
+- A program that calls no module builds as before and downloads nothing. The same is true if it calls only `blasto:fs`, `blasto:path`, `blasto:env`, `blasto:process` and `blasto:sync`. Those programs also build with the offline SDK.
 
 ## Add a module
 
-This part is for people who work on the compiler. Each module is one table in `src/stdlib/`. It lists the functions, their inputs, the options and the code for each kind of build. Copy the shape of `src/stdlib/http.rs`, then add the table to `MODULES` in `src/stdlib/mod.rs`. Imports, error messages, target checks, Cargo files and Workers read that list.
+This part is for people who work on the compiler. Each module is one table in `src/stdlib/`. It lists the functions, their inputs, the options and the code for each kind of build. Copy the shape of `src/stdlib/http.rs`, or of `src/stdlib/path.rs` for a module without options or packages. Then add the table to `MODULES` in `src/stdlib/mod.rs`. Imports, error messages, target checks, Cargo files and Workers read that list.

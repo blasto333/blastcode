@@ -1,0 +1,5 @@
+// Used by check and test, which never load a crate. encode and decode still
+// work, since they need none.
+fn blasto_url_transport(_action: &str, _url: &str, _relative: &str) -> Result<String, String> {
+    Err("web addresses are off in tests".into())
+}

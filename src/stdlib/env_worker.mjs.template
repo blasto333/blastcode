@@ -1,0 +1,9 @@
+// Read a text variable or a secret. A binding such as a database is not text,
+// so it counts as missing.
+async function host_env({ action, name, missing }, env) {
+  const value = env?.[name]
+  const found = typeof value === 'string'
+  if (action === 'has') return `=${found}`
+  if (!found) return '!' + missing
+  return value.includes('\0') ? '!the value is not UTF-8 text' : '=' + value
+}

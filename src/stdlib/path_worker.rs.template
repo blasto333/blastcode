@@ -1,0 +1,8 @@
+fn blasto_path_transport(action: &str, path: &str, child: &str) -> Result<String, String> {
+    blasto_std_host(&format!(
+        r#"{{"module":"path","action":{},"path":{},"child":{}}}"#,
+        quoted(action),
+        quoted(path),
+        quoted(child)
+    ))
+}

@@ -1,0 +1,8 @@
+// Used by check and test. No code here can open, change or remove a file.
+fn blasto_fs_transport(
+    _action: &str,
+    _path: &std::path::Path,
+    _content: &str,
+) -> Result<String, String> {
+    Err("files are off in tests".into())
+}

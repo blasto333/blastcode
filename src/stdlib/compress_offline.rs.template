@@ -1,0 +1,4 @@
+// Used by check and test, which never load a crate.
+fn blasto_compress_transport(_action: &str, _data: &str) -> Result<String, String> {
+    Err("blasto:compress is off in tests".into())
+}
