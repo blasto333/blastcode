@@ -46,7 +46,7 @@ const fractional = ({ cents, pct }) => cents * pct % 100 !== 0;
 export const operations = new Map([
   ["room.seats.v1", {
     version: 1,
-    purpose: "Show how many seats are left in a five-seat class.",
+    purpose: "Example app, not part of Blasto itself. Show how many seats are left in a five-seat class.",
     inputs: { guests: seats }, output: seats,
     priority: ({ guests }) => guests === seats.max ? 2 : guests === 0 ? 1 : 0,
     ask: ({ guests }) => guests === seats.max
@@ -55,7 +55,7 @@ export const operations = new Map([
   }],
   ["shop.price.v1", {
     version: 1,
-    purpose: "Calculate the discounted price in whole cents.",
+    purpose: "Example app, not part of Blasto itself. Calculate the discounted price in whole cents.",
     inputs: { cents: money, pct: discount }, output: money,
     priority: inputs => {
       if (inputs.cents === 0) return 0;
@@ -76,7 +76,7 @@ export const operations = new Map([
   }],
   ["catalog.price.v1", {
     version: 3,
-    purpose: "Look up an item's price in cents.",
+    purpose: "Example app, not part of Blasto itself. Look up an item's price in cents.",
     inputs: { item: { min: 1, max: 3, unit: "item-id" } },
     output: { ...money, unit: "cents", allowMissing: true },
     priority: () => 1,

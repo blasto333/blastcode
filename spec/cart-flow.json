@@ -2,7 +2,7 @@
   "version": 4,
   "operation": "cart.line.v1",
   "revision": 1,
-  "purpose": "Show the total as a shopper edits one line of a cart.",
+  "purpose": "Example app, not part of Blasto itself. Show the total as a shopper edits one line of a cart.",
   "state": {
     "price": { "min": 0, "max": 1000, "unit": "cents" },
     "quantity": { "min": 0, "max": 10, "unit": "items" }

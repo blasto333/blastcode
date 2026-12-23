@@ -2,7 +2,7 @@
   "version": 4,
   "operation": "room.check-in.v1",
   "revision": 1,
-  "purpose": "Track the seats left as a teacher checks in guests.",
+  "purpose": "Example app, not part of Blasto itself. Track the seats left as a teacher checks in guests.",
   "state": { "guests": { "min": 0, "max": 5, "unit": "guests" } },
   "actions": { "check-in": {}, "undo": {}, "reset": {} },
   "output": { "min": 0, "max": 5, "unit": "seats" },
