@@ -1,0 +1,62 @@
+fn blasto_fs_transport(
+    action: &str,
+    path: &std::path::Path,
+    content: &str,
+) -> Result<String, String> {
+    blasto_fs_run(action, path, content).unwrap_or_else(|error| Err(blasto_fs_reason(&error)))
+}
+
+fn blasto_fs_run(
+    action: &str,
+    path: &std::path::Path,
+    content: &str,
+) -> std::io::Result<Result<String, String>> {
+    use std::io::{Read, Write};
+
+    match action {
+        "readText" => {
+            let mut bytes = Vec::new();
+            std::fs::File::open(path)?
+                .take(BLASTO_FS_LIMIT as u64 + 1)
+                .read_to_end(&mut bytes)?;
+            return Ok(blasto_fs_text(bytes));
+        }
+        "exists" => return Ok(Ok(path.try_exists()?.to_string())),
+        "listDir" => {
+            let mut names = Vec::new();
+            for entry in std::fs::read_dir(path)? {
+                match entry?.file_name().into_string() {
+                    Ok(name) => names.push(name),
+                    Err(_) => return Ok(Err("a name in the folder is not UTF-8 text".into())),
+                }
+            }
+            return Ok(blasto_fs_names(names));
+        }
+        "writeText" => std::fs::write(path, content)?,
+        "appendText" => std::fs::OpenOptions::new()
+            .append(true)
+            .create(true)
+            .open(path)?
+            .write_all(content.as_bytes())?,
+        "removeFile" => std::fs::remove_file(path)?,
+        // This also makes missing parent folders. A folder may already exist.
+        _ => std::fs::create_dir_all(path)?,
+    }
+    Ok(Ok("OK".into()))
+}
+
+// Never print the error itself. Name only what went wrong.
+fn blasto_fs_reason(error: &std::io::Error) -> String {
+    use std::io::ErrorKind;
+
+    let reason = match error.kind() {
+        ErrorKind::NotFound => "no file or folder has this path",
+        ErrorKind::PermissionDenied => "the program may not use this path",
+        ErrorKind::AlreadyExists => "a file already has this path",
+        ErrorKind::IsADirectory => "this path is a folder",
+        ErrorKind::NotADirectory => "part of this path is not a folder",
+        ErrorKind::StorageFull => "the disk is full",
+        _ => "the file system refused the call",
+    };
+    reason.into()
+}

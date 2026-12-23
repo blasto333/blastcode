@@ -71,12 +71,16 @@ fn usage(module: &Module, function: &Function) -> String {
     }
     let inputs = inputs.join(", ");
     let name = function.name;
+    let call = format!("use `{name}({inputs})` from `{module:?}`");
+    if module.options.is_empty() {
+        return call;
+    }
     let optional = |input: &&Input| matches!(input, Input::Optional(..));
     let optional = match function.inputs.iter().find(optional) {
         Some(input) => format!("`{}` and options are optional", input.name()),
         None => "Options are optional".into(),
     };
-    format!("use `{name}({inputs})` from `{module:?}`. {optional}")
+    format!("{call}. {optional}")
 }
 
 impl<'a> Parser<'a> {
@@ -131,12 +135,16 @@ impl<'a> Parser<'a> {
                 Input::Choice(name, choices) => self.std_choice(name, choices)?,
             });
         }
-        let options = self.take(",") && !self.rest.starts_with(')');
-        args.push(if options {
-            self.std_options((module, function), depth)?
-        } else {
-            format!("{}::default()", module.options_type)
-        });
+        // Options come first in a call that takes no inputs.
+        let options = (args.is_empty() || self.take(",")) && !self.rest.starts_with(')');
+        if options && module.options.is_empty() {
+            return self.error(usage(module, function));
+        }
+        if options {
+            args.push(self.std_options((module, function), depth)?);
+        } else if !module.options.is_empty() {
+            args.push(format!("{}::default()", module.options_type));
+        }
         if options {
             self.take(",");
         }
@@ -808,6 +816,148 @@ mod tests {
             assert_eq!(error.line(), Some(2), "{options}");
             assert!(error.message().contains(problem), "{}", error.message());
             assert!(!error.message().contains("SAMPLEKEY"), "{options}");
+        }
+    }
+
+    fn core(module: &str, call: &str) -> Result<Translation, Failure> {
+        let names = match module {
+            "fs" => "readText, writeText, appendText, exists, removeFile, createDir, listDir",
+            "path" => "join, dirname, basename, extension, normalize",
+            "env" => "get, has, currentDir",
+            "time" => "nowIso, nowUnixMs, formatUtc, parseIso, sleepMs",
+            "json" => "get, pretty, minify, validate",
+            "regex" => "isMatch, find, replaceAll",
+            "url" => "parse, encode, decode, join",
+            "process" => "args, run, exit",
+            "sync" => "set, get, has, remove, add, swap",
+            _ => "gzip, gunzip",
+        };
+        let source = format!(
+            "import {{ {names} }} from \"blasto:{module}\";\n\
+             function main(text: string, ms: u32): void {{ console.log({call}); }}"
+        );
+        project(&source, "")
+    }
+
+    #[test]
+    fn each_core_function_becomes_one_call_without_options() {
+        for (module, call, rust) in [
+            ("fs", "readText(text)", "read_text"),
+            ("fs", "writeText(text, \"Tea\")", "write_text"),
+            ("fs", "appendText(text, \"Tea\",)", "append_text"),
+            ("fs", "exists(text)", "exists"),
+            ("fs", "removeFile(text)", "remove_file"),
+            ("fs", "createDir(text)", "create_dir"),
+            ("fs", "listDir(text)", "list_dir"),
+            ("path", "join(text, \"menu\")", "join"),
+            ("path", "dirname(text)", "dirname"),
+            ("path", "basename(text)", "basename"),
+            ("path", "extension(text)", "extension"),
+            ("path", "normalize(text)", "normalize"),
+            ("env", "get(text)", "get"),
+            ("env", "has(text)", "has"),
+            ("env", "currentDir()", "current_dir"),
+            ("time", "nowIso()", "now_iso"),
+            ("time", "nowUnixMs()", "now_unix_ms"),
+            ("time", "formatUtc(text, \"%Y\")", "format_utc"),
+            ("time", "parseIso(text)", "parse_iso"),
+            ("time", "sleepMs(ms)", "sleep_ms"),
+            ("json", "get(text, \"/name\")", "get"),
+            ("json", "pretty(text)", "pretty"),
+            ("json", "minify(text)", "minify"),
+            ("json", "validate(text)", "validate"),
+            ("regex", "isMatch(\"Tea\", text)", "is_match"),
+            ("regex", "find(\"Tea\", text)", "find"),
+            ("regex", "replaceAll(\"Tea\", text, \"\")", "replace_all"),
+            ("url", "parse(text)", "parse"),
+            ("url", "encode(text)", "encode"),
+            ("url", "decode(text)", "decode"),
+            ("url", "join(text, \"menu\")", "join"),
+            ("compress", "gzip(text)", "gzip"),
+            ("compress", "gunzip(text)", "gunzip"),
+            ("process", "args()", "args"),
+            ("process", "run(text, \"[]\")", "run"),
+            ("process", "exit(ms)", "exit"),
+            ("sync", "set(text, \"Tea\")", "set"),
+            ("sync", "get(text)", "get"),
+            ("sync", "has(text)", "has"),
+            ("sync", "remove(text)", "remove"),
+            ("sync", "add(text, -1)", "add"),
+            ("sync", "swap(text, \"Tea\")", "swap"),
+        ] {
+            let code = core(module, call).unwrap();
+            let start = format!("\"blasto:{module}\", blasto_{module}_{rust}(");
+            assert_eq!(code.rust.matches(&start).count(), 1, "{call}");
+            assert_eq!(code.stdlib.unwrap().at[0].0, 2);
+        }
+        let sleep = core("time", "sleepMs(ms)").unwrap().rust;
+        assert!(sleep.contains("blasto_time_sleep_ms(v_ms.blasto_read())"));
+    }
+
+    #[test]
+    fn core_mistakes_stop_at_compile_time() {
+        for (module, call, problem) in [
+            ("fs", "readText()", "use `readText(path)` from `blasto:fs`"),
+            (
+                "fs",
+                "writeText(text)",
+                "use `writeText(path, content)` from `blasto:fs`",
+            ),
+            (
+                "path",
+                "join(text, text, text)",
+                "use `join(base, child)` from `blasto:path`",
+            ),
+            (
+                "env",
+                "get(text, { fallback: text })",
+                "use `get(name)` from `blasto:env`",
+            ),
+            ("time", "nowIso(5)", "use `nowIso()` from `blasto:time`"),
+            ("time", "nowIso(,)", "use `nowIso()` from `blasto:time`"),
+            (
+                "regex",
+                "replaceAll(text, text)",
+                "use `replaceAll(pattern, text, replacement)` from `blasto:regex`",
+            ),
+            (
+                "process",
+                "run(text)",
+                "use `run(program, argsJson)` from `blasto:process`",
+            ),
+            (
+                "process",
+                "exit()",
+                "use `exit(code)` from `blasto:process`",
+            ),
+            (
+                "sync",
+                "add(text)",
+                "use `add(name, amount)` from `blasto:sync`",
+            ),
+        ] {
+            let error = core(module, call).unwrap_err();
+            assert_eq!(error.line(), Some(2), "{call}");
+            assert_eq!(error.message(), problem, "{call}");
+        }
+        for (module, name, better) in [
+            ("fs", "readFile", "readText"),
+            ("path", "extname", "extension"),
+            ("env", "cwd", "currentDir"),
+            ("time", "now", "nowUnixMs"),
+            ("json", "stringify", "minify"),
+            ("regex", "replace", "replaceAll"),
+            ("url", "encodeURIComponent", "encode"),
+            ("compress", "decompress", "gunzip"),
+            ("process", "exec", "run"),
+            ("sync", "increment", "add"),
+        ] {
+            let source = format!(
+                "import {{ {name} }} from \"blasto:{module}\";\nfunction main(): void {{}}"
+            );
+            let error = project(&source, "").unwrap_err();
+            let problem = format!("does not export `{name}`. Use `{better}`");
+            assert!(error.message().contains(&problem), "{}", error.message());
         }
     }
 

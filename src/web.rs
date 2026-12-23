@@ -261,7 +261,8 @@ pub fn compile(
     fs::write(dir.join("Cargo.lock"), include_str!("http.lock.template"))?;
 
     // Add the module's crates to the reviewed lock instead of replacing it.
-    crate::backend::cargo_build(dir, "server", modules.is_empty(), opt.release)
+    let locked = !crate::stdlib::needs_crates(&modules);
+    crate::backend::cargo_build(dir, "server", locked, opt.release)
 }
 
 #[cfg(test)]

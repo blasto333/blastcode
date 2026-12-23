@@ -1,0 +1,27 @@
+// Work out paths from their text. Nothing here looks at a disk.
+fn blasto_path_join(base: String, child: String) -> Result<String, String> {
+    blasto_path_send("join", &base, &child)
+}
+
+fn blasto_path_dirname(path: String) -> Result<String, String> {
+    blasto_path_send("dirname", &path, "")
+}
+
+fn blasto_path_basename(path: String) -> Result<String, String> {
+    blasto_path_send("basename", &path, "")
+}
+
+fn blasto_path_extension(path: String) -> Result<String, String> {
+    blasto_path_send("extension", &path, "")
+}
+
+fn blasto_path_normalize(path: String) -> Result<String, String> {
+    blasto_path_send("normalize", &path, "")
+}
+
+fn blasto_path_send(action: &str, path: &str, child: &str) -> Result<String, String> {
+    if path.contains('\0') || child.contains('\0') {
+        return Err("a path cannot contain a zero character".into());
+    }
+    blasto_path_transport(action, path, child)
+}

@@ -1,0 +1,4 @@
+// Used by check and test. No code here can start or stop a program.
+fn blasto_process_transport(_call: BlastoProcessCall) -> Result<String, String> {
+    Err("programs are off in tests".into())
+}

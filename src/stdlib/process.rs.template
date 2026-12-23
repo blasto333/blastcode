@@ -1,0 +1,111 @@
+// Check every call here. Reasons are fixed text. They never repeat a program,
+// its arguments or what it printed.
+const BLASTO_PROCESS_LIMIT: usize = 1024 * 1024;
+
+enum BlastoProcessCall {
+    Args,
+    Run(String, Vec<String>),
+    Exit(i32),
+}
+
+fn blasto_process_args() -> Result<String, String> {
+    blasto_process_transport(BlastoProcessCall::Args)
+}
+
+fn blasto_process_run(program: String, args_json: String) -> Result<String, String> {
+    if program.is_empty() || program.contains('\0') {
+        return Err("use the name or path of a program, such as git".into());
+    }
+    if args_json.len() > BLASTO_PROCESS_LIMIT {
+        return Err("the arguments exceed 1 MiB".into());
+    }
+    let args = blasto_process_list(&args_json)
+        .ok_or(r#"write the arguments as a JSON array of strings, such as ["status"]"#)?;
+    if args.iter().any(|arg| arg.contains('\0')) {
+        return Err("an argument cannot contain a zero character".into());
+    }
+    blasto_process_transport(BlastoProcessCall::Run(program, args))
+}
+
+fn blasto_process_exit(code: u32) -> Result<String, String> {
+    // Linux and macOS keep only one byte, so 256 would turn into 0.
+    let code = u8::try_from(code).map_err(|_| "use an exit code from 0 to 255")?;
+    blasto_process_transport(BlastoProcessCall::Exit(code.into()))
+}
+
+fn blasto_process_array(items: &[String]) -> String {
+    let items: Vec<_> = items
+        .iter()
+        .map(|item| blasto_process_json::quoted(item))
+        .collect();
+    format!("[{}]", items.join(","))
+}
+
+// Read a JSON array that holds only strings. This needs no crate.
+fn blasto_process_list(json: &str) -> Option<Vec<String>> {
+    let space = |c: char| matches!(c, ' ' | '\t' | '\n' | '\r');
+    let json = json.trim_matches(space);
+    let mut rest = json.strip_prefix('[')?.strip_suffix(']')?;
+    rest = rest.trim_start_matches(space);
+    let mut items = Vec::new();
+    if rest.is_empty() {
+        return Some(items);
+    }
+    loop {
+        let (item, after) = blasto_process_string(rest)?;
+        items.push(item);
+        rest = after.trim_start_matches(space);
+        if rest.is_empty() {
+            return Some(items);
+        }
+        rest = rest.strip_prefix(',')?.trim_start_matches(space);
+    }
+}
+
+// Return the first string and the text after its closing quote.
+fn blasto_process_string(json: &str) -> Option<(String, &str)> {
+    let mut chars = json.strip_prefix('"')?.chars();
+    let mut text = String::new();
+    loop {
+        let c = match chars.next()? {
+            '"' => return Some((text, chars.as_str())),
+            '\\' => match chars.next()? {
+                c @ ('"' | '\\' | '/') => c,
+                'b' => '\u{8}',
+                'f' => '\u{c}',
+                'n' => '\n',
+                'r' => '\r',
+                't' => '\t',
+                'u' => blasto_process_escape(&mut chars)?,
+                _ => return None,
+            },
+            c if c < ' ' => return None,
+            c => c,
+        };
+        text.push(c);
+    }
+}
+
+// JSON writes a character such as an emoji as two codes in a row.
+fn blasto_process_escape(chars: &mut std::str::Chars<'_>) -> Option<char> {
+    let high = blasto_process_hex(chars)?;
+    if !(0xd800..0xdc00).contains(&high) {
+        return char::from_u32(high);
+    }
+    if chars.next()? != '\\' || chars.next()? != 'u' {
+        return None;
+    }
+    let low = blasto_process_hex(chars)?;
+    if !(0xdc00..0xe000).contains(&low) {
+        return None;
+    }
+    char::from_u32(0x10000 + (high - 0xd800) * 0x400 + (low - 0xdc00))
+}
+
+fn blasto_process_hex(chars: &mut std::str::Chars<'_>) -> Option<u32> {
+    let mut code = 0;
+    for _ in 0..4 {
+        code = code * 16 + chars.next()?.to_digit(16)?;
+    }
+    Some(code)
+}
