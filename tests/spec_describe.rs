@@ -189,7 +189,7 @@ fn a_folder_reads_blastospec_files_and_prefers_them_over_json() {
     // A file you name yourself is always used.
     let text = sent(&["new/room.blastospec"], "room.blastospec");
     assert!(text.contains("new room") && !text.contains("shop"));
-    let text = sent(&["new/room.json"], "room.blastospec");
+    let text = sent(&["new/room.json"], "room.json");
     assert!(text.contains("old room"));
 }
 
