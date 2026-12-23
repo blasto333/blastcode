@@ -1,0 +1,28 @@
+// Both escaped keys in the first ticket decode to "name".
+// blasto run examples/job_071.blasto -- false <<'ROWS'
+// {"\u006eame":"first-badge","seat":31,"n\u0061me":"second-badge"}
+// {"na\u006De":"next-badge","seat":7}
+// ROWS
+// The guard prints "Invalid ticket" then "Seat 7". With -- true the
+// strict read stops at the duplicate name before printing a seat.
+interface Ticket { name: string; seat: u8; }
+
+function readTicket(row: string, strict: boolean): string {
+    if (strict) {
+        const ticket: Ticket = JSON.parse(row);
+        return `Seat ${ticket.seat}`;
+    } else if (const ticket: Ticket = JSON.parse(row)) {
+        return `Seat ${ticket.seat}`;
+    } else (const overLimit) {
+        return overLimit ? "Ticket too large" : "Invalid ticket";
+    }
+}
+
+function main(strict: boolean, @stdin saved: string): void {
+    const rows: string[] = saved.split("\n");
+    for (const row of rows) {
+        if (row.trim() !== "") {
+            console.log(readTicket(row, strict));
+        }
+    }
+}
