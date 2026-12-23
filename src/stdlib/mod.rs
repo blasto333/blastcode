@@ -6,7 +6,6 @@
 use crate::backend::{self, Failure, Scratch};
 use crate::frontend::Translation;
 use crate::{interop, Options};
-use std::fs;
 use std::path::PathBuf;
 
 mod aws;
@@ -351,10 +350,10 @@ pub(crate) fn compile(
     }
     require_crates(&modules)?;
     let dir = &scratch.0;
-    fs::create_dir(dir.join("src"))?;
-    fs::write(dir.join("src/main.rs"), &code.rust)?;
+    std::fs::create_dir(dir.join("src"))?;
+    std::fs::write(dir.join("src/main.rs"), &code.rust)?;
     let text = interop::manifest(&manifest(MANIFEST, &modules), &code.interop.crates);
-    fs::write(dir.join("Cargo.toml"), text)?;
+    std::fs::write(dir.join("Cargo.toml"), text)?;
     let link = interop::link_args(&interop::libraries(code, opt)?);
     backend::cargo_build(dir, PROGRAM, false, opt.release, &link)
 }
