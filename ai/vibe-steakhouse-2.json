@@ -1,9 +1,9 @@
 {
   "app": "steakhouse",
   "revision": 2,
-  "buildService": "Bitrise",
+  "buildService": "Backup build service",
   "buildStatus": "recommended",
-  "connections": ["Cloudflare"],
+  "connections": ["Hosting service"],
   "secretReferences": [
     { "stage": "develop", "scope": "group" },
     { "stage": "deploy", "scope": "app" }

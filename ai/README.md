@@ -276,9 +276,9 @@ Both choices missed a wanted reminder when the reply stayed silent twice. Only t
 
 ## Review an app’s services
 
-**Alder & Ember wants guests to see tonight’s menu on its website and mobile apps.** In this [Blasto Vibe exercise](../PLAN.md#blasto-vibe), the fictional upscale steakhouse uses Cloudflare to preview the menu and serve the site. Codemagic is a suggestion for building the mobile apps.
+**Alder & Ember wants guests to see tonight’s menu on its website and mobile apps.** In this [Blasto Vibe exercise](../PLAN.md#blasto-vibe), the fictional upscale steakhouse uses a hosting service to preview the menu and serve the site. A build service is a suggestion for building the mobile apps.
 
-**Does this app already have a Codemagic account it can use for builds?** Switch to the shop and the question goes away. Its sample already lists Codemagic for builds.
+**Does this app already have a Build service account it can use for builds?** Switch to the shop and the question goes away. Its sample already lists a build service.
 
 Try the offline review from the repository root with Node 24. These commands print a local summary. They never connect to a service.
 
@@ -297,18 +297,18 @@ Leave off the stage to see one app’s whole list. Choose a stage to see only th
 
 | App | Stage | Task | Service | Reference and scope |
 | --- | --- | --- | --- | --- |
-| Alder & Ember | develop | Menu preview | Cloudflare connected | Menu preview (group) |
-| Alder & Ember | build | Mobile build | Codemagic recommended | None |
-| Alder & Ember | deploy | Restaurant site | Cloudflare connected | Dining site (app) |
-| Shop | develop | Catalog | AWS connected | Catalog archive (account) |
-| Shop | build | Mobile build | Codemagic connected | Shop build (app) |
-| Shop | deploy | Shop page | AWS connected | Shop site (app) |
+| Alder & Ember | develop | Menu preview | Hosting service connected | Menu preview (group) |
+| Alder & Ember | build | Mobile build | Build service recommended | None |
+| Alder & Ember | deploy | Restaurant site | Hosting service connected | Dining site (app) |
+| Shop | develop | Catalog | Shop hosting service connected | Catalog archive (account) |
+| Shop | build | Mobile build | Build service connected | Shop build (app) |
+| Shop | deploy | Shop page | Shop hosting service connected | Shop site (app) |
 
-**What if the same restaurant tries another build service?** `steakhouse@2` selects a [second sample](vibe-steakhouse-2.json) for Alder & Ember. The question changes to **Does this app already have a Bitrise account it can use for builds?** The menu preview and site stay the same. Both build services are suggestions. Run `node ai/vibe.mjs steakhouse build` again to see the original.
+**What if the same restaurant tries another build service?** `steakhouse@2` selects a [second sample](vibe-steakhouse-2.json) for Alder & Ember. The question changes to **Does this app already have a Backup build service account it can use for builds?** The menu preview and site stay the same. Both build services are suggestions. Run `node ai/vibe.mjs steakhouse build` again to see the original.
 
-**What if the restaurant connects Bitrise?** In the [third sample](vibe-steakhouse-3.json), `steakhouse@3 build` shows Bitrise as connected with the app label **Restaurant build**. The account question disappears, even though the [saved suggestions](vibe-steakhouse-3-replies.json) mention both an account and build timing. The [owner still decides](QUESTIONS.md#restaurant) whether to discuss timing and whether to approve any build.
+**What if the restaurant connects the backup build service?** In the [third sample](vibe-steakhouse-3.json), `steakhouse@3 build` shows it as connected with the app label **Restaurant build**. The account question disappears, even though the [saved suggestions](vibe-steakhouse-3-replies.json) mention both an account and build timing. The [owner still decides](QUESTIONS.md#restaurant) whether to discuss timing and whether to approve any build.
 
-**What if the connection is lost?** In the [fourth sample](vibe-steakhouse-4.json), `steakhouse@4 build` shows Bitrise as **disconnected**. The old build label disappears. The [saved replies](vibe-steakhouse-4-replies.json) suggest asking about an account twice. The review stays quiet. Only the owner can decide whether to reconnect, use another service or sign up.
+**What if the connection is lost?** In the [fourth sample](vibe-steakhouse-4.json), `steakhouse@4 build` shows the backup build service as **disconnected**. The old build label disappears. The [saved replies](vibe-steakhouse-4-replies.json) suggest asking about an account twice. The review stays quiet. Only the owner can decide whether to reconnect, use another service or sign up.
 
 The [steakhouse](vibe-steakhouse.json) and [shop](vibe-shop.json) each list their own connections and scopes. The [reviewer](vibe.mjs) checks every stage against the fixed samples and supplies the labels. A group or account label never carries over to another stage or app. A missing or conflicting assignment on a connected stage stops the review with no output. The exercise stores no secret values, grants no access, signs up for nothing and runs no builds or deployments.
 
@@ -322,12 +322,12 @@ Run `node ai/test-vibe.mjs` to score four sets of hypothetical preferences. Each
 | --- | --- | --- | --- | --- |
 | Original restaurant and shop | 2 | 2 | Account, after a silent reply | Account, when timing mattered more |
 | Restaurant after the switch | 2 | 2 | Timing, even with a timing suggestion | Account, when the owner wanted silence |
-| Bitrise connected | 0 | 3 | Timing three times | None |
+| Backup build service connected | 0 | 3 | Timing three times | None |
 | Timing experiment | 2 | 2 | Timing after an account suggestion | Timing when the owner wanted silence |
-| Bitrise disconnected | 0 | 3 | Account twice and timing once | None |
+| Backup build service disconnected | 0 | 3 | Account twice and timing once | None |
 | Account experiment | 1 | 1 | Account after a silent reply | Account twice when the owner wanted silence and once when timing mattered more |
 
-The command stays quiet after connection or disconnection. Only the test tries asking about timing when connected. For the last row, it replays the same topics with Bitrise marked as recommended. Asking about an account helped one owner and interrupted three. These trials measure local review of handwritten suggestions. No model ran.
+The command stays quiet after connection or disconnection. Only the test tries asking about timing when connected. For the last row, it replays the same topics with the backup build service marked as recommended. Asking about an account helped one owner and interrupted three. These trials measure local review of handwritten suggestions. No model ran.
 
 ## Rebuild and test a seat counter
 

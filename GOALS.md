@@ -20,7 +20,7 @@ We want to help you catch that missing rule while you’re building the app. Onc
 
 ### Blasto Vibe
 
-**Bring your own AI. Build and manage your apps in one place.** [Blasto Vibe](PLAN.md#blasto-vibe) is our plan for a private workspace you run yourself. Open one dashboard to see what’s running, what changed and what’s ready to ship across all your projects.
+**Bring your own AI. Build and manage your apps in one place.** [Blasto Vibe](PLAN.md#blasto-vibe) is our plan for a private workspace you control. Open one dashboard to see what’s running, what changed and what’s ready to ship across all your projects.
 
 Imagine opening a browser and picking up any app you’ve built, even a year after the last chat. If you’re vibe coding, describe a change and try it in a private preview. If you’re a developer, open the same project, edit the source, run the tests and review the pull request. Switch between the two whenever you like.
 
@@ -28,11 +28,11 @@ Imagine opening a browser and picking up any app you’ve built, even a year aft
 
 **[Our Website Started in a Facebook Group.](https://blasto.dev/blog/the-last-table/)** At Alder & Ember, a fictional Wagyu steakhouse, a server helps the owners vibe code their first website. Imagine adding OpenTable reservations, matching the hours on Google Business Profile and building iPhone and Android apps in the same Blasto Vibe project. A year later, one edit to tomorrow’s menu changes the side dish on all three screens. [Try the first rules offline](docs/showcases/steakhouse.md#try-the-source-preview).
 
-**Pick up where you left off.** Blasto Vibe would show the connections, dependencies and secret names for the task at hand. To build the restaurant’s mobile apps, it could suggest Codemagic, check for an existing connection and help you sign up with your approval. Keep a secret private to one app or explicitly share it from a group or your account. The AI would never need the value. [See the plan](PLAN.md#what-each-app-needs).
+**Pick up where you left off.** Blasto Vibe would show the connections, dependencies and secret names for the task at hand. To build the restaurant’s mobile apps, it could suggest a build service, check for an existing connection and help you sign up with your approval. Keep a secret private to one app or explicitly share it from a group or your account. The AI would never need the value. [See the plan](PLAN.md#what-each-app-needs).
 
-**Blasto Vibe would be self-hosted only.** You’d run it in your own account. We plan to make setup as easy as choosing **Deploy to Cloudflare** or starting Docker Compose on your own server. We’ll provide the software and updates. You control the workspace, access and costs. You won’t need a Blasto account.
+**Your workspace stays yours.** You’d control the workspace, who has access and what it costs. We plan to make setup quick and guided, and we’ll provide the software and updates. You won’t need a Blasto account.
 
-We’ll explore guided installs for AWS, Azure and Google Cloud next. Your apps can run elsewhere. Keep your code and rules in your repositories, update Blasto Vibe independently and decide what goes live.
+Your apps can run wherever you choose. Keep your code and rules in your repositories, update Blasto Vibe independently and decide what goes live.
 
 ### How much of the app needs a spec?
 

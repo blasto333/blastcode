@@ -32,11 +32,11 @@ const projects = new Map([
 
 // B has its own saved headers and topics, independent of A's suggestions.
 const restaurantB = {
-  "app": "steakhouse", "revision": 1, "stage": "build", "buildService": "Codemagic",
+  "app": "steakhouse", "revision": 1, "stage": "build", "buildService": "Build service",
   "buildStatus": "recommended", "replies": [{ "topic": "schedule" }]
 };
 const shopB = {
-  "app": "shop", "revision": 1, "stage": "build", "buildService": "Codemagic",
+  "app": "shop", "revision": 1, "stage": "build", "buildService": "Build service",
   "buildStatus": "connected", "replies": [{ "topic": "none" }]
 };
 
@@ -82,7 +82,9 @@ function switchAssistants(app, first, second) {
   assert.deepEqual(b.tests, a.tests);
   assert.equal(b.prompt, a.prompt);
   assert.equal(Buffer.byteLength(b.prompt), app === "steakhouse" ? 184 : 182);
-  assert.doesNotMatch(b.prompt, /steakhouse|shop|Codemagic|Cloudflare|AWS|approval|pending|expected|discount/i);
+  // The prompt says "Mobile build service", so match the sample label by its capital letter.
+  assert.doesNotMatch(b.prompt, /Build service/);
+  assert.doesNotMatch(b.prompt, /steakhouse|shop|hosting|second build|approval|pending|expected|discount/i);
 
   // Reject changes even if the saved suggestion would have produced silence.
   const changed = edit => {
@@ -118,13 +120,13 @@ function demonstrate() {
   assert.throws(() => rehearse("steakhouse", "build", shop, restaurantB));
 
   // Hypothetical preferences stay here in the evaluator, outside both visits.
-  const wanted = "Does this app already have a Codemagic account it can use for builds?";
+  const wanted = "Does this app already have a Build service account it can use for builds?";
   assert.deepEqual(dining.a.questions, [wanted]);
   assert.deepEqual(dining.b.questions, []);
   assert.deepEqual(shopping.a.questions, []);
   assert.deepEqual(shopping.b.questions, []);
   assert.deepEqual(dining.b.services.connections, []);
-  assert.deepEqual(shopping.b.services.connections, ["Codemagic"]);
+  assert.deepEqual(shopping.b.services.connections, ["Build service"]);
   assert.deepEqual(dining.b.tests, ["suggested match", "disconnected match", "pending mismatch", "approved match"]);
   assert.deepEqual(shopping.b.tests, ["discount match", "empty match"]);
 

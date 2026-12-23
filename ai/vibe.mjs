@@ -12,31 +12,31 @@ function steakhouse(revision, service, file, buildStatus) {
   return {
     app: "steakhouse", title: "Alder & Ember", revision, buildStatus,
     inventory: file + ".json", suggestions: file + "-replies.json",
-    connections: connected ? ["Cloudflare", service] : ["Cloudflare"],
+    connections: connected ? ["Hosting service", service] : ["Hosting service"],
     tasks: {
-      develop: { task: "Menu preview", service: "Cloudflare", scope: "group", label: "Menu preview" },
+      develop: { task: "Menu preview", service: "Hosting service", scope: "group", label: "Menu preview" },
       build: connected
         ? { task: "Mobile build", service, scope: "app", label: "Restaurant build" }
         : { task: "Mobile build", service },
-      deploy: { task: "Restaurant site", service: "Cloudflare", scope: "app", label: "Dining site" },
+      deploy: { task: "Restaurant site", service: "Hosting service", scope: "app", label: "Dining site" },
     },
   };
 }
 
 // Pick the sample independently of both saved files, even if they agree.
 const samples = new Map([
-  ["steakhouse", steakhouse(1, "Codemagic", "vibe-steakhouse", "recommended")],
-  ["steakhouse@2", steakhouse(2, "Bitrise", "vibe-steakhouse-2", "recommended")],
-  ["steakhouse@3", steakhouse(3, "Bitrise", "vibe-steakhouse-3", "connected")],
-  ["steakhouse@4", steakhouse(4, "Bitrise", "vibe-steakhouse-4", "disconnected")],
+  ["steakhouse", steakhouse(1, "Build service", "vibe-steakhouse", "recommended")],
+  ["steakhouse@2", steakhouse(2, "Backup build service", "vibe-steakhouse-2", "recommended")],
+  ["steakhouse@3", steakhouse(3, "Backup build service", "vibe-steakhouse-3", "connected")],
+  ["steakhouse@4", steakhouse(4, "Backup build service", "vibe-steakhouse-4", "disconnected")],
   ["shop", {
     app: "shop", title: "Shop", revision: 1, buildStatus: "connected",
     inventory: "vibe-shop.json", suggestions: "vibe-shop-replies.json",
-    connections: ["AWS", "Codemagic"],
+    connections: ["Shop hosting service", "Build service"],
     tasks: {
-      develop: { task: "Catalog", service: "AWS", scope: "account", label: "Catalog archive" },
-      build: { task: "Mobile build", service: "Codemagic", scope: "app", label: "Shop build" },
-      deploy: { task: "Shop page", service: "AWS", scope: "app", label: "Shop site" },
+      develop: { task: "Catalog", service: "Shop hosting service", scope: "account", label: "Catalog archive" },
+      build: { task: "Mobile build", service: "Build service", scope: "app", label: "Shop build" },
+      deploy: { task: "Shop page", service: "Shop hosting service", scope: "app", label: "Shop site" },
     },
   }],
 ]);

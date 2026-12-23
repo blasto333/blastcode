@@ -44,9 +44,9 @@ blasto-node ui -c blasto-node.json          # local dashboard
 Create a `STOP` file in `.blasto-node/` to stop `watch`. Review saved patches in
 `.blasto-node/jobs/<task id>/change.patch` before relying on them.
 
-## With the Cloudflare Control Plane
+## From a browser
 
-Use the [Blasto Core control plane](https://core.blasto.dev) to watch progress,
+Use [Blasto Core in your browser](https://core.blasto.dev) to watch progress,
 answer questions and manage machines from a browser. Choose `watch` to run the
 queue or `worker` to join a machine. The worker example reads the machine's
 token from the shell variable `NODE_TOKEN`.
@@ -56,7 +56,7 @@ blasto-node watch -c blasto-node.json --execute --control-plane https://core.bla
 blasto-node worker --control-plane https://core.blasto.dev --token "${NODE_TOKEN:?Set NODE_TOKEN first}" --execute
 ```
 
-Standalone runs keep working if the control plane is unreachable.
+Standalone runs keep working if the browser dashboard is unreachable.
 
 Without `--execute`, the worker only registers the machine and does not take tasks.
 

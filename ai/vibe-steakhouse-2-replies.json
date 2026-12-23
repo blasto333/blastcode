@@ -1,7 +1,7 @@
 {
   "app": "steakhouse",
   "revision": 2,
-  "buildService": "Bitrise",
+  "buildService": "Backup build service",
   "stage": "build",
   "buildStatus": "recommended",
   "replies": [{ "topic": "existing" }]

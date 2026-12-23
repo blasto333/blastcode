@@ -16,7 +16,7 @@ Follow the owner-only repair policy in AGENTS.md. Keep model calls opt-in, Auto 
 
 Always keep the documentation and website current with the implementation. Follow the shared checklist in [AGENTS.md](AGENTS.md) for every change, including updates to `README.md`, `GOALS.md`, `PLAN.md`, `REVIEW.md`, [language docs](docs/language/), `///` comments, agent guides, examples, installation guides and `website/`. Clearly label source-only work and verify published versions before recommending installation commands.
 
-Use the [self-hosting plan](docs/self-hosting.md) for adapter and installer work. Label planned features clearly. Preserve the MIT compiler and keep commercial licensing out of user apps.
+Use the [self-hosting plan](docs/self-hosting.md) for adapter work. Label planned features clearly. Preserve the MIT compiler and keep commercial licensing out of user apps.
 
 ## BlastoSpec
 

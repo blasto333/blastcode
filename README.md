@@ -31,7 +31,7 @@ Here’s how we want the three tools to work together.
 
 You can also [try a saved AI fix on a copy](docs/CHANGE_REVIEW.md) and check the three original groups on native and WebAssembly builds.
 
-[Blasto Vibe](GOALS.md#blasto-vibe) is the self-hosted workspace we’re planning for these tools. Bring your own AI and keep your editor. See which rules a change affects, which checks failed and what needs your approval. Run it in your own Cloudflare account or with Docker Compose on your server.
+[Blasto Vibe](GOALS.md#blasto-vibe) is the private workspace we’re planning for these tools. Bring your own AI and keep your editor. See which rules a change affects, which checks failed and what needs your approval. You control the workspace, who has access and what it costs.
 
 **[Our Website Started in a Facebook Group.](https://blasto.dev/blog/the-last-table/)** Follow a Wagyu steakhouse from its first website to two mobile apps in our Blasto Vibe story. [See what you can test today](docs/showcases/steakhouse.md).
 
@@ -153,7 +153,7 @@ docker run --rm --network none -v "$PWD:/work:ro" blastoinc/blasto:0.6.0 run mai
 
 ## Choose where to run your app
 
-[Compare hosting options](docs/self-hosting.md) for Cloudflare Workers, your own server or your computer. The guide covers existing examples and the planned one-click Blasto Inc suite installer.
+[Compare hosting options](docs/self-hosting.md) for Cloudflare Workers, your own server or your computer. The guide covers existing examples and planned adapters.
 
 ## Build a program with lists and functions
 

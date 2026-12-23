@@ -125,7 +125,7 @@ The [design notebook](BRAINSTORM.md) collects language proposals, the [Restless 
 
 ## Blasto Vibe
 
-**Long-term proposal.** [Blasto Vibe](GOALS.md#blasto-vibe) would give people a private control plane for building and managing AI-assisted projects. Bring Blasto AI, Blasto Spec and the language together in one browser dashboard. Show each app’s live version, pending changes, checks and recent releases. Keep each tool usable independently. The Blasto Vibe dashboard, installer and images are planned.
+**Long-term proposal.** [Blasto Vibe](GOALS.md#blasto-vibe) would give people a private workspace for building and managing AI-assisted projects. Bring Blasto AI, Blasto Spec and the language together in one browser dashboard. Show each app’s live version, pending changes, checks and recent releases. Keep each tool usable independently. The Blasto Vibe workspace is planned.
 
 ### How the restaurant grows
 
@@ -135,11 +135,11 @@ The [offline source preview](spec/README.md#include-the-restaurant) tests eight 
 
 | What the owners want | What to check before release |
 | --- | --- |
-| A website | Guide the owner through Cloudflare setup. Check the menu, hours and directions on a phone. Check that a guest cannot open the private preview and that only an approved version goes live. |
+| A website | Guide the owner through choosing a hosting service. Check the menu, hours and directions on a phone. Check that a guest cannot open the private preview and that only an approved version goes live. |
 | Reservations | Show **Reserve** only for a verified OpenTable link for this restaurant. Hide it after a change until the owner verifies the new destination. Follow the link to OpenTable for confirmation. |
 | Accurate hours on Google | Claim an existing Google Business Profile. Create one only if missing. Leave verification to the owner and compare the hours and URL with the site. |
-| iOS and Android apps | Reuse the approved menu, hours and booking rule in both Flutter apps. Change tomorrow’s side once. Check all three previews and confirm tonight’s menu is unchanged. |
-| Private testing | Require a connected Codemagic account and approval for that build. Check iOS in TestFlight and Android in Google Play internal testing. Each public release needs separate approval. |
+| iOS and Android apps | Reuse the approved menu, hours and booking rule in both mobile apps. Change tomorrow’s side once. Check all three previews and confirm tonight’s menu is unchanged. |
+| Private testing | Require a connected build service account and approval for that build. Check iOS in TestFlight and Android in Google Play internal testing. Each public release needs separate approval. |
 
 ### Test the last table
 
@@ -163,11 +163,11 @@ The [three counts](spec/README.md#include-the-restaurant) check one call at a ti
 
 | Task for Alder & Ember | What the offline sample shows | What Blasto Vibe should do next |
 | --- | --- | --- |
-| Develop | Cloudflare menu preview with the group label **Menu preview**. | Show the proposed menu on web and mobile. Keep the live site separate. |
-| Build | Codemagic is suggested for the mobile apps. No connection or secret reference yet. | Ask whether the restaurant already has an account. |
-| Deploy | Cloudflare restaurant site with the app label **Dining site**. | Show the intended site and revision for review. |
+| Develop | Hosted menu preview with the group label **Menu preview**. | Show the proposed menu on web and mobile. Keep the live site separate. |
+| Build | A build service is suggested for the mobile apps. No connection or secret reference yet. | Ask whether the restaurant already has an account. |
+| Deploy | Hosted restaurant site with the app label **Dining site**. | Show the intended site and revision for review. |
 
-Switch to the shop and the build question should disappear. The shop sample already lists Codemagic. Its AWS catalog uses the account label **Catalog archive**. The restaurant should inherit none of the shop’s connections or labels.
+Switch to the shop and the build question should disappear. The shop sample already lists a build service. Its catalog uses the account label **Catalog archive**. The restaurant should inherit none of the shop’s connections or labels.
 
 **Keep an inventory per app.** List connections by service, account and environment. Show which are suggested, connected, expired or disconnected. List dependencies such as packages, build tools and cloud resources with their purpose, version where relevant and the tasks that need them. List secret names, where each is stored, who uses it and whether it’s available. Show what would break before removing a connection or rotating a secret. Recheck the inventory against the project and provider before a job. Stop and ask if a required link is missing, stale or ambiguous.
 
@@ -183,35 +183,25 @@ Blasto AI would guide the work. Each owner chooses the model behind it. Connect 
 
 Store approved decisions, specs, tests and change history with the project so a new model or teammate can pick up the work without the original chat. Verify that switching models leaves those records intact. Disconnect all models and confirm that editing, building and checking still work.
 
-### Where to run Blasto Vibe
+### Your private workspace
 
-**Self-hosted only.** Blasto will distribute the software, setup templates and versioned updates. Each owner runs the workspace in their own cloud account or on their server. There is no Blasto-operated service or central account to sign up for. Project data and credentials stay under the owner’s control.
+**The owner stays in control.** Each owner has a private workspace and decides who can open it. Blasto will provide the software and versioned updates. There is no central Blasto account to sign up for. Project data and credentials stay under the owner’s control.
 
-**Make the first install easy.** Choose Deploy to Cloudflare, confirm the account and costs, sign in with the configured identity provider and open a private dashboard. Try a sample project without an AI key. For Docker, offer a Compose file with the same setup steps. Test both from a clean account, including a cancelled install. Explain how to update, export and uninstall without deleting any connected apps. Publish a button only after a fresh install and access checks pass.
+**Make the first setup easy.** Confirm the costs, sign in and open a private dashboard. Try a sample project without an AI key. Test setup from a clean start, including a cancelled one. Explain how to update, export and uninstall without deleting any connected apps. Offer guided setup only after a fresh start and access checks pass.
 
-Where the workspace runs and where each app runs are separate choices. One installation should manage two Workers in different Cloudflare accounts and a third project on a private server. Switching projects must also switch the repository, model context, permissions, previews and release history.
-
-| Option | What we want to offer | First successful check |
-| --- | --- | --- |
-| Cloudflare first | A [Deploy to Cloudflare button](https://developers.cloudflare.com/workers/platform/deploy-buttons/) on GitHub and blasto.dev for a self-contained public starter. Cloudflare copies it into the user’s Git account and deploys the dashboard as a Worker in their Cloudflare account. | Start locked. Only the verified owner can finish setup. A fresh install has no connected apps, model keys or production rights. |
-| Docker | Versioned Linux amd64 and arm64 images for the dashboard and API, isolated build runner and optional AI service. Include the compiler and Spec checker in the runner. Provide a Compose file with persistent storage and backup instructions. | Start the same workspace on both architectures. Recreate the containers and reopen the projects. The [existing compiler image](#docker-multi-architecture-builds) alone does not provide the workspace. |
-| AWS | Test a guided install in the owner’s account using Amazon ECS on Fargate. | Replace the dashboard task and recover project settings from persistent storage. |
-| Microsoft Azure | Test a deployment template for Azure Container Apps. | Roll back a dashboard revision without changing any connected app. |
-| Google Cloud | Test a Cloud Run deployment with project records stored separately. | Restart the service and verify that project permissions still apply. |
-
-Start with Cloudflare and Docker. Treat the other installs as candidates. Check costs, access rules and recovery on each platform before recommending it. Keep build jobs separate from the dashboard on every host.
+The workspace and the apps it manages stay separate. One workspace should manage several projects, even when they run in different places. Switching projects must also switch the repository, model context, permissions, previews and release history.
 
 ### Where to deploy the apps
 
-Start with Cloudflare Workers and Docker hosts. Then test connectors for private servers, AWS, Azure and Google Cloud. Use the same project view for each, with a list of supported actions such as preview, deploy and rollback. Show unsupported actions explicitly. Verify each target separately before offering it.
+Let each project keep the hosting service it already uses. Show the same project view for each one, with a list of supported actions such as preview, deploy and rollback. Show unsupported actions explicitly. Verify each service separately before offering it.
 
 Create a project or connect one existing repository and environment at a time. Start read-only and show the selected account, project, preview or production target, permissions and costs before enabling writes. Disconnecting a project must revoke access and leave the app running.
 
 ### Build and verify in stages
 
 1. **Rehearse locally.** Use two sample projects and saved AI suggestions. Edit a disposable copy. Have an independent runner measure the class before and after a change. Catch a broken count and confirm two arrivals leave three seats on the repaired version. A passing count leaves the waiting list decision open.
-2. **Protect the workspace.** Check identity and project access on every request, including logs and preview links. Test two owners, revoked access and a copied link. A private preview must run on a separate origin without editor cookies. Use sample data. Keep secrets out of the browser, model prompts, logs and builds. Show what a model will receive and require opt-in before sending it.
-3. **Isolate execution.** The dashboard sends builds and previews to separate, disposable jobs on an owner-controlled runner. Never compile or run project code inside the dashboard Worker. Block network access by default. Give jobs no production data, deployment keys or access to the host Docker socket. Limit time, CPU, memory, output and spending. Cancel a runaway job and check the next project starts clean. Disable execution until a runner can enforce these limits. The current [Worker adapter](docs/language/worker.md#what-blasto-builds) assumes trusted code. Keep public demos prebuilt.
+2. **Protect the workspace.** Check identity and project access on every request, including logs and preview links. Test two owners, revoked access and a copied link. Keep private previews separate from the editor. Use sample data. Keep secrets out of the browser, model prompts, logs and builds. Show what a model will receive and require opt-in before sending it.
+3. **Keep each job separate.** Builds and previews must never affect the workspace or another project. Block network access by default. Give jobs no production data or deployment keys. Limit time, CPU, memory, output and spending. Cancel a runaway job and check the next project starts clean. Keep builds turned off until these limits are enforced. The current [Worker adapter](docs/language/worker.md#what-blasto-builds) assumes trusted code. Keep public demos prebuilt.
 4. **Review and release.** Reject edits to protected tests, approved rules or permissions from a proposed fix. Show the exact revision, target and check results. Require separate approval to change a rule or publish a build. Reject stale approvals. Record who released each version and rehearse restoring the previous one.
 5. **Update without disrupting apps.** Offer a guided update with release notes, checks for new permissions, a backup and a health check. Verify the release before installation. Keep each project’s compiler version pinned. Test a failed upgrade and restore the previous workspace, including projects, decisions and access settings. Verify that no live app was redeployed. Let owners export their work and continue with the CLI.
 
