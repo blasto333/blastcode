@@ -23,7 +23,7 @@ target/release/blasto spec check spec/room.json --results spec/room-results-v2.j
 
 Expect `examples-match` for two cases. This checks the saved observations. It cannot tell who ran the app or whether it has changed since then.
 
-With the new executable on your PATH, use `blasto spec --help`. The native command reads local data and writes JSON. It never runs the app, calls an AI service, edits files or approves changes. It needs neither Rust nor Node at runtime. The npm wrapper still uses Node to start the binary.
+With the new executable on your PATH, use `blasto spec --help`. `blasto spec check` reads local data and writes JSON. It never runs the app, calls an AI service, edits files or approves changes. Only [`blasto spec describe`](#describe-an-app-in-plain-words) calls an AI. The checker needs neither Rust nor Node at runtime. The npm wrapper still uses Node to start the binary.
 
 | What you want | Add to `blasto spec check FILE` |
 | --- | --- |
@@ -36,6 +36,43 @@ With the new executable on your PATH, use `blasto spec --help`. The native comma
 | Check up to eight single-call specs | Repeat `--also FILE` with an optional `--results REPORT --target ID` after each file |
 
 Exit 0 means valid or matched for the selected check. Exit 1 means invalid input, 2 means a partial check, 3 means review needed and 4 means a mismatch. For an older version 1 ID-only report, omit `--target` and expect a warning. Prefer a measured report. Use a trusted baseline from a separate file and review changes before adopting them. On Windows, close other readers of the baseline so the checker can rule out hard links.
+
+## Describe an app in plain words
+
+A new teacher joins the pottery studio and wants to know what the booking app does. They should not have to read JSON. **`blasto spec describe` asks an AI to read your specs and write a description.**
+
+**Source preview after 0.5.0.** Build Blasto as above. From a project with a `spec` folder, run one command.
+
+```sh
+blasto spec describe
+```
+
+Expect a few short paragraphs about what the app is for, what people can do and the rules it follows. The exact words change from run to run. Compare them with your specs before you share them. A description does not check or approve a rule.
+
+| What you want | Command |
+| --- | --- |
+| Read the `spec` folder here | `blasto spec describe` |
+| Read another folder | `blasto spec describe my-specs` |
+| Read only some files | `blasto spec describe spec/room.blastospec spec/cart.blastospec` |
+| Write in Spanish | Add `--language es` or `--language Spanish` |
+| Save to a new file | Add `--out description.txt` |
+| Choose the AI yourself | Add `--ai claude`, `--ai codex` or `--ai saved` |
+
+A folder means every `.blastospec` file directly inside it. Files ending in `.json` still work. If a folder has both `room.blastospec` and `room.json`, only `room.blastospec` is read. Folders within it and links are skipped, so name them yourself if you need them. Both kinds of file contain JSON. They can use any fields, as long as they are valid JSON and no larger than 512 KiB together.
+
+Your specs can be written in any language. Without `--language` the description is in English. `--lang` is a shorter name for the same option. Spanish descriptions are asked to use the formal "usted".
+
+### Which AI does it use?
+
+You never give this command a key. It uses the first of these that you have set up.
+
+1. Your saved [`blasto connect ai`](../docs/language/connect.md#save-a-model-choice) choice. This needs Node.js 22+. A hosted choice reads its key from your environment.
+2. Claude Code (`claude`), with the account you signed in with.
+3. Codex (`codex`), with the account you signed in with.
+
+**The spec files are sent to that AI.** Blasto prints its name and the file names first. A hosted AI may cost money or count toward your plan. Keep passwords and customer data out of specs. A small local model may miss parts of a long spec, so name fewer files.
+
+The description goes to standard output. Progress and errors go to standard error. Exit 0 means the description was written. Exit 1 means it was not, and the message says what to fix. `--out` never replaces a file.
 
 ## Check both website rules together
 

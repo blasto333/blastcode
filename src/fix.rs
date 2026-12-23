@@ -6,7 +6,7 @@ use crate::{draft, frontend, testing, Options};
 use std::fs;
 use std::io::Write;
 use std::path::Path;
-use std::process::{ExitCode, Stdio};
+use std::process::{Command, ExitCode, Stdio};
 
 mod arithmetic;
 
@@ -17,10 +17,9 @@ pub(crate) fn namespaced_target() -> Failure {
     )
 }
 
-pub(crate) fn ask(opt: &Options, source: &str, id: &str, request: &str) -> Result<String, Failure> {
-    if request.len() > 65536 {
-        return Err(Failure::new("model", "model request exceeds 64 KiB"));
-    }
+// Prepare the embedded model adapter for the chosen provider. The key stays in
+// the child's environment and never appears in its arguments.
+pub(crate) fn adapter(opt: &Options, describe: bool) -> Result<Command, Failure> {
     let mut command = testing::node_command()?;
     let provider = if let Some(remote) = opt.remote {
         let (name, variable) = remote.settings();
@@ -44,13 +43,22 @@ pub(crate) fn ask(opt: &Options, source: &str, id: &str, request: &str) -> Resul
         "-e",
         include_str!("model.cjs"),
         "--",
-        provider,
-        model,
     ]);
+    if describe {
+        command.arg("--describe");
+    }
+    command.args([provider, model]);
     if let Some(port) = opt.port {
         command.arg(port.to_string());
     }
-    let mut child = command
+    Ok(command)
+}
+
+pub(crate) fn ask(opt: &Options, source: &str, id: &str, request: &str) -> Result<String, Failure> {
+    if request.len() > 65536 {
+        return Err(Failure::new("model", "model request exceeds 64 KiB"));
+    }
+    let mut child = adapter(opt, false)?
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())

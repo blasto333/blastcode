@@ -265,4 +265,49 @@ for (const provider of providers) {
       '{"replace":42}', message('π'.repeat(8200)).content, message(fakeKey).content].map(answer)
   ]) await run({ ...config, response, fails: 'after' })
 }
+
+// Spec descriptions share the providers but return plain text.
+const specs = { prompt: 'Describe the app.', content: '{"title":"Clase"}'.repeat(8000) }
+const prose = 'Una clase con "cinco" plazas: reserve la suya.\nNo es JSON.'
+async function describe({ args, response, key, input = specs }) {
+  let sent, stdout = '', stderr = '', deadline
+  const process = {
+    argv: ['node', '--describe', ...args], exitCode: 0,
+    stdin: Readable.from([Buffer.from(JSON.stringify(input))]),
+    env: key ? { BLASTO_REMOTE_KEY: key } : {},
+    stdout: { write: s => { stdout += s } }, stderr: { write: s => { stderr += s } }
+  }
+  await adapter.runInNewContext({
+    process, Buffer, TextDecoder,
+    AbortSignal: { timeout(ms) { deadline = ms; return AbortSignal.timeout(ms) } },
+    async fetch(url, options) { sent = JSON.parse(options.body); return Response.json(response) }
+  })
+  if (sent) assert.equal(deadline, 300000)
+  return { sent, stdout, stderr, code: process.exitCode }
+}
+const said = content => ({ role: 'assistant', content })
+for (const [args, response] of [
+  [['ollama', model], { message: said(prose), done: true, done_reason: 'stop' }],
+  [['openai', model], { choices: [{ message: said(prose), finish_reason: 'stop' }] }],
+  ...providers.map(({ args, answer }) => [args, answer(prose)])
+]) {
+  const key = args[0].startsWith('remote-') ? fakeKey : undefined
+  const { sent, stdout, stderr, code } = await describe({ args, response, key })
+  assert.equal(code, 0, stderr)
+  assert.equal(stdout, prose)
+  const { contents, input, messages } = sent
+  assert.equal(input ?? contents?.[0].parts[0].text ?? messages.at(-1).content, specs.content)
+  assert.ok(JSON.stringify(sent).includes(specs.prompt))
+  // Never ask for JSON, and leave room for a full description.
+  assert.doesNotMatch(JSON.stringify(sent), /json_schema|json_object|application\/json|"format"/)
+  assert.ok((sent.max_output_tokens ?? sent.max_tokens ?? sent.generationConfig?.maxOutputTokens ??
+    sent.options.num_predict) >= 4096)
+  if (args[0] === 'ollama') assert.ok(sent.options.num_ctx > specs.content.length / 2)
+  const invalid = await describe({ args, response, key, input: { prompt: '', content: 'x' } })
+  assert.equal(invalid.sent, undefined)
+  assert.deepEqual([invalid.code, invalid.stdout], [1, ''])
+  const failed = await describe({ args, response: { error: 'PRIVATE' }, key })
+  assert.deepEqual([failed.code, failed.stdout], [1, ''])
+  assert.doesNotMatch(failed.stderr, /PRIVATE/)
+}
 console.log('Local and hosted adapter checks passed with mocked fetch only.')

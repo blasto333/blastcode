@@ -42,13 +42,22 @@ pub fn execute(args: &[String]) -> Result<(), String> {
     }
 }
 
-fn config(create: bool) -> Result<PathBuf, String> {
+fn folder() -> Result<PathBuf, String> {
     let var = if cfg!(windows) { "USERPROFILE" } else { "HOME" };
-    let home = env::var_os(var)
+    env::var_os(var)
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())
-        .ok_or_else(|| format!("set {var} to your home directory"))?;
-    let dir = home.join(".blasto");
+        .map(|home| home.join(".blasto"))
+        .ok_or_else(|| format!("set {var} to your home directory"))
+}
+
+// Only report that a choice exists. Loading it still checks the file.
+pub fn saved() -> bool {
+    folder().is_ok_and(|dir| fs::symlink_metadata(dir.join("ai")).is_ok())
+}
+
+fn config(create: bool) -> Result<PathBuf, String> {
+    let dir = folder()?;
     if create {
         #[cfg(unix)]
         let created = fs::DirBuilder::new().mode(0o700).create(&dir);
