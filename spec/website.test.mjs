@@ -9,7 +9,7 @@ import { agreedSummary } from "./check-website.mjs";
 import { checkRiders } from "./check-riders.mjs";
 import cart from "./website/cart-results.json" with { type: "json" };
 import greeting from "./website/greeting-results.json" with { type: "json" };
-import cartSpec from "./website/cart.blastospec" with { type: "json" };
+const cartSpec = JSON.parse(readFileSync(new URL("./website/cart.blastospec", import.meta.url)));
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const checker = resolve(process.env.BLASTO_SPEC_TEST_CLI || "target/release/blasto");
