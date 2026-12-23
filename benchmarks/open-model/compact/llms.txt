@@ -77,4 +77,4 @@ Start with one `fn main()`. Use `blasto check main.blasto --json` before running
 - [Built-in functions](https://blasto.dev/docs/builtins.json) from `blasto doc --builtins --json` in the latest source. Check signatures before calling Rust-backed functions.
 - [Example function index](https://blasto.dev/docs/tickets.json): Compiler-generated signatures and descriptions.
 - [Example routes](https://blasto.dev/docs/routes.json): Paths, input bounds and JSON response fields.
-- [Repository](https://github.com/blasto333/blasto): Source, examples and installation instructions.
+- [Repository](https://github.com/blastoinc/blasto): Source, examples and installation instructions.

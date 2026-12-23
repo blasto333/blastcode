@@ -5,8 +5,12 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import sys
 
 BENCH = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(BENCH))
+from archive_prompts import archived_bytes
+
 LEGACY = {"results.json", "compiler-trial.json", "text-trial.json", "text-adapter.json"}
 GUIDES = BENCH.parents[1] / "src/agent"
 # Compare current guides with archived prose without invoking either compiler.
@@ -142,7 +146,7 @@ def compare(paths, bench=BENCH):
     files = paths or sorted(GUIDES.glob("*.txt"))
     distinct_names = len({p.name for p in files}) == len(files)
     for path in files:
-        raw = path.read_bytes()
+        raw = archived_bytes(path)
         digest = hashlib.sha256(raw).hexdigest()
         text = raw.decode("utf-8")
         name = path.name if distinct_names else str(path)

@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import re
 
+from archive_prompts import archived_bytes
 from correct import apply_edits
 from generate import suite_path
 from score import source
@@ -53,7 +54,7 @@ def runs(spacing=False, mixed=False, mixed_plain=False, inputs=False, compose=Fa
         ids = [task["id"] for task in json.loads(suite.read_bytes())]
         if not all(re.fullmatch("[a-z0-9_-]+", key) for key in ids):
             raise ValueError("Invalid fixture ID")
-        guide = (HERE / "contexts" / (context + ".txt")).read_bytes()
+        guide = archived_bytes(HERE / "contexts" / (context + ".txt"))
         versions = ["after", "preview"] if spacing else []
         if (mixed or cards or focus or fresh_v2) and run.startswith("write-"):
             versions = ["after"]

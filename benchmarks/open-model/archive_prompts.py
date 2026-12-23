@@ -2,6 +2,24 @@
 from generate import reading_prompt, suite_path
 from generate import writing_prompt as prompt
 import json
+from pathlib import Path
+
+
+HERE = Path(__file__).resolve().parent
+ARCHIVED_GUIDES = {HERE / "compact/llms.txt"} | {
+    HERE / "contexts" / (name + ".txt")
+    for name in ("compose-public", "labels-public", "original", "paired-llms", "print-public", "updated")
+}
+
+
+def archived_bytes(path):
+    """Restore the repository owner seen by past models only in archived guides."""
+    path = path.resolve()
+    data = path.read_bytes()
+    if path in ARCHIVED_GUIDES:
+        link = b"[Repository](https://github.com/blastoinc/blasto)"
+        return data.replace(link, link.replace(b"blastoinc", b"blasto333"), 1)
+    return data
 
 
 def writing_prompt(task, quote=False, *, literal=False, header=False):

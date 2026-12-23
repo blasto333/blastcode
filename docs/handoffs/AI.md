@@ -12,7 +12,7 @@ The [homepage](../../website/home.blasto) follows the same trip as the repair wa
 
 ### Reopen two full discounts
 
-[Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-ai-two-discounts) · Blasto and Spec at base `80176b313053b89774f6eabb0613bda3841f0387`.
+[Branch PR search](https://github.com/blastoinc/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-ai-two-discounts) · Blasto and Spec at base `80176b313053b89774f6eabb0613bda3841f0387`.
 
 In the [shop walkthrough](../../ai/README.md#which-reopened-price-comes-first), renaming the 501-cent scenario from `second` to `early` put it ahead of `full` at 500 cents. Pausing 501 again restored the 500-cent question. Reversing the files changed nothing.
 

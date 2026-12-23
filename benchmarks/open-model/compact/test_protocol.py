@@ -50,7 +50,11 @@ class Protocol(unittest.TestCase):
     def test_paired_prompts(self):
         base = {(arm, skill, key): body for arm, skill, key, body in infer.cells("qwen15")}
         sources = {r["id"]: r["source"] for r in infer.tasks("write")}
-        public = (HERE / "llms.txt").read_bytes().decode()
+        path = HERE / "llms.txt"
+        self.assertIn("https://github.com/blastoinc/blasto", path.read_text())
+        archived = infer.archived_bytes(path)
+        self.assertEqual(infer.digest(archived), json.loads(infer.PROTOCOL.read_bytes())["files"]["llms.txt"])
+        public = archived.decode()
         for arm, skill, key, body in infer.cells("qwen15", adapter=True):
             with self.subTest(task=key):
                 self.assertEqual(arm, "adapter")
