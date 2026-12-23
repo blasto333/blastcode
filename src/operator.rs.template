@@ -23,8 +23,6 @@ fn blasto_operator_hook() {
                 problem.strip_prefix("invalid decimal or integer out of range for "),
                 Some("u8" | "u16" | "u32" | "u64" | "i8" | "i16" | "i32" | "i64")
             ) => problem,
-            // A failed call to a standard library module, with a fixed reason.
-            Some(problem) if problem.starts_with("blasto:") => problem,
             Some("attempt to add with overflow") => "addition overflow",
             Some("attempt to subtract with overflow") => "subtraction overflow",
             Some("attempt to negate with overflow") => "negation overflow",
