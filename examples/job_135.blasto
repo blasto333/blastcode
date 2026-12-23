@@ -1,0 +1,6 @@
+/// Replace each Unicode scalar before the last four with one asterisk.
+export function maskAccountLabel(label: string): string {
+    const visible = 4;
+    const hidden = Math.max(0, label.chars() - visible);
+    return "*".repeat(hidden) + label.substr(hidden, visible);
+}
