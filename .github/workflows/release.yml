@@ -17,6 +17,10 @@ on:
         description: Publish selected destinations, including any required signed release and public PR
         type: boolean
         default: false
+      sign:
+        description: Sign the Mac, Linux and Windows packages. Published Windows files are always signed.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -40,12 +44,21 @@ jobs:
           VERSION: ${{ inputs.version }}
           CHANNEL: ${{ inputs.channel }}
           PUBLISH: ${{ inputs.publish }}
+          SIGN: ${{ inputs.sign }}
         shell: bash
         run: |
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           test "$VERSION" = "$(python3 packaging/release/package.py --version)"
           [[ "$CHANNEL" =~ ^(all|crates|docker|npm|homebrew|github|windows|winget)$ ]]
-          echo "Blasto $VERSION from $GITHUB_SHA · $CHANNEL · publish = $PUBLISH" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$SIGN" == true && ! "$CHANNEL" =~ ^(all|npm|github|windows)$ ]]; then
+            echo "::error::The $CHANNEL channel has no packages to sign. Clear the sign option."
+            exit 1
+          fi
+          if [[ "$SIGN" == true && ( "$GITHUB_ACTOR" != blasto333 || "$GITHUB_TRIGGERING_ACTOR" != blasto333 ) ]]; then
+            echo '::error::Only the owner can sign packages.'
+            exit 1
+          fi
+          echo "Blasto $VERSION from $GITHUB_SHA · $CHANNEL · publish = $PUBLISH · sign = $SIGN" >> "$GITHUB_STEP_SUMMARY"
       - name: Check for an existing GitHub release
         id: github
         if: inputs.channel == 'all' || inputs.channel == 'github' || inputs.channel == 'windows'
@@ -69,7 +82,12 @@ jobs:
     if: contains(fromJSON('["all","npm","github"]'), inputs.channel)
     permissions:
       contents: write
+      id-token: write
     uses: ./.github/workflows/build.yml
+    with:
+      sign: ${{ inputs.sign }}
+    secrets:
+      REPOSITORY_SIGNER_NAME: ${{ secrets.AZURE_SIGNER_NAME }}
 
   crates:
     needs: plan
@@ -117,17 +135,18 @@ jobs:
 
   windows:
     needs: [plan, build]
+    # A signed build already includes the Windows files.
     if: >-
       !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.released != 'true' &&
       (inputs.channel == 'windows' ||
-       (needs.build.result == 'success' && (inputs.channel == 'all' || inputs.channel == 'github')))
+       (!inputs.sign && needs.build.result == 'success' && (inputs.channel == 'all' || inputs.channel == 'github')))
     permissions:
       contents: read
       id-token: write
     uses: ./.github/workflows/windows-sign.yml
     with:
       version: ${{ inputs.version }}
-      sign: ${{ inputs.publish }}
+      sign: ${{ inputs.publish || inputs.sign }}
       use_release_commit: true
     secrets:
       REPOSITORY_SIGNER_NAME: ${{ secrets.AZURE_SIGNER_NAME }}
@@ -136,7 +155,8 @@ jobs:
     needs: [plan, build, windows]
     if: >-
       !cancelled() && inputs.publish && needs.plan.result == 'success' &&
-      needs.windows.result == 'success' && needs.plan.outputs.released != 'true' &&
+      needs.plan.outputs.released != 'true' &&
+      (needs.windows.result == 'success' || (inputs.sign && inputs.channel != 'windows')) &&
       (inputs.channel == 'windows' ||
        (needs.build.result == 'success' && (inputs.channel == 'all' || inputs.channel == 'github')))
     runs-on: ubuntu-24.04
@@ -145,19 +165,31 @@ jobs:
     env:
       VERSION: ${{ inputs.version }}
       CHANNEL: ${{ inputs.channel }}
+      SIGN: ${{ inputs.sign }}
     steps:
       - if: inputs.channel != 'windows'
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
         with:
-          name: downloads
+          name: ${{ inputs.sign && 'signed-downloads' || 'downloads' }}
           path: native
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+      - if: inputs.channel == 'windows' || !inputs.sign
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
         with:
           name: signed-windows-${{ inputs.version }}
           path: signed
-      - name: Combine the signed Windows files and tested archives
+      - name: Collect the release files
         shell: bash
         run: |
+          if [[ "$SIGN" == true && "$CHANNEL" != windows ]]; then
+            # Keep these exact files. The GPG signature covers this SHA256SUMS.
+            (cd native && sha256sum -c SHA256SUMS)
+            mkdir release
+            cp "native/blasto-$VERSION-linux-x64.tar.gz" "native/blasto-$VERSION-linux-x64.tar.gz.asc" \
+              "native/blasto-$VERSION-darwin-arm64.tar.gz" "native/blasto-$VERSION-win32-x64.zip" \
+              "native/Blasto-$VERSION-x64.msi" native/SHA256SUMS native/SHA256SUMS.asc \
+              native/blasto-release-key.asc release/
+            exit 0
+          fi
           (cd signed/dist/downloads && sha256sum -c SHA256SUMS)
           mkdir release
           if [[ "$CHANNEL" != windows ]]; then
@@ -191,7 +223,7 @@ jobs:
           gh release create "$tag" release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$title" "${notes[@]}"
           expected=$(cd release && sha256sum * | jq -Rn '[inputs | split("  ") | {name:.[1],digest:("sha256:" + .[0])}] | sort_by(.name)')
           gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" | jq -e --argjson files "$expected" '.draft == false and ([.assets[] | {name,digest}] | sort_by(.name)) == $files'
-          echo "Published [Blasto $VERSION](https://github.com/$GITHUB_REPOSITORY/releases/tag/$tag) with signed Windows files." >> "$GITHUB_STEP_SUMMARY"
+          echo "Published [Blasto $VERSION](https://github.com/$GITHUB_REPOSITORY/releases/tag/$tag) with signed Windows files. Mac and Linux signing = $SIGN." >> "$GITHUB_STEP_SUMMARY"
 
   winget:
     needs: [plan, github]

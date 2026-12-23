@@ -2,12 +2,37 @@ name: Test and package Blasto
 
 on:
   workflow_call:
+    inputs:
+      sign:
+        type: boolean
+        default: false
+    secrets:
+      # The protected signing environments supply these values.
+      APPLE_CERTIFICATE_P12:
+        required: false
+      APPLE_CERTIFICATE_PASSWORD:
+        required: false
+      APPLE_API_KEY_P8:
+        required: false
+      LINUX_GPG_PRIVATE_KEY:
+        required: false
+      LINUX_GPG_PASSPHRASE:
+        required: false
+      AZURE_SIGNER_NAME:
+        required: false
+      REPOSITORY_SIGNER_NAME:
+        required: false
   push:
     # Feature branches run on pull_request. Avoid duplicate checks with the same name.
     branches: [main]
     tags: ['v*']
   pull_request:
   workflow_dispatch:
+    inputs:
+      sign:
+        description: Sign the Mac, Linux and Windows packages (owner only, on main)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -68,6 +93,9 @@ jobs:
           "$CLI" run examples/hello.blasto | tr -d '\r' | grep -Fx 'Hello, Blasto!'
           node packaging/npm/smoke.mjs "$CLI"
           python packaging/release/package.py stage "${{ matrix.host }}" "$CLI" dist
+      - name: Test package signing with a temporary key
+        if: runner.os == 'Linux'
+        run: bash packaging/signing/test.sh
       - name: Compile and run WASI example
         if: runner.os == 'Linux'
         run: |
@@ -214,9 +242,123 @@ jobs:
           path: dist/
           if-no-files-found: error
 
+  signing:
+    # Stop before anything is signed if the run is not allowed or a setting is missing.
+    if: inputs.sign
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [mac, linux, windows]
+    environment: blasto-${{ matrix.platform }}-signing
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Require the owner's manual run on main
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" != workflow_dispatch || "$GITHUB_REPOSITORY" != blastoinc/blasto ||
+                "$GITHUB_REPOSITORY_ID" != 1502668050 || "$GITHUB_REPOSITORY_OWNER_ID" != 372207722 ||
+                "$GITHUB_ACTOR_ID" != 2765230 || "$GITHUB_ACTOR" != blasto333 ||
+                "$GITHUB_TRIGGERING_ACTOR" != blasto333 || "$GITHUB_REF" != refs/heads/main ]]; then
+            echo '::error::Only the owner can sign packages, from a manual run on main.'
+            exit 1
+          fi
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - id: version
+        run: echo "version=$(python3 packaging/release/package.py --version)" >> "$GITHUB_OUTPUT"
+      - name: Require every signing setting
+        env:
+          PLATFORM: ${{ matrix.platform }}
+          APPLE_CERTIFICATE_P12: ${{ secrets.APPLE_CERTIFICATE_P12 }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+          APPLE_API_KEY_ID: ${{ vars.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER_ID: ${{ vars.APPLE_API_ISSUER_ID }}
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          LINUX_GPG_PRIVATE_KEY: ${{ secrets.LINUX_GPG_PRIVATE_KEY }}
+          LINUX_GPG_PASSPHRASE: ${{ secrets.LINUX_GPG_PASSPHRASE }}
+          LINUX_GPG_FINGERPRINT: ${{ vars.LINUX_GPG_FINGERPRINT }}
+          AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+          AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          AZURE_SIGNING_ENDPOINT: ${{ vars.AZURE_SIGNING_ENDPOINT }}
+          AZURE_SIGNING_ACCOUNT: ${{ vars.AZURE_SIGNING_ACCOUNT }}
+          AZURE_CERTIFICATE_PROFILE: ${{ vars.AZURE_CERTIFICATE_PROFILE }}
+          AZURE_SIGNER_NAME: ${{ secrets.AZURE_SIGNER_NAME || secrets.REPOSITORY_SIGNER_NAME }}
+        run: bash packaging/signing/check.sh "$PLATFORM"
+
+  sign-mac:
+    needs: [native, signing]
+    # Repeat the owner check here because GitHub can rerun one job on its own.
+    if: &owner >-
+      inputs.sign && github.event_name == 'workflow_dispatch' &&
+      github.repository == 'blastoinc/blasto' && github.repository_id == '1502668050' &&
+      github.repository_owner_id == '372207722' && github.actor_id == '2765230' &&
+      github.actor == 'blasto333' && github.triggering_actor == 'blasto333' &&
+      github.ref == 'refs/heads/main'
+    environment: blasto-mac-signing
+    runs-on: macos-15
+    timeout-minutes: 45
+    outputs:
+      sha256: ${{ steps.hash.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: native-darwin-arm64
+          path: dist/
+      - name: Sign with Developer ID and notarize with Apple
+        env:
+          APPLE_CERTIFICATE_P12: ${{ secrets.APPLE_CERTIFICATE_P12 }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+          APPLE_API_KEY_ID: ${{ vars.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER_ID: ${{ vars.APPLE_API_ISSUER_ID }}
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+        run: |
+          chmod +x dist/darwin-arm64/blasto
+          bash packaging/signing/mac.sh dist/darwin-arm64/blasto
+      - name: Record the signed compiler
+        id: hash
+        run: echo "sha256=$(shasum -a 256 dist/darwin-arm64/blasto | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Run a program with the signed compiler
+        env:
+          RUSTUP_TOOLCHAIN: 1.88.0
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update
+          dist/darwin-arm64/blasto run examples/hello.blasto | grep -Fx 'Hello, Blasto!'
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: signed-darwin-arm64
+          path: dist/
+          if-no-files-found: error
+
+  sign-windows:
+    needs: [native, signing]
+    if: *owner
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/windows-sign.yml
+    with:
+      version: ${{ needs.signing.outputs.version }}
+      sign: true
+      use_release_commit: true
+    secrets:
+      REPOSITORY_SIGNER_NAME: ${{ secrets.AZURE_SIGNER_NAME || secrets.REPOSITORY_SIGNER_NAME }}
+
   package:
     runs-on: ubuntu-24.04
-    needs: native
+    needs: [native, sign-mac, sign-windows]
+    # The signing jobs are skipped in ordinary builds. A signed build needs both of them.
+    if: >-
+      !cancelled() && needs.native.result == 'success' &&
+      (!inputs.sign || (needs.sign-mac.result == 'success' && needs.sign-windows.result == 'success'))
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -229,6 +371,29 @@ jobs:
           pattern: native-*
           merge-multiple: true
           path: dist/
+      - name: Remove the unsigned Mac and Windows compilers
+        if: inputs.sign
+        run: rm -r dist/darwin-arm64 dist/win32-x64
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        if: inputs.sign
+        with:
+          name: signed-darwin-arm64
+          path: dist/
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        if: inputs.sign
+        with:
+          pattern: signed-windows-*
+          merge-multiple: true
+          path: signed-windows/
+      - name: Use the signed Mac and Windows compilers
+        if: inputs.sign
+        env:
+          MAC_SHA256: ${{ needs.sign-mac.outputs.sha256 }}
+        run: |
+          echo "$MAC_SHA256  dist/darwin-arm64/blasto" | sha256sum -c -
+          (cd signed-windows/dist/downloads && sha256sum -c SHA256SUMS)
+          mkdir dist/win32-x64
+          unzip -p signed-windows/dist/downloads/blasto-*-win32-x64.zip blasto.exe > dist/win32-x64/blasto.exe
       - name: Prepare and verify native archives
         run: |
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
@@ -239,6 +404,13 @@ jobs:
           tar -xzf dist/downloads/*-linux-x64.tar.gz -C "$RUNNER_TEMP"
           "$RUNNER_TEMP/blasto" --version
           PATH="" "$RUNNER_TEMP/blasto" spec check spec/room.json
+      - name: Add the signed Windows installer
+        if: inputs.sign
+        run: |
+          cp signed-windows/dist/downloads/Blasto-*-x64.msi dist/downloads/
+          cd dist/downloads
+          sha256sum Blasto-*-x64.msi >> SHA256SUMS
+          sha256sum -c SHA256SUMS
       - name: Stage Homebrew and npm packages
         run: |
           mkdir -p dist/Formula
@@ -249,7 +421,8 @@ jobs:
           node packaging/npm/smoke.mjs --standalone dist/standalone/blasto-*.tgz
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: downloads
+          # A signed build has no "downloads" artifact until the Linux signature is in place.
+          name: ${{ inputs.sign && 'downloads-before-gpg' || 'downloads' }}
           path: dist/downloads/
           if-no-files-found: error
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
@@ -261,8 +434,37 @@ jobs:
             dist/standalone/
           if-no-files-found: error
 
+  sign-linux:
+    needs: package
+    if: *owner
+    environment: blasto-linux-signing
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: downloads-before-gpg
+          path: downloads/
+      - name: Sign the Linux archive and final checksums
+        env:
+          LINUX_GPG_PRIVATE_KEY: ${{ secrets.LINUX_GPG_PRIVATE_KEY }}
+          LINUX_GPG_PASSPHRASE: ${{ secrets.LINUX_GPG_PASSPHRASE }}
+          LINUX_GPG_FINGERPRINT: ${{ vars.LINUX_GPG_FINGERPRINT }}
+        run: bash packaging/signing/linux.sh downloads
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: signed-downloads
+          path: downloads/
+          if-no-files-found: error
+
   draft:
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    # Skipped signing jobs would otherwise skip this job too.
+    if: >-
+      !cancelled() && needs.package.result == 'success' &&
+      github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     needs: package
     runs-on: ubuntu-24.04
     permissions:
