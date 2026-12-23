@@ -28,16 +28,17 @@ The path starts with `blasto:`. The module comes with the compiler, so there is 
 | [`blasto:azure`](azure.md) | Saves files, sends messages and reads secrets on Azure. | The official Azure SDK for Rust | Not supported |
 | [`blasto:digitalocean`](digitalocean.md) | Saves files in Spaces and calls the DigitalOcean API. | `aws-sdk-s3` for Spaces and `reqwest` for the API | Not supported |
 | [`blasto:cloudflare`](cloudflare.md) | Saves files in R2 and text in Workers KV, and calls the Cloudflare API. | `aws-sdk-s3` for R2 and `reqwest` for the rest | R2 and KV bindings, and Cloudflare's `fetch` |
+| [`blasto:crypto`](crypto.md) | Locks private text, protects passwords, signs messages and makes random values. | `aes-gcm`, `argon2`, `hmac` and `sha2` | Cloudflare's Web Crypto, without password hashing |
 
-The native column names the main Rust package each module uses. The two database modules also use `tokio` and `serde_json`. The five cloud modules also use `tokio`. `blasto:redis`, `blasto:gcp` and `blasto:azure` also use `rustls` for secure connections. Spaces and R2 accept the same requests as Amazon S3, so those modules use the S3 package from AWS. An unknown name stops the check and lists the choices.
+The native column names the main Rust package each module uses. The two database modules also use `tokio` and `serde_json`. The five cloud modules also use `tokio`. `blasto:redis`, `blasto:gcp` and `blasto:azure` also use `rustls` for secure connections. Spaces and R2 accept the same requests as Amazon S3, so those modules use the S3 package from AWS. `blasto:crypto` also uses `rand`, `uuid`, `base64` and `hex`. An unknown name stops the check and lists the choices.
 
 ```text
-unknown standard library module `blasto:web`. Choose from `blasto:http`, `blasto:sql`, `blasto:mongodb`, `blasto:redis`, `blasto:memcached`, `blasto:aws`, `blasto:gcp`, `blasto:azure`, `blasto:digitalocean`, `blasto:cloudflare`
+unknown standard library module `blasto:web`. Choose from `blasto:http`, `blasto:sql`, `blasto:mongodb`, `blasto:redis`, `blasto:memcached`, `blasto:aws`, `blasto:gcp`, `blasto:azure`, `blasto:digitalocean`, `blasto:cloudflare`, `blasto:crypto`
 ```
 
 ## Handle a failure
 
-A call to the outside can fail. The service may be down, or the address may be wrong. Every module gives you the same three choices.
+A call to a module can fail. The service may be down, or the address or key may be wrong. Every module gives you the same three choices.
 
 - **Stop.** Use the call by itself. If it fails, the program stops and prints the reason and the line.
 - **Use a backup.** Write `get(url) ?? "closed"` to use other text when the call fails.
@@ -62,20 +63,22 @@ A database or cache address works the same way, since it often holds a password.
 
 The cloud modules sign in with fixed variables or with a sign-in that your computer or host already has. No option accepts a key. See [AWS](aws.md#sign-in-without-a-key-in-the-code), [Google Cloud](gcp.md#sign-in-without-a-key-in-the-code), [Azure](azure.md#sign-in-without-a-key-in-the-code), [DigitalOcean](digitalocean.md#keep-keys-out-of-the-code) and [Cloudflare](cloudflare.md#use-it-in-a-native-program).
 
+`blasto:crypto` has no variable of its own. Name one in `keyEnv` each time you use a key.
+
 The program reads the value of `MENU_TOKEN` when it runs. The compiler rejects text that does not look like a variable name. The error does not repeat what you typed. This check cannot spot every secret, so review your code before you share it.
 
 ## Where modules work
 
-| Build | `blasto:http`, `blasto:sql`, `blasto:redis` and `blasto:cloudflare` | `blasto:mongodb`, `blasto:memcached`, `blasto:aws`, `blasto:gcp`, `blasto:azure` and `blasto:digitalocean` |
+| Build | `blasto:http`, `blasto:sql`, `blasto:redis`, `blasto:crypto` and `blasto:cloudflare` | `blasto:mongodb`, `blasto:memcached`, `blasto:aws`, `blasto:gcp`, `blasto:azure` and `blasto:digitalocean` |
 | --- | --- | --- |
 | `run`, `build` and `build --emit=rust` | Yes | Yes |
 | `serve` and `build --emit=server` | Yes | Yes |
-| `build --emit=worker` | Yes. SQL calls use D1, Redis calls use Workers KV and Cloudflare calls use bindings. | No |
+| `build --emit=worker` | Yes. SQL calls use D1, Redis calls use Workers KV and Cloudflare calls use bindings. Crypto calls use Web Crypto. | No |
 | `check` and `doc` | Yes | Yes |
 | `test` | Offline | Offline |
 | `--emit=browser`, `--emit=cgi`, `--emit=asm` and `--target` | No | No |
 
-Where the table says no, the compiler stops and points to the call. `check` and `doc` never send a request. In `test`, every call fails with `the network is off in tests`.
+Where the table says no, the compiler stops and points to the call. `check` and `doc` never send a request. In `test`, every call fails with `the network is off in tests`. For `blasto:crypto` the reason is `crypto calls are off in tests`.
 
 Tests stay offline so they give the same answer each time. Use a backup or an `else` block to test what your program does when a service is down.
 

@@ -1,7 +1,7 @@
 // A WASI program cannot wait for a Worker's network. Ask the host for the
 // next reply and stop. The host starts the same handler again with every reply
-// so far after "--std". A handler has no clock or random input, so it repeats
-// the same requests in the same order. The first byte of each output line is
+// so far after "--std". A handler has no clock or random input of its own, and
+// each random reply is kept, so it repeats the same requests in the same order. The first byte of each output line is
 // written here or by the dispatcher, never by text from a program or a reply.
 fn blasto_std_host(request: &str) -> Result<String, String> {
     std::thread_local! {

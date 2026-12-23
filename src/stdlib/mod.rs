@@ -12,6 +12,7 @@ use std::path::PathBuf;
 mod aws;
 mod azure;
 mod cloudflare;
+mod crypto;
 mod digitalocean;
 mod gcp;
 mod http;
@@ -32,6 +33,7 @@ static MODULES: &[&Module] = &[
     &azure::MODULE,
     &digitalocean::MODULE,
     &cloudflare::MODULE,
+    &crypto::MODULE,
 ];
 
 /// Shared by every module: stop at the source line of an unhandled failure.
@@ -81,6 +83,8 @@ pub(crate) enum Input {
     /// Text that a call can leave out, with the text used instead. List it
     /// after the required inputs.
     Optional(&'static str, &'static str),
+    /// A whole number, as a `u32`.
+    Count(&'static str),
     /// One fixed string from a list, checked at compile time.
     Choice(&'static str, &'static [&'static str]),
 }
@@ -97,6 +101,9 @@ pub(crate) enum OptionKind {
     Env,
     /// The same, for an option that only the named functions accept.
     EnvFor(&'static [&'static str]),
+    /// Like `Env`, for functions that cannot work without a key. A call to one
+    /// of them must set it. Other functions reject it.
+    KeyEnv { only: &'static [&'static str] },
     /// Header names with ordinary text values.
     Headers,
     /// Header names with environment variable names as values.
@@ -136,13 +143,23 @@ impl Module {
     pub fn function(&self, name: &str) -> Option<&'static Function> {
         self.functions.iter().find(|f| f.name == name)
     }
+
+    /// The option that a call to this function must set, if there is one.
+    pub fn key_option(&self, function: &Function) -> Option<&'static str> {
+        let mut options = self.options.iter();
+        let needed = |option: &&OptionField| match option.kind {
+            OptionKind::KeyEnv { only } => only.contains(&function.name),
+            _ => false,
+        };
+        options.find(needed).map(|option| option.name)
+    }
 }
 
 impl OptionKind {
     /// The functions that accept this option. Empty when all of them do.
     pub fn only(&self) -> &[&'static str] {
         match self {
-            Self::EnvFor(names) | Self::BindingFor(names) => names,
+            Self::EnvFor(names) | Self::BindingFor(names) | Self::KeyEnv { only: names } => names,
             Self::Seconds { only } => std::slice::from_ref(only),
             Self::Env | Self::Headers | Self::HeadersEnv | Self::Name { .. } => &[],
         }
@@ -152,7 +169,8 @@ impl OptionKind {
 impl Input {
     pub fn name(&self) -> &'static str {
         match self {
-            Self::Text(name) | Self::Optional(name, _) | Self::Choice(name, _) => name,
+            Self::Text(name) | Self::Count(name) => name,
+            Self::Optional(name, _) | Self::Choice(name, _) => name,
         }
     }
 }
@@ -406,11 +424,14 @@ function main(): void { console.log(page()); }"#;
             "azure_security_keyvault_secrets",
             "azure-reqwest",
         ];
+        let crypto = [
+            "aes-gcm", "argon2", "base64", "hex", "hmac", "rand", "sha2", "uuid",
+        ];
         for base in [MANIFEST, server] {
             let unix = base.replace("\r\n", "\n");
             for base in [unix.replace('\n', "\r\n"), unix] {
                 let text = manifest(&base, MODULES);
-                for name in shared.iter().chain(&single).chain(&cloud) {
+                for name in shared.iter().chain(&single).chain(&cloud).chain(&crypto) {
                     let start = format!("{name} = ");
                     let lines = text.lines().filter(|line| line.starts_with(&start));
                     assert_eq!(lines.count(), 1, "{name}");

@@ -1,0 +1,8 @@
+aes-gcm = "0.10"
+argon2 = "0.5"
+base64 = "0.22"
+hex = "0.4"
+hmac = "0.12"
+rand = "0.8"
+sha2 = "0.10"
+uuid = { version = ">=1.10, <1.27", features = ["v4"] }

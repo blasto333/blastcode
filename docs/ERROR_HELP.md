@@ -28,6 +28,8 @@ To save text and use it again, add `import { get, set } from "blasto:redis";`. S
 
 To use files, messages or secrets in the cloud, add an import such as `import { s3Get } from "blasto:aws";`. See [AWS](language/aws.md), [Google Cloud](language/gcp.md), [Azure](language/azure.md), [DigitalOcean](language/digitalocean.md) and [Cloudflare](language/cloudflare.md).
 
+To encrypt text, protect a password or make a random value, add `import { encrypt } from "blasto:crypto";`. Keep the key in an environment variable. See [hashes, encryption and random values](language/crypto.md).
+
 Keep the service address fixed in the host. Check who may read a record, then send data separately from the database query. Keep user text out of shell commands. Pass only the values the calculation needs. A [public GET route](https://blasto.dev/docs/web.md) cannot check who called it.
 
 ## Missing main

@@ -286,6 +286,7 @@ mod tests {
         assert!(!script.contains("fetch("));
         assert_eq!(script.matches("__BLASTO").count(), 1);
     }
+
     #[test]
     fn a_worker_answers_cloudflare_calls_with_bindings_and_fetch() {
         let source = r#"import { r2Get, kvPut, apiGet } from "blasto:cloudflare";
@@ -328,6 +329,48 @@ mod tests {
             assert_eq!(script.matches(call).count(), 1, "{call}");
         }
         assert_eq!(script.matches("env?.[binding]").count(), 2);
+        assert_eq!(script.matches("__BLASTO").count(), 1);
+    }
+
+    #[test]
+    fn a_worker_answers_crypto_calls_with_web_crypto() {
+        let source = r#"import { decrypt, encrypt, randomUuid } from "blasto:crypto";
+            @GET("/ticket")
+            function ticket(): string {
+                const sealed = encrypt(randomUuid(), { keyEnv: "TICKET_KEY" }) ?? "";
+                return decrypt(sealed, { keyEnv: "TICKET_KEY" }) ?? "";
+            }
+            function main(): void {}"#;
+        let path = std::path::Path::new("main.blasto");
+        let project =
+            crate::modules::Project::load_with(path, source.into(), |_| unreachable!()).unwrap();
+        let mode = crate::frontend::Mode::Server;
+        let mut code = crate::frontend::translate_project(&project, mode, false).unwrap();
+        let routes = std::mem::take(&mut code.routes);
+        let modules = stdlib::link(&mut code, Host::Worker);
+        dispatch(&mut code, &routes);
+        assert_eq!(code.rust.lines().count(), code.lines.len());
+        assert!(code.rust.contains("Some(\"TICKET_KEY\")"));
+        for native in ["aes_gcm::", "argon2::", "rand::", "std::env::var("] {
+            assert!(!code.rust.contains(native), "{native}");
+        }
+
+        let script = adapter(&modules);
+        assert!(script.contains("const hosts = { crypto: host_crypto }"));
+        assert!(script.contains("env?.[keyEnv]"));
+        for call in [
+            "crypto.subtle.digest('SHA-256', data)",
+            "crypto.subtle.digest('SHA-512', data)",
+            "crypto.subtle.sign('HMAC', ",
+            "crypto.subtle.verify('HMAC', ",
+            "crypto.subtle.encrypt({ name: 'AES-GCM', iv }, ",
+            "crypto.subtle.decrypt({ name: 'AES-GCM', iv }, ",
+            "crypto.getRandomValues(new Uint8Array(12))",
+            "crypto.randomUUID()",
+        ] {
+            assert_eq!(script.matches(call).count(), 1, "{call}");
+        }
+        assert!(!script.contains("fetch("));
         assert_eq!(script.matches("__BLASTO").count(), 1);
     }
 }
