@@ -158,7 +158,7 @@ On base `14cafbc`, the homepage and 64 guide programs matched on native Linux an
 
 ## Share a one-page vision outside the workspace
 
-The homepage, goals and README link to the same [one-page PDF](website/public/blasto-vision.pdf). The current handout uses a tour booking. It separates the checks you can run from our goal of rebuilding apps. Blasto Vibe is planned for the owner’s Cloudflare account or Docker server. The PDF has selectable text and HTTPS links. Checked the rendered page and confirmed it has no JavaScript or file attachments.
+The homepage, goals and README link to the same [one-page PDF](website/public/blasto-vision.pdf). The current handout uses a tour booking. It separates the checks you can run from our goal of rebuilding apps. Blasto Vibe is planned as a private workspace the owner controls. The PDF has selectable text and HTTPS links. Checked the rendered page and confirmed it has no JavaScript or file attachments.
 
 The site build checks the links and PDF file markers. The [public comparison](website/check-updates-live.mjs) checks the PDF content type and exact bytes in addition to the daily pages and RSS.
 
@@ -182,33 +182,33 @@ On base `2b600cd` the offline assistant checks, cross-project tests, 41 native-b
 
 ## Blasto Vibe roadmap
 
-[Blasto Vibe](PLAN.md#blasto-vibe) would bring the [three tools](GOALS.md#blasto-vibe) together for people who prefer conversation, code or both. The plan separates installing Blasto Vibe from deploying an app. The owner chose self-hosting only. Prioritize a Deploy to Cloudflare button for the owner’s account and a Docker Compose setup on their own server. Blasto would provide software and updates. Each owner would operate their own workspace, choosing a model and permissions per project.
+[Blasto Vibe](PLAN.md#blasto-vibe) would bring the [three tools](GOALS.md#blasto-vibe) together for people who prefer conversation, code or both. The plan separates setting up Blasto Vibe from deploying an app. Prioritize a quick, guided setup. Blasto would provide software and updates. Each owner would control their own workspace, choosing a model and permissions per project.
 
-The default workflow pairs Blasto AI with Spec and the compiler. An existing team could keep its own tools and start with one rule. Checked the existing class example with two arrivals and three seats left. The offline assistant and cross-project checks passed, including the wrong count and its correction. The local site verified the greeting, three browser demos and 64 guide programs on native and WASI. Its Roadmap and Vision links already point to the updated files. These checks exercise existing tools. The Blasto Vibe installer, provider connections, isolation and recovery tests remain future work.
+The default workflow pairs Blasto AI with Spec and the compiler. An existing team could keep its own tools and start with one rule. Checked the existing class example with two arrivals and three seats left. The offline assistant and cross-project checks passed, including the wrong count and its correction. The local site verified the greeting, three browser demos and 64 guide programs on native and WASI. Its Roadmap and Vision links already point to the updated files. These checks exercise existing tools. Blasto Vibe setup, provider connections, isolation and recovery tests remain future work.
 
 ### Remember the right services for each task
 
-On base `91a404d`, the [offline Blasto Vibe exercise](ai/README.md#review-an-apps-services) suggests Codemagic for Alder & Ember’s mobile builds. The shop already lists it. Only the service status varies in the two build prompts (184 and 182 UTF-8 bytes). The exercise uses invented labels and handwritten replies. It never sends a prompt, creates an account or stores a key. Missing or conflicting references stop the review.
+On base `91a404d`, the [offline Blasto Vibe exercise](ai/README.md#review-an-apps-services) suggests a build service for Alder & Ember’s mobile builds. The shop already lists it. Only the service status varies in the two build prompts (184 and 182 UTF-8 bytes). The exercise uses invented labels and handwritten replies. It never sends a prompt, creates an account or stores a key. Missing or conflicting references stop the review.
 
 In six synthetic cases, the assistant asked the wanted question twice and correctly stayed quiet twice. It missed one question and chose the wrong topic once. This measures the local review of saved replies. It tells us nothing about which provider a model would choose. The [roadmap](PLAN.md#what-each-app-needs) covers guided signup and secret storage. Both remain planned.
 
 ### Switch mobile build services in one app
 
-On base `dd04fc3`, [the second restaurant sample](ai/README.md#review-an-apps-services) asks about Bitrise. The original still asks about Codemagic. Both use the same 184-byte prompt. The offline checks rejected stale revisions and mismatched services. Six fresh handwritten trials produced two wanted questions, two correct silences, one missed timing question and one unwanted account question. The AI and combined checks passed. Whether to ask about timing remains open. No model ran. No service changed.
+On base `dd04fc3`, [the second restaurant sample](ai/README.md#review-an-apps-services) asks about a second build service. The original still asks about the first. Both use the same 184-byte prompt. The offline checks rejected stale revisions and mismatched services. Six fresh handwritten trials produced two wanted questions, two correct silences, one missed timing question and one unwanted account question. The AI and combined checks passed. Whether to ask about timing remains open. No model ran. No service changed.
 
 ### Stop asking about an account once it is connected
 
-On base `2100750`, [Alder & Ember’s third sample](ai/README.md#review-an-apps-services) lists Bitrise as connected. Even a repeated account suggestion stays quiet. Each saved reply file must match the connection status, so renumbering a stale Bitrise reply fails. The 182-byte build prompt matches the shop’s. No model ran and no build was authorized.
+On base `2100750`, [Alder & Ember’s third sample](ai/README.md#review-an-apps-services) lists the second build service as connected. Even a repeated account suggestion stays quiet. Each saved reply file must match the connection status, so renumbering a stale reply for that service fails. The 182-byte build prompt matches the shop’s. No model ran and no build was authorized.
 
 Of six new handwritten trials, three wanted silence and three wanted a timing question. The default stayed quiet. Asking about timing only when suggested helped twice, stayed quiet correctly twice, missed once and interrupted once in a separate test. The [owner’s choice](ai/QUESTIONS.md#restaurant) stays open. The offline AI and combined checks passed.
 
 ### Drop the old build label after a disconnection
 
-On base `5335921`, [Alder & Ember’s fourth sample](ai/README.md#review-an-apps-services) shows Bitrise as disconnected. The previous label and account question stay out of the review. Both files must match the selected status. The build prompt uses 185 UTF-8 bytes. In six handwritten trials silence helped three times and missed three questions. Treating the service as recommended would have shown three unwanted questions. The offline AI and combined checks passed. No model ran. Signup and build approval remain [owner decisions](ai/QUESTIONS.md#restaurant).
+On base `5335921`, [Alder & Ember’s fourth sample](ai/README.md#review-an-apps-services) shows the second build service as disconnected. The previous label and account question stay out of the review. Both files must match the selected status. The build prompt uses 185 UTF-8 bytes. In six handwritten trials silence helped three times and missed three questions. Treating the service as recommended would have shown three unwanted questions. The offline AI and combined checks passed. No model ran. Signup and build approval remain [owner decisions](ai/QUESTIONS.md#restaurant).
 
 ### A year at Alder & Ember
 
-[Our Website Started in a Facebook Group.](https://blasto.dev/blog/the-last-table/) follows a fictional high-end Wagyu steakhouse through a year of changes. The [walkthrough](docs/showcases/steakhouse.md) starts with a Facebook post. Jo and Maya add Cloudflare hosting, an OpenTable link, a Google Business Profile and Flutter apps with Codemagic test builds. These are proposed uses of Blasto Vibe. The original article URL stays the same.
+[Our Website Started in a Facebook Group.](https://blasto.dev/blog/the-last-table/) follows a fictional high-end Wagyu steakhouse through a year of changes. The [walkthrough](docs/showcases/steakhouse.md) starts with a Facebook post. Jo and Maya add a hosted website, an OpenTable link, a Google Business Profile and iPhone and Android apps with private test builds. These are proposed uses of Blasto Vibe. The original article URL stays the same.
 
 Two interactive choices use [Blasto functions](website/growth.blasto) at build time. All [eight Spec examples](website/spec/README.md#check-the-reserve-link-and-a-private-build) matched native and WASI output. They model a verified booking link and owner approval for a private build. They cannot verify an account or create a reservation. The separate last-table exercise remains available below the story.
 

@@ -6,7 +6,7 @@
 
 The [homepage](../../website/home.blasto) follows the same trip as the repair walkthrough. A guide rides free but still needs a seat. Compare [three groups](../../website/spec/tour.json) against the actual calculation with `node website/test-tour.mjs`.
 
-**December 21 daily update.** On `4ec45c3`, the [new entry](../../website/updates.json) covers [the missing guide count](https://github.com/blastoinc/blasto/pull/187) through `2026-12-21T12:01:16Z`. The update tests and date check passed. The [dated page](https://blasto.dev/updates/2026-12-21/) is live. The vision still describes Blasto Vibe as a planned self-hosted workspace.
+**December 21 daily update.** On `4ec45c3`, the [new entry](../../website/updates.json) covers [the missing guide count](https://github.com/blastoinc/blasto/pull/187) through `2026-12-21T12:01:16Z`. The update tests and date check passed. The [dated page](https://blasto.dev/updates/2026-12-21/) is live. The vision still describes Blasto Vibe as a planned private workspace.
 
 **Week of December 21.** [The Reserve button works. Which restaurant did you book?](https://blasto.dev/blog/reserve-button/) returns to Jo’s fictional steakhouse. It connects the choices from [#158](https://github.com/blastoinc/blasto/pull/158) with the missed check in [#227](https://github.com/blastoinc/blasto/pull/227). The reviewed local D1 export used key `reserve-destination-v1`. Native and WASI HTML matched. Checked the index, article and source links at 360 and 1440 pixels. [Website run 50933250238](https://github.com/blastoinc/blasto/actions/runs/50933250238) published the [follow-up](../../website/blog/posts/2026-12-21-reserve-button.json) from `1f15dcd`. The live article counts as this week’s post.
 
@@ -372,7 +372,7 @@ Use a real question, plain words, one working example and a limit. Verify each s
 
 ### A year with Blasto Vibe
 
-[Our Website Started in a Facebook Group.](https://blasto.dev/blog/the-last-table/) follows Alder & Ember, a fictional high-end Wagyu steakhouse. The [GitHub walkthrough](../showcases/steakhouse.md) covers the website and mobile apps. Blasto Vibe remains a proposal for a self-hosted workspace.
+[Our Website Started in a Facebook Group.](https://blasto.dev/blog/the-last-table/) follows Alder & Ember, a fictional high-end Wagyu steakhouse. The [GitHub walkthrough](../showcases/steakhouse.md) covers the website and mobile apps. Blasto Vibe remains a proposal for a private workspace the owner controls.
 
 The [blog program](../../website/blog.blasto) builds `/blog/` and `/blog/the-last-table/` from a [reviewed JSON snapshot](../../website/blog/the-last-table.json) pulled from local Cloudflare D1. Keep the site build independent of remote D1. No production database changed. Check the article on a phone and desktop. Run `node website/test-growth.mjs` for the eight Reserve and private build cases. Try both selectors in the story. Switch **Tonight** to **Tomorrow** and confirm that both [menu previews](../../website/dining.blasto) agree.
 
@@ -382,9 +382,9 @@ All site HTML now has Blasto source. The [reference](../../website/docs.blasto) 
 
 ### Review a disconnected build service
 
-With Blasto and Spec on main `5335921e1b5a2939c081e815b56ba4de672330d3`, compare `node ai/vibe.mjs steakhouse@3 build` with `node ai/vibe.mjs steakhouse@4 build`. The [fourth sample](../../ai/vibe-steakhouse-4.json) shows Bitrise as disconnected. The build label disappears. The menu preview and site keep their own references. Only the status changes in the prompt, from 182 to 185 UTF-8 bytes including the newline.
+With Blasto and Spec on main `5335921e1b5a2939c081e815b56ba4de672330d3`, compare `node ai/vibe.mjs steakhouse@3 build` with `node ai/vibe.mjs steakhouse@4 build`. The [fourth sample](../../ai/vibe-steakhouse-4.json) shows the second build service as disconnected. The build label disappears. The menu preview and site keep their own references. Only the status changes in the prompt, from 182 to 185 UTF-8 bytes including the newline.
 
-All five inventories now require `buildStatus` alongside the existing reply headers. The recommended and disconnected Bitrise inventories have identical connections and scopes. Renumbering either file or both together failed. In a separate CLI check, 67 stale or malformed pairs each failed in both the whole and build views without partial output or private text in errors. All four valid controls passed. A matching header cannot authenticate copied topics.
+All five inventories now require `buildStatus` alongside the existing reply headers. The recommended and disconnected inventories for the second build service have identical connections and scopes. Renumbering either file or both together failed. In a separate CLI check, 67 stale or malformed pairs each failed in both the whole and build views without partial output or private text in errors. All four valid controls passed. A matching header cannot authenticate copied topics.
 
 In [six fresh handwritten trials](../../ai/test-vibe.mjs), silence matched three preferences and missed two account questions and one timing question. Testing the same topics as recommendations showed one wanted question, one correct silence, one miss and three unwanted questions. Keep [the choice](../../ai/QUESTIONS.md#restaurant) with the owner. No model, account setup or build service ran.
 
@@ -394,7 +394,7 @@ Next, try expired access. Check that a stale label cannot stand in for a working
 
 ### Review a connected build service
 
-With Blasto and Spec at `2100750a5326e94dd6fc4b7deb1bf2bf8a5b8741`, compare `node ai/vibe.mjs steakhouse@2 build` and `node ai/vibe.mjs steakhouse@3 build`. The [third sample](../../ai/vibe-steakhouse-3.json) lists Bitrise with an app label. The account question disappears. The prompt changes from 184 to 182 UTF-8 bytes including the newline and matches the shop prompt exactly. Only the connection status changes in the prompt.
+With Blasto and Spec at `2100750a5326e94dd6fc4b7deb1bf2bf8a5b8741`, compare `node ai/vibe.mjs steakhouse@2 build` and `node ai/vibe.mjs steakhouse@3 build`. The [third sample](../../ai/vibe-steakhouse-3.json) lists the second build service with an app label. The account question disappears. The prompt changes from 184 to 182 UTF-8 bytes including the newline and matches the shop prompt exactly. Only the connection status changes in the prompt.
 
 All four saved reply headers now require `buildStatus`. Even with the same service and an updated revision, a reply for a recommended service fails on a connected one and vice versa. The header cannot authenticate copied topics. In a separate CLI check, 37 stale or malformed input pairs each failed in both the whole and build views without partial output or private text in errors. All four valid controls passed.
 
@@ -406,7 +406,7 @@ The [disconnected sample](#review-a-disconnected-build-service) follows this che
 
 ### Try a different mobile build service
 
-With Blasto and Spec at base `dd04fc3b25c9f28c3cd4f9984455a0bcb00734c0`, the [offline exercise](../../ai/README.md#review-an-apps-services) keeps Alder & Ember’s menu and site unchanged. Compare `node ai/vibe.mjs steakhouse build` with `node ai/vibe.mjs steakhouse@2 build`. The first asks about an existing Codemagic account. The second asks about Bitrise. The shop still stays quiet.
+With Blasto and Spec at base `dd04fc3b25c9f28c3cd4f9984455a0bcb00734c0`, the [offline exercise](../../ai/README.md#review-an-apps-services) keeps Alder & Ember’s menu and site unchanged. Compare `node ai/vibe.mjs steakhouse build` with `node ai/vibe.mjs steakhouse@2 build`. The first asks about an existing build service account. The second asks about a second build service. The shop still stays quiet.
 
 Both restaurant prompts were identical at 184 UTF-8 bytes including the final newline. The service name appears in the local dependency list and question. It stays out of the prompt. In six new [handwritten trials](../../ai/test-vibe.mjs), the reviewer asked two wanted questions and correctly stayed quiet twice. It missed a request for build timing and asked about an account once when the owner wanted silence. Keep this set separate from the earlier trials. No model ran. No account, access or decision changed.
 
@@ -418,7 +418,7 @@ The [connected sample](#review-a-connected-build-service) follows this switch. K
 
 ### Review services one stage at a time
 
-On base `91a404de831779bc040a541ae84bd0322287ce7e` with Blasto and Spec at that same revision, the [offline Blasto Vibe exercise](../../ai/README.md#review-an-apps-services) compares Alder & Ember with a shop. Try `node ai/vibe.mjs steakhouse build` and `node ai/vibe.mjs shop build`. The steakhouse asks about an existing Codemagic account. The shop already lists it and stays quiet. Choose `develop` or `deploy` to see only that stage or omit the stage for all three. Cloudflare and AWS are sample connections. The local view shows scoped labels only. No accounts, secrets, permissions or services changed.
+On base `91a404de831779bc040a541ae84bd0322287ce7e` with Blasto and Spec at that same revision, the [offline Blasto Vibe exercise](../../ai/README.md#review-an-apps-services) compares Alder & Ember with a shop. Try `node ai/vibe.mjs steakhouse build` and `node ai/vibe.mjs shop build`. The steakhouse asks about an existing build service account. The shop already lists it and stays quiet. Choose `develop` or `deploy` to see only that stage or omit the stage for all three. The hosting services are sample connections. The local view shows scoped labels only. No accounts, secrets, permissions or services changed.
 
 The steakhouse and shop build prompts use 184 and 182 UTF-8 bytes including the final newline. Only the build connection status varies. Development and deployment prepare no prompt. Of six synthetic trials, two showed the wanted question and two correctly stayed quiet. A silent reply missed one question and the account question came before build timing once. No model ran. Keep these hypothetical preferences separate from prior evaluations.
 
@@ -438,7 +438,7 @@ With Rust 1.88 and Node 24.22.3 on Linux, `cargo build --release --locked --offl
 
 The [origin story](../../GOALS.md#how-blasto-started) links the dinner idea and Serhii’s influence to the [six-model experiment](../../benchmarks/open-model/typescript/). Keep the origin note near the end of the README and [homepage](https://blasto.dev/#story). Keep the longer story in the goals and docs aligned. The one-page PDF focuses on the business rule. The seven extra programs compiled after two language changes but still failed their tests. This was a replay of the same model replies.
 
-The [homepage](../../website/home.blasto) shows how counting paid tickets can miss a guide. Link the [offline question](../../ai/README.md#ask-about-a-tour), describe Blasto Vibe as a planned self-hosted workspace for a user’s own Cloudflare account or Docker host and check the status of all three projects. The [daily updates guide](../../website/README.md#daily-updates) explains how [one public source](../../website/updates.json) produces HTML and RSS. Run the [website checks](../../website/README.md#build-the-demos-and-documentation) on the latest source compiler. Check the shared navigation and date links on phones and desktops. Compare the HTML and RSS. Keep private status mail separate.
+The [homepage](../../website/home.blasto) shows how counting paid tickets can miss a guide. Link the [offline question](../../ai/README.md#ask-about-a-tour), describe Blasto Vibe as a planned private workspace the owner controls and check the status of all three projects. The [daily updates guide](../../website/README.md#daily-updates) explains how [one public source](../../website/updates.json) produces HTML and RSS. Run the [website checks](../../website/README.md#build-the-demos-and-documentation) on the latest source compiler. Check the shared navigation and date links on phones and desktops. Compare the HTML and RSS. Keep private status mail separate.
 
 On `2b600cd`, the [offline rebuild](../../ai/README.md#rebuild-and-test-a-seat-counter) uses the compiled Spec plan and a separate assumption. The builder sees no examples or old implementation. Native and WASI runs matched both saved cases even for a broken pair counter. The independent table caught counts 1, 3 and 5. No teacher decision changed. Run `node ai/check-regeneration.mjs` or the full workstream check. Next agree with Spec on a portable rule format and with Blasto on a second implementation and changed-capacity test. Keep checks independent of generation.
 

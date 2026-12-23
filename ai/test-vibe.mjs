@@ -6,8 +6,8 @@ import { isDeepStrictEqual as same } from "node:util";
 import { read } from "./context.mjs";
 import { rehearse } from "./vibe.mjs";
 
-const question = "Does this app already have a Codemagic account it can use for builds?";
-const switchedQuestion = "Does this app already have a Bitrise account it can use for builds?";
+const question = "Does this app already have a Build service account it can use for builds?";
+const switchedQuestion = "Does this app already have a Backup build service account it can use for builds?";
 const local = file => read(new URL(file, import.meta.url));
 const command = fileURLToPath(new URL("vibe.mjs", import.meta.url));
 
@@ -41,7 +41,9 @@ function checkViews(app, title, rows, bytes, questions) {
   const result = run(app);
   assert.ok(result.status === 0 && !result.stderr && same(JSON.parse(result.stdout), whole.view));
   assert.ok(whole.prompt.endsWith("\n") && Buffer.byteLength(whole.prompt) === bytes && bytes <= 512);
-  assert.doesNotMatch(whole.prompt, /steakhouse|shop|AWS|Codemagic|Bitrise|Cloudflare|Alder|Ember|Menu|Dining|Restaurant|Catalog/i);
+  // The prompt says "Mobile build service", so match the sample label by its capital letter.
+  assert.doesNotMatch(whole.prompt, /Build service/);
+  assert.doesNotMatch(whole.prompt, /steakhouse|shop|hosting|backup build|Alder|Ember|Menu|Dining|Restaurant|Catalog/i);
   assert.doesNotMatch(whole.prompt, /group|label|revision|PRIVATE|credential|secret|token|sign ?up|approv/i);
   return whole;
 }
@@ -55,7 +57,7 @@ function checkFailures() {
   invalid(local("vibe-shop.json"));
   invalid(inventory, local("vibe-shop-replies.json"));
   invalid({ ...inventory, revision: 2 });
-  invalid({ ...inventory, connections: ["Cloudflare", "Codemagic"] });
+  invalid({ ...inventory, connections: ["Hosting service", "Build service"] });
   invalid({ ...inventory, notes: "PRIVATE" });
   for (const row of [
     preview, { ...preview, value: "PRIVATE" },
@@ -176,9 +178,9 @@ function score(trials, expectedQuestion) {
 
 function checkSteakhouse(selection, service, expectedQuestion) {
   return checkViews(selection, "Alder & Ember", [
-    ["develop", "Menu preview", "Cloudflare", "connected", "group", "Menu preview"],
+    ["develop", "Menu preview", "Hosting service", "connected", "group", "Menu preview"],
     ["build", "Mobile build", service, "recommended"],
-    ["deploy", "Restaurant site", "Cloudflare", "connected", "app", "Dining site"],
+    ["deploy", "Restaurant site", "Hosting service", "connected", "app", "Dining site"],
   ], 184, [expectedQuestion]);
 }
 
@@ -235,25 +237,25 @@ function checkDisconnectedTrials() {
 }
 
 export function checkVibe() {
-  const first = checkSteakhouse("steakhouse", "Codemagic", question);
-  const switched = checkSteakhouse("steakhouse@2", "Bitrise", switchedQuestion);
+  const first = checkSteakhouse("steakhouse", "Build service", question);
+  const switched = checkSteakhouse("steakhouse@2", "Backup build service", switchedQuestion);
   assert.equal(switched.prompt, first.prompt);
   const second = checkViews("shop", "Shop", [
-    ["develop", "Catalog", "AWS", "connected", "account", "Catalog archive"],
-    ["build", "Mobile build", "Codemagic", "connected", "app", "Shop build"],
-    ["deploy", "Shop page", "AWS", "connected", "app", "Shop site"],
+    ["develop", "Catalog", "Shop hosting service", "connected", "account", "Catalog archive"],
+    ["build", "Mobile build", "Build service", "connected", "app", "Shop build"],
+    ["deploy", "Shop page", "Shop hosting service", "connected", "app", "Shop site"],
   ], 182, []);
   const connected = checkViews("steakhouse@3", "Alder & Ember", [
-    ["develop", "Menu preview", "Cloudflare", "connected", "group", "Menu preview"],
-    ["build", "Mobile build", "Bitrise", "connected", "app", "Restaurant build"],
-    ["deploy", "Restaurant site", "Cloudflare", "connected", "app", "Dining site"],
+    ["develop", "Menu preview", "Hosting service", "connected", "group", "Menu preview"],
+    ["build", "Mobile build", "Backup build service", "connected", "app", "Restaurant build"],
+    ["deploy", "Restaurant site", "Hosting service", "connected", "app", "Dining site"],
   ], 182, []);
   assert.equal(connected.prompt, switched.prompt.replace("recommended.", "connected."));
   assert.equal(connected.prompt, second.prompt);
   const disconnected = checkViews("steakhouse@4", "Alder & Ember", [
-    ["develop", "Menu preview", "Cloudflare", "connected", "group", "Menu preview"],
-    ["build", "Mobile build", "Bitrise", "disconnected"],
-    ["deploy", "Restaurant site", "Cloudflare", "connected", "app", "Dining site"],
+    ["develop", "Menu preview", "Hosting service", "connected", "group", "Menu preview"],
+    ["build", "Mobile build", "Backup build service", "disconnected"],
+    ["deploy", "Restaurant site", "Hosting service", "connected", "app", "Dining site"],
   ], 185, []);
   assert.equal(disconnected.prompt, connected.prompt.replace("connected.", "disconnected."));
   assert.deepEqual(rehearse("steakhouse@3"), connected);
