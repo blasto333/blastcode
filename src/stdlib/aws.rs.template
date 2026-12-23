@@ -1,0 +1,162 @@
+// Check every request here before the SDK sees it. Reasons are fixed text.
+// They never repeat a key, a message, a secret or a credential.
+const BLASTO_AWS_LIMIT: usize = 1024 * 1024;
+
+#[derive(Default)]
+struct BlastoAwsOptions {
+    region_env: Option<&'static str>,
+}
+
+struct BlastoAwsRequest {
+    action: &'static str,
+    // A bucket, the address of a queue or the name of a secret.
+    target: String,
+    // Empty for every action outside S3.
+    key: String,
+    // The text to save or send. Empty for every other action.
+    body: String,
+    // Without a name, the SDK finds the region, starting with AWS_REGION.
+    region_env: Option<&'static str>,
+}
+
+fn blasto_aws_s3_get(
+    bucket: String,
+    key: String,
+    options: BlastoAwsOptions,
+) -> Result<String, String> {
+    blasto_aws_object("s3Get", bucket, key, String::new(), options)
+}
+
+fn blasto_aws_s3_put(
+    bucket: String,
+    key: String,
+    body: String,
+    options: BlastoAwsOptions,
+) -> Result<String, String> {
+    blasto_aws_object("s3Put", bucket, key, body, options)
+}
+
+fn blasto_aws_s3_delete(
+    bucket: String,
+    key: String,
+    options: BlastoAwsOptions,
+) -> Result<String, String> {
+    blasto_aws_object("s3Delete", bucket, key, String::new(), options)
+}
+
+fn blasto_aws_sqs_send(
+    queue_url: String,
+    message: String,
+    options: BlastoAwsOptions,
+) -> Result<String, String> {
+    let address = queue_url.starts_with("https://") || queue_url.starts_with("http://");
+    if !address || queue_url.contains(|c: char| c.is_whitespace() || c.is_control()) {
+        return Err("use the full address of the queue, starting with https://".into());
+    }
+    if queue_url.ends_with(".fifo") {
+        return Err("sqsSend works with standard queues, not FIFO queues".into());
+    }
+    if message.is_empty() {
+        return Err("the message is empty".into());
+    }
+    blasto_aws_send("sqsSend", queue_url, String::new(), message, options)
+}
+
+fn blasto_aws_get_secret(secret_id: String, options: BlastoAwsOptions) -> Result<String, String> {
+    if secret_id.is_empty() || secret_id.len() > 2048 || secret_id.contains(char::is_control) {
+        return Err("use the name or ARN of a secret, up to 2048 bytes".into());
+    }
+    blasto_aws_send(
+        "getSecret",
+        secret_id,
+        String::new(),
+        String::new(),
+        options,
+    )
+}
+
+fn blasto_aws_object(
+    action: &'static str,
+    bucket: String,
+    key: String,
+    body: String,
+    options: BlastoAwsOptions,
+) -> Result<String, String> {
+    let allowed = |b: u8| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'_');
+    let ends = |c: char| c.is_ascii_alphanumeric();
+    if !(3..=63).contains(&bucket.len())
+        || !bucket.bytes().all(allowed)
+        || !bucket.starts_with(ends)
+        || !bucket.ends_with(ends)
+    {
+        return Err("use a bucket name of 3 to 63 letters, digits, dots and dashes".into());
+    }
+    if key.is_empty() || key.len() > 1024 || key.contains('\0') {
+        return Err("use a key of 1 to 1024 bytes".into());
+    }
+    blasto_aws_send(action, bucket, key, body, options)
+}
+
+fn blasto_aws_send(
+    action: &'static str,
+    target: String,
+    key: String,
+    body: String,
+    options: BlastoAwsOptions,
+) -> Result<String, String> {
+    if body.len() > BLASTO_AWS_LIMIT {
+        return Err("the text exceeds 1 MiB".into());
+    }
+    blasto_aws_transport(BlastoAwsRequest {
+        action,
+        target,
+        key,
+        body,
+        region_env: options.region_env,
+    })
+}
+
+// A region becomes part of the address that receives the signed request.
+fn blasto_aws_region_name(region: &str) -> bool {
+    let allowed = |b: u8| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-';
+    !region.is_empty() && region.len() <= 63 && region.bytes().all(allowed)
+}
+
+// A code is safe to show. The message beside it can quote names and values.
+fn blasto_aws_rejected(code: Option<&str>) -> String {
+    let reason = match code.unwrap_or_default() {
+        "NoSuchKey" => "no object is saved under this key",
+        "NoSuchBucket" => "no bucket has this name",
+        "QueueDoesNotExist" | "AWS.SimpleQueueService.NonExistentQueue" => {
+            "no queue has this address"
+        }
+        "ResourceNotFoundException" => "no secret has this name in this region",
+        "AccessDenied" | "AccessDeniedException" => "these AWS credentials may not do that",
+        "ExpiredToken" | "ExpiredTokenException" => "the AWS credentials have expired",
+        "IncompleteSignature"
+        | "InvalidAccessKeyId"
+        | "InvalidClientTokenId"
+        | "InvalidSignatureException"
+        | "InvalidToken"
+        | "SignatureDoesNotMatch"
+        | "UnrecognizedClientException" => "AWS refused the credentials",
+        "AuthorizationHeaderMalformed" | "PermanentRedirect" => "the bucket is in another region",
+        code if !code.is_empty()
+            && code.len() <= 64
+            && code
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_')) =>
+        {
+            return format!("AWS rejected the request with code {code}")
+        }
+        _ => "AWS rejected the request",
+    };
+    reason.into()
+}
+
+fn blasto_aws_text(bytes: Vec<u8>) -> Result<String, String> {
+    if bytes.len() > BLASTO_AWS_LIMIT {
+        return Err("the object exceeds 1 MiB".into());
+    }
+    String::from_utf8(bytes).map_err(|_| "the object is not UTF-8 text".into())
+}

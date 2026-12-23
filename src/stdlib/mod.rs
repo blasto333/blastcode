@@ -9,6 +9,8 @@ use crate::Options;
 use std::fs;
 use std::path::PathBuf;
 
+mod aws;
+mod gcp;
 mod http;
 mod memcached;
 mod mongodb;
@@ -22,6 +24,8 @@ static MODULES: &[&Module] = &[
     &mongodb::MODULE,
     &redis::MODULE,
     &memcached::MODULE,
+    &aws::MODULE,
+    &gcp::MODULE,
 ];
 
 /// Shared by every module: stop at the source line of an unhandled failure.
@@ -365,11 +369,21 @@ function main(): void { console.log(page()); }"#;
         // Shared crates appear once, whatever the line endings are.
         let shared = ["reqwest", "sqlx", "mongodb", "tokio", "serde_json"];
         let single = ["redis", "rustls", "memcache"];
+        let cloud = [
+            "aws-config",
+            "aws-sdk-s3",
+            "aws-sdk-sqs",
+            "aws-sdk-secretsmanager",
+            "aws-smithy-http-client",
+            "google-cloud-storage",
+            "google-cloud-pubsub",
+            "google-cloud-secretmanager-v1",
+        ];
         for base in [MANIFEST, server] {
             let unix = base.replace("\r\n", "\n");
             for base in [unix.replace('\n', "\r\n"), unix] {
                 let text = manifest(&base, MODULES);
-                for name in shared.iter().chain(&single) {
+                for name in shared.iter().chain(&single).chain(&cloud) {
                     let start = format!("{name} = ");
                     let lines = text.lines().filter(|line| line.starts_with(&start));
                     assert_eq!(lines.count(), 1, "{name}");
@@ -459,6 +473,41 @@ function main(): void {}"#;
         assert!(!code.rust.contains("__BLASTO"));
         assert_eq!(code.rust.matches("from_secs(4)").count(), 2);
         assert_eq!(code.lines.len(), code.rust.lines().count());
+    }
+
+    #[test]
+    fn both_clouds_fit_in_one_server() {
+        let source = r#"import { s3Get } from "blasto:aws";
+import { storageGet } from "blasto:gcp";
+@GET("/menu") function menu(): string {
+    const first = s3Get("cafe-menu", "today.txt") ?? "Tea";
+    return storageGet("cafe-menu", "today.txt") ?? first;
+}
+function main(): void {}"#;
+        let mut code = translate(source, Mode::Server);
+        let worker = std::iter::once("--emit=worker".to_string());
+        let opt = Options::parse("build", worker).unwrap();
+        let error = check_target(&code, &opt).unwrap_err();
+        assert_eq!(error.line(), Some(4));
+        assert_eq!(
+            error.message(),
+            "`blasto:aws` does not support Cloudflare Workers. \
+             Use a native program or a native server"
+        );
+        let modules = link(&mut code, Host::Server);
+        assert_eq!(modules.len(), 2);
+        assert!(!code.rust.contains("network is off"));
+        assert!(!code.rust.contains("__BLASTO"));
+        assert_eq!(code.rust.matches("from_secs(4)").count(), 2);
+        assert_eq!(code.lines.len(), code.rust.lines().count());
+
+        // An SDK release that needs a newer Rust than 1.88 would not build.
+        let text = manifest(MANIFEST, &modules);
+        for line in text.lines() {
+            if line.starts_with("aws-") || line.starts_with("google-cloud-") {
+                assert!(line.contains("version = \"="), "{line}");
+            }
+        }
     }
 
     #[test]

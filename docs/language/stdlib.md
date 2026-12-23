@@ -12,7 +12,7 @@ Put the import at the top of the file. Name each function you want.
 import { get, post } from "blasto:http";
 ```
 
-The path starts with `blasto:`. The module comes with the compiler, so there is no package to install by hand. Each file imports the names it uses. Some modules share a name, such as `get`. Import those in separate files.
+The path starts with `blasto:`. The module comes with the compiler, so there is no package to install by hand. Each file imports the names it uses. Some modules share a name, such as `get` or `getSecret`. Import those in separate files.
 
 ## Choose a module
 
@@ -23,11 +23,13 @@ The path starts with `blasto:`. The module comes with the compiler, so there is 
 | [`blasto:mongodb`](mongodb.md) | Reads and changes documents in MongoDB. | `mongodb`, the official driver | Not supported |
 | [`blasto:redis`](redis.md) | Saves small pieces of text under a name and counts things. | `redis` | A Cloudflare Workers KV binding, without counting |
 | [`blasto:memcached`](memcached.md) | Keeps text for a short time so you can reuse it. | `memcache` | Not supported |
+| [`blasto:aws`](aws.md) | Saves files in S3, sends messages with SQS and reads secrets on AWS. | The official AWS SDK for Rust | Not supported |
+| [`blasto:gcp`](gcp.md) | Saves files, sends messages and reads secrets on Google Cloud. | The official Google Cloud libraries for Rust | Not supported |
 
-The native column names the main Rust package each module uses. The two database modules also use `tokio` and `serde_json`. `blasto:redis` also uses `rustls` for secure connections. An unknown name stops the check and lists the choices.
+The native column names the main Rust package each module uses. The two database modules also use `tokio` and `serde_json`. The two cloud modules also use `tokio`. `blasto:redis` and `blasto:gcp` also use `rustls` for secure connections. An unknown name stops the check and lists the choices.
 
 ```text
-unknown standard library module `blasto:web`. Choose from `blasto:http`, `blasto:sql`, `blasto:mongodb`, `blasto:redis`, `blasto:memcached`
+unknown standard library module `blasto:web`. Choose from `blasto:http`, `blasto:sql`, `blasto:mongodb`, `blasto:redis`, `blasto:memcached`, `blasto:aws`, `blasto:gcp`
 ```
 
 ## Handle a failure
@@ -55,11 +57,13 @@ A database or cache address works the same way, since it often holds a password.
 | `blasto:redis` | `REDIS_URL` |
 | `blasto:memcached` | `MEMCACHED_URL` |
 
+The cloud modules sign in with the variables that AWS and Google already define. No option accepts a key. See [AWS](aws.md#sign-in-without-a-key-in-the-code) and [Google Cloud](gcp.md#sign-in-without-a-key-in-the-code).
+
 The program reads the value of `MENU_TOKEN` when it runs. The compiler rejects text that does not look like a variable name. The error does not repeat what you typed. This check cannot spot every secret, so review your code before you share it.
 
 ## Where modules work
 
-| Build | `blasto:http`, `blasto:sql` and `blasto:redis` | `blasto:mongodb` and `blasto:memcached` |
+| Build | `blasto:http`, `blasto:sql` and `blasto:redis` | `blasto:mongodb`, `blasto:memcached`, `blasto:aws` and `blasto:gcp` |
 | --- | --- | --- |
 | `run`, `build` and `build --emit=rust` | Yes | Yes |
 | `serve` and `build --emit=server` | Yes | Yes |
@@ -78,6 +82,7 @@ A native program that calls a module uses [Cargo](https://doc.rust-lang.org/carg
 
 - Build once with `build`, then start the finished program. `run` builds again each time.
 - Cargo picks the newest matching versions of these packages. Two builds on different days can use different versions.
+- The AWS and Google packages stay at fixed versions that work with Rust 1.88. The packages they depend on can still change.
 - The offline SDK cannot download packages, so it cannot build these native programs. It can still build a Worker.
 - A program that calls no module builds as before and downloads nothing.
 

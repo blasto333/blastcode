@@ -26,6 +26,8 @@ To read a database, add `import { query } from "blasto:sql";` and call `query(sq
 
 To save text and use it again, add `import { get, set } from "blasto:redis";`. See [Redis](language/redis.md) and [Memcached](language/memcached.md).
 
+To use files, messages or secrets in the cloud, add `import { s3Get } from "blasto:aws";` or `import { storageGet } from "blasto:gcp";`. See [AWS](language/aws.md) and [Google Cloud](language/gcp.md).
+
 Keep the service address fixed in the host. Check who may read a record, then send data separately from the database query. Keep user text out of shell commands. Pass only the values the calculation needs. A [public GET route](https://blasto.dev/docs/web.md) cannot check who called it.
 
 ## Missing main

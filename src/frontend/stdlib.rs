@@ -53,7 +53,9 @@ fn header_name(name: &str) -> bool {
 fn env_name(name: &str) -> bool {
     let allowed = |b: u8| b == b'_' || b.is_ascii_uppercase() || b.is_ascii_digit();
     let digit = name.starts_with(|c: char| c.is_ascii_digit());
-    !name.is_empty() && name.len() <= 128 && !digit && name.bytes().all(allowed)
+    // An AWS access key ID also uses only capital letters and digits.
+    let key = name.len() == 20 && (name.starts_with("AKIA") || name.starts_with("ASIA"));
+    !name.is_empty() && name.len() <= 128 && !digit && !key && name.bytes().all(allowed)
 }
 
 fn fixed_name(name: &str, dash: bool) -> bool {
@@ -725,6 +727,87 @@ mod tests {
             let error = cache(module, &format!("get(key, {{ {options} }})")).unwrap_err();
             assert!(error.message().contains("environment variable"), "{module}");
             assert!(!error.message().contains("sample-pw"), "{module}");
+        }
+    }
+
+    fn cloud(module: &str, call: &str) -> Result<Translation, Failure> {
+        let names = if module == "aws" {
+            "s3Get, s3Put, s3Delete, sqsSend, getSecret"
+        } else {
+            "storageGet, storagePut, storageDelete, pubsubPublish, getSecret"
+        };
+        let source = format!(
+            "import {{ {names} }} from \"blasto:{module}\";\n\
+             function main(name: string, text: string): void {{ console.log({call}); }}"
+        );
+        project(&source, "")
+    }
+
+    #[test]
+    fn each_cloud_function_becomes_one_checked_call() {
+        for (module, call, rust) in [
+            ("aws", "s3Get(name, text)", "s3_get"),
+            ("aws", "s3Put(name, text, \"Tea\")", "s3_put"),
+            ("aws", "s3Delete(name, text)", "s3_delete"),
+            ("aws", "sqsSend(name, text)", "sqs_send"),
+            ("aws", "getSecret(name)", "get_secret"),
+            ("gcp", "storageGet(name, text)", "storage_get"),
+            ("gcp", "storagePut(name, text, \"Tea\")", "storage_put"),
+            ("gcp", "storageDelete(name, text)", "storage_delete"),
+            ("gcp", "pubsubPublish(name, text)", "pubsub_publish"),
+            ("gcp", "getSecret(name)", "get_secret"),
+        ] {
+            let code = cloud(module, call).unwrap();
+            let start = format!("\"blasto:{module}\", blasto_{module}_{rust}(");
+            assert_eq!(code.rust.matches(&start).count(), 1, "{call}");
+            assert_eq!(code.stdlib.unwrap().at[0].0, 2);
+        }
+        let aws = cloud("aws", "getSecret(name, { regionEnv: \"CAFE_REGION\" })");
+        let aws = aws.unwrap().rust;
+        assert!(aws.contains("region_env: Some(\"CAFE_REGION\")"));
+        let gcp = cloud("gcp", "getSecret(name, { projectEnv: \"CAFE_PROJECT\" })");
+        let gcp = gcp.unwrap().rust;
+        assert!(gcp.contains("project_env: Some(\"CAFE_PROJECT\")"));
+    }
+
+    #[test]
+    fn cloud_credentials_are_rejected_and_never_repeated() {
+        for (module, options, problem) in [
+            (
+                "aws",
+                "regionEnv: \"us-east-1\"",
+                "name of an environment variable",
+            ),
+            (
+                "aws",
+                "regionEnv: \"AKIASAMPLEKEY1234567\"",
+                "name of an environment variable",
+            ),
+            (
+                "aws",
+                "accessKeyId: \"AKIASAMPLEKEY1234567\"",
+                "unknown option `accessKeyId`. Choose from regionEnv",
+            ),
+            (
+                "aws",
+                "secretAccessKey: \"SAMPLEKEY\"",
+                "unknown option `secretAccessKey`. Choose from regionEnv",
+            ),
+            (
+                "gcp",
+                "projectEnv: \"{ private_key: SAMPLEKEY }\"",
+                "name of an environment variable",
+            ),
+            (
+                "gcp",
+                "credentials: \"SAMPLEKEY\"",
+                "unknown option `credentials`. Choose from projectEnv",
+            ),
+        ] {
+            let error = cloud(module, &format!("getSecret(name, {{ {options} }})")).unwrap_err();
+            assert_eq!(error.line(), Some(2), "{options}");
+            assert!(error.message().contains(problem), "{}", error.message());
+            assert!(!error.message().contains("SAMPLEKEY"), "{options}");
         }
     }
 
