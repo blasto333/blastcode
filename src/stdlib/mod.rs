@@ -10,10 +10,10 @@ use std::path::PathBuf;
 
 mod aws;
 mod azure;
+mod bunny;
 mod cloudflare;
 mod compress;
 mod crypto;
-mod bunny;
 mod digitalocean;
 mod dropbox;
 mod env;
