@@ -1,0 +1,32 @@
+// For two files, move sameItems into window.blasto and uncomment this import.
+// import { sameItems } from "./window.blasto";
+
+function main(): void {
+    let cart = ["Tea", "Milk", "Bread", "Rice"];
+    const saved = cart.slice(1, 3);
+    const reversed = cart.slice(3, 1);
+    const expected = ["Milk", "Bread"];
+    const empty: string[] = [];
+    if (!sameItems(saved, expected) || !sameItems(reversed, empty)) {
+        fail("Unexpected slice before editing the cart.");
+    }
+
+    cart[1] = "Oats";
+    cart.remove(2);
+
+    if (!sameItems(cart, ["Tea", "Oats", "Rice"])) {
+        fail("The cart did not reflect both edits.");
+    }
+    if (!sameItems(saved, expected)) {
+        fail("Editing the cart changed the saved items.");
+    }
+    if (!sameItems(reversed, empty)) {
+        fail("The reversed window should be empty.");
+    }
+    console.log(JSON.stringify(saved));
+    console.log(JSON.stringify(reversed));
+}
+
+export function sameItems(actual: string[], expected: string[]): boolean {
+    return actual === expected;
+}
