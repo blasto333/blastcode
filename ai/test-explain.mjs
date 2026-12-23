@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const cli = fileURLToPath(new URL("explain.mjs", import.meta.url));
 const fixture = name => JSON.parse(readFileSync(new URL(name + ".json", import.meta.url)));
-const sample = name => JSON.parse(readFileSync(new URL("../spec/" + name + ".blastospec", import.meta.url)));
+const sample = name => JSON.parse(readFileSync(new URL("../spec/" + name + (/-results(-v\d+)?$/.test(name) ? ".json" : ".blastospec"), import.meta.url)));
 const secret = "PRIVATE_OWNER_NOTE";
 const cwd = mkdtempSync(join(tmpdir(), "blasto-explain-"));
 
@@ -226,7 +226,7 @@ function checkTours() {
   const wasi = sample("website/tour-blasto-wasi");
   wasi.results.reverse();
   const compare = (status, first, second) => invoke(status, "--compare-tour", saveReports({
-    "tour-blasto-native.json": first, "tour-blasto-wasi.json": second,
+    "tour-blasto-native.blastospec": first, "tour-blasto-wasi.blastospec": second,
   }));
   assert.equal(compare(0, native, wasi), "Native and WASI match all three tour examples.\n");
 

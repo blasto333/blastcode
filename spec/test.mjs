@@ -228,7 +228,7 @@ function together(code, ...rules) {
 test("price lookup, discount and cart total give the same results separately and together", () => {
   const files = ["catalog.blastospec", "shop.blastospec", "cart.blastospec"];
   const reports = files.map(file => measure(run(0, file, "--plan")));
-  const args = files.map((file, i) => [file, "--results", write(reports[i], "private-" + file), ...target]);
+  const args = files.map((file, i) => [file, "--results", write(reports[i], "private-" + file.replace(/\.blastospec$/, ".json")), ...target]);
   const [catalog, shop, cart] = args;
   const matches = together(0, catalog, shop, cart);
   for (const [i, item] of matches.entries()) {
@@ -363,7 +363,7 @@ test("all four website reports can fail together without losing a target or an e
     ["tour", "tour-blasto-native", "blasto-native", { "one-guide": 3 }],
     ["tour", "tour-blasto-wasi", "blasto-wasi", { "one-guide": 3, "two-guides": 5 }],
   ]) {
-    const report = read("website/" + file + ".json");
+    const report = read("website/" + file + (name === "tour" ? ".blastospec" : ".json"));
     const passed = report.results.filter(row => !Object.hasOwn(wrong, row.id)).map(row => row.id);
     for (const [id, value] of Object.entries(wrong)) report.results.find(row => row.id === id).actual = value;
     report.results.reverse();
