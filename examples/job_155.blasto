@@ -1,0 +1,32 @@
+/// Number seats from 1, left to right across successive rows.
+/// X marks a reserved seat and . marks an open seat.
+function printSeatingChart(rows: u8, seatsPerRow: u8, reserved: u32[]): void {
+    const capacity = u32(rows) * u32(seatsPerRow);
+    for (const seat of reserved) {
+        if (seat === 0 || seat > capacity) {
+            fail("Seat number out of range.");
+        }
+    }
+    if (capacity === 0) {
+        return;
+    }
+
+    let seatNumber: u32 = 1;
+    for (let row = 0; row < rows; row++) {
+        const seats: string[] = [];
+        for (let column = 0; column < seatsPerRow; column++) {
+            seats.push(reserved.includes(seatNumber) ? "X" : ".");
+            seatNumber++;
+        }
+        console.log(seats.join(" "));
+    }
+}
+
+/// Try `blasto run examples/job_155.blasto -- 2 4 '[2,5,8]'`.
+function main(rows: u8, seatsPerRow: u8, reservations: string): void {
+    if (const reserved: u32[] = JSON.parse(reservations)) {
+        printSeatingChart(rows, seatsPerRow, reserved);
+    } else {
+        fail("Expected a JSON list of seat numbers.");
+    }
+}
