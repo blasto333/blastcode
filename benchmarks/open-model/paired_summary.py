@@ -45,7 +45,7 @@ def summarize(root, name, context, models, original=None, *, study="paired", quo
     data = suite.read_bytes()
     tasks = json.loads(data)
     ids = {t["id"] for t in tasks}
-    guide = (HERE / "contexts" / context).read_bytes()
+    guide = generate.archived_bytes(HERE / "contexts" / context)
     require((folder / "llms.txt").read_bytes() == guide, folder)
     require(len(ids) == len(tasks) and {p.stem for p in folder.glob("*.json")} == ids, folder)
     result = {"suite_sha256": sha(data), "context_sha256": sha(guide), "total": len(tasks)}

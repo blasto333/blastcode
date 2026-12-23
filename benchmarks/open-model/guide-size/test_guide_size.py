@@ -70,6 +70,16 @@ function main(): void {}''')
 
 
 class Archives(unittest.TestCase):
+    def test_repository_rename_only_applies_to_archived_guides(self):
+        saved = BENCH / "contexts/updated.txt"
+        with tempfile.TemporaryDirectory() as tmp:
+            draft = Path(tmp) / saved.name
+            draft.write_bytes(saved.read_bytes())
+            archived, candidate = guide_size.compare([saved, draft])
+            self.assertTrue(archived["runs"])
+            self.assertEqual(candidate["sha256"], hashlib.sha256(draft.read_bytes()).hexdigest())
+            self.assertEqual(candidate["runs"], [])
+
     def test_discover_new_guides_and_matching_runs(self):
         with tempfile.TemporaryDirectory() as tmp:
             bench = Path(tmp)

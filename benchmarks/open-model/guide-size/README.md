@@ -18,6 +18,10 @@ Without paths the command compares the compiler's current guides in [src/agent](
 The following command reports the original guides used in a past study.
 The totals belong to those files alone.
 
+For [archived guides](../archive_prompts.py) whose repository link changed,
+the report restores the original owner before measuring the prompt and
+checking its hash. Files you copy elsewhere are measured as written.
+
 ```sh
 bench=benchmarks/open-model
 python3 -I "$bench/guide-size/guide_size.py" "$bench/contexts/cards.txt" "$bench/contexts/short-v3.txt"

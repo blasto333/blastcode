@@ -27,7 +27,7 @@ def reading():
     files = {name: infer.digest((FIXTURES / name).read_bytes())
              for name in ("read.json", "signatures.json")}
     for name in ("find.json", "../compact/llms.txt", "../compact/models.json", "../contexts/focus.txt"):
-        files[name] = infer.digest((HERE / name).read_bytes())
+        files[name] = infer.digest(infer.archived_bytes(HERE / name))
     design = fixture("design.json")
     bench.require(files == design["files"], "archived guides or inputs")
     summaries = {}

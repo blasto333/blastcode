@@ -1,5 +1,16 @@
 # Blasto development review
 
+## Run the queue with Blasto Node
+
+The [queue guide](docs/blasto-node.md) uses [blasto-node.json](blasto-node.json),
+`.blasto-node/` and `https://core.blasto.dev`. All other queue settings stayed
+the same. The benchmark guides now link to `blastoinc/blasto`. Current prompt
+checksums changed with the link. [Archive checks](benchmarks/open-model/archive_prompts.py)
+restore the original link in memory to verify past runs against their saved hashes.
+
+The offline queue and benchmark tests passed. No live queue or model ran.
+Checking the old command alias still requires Blasto Core.
+
 ## Option 2 hosting guidance
 
 Reviewed the Worker and Docker examples, v5 contracts and project handoffs at main `1e7c204`. The [hosting plan](docs/self-hosting.md) adds no schema or runtime changes. Static review covered links and licensing scope. Implementation and cross-host checks remain open. The website lives separately.

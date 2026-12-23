@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
+from archive_prompts import archived_bytes
 from generate import INSTRUCTION
 from paired_summary import TOKENS, check_writing, compare, require, sha
 
@@ -16,7 +17,7 @@ def summarize(root, guide, version, models):
     path = root / f"{guide}-{version}.json"
     scores = json.loads(path.read_bytes())
     directory = root / f"run-{guide}"
-    context = (HERE / "contexts" / GUIDES[guide]).read_bytes()
+    context = archived_bytes(HERE / "contexts" / GUIDES[guide])
     require((directory / "llms.txt").read_bytes() == context, directory)
     ids = {task["id"] for task in tasks}
     require(len(ids) == len(tasks) and ids == {p.stem for p in directory.glob("*.json")}, directory)

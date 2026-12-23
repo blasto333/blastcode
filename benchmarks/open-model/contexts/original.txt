@@ -34,4 +34,4 @@ Start with one `fn main()`. Use `blasto check main.blasto --json` before running
 - [Complete reference](https://blasto.dev/llms-full.txt): All chapters in one request.
 - [Example function index](https://blasto.dev/docs/tickets.json): Compiler-generated signatures and descriptions.
 - [Example routes](https://blasto.dev/docs/routes.json): Paths, input bounds and JSON response fields.
-- [Repository](https://github.com/blasto333/blasto): Source, examples and installation instructions.
+- [Repository](https://github.com/blastoinc/blasto): Source, examples and installation instructions.

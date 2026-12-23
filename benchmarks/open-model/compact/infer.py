@@ -8,7 +8,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from archive_prompts import bound_prompt, reading_prompt, writing_prompt
+from archive_prompts import archived_bytes, bound_prompt, reading_prompt, writing_prompt
 
 PROTOCOL = HERE / "protocol.json"
 MODELS = json.loads((HERE / "models.json").read_bytes())
@@ -38,7 +38,7 @@ def request(model, skill, arm, row):
         user = make(row["source"], row["args"])
     else:
         user = writing_prompt(row, header=arm == "header")
-    messages = [{"role": "system", "content": guide.read_bytes().decode()},
+    messages = [{"role": "system", "content": archived_bytes(guide).decode()},
                 {"role": "user", "content": user}]
     return json.dumps(dict(model=model, temperature=0, seed=42,
                            max_tokens=64 if reading else 384, messages=messages)).encode()
@@ -67,7 +67,7 @@ def design():
     return {
         # Original training input for the archived adapter, before the syntax change (2c0977c).
         "files": {"../focus-train.json": "693806fdeb1be59671bc8c723931d011d233652ac3447ec72586de389b569f09",
-                  **{file: digest((HERE / file).read_bytes()) for file in
+                  **{file: digest(archived_bytes(HERE / file)) for file in
                      ("read.json", "write.json", "models.json", "llms.txt")}},
         "qwen15_focus_gguf": ADAPTER,
         "runtime": "llama.cpp b8076 Q4_K_M, 4096 context, four CPU threads, one slot, one reply.",

@@ -1,57 +1,59 @@
-# Run Blasto with Blasto Core
+# Run Blasto tasks with `blasto-node`
 
 [Blasto Core](https://github.com/blastoinc/core) is a small, provider-agnostic
 manager for coding agents. It runs each task in its own git worktree, saves the result as a
 patch for review, and can keep going in the background. The config in
-[`agent-foreman.json`](../agent-foreman.json) points it at this repository's live task list,
+[`blasto-node.json`](../blasto-node.json) points it at this repository's live task list,
 [`tools/work_queue/tasks.json`](https://github.com/blastoinc/blasto/blob/main/tools/work_queue/tasks.json),
 so new tasks added there are picked up on the next poll.
 
 This is an optional add-on. It does not replace or change
 [`tools/work_queue`](../tools/work_queue/README.md), and nothing here runs on its own.
 
-## Settings in `agent-foreman.json`
+## Settings in `blasto-node.json`
 
 | Setting | Value |
 | --- | --- |
 | Provider | Codex CLI, `gpt-6.3-astra`, `ultra` reasoning, `included_only: true` (ChatGPT sign-in, no API key) |
 | Parallel jobs | Up to 12 total, 4 each for the BLASTO, SPEC and AI streams |
-| Base | `origin/main`; `sync_command` runs `git fetch origin main` before each refresh in `watch` |
-| Coordinator | Opens PRs for finished patches; `auto_merge: false`, so a person merges after review |
-| State | `.agent-foreman/` inside the checkout (ignored by the tool itself) |
+| Base | `origin/main`. The `sync_command` runs `git fetch origin main` before each refresh in `watch` |
+| Coordinator | Opens PRs for finished patches. With `auto_merge: false`, a person merges after review |
+| State | `.blasto-node/` inside the checkout (ignored by the tool itself) |
 
 ## Standalone
 
-Install agent-foreman (Python 3.11 or newer) and sign in to Codex with your ChatGPT account:
+Install `blasto-node` from Blasto Core with Python 3.11 or newer. The old command
+name is `agent-foreman`. Sign in to Codex with your ChatGPT account.
 
 ```sh
 pip install git+https://github.com/blastoinc/core.git
 codex login status
 ```
 
-From a clean checkout of this repository:
+Start with `plan` in a clean checkout. Only use `--execute` when you want to
+start real agent sessions that count toward Codex usage.
 
 ```sh
-agent-foreman plan -c agent-foreman.json        # preview routing, runs nothing
-agent-foreman run -c agent-foreman.json --execute --limit 1
-agent-foreman status -c agent-foreman.json
-agent-foreman watch -c agent-foreman.json --execute   # keep running and pick up new tasks
-agent-foreman ui -c agent-foreman.json          # local dashboard
+blasto-node plan -c blasto-node.json        # preview routing, runs nothing
+blasto-node run -c blasto-node.json --execute --limit 1
+blasto-node status -c blasto-node.json
+blasto-node watch -c blasto-node.json --execute   # keep running and pick up new tasks
+blasto-node ui -c blasto-node.json          # local dashboard
 ```
 
-Commands preview by default. Only `--execute` starts real agent sessions, which use Codex
-usage. Create a `STOP` file in `.agent-foreman/` to stop `watch`. Review saved patches in
-`.agent-foreman/jobs/<task id>/change.patch` before relying on them.
+Create a `STOP` file in `.blasto-node/` to stop `watch`. Review saved patches in
+`.blasto-node/jobs/<task id>/change.patch` before relying on them.
 
 ## With the Cloudflare Control Plane
 
-To watch progress, answer questions and manage machines from a browser, deploy the
-[Blasto Core control plane](https://github.com/blastoinc/core#60-second-setup) to
-Cloudflare, then either pass its URL or join a machine as a worker:
+Use the [Blasto Core control plane](https://core.blasto.dev) to watch progress,
+answer questions and manage machines from a browser. Choose `watch` to run the
+queue or `worker` to join a machine. The worker example reads the machine's
+token from the shell variable `NODE_TOKEN`.
 
 ```sh
-agent-foreman watch -c agent-foreman.json --execute --control-plane https://<your-foreman>.workers.dev
-agent-foreman worker --control-plane https://<your-foreman>.workers.dev --token <node-token> --execute
+blasto-node watch -c blasto-node.json --execute --control-plane https://core.blasto.dev
+blasto-node worker --control-plane https://core.blasto.dev --token "${NODE_TOKEN:?Set NODE_TOKEN first}" --execute
 ```
 
 Standalone runs keep working if the control plane is unreachable.
