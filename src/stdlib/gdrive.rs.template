@@ -1,0 +1,163 @@
+// Check every request here so native programs and Workers follow one set of
+// rules. Reasons are fixed text. They never repeat a name, a file or a token.
+const BLASTO_GDRIVE_LIMIT: usize = 1024 * 1024;
+const BLASTO_GDRIVE_FILES: &str = "https://www.googleapis.com/drive/v3/files";
+const BLASTO_GDRIVE_UPLOAD: &str = "https://www.googleapis.com/upload/drive/v3/files";
+const BLASTO_GDRIVE_TOKEN: &str = "GOOGLE_DRIVE_ACCESS_TOKEN";
+
+#[derive(Default)]
+struct BlastoGdriveOptions {
+    token_env: Option<&'static str>,
+}
+
+struct BlastoGdriveRequest {
+    action: &'static str,
+    method: &'static str,
+    url: String,
+    // The name and the text of a new file. Empty for every other action.
+    name: String,
+    body: String,
+    // Without a name here, a native program can use its Google sign-in.
+    token_env: Option<&'static str>,
+}
+
+fn blasto_gdrive_download(file_id: String, options: BlastoGdriveOptions) -> Result<String, String> {
+    let url = blasto_gdrive_file(&file_id)? + "&alt=media";
+    blasto_gdrive_send("download", "GET", url, options)
+}
+
+fn blasto_gdrive_upload(
+    name: String,
+    body: String,
+    options: BlastoGdriveOptions,
+) -> Result<String, String> {
+    if name.is_empty() || name.len() > 1024 || name.contains(['\0', '\r', '\n']) {
+        return Err("use a file name of 1 to 1024 bytes on one line".into());
+    }
+    if body.len() > BLASTO_GDRIVE_LIMIT {
+        return Err("the text exceeds 1 MiB".into());
+    }
+    blasto_gdrive_transport(BlastoGdriveRequest {
+        action: "upload",
+        method: "POST",
+        url: format!(
+            "{BLASTO_GDRIVE_UPLOAD}?uploadType=multipart&supportsAllDrives=true&fields=id"
+        ),
+        name,
+        body,
+        token_env: options.token_env,
+    })
+}
+
+fn blasto_gdrive_delete_file(
+    file_id: String,
+    options: BlastoGdriveOptions,
+) -> Result<String, String> {
+    let url = blasto_gdrive_file(&file_id)?;
+    blasto_gdrive_send("deleteFile", "DELETE", url, options)
+}
+
+fn blasto_gdrive_list_files(query: String, options: BlastoGdriveOptions) -> Result<String, String> {
+    if query.len() > 4096 || query.contains('\0') {
+        return Err("use a search of up to 4096 bytes".into());
+    }
+    // An empty search means every file outside the trash.
+    let query = if query.trim().is_empty() {
+        "trashed = false"
+    } else {
+        query.as_str()
+    };
+    let url = format!(
+        "{BLASTO_GDRIVE_FILES}?q={}&fields=nextPageToken,files(id,name,mimeType)&pageSize=1000&supportsAllDrives=true&includeItemsFromAllDrives=true",
+        blasto_gdrive_encode(query)
+    );
+    blasto_gdrive_send("listFiles", "GET", url, options)
+}
+
+fn blasto_gdrive_send(
+    action: &'static str,
+    method: &'static str,
+    url: String,
+    options: BlastoGdriveOptions,
+) -> Result<String, String> {
+    blasto_gdrive_transport(BlastoGdriveRequest {
+        action,
+        method,
+        url,
+        name: String::new(),
+        body: String::new(),
+        token_env: options.token_env,
+    })
+}
+
+// An ID is one plain word, so it cannot point at another address. Google also
+// accepts "root" for the top folder, which is not a file.
+fn blasto_gdrive_file(id: &str) -> Result<String, String> {
+    let allowed = |b: u8| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_');
+    if id.is_empty() || id.len() > 256 || id == "root" || !id.bytes().all(allowed) {
+        return Err("use a file ID from Google Drive, not a name or a web address".into());
+    }
+    Ok(format!("{BLASTO_GDRIVE_FILES}/{id}?supportsAllDrives=true"))
+}
+
+fn blasto_gdrive_encode(text: &str) -> String {
+    let mut encoded = String::new();
+    for byte in text.bytes() {
+        if byte.is_ascii_alphanumeric() || b"-_.~".contains(&byte) {
+            encoded.push(char::from(byte));
+        } else {
+            encoded.push_str(&format!("%{byte:02X}"));
+        }
+    }
+    encoded
+}
+
+fn blasto_gdrive_valid(token: &str) -> bool {
+    !token.is_empty() && token.bytes().all(|b| b.is_ascii_graphic())
+}
+
+// Join the details and the text of a new file. The line between them must not
+// appear in either one. Returns the content type, then the body.
+fn blasto_gdrive_multipart(details: &str, text: &str) -> (String, String) {
+    let mut line = String::from("blasto-file");
+    while details.contains(&line) || text.contains(&line) {
+        line.push('-');
+        line.push_str(&line.len().to_string());
+    }
+    let body = format!(
+        "--{line}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n{details}\r\n--{line}\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n{text}\r\n--{line}--\r\n"
+    );
+    (format!("multipart/related; boundary={line}"), body)
+}
+
+// A word is a fixed code from Google, such as rateLimitExceeded. The message
+// beside it can quote names.
+fn blasto_gdrive_rejected(action: &str, status: u16, word: &str) -> String {
+    let reason = match (status, word) {
+        (401, _) => "Google refused the token. It may have expired",
+        (429, _) | (403, "rateLimitExceeded" | "userRateLimitExceeded" | "dailyLimitExceeded") => {
+            "too many requests. Try again later"
+        }
+        (403, "fileNotDownloadable") => {
+            "Google Docs, Sheets and Slides have no text file to download"
+        }
+        (403, "storageQuotaExceeded") => "this Google Drive is full",
+        (403, _) => "this Google account or token may not do that",
+        (404, _) if matches!(action, "download" | "deleteFile") => {
+            "no file that this account can see has this ID"
+        }
+        (400, _) if action == "listFiles" => "Google Drive could not read this search",
+        _ => return format!("Google Drive rejected the request with HTTP {status}"),
+    };
+    reason.into()
+}
+
+fn blasto_gdrive_text(bytes: Vec<u8>) -> Result<String, String> {
+    if bytes.len() > BLASTO_GDRIVE_LIMIT {
+        return Err("the file or list exceeds 1 MiB".into());
+    }
+    String::from_utf8(bytes)
+        .ok()
+        .filter(|text| !text.contains('\0'))
+        .ok_or_else(|| "the file is not UTF-8 text".into())
+}

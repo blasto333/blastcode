@@ -28,6 +28,8 @@ To save text and use it again, add `import { get, set } from "blasto:redis";`. S
 
 To use files, messages or secrets in the cloud, add `import { s3Get } from "blasto:aws";` or `import { storageGet } from "blasto:gcp";`. See [AWS](language/aws.md) and [Google Cloud](language/gcp.md).
 
+To keep text files online, add `import { getFile } from "blasto:bunny";`, `import { download } from "blasto:dropbox";` or `import { download } from "blasto:gdrive";`. See [Bunny Storage](language/bunny.md), [Dropbox](language/dropbox.md) and [Google Drive](language/gdrive.md).
+
 Keep the service address fixed in the host. Check who may read a record, then send data separately from the database query. Keep user text out of shell commands. Pass only the values the calculation needs. A [public GET route](https://blasto.dev/docs/web.md) cannot check who called it.
 
 ## Missing main

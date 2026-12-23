@@ -12,7 +12,7 @@ Put the import at the top of the file. Name each function you want.
 import { get, post } from "blasto:http";
 ```
 
-The path starts with `blasto:`. The module comes with the compiler, so there is no package to install by hand. Each file imports the names it uses. Some modules share a name, such as `get` or `getSecret`. Import those in separate files.
+The path starts with `blasto:`. The module comes with the compiler, so there is no package to install by hand. Each file imports the names it uses. Some modules share a name, such as `get`, `getSecret` or `deleteFile`. Import those in separate files.
 
 ## Choose a module
 
@@ -25,11 +25,14 @@ The path starts with `blasto:`. The module comes with the compiler, so there is 
 | [`blasto:memcached`](memcached.md) | Keeps text for a short time so you can reuse it. | `memcache` | Not supported |
 | [`blasto:aws`](aws.md) | Saves files in S3, sends messages with SQS and reads secrets on AWS. | The official AWS SDK for Rust | Not supported |
 | [`blasto:gcp`](gcp.md) | Saves files, sends messages and reads secrets on Google Cloud. | The official Google Cloud libraries for Rust | Not supported |
+| [`blasto:bunny`](bunny.md) | Saves files in Bunny Storage and clears old copies from its delivery network. | `reqwest` | Cloudflare's `fetch` |
+| [`blasto:dropbox`](dropbox.md) | Saves, reads and lists files in Dropbox. | `dropbox-sdk`, the official package, with `reqwest` | Cloudflare's `fetch` |
+| [`blasto:gdrive`](gdrive.md) | Saves, reads and finds files in Google Drive. | `reqwest`, with Google's `google-cloud-auth` for the sign-in | Cloudflare's `fetch` |
 
-The native column names the main Rust package each module uses. The two database modules also use `tokio` and `serde_json`. The two cloud modules also use `tokio`. `blasto:redis` and `blasto:gcp` also use `rustls` for secure connections. An unknown name stops the check and lists the choices.
+The native column names the main Rust package each module uses. The two database modules also use `tokio` and `serde_json`. The two cloud modules also use `tokio`. The three file modules also use `serde_json`, and `blasto:gdrive` uses `tokio` too. `blasto:redis`, `blasto:gcp` and `blasto:gdrive` also use `rustls` for secure connections. An unknown name stops the check and lists the choices.
 
 ```text
-unknown standard library module `blasto:web`. Choose from `blasto:http`, `blasto:sql`, `blasto:mongodb`, `blasto:redis`, `blasto:memcached`, `blasto:aws`, `blasto:gcp`
+unknown standard library module `blasto:web`. Choose from `blasto:http`, `blasto:sql`, `blasto:mongodb`, `blasto:redis`, `blasto:memcached`, `blasto:aws`, `blasto:gcp`, `blasto:bunny`, `blasto:dropbox`, `blasto:gdrive`
 ```
 
 ## Handle a failure
@@ -56,14 +59,17 @@ A database or cache address works the same way, since it often holds a password.
 | `blasto:mongodb` | `MONGODB_URI` |
 | `blasto:redis` | `REDIS_URL` |
 | `blasto:memcached` | `MEMCACHED_URL` |
+| `blasto:bunny` | `BUNNY_STORAGE_KEY`, `BUNNY_STORAGE_ZONE`, `BUNNY_STORAGE_REGION` and `BUNNY_API_KEY` |
+| `blasto:dropbox` | `DROPBOX_ACCESS_TOKEN` |
+| `blasto:gdrive` | `GOOGLE_DRIVE_ACCESS_TOKEN` |
 
-The cloud modules sign in with the variables that AWS and Google already define. No option accepts a key. See [AWS](aws.md#sign-in-without-a-key-in-the-code) and [Google Cloud](gcp.md#sign-in-without-a-key-in-the-code).
+The cloud modules sign in with the variables that AWS and Google already define. No option accepts a key. See [AWS](aws.md#sign-in-without-a-key-in-the-code) and [Google Cloud](gcp.md#sign-in-without-a-key-in-the-code). A native program can also use a Google sign-in for [Google Drive](gdrive.md#sign-in-without-a-key-in-the-code).
 
 The program reads the value of `MENU_TOKEN` when it runs. The compiler rejects text that does not look like a variable name. The error does not repeat what you typed. This check cannot spot every secret, so review your code before you share it.
 
 ## Where modules work
 
-| Build | `blasto:http`, `blasto:sql` and `blasto:redis` | `blasto:mongodb`, `blasto:memcached`, `blasto:aws` and `blasto:gcp` |
+| Build | `blasto:http`, `blasto:sql`, `blasto:redis`, `blasto:bunny`, `blasto:dropbox` and `blasto:gdrive` | `blasto:mongodb`, `blasto:memcached`, `blasto:aws` and `blasto:gcp` |
 | --- | --- | --- |
 | `run`, `build` and `build --emit=rust` | Yes | Yes |
 | `serve` and `build --emit=server` | Yes | Yes |
@@ -82,7 +88,7 @@ A native program that calls a module uses [Cargo](https://doc.rust-lang.org/carg
 
 - Build once with `build`, then start the finished program. `run` builds again each time.
 - Cargo picks the newest matching versions of these packages. Two builds on different days can use different versions.
-- The AWS and Google packages stay at fixed versions that work with Rust 1.88. The packages they depend on can still change.
+- The AWS, Google and Dropbox packages stay at fixed versions that work with Rust 1.88. The packages they depend on can still change.
 - The offline SDK cannot download packages, so it cannot build these native programs. It can still build a Worker.
 - A program that calls no module builds as before and downloads nothing.
 

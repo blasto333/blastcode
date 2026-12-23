@@ -811,6 +811,139 @@ mod tests {
         }
     }
 
+    fn storage(module: &str, call: &str) -> Result<Translation, Failure> {
+        let names = match module {
+            "bunny" => "getFile, putFile, deleteFile, listFiles, purgeCache",
+            "dropbox" => "download, upload, deleteFile, listFolder",
+            _ => "download, upload, deleteFile, listFiles",
+        };
+        let source = format!(
+            "import {{ {names} }} from \"blasto:{module}\";\n\
+             function main(name: string, text: string): void {{ console.log({call}); }}"
+        );
+        project(&source, "")
+    }
+
+    #[test]
+    fn each_storage_function_becomes_one_checked_call() {
+        for (module, call, rust) in [
+            ("bunny", "getFile(name)", "get_file"),
+            ("bunny", "putFile(name, text)", "put_file"),
+            ("bunny", "deleteFile(name)", "delete_file"),
+            ("bunny", "listFiles(name)", "list_files"),
+            ("bunny", "purgeCache(name)", "purge_cache"),
+            ("dropbox", "download(name)", "download"),
+            ("dropbox", "upload(name, text)", "upload"),
+            ("dropbox", "deleteFile(name)", "delete_file"),
+            ("dropbox", "listFolder(name)", "list_folder"),
+            ("gdrive", "download(name)", "download"),
+            ("gdrive", "upload(name, text)", "upload"),
+            ("gdrive", "deleteFile(name)", "delete_file"),
+            ("gdrive", "listFiles(name)", "list_files"),
+        ] {
+            let code = storage(module, call).unwrap();
+            let start = format!("\"blasto:{module}\", blasto_{module}_{rust}(");
+            assert_eq!(code.rust.matches(&start).count(), 1, "{call}");
+            assert_eq!(code.stdlib.unwrap().at[0].0, 2);
+        }
+    }
+
+    #[test]
+    fn storage_options_name_variables() {
+        for (module, call, option, rust) in [
+            ("bunny", "getFile", "accessKeyEnv", "access_key_env"),
+            ("bunny", "purgeCache", "apiKeyEnv", "api_key_env"),
+            ("bunny", "listFiles", "zoneEnv", "zone_env"),
+            ("bunny", "deleteFile", "regionEnv", "region_env"),
+            ("dropbox", "download", "tokenEnv", "token_env"),
+            ("gdrive", "download", "tokenEnv", "token_env"),
+        ] {
+            let call = format!("{call}(name, {{ {option}: \"CAFE_NAME\" }})");
+            let code = storage(module, &call).unwrap().rust;
+            assert!(code.contains(&format!("{rust}: Some(\"CAFE_NAME\")")));
+            assert!(!code.contains("std::env::var("));
+        }
+    }
+
+    #[test]
+    fn storage_keys_are_rejected_and_never_repeated() {
+        for (module, options, problem) in [
+            (
+                "bunny",
+                "accessKeyEnv: \"sample-pw\"",
+                "name of an environment variable",
+            ),
+            (
+                "bunny",
+                "apiKeyEnv: \"sample-pw\"",
+                "name of an environment variable",
+            ),
+            (
+                "bunny",
+                "accessKey: \"sample-pw\"",
+                "unknown option `accessKey`. Choose from accessKeyEnv, apiKeyEnv, zoneEnv, regionEnv",
+            ),
+            (
+                "dropbox",
+                "tokenEnv: \"sl.sample-pw\"",
+                "name of an environment variable",
+            ),
+            (
+                "dropbox",
+                "tokenEnv: text",
+                "name of an environment variable",
+            ),
+            (
+                "dropbox",
+                "token: \"sl.sample-pw\"",
+                "unknown option `token`. Choose from tokenEnv",
+            ),
+            (
+                "gdrive",
+                "tokenEnv: \"ya29.sample-pw\"",
+                "name of an environment variable",
+            ),
+            (
+                "gdrive",
+                "credentials: \"sample-pw\"",
+                "unknown option `credentials`. Choose from tokenEnv",
+            ),
+        ] {
+            let call = format!("deleteFile(name, {{ {options} }})");
+            let error = storage(module, &call).unwrap_err();
+            assert_eq!(error.line(), Some(2), "{options}");
+            assert!(error.message().contains(problem), "{}", error.message());
+            assert!(!error.message().contains("sample-pw"), "{options}");
+        }
+    }
+
+    #[test]
+    fn storage_mistakes_stop_at_compile_time() {
+        for (module, call, problem) in [
+            (
+                "bunny",
+                "putFile(name)",
+                "use `putFile(path, body, { options })` from `blasto:bunny`",
+            ),
+            (
+                "dropbox",
+                "upload(name)",
+                "use `upload(path, body, { options })` from `blasto:dropbox`",
+            ),
+            (
+                "gdrive",
+                "download()",
+                "use `download(fileId, { options })` from `blasto:gdrive`",
+            ),
+        ] {
+            let error = storage(module, call).unwrap_err();
+            assert!(error.message().contains(problem), "{}", error.message());
+        }
+        let source = "import { purge } from \"blasto:bunny\";\nfunction main(): void {}";
+        let error = project(source, "").unwrap_err();
+        assert!(error.message().contains("Use `purgeCache`"));
+    }
+
     #[test]
     fn a_library_callback_needs_an_arrow() {
         let list = "const pages: string[] = [url];";

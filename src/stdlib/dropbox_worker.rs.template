@@ -1,0 +1,25 @@
+// Send the name of the token's variable, never its value. The Worker reads it.
+fn blasto_dropbox_transport(request: BlastoDropboxRequest) -> Result<String, String> {
+    blasto_std_host(&blasto_dropbox_message(&request)).map_err(blasto_dropbox_reply)
+}
+
+// The Worker reports a status and a tag. Give the same reason as a native program.
+fn blasto_dropbox_reply(reason: String) -> String {
+    let parts = reason
+        .strip_prefix("HTTP ")
+        .and_then(|rest| rest.split_once(' '));
+    match parts.map(|(status, tag)| (status.parse::<u16>(), tag)) {
+        Some((Ok(status), tag)) => blasto_dropbox_rejected(status, tag),
+        _ => reason,
+    }
+}
+
+fn blasto_dropbox_message(request: &BlastoDropboxRequest) -> String {
+    format!(
+        r#"{{"module":"dropbox","action":{},"path":{},"body":{},"token":{}}}"#,
+        quoted(request.action),
+        quoted(&request.path),
+        quoted(&request.body),
+        quoted(request.token_env)
+    )
+}

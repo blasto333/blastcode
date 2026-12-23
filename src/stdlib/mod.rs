@@ -10,7 +10,10 @@ use std::fs;
 use std::path::PathBuf;
 
 mod aws;
+mod bunny;
+mod dropbox;
 mod gcp;
+mod gdrive;
 mod http;
 mod memcached;
 mod mongodb;
@@ -26,6 +29,9 @@ static MODULES: &[&Module] = &[
     &memcached::MODULE,
     &aws::MODULE,
     &gcp::MODULE,
+    &bunny::MODULE,
+    &dropbox::MODULE,
+    &gdrive::MODULE,
 ];
 
 /// Shared by every module: stop at the source line of an unhandled failure.
@@ -379,11 +385,13 @@ function main(): void { console.log(page()); }"#;
             "google-cloud-pubsub",
             "google-cloud-secretmanager-v1",
         ];
+        let storage = ["dropbox-sdk", "google-cloud-auth"];
         for base in [MANIFEST, server] {
             let unix = base.replace("\r\n", "\n");
             for base in [unix.replace('\n', "\r\n"), unix] {
                 let text = manifest(&base, MODULES);
-                for name in shared.iter().chain(&single).chain(&cloud) {
+                let names = shared.iter().chain(&single).chain(&cloud);
+                for name in names.chain(&storage) {
                     let start = format!("{name} = ");
                     let lines = text.lines().filter(|line| line.starts_with(&start));
                     assert_eq!(lines.count(), 1, "{name}");
@@ -508,6 +516,64 @@ function main(): void {}"#;
                 assert!(line.contains("version = \"="), "{line}");
             }
         }
+    }
+
+    const FILES: &str = r#"import { getFile } from "blasto:bunny";
+import { listFolder } from "blasto:dropbox";
+import { upload } from "blasto:gdrive";
+@GET("/menu") function menu(): string {
+    const page = getFile("today.txt") ?? "Tea";
+    const list = listFolder("/menus") ?? "[]";
+    return upload("today.txt", page) ?? list;
+}
+function main(): void {}"#;
+
+    #[test]
+    fn all_three_file_services_fit_in_one_server() {
+        let mut code = translate(FILES, Mode::Server);
+        let modules = link(&mut code, Host::Server);
+        assert_eq!(modules.len(), 3);
+        assert!(!code.rust.contains("network is off"));
+        assert!(!code.rust.contains("__BLASTO"));
+        assert_eq!(code.rust.matches("from_secs(4)").count(), 3);
+        assert_eq!(code.lines.len(), code.rust.lines().count());
+
+        // They share one HTTP client with `blasto:http`, on the same terms.
+        let line = http::MODULE.crates.trim_end();
+        for module in &modules {
+            assert!(module.crates.lines().any(|other| other == line));
+        }
+        let text = manifest(MANIFEST, &modules);
+        assert_eq!(text.lines().filter(|other| *other == line).count(), 1);
+        // An SDK release that needs a newer Rust than 1.88 would not build.
+        for start in ["dropbox-sdk = ", "google-cloud-auth = "] {
+            let line = text.lines().find(|line| line.starts_with(start));
+            assert!(line.unwrap().contains("version = \"="), "{start}");
+        }
+    }
+
+    #[test]
+    fn all_three_file_services_fit_in_one_worker() {
+        let mut code = translate(FILES, Mode::Server);
+        let worker = std::iter::once("--emit=worker".to_string());
+        let opt = Options::parse("build", worker).unwrap();
+        assert!(check_target(&code, &opt).is_ok());
+        let modules = link(&mut code, Host::Worker);
+        assert!(!code.rust.contains("network is off"));
+        for native in ["reqwest::", "dropbox_sdk::", "tokio::", "std::env::var("] {
+            assert!(!code.rust.contains(native), "{native}");
+        }
+        assert_eq!(code.lines.len(), code.rust.lines().count());
+        let script = worker_hosts(&modules);
+        let hosts = "{ bunny: host_bunny, dropbox: host_dropbox, gdrive: host_gdrive }";
+        assert!(script.contains(hosts));
+        for module in &modules {
+            let start = format!("async function host_{}(request, env) {{", module.name);
+            assert_eq!(script.matches(&start).count(), 1);
+        }
+        assert_eq!(script.matches("await fetch(").count(), 3);
+        assert_eq!(script.matches("redirect: 'manual'").count(), 3);
+        assert_eq!(script.matches("AbortSignal.timeout(30000)").count(), 3);
     }
 
     #[test]

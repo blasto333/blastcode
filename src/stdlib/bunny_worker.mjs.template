@@ -1,0 +1,87 @@
+// Send one checked request to bunny.net with Workers fetch. A reply starts with
+// "=" for text or "!" for a reason. Reasons never repeat a path or a key.
+async function host_bunny(request, env) {
+  const maxBytes = 1024 * 1024
+  const { action, method, path, body, key, zone, region, regionRequired } = request
+  const read = (name) => (typeof env?.[name] === 'string' ? env[name] : '')
+  const secret = read(key)
+  if (!secret) return `!missing environment variable ${key}`
+  if (!/^[\t -~]*$/.test(secret)) return `!environment variable ${key} is not a valid key`
+  let address = path
+  if (action !== 'purgeCache') {
+    const name = read(zone)
+    if (!name) return `!missing environment variable ${zone}`
+    if (!/^[A-Za-z0-9_-]{1,128}$/.test(name)) {
+      return `!environment variable ${zone} is not a storage zone name`
+    }
+    const place = read(region).toLowerCase()
+    if (!place && regionRequired) return `!missing environment variable ${region}`
+    if (!/^[a-z]{0,8}$/.test(place)) {
+      return `!environment variable ${region} is not a region such as ny`
+    }
+    // The main region in Germany has no name in its address.
+    const site = place === '' || place === 'de' ? '' : `${place}.`
+    address = `https://${site}storage.bunnycdn.com/${name}/${path}`
+  }
+  const sends = method === 'PUT' || method === 'POST'
+  try {
+    const response = await fetch(address, {
+      method,
+      headers: {
+        AccessKey: secret,
+        'User-Agent': 'blasto',
+        ...(sends ? { 'Content-Type': 'application/octet-stream' } : {}),
+      },
+      body: sends ? body : undefined,
+      // A redirect could carry the key to another site.
+      redirect: 'manual',
+      signal: AbortSignal.timeout(30000),
+    })
+    if (!response.ok || (action !== 'getFile' && action !== 'listFiles')) {
+      await response.body?.cancel()
+      return response.ok ? '=OK' : `!HTTP ${response.status}`
+    }
+    // A list arrives with more details than the program gets.
+    const limit = action === 'listFiles' ? 8 * maxBytes : maxBytes
+    const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true })
+    let size = 0
+    let text = ''
+    for await (const chunk of response.body ?? []) {
+      size += chunk.byteLength
+      if (size > limit) return '!the file or list exceeds 1 MiB'
+      try {
+        text += decoder.decode(chunk, { stream: true })
+      } catch {
+        return '!the file is not UTF-8 text'
+      }
+    }
+    try {
+      text += decoder.decode()
+    } catch {
+      return '!the file is not UTF-8 text'
+    }
+    if (action === 'listFiles') {
+      let found
+      try {
+        found = JSON.parse(text)
+      } catch {
+        found = null
+      }
+      if (!Array.isArray(found)) return '!bunny.net sent an unexpected list'
+      text = JSON.stringify(
+        found.map((item) => ({
+          name: typeof item?.ObjectName === 'string' ? item.ObjectName : '',
+          type: item?.IsDirectory === true ? 'folder' : 'file',
+        })),
+      )
+      if (new TextEncoder().encode(text).byteLength > maxBytes) {
+        return '!the file or list exceeds 1 MiB'
+      }
+    }
+    return text.includes('\0') ? '!the file is not UTF-8 text' : '=' + text
+  } catch (error) {
+    return error?.name === 'TimeoutError'
+      ? '!bunny.net took too long to answer'
+      : '!the bunny.net call failed'
+  }
+}

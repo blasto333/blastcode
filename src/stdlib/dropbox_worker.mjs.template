@@ -1,0 +1,102 @@
+// Call the Dropbox HTTP API with Workers fetch. A reply starts with "=" for
+// text or "!" for a reason. Reasons never repeat a path or a token.
+async function host_dropbox(request, env) {
+  const maxBytes = 1024 * 1024
+  const { action, path, body, token } = request
+  const secret = env?.[token]
+  if (typeof secret !== 'string' || !secret) return `!missing environment variable ${token}`
+  if (!/^[!-~]+$/.test(secret)) return `!environment variable ${token} is not a valid token`
+  // A long list can take several requests, so one limit covers them all.
+  const signal = AbortSignal.timeout(30000)
+  const stop = (reason) => {
+    throw { reason }
+  }
+  const send = async (address, headers, content) => {
+    const response = await fetch(address, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${secret}`, 'User-Agent': 'blasto', ...headers },
+      body: content,
+      // A redirect could carry the token to another site.
+      redirect: 'manual',
+      signal,
+    })
+    if (response.ok) return response
+    // Keep only the fixed words at the start of a summary.
+    const problem = await response.json().catch(() => null)
+    const tag = /^[a-z_/]*/.exec(String(problem?.error_summary ?? ''))[0]
+    return stop(`HTTP ${response.status} ${tag}`)
+  }
+  const call = (route, input) =>
+    send(
+      `https://api.dropboxapi.com/2/files/${route}`,
+      { 'Content-Type': 'application/json' },
+      JSON.stringify(input),
+    )
+  // A header holds plain ASCII, so escape every other character.
+  const header = (input) =>
+    JSON.stringify(input).replace(
+      /[\u007f-\uffff]/g,
+      (c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'),
+    )
+  try {
+    if (action === 'upload') {
+      const headers = {
+        'Content-Type': 'application/octet-stream',
+        'Dropbox-API-Arg': header({ path, mode: 'overwrite' }),
+      }
+      const response = await send('https://content.dropboxapi.com/2/files/upload', headers, body)
+      await response.body?.cancel()
+      return '=OK'
+    }
+    if (action === 'deleteFile') {
+      const response = await call('delete_v2', { path })
+      await response.body?.cancel()
+      return '=OK'
+    }
+    if (action === 'listFolder') {
+      const items = []
+      let size = 2
+      let response = await call('list_folder', { path, limit: 500 })
+      for (;;) {
+        const page = await response.json().catch(() => null)
+        if (!Array.isArray(page?.entries)) return '!Dropbox sent an unexpected reply'
+        for (const entry of page.entries) {
+          const type = entry['.tag']
+          if (type !== 'file' && type !== 'folder') continue
+          const item = JSON.stringify({ name: entry.name, path: entry.path_display ?? '', type })
+          size += new TextEncoder().encode(item).byteLength + (items.length ? 1 : 0)
+          items.push(item)
+        }
+        if (size > maxBytes) return '!the file or list exceeds 1 MiB'
+        if (!page.has_more) return `=[${items.join(',')}]`
+        response = await call('list_folder/continue', { cursor: page.cursor })
+      }
+    }
+    const response = await send('https://content.dropboxapi.com/2/files/download', {
+      'Dropbox-API-Arg': header({ path }),
+    })
+    const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true })
+    let size = 0
+    let text = ''
+    for await (const chunk of response.body ?? []) {
+      size += chunk.byteLength
+      if (size > maxBytes) return '!the file or list exceeds 1 MiB'
+      try {
+        text += decoder.decode(chunk, { stream: true })
+      } catch {
+        return '!the file is not UTF-8 text'
+      }
+    }
+    try {
+      text += decoder.decode()
+    } catch {
+      return '!the file is not UTF-8 text'
+    }
+    return text.includes('\0') ? '!the file is not UTF-8 text' : '=' + text
+  } catch (error) {
+    if (typeof error?.reason === 'string') return `!${error.reason}`
+    return error?.name === 'TimeoutError'
+      ? '!Dropbox took too long to answer'
+      : '!the Dropbox call failed'
+  }
+}

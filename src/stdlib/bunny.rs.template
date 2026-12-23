@@ -1,0 +1,170 @@
+// Check every request here so native programs and Workers follow one set of
+// rules. Reasons are fixed text. They never repeat a path, an address or a key.
+const BLASTO_BUNNY_LIMIT: usize = 1024 * 1024;
+
+#[derive(Default)]
+struct BlastoBunnyOptions {
+    access_key_env: Option<&'static str>,
+    api_key_env: Option<&'static str>,
+    zone_env: Option<&'static str>,
+    region_env: Option<&'static str>,
+}
+
+struct BlastoBunnyRequest {
+    action: &'static str,
+    method: &'static str,
+    // An encoded path inside the storage zone. A purge has the whole address.
+    path: String,
+    // Empty for every action except putFile.
+    body: String,
+    // The variables with the key, the zone and the region.
+    key_env: &'static str,
+    zone_env: &'static str,
+    region_env: &'static str,
+    // A region is optional unless the program names its variable.
+    region_required: bool,
+}
+
+fn blasto_bunny_get_file(path: String, options: BlastoBunnyOptions) -> Result<String, String> {
+    blasto_bunny_file("getFile", "GET", path, String::new(), options)
+}
+
+fn blasto_bunny_put_file(
+    path: String,
+    body: String,
+    options: BlastoBunnyOptions,
+) -> Result<String, String> {
+    blasto_bunny_file("putFile", "PUT", path, body, options)
+}
+
+fn blasto_bunny_delete_file(path: String, options: BlastoBunnyOptions) -> Result<String, String> {
+    blasto_bunny_file("deleteFile", "DELETE", path, String::new(), options)
+}
+
+fn blasto_bunny_list_files(
+    folder_path: String,
+    options: BlastoBunnyOptions,
+) -> Result<String, String> {
+    let folder = folder_path.strip_suffix('/').unwrap_or(&folder_path);
+    let path = if folder.is_empty() {
+        String::new()
+    } else {
+        // The last slash asks for a list instead of a file.
+        blasto_bunny_path(folder)? + "/"
+    };
+    blasto_bunny_send("listFiles", "GET", path, String::new(), options)
+}
+
+fn blasto_bunny_purge_cache(url: String, options: BlastoBunnyOptions) -> Result<String, String> {
+    let site = url
+        .strip_prefix("https://")
+        .or_else(|| url.strip_prefix("http://"))
+        .filter(|rest| !rest.is_empty() && !rest.starts_with('/'));
+    if site.is_none() || url.len() > 2048 || !url.bytes().all(|b| b.is_ascii_graphic()) {
+        return Err("use a full web address without spaces or accents, up to 2048 bytes".into());
+    }
+    let path = format!(
+        "https://api.bunny.net/purge?url={}",
+        blasto_bunny_encode(&url)
+    );
+    blasto_bunny_send("purgeCache", "POST", path, String::new(), options)
+}
+
+fn blasto_bunny_file(
+    action: &'static str,
+    method: &'static str,
+    path: String,
+    body: String,
+    options: BlastoBunnyOptions,
+) -> Result<String, String> {
+    if body.len() > BLASTO_BUNNY_LIMIT {
+        return Err("the text exceeds 1 MiB".into());
+    }
+    blasto_bunny_send(action, method, blasto_bunny_path(&path)?, body, options)
+}
+
+fn blasto_bunny_send(
+    action: &'static str,
+    method: &'static str,
+    path: String,
+    body: String,
+    options: BlastoBunnyOptions,
+) -> Result<String, String> {
+    let key_env = if action == "purgeCache" {
+        options.api_key_env.unwrap_or("BUNNY_API_KEY")
+    } else {
+        options.access_key_env.unwrap_or("BUNNY_STORAGE_KEY")
+    };
+    blasto_bunny_transport(BlastoBunnyRequest {
+        action,
+        method,
+        path,
+        body,
+        key_env,
+        zone_env: options.zone_env.unwrap_or("BUNNY_STORAGE_ZONE"),
+        region_env: options.region_env.unwrap_or("BUNNY_STORAGE_REGION"),
+        region_required: options.region_env.is_some(),
+    })
+}
+
+// Every part needs a name. An empty part or dots could reach another folder,
+// and deleting a folder deletes everything in it.
+fn blasto_bunny_path(path: &str) -> Result<String, String> {
+    let path = path.strip_prefix('/').unwrap_or(path);
+    let named = |part: &str| !matches!(part, "" | "." | "..");
+    if path.len() > 1024 || path.contains(['\0', '\r', '\n', '\\']) || !path.split('/').all(named) {
+        return Err("use a path such as menus/today.txt, up to 1024 bytes".into());
+    }
+    let parts: Vec<_> = path.split('/').map(blasto_bunny_encode).collect();
+    Ok(parts.join("/"))
+}
+
+fn blasto_bunny_encode(text: &str) -> String {
+    let mut encoded = String::new();
+    for byte in text.bytes() {
+        if byte.is_ascii_alphanumeric() || b"-_.~".contains(&byte) {
+            encoded.push(char::from(byte));
+        } else {
+            encoded.push_str(&format!("%{byte:02X}"));
+        }
+    }
+    encoded
+}
+
+// A zone or a region is one plain word, so it cannot change the site.
+fn blasto_bunny_zone(zone: &str) -> bool {
+    let allowed = |b: u8| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_');
+    !zone.is_empty() && zone.len() <= 128 && zone.bytes().all(allowed)
+}
+
+fn blasto_bunny_site(region: &str) -> Option<String> {
+    let region = region.to_ascii_lowercase();
+    match region.as_str() {
+        // The main region in Germany has no name in its address.
+        "" | "de" => Some("storage.bunnycdn.com".into()),
+        _ if region.len() <= 8 && region.bytes().all(|b| b.is_ascii_lowercase()) => {
+            Some(format!("{region}.storage.bunnycdn.com"))
+        }
+        _ => None,
+    }
+}
+
+fn blasto_bunny_rejected(action: &str, status: u16) -> String {
+    match status {
+        401 | 403 if action == "purgeCache" => "bunny.net refused the API key".into(),
+        401 | 403 => "bunny.net refused the key. Check the key, the zone and the region".into(),
+        404 if action != "purgeCache" => "nothing in this storage zone has this path".into(),
+        429 => "too many requests. Try again later".into(),
+        _ => format!("bunny.net rejected the request with HTTP {status}"),
+    }
+}
+
+fn blasto_bunny_text(bytes: Vec<u8>) -> Result<String, String> {
+    if bytes.len() > BLASTO_BUNNY_LIMIT {
+        return Err("the file or list exceeds 1 MiB".into());
+    }
+    String::from_utf8(bytes)
+        .ok()
+        .filter(|text| !text.contains('\0'))
+        .ok_or_else(|| "the file is not UTF-8 text".into())
+}

@@ -286,4 +286,69 @@ mod tests {
         assert!(!script.contains("fetch("));
         assert_eq!(script.matches("__BLASTO").count(), 1);
     }
+
+    #[test]
+    fn a_worker_answers_file_calls_with_fetch() {
+        for (module, call, options, parts) in [
+            (
+                "bunny",
+                "getFile",
+                "accessKeyEnv: \"CAFE_NAME\"",
+                &[
+                    "AccessKey: secret",
+                    "https://${site}storage.bunnycdn.com/${name}/${path}",
+                ][..],
+            ),
+            (
+                "dropbox",
+                "download",
+                "tokenEnv: \"CAFE_NAME\"",
+                &[
+                    "Authorization: `Bearer ${secret}`",
+                    "https://content.dropboxapi.com/2/files/download",
+                    "https://content.dropboxapi.com/2/files/upload",
+                    "https://api.dropboxapi.com/2/files/${route}",
+                ][..],
+            ),
+            (
+                "gdrive",
+                "download",
+                "tokenEnv: \"CAFE_NAME\"",
+                &[
+                    "Authorization: `Bearer ${secret}`",
+                    "&pageToken=${encodeURIComponent(page.nextPageToken)}",
+                ][..],
+            ),
+        ] {
+            let source = format!(
+                "import {{ {call} }} from \"blasto:{module}\";\n\
+                 @GET(\"/menu\") function menu(): string {{\n\
+                 return {call}(\"/today\", {{ {options} }}) ?? \"Tea\"; }}\n\
+                 function main(): void {{}}"
+            );
+            let path = std::path::Path::new("main.blasto");
+            let project =
+                crate::modules::Project::load_with(path, source, |_| unreachable!()).unwrap();
+            let mode = crate::frontend::Mode::Server;
+            let mut code = crate::frontend::translate_project(&project, mode, false).unwrap();
+            let routes = std::mem::take(&mut code.routes);
+            let modules = stdlib::link(&mut code, Host::Worker);
+            dispatch(&mut code, &routes);
+            assert_eq!(code.rust.lines().count(), code.lines.len());
+            assert!(code.rust.contains("Some(\"CAFE_NAME\")"));
+            for native in ["reqwest::", "dropbox_sdk::", "std::env::var("] {
+                assert!(!code.rust.contains(native), "{native}");
+            }
+
+            let script = adapter(&modules);
+            let hosts = format!("const hosts = {{ {module}: host_{module} }}");
+            assert!(script.contains(&hosts));
+            for part in parts {
+                assert!(script.contains(part), "{part}");
+            }
+            assert_eq!(script.matches("await fetch(").count(), 1);
+            assert!(script.contains("redirect: 'manual'"));
+            assert_eq!(script.matches("__BLASTO").count(), 1);
+        }
+    }
 }
