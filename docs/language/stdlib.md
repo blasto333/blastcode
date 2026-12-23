@@ -25,16 +25,17 @@ The path starts with `blasto:`. The module comes with the compiler, so there is 
 | [`blasto:memcached`](memcached.md) | Keeps text for a short time so you can reuse it. | `memcache` | Not supported |
 | [`blasto:aws`](aws.md) | Saves files in S3, sends messages with SQS and reads secrets on AWS. | The official AWS SDK for Rust | Not supported |
 | [`blasto:gcp`](gcp.md) | Saves files, sends messages and reads secrets on Google Cloud. | The official Google Cloud libraries for Rust | Not supported |
+| [`blasto:crypto`](crypto.md) | Locks private text, protects passwords, signs messages and makes random values. | `aes-gcm`, `argon2`, `hmac` and `sha2` | Cloudflare's Web Crypto, without password hashing |
 
-The native column names the main Rust package each module uses. The two database modules also use `tokio` and `serde_json`. The two cloud modules also use `tokio`. `blasto:redis` and `blasto:gcp` also use `rustls` for secure connections. An unknown name stops the check and lists the choices.
+The native column names the main Rust package each module uses. The two database modules also use `tokio` and `serde_json`. The two cloud modules also use `tokio`. `blasto:redis` and `blasto:gcp` also use `rustls` for secure connections. `blasto:crypto` also uses `rand`, `uuid`, `base64` and `hex`. An unknown name stops the check and lists the choices.
 
 ```text
-unknown standard library module `blasto:web`. Choose from `blasto:http`, `blasto:sql`, `blasto:mongodb`, `blasto:redis`, `blasto:memcached`, `blasto:aws`, `blasto:gcp`
+unknown standard library module `blasto:web`. Choose from `blasto:http`, `blasto:sql`, `blasto:mongodb`, `blasto:redis`, `blasto:memcached`, `blasto:aws`, `blasto:gcp`, `blasto:crypto`
 ```
 
 ## Handle a failure
 
-A call to the outside can fail. The service may be down, or the address may be wrong. Every module gives you the same three choices.
+A call to a module can fail. The service may be down, or the address or key may be wrong. Every module gives you the same three choices.
 
 - **Stop.** Use the call by itself. If it fails, the program stops and prints the reason and the line.
 - **Use a backup.** Write `get(url) ?? "closed"` to use other text when the call fails.
@@ -59,20 +60,22 @@ A database or cache address works the same way, since it often holds a password.
 
 The cloud modules sign in with the variables that AWS and Google already define. No option accepts a key. See [AWS](aws.md#sign-in-without-a-key-in-the-code) and [Google Cloud](gcp.md#sign-in-without-a-key-in-the-code).
 
+`blasto:crypto` has no variable of its own. Name one in `keyEnv` each time you use a key.
+
 The program reads the value of `MENU_TOKEN` when it runs. The compiler rejects text that does not look like a variable name. The error does not repeat what you typed. This check cannot spot every secret, so review your code before you share it.
 
 ## Where modules work
 
-| Build | `blasto:http`, `blasto:sql` and `blasto:redis` | `blasto:mongodb`, `blasto:memcached`, `blasto:aws` and `blasto:gcp` |
+| Build | `blasto:http`, `blasto:sql`, `blasto:redis` and `blasto:crypto` | `blasto:mongodb`, `blasto:memcached`, `blasto:aws` and `blasto:gcp` |
 | --- | --- | --- |
 | `run`, `build` and `build --emit=rust` | Yes | Yes |
 | `serve` and `build --emit=server` | Yes | Yes |
-| `build --emit=worker` | Yes. SQL calls use D1 and Redis calls use Workers KV. | No |
+| `build --emit=worker` | Yes. SQL calls use D1 and Redis calls use Workers KV. Crypto calls use Web Crypto. | No |
 | `check` and `doc` | Yes | Yes |
 | `test` | Offline | Offline |
 | `--emit=browser`, `--emit=cgi`, `--emit=asm` and `--target` | No | No |
 
-Where the table says no, the compiler stops and points to the call. `check` and `doc` never send a request. In `test`, every call fails with `the network is off in tests`.
+Where the table says no, the compiler stops and points to the call. `check` and `doc` never send a request. In `test`, every call fails with `the network is off in tests`. For `blasto:crypto` the reason is `crypto calls are off in tests`.
 
 Tests stay offline so they give the same answer each time. Use a backup or an `else` block to test what your program does when a service is down.
 

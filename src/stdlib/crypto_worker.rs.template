@@ -1,0 +1,23 @@
+// Send the name of a key, never its value. The Worker reads the value.
+fn blasto_crypto_transport(request: BlastoCryptoRequest) -> Result<String, String> {
+    if matches!(request.action, "hashPassword" | "verifyPassword") {
+        // Web Crypto has no Argon2id. A weaker hash under the same name would
+        // be easy to miss.
+        return Err(format!(
+            "{} does not work on Cloudflare Workers, since Web Crypto has no Argon2id",
+            request.action
+        ));
+    }
+    blasto_std_host(&blasto_crypto_message(&request))
+}
+
+fn blasto_crypto_message(request: &BlastoCryptoRequest) -> String {
+    format!(
+        r#"{{"module":"crypto","action":{},"text":{},"expected":{},"count":{},"keyEnv":{}}}"#,
+        quoted(request.action),
+        quoted(&request.text),
+        quoted(&request.expected),
+        request.count,
+        quoted(request.key_env)
+    )
+}

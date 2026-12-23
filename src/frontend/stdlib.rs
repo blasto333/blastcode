@@ -1,7 +1,7 @@
 //! Calls to functions imported from `blasto:` modules. The registry in
 //! `crate::stdlib` decides what exists. Nothing here loads a crate by name.
 use super::{Mode, Parsed, Parser, Translation};
-use crate::stdlib::{self, Function, Input, Module, OptionKind};
+use crate::stdlib::{self, Function, Input, Module, OptionField, OptionKind};
 
 pub(super) type StdFunction = (&'static Module, &'static Function);
 
@@ -65,12 +65,23 @@ fn fixed_name(name: &str, dash: bool) -> bool {
 }
 
 fn usage(module: &Module, function: &Function) -> String {
-    let mut inputs: Vec<_> = function.inputs.iter().map(Input::name).collect();
-    if !module.options.is_empty() {
-        inputs.push("{ options }");
-    }
-    let inputs = inputs.join(", ");
     let name = function.name;
+    let mut inputs: Vec<_> = function.inputs.iter().map(Input::name).collect();
+    if let Some(key) = module.key_option(function) {
+        let inputs = inputs.join(", ");
+        return format!(
+            "use `{name}({inputs}, {{ {key}: \"SECRET_KEY\" }})` from `{module:?}`. \
+             `{key}` names the environment variable that holds the key"
+        );
+    }
+    // A module that only has options for keys has none for this function.
+    let only_keys = |option: &OptionField| matches!(option.kind, OptionKind::KeyEnv { .. });
+    if module.options.iter().all(only_keys) {
+        let inputs = inputs.join(", ");
+        return format!("use `{name}({inputs})` from `{module:?}`");
+    }
+    inputs.push("{ options }");
+    let inputs = inputs.join(", ");
     let optional = |input: &&Input| matches!(input, Input::Optional(..));
     let optional = match function.inputs.iter().find(optional) {
         Some(input) => format!("`{}` and options are optional", input.name()),
@@ -123,15 +134,22 @@ impl<'a> Parser<'a> {
                     continue;
                 }
             }
-            if (index > 0 && !self.take(",")) || self.rest.starts_with([',', ')']) {
+            if (index > 0 && !self.take(",")) || self.rest.starts_with([',', ')', '{']) {
                 return self.error(usage(module, function));
             }
             args.push(match input {
-                Input::Text(_) | Input::Optional(..) => self.expression(depth + 1)?,
+                Input::Text(_) | Input::Count(_) | Input::Optional(..) => {
+                    self.expression(depth + 1)?
+                }
                 Input::Choice(name, choices) => self.std_choice(name, choices)?,
             });
         }
-        let options = self.take(",") && !self.rest.starts_with(')');
+        // Without inputs there is nothing for a comma to follow.
+        let comma = !function.inputs.is_empty() && self.take(",");
+        let options = comma && !self.rest.starts_with(')');
+        if !options && module.key_option(function).is_some() {
+            return self.error(usage(module, function));
+        }
         args.push(if options {
             self.std_options((module, function), depth)?
         } else {
@@ -192,6 +210,12 @@ impl<'a> Parser<'a> {
                     }
                     format!("Some({:?})", self.std_env()?)
                 }
+                OptionKind::KeyEnv { only } if !only.contains(&function.name) => {
+                    self.rest = start;
+                    let only = only.join("`, `");
+                    return self.error(format!("use `{name}` only with `{only}`"));
+                }
+                OptionKind::KeyEnv { .. } => format!("Some({:?})", self.std_key_env()?),
                 OptionKind::Headers => self.std_headers(false, &mut headers, depth)?,
                 OptionKind::HeadersEnv => self.std_headers(true, &mut headers, depth)?,
                 OptionKind::Name { dash } => format!("Some({:?})", self.std_name(dash)?),
@@ -205,6 +229,12 @@ impl<'a> Parser<'a> {
             if !self.take(",") {
                 break;
             }
+        }
+        if module
+            .key_option(function)
+            .is_some_and(|key| !seen.contains(&key))
+        {
+            return self.error(usage(module, function));
         }
         self.expect("}")?;
         let name = module.options_type;
@@ -273,6 +303,12 @@ impl<'a> Parser<'a> {
     /// Accept only the name of a variable.
     fn std_env(&mut self) -> Parsed<String> {
         self.std_fixed(env_name, ENV_HELP)
+    }
+
+    /// A key written in hex can pass for a variable name, so reject that too.
+    fn std_key_env(&mut self) -> Parsed<String> {
+        let hex = |name: &str| name.len() >= 32 && name.bytes().all(|b| b.is_ascii_hexdigit());
+        self.std_fixed(|name| env_name(name) && !hex(name), ENV_HELP)
     }
 
     fn std_name(&mut self, dash: bool) -> Parsed<String> {
@@ -739,6 +775,11 @@ mod tests {
         let source = format!(
             "import {{ {names} }} from \"blasto:{module}\";\n\
              function main(name: string, text: string): void {{ console.log({call}); }}"
+    fn crypto(call: &str) -> Result<Translation, Failure> {
+        let source = format!(
+            "import {{ sha256, hmacSha256, verifyHmacSha256, encrypt, decrypt, hashPassword, \
+             verifyPassword, randomBytes, randomUuid }} from \"blasto:crypto\";\n\
+             function main(text: string, count: u32): void {{ console.log({call}); }}"
         );
         project(&source, "")
     }
@@ -808,6 +849,92 @@ mod tests {
             assert_eq!(error.line(), Some(2), "{options}");
             assert!(error.message().contains(problem), "{}", error.message());
             assert!(!error.message().contains("SAMPLEKEY"), "{options}");
+        }
+    }
+
+    #[test]
+    fn crypto_calls_name_a_key_only_when_they_need_one() {
+        let none = "BlastoCryptoOptions::default()";
+        let key = "BlastoCryptoOptions { key_env: Some(\"CAFE_KEY\"), ..";
+        for (call, function, options) in [
+            ("sha256(text,)", "sha256", none),
+            ("hashPassword(text)", "hash_password", none),
+            ("verifyPassword(text, text)", "verify_password", none),
+            ("randomBytes(16)", "random_bytes(16, ", none),
+            (
+                "randomBytes(count)",
+                "random_bytes(v_count.blasto_read(), ",
+                none,
+            ),
+            ("randomUuid()", "random_uuid(", none),
+            (
+                "hmacSha256(text, { keyEnv: \"CAFE_KEY\" })",
+                "hmac_sha256(",
+                key,
+            ),
+            (
+                "verifyHmacSha256(text, text, { keyEnv: 'CAFE_KEY', },)",
+                "verify_hmac_sha256(",
+                key,
+            ),
+            ("encrypt(text, { keyEnv: \"CAFE_KEY\" })", "encrypt(", key),
+            ("decrypt(text, { keyEnv: \"CAFE_KEY\" })", "decrypt(", key),
+        ] {
+            let rust = crypto(call).unwrap().rust;
+            let start = format!("\"blasto:crypto\", blasto_crypto_{function}");
+            assert!(rust.contains(&start), "{call}");
+            assert!(rust.contains(options), "{call}");
+        }
+    }
+
+    #[test]
+    fn crypto_mistakes_stop_at_compile_time() {
+        for (call, problem) in [
+            ("sha256()", "use `sha256(text)` from `blasto:crypto`"),
+            ("randomBytes()", "use `randomBytes(count)`"),
+            ("randomUuid(text)", "use `randomUuid()`"),
+            ("randomUuid(,)", "use `randomUuid()`"),
+            ("encrypt(text)", "use `encrypt(plaintext, { keyEnv: "),
+            ("encrypt(text,)", "use `encrypt(plaintext, { keyEnv: "),
+            ("decrypt(text, {})", "use `decrypt(encrypted, { keyEnv: "),
+            (
+                "verifyHmacSha256(text, { keyEnv: \"CAFE_KEY\" })",
+                "use `verifyHmacSha256(text, macHex, { keyEnv: ",
+            ),
+            (
+                "sha256(text, { keyEnv: \"CAFE_KEY\" })",
+                "use `keyEnv` only with `hmacSha256`, `verifyHmacSha256`, `encrypt`, `decrypt`",
+            ),
+            (
+                "encrypt(text, { keyEnv: text })",
+                "write the name of an environment variable",
+            ),
+        ] {
+            let error = crypto(call).unwrap_err();
+            assert_eq!(error.line(), Some(2), "{call}");
+            assert!(error.message().contains(problem), "{}", error.message());
+        }
+    }
+
+    #[test]
+    fn a_pasted_key_is_rejected_and_never_repeated() {
+        let hex = "ABCDEF0123456789".repeat(4);
+        for options in [
+            "\"sample-Key-123\"".to_owned(),
+            "{ key: \"sample-Key-123\" }".to_owned(),
+            "{ keyEnv: \"sample-Key-123\" }".to_owned(),
+            "{ keyEnv: \"CAFE_KEY\" + \"sample-Key-123\" }".to_owned(),
+            "{ keyEnv: `sample-Key-123` }".to_owned(),
+            format!("{{ keyEnv: \"{hex}\" }}"),
+        ] {
+            for name in ["encrypt", "decrypt", "hmacSha256"] {
+                let error = crypto(&format!("{name}(text, {options})")).unwrap_err();
+                assert_eq!(error.line(), Some(2), "{options}");
+                let message = error.message();
+                assert!(message.contains("keyEnv") || message.contains("environment variable"));
+                assert!(!message.contains("sample-Key"), "{message}");
+                assert!(!message.contains(&hex), "{message}");
+            }
         }
     }
 

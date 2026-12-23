@@ -1,0 +1,110 @@
+// Answer one checked request with Web Crypto. A reply starts with "=" for text
+// or "!" for a reason. Reasons never repeat a key or a text. Results match the
+// native program, so either one can read what the other made.
+async function host_crypto(request, env) {
+  const { action, text, expected, count, keyEnv } = request
+  const data = new TextEncoder().encode(text)
+  const unreadable = '!the encrypted text was changed or the key is different'
+
+  const toHex = buffer =>
+    Array.from(new Uint8Array(buffer), byte => byte.toString(16).padStart(2, '0')).join('')
+  const fromHex = value => {
+    if (value.length % 2 || /[^0-9a-f]/i.test(value)) return null
+    const digits = i => parseInt(value.slice(2 * i, 2 * i + 2), 16)
+    return Uint8Array.from({ length: value.length / 2 }, (_, i) => digits(i))
+  }
+  const toBase64 = bytes => {
+    let binary = ''
+    for (let i = 0; i < bytes.length; i += 8192) {
+      binary += String.fromCharCode(...bytes.subarray(i, i + 8192))
+    }
+    return btoa(binary)
+  }
+  const fromBase64 = value => {
+    try {
+      const binary = atob(value)
+      // atob allows spaces and missing padding. Native programs do not.
+      if (btoa(binary) !== value) return null
+      return Uint8Array.from(binary, char => char.charCodeAt(0))
+    } catch {
+      return null
+    }
+  }
+  const toText = bytes => {
+    try {
+      const decoded = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes)
+      if (!decoded.includes('\0')) return '=' + decoded
+    } catch {
+      // Bytes that are not text get the same reason as a NUL character.
+    }
+    return '!the decoded data is not UTF-8 text'
+  }
+
+  const secret = keyEnv ? env?.[keyEnv] : ''
+  if (keyEnv && (typeof secret !== 'string' || !secret)) {
+    return `!missing environment variable ${keyEnv}`
+  }
+  const macKey = usage => {
+    const bytes = new TextEncoder().encode(secret)
+    return crypto.subtle.importKey('raw', bytes, { name: 'HMAC', hash: 'SHA-256' }, false, [usage])
+  }
+
+  try {
+    switch (action) {
+      case 'sha256':
+        return '=' + toHex(await crypto.subtle.digest('SHA-256', data))
+      case 'sha512':
+        return '=' + toHex(await crypto.subtle.digest('SHA-512', data))
+      case 'hmacSha256':
+        return '=' + toHex(await crypto.subtle.sign('HMAC', await macKey('sign'), data))
+      case 'verifyHmacSha256':
+        // Web Crypto compares the codes without giving hints through timing.
+        return '=' + await crypto.subtle.verify('HMAC', await macKey('verify'), fromHex(expected), data)
+      case 'encrypt':
+      case 'decrypt': {
+        const bytes = secret.length === 64 ? fromHex(secret) : fromBase64(secret)
+        if (bytes?.length !== 32) {
+          return `!environment variable ${keyEnv} must hold a 32-byte key in base64 or hex`
+        }
+        const key = await crypto.subtle.importKey('raw', bytes, 'AES-GCM', false, [action])
+        if (action === 'encrypt') {
+          const iv = crypto.getRandomValues(new Uint8Array(12))
+          const sealed = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, data)
+          const joined = new Uint8Array(iv.length + sealed.byteLength)
+          joined.set(iv)
+          joined.set(new Uint8Array(sealed), iv.length)
+          return '=' + toBase64(joined)
+        }
+        const joined = fromBase64(text)
+        if (!joined || joined.length < 12) return unreadable
+        const iv = joined.subarray(0, 12)
+        let opened
+        try {
+          opened = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, joined.subarray(12))
+        } catch {
+          return unreadable
+        }
+        return toText(opened)
+      }
+      case 'randomBytes':
+        return '=' + toHex(crypto.getRandomValues(new Uint8Array(count)))
+      case 'randomUuid':
+        return '=' + crypto.randomUUID()
+      case 'base64Encode':
+        return '=' + toBase64(data)
+      case 'base64Decode': {
+        const bytes = fromBase64(text)
+        return bytes ? toText(bytes) : '!the text is not valid base64'
+      }
+      case 'hexEncode':
+        return '=' + toHex(data)
+      case 'hexDecode': {
+        const bytes = fromHex(text)
+        return bytes ? toText(bytes) : '!the text is not valid hex'
+      }
+    }
+  } catch {
+    // Fall through, since an error could describe the input.
+  }
+  return '!the crypto call failed'
+}

@@ -1,0 +1,155 @@
+// Every reason is fixed text, since a library error could describe the input.
+const BLASTO_CRYPTO_FAILED: &str = "the crypto call failed";
+const BLASTO_CRYPTO_UNREADABLE: &str = "the encrypted text was changed or the key is different";
+
+fn blasto_crypto_transport(request: BlastoCryptoRequest) -> Result<String, String> {
+    use base64::engine::general_purpose::STANDARD;
+    use base64::Engine;
+    use hmac::Mac;
+    use sha2::Digest;
+
+    let text = request.text.as_bytes();
+    match request.action {
+        "sha256" => Ok(hex::encode(sha2::Sha256::digest(text))),
+        "sha512" => Ok(hex::encode(sha2::Sha512::digest(text))),
+        "hmacSha256" => {
+            let mac = blasto_crypto_mac(&request)?;
+            Ok(hex::encode(mac.finalize().into_bytes()))
+        }
+        "verifyHmacSha256" => {
+            let mac = blasto_crypto_mac(&request)?;
+            let code = hex::decode(&request.expected).map_err(|_| BLASTO_CRYPTO_FAILED)?;
+            // verify_slice takes the same time wherever the codes differ.
+            Ok(mac.verify_slice(&code).is_ok().to_string())
+        }
+        "encrypt" => blasto_crypto_seal(&request),
+        "decrypt" => blasto_crypto_open(&request),
+        "hashPassword" => blasto_crypto_new_password_hash(text),
+        "verifyPassword" => blasto_crypto_check_password(&request),
+        "randomBytes" => {
+            let mut bytes = vec![0u8; request.count as usize];
+            blasto_crypto_fill(&mut bytes)?;
+            Ok(hex::encode(bytes))
+        }
+        "randomUuid" => Ok(uuid::Uuid::new_v4().to_string()),
+        "base64Encode" => Ok(STANDARD.encode(text)),
+        "base64Decode" => {
+            let bytes = STANDARD.decode(text);
+            blasto_crypto_text(bytes.map_err(|_| "the text is not valid base64")?)
+        }
+        "hexEncode" => Ok(hex::encode(text)),
+        "hexDecode" => {
+            let bytes = hex::decode(text);
+            blasto_crypto_text(bytes.map_err(|_| "the text is not valid hex")?)
+        }
+        _ => Err(BLASTO_CRYPTO_FAILED.into()),
+    }
+}
+
+// Ask the operating system for random data that nobody can predict.
+fn blasto_crypto_fill(bytes: &mut [u8]) -> Result<(), String> {
+    use rand::RngCore;
+
+    rand::rngs::OsRng
+        .try_fill_bytes(bytes)
+        .map_err(|_| "could not get random data".into())
+}
+
+fn blasto_crypto_secret(key: &str) -> Result<String, String> {
+    std::env::var(key)
+        .ok()
+        .filter(|secret| !secret.is_empty())
+        .ok_or_else(|| format!("missing environment variable {key}"))
+}
+
+fn blasto_crypto_mac(request: &BlastoCryptoRequest) -> Result<hmac::Hmac<sha2::Sha256>, String> {
+    use hmac::Mac;
+
+    let secret = blasto_crypto_secret(request.key_env)?;
+    let mut mac = hmac::Hmac::<sha2::Sha256>::new_from_slice(secret.as_bytes())
+        .map_err(|_| BLASTO_CRYPTO_FAILED)?;
+    mac.update(request.text.as_bytes());
+    Ok(mac)
+}
+
+fn blasto_crypto_cipher(key: &str) -> Result<aes_gcm::Aes256Gcm, String> {
+    use aes_gcm::KeyInit;
+    use base64::engine::general_purpose::STANDARD;
+    use base64::Engine;
+
+    let secret = blasto_crypto_secret(key)?;
+    let bytes = if secret.len() == 64 {
+        hex::decode(&secret).ok()
+    } else {
+        STANDARD.decode(&secret).ok()
+    };
+    // Any length except 32 bytes fails here.
+    bytes
+        .and_then(|bytes| aes_gcm::Aes256Gcm::new_from_slice(&bytes).ok())
+        .ok_or_else(|| {
+            format!("environment variable {key} must hold a 32-byte key in base64 or hex")
+        })
+}
+
+// The result is base64 of a new 12-byte nonce, the encrypted text and its tag.
+fn blasto_crypto_seal(request: &BlastoCryptoRequest) -> Result<String, String> {
+    use aes_gcm::aead::Aead;
+    use base64::engine::general_purpose::STANDARD;
+    use base64::Engine;
+
+    let cipher = blasto_crypto_cipher(request.key_env)?;
+    let mut nonce = [0u8; 12];
+    blasto_crypto_fill(&mut nonce)?;
+    let sealed = cipher
+        .encrypt((&nonce).into(), request.text.as_bytes())
+        .map_err(|_| BLASTO_CRYPTO_FAILED)?;
+    Ok(STANDARD.encode([&nonce[..], &sealed].concat()))
+}
+
+fn blasto_crypto_open(request: &BlastoCryptoRequest) -> Result<String, String> {
+    use aes_gcm::aead::Aead;
+    use base64::engine::general_purpose::STANDARD;
+    use base64::Engine;
+
+    let cipher = blasto_crypto_cipher(request.key_env)?;
+    let bytes = STANDARD
+        .decode(&request.text)
+        .map_err(|_| BLASTO_CRYPTO_UNREADABLE)?;
+    let (nonce, sealed) = bytes
+        .split_first_chunk::<12>()
+        .ok_or(BLASTO_CRYPTO_UNREADABLE)?;
+    let text = cipher
+        .decrypt(nonce.into(), sealed)
+        .map_err(|_| BLASTO_CRYPTO_UNREADABLE)?;
+    blasto_crypto_text(text)
+}
+
+// The result records Argon2id, its settings and a new salt beside the hash.
+fn blasto_crypto_new_password_hash(password: &[u8]) -> Result<String, String> {
+    use argon2::password_hash::{PasswordHasher, SaltString};
+
+    let mut salt = [0u8; 16];
+    blasto_crypto_fill(&mut salt)?;
+    let salt = SaltString::encode_b64(&salt).map_err(|_| BLASTO_CRYPTO_FAILED)?;
+    let hash = argon2::Argon2::default()
+        .hash_password(password, &salt)
+        .map_err(|_| BLASTO_CRYPTO_FAILED)?;
+    Ok(hash.to_string())
+}
+
+fn blasto_crypto_check_password(request: &BlastoCryptoRequest) -> Result<String, String> {
+    use argon2::password_hash::{Error, PasswordHash, PasswordVerifier};
+
+    let invalid = "use a password hash made by hashPassword";
+    let hash = PasswordHash::new(&request.expected).map_err(|_| invalid)?;
+    let params = argon2::Params::try_from(&hash).map_err(|_| invalid)?;
+    // The hash chooses how much memory and time to spend, so set a ceiling.
+    if params.m_cost() > 256 * 1024 || params.t_cost() > 16 || params.p_cost() > 16 {
+        return Err("the password hash needs too much memory or time to check".into());
+    }
+    match argon2::Argon2::default().verify_password(request.text.as_bytes(), &hash) {
+        Ok(()) => Ok("true".into()),
+        Err(Error::Password) => Ok("false".into()),
+        Err(_) => Err(invalid.into()),
+    }
+}
