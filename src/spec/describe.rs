@@ -17,11 +17,13 @@ Describe an app in plain words from its specs. This calls an AI model.
 
   blasto spec describe
   blasto spec describe spec
-  blasto spec describe spec/cart.json spec/shop.json
+  blasto spec describe spec/cart.blastospec spec/shop.blastospec
   blasto spec describe spec --language es --out description.txt
 
-Without a path it reads the spec folder here. A folder means every .json file
-directly inside it. The specs can be written in any language.
+Without a path it reads the spec folder here. A folder means every .blastospec
+file directly inside it. Files ending in .json still work. If a folder has both
+cart.blastospec and cart.json, only cart.blastospec is used.
+The specs can be written in any language.
 --language (or --lang) takes a name or code, such as Spanish or es. The
 default is English. --out saves to a new file and never replaces one.
 It uses your blasto connect ai choice. Without one, it uses Claude Code or
@@ -82,6 +84,11 @@ fn arguments(args: &[String]) -> Result<Request<'_>> {
     Ok(request)
 }
 
+fn has_extension(path: &Path, extension: &str) -> bool {
+    path.extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case(extension))
+}
+
 fn spec_files(paths: &[&str]) -> Result<Vec<PathBuf>> {
     if paths.is_empty() {
         require(
@@ -105,18 +112,23 @@ fn spec_files(paths: &[&str]) -> Result<Vec<PathBuf>> {
             // Skip links so a folder cannot pull in files from somewhere else.
             let regular = entry.file_type().map_err(unreadable)?.is_file();
             let file = entry.path();
-            if regular
-                && file
-                    .extension()
-                    .is_some_and(|ext| ext.eq_ignore_ascii_case("json"))
-            {
+            if regular && (has_extension(&file, "blastospec") || has_extension(&file, "json")) {
                 found.push(file);
             }
         }
         require(
             !found.is_empty(),
-            format!("There are no .json spec files directly inside {path}."),
+            format!("There are no .blastospec or .json spec files directly inside {path}."),
         )?;
+        // During a rename both files can exist. Describe that spec only once.
+        let renamed: Vec<_> = found
+            .iter()
+            .filter(|file| has_extension(file, "blastospec"))
+            .map(|file| file.with_extension(""))
+            .collect();
+        found.retain(|file| {
+            has_extension(file, "blastospec") || !renamed.contains(&file.with_extension(""))
+        });
         found.sort();
         files.append(&mut found);
     }

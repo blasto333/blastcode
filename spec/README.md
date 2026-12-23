@@ -53,12 +53,12 @@ Expect a few short paragraphs about what the app is for, what people can do and 
 | --- | --- |
 | Read the `spec` folder here | `blasto spec describe` |
 | Read another folder | `blasto spec describe my-specs` |
-| Read only some files | `blasto spec describe spec/room.json spec/cart.json` |
+| Read only some files | `blasto spec describe spec/room.blastospec spec/cart.blastospec` |
 | Write in Spanish | Add `--language es` or `--language Spanish` |
 | Save to a new file | Add `--out description.txt` |
 | Choose the AI yourself | Add `--ai claude`, `--ai codex` or `--ai saved` |
 
-A folder means every `.json` file directly inside it. Folders within it and links are skipped, so name them yourself if you need them. The files can use any fields, as long as they are valid JSON and no larger than 512 KiB together.
+A folder means every `.blastospec` file directly inside it. Files ending in `.json` still work. If a folder has both `room.blastospec` and `room.json`, only `room.blastospec` is read. Folders within it and links are skipped, so name them yourself if you need them. Both kinds of file contain JSON. They can use any fields, as long as they are valid JSON and no larger than 512 KiB together.
 
 Your specs can be written in any language. Without `--language` the description is in English. `--lang` is a shorter name for the same option. Spanish descriptions are asked to use the formal "usted".
 

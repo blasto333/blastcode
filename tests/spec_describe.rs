@@ -160,6 +160,40 @@ fn files_can_be_named_one_by_one() {
 }
 
 #[test]
+fn a_folder_reads_blastospec_files_and_prefers_them_over_json() {
+    let work = Work::new();
+    work.program("claude", ANSWER);
+    let sent = |args: &[&str], names: &str| {
+        let out = work.describe(args);
+        assert!(out.status.success(), "{args:?}: {out:?}");
+        assert_eq!(
+            String::from_utf8(out.stderr).unwrap(),
+            format!("Sending to Claude Code: {names}\n")
+        );
+        work.read("bin/claude.request")
+    };
+    fs::create_dir_all(work.0.join("new/inner.blastospec")).unwrap();
+    work.write("new/room.blastospec", r#"{"rule":"new room"}"#);
+    work.write("new/SHOP.BlastoSpec", r#"{"rule":"shop"}"#);
+    let link = work.0.join("new/link.blastospec");
+    std::os::unix::fs::symlink(work.0.join("spec/service.json"), link).unwrap();
+    // Only .blastospec files. The folder and the link are skipped.
+    sent(&["new"], "SHOP.BlastoSpec, room.blastospec");
+    // Mixed files. A .json file with another name is still included.
+    work.write("new/cart.JSON", r#"{"rule":"cart"}"#);
+    sent(&["new"], "SHOP.BlastoSpec, cart.JSON, room.blastospec");
+    // The same spec under both names is described once.
+    work.write("new/room.json", r#"{"rule":"old room"}"#);
+    let text = sent(&["new"], "SHOP.BlastoSpec, cart.JSON, room.blastospec");
+    assert!(text.contains("new room") && !text.contains("old room"));
+    // A file you name yourself is always used.
+    let text = sent(&["new/room.blastospec"], "room.blastospec");
+    assert!(text.contains("new room") && !text.contains("shop"));
+    let text = sent(&["new/room.json"], "room.json");
+    assert!(text.contains("old room"));
+}
+
+#[test]
 fn the_output_language_is_requested_and_spanish_is_formal() {
     let work = Work::new();
     work.program("claude", ANSWER);
@@ -247,7 +281,7 @@ fn mistakes_are_explained_before_any_model_call() {
     work.write("large.json", &format!("\"{}\"", "a".repeat(512 * 1024)));
     let cases: [(&[&str], &str); 10] = [
         (&["missing"], "Cannot open missing"),
-        (&["empty"], "no .json spec files"),
+        (&["empty"], "no .blastospec or .json spec files"),
         (&["bad.json"], "bad.json is not valid JSON"),
         (&["binary.json"], "UTF-8"),
         (&["large.json"], "512 KiB"),
