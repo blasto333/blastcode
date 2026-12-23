@@ -1,0 +1,47 @@
+interface DayDifference { valid: boolean; days: i32; }
+
+// Valid dates have positive day numbers. Zero signals an invalid date.
+function dayNumber(year: i32, month: i32, day: i32): i32 {
+    if (year < 1 || year > 9999 || month < 1 || month > 12 || day < 1) {
+        return 0;
+    }
+    const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+    const shortMonth = month === 4 || month === 6 || month === 9 || month === 11;
+    const lastDay = month === 2 ? (leap ? 29 : 28) : (shortMonth ? 30 : 31);
+    if (day > lastDay) {
+        return 0;
+    }
+
+    // Start the year in March so leap days fall at the end.
+    // From March, each five-month block has 153 days.
+    const y = month <= 2 ? year - 1 : year;
+    const m = month <= 2 ? month + 9 : month - 3;
+    const priorYears = 365 * y + y / 4 - y / 100 + y / 400;
+    return priorYears + (153 * m + 2) / 5 + day;
+}
+
+/// Signed Gregorian days from start to end, for years 1 through 9999.
+/// Read days only when valid is true.
+function daysBetween(
+    startYear: i32, startMonth: i32, startDay: i32,
+    endYear: i32, endMonth: i32, endDay: i32
+): DayDifference {
+    const start = dayNumber(startYear, startMonth, startDay);
+    const end = dayNumber(endYear, endMonth, endDay);
+    if (start === 0 || end === 0) {
+        return { valid: false, days: 0 };
+    }
+    return { valid: true, days: end - start };
+}
+
+// blasto run examples/job_115.blasto -- 2024 2 28 2024 3 1
+function main(
+    startYear: i32, startMonth: i32, startDay: i32,
+    endYear: i32, endMonth: i32, endDay: i32
+): void {
+    const result = daysBetween(startYear, startMonth, startDay, endYear, endMonth, endDay);
+    if (!result.valid) {
+        fail("Invalid date. Use Gregorian dates with years 1 through 9999.");
+    }
+    console.log(result.days);
+}
