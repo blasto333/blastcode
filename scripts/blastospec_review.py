@@ -72,9 +72,12 @@ def create_pull(provider, repo, token, base, body):
 
 
 def detect(remote):
-    if "bitbucket.org" in remote:
+    from urllib.parse import urlsplit
+    url = remote.replace(":", "/", 1) if remote.startswith("git@") else remote
+    host = (urlsplit(url if "://" in url else "ssh://" + url).hostname or "").lower()
+    if host == "bitbucket.org":
         return "bitbucket"
-    if "origin." in remote:
+    if host in ("origin.cursor.com", "origin.grok.com"):
         return "origin"
     return "github"
 
