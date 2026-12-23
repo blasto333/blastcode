@@ -5,7 +5,7 @@
 //! Cargo project and Worker adapter all read this registry.
 use crate::backend::{self, Failure, Scratch};
 use crate::frontend::Translation;
-use crate::Options;
+use crate::{interop, Options};
 use std::fs;
 use std::path::PathBuf;
 
@@ -31,7 +31,7 @@ pub(crate) const RUNTIME: &str = include_str!("runtime.rs.template");
 const WORKER_BRIDGE: &str = include_str!("worker.rs.template");
 const WORKER_HOST: &str = include_str!("worker.mjs.template");
 const PROGRAM: &str = "program";
-const MANIFEST: &str = include_str!("program.toml.template");
+pub(crate) const MANIFEST: &str = include_str!("program.toml.template");
 
 pub(crate) struct Module {
     /// The part of the import path after `blasto:`.
@@ -315,8 +315,10 @@ pub(crate) fn compile(
     let dir = &scratch.0;
     fs::create_dir(dir.join("src"))?;
     fs::write(dir.join("src/main.rs"), &code.rust)?;
-    fs::write(dir.join("Cargo.toml"), manifest(MANIFEST, &modules))?;
-    backend::cargo_build(dir, PROGRAM, false, opt.release)
+    let text = interop::manifest(&manifest(MANIFEST, &modules), &code.interop.crates);
+    fs::write(dir.join("Cargo.toml"), text)?;
+    let link = interop::link_args(&interop::libraries(code, opt)?);
+    backend::cargo_build(dir, PROGRAM, false, opt.release, &link)
 }
 
 #[cfg(test)]

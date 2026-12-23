@@ -14,6 +14,8 @@ import { get, post } from "blasto:http";
 
 The path starts with `blasto:`. The module comes with the compiler, so there is no package to install by hand. Each file imports the names it uses. Some modules share a name, such as `get`. Import those in separate files.
 
+Need something that is not in the list below? You can also [use a Rust crate or write a little Rust](rust-interop.md).
+
 ## Choose a module
 
 | Module | What it does | Native programs and servers | Cloudflare Workers |

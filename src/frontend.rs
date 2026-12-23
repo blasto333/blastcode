@@ -1,5 +1,6 @@
 //! Recursive-descent parser and safe Rust emitter for TypeScript-style Blasto.
 //! Only identifiers and unsigned decimal digits are copied from the input.
+//! A `rust { ... }` block is the one exception. rustc checks it as safe Rust.
 //! Only void functions may print or call other void functions. Rust checks value types.
 
 mod edits;
@@ -13,6 +14,7 @@ use imports::Layout;
 pub(crate) use imports::{imports, translate_map, translate_project, Import};
 mod loops;
 mod records;
+mod rust;
 mod statements;
 mod stdlib;
 mod test_ranges;
@@ -118,6 +120,8 @@ pub struct Translation {
     pub parallel_at: Option<(usize, usize)>,
     /// Standard library modules this program calls, except in test builds.
     pub(crate) stdlib: Option<crate::stdlib::Usage>,
+    /// Rust crates, prebuilt libraries and Rust blocks in this program.
+    pub(crate) interop: crate::interop::Usage,
     pub has_mutation: bool,
     pub has_list_params: bool,
     pub reads_stdin: bool,
@@ -132,7 +136,7 @@ impl Translation {
         self.slice_sites.get(&generated)?.get(&column).copied()
     }
 
-    pub(crate) fn emit(&mut self, line: usize, mut text: &str) {
+    pub(crate) fn emit(&mut self, mut line: usize, mut text: &str) {
         debug_assert!(!text.contains('\n'));
         // Source markers travel with expressions through nesting and reordering.
         // String literals are escaped, so source text cannot supply a raw NUL.
@@ -143,6 +147,15 @@ impl Translation {
             let start = column;
             column += prefix.chars().count();
             let (site, rest) = marked.split_once('\0').expect("end of source marker");
+            if let Some(origin) = site.strip_prefix(';') {
+                // The next line of a Rust block comes from its own source line.
+                self.rust.push('\n');
+                self.lines.push(line);
+                line = origin.parse().expect("source line");
+                column = 1;
+                text = rest;
+                continue;
+            }
             let (function, site) = match site.strip_prefix('!') {
                 Some(site) => {
                     let (index, site) = site.split_once(':').expect("operator function");
@@ -184,7 +197,7 @@ impl Translation {
         self.lines.push(line);
     }
 
-    fn install_operator_hook(&mut self, has_stdlib: bool) {
+    fn install_operator_hook(&mut self, has_stdlib: bool, has_rust: bool) {
         if self.operator_sites.is_empty() {
             return;
         }
@@ -205,18 +218,17 @@ impl Translation {
             self.emit(1, &format!("    {:?},", self.functions[i].name));
         }
         self.emit(1, "];");
-        let hook = include_str!("operator.rs.template");
-        if has_stdlib {
-            let std_arm = "            Some(problem) if problem.starts_with(\"blasto:\") => problem,\n            Some(\"attempt to add with overflow\")";
-            let hook = hook.replacen(
-                "            Some(\"attempt to add with overflow\")",
-                std_arm,
-                1,
-            );
-            self.runtime(&hook);
-        } else {
-            self.runtime(hook);
+        let mut hook = include_str!("operator.rs.template").to_owned();
+        for (used, prefix) in [(has_stdlib, "blasto:"), (has_rust, "rust:")] {
+            if used {
+                let next = "            Some(\"attempt to add with overflow\")";
+                let arm = format!(
+                    "            Some(problem) if problem.starts_with({prefix:?}) => problem,\n{next}"
+                );
+                hook = hook.replacen(next, &arm, 1);
+            }
         }
+        self.runtime(&hook);
     }
 }
 
@@ -465,6 +477,7 @@ fn generate_with_text(
     };
     output.runtime("#![forbid(unsafe_code)]");
     output.runtime("#![allow(dead_code, unused_variables, unused_parens, non_snake_case)]");
+    Parser::rust_imports(layout.files, &mut output)?;
     let mut comparisons = Vec::new();
     let mut remaining = test_ranges::CASE_BUDGET;
     let mut units = layout.files.iter();
@@ -482,6 +495,10 @@ fn generate_with_text(
         }
         if parser.at_word("import") {
             return parser.error("put local imports first and use a command that supports modules");
+        }
+        if parser.at_rust_block() {
+            parser.rust_items(&mut output)?;
+            continue;
         }
         let line = parser.line();
         if parser.at_word("interface") || parser.starts_exported_interface() {
@@ -695,6 +712,10 @@ fn generate_with_text(
     {
         output.runtime(include_str!("lists.rs.template"));
     }
+    output.interop.block_at = parser.rust_at;
+    if parser.rust_at.is_some() {
+        output.runtime("fn blasto_rust_value<T: BlastoItem>(value: T) -> T { value }");
+    }
     // Keep tests in their own scope. In ordinary builds rustc checks the
     // comparisons in an uncalled function, with no reporting code.
     let run_tests = matches!(mode, Mode::Tests { .. });
@@ -768,7 +789,7 @@ fn generate_with_text(
         });
         output.runtime(include_str!("ranges.rs.template"));
     }
-    output.install_operator_hook(!parser.std_at.is_empty());
+    output.install_operator_hook(!parser.std_at.is_empty(), parser.rust_calls);
     // Keep this last. A host swaps the end of the file for its own transport.
     parser.emit_std(&mut output);
     if mode == Mode::Edits {
@@ -976,6 +997,10 @@ struct Parser<'a> {
     std_result: Option<String>,
     // The last guarded read was such a call and carries a reason on failure.
     std_guard: bool,
+    // The first Rust block, for target diagnostics.
+    rust_at: Option<(usize, usize)>,
+    // Whether the program calls a function from an imported crate.
+    rust_calls: bool,
     record_types: &'a [Record],
     discovered_signatures: Signatures,
     signatures: Option<&'a Signatures>,
@@ -1039,6 +1064,8 @@ impl<'a> Parser<'a> {
             std_at: Vec::new(),
             std_result: None,
             std_guard: false,
+            rust_at: None,
+            rust_calls: false,
             record_types: &[],
             discovered_signatures: HashMap::new(),
             signatures: None,
@@ -1388,6 +1415,11 @@ impl<'a> Parser<'a> {
         };
         if let Some((module, _)) = self.std_function(name) {
             return self.error(format!("`{name}` is already imported from `{module:?}`"));
+        }
+        let first = name.split('.').next().unwrap_or(name);
+        if let Some(import) = self.rust_import(first) {
+            let path = &import.path;
+            return self.error(format!("`{first}` is already imported from `{path}`"));
         }
         if !self.declared.insert(name) {
             return self.error(format!("duplicate function `{name}`"));

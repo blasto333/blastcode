@@ -1,5 +1,5 @@
 //! Branch-local bindings for a checked operation.
-use super::{expressions::Guard, Parsed, Parser};
+use super::{expressions::Guard, rust_type, Parsed, Parser};
 
 // Match the result of a JSON read or a library call once. The value and the
 // failure reason live in separate arms. Other checks carry no failure value.
@@ -43,7 +43,17 @@ impl Parser<'_> {
                 self.guarded_list(item, depth)?
             } else {
                 self.expect("=")?;
-                if item == "str" && self.at_std_call() {
+                if self.at_rust_call() {
+                    let (read, reason) = self.guarded_lookup(depth)?;
+                    if reason {
+                        // Let rustc compare the written type with the result.
+                        let ty = rust_type(item, true);
+                        let typed = format!("let blasto_rust: Result<{ty}, String> = {read};");
+                        (format!("({{ {typed} blasto_rust }})"), true)
+                    } else {
+                        (read, false)
+                    }
+                } else if item == "str" && self.at_std_call() {
                     self.guarded_lookup(depth)?
                 } else {
                     (self.json_record(item, depth, true)?, true)

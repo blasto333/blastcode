@@ -73,10 +73,11 @@ The last command prints `375`. The route `GET /apples?bags=3` returns `{"cents":
 [A second command](https://github.com/blastoinc/blasto/tree/main/examples/market#add-up-saved-orders) reads one order per line and imports the same `Order` and `subtotal`. Three bags at 125 cents each and two at 50 cents each add up to `475`. The command prints a total only after checking every nonblank line.
 
 - Keep `main`, tests, routes and `void` functions in the entry file. A library can contain imports, interfaces and functions that return values. Blasto checks every file it loads.
-- Put imports before declarations. In each file, import each name you need once, directly from the file that exports it. Include interfaces used in parameter and return types and any that Blasto infers from objects. Use plain names without aliases or wildcards. An optional comma can follow the last name.
+- Put imports before declarations. In each file, import each name you need once, directly from the file that exports it. Include interfaces used in parameter and return types and any that Blasto infers from objects. Use plain names without aliases or wildcards. Only a `rust:` path accepts `* as name`. An optional comma can follow the last name.
 - In the source preview, use a `blasto:` path such as `"blasto:http"` to import from the [standard library](stdlib.md). These modules come with the compiler. They need no extra file and do not count toward the file limit.
+- In the source preview, use a `rust:` path such as `"rust:slug@0.1"` to import from a Rust crate. See [Use Rust with Blasto](rust-interop.md).
 - Give each helper and interface a unique name across the program, even for private declarations. Two files can import the same library. An import chain cannot lead back to a file already in that chain.
-- Use a double-quoted path such as `"./shop/prices.blasto"`. Start from the importing file's folder and stay there or in a subfolder. Use ASCII letters, digits, `_` and `-` in folder names and in the name before `.blasto`. Match the spelling and case exactly. Avoid reserved device names. Parent paths, symbolic links, packages and downloads are unsupported.
+- Use a double-quoted path such as `"./shop/prices.blasto"`. Start from the importing file's folder and stay there or in a subfolder. Use ASCII letters, digits, `_` and `-` in folder names and in the name before `.blasto`. Match the spelling and case exactly. Avoid reserved device names. Parent paths, symbolic links and web addresses are unsupported.
 - A program with imports can have up to 32 files including the entry file. Together they can use up to 1 MiB of UTF-8 text, counting a newline between files.
 
 Use the entry file for `doc`, `build`, `serve` and the Worker check with `doctor`. Try `target/release/blasto map examples/market --find subtotal --json` to locate the calculation. Keep prompt generation, automated repairs and live hotfixes to single-file programs.
@@ -1934,7 +1935,7 @@ Apple, Pear, Plum
 
 The result of string `+`, `JSON.stringify`, `.join()`, `.slice()`, `.repeat()`, `.replaceAll()`, `html.escape` or `html.template` may contain up to 1 MiB of UTF-8 text per call. Exceeding that limit stops the calculation. This does not limit total program memory.
 
-A dotted call like `cart.total(2)` selects a built-in function or a helper in the same file. A field like `tea.price` reads a value without calling a function. Neither form loads arbitrary Rust packages, fetches software or grants file or network access.
+A dotted call like `cart.total(2)` selects a built-in function or a helper in the same file. A field like `tea.price` reads a value without calling a function. Neither form fetches software or grants file or network access by itself. Only an import with a `rust:` path adds a Rust crate.
 
 ## Compact grammar
 
@@ -1942,11 +1943,15 @@ A dotted call like `cart.total(2)` selects a built-in function or a helper in th
 
 ```text
 file    = { import } (entry | library)
-import  = "import" "{" name { "," name } [ "," ] "}" "from" (local_path | library_path) ";"
+import  = "import" "{" name { "," name } [ "," ] "}" "from" (local_path | library_path | rust_path) ";"
+        | "import" "*" "as" name "from" rust_path ";"
 local_path = ? double-quoted relative path starting with ./ and ending in .blasto ?
 library_path = ? "blasto:http", "blasto:sql", "blasto:mongodb", "blasto:redis", "blasto:memcached" or "blasto:crypto" in double quotes ?
-entry   = { interface | helper | test } main { interface | helper | test }
-library = (interface | calculation) { interface | calculation }
+rust_path = ? double-quoted rust:crate, rust:crate@version, either one with ?features=a,b or rust:dylib:library ?
+rust_code = ? safe Rust with balanced braces, not counting braces in Rust strings, characters and comments ?
+rust_block = "rust" "{" rust_code "}"
+entry   = { interface | helper | test | rust_block [ ";" ] } main { interface | helper | test | rust_block [ ";" ] }
+library = { rust_block [ ";" ] } (interface | calculation) { interface | calculation | rust_block [ ";" ] }
 name    = (letter | "_") { letter | digit | "_" }
 letter  = uppercase | ? ASCII lowercase letter ?
 uppercase = ? ASCII uppercase letter ?
@@ -1977,10 +1982,10 @@ integer_type = "u8" | "u16" | "u32" | "u64" | "i8" | "i16" | "i32" | "i64"
 conversion = integer_type | "checked_u8" | "checked_u16" | "checked_u32" | "checked_u64"
            | "checked_i8" | "checked_i16" | "checked_i32" | "checked_i64"
 block   = "{" { statement } "}"
-statement = binding ";" | action
+statement = binding ";" | action | rust_block [ ";" ]
 action  = (assign | call | print | fail | "break" | "continue" | "return" [ expr ]) ";"
         | branch | loop
-body    = block | action
+body    = block | action | rust_block [ ";" ]
 binding = declaration name [ ":" item [ "[" "]" ] ] "=" expr | json_guard
 declaration = "const" | "let"
 assign  = update | name "[" expr "]" "=" expr
@@ -2034,6 +2039,7 @@ list    = "[" [ expr { "," expr } [ "," ] ] "]"
 call    = helper_name args
 primary = decimal | string | template | "true" | "false" | name | list | "(" expr ")"
         | object | call | conversion "(" expr ")"
+        | rust_block | "rust" "(" item ")" "{" rust_code "}"
 ```
 
 The compiler also checks types, scope and limits. A name in a test range must be the range variable. Only the entry file has a `main`. Use a typed list binding for `.split()`. Give `JSON.parse` a list type or, in the source preview after 0.5.0, an interface for one object. A guarded read or update needs a final `else`. Use `??` immediately after an index, `.at()`, `.charAt()`, `.find()` or `.findLast()`. The grammar includes the source previews `at` and `slice` on lists, `some`, `every`, `find`, `findLast`, `toString`, `import`, `export` and lower limits on GET inputs. A counted loop updates its own counter. Route names and response fields need double quotes.
@@ -2042,4 +2048,4 @@ The compiler also checks types, scope and limits. A name in a test range must be
 
 Read the exit status and JSON from `check`. Success returns `{"ok":true}`. For errors, `line` and `column` start at one. An unknown location is `null`. The [compiler error guide](https://blasto.dev/docs/#reading-json) explains how to read locations and suggested edits.
 
-The parser limits each expression to 256 atoms and 64 nesting levels. Split complex expressions with `const`. Use checked conversions for numbers and `console.log` for output. The argument to `html.template` must be a string literal. Only this function fills in placeholders. Only the [generation command](https://blasto.dev/docs/generation.md) accepts a missing `?body` expression. This subset has no floats or package calls.
+The parser limits each expression to 256 atoms and 64 nesting levels. Split complex expressions with `const`. Use checked conversions for numbers and `console.log` for output. The argument to `html.template` must be a string literal. Only this function fills in placeholders. Only the [generation command](https://blasto.dev/docs/generation.md) accepts a missing `?body` expression. This subset has no floats. Only a Rust block can use them.

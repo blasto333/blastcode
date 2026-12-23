@@ -232,6 +232,12 @@ pub(crate) fn require_expression_scope(code: &Translation) -> Result<(), Failure
             "expression edits do not support files that read standard input",
         ));
     }
+    if code.interop.block_at.is_some() || !code.interop.crates.is_empty() {
+        return Err(Failure::new(
+            "scope",
+            "expression edits do not support files with Rust blocks or crates",
+        ));
+    }
     if code.has_loops || code.has_mutation {
         return Err(Failure::new(
             "scope",
