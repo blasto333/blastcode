@@ -54,8 +54,10 @@ fn header_name(name: &str) -> bool {
 fn env_name(name: &str) -> bool {
     let allowed = |b: u8| b == b'_' || b.is_ascii_uppercase() || b.is_ascii_digit();
     let digit = name.starts_with(|c: char| c.is_ascii_digit());
-    // An AWS access key ID also uses only capital letters and digits.
-    let key = name.len() == 20 && (name.starts_with("AKIA") || name.starts_with("ASIA"));
+    // An access key ID from AWS or DigitalOcean also uses only capital letters
+    // and digits.
+    let starts = ["AKIA", "ASIA", "DO00", "DO80"];
+    let key = name.len() == 20 && starts.iter().any(|start| name.starts_with(start));
     !name.is_empty() && name.len() <= 128 && !digit && !key && name.bytes().all(allowed)
 }
 
@@ -215,8 +217,14 @@ impl<'a> Parser<'a> {
             }
             seen.push(name);
             self.expect(":")?;
+            let only = option.kind.only();
+            if !only.is_empty() && !only.contains(&function.name) {
+                self.rest = start;
+                let only: Vec<_> = only.iter().map(|name| format!("`{name}`")).collect();
+                return self.error(format!("use `{name}` only with {}", only.join(", ")));
+            }
             let value = match option.kind {
-                OptionKind::Env => {
+                OptionKind::Env | OptionKind::EnvFor(_) => {
                     if name == "bearerEnv" {
                         self.std_header_name("Authorization".into(), start, &mut headers)?;
                     }
@@ -231,10 +239,7 @@ impl<'a> Parser<'a> {
                 OptionKind::Headers => self.std_headers(false, &mut headers, depth)?,
                 OptionKind::HeadersEnv => self.std_headers(true, &mut headers, depth)?,
                 OptionKind::Name { dash } => format!("Some({:?})", self.std_name(dash)?),
-                OptionKind::Seconds { only } if function.name != only => {
-                    self.rest = start;
-                    return self.error(format!("use `{name}` only with `{only}`"));
-                }
+                OptionKind::BindingFor(_) => format!("Some({:?})", self.std_name(false)?),
                 OptionKind::Seconds { .. } => format!("Some({})", self.expression(depth + 1)?),
             };
             fields.push_str(&format!("{}: {value}, ", option.rust));
@@ -884,6 +889,19 @@ mod tests {
         project(&source, "")
     }
 
+    fn provider(module: &str, call: &str) -> Result<Translation, Failure> {
+        let names = match module {
+            "azure" => "blobGet, blobPut, blobDelete, queueSend, getSecret",
+            "digitalocean" => "spacesGet, spacesPut, spacesDelete, apiGet, apiPost, apiDelete",
+            _ => "r2Get, r2Put, r2Delete, kvGet, kvPut, kvDelete, apiGet, apiPost",
+        };
+        let source = format!(
+            "import {{ {names} }} from \"blasto:{module}\";\n\
+             function main(name: string, text: string): void {{ console.log({call}); }}"
+        );
+        project(&source, "")
+    }
+
     #[test]
     fn each_storage_function_becomes_one_checked_call() {
         for (module, call, rust) in [
@@ -902,6 +920,36 @@ mod tests {
             ("gdrive", "listFiles(name)", "list_files"),
         ] {
             let code = storage(module, call).unwrap();
+            let start = format!("\"blasto:{module}\", blasto_{module}_{rust}(");
+            assert_eq!(code.rust.matches(&start).count(), 1, "{call}");
+            assert_eq!(code.stdlib.unwrap().at[0].0, 2);
+        }
+    }
+
+    #[test]
+    fn each_provider_function_becomes_one_checked_call() {
+        for (module, call, rust) in [
+            ("azure", "blobGet(name, text)", "blob_get"),
+            ("azure", "blobPut(name, text, \"Tea\")", "blob_put"),
+            ("azure", "blobDelete(name, text)", "blob_delete"),
+            ("azure", "queueSend(name, text)", "queue_send"),
+            ("azure", "getSecret(name)", "get_secret"),
+            ("digitalocean", "spacesGet(name, text)", "spaces_get"),
+            ("digitalocean", "spacesPut(name, text, text)", "spaces_put"),
+            ("digitalocean", "spacesDelete(name, text)", "spaces_delete"),
+            ("digitalocean", "apiGet(name)", "api_get"),
+            ("digitalocean", "apiPost(name, text)", "api_post"),
+            ("digitalocean", "apiDelete(name)", "api_delete"),
+            ("cloudflare", "r2Get(name)", "r2_get"),
+            ("cloudflare", "r2Put(name, text)", "r2_put"),
+            ("cloudflare", "r2Delete(name)", "r2_delete"),
+            ("cloudflare", "kvGet(name)", "kv_get"),
+            ("cloudflare", "kvPut(name, text)", "kv_put"),
+            ("cloudflare", "kvDelete(name)", "kv_delete"),
+            ("cloudflare", "apiGet(name)", "api_get"),
+            ("cloudflare", "apiPost(name, text)", "api_post"),
+        ] {
+            let code = provider(module, call).unwrap();
             let start = format!("\"blasto:{module}\", blasto_{module}_{rust}(");
             assert_eq!(code.rust.matches(&start).count(), 1, "{call}");
             assert_eq!(code.stdlib.unwrap().at[0].0, 2);
@@ -1002,6 +1050,118 @@ mod tests {
         let source = "import { purge } from \"blasto:bunny\";\nfunction main(): void {}";
         let error = project(source, "").unwrap_err();
         assert!(error.message().contains("Use `purgeCache`"));
+    }
+
+    #[test]
+    fn a_provider_option_works_only_where_it_has_a_use() {
+        for (module, call, rust) in [
+            (
+                "azure",
+                "queueSend(name, text, { accountEnv: \"CAFE_ACCOUNT\" })",
+                "account_env: Some(\"CAFE_ACCOUNT\")",
+            ),
+            (
+                "azure",
+                "getSecret(name, { vaultUrlEnv: \"CAFE_VAULT\" })",
+                "vault_url_env: Some(\"CAFE_VAULT\")",
+            ),
+            (
+                "digitalocean",
+                "spacesGet(name, text, { regionEnv: \"CAFE_REGION\" })",
+                "region_env: Some(\"CAFE_REGION\")",
+            ),
+            (
+                "digitalocean",
+                "apiGet(name, { tokenEnv: \"CAFE_TOKEN\" })",
+                "token_env: Some(\"CAFE_TOKEN\")",
+            ),
+            (
+                "cloudflare",
+                "r2Get(name, { bucketEnv: \"CAFE_BUCKET\", binding: \"MENU\" })",
+                "bucket_env: Some(\"CAFE_BUCKET\"), binding: Some(\"MENU\")",
+            ),
+            (
+                "cloudflare",
+                "kvGet(name, { namespaceEnv: \"CAFE_KV\", accountIdEnv: \"CAFE_ID\" })",
+                "namespace_env: Some(\"CAFE_KV\"), account_id_env: Some(\"CAFE_ID\")",
+            ),
+        ] {
+            let code = provider(module, call).unwrap().rust;
+            assert!(code.contains(rust), "{call}");
+        }
+        for (module, call, problem) in [
+            (
+                "azure",
+                "getSecret(name, { accountEnv: \"CAFE_ACCOUNT\" })",
+                "use `accountEnv` only with `blobGet`, `blobPut`, `blobDelete`, `queueSend`",
+            ),
+            (
+                "azure",
+                "blobGet(name, text, { vaultUrlEnv: \"CAFE_VAULT\" })",
+                "use `vaultUrlEnv` only with `getSecret`",
+            ),
+            (
+                "digitalocean",
+                "apiGet(name, { regionEnv: \"CAFE_REGION\" })",
+                "use `regionEnv` only with `spacesGet`, `spacesPut`, `spacesDelete`",
+            ),
+            (
+                "cloudflare",
+                "kvGet(name, { bucketEnv: \"CAFE_BUCKET\" })",
+                "use `bucketEnv` only with `r2Get`, `r2Put`, `r2Delete`",
+            ),
+            (
+                "cloudflare",
+                "r2Get(name, { tokenEnv: \"CAFE_TOKEN\" })",
+                "use `tokenEnv` only with `kvGet`",
+            ),
+            (
+                "cloudflare",
+                "apiGet(name, { binding: \"MENU\" })",
+                "use `binding` only with `r2Get`",
+            ),
+            (
+                "cloudflare",
+                "r2Get(name, { binding: \"cafe-menu\" })",
+                "write a fixed name in quotes",
+            ),
+            (
+                "digitalocean",
+                "apiPost(name)",
+                "use `apiPost(path, bodyJson, { options })` from `blasto:digitalocean`",
+            ),
+        ] {
+            let error = provider(module, call).unwrap_err();
+            assert_eq!(error.line(), Some(2), "{call}");
+            assert!(error.message().contains(problem), "{}", error.message());
+        }
+    }
+
+    #[test]
+    fn provider_credentials_are_rejected_and_never_repeated() {
+        for (module, call) in [
+            ("azure", "getSecret(name, { vaultUrlEnv: \"sample-Key\" })"),
+            (
+                "azure",
+                "blobGet(name, text, { accountKey: \"sample-Key\" })",
+            ),
+            ("digitalocean", "apiGet(name, { tokenEnv: \"sample-Key\" })"),
+            ("digitalocean", "apiGet(name, { token: \"sample-Key\" })"),
+            (
+                "digitalocean",
+                "spacesGet(name, text, { regionEnv: \"DO00SAMPLEKEY1234567\" })",
+            ),
+            ("cloudflare", "apiGet(name, { tokenEnv: \"sample-Key\" })"),
+            ("cloudflare", "kvGet(name, { apiToken: \"sample-Key\" })"),
+            ("cloudflare", "r2Get(name, { binding: \"sample-Key\" })"),
+        ] {
+            let error = provider(module, call).unwrap_err();
+            let text = error.message();
+            let known = text.contains("environment variable") || text.contains("unknown option");
+            assert!(known, "{text}");
+            assert!(!text.contains("sample-Key"), "{call}");
+            assert!(!text.contains("SAMPLEKEY"), "{call}");
+        }
     }
 
     fn core(module: &str, call: &str) -> Result<Translation, Failure> {

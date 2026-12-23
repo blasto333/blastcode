@@ -26,7 +26,7 @@ To read a database, add `import { query } from "blasto:sql";` and call `query(sq
 
 To save text and use it again, add `import { get, set } from "blasto:redis";`. See [Redis](language/redis.md) and [Memcached](language/memcached.md).
 
-To use files, messages or secrets in the cloud, add `import { s3Get } from "blasto:aws";` or `import { storageGet } from "blasto:gcp";`. See [AWS](language/aws.md) and [Google Cloud](language/gcp.md).
+To use files, messages or secrets in the cloud, add an import such as `import { s3Get } from "blasto:aws";`. See [AWS](language/aws.md), [Google Cloud](language/gcp.md), [Azure](language/azure.md), [DigitalOcean](language/digitalocean.md) and [Cloudflare](language/cloudflare.md).
 
 To keep text files online, add `import { getFile } from "blasto:bunny";`, `import { download } from "blasto:dropbox";` or `import { download } from "blasto:gdrive";`. See [Bunny Storage](language/bunny.md), [Dropbox](language/dropbox.md) and [Google Drive](language/gdrive.md).
 

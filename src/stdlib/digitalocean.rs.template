@@ -1,0 +1,181 @@
+// Check every request here before it is signed or sent. Reasons are fixed
+// text. They never repeat a name, a path, a value or a credential.
+const BLASTO_DIGITALOCEAN_LIMIT: usize = 1024 * 1024;
+
+#[derive(Default)]
+struct BlastoDigitaloceanOptions {
+    token_env: Option<&'static str>,
+    region_env: Option<&'static str>,
+}
+
+struct BlastoDigitaloceanRequest {
+    action: &'static str,
+    // A Spaces bucket or the path of an API call.
+    target: String,
+    // Empty for every action outside Spaces.
+    key: String,
+    // The text to save or the JSON to send. Empty for every other action.
+    body: String,
+    // The variable with the region for Spaces or the token for the API.
+    env: &'static str,
+}
+
+fn blasto_digitalocean_spaces_get(
+    bucket: String,
+    key: String,
+    options: BlastoDigitaloceanOptions,
+) -> Result<String, String> {
+    blasto_digitalocean_object("spacesGet", bucket, key, String::new(), options)
+}
+
+fn blasto_digitalocean_spaces_put(
+    bucket: String,
+    key: String,
+    body: String,
+    options: BlastoDigitaloceanOptions,
+) -> Result<String, String> {
+    blasto_digitalocean_object("spacesPut", bucket, key, body, options)
+}
+
+fn blasto_digitalocean_spaces_delete(
+    bucket: String,
+    key: String,
+    options: BlastoDigitaloceanOptions,
+) -> Result<String, String> {
+    blasto_digitalocean_object("spacesDelete", bucket, key, String::new(), options)
+}
+
+fn blasto_digitalocean_api_get(
+    path: String,
+    options: BlastoDigitaloceanOptions,
+) -> Result<String, String> {
+    blasto_digitalocean_api("apiGet", path, String::new(), options)
+}
+
+fn blasto_digitalocean_api_post(
+    path: String,
+    body_json: String,
+    options: BlastoDigitaloceanOptions,
+) -> Result<String, String> {
+    if !body_json.trim_start().starts_with(['{', '[']) {
+        return Err("write the body as JSON, starting with { or [".into());
+    }
+    blasto_digitalocean_api("apiPost", path, body_json, options)
+}
+
+fn blasto_digitalocean_api_delete(
+    path: String,
+    options: BlastoDigitaloceanOptions,
+) -> Result<String, String> {
+    blasto_digitalocean_api("apiDelete", path, String::new(), options)
+}
+
+fn blasto_digitalocean_object(
+    action: &'static str,
+    bucket: String,
+    key: String,
+    body: String,
+    options: BlastoDigitaloceanOptions,
+) -> Result<String, String> {
+    if !(3..=63).contains(&bucket.len())
+        || !blasto_digitalocean_label(&bucket)
+        || bucket.starts_with('-')
+        || bucket.ends_with('-')
+    {
+        return Err("use a bucket name of 3 to 63 small letters, digits and dashes".into());
+    }
+    if key.is_empty() || key.len() > 1024 || key.contains('\0') {
+        return Err("use a key of 1 to 1024 bytes".into());
+    }
+    if body.len() > BLASTO_DIGITALOCEAN_LIMIT {
+        return Err("the text exceeds 1 MiB".into());
+    }
+    blasto_digitalocean_transport(BlastoDigitaloceanRequest {
+        action,
+        target: bucket,
+        key,
+        body,
+        env: options.region_env.unwrap_or("DO_SPACES_REGION"),
+    })
+}
+
+fn blasto_digitalocean_api(
+    action: &'static str,
+    path: String,
+    body: String,
+    options: BlastoDigitaloceanOptions,
+) -> Result<String, String> {
+    if !blasto_digitalocean_path(&path) {
+        return Err("use a path that starts with /v2/, such as /v2/droplets".into());
+    }
+    if body.len() > BLASTO_DIGITALOCEAN_LIMIT {
+        return Err("the text exceeds 1 MiB".into());
+    }
+    blasto_digitalocean_transport(BlastoDigitaloceanRequest {
+        action,
+        target: path,
+        key: String::new(),
+        body,
+        env: options.token_env.unwrap_or("DIGITALOCEAN_TOKEN"),
+    })
+}
+
+// A bucket and a region become part of the address of a signed request.
+fn blasto_digitalocean_label(name: &str) -> bool {
+    let allowed = |b: u8| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-';
+    !name.is_empty() && name.len() <= 63 && name.bytes().all(allowed)
+}
+
+// Leave nothing that a URL parser could move to another place.
+fn blasto_digitalocean_path(path: &str) -> bool {
+    let plain = |b: u8| b.is_ascii_graphic() && !matches!(b, b'\\' | b'#');
+    let place = path.split('?').next().unwrap_or_default();
+    let dots = |part: &str| {
+        let part = part.to_ascii_lowercase().replace("%2e", ".");
+        part == "." || part == ".."
+    };
+    path.len() <= 4096
+        && path.bytes().all(plain)
+        && place.starts_with("/v2/")
+        && place.len() > 4
+        && !place.split('/').any(dots)
+}
+
+// Reasons for the DigitalOcean API.
+fn blasto_digitalocean_status(status: u16) -> String {
+    let reason = match status {
+        401 => "DigitalOcean refused the token",
+        403 => "this DigitalOcean token may not do that",
+        404 => "nothing was found at this path",
+        422 => "DigitalOcean could not use the values in this request",
+        429 => "too many DigitalOcean requests. Try again later",
+        _ => return format!("DigitalOcean rejected the request with HTTP {status}"),
+    };
+    reason.into()
+}
+
+// Reasons for Spaces. A code is safe to show. The message beside it can quote
+// names and values.
+fn blasto_digitalocean_code(code: Option<&str>) -> String {
+    let reason = match code.unwrap_or_default() {
+        "NoSuchKey" => "no object is saved under this key",
+        "NoSuchBucket" => "no bucket has this name in this region",
+        "AccessDenied" => "this Spaces key may not do that",
+        "InvalidAccessKeyId" | "SignatureDoesNotMatch" => "DigitalOcean refused the Spaces key",
+        code if !code.is_empty()
+            && code.len() <= 64
+            && code.bytes().all(|b| b.is_ascii_alphanumeric()) =>
+        {
+            return format!("DigitalOcean rejected the request with code {code}")
+        }
+        _ => "DigitalOcean rejected the request",
+    };
+    reason.into()
+}
+
+fn blasto_digitalocean_text(bytes: Vec<u8>) -> Result<String, String> {
+    if bytes.len() > BLASTO_DIGITALOCEAN_LIMIT {
+        return Err("the reply exceeds 1 MiB".into());
+    }
+    String::from_utf8(bytes).map_err(|_| "the reply is not UTF-8 text".into())
+}

@@ -1,0 +1,219 @@
+// The clients run on their own small runtime. Each call waits on its own
+// thread, away from the server's Tokio threads.
+fn blasto_digitalocean_transport(request: BlastoDigitaloceanRequest) -> Result<String, String> {
+    std::thread::spawn(move || blasto_digitalocean_exchange(request))
+        .join()
+        .unwrap_or_else(|_| Err("the DigitalOcean call failed".into()))
+}
+
+fn blasto_digitalocean_runtime() -> Option<&'static tokio::runtime::Runtime> {
+    static RUNTIME: std::sync::OnceLock<Option<tokio::runtime::Runtime>> =
+        std::sync::OnceLock::new();
+    RUNTIME
+        .get_or_init(|| {
+            tokio::runtime::Builder::new_multi_thread()
+                .worker_threads(1)
+                .enable_all()
+                .build()
+                .ok()
+        })
+        .as_ref()
+}
+
+fn blasto_digitalocean_exchange(request: BlastoDigitaloceanRequest) -> Result<String, String> {
+    let runtime =
+        blasto_digitalocean_runtime().ok_or("could not start the DigitalOcean client")?;
+    let limit = std::time::Duration::from_secs(__BLASTO_SECONDS__);
+    let call = async {
+        if request.action.starts_with("spaces") {
+            blasto_digitalocean_run(request).await
+        } else {
+            blasto_digitalocean_call(request).await
+        }
+    };
+    runtime
+        .block_on(async { tokio::time::timeout(limit, call).await })
+        .unwrap_or_else(|_| Err("DigitalOcean took too long to answer".into()))
+}
+
+fn blasto_digitalocean_env(key: &str) -> Result<String, String> {
+    std::env::var(key)
+        .ok()
+        .filter(|value| !value.is_empty())
+        .ok_or_else(|| format!("missing environment variable {key}"))
+}
+
+// Read only the DigitalOcean variables. The settings of an AWS account on the
+// same computer must not change where a request goes.
+fn blasto_digitalocean_client(key: &'static str) -> Result<aws_sdk_s3::Client, String> {
+    use aws_sdk_s3::config::{
+        BehaviorVersion, Credentials, Region, RequestChecksumCalculation,
+        ResponseChecksumValidation,
+    };
+    use aws_smithy_http_client::tls::{rustls_provider::CryptoMode, Provider};
+
+    // A saved client keeps its connections.
+    static CLIENTS: std::sync::Mutex<Vec<(&'static str, aws_sdk_s3::Client)>> =
+        std::sync::Mutex::new(Vec::new());
+    let saved = CLIENTS.lock().ok().and_then(|clients| {
+        let mut clients = clients.iter();
+        clients
+            .find(|(name, _)| *name == key)
+            .map(|(_, client)| client.clone())
+    });
+    if let Some(client) = saved {
+        return Ok(client);
+    }
+    let region = blasto_digitalocean_env(key)?;
+    if !blasto_digitalocean_label(&region) {
+        return Err(format!(
+            "environment variable {key} must hold a region such as nyc3"
+        ));
+    }
+    let id = blasto_digitalocean_env("DO_SPACES_KEY")?;
+    let secret = blasto_digitalocean_env("DO_SPACES_SECRET")?;
+    let http = aws_smithy_http_client::Builder::new()
+        .tls_provider(Provider::Rustls(CryptoMode::Ring))
+        .build_https();
+    let config = aws_sdk_s3::Config::builder()
+        .behavior_version(BehaviorVersion::latest())
+        .http_client(http)
+        .endpoint_url(format!("https://{region}.digitaloceanspaces.com"))
+        .region(Region::new(region))
+        .credentials_provider(Credentials::new(id, secret, None, None, "blasto"))
+        // Spaces does not document the newer checksums that S3 adds by default.
+        .request_checksum_calculation(RequestChecksumCalculation::WhenRequired)
+        .response_checksum_validation(ResponseChecksumValidation::WhenRequired)
+        .build();
+    let client = aws_sdk_s3::Client::from_conf(config);
+    if let Ok(mut clients) = CLIENTS.lock() {
+        clients.push((key, client.clone()));
+    }
+    Ok(client)
+}
+
+async fn blasto_digitalocean_run(request: BlastoDigitaloceanRequest) -> Result<String, String> {
+    let client = blasto_digitalocean_client(request.env)?;
+    match request.action {
+        "spacesPut" => {
+            client
+                .put_object()
+                .bucket(request.target)
+                .key(request.key)
+                .content_type("text/plain; charset=utf-8")
+                .body(request.body.into_bytes().into())
+                .send()
+                .await
+                .map_err(blasto_digitalocean_reason)?;
+            Ok("OK".into())
+        }
+        "spacesDelete" => {
+            client
+                .delete_object()
+                .bucket(request.target)
+                .key(request.key)
+                .send()
+                .await
+                .map_err(blasto_digitalocean_reason)?;
+            Ok("OK".into())
+        }
+        _ => {
+            let mut object = client
+                .get_object()
+                .bucket(request.target)
+                .key(request.key)
+                .send()
+                .await
+                .map_err(blasto_digitalocean_reason)?;
+            let mut bytes = Vec::new();
+            while let Some(part) = object.body.next().await {
+                let part = part.map_err(|_| "could not read the whole object")?;
+                bytes.extend_from_slice(&part);
+                // Stop early, so a huge object cannot fill the memory.
+                if bytes.len() > BLASTO_DIGITALOCEAN_LIMIT {
+                    break;
+                }
+            }
+            blasto_digitalocean_text(bytes)
+        }
+    }
+}
+
+// Never print the error itself. It can contain a name, a value or a key ID.
+fn blasto_digitalocean_reason<E>(error: aws_sdk_s3::error::SdkError<E>) -> String
+where
+    E: aws_sdk_s3::error::ProvideErrorMetadata,
+{
+    use aws_sdk_s3::error::SdkError;
+
+    let reason = match &error {
+        SdkError::ServiceError(problem) => return blasto_digitalocean_code(problem.err().code()),
+        SdkError::TimeoutError(_) => "DigitalOcean took too long to answer",
+        SdkError::DispatchFailure(_) => "could not connect to DigitalOcean",
+        _ => "the DigitalOcean call failed",
+    };
+    reason.into()
+}
+
+fn blasto_digitalocean_http() -> Option<&'static reqwest::Client> {
+    static CLIENT: std::sync::OnceLock<Option<reqwest::Client>> = std::sync::OnceLock::new();
+    CLIENT
+        .get_or_init(|| {
+            // A redirect could carry the token to another site.
+            reqwest::Client::builder()
+                .redirect(reqwest::redirect::Policy::none())
+                .build()
+                .ok()
+        })
+        .as_ref()
+}
+
+async fn blasto_digitalocean_call(request: BlastoDigitaloceanRequest) -> Result<String, String> {
+    let key = request.env;
+    let token = blasto_digitalocean_env(key)?;
+    let mut token = reqwest::header::HeaderValue::from_str(&format!("Bearer {token}"))
+        .map_err(|_| format!("environment variable {key} is not a valid header value"))?;
+    token.set_sensitive(true);
+    let method = match request.action {
+        "apiPost" => reqwest::Method::POST,
+        "apiDelete" => reqwest::Method::DELETE,
+        _ => reqwest::Method::GET,
+    };
+    let client = blasto_digitalocean_http().ok_or("could not start the DigitalOcean client")?;
+    let url = format!("https://api.digitalocean.com{}", request.target);
+    let mut call = client
+        .request(method, url)
+        .header("Authorization", token)
+        .header("User-Agent", "blasto");
+    if !request.body.is_empty() {
+        call = call
+            .header("Content-Type", "application/json")
+            .body(request.body);
+    }
+    // The error itself can contain the full address.
+    let mut reply = call
+        .send()
+        .await
+        .map_err(|_| "could not connect to DigitalOcean")?;
+    let status = reply.status();
+    if !status.is_success() {
+        return Err(blasto_digitalocean_status(status.as_u16()));
+    }
+    let mut bytes = Vec::new();
+    while let Some(part) = reply
+        .chunk()
+        .await
+        .map_err(|_| "could not read the whole reply")?
+    {
+        bytes.extend_from_slice(&part);
+        // Stop early, so a huge reply cannot fill the memory.
+        if bytes.len() > BLASTO_DIGITALOCEAN_LIMIT {
+            break;
+        }
+    }
+    // A successful delete has no text of its own.
+    if bytes.is_empty() {
+        return Ok("OK".into());
+    }
+    blasto_digitalocean_text(bytes)
+}
