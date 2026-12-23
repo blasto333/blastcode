@@ -246,6 +246,15 @@ On Linux from main `d9e09e9`, all 370 Rust tests passed with the five optional W
 
 The browser and Worker tests require the native checker for all eight [draft website cases](website/spec/). The guide checked 64 programs on native and WASI. Chromium checked links, layout, keyboard controls and playback at six widths from 320 to 1440 pixels. The shared check ran the class, cart, shop and catalog examples offline. No release is part of this change.
 
+## Describe an app from its specs
+
+[`blasto spec describe`](spec/README.md#describe-an-app-in-plain-words) is a source preview. It reads JSON files from a folder or a list and asks one AI for a plain description. Running it is the opt-in, so it needs no `--configured` flag. It prints the AI and file names before sending. `blasto spec check` stays offline with the same messages and exit codes.
+
+- A saved `blasto connect ai` choice goes through the existing [model adapter](src/model.cjs) in a new plain text mode. Code suggestions keep their 64 KiB limit and JSON replies.
+- Otherwise it runs `claude -p` or `codex exec` from an empty private folder, without API keys from the environment. Claude gets no built-in tools. Codex runs without its shell tool in a read-only sandbox.
+- [CLI tests](tests/spec_describe.rs) use fake programs on Linux and macOS. [Adapter tests](tests/model.mjs) use fake replies. They check what is sent, including the request for formal Spanish. They cannot judge how well a real model writes. No real model was called.
+- Remaining work: try real models, check the Windows launchers and add the command to the separate website.
+
 ## Check that two apps agree
 
 The [service contract preview](spec/README.md#service--cross-repo-contract-specs-version-5) compares what one app provides with what another needs. It also lists changes that could break existing callers. The Node checker has no dependencies and is separate from the native `blasto spec check`. It reads files only. Native support, sign-in changes and removed request fields remain future work. On Linux, all 16 contract tests passed on Node 20.19.2, 22.24.0 and 24.24.0.

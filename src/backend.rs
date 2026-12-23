@@ -110,6 +110,9 @@ impl Failure {
     pub(crate) fn file(&self) -> Option<&Path> {
         self.file.as_deref()
     }
+    pub(crate) fn message(&self) -> &str {
+        &self.message
+    }
     pub(crate) fn line(&self) -> Option<usize> {
         self.line
     }
