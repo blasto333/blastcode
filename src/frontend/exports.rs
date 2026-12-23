@@ -60,6 +60,11 @@ impl Translation {
         for line in text.lines() {
             self.emit(1, line);
         }
+        self.keep_from(start);
+    }
+
+    /// Keep every line from `start` on, whichever function is exported.
+    pub(super) fn keep_from(&mut self, start: usize) {
         self.exports.runtime.push(start..self.lines.len());
     }
 

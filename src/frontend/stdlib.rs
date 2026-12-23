@@ -1,6 +1,7 @@
 //! Calls to functions imported from `blasto:` modules. The registry in
 //! `crate::stdlib` decides what exists. Nothing here loads a crate by name.
 use super::{Mode, Parsed, Parser, Translation};
+use crate::interop;
 use crate::stdlib::{self, Function, Input, Module, OptionField, OptionKind};
 
 pub(super) type StdFunction = (&'static Module, &'static Function);
@@ -103,6 +104,9 @@ impl<'a> Parser<'a> {
     }
 
     pub(super) fn at_std_call(&self) -> bool {
+        if self.at_rust_call() {
+            return true;
+        }
         if self.unit.is_none_or(|unit| unit.std_imports.is_empty()) {
             return false;
         }
@@ -344,10 +348,13 @@ impl<'a> Parser<'a> {
 
     /// Add the runtime last. A host replaces only the offline transport.
     pub(super) fn emit_std(&self, output: &mut Translation) {
-        if self.std_modules.is_empty() {
+        if self.std_modules.is_empty() && !self.rust_calls {
             return;
         }
         output.runtime(stdlib::RUNTIME);
+        if self.rust_calls {
+            output.runtime(interop::RUNTIME);
+        }
         for module in &self.std_modules {
             output.runtime(module.runtime);
         }
@@ -355,7 +362,7 @@ impl<'a> Parser<'a> {
         for module in &self.std_modules {
             output.runtime(module.offline);
         }
-        if !matches!(self.mode, Mode::Tests { .. }) {
+        if !self.std_modules.is_empty() && !matches!(self.mode, Mode::Tests { .. }) {
             output.stdlib = Some(stdlib::Usage {
                 modules: self.std_modules.clone(),
                 at: self.std_at.clone(),

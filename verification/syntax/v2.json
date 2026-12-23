@@ -580,6 +580,28 @@
       ],
       "stdout": "375\n",
       "tests": 2
+    },
+    {
+      "name": "rust-blocks",
+      "source": [
+        "rust {",
+        "    fn initials(name: &str) -> String {",
+        "        // This brace does not count: }",
+        "        name.split(' ').filter_map(|part| part.chars().next()).collect()",
+        "    }",
+        "}",
+        "function badge(name: string): string {",
+        "    return rust(string) { initials(&name) };",
+        "}",
+        "test(badge(\"Ada Lovelace\") === \"AL\");",
+        "function main(): void {",
+        "    rust { println!(\"{}\", '}'); }",
+        "    console.log(badge(\"Ada Lovelace\"));",
+        "}"
+      ],
+      "args": [],
+      "stdout": "}\nAL\n",
+      "tests": 1
     }
   ],
   "reject": [
@@ -1228,6 +1250,35 @@
         "function main(): void { console.log(price()); }"
       ],
       "code": "import",
+      "line": 1
+    },
+    {
+      "name": "reject-open-rust-text",
+      "source": [
+        "function main(): void {",
+        "    rust { println!(\"Tea }",
+        "}"
+      ],
+      "code": "parse",
+      "line": 2
+    },
+    {
+      "name": "reject-unsafe-rust",
+      "source": [
+        "function main(): void {",
+        "    rust { unsafe { } }",
+        "}"
+      ],
+      "code": "parse",
+      "line": 2
+    },
+    {
+      "name": "reject-crate-path",
+      "source": [
+        "import { a } from \"rust:../slug\";",
+        "function main(): void {}"
+      ],
+      "code": "parse",
       "line": 1
     }
   ]
