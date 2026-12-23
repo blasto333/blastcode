@@ -37,12 +37,40 @@ def require(ok, reason):
         raise QueueError(reason)
 
 
+WAVE2 = CATALOG.with_name("tasks-wave2.json")
+
+
+def checked_rows(path):
+    rows = json.loads(path.read_text(encoding="utf-8"))
+    require(len(rows) == 100, "Invalid task list")
+    require(all(isinstance(row, list) and len(row) == 2 and row[0] in SCOPES
+                and isinstance(row[1], str) and row[1].isprintable() and 55 <= len(row[1]) <= 215
+                for row in rows), "Invalid task")
+    return rows
+
+
 def catalog(count):
-    rows = json.loads(CATALOG.read_text(encoding="utf-8"))
-    require(count in (50, 100) and len(rows) == 100 and len({text for _, text in rows}) == 100, "Invalid task list")
-    require(all(k in SCOPES and text.isprintable() and 55 <= len(text) <= 215
-                for k, text in rows), "Invalid task")
+    rows = checked_rows(CATALOG)
+    require(count in (50, 100) and len({text for _, text in rows}) == 100, "Invalid task list")
     return {f"{k}-{i:03}": task for i, (k, task) in enumerate(rows[:count], 1)}
+
+
+def wave2():
+    """Second wave: 100 more tasks numbered 101 to 200, so job files never reuse wave 1 names."""
+    if not WAVE2.exists():
+        return {}
+    rows = checked_rows(WAVE2)
+    first = json.loads(CATALOG.read_text(encoding="utf-8"))
+    texts = [text for _, text in first] + [text for _, text in rows]
+    require(len(set(texts)) == len(texts), "Repeated task")
+    return {f"{k}-{i:03}": task for i, (k, task) in enumerate(rows, 101)}
+
+
+def known_catalogs():
+    """A saved queue holds wave 1 alone, or wave 1 followed by wave 2."""
+    full = catalog(100)
+    extra = wave2()
+    return [full, {**full, **extra}] if extra else [full]
 
 
 def stream(key):
@@ -189,7 +217,8 @@ def patch(job, base):
 
 
 def clean_env():
-    keep = ("PATH", "HOME", "USER", "LANG", "LC_ALL", "CODEX_HOME", "RUSTUP_HOME")
+    keep = ("PATH", "HOME", "USER", "LANG", "LC_ALL", "CODEX_HOME", "RUSTUP_HOME",
+            "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "http_proxy", "https_proxy", "no_proxy")
     return {k: os.environ[k] for k in keep if k in os.environ} | {"CARGO_NET_OFFLINE": "true"}
 
 
@@ -206,6 +235,7 @@ def launch(job):
             "--sandbox", "workspace-write", "-c", 'approval_policy="never"',
             "-c", 'web_search="disabled"', "-c", 'model_provider="openai"',
             "-c", 'forced_login_method="chatgpt"', "-c", 'shell_environment_policy.inherit="none"',
+            "--model", "gpt-6.3-astra", "-c", 'model_reasoning_effort="ultra"',
             "-c", 'sandbox_workspace_write.network_access=false',
             "-c", 'sandbox_workspace_write.exclude_slash_tmp=true',
             "-c", 'sandbox_workspace_write.exclude_tmpdir_env_var=true']
@@ -303,8 +333,8 @@ def caps(opts, defaults=None):
 
 def validate_caps(values):
     require(isinstance(values, dict) and set(values) == {"jobs", "blasto", "spec", "ai"}
-            and all(type(n) is int and 0 <= n <= 6 for n in values.values()),
-            "Use 0 to 6 jobs for each limit")
+            and all(type(n) is int and 0 <= n <= 12 for n in values.values()),
+            "Use 0 to 12 jobs for each limit")
     return values
 
 
@@ -357,7 +387,7 @@ def dispatch(opts, tasks, sha, base, states):
     pending = {}
     stopped = threading.Event()
     seen_limits = None
-    with futures.ThreadPoolExecutor(max_workers=6) as pool:
+    with futures.ThreadPoolExecutor(max_workers=12) as pool:
         while pending or (planned and submitted < opts.limit):
             if (state / "STOP").exists():
                 stopped.set()
@@ -435,7 +465,11 @@ def run(opts, tasks):
         require(not manifest.is_symlink(), "Invalid manifest")
         fresh = not manifest.exists()
         if not fresh:
-            require(json.loads(manifest.read_text()) == expected,
+            saved = json.loads(manifest.read_text())
+            if saved != expected and opts.count == 100 and saved == dict(base=sha, tasks=known_catalogs()[-1]):
+                # Wave 2 was appended to this queue. Keep every finished wave 1 job as it is.
+                tasks = expected["tasks"] = saved["tasks"]
+            require(saved == expected,
                     "Queue or base changed. Review past results before planning a new batch.")
         else:
             require(set(state.iterdir()) == {state / "lock"}, "Use a new state directory")
@@ -464,7 +498,7 @@ def main():
     parser.add_argument("--state", type=Path, default=Path.home() / ".blasto-work")
     parser.add_argument("--count", type=int, choices=[50, 100], default=50)
     parser.add_argument("--limit", type=int, default=3, help="Maximum new jobs this invocation")
-    parser.add_argument("--jobs", type=int, help="Total concurrent jobs, 0 to 6 (initially 1)")
+    parser.add_argument("--jobs", type=int, help="Total concurrent jobs, 0 to 12 (initially 1)")
     for role in SCOPES:
         parser.add_argument("--" + role.lower(), type=int, help=role + " maximum, 0 pauses")
     parser.add_argument("--timeout", type=int, default=1800, help="Seconds per job")
@@ -477,7 +511,8 @@ def main():
         return 0
     if opts.action == "status":
         manifest = json.loads((opts.state / "queue.json").read_text())
-        require(manifest["tasks"] == catalog(len(manifest["tasks"])), "Invalid queue file")
+        require(manifest["tasks"] in known_catalogs()
+                or manifest["tasks"] == catalog(len(manifest["tasks"])), "Invalid queue file")
         print("Base", manifest["base"])
         print("Local limits", read_caps(opts.state))
         describe(opts.state, manifest["tasks"])

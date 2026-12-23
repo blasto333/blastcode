@@ -1,0 +1,402 @@
+[
+ [
+  "BLASTO",
+  "Add a library loan tracker CLI that lists overdue loans by due day. Verify a loan due today, one day late, a returned loan and a malformed due day on native and WASI."
+ ],
+ [
+  "SPEC",
+  "Check a library loan feature across checkout, renew and return rules together and separately. Require the same results in both modes and name each failed or skipped rule."
+ ],
+ [
+  "BLASTO",
+  "Add a reusable text helper that counts words split by spaces, tabs and newlines. Check an empty string, repeated separators, Unicode words and the text length limit on both targets."
+ ],
+ [
+  "AI",
+  "Draft a local review that asks whether a renewed library loan keeps its original due day. Verify a skipped answer stays undecided and no renewal rule is invented."
+ ],
+ [
+  "BLASTO",
+  "Add a tip splitter that divides a bill in cents across people and assigns leftover cents to the first diners. Check one diner, an exact split, zero bill and an overflowing bill."
+ ],
+ [
+  "SPEC",
+  "Replay a saved library report where one renewal is measured twice with different results. Require the duplicate to invalidate that rule without hiding other rule results."
+ ],
+ [
+  "BLASTO",
+  "Add a temperature conversion helper between whole Celsius and Fahrenheit using checked integer arithmetic. Verify freezing, boiling, negative values and overflow at both signed limits."
+ ],
+ [
+  "AI",
+  "Compare two saved library replies that disagree on renewal limits. Show the disagreement, keep both examples and withhold any combined draft until the owner decides."
+ ],
+ [
+  "BLASTO",
+  "Add a CSV row reader that splits on commas while respecting quoted fields. Check embedded commas, empty fields, an unclosed quote and a trailing newline on native and WASI."
+ ],
+ [
+  "SPEC",
+  "Check a tip split workflow where adding a diner then removing one restores the earlier shares. Flag a wrong share after removal even when the final total matches."
+ ],
+ [
+  "BLASTO",
+  "Add a reusable helper that pads a receipt label to a fixed width with spaces. Verify a label already at the width, one longer than the width and a zero width."
+ ],
+ [
+  "AI",
+  "Measure the context size of a tip-split prompt that includes only the bill rule and its examples. Check unrelated menu functions stay out and the 512-byte budget holds."
+ ],
+ [
+  "BLASTO",
+  "Add a date helper that checks whether a year is a leap year. Verify 1900, 2000, 2024 and a year above the supported integer range on both targets."
+ ],
+ [
+  "SPEC",
+  "Check Celsius and Fahrenheit conversions as one feature with round-trip examples. Require a non-reversible rounding case to be reported as a mismatch, not silently accepted."
+ ],
+ [
+  "BLASTO",
+  "Add a days-between helper for two dates given as year, month and day. Check the same day, a leap-day span, reversed dates and an invalid month on native and WASI."
+ ],
+ [
+  "AI",
+  "Design a temperature review that spots a missing rule for values below absolute zero. Verify the question names the gap and does not propose a cutoff on its own."
+ ],
+ [
+  "BLASTO",
+  "Add a reusable helper that returns the median of a sorted list of integers. Check an odd length, an even length needing rounding, an empty list and the largest values."
+ ],
+ [
+  "SPEC",
+  "Check a CSV import feature where a quoted comma and an empty field appear in the same row. Require both observations to be checked and name the first failing column."
+ ],
+ [
+  "BLASTO",
+  "Add a leaderboard CLI that sorts players by score, breaking ties by name. Verify equal scores, equal names, an empty list and the 1,024-item list limit."
+ ],
+ [
+  "AI",
+  "Prepare a CSV review with saved replies that map columns by position or by header name. Keep both mappings visible and leave the choice with the owner."
+ ],
+ [
+  "BLASTO",
+  "Add a reusable helper that removes consecutive duplicate entries from a list. Check no duplicates, all duplicates, a single entry and duplicates separated by another value."
+ ],
+ [
+  "SPEC",
+  "Check receipt label padding together with receipt totals as one feature. Require a padding failure to be listed separately from a total mismatch."
+ ],
+ [
+  "BLASTO",
+  "Add a run-length encoding helper that compresses repeated letters in a string. Verify a single letter, alternating letters, Unicode letters and output at the text limit."
+ ],
+ [
+  "AI",
+  "Trace a receipt padding failure into a tested repair suggestion on a copy. Verify the suggestion reparses and the original receipt tests stay unchanged."
+ ],
+ [
+  "BLASTO",
+  "Add a palindrome checker that ignores letter case and spaces. Check an empty string, a single letter, a phrase palindrome and a near palindrome on native and WASI."
+ ],
+ [
+  "SPEC",
+  "Check leap-day examples for a booking rule across 1900, 2000 and 2024. Require February 29 in 1900 to be rejected and the other two accepted."
+ ],
+ [
+  "BLASTO",
+  "Add a Roman numeral converter for values 1 through 3999. Verify 4, 9, 1994, 3999 and rejection of 0 and 4000 on both targets."
+ ],
+ [
+  "AI",
+  "Draft a booking review that asks what happens to a yearly booking made on February 29. Verify the question stays open and no anniversary rule is assumed."
+ ],
+ [
+  "BLASTO",
+  "Add a base conversion helper that prints an unsigned integer in binary, octal and hexadecimal. Check zero, one, the largest u32 and an unsupported base."
+ ],
+ [
+  "SPEC",
+  "Replay a booking report with reversed dates and an invalid day in the same run. Require both invalid inputs to be reported and no day count printed."
+ ],
+ [
+  "BLASTO",
+  "Add a checksum helper that computes the Luhn check for a digit string. Verify a valid card-like number, one wrong digit, an empty string and a non-digit character."
+ ],
+ [
+  "AI",
+  "Compare a booking question asked before and after a leap-day example is added. Verify the refreshed review drops the answered question and keeps unrelated ones."
+ ],
+ [
+  "BLASTO",
+  "Add a password strength checker that counts length, digits and symbols without storing the text. Check an empty password, the minimum length and a very long input."
+ ],
+ [
+  "SPEC",
+  "Check median results for odd and even lists as one feature. Require an even-length rounding choice to stay marked undecided rather than failed."
+ ],
+ [
+  "BLASTO",
+  "Add a reusable helper that masks all but the last four characters of an account label. Check labels shorter than four, exactly four and Unicode characters on both targets."
+ ],
+ [
+  "AI",
+  "Design a median review where even-length rounding is undecided. Show two plausible choices and verify no default is recorded as an owner decision."
+ ],
+ [
+  "BLASTO",
+  "Add a word wrap helper that breaks text into lines of a fixed width at spaces. Check a word longer than the width, an exact fit and a zero width."
+ ],
+ [
+  "SPEC",
+  "Check leaderboard ordering with ties across two saved reports. Require a stable tie order to be compared exactly and a swapped tie to be flagged."
+ ],
+ [
+  "BLASTO",
+  "Add a title case helper that capitalizes the first letter of each word. Verify empty text, mixed case input, Unicode letters and repeated spaces on native and WASI."
+ ],
+ [
+  "AI",
+  "Test whether renaming equally scored leaderboard players changes a suggested tie order. Compare permutations and document the tradeoff without changing defaults."
+ ],
+ [
+  "BLASTO",
+  "Add a histogram CLI that counts values in fixed buckets. Check values on bucket edges, values outside the range, an empty input and malformed numbers."
+ ],
+ [
+  "SPEC",
+  "Check consecutive-duplicate removal before and after sorting a list. Require the two orders to produce their own expected results without cross-matching."
+ ],
+ [
+  "BLASTO",
+  "Add a moving average helper over a list of integers using checked sums. Check a window of one, a window larger than the list, an empty list and large values."
+ ],
+ [
+  "AI",
+  "Outline a draft format for a list cleanup where the owner may keep or drop repeats. Distinguish keeping repeats from an omitted decision and reject measured results as decisions."
+ ],
+ [
+  "BLASTO",
+  "Add a prime checker and a helper that lists primes up to a limit. Verify 0, 1, 2, a large prime and a limit above the supported range on both targets."
+ ],
+ [
+  "SPEC",
+  "Check run-length encoding and decoding as one round-trip feature. Require a corrupted encoded string to fail decoding without partial output."
+ ],
+ [
+  "BLASTO",
+  "Add a greatest common divisor helper using the Euclidean method. Check zero with a nonzero value, equal values, coprime values and the signed minimum."
+ ],
+ [
+  "AI",
+  "Trace a run-length decode failure, an empty input and a valid single run through separate owner summaries. Verify a failed decode yields no length claim."
+ ],
+ [
+  "BLASTO",
+  "Add a currency formatter that prints cents as dollars with two decimals and thousands separators. Check zero, 5 cents, negative amounts and the largest supported value."
+ ],
+ [
+  "SPEC",
+  "Check palindrome results with and without case folding. Require the case-sensitive and case-insensitive rules to be reported under their own IDs."
+ ],
+ [
+  "BLASTO",
+  "Add a unit price comparison CLI that finds the cheaper of two package sizes. Check equal unit prices, a zero package size and overflowing prices on native and WASI."
+ ],
+ [
+  "AI",
+  "Design a palindrome review that asks whether punctuation should be ignored. Verify a skipped answer stays undecided and existing examples are preserved."
+ ],
+ [
+  "BLASTO",
+  "Add a reusable helper that clamps a signed value between low and high bounds. Check values at both bounds, reversed bounds and the signed limits."
+ ],
+ [
+  "SPEC",
+  "Check Roman numeral conversion in both directions as one feature. Require a non-canonical numeral such as IIII to be rejected by the strict rule."
+ ],
+ [
+  "BLASTO",
+  "Add a seating chart formatter that prints rows of seats with reserved seats marked. Check an empty chart, a fully reserved row and an out-of-range seat number."
+ ],
+ [
+  "AI",
+  "Prepare a Roman numeral review with a saved reply accepting IIII. Verify the reply is kept as a suggestion and not treated as an approved rule."
+ ],
+ [
+  "BLASTO",
+  "Add a poll tally CLI that counts votes per option and reports the winner or a tie. Check no votes, a tie between two options, an unknown option and malformed lines."
+ ],
+ [
+  "SPEC",
+  "Check base conversion results with and without leading zeros. Require leading zeros to be compared exactly and a wrong base prefix to be flagged."
+ ],
+ [
+  "BLASTO",
+  "Add a reusable helper that rotates a list left by a given count. Check a rotation of zero, a rotation equal to the length, a larger rotation and an empty list."
+ ],
+ [
+  "AI",
+  "Measure context size when a base-conversion prompt includes only the conversion signature. Check prices and unrelated helpers stay out of the prompt."
+ ],
+ [
+  "BLASTO",
+  "Add a time helper that converts minutes since midnight to a 24-hour clock string. Check midnight, noon, 1439 minutes and 1440 minutes on both targets."
+ ],
+ [
+  "SPEC",
+  "Check Luhn validation for valid, invalid and malformed digit strings. Require malformed input to be reported separately from a failed checksum."
+ ],
+ [
+  "BLASTO",
+  "Add a duration formatter that prints seconds as hours, minutes and seconds. Check zero, 59, 3600, one second below an hour and the largest supported value."
+ ],
+ [
+  "AI",
+  "Draft a Luhn review that asks whether spaces or dashes in input should be ignored. Verify the question stays open and no normalization rule is invented."
+ ],
+ [
+  "BLASTO",
+  "Add a grade calculator that maps a score to a letter grade using fixed thresholds. Check scores at each threshold, one below, above 100 and negative scores."
+ ],
+ [
+  "SPEC",
+  "Check password strength rules at the minimum length and one below it. Require the boundary to be exact and a missing rule for symbols to stay marked open."
+ ],
+ [
+  "BLASTO",
+  "Add a shipping cost helper based on weight brackets with checked totals. Check zero weight, each bracket edge, one unit over an edge and overflow on quantity."
+ ],
+ [
+  "AI",
+  "Design a password review that spots a missing maximum length requirement. Verify the question names the gap and the owner keeps the decision."
+ ],
+ [
+  "BLASTO",
+  "Add a file line counter that counts lines, blank lines and words from stdin. Check an empty input, a missing final newline, CRLF endings and the input size limit."
+ ],
+ [
+  "SPEC",
+  "Check account masking for short and long labels together. Require a short label to be fully masked and never reveal its characters."
+ ],
+ [
+  "BLASTO",
+  "Add a reusable helper that finds the longest word in a list of words. Check an empty list, ties keeping the first word, Unicode words and the list limit."
+ ],
+ [
+  "AI",
+  "Trace a masking mistake where a short label leaks characters into a tested repair suggestion. Verify only the copy changes and hidden cases stay unchanged."
+ ],
+ [
+  "BLASTO",
+  "Add a snake_case to camelCase converter for identifiers. Check a single word, repeated underscores, a leading underscore and an empty string on native and WASI."
+ ],
+ [
+  "SPEC",
+  "Check word wrap output line by line for exact fits and long words. Require the first differing line to be named in a mismatch."
+ ],
+ [
+  "BLASTO",
+  "Add a bracket matching checker for parentheses, square brackets and braces. Check empty text, nested brackets, crossed brackets and an unclosed bracket."
+ ],
+ [
+  "AI",
+  "Compare two saved wrap replies that break long words differently. Show the disagreement and withhold a combined draft until the owner chooses."
+ ],
+ [
+  "BLASTO",
+  "Add a taxi fare calculator using a base fare plus a per-mile rate with checked arithmetic. Check zero miles, fractional miles rounded up, and overflow at large distances."
+ ],
+ [
+  "SPEC",
+  "Check title case results with repeated spaces and Unicode letters. Require spacing to be preserved exactly and a changed space to be flagged."
+ ],
+ [
+  "SPEC",
+  "Check histogram bucket edges with values exactly on each boundary. Require each boundary value to land in the documented bucket."
+ ],
+ [
+  "SPEC",
+  "Check moving averages for windows of one and the full list length. Require integer truncation toward zero to be compared exactly."
+ ],
+ [
+  "SPEC",
+  "Check prime results for 0, 1 and 2 as boundary examples. Require each boundary to have its own result ID."
+ ],
+ [
+  "SPEC",
+  "Check greatest common divisor results when one input is zero. Require the nonzero value to be returned and two zeros to be reported as invalid."
+ ],
+ [
+  "SPEC",
+  "Check currency formatting for cents under ten and negative amounts. Require the leading zero and minus sign placement to be compared exactly."
+ ],
+ [
+  "SPEC",
+  "Check unit price comparisons when two packages tie. Require a tie to be reported as a tie and not as either package winning."
+ ],
+ [
+  "SPEC",
+  "Check clamping with reversed bounds. Require reversed bounds to be rejected and values at the bounds to stay unchanged."
+ ],
+ [
+  "SPEC",
+  "Check a seating chart feature across reserve, cancel and print steps together and separately. Require identical results in both modes."
+ ],
+ [
+  "SPEC",
+  "Check poll tallies with ties and unknown options. Require an unknown option to invalidate the tally without partial counts."
+ ],
+ [
+  "SPEC",
+  "Check list rotation for counts larger than the list length. Require the rotation to wrap correctly and an empty list to stay empty."
+ ],
+ [
+  "AI",
+  "Draft a title case review that asks whether small words like of and the stay lowercase. Verify a skipped answer stays undecided."
+ ],
+ [
+  "AI",
+  "Design a histogram review that asks which bucket owns a boundary value. Show both choices and verify no bucket rule is recorded without the owner."
+ ],
+ [
+  "AI",
+  "Measure the context size of a moving-average repair prompt built from one failing example. Check the prompt stays within budget and includes the failing case."
+ ],
+ [
+  "AI",
+  "Prepare a prime review with a saved reply calling 1 prime. Verify the reply is shown as a conflict with the examples and not accepted."
+ ],
+ [
+  "AI",
+  "Trace a divisor failure at the signed minimum into a repair suggestion on a copy. Verify the suggestion reparses and signatures stay unchanged."
+ ],
+ [
+  "AI",
+  "Design a currency review that asks whether negative amounts use a minus sign or parentheses. Keep both choices visible and leave the decision open."
+ ],
+ [
+  "AI",
+  "Compare two saved unit-price replies that break a tie differently. Verify the tie wording appears only on equal prices and no answer is proposed."
+ ],
+ [
+  "AI",
+  "Draft a clamping review that asks what reversed bounds should do. Verify a skipped answer stays undecided and examples are preserved."
+ ],
+ [
+  "AI",
+  "Design a seating review for a cancellation that frees a seat. Verify the owner and developer views agree on the revision and the failed check."
+ ],
+ [
+  "AI",
+  "Prepare a poll review that asks how ties should be shown. Verify the question stays open and no tie-break rule is invented."
+ ],
+ [
+  "AI",
+  "Trace a rotation off-by-one into a tested repair suggestion. Verify the suggestion passes on a copy and unrelated tests stay unchanged."
+ ],
+ [
+  "BLASTO",
+  "Add a vending change helper that returns the fewest coins for an amount in cents using 25, 10, 5 and 1. Check zero, exact quarters, 99 cents and the largest supported amount."
+ ]
+]

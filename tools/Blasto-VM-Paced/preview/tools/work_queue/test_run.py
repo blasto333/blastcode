@@ -48,9 +48,10 @@ class Controls(unittest.TestCase):
         self.assertEqual(queue.choose(self.tasks, pending, queue.SCOPES, limits), "SPEC-002")
         self.assertIsNone(queue.choose(self.tasks, pending, ["AI"], limits))
         self.assertIsNone(queue.choose(self.tasks, [], queue.SCOPES, dict(limits, jobs=0)))
-        for n in (-1, 7, True, None):
+        for n in (-1, 13, True, None):
             with self.assertRaises(ValueError):
                 queue.validate_caps(dict(limits, blasto=n))
+        queue.validate_caps(dict(limits, jobs=12, blasto=12))
 
     def test_live_controls_and_resume(self):
         completed = []
@@ -316,6 +317,52 @@ class Controls(unittest.TestCase):
             ]), self.assertRaises(BlockingIOError):
                 queue.run(self.opts, self.tasks)
 
+
+    def test_launch_model_and_proxy_env(self):
+        source = Path(queue.__file__).read_text()
+        self.assertIn('"--model", "gpt-6.3-astra"', source)
+        self.assertIn('model_reasoning_effort="ultra"', source)
+        self.assertNotIn('service_tier', source)
+        self.assertIn('"HTTPS_PROXY"', source)
+
+    def test_wave2_ids_and_destinations(self):
+        extra = queue.wave2()
+        self.assertEqual(len(extra), 100)
+        numbers = sorted(int(k.split("-")[1]) for k in extra)
+        self.assertEqual(numbers, list(range(101, 201)))
+        for role, count in zip(queue.SCOPES, (40, 30, 30)):
+            self.assertEqual(sum(k.startswith(role) for k in extra), count)
+        self.assertFalse(set(extra) & set(queue.catalog(100)))
+        self.assertFalse({t for t in extra.values()} & set(queue.catalog(100).values()))
+        self.assertIn("ai/job_104.mjs", queue.destinations("AI-104"))
+        self.assertIn("examples/job_101.blasto", queue.destinations("BLASTO-101"))
+        self.assertIn("spec/job_200.py", queue.destinations("SPEC-200"))
+        self.assertEqual(queue.known_catalogs(), [queue.catalog(100), {**queue.catalog(100), **extra}])
+
+    def test_wave2_job_writes_only_its_own_numbered_file(self):
+        job = self.state / "AI-104"
+        (self.base / "ai").mkdir()
+        (self.base / "ai/job_004.mjs").write_text("wave 1\n")
+        shutil.copytree(self.base, job / "work")
+        (job / "work/ai/job_004.mjs").write_text("changed\n")
+        with self.assertRaisesRegex(ValueError, "Existing file"):
+            queue.patch(job, self.base)
+        (job / "work/ai/job_004.mjs").write_text("wave 1\n")
+        (job / "work/ai/job_104.mjs").write_text("wave 2\n")
+        self.assertEqual(queue.patch(job, self.base), ["ai/job_104.mjs"])
+
+    def test_status_accepts_wave1_and_wave1_plus_wave2(self):
+        for tasks in queue.known_catalogs():
+            (self.state / "queue.json").write_text(json.dumps(dict(base="0" * 40, tasks=tasks)))
+            done = subprocess.run([sys.executable, "-B", queue.__file__, "status", "--state", str(self.state)],
+                                  capture_output=True, text=True, timeout=30)
+            self.assertEqual(done.returncode, 0, done.stderr)
+        broken = dict(queue.catalog(100))
+        broken["AI-104"] = "x" * 60
+        (self.state / "queue.json").write_text(json.dumps(dict(base="0" * 40, tasks=broken)))
+        done = subprocess.run([sys.executable, "-B", queue.__file__, "status", "--state", str(self.state)],
+                              capture_output=True, text=True, timeout=30)
+        self.assertNotEqual(done.returncode, 0)
 
 if __name__ == "__main__":
     unittest.main()

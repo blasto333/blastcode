@@ -24,9 +24,10 @@ URL = "https://github.com/blastoinc/blasto.git"
 QUEUE = "tools/work_queue/"
 PRIORITIES = "docs/handoffs/PRIORITIES.md"
 PINS = {
-    QUEUE + "run.py": "04cd29f606dd9ce605285825852cd0c9b377d6e80df39975dd1a5043259a127f",
-    QUEUE + "test_run.py": "97d5073b74aa39688a4ffd2c1af6e533ec76e68ebeacc31e8be53caa668a5d8e",
+    QUEUE + "run.py": "33bc0af3a1eeff700a9a9fe32fd29c45018c3d1ddca00495928e8fed14b526ab",
+    QUEUE + "test_run.py": "e70302732ec0eff6b82e918a739a9d30595a8e738dc4d9258d0ef9371cbe20e5",
     QUEUE + "tasks.json": "9520a88fa4c0545937119f2d8f7bf2316a62eb8e4ee85e95de8f6f26e6d476cc",
+    QUEUE + "tasks-wave2.json": "af5c8db25fbe0642b5f51df772142d1180756bef32f7f4d50b94040355e61a7d",
     PRIORITIES: "bc2abb5d0de09e0015fb9a150a7bfc9ae740052859c91339487e84d32a73df8b",
 }
 ROLES = ("blasto", "spec", "ai")
@@ -106,12 +107,20 @@ def offline_test(root):
         verify(clean)
         p = subprocess.run([sys.executable, "-B", "-S", "-E", str(clean / QUEUE / test)],
                            env=clean_env(), cwd=clean, stdin=subprocess.DEVNULL, capture_output=True, timeout=120)
-        require(p.returncode == 0 and b"Ran 20 tests" in p.stderr, "Offline queue tests failed. Check Git and Python 3.11+.")
-    print("20 offline queue tests passed. No live jobs.")
+        require(p.returncode == 0 and b"Ran 24 tests" in p.stderr, "Offline queue tests failed. Check Git and Python 3.11+.")
+    print("24 offline queue tests passed. No live jobs.")
 
 def read_catalog():
     rows = json.loads((PREVIEW / QUEUE / "tasks.json").read_text())
-    return {f"{role}-{i:03}": task for i,(role,task) in enumerate(rows,1)}
+    tasks = {f"{role}-{i:03}": task for i,(role,task) in enumerate(rows,1)}
+    wave2 = PREVIEW / QUEUE / "tasks-wave2.json"
+    if wave2.is_file() and (STATE/"queue.json").is_file():
+        # Wave 2 adds tasks numbered 101 to 200 after the finished wave 1 tasks.
+        extra = json.loads(wave2.read_text())
+        combined = {**tasks, **{f"{role}-{i:03}": task for i,(role,task) in enumerate(extra,101)}}
+        if json.loads((STATE/"queue.json").read_text()).get("tasks") == combined:
+            return combined
+    return tasks
 
 def write_new(path, data):
     with path.open("x", encoding="utf-8") as f:
