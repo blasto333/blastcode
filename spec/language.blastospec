@@ -3,7 +3,7 @@
   "kind": "service",
   "service": "blasto-language",
   "repo": "blastoinc/blasto",
-  "revision": 2,
+  "revision": 3,
   "purpose": "Describe the Blasto programming language as released in 0.6.0. Blasto is a small, strict language with TypeScript-style syntax for calculations, command-line tools and simple web routes. It checks types and arithmetic and makes missing values explicit. This file covers its syntax, types, behavior, limits, commands and spec format.",
   "runtime": [
     "Native command-line program, the default output, built through Rust for the current machine or a --target",
@@ -377,7 +377,7 @@
     },
     {
       "id": "stdlib.modules",
-      "rule": "After 0.6.0, main adds a standard library that is not in a published release yet. Import from \"blasto:http\", \"blasto:sql\", \"blasto:mongodb\", \"blasto:redis\", \"blasto:memcached\" or \"blasto:crypto\". Each file imports the names it uses. An unknown module name stops the check and lists the choices. Two modules can share a function name such as get, so import those in separate files.",
+      "rule": "After 0.6.0, main adds a standard library that is not in a published release yet. Import from \"blasto:http\", \"blasto:sql\", \"blasto:mongodb\", \"blasto:redis\", \"blasto:memcached\", \"blasto:aws\", \"blasto:gcp\", \"blasto:fs\", \"blasto:path\", \"blasto:env\", \"blasto:time\", \"blasto:json\", \"blasto:regex\", \"blasto:url\", \"blasto:compress\", \"blasto:process\", \"blasto:sync\" or \"blasto:crypto\". Each file imports the names it uses. An unknown module name stops the check and lists the choices. Two modules can share a function name such as get, so import those in separate files.",
       "severity": "must"
     },
     {
@@ -403,6 +403,21 @@
     {
       "id": "stdlib.crates",
       "rule": "A native program that uses a module is built with Cargo, which downloads the Rust crates the module needs, such as reqwest, sqlx, mongodb, redis, memcache, aes-gcm, argon2, hmac and sha2. The first build needs a network connection. The offline SDK cannot build native programs that use a module. A program that uses no module builds as before.",
+      "severity": "must"
+    },
+    {
+      "id": "stdlib.cloud",
+      "rule": "blasto:aws has s3Get, s3Put, s3Delete, sqsSend and getSecret. blasto:gcp has storageGet, storagePut, storageDelete, pubsubPublish and getSecret. They sign in with the credentials AWS and Google already use on the computer or host, and no option accepts a key. Both work only in native programs and servers, and a Worker build stops with a target error.",
+      "severity": "must"
+    },
+    {
+      "id": "stdlib.core",
+      "rule": "The core modules cover everyday jobs. blasto:fs has readText, writeText, appendText, exists, removeFile, createDir and listDir. blasto:path has join, dirname, basename, extension and normalize. blasto:env has get, has and currentDir. blasto:time has nowIso, nowUnixMs, formatUtc, parseIso and sleepMs. blasto:json has get, pretty, minify and validate. blasto:regex has isMatch, find and replaceAll. blasto:url has parse, encode, decode and join. blasto:compress has gzip and gunzip. blasto:process has args, run and exit. blasto:sync has set, get, has, remove, add and swap on one shared store. fs, path, env, process and sync use only Rust's own library and need no Cargo download.",
+      "severity": "must"
+    },
+    {
+      "id": "stdlib.core-safety",
+      "rule": "process run starts the named program directly and never through a shell, and it refuses Windows batch files. exit works only in a command-line program, and in a server it fails like any other call. On Workers, env get and has read the Worker's variables and secrets. fs, process and sync do not work on Workers. Standard library calls with no inputs take no options, and a stray comma after such a call is a mistake.",
       "severity": "must"
     },
     {
