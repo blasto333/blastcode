@@ -1,0 +1,17 @@
+/// Keep blank guest slots and check that joining restores the original line.
+function guestSlots(line: string, separator: string): string {
+    if (const names: string[] = line.split(separator)) {
+        return names.join(separator) === line ? JSON.stringify(names) : "Guest list changed";
+    } else {
+        return "Check the separator or list size";
+    }
+}
+
+test(guestSlots("Jo🍵🍵Léa🍵", "🍵") === JSON.stringify(["Jo", "", "Léa", ""]));
+test(guestSlots("Jo🍵🍵Léa🍵", "") === "Check the separator or list size");
+
+function main(): void {
+    const line = "Jo🍵🍵Léa🍵";
+    console.log(guestSlots(line, "🍵"));
+    console.log(guestSlots(line, ""));
+}
