@@ -35,11 +35,12 @@ The path starts with `blasto:`. The module comes with the compiler, so there is 
 | [`blasto:compress`](core-modules.md#make-text-smaller) | Makes long text smaller. | `flate2` and `base64` | `CompressionStream` and `DecompressionStream` |
 | [`blasto:process`](core-modules.md#other-programs) | Reads arguments, runs another program and sets the exit code. | Rust's own `std::process` | Not supported |
 | [`blasto:sync`](core-modules.md#shared-values) | Keeps values that every part of a running program can use. | Rust's own `std::sync` | Not supported |
+| [`blasto:crypto`](crypto.md) | Locks private text, protects passwords, signs messages and makes random values. | `aes-gcm`, `argon2`, `hmac` and `sha2` | Cloudflare's Web Crypto, without password hashing |
 
-The native column names the main Rust package each module uses. `blasto:fs`, `blasto:path`, `blasto:env`, `blasto:process` and `blasto:sync` need no package, since Rust already includes that code. The two database modules also use `tokio` and `serde_json`. The two cloud modules also use `tokio`. `blasto:redis` and `blasto:gcp` also use `rustls` for secure connections. An unknown name stops the check and lists the choices.
+The native column names the main Rust package each module uses. `blasto:fs`, `blasto:path`, `blasto:env`, `blasto:process` and `blasto:sync` need no package, since Rust already includes that code. The two database modules also use `tokio` and `serde_json`. The two cloud modules also use `tokio`. `blasto:redis` and `blasto:gcp` also use `rustls` for secure connections. `blasto:crypto` also uses `rand`, `uuid`, `base64` and `hex`. An unknown name stops the check and lists the choices.
 
 ```text
-unknown standard library module `blasto:web`. Choose from `blasto:http`, `blasto:sql`, `blasto:mongodb`, `blasto:redis`, `blasto:memcached`, `blasto:aws`, `blasto:gcp`, `blasto:fs`, `blasto:path`, `blasto:env`, `blasto:time`, `blasto:json`, `blasto:regex`, `blasto:url`, `blasto:compress`, `blasto:process`, `blasto:sync`
+unknown standard library module `blasto:web`. Choose from `blasto:http`, `blasto:sql`, `blasto:mongodb`, `blasto:redis`, `blasto:memcached`, `blasto:aws`, `blasto:gcp`, `blasto:fs`, `blasto:path`, `blasto:env`, `blasto:time`, `blasto:json`, `blasto:regex`, `blasto:url`, `blasto:compress`, `blasto:process`, `blasto:sync`, `blasto:crypto`
 ```
 
 ## Handle a failure
@@ -69,20 +70,22 @@ A database or cache address works the same way, since it often holds a password.
 
 The cloud modules sign in with the variables that AWS and Google already define. No option accepts a key. See [AWS](aws.md#sign-in-without-a-key-in-the-code) and [Google Cloud](gcp.md#sign-in-without-a-key-in-the-code).
 
+`blasto:crypto` has no variable of its own. Name one in `keyEnv` each time you use a key.
+
 The program reads the value of `MENU_TOKEN` when it runs. The compiler rejects text that does not look like a variable name. The error does not repeat what you typed. This check cannot spot every secret, so review your code before you share it.
 
 ## Where modules work
 
-| Build | `blasto:http`, `blasto:sql`, `blasto:redis`, `blasto:path`, `blasto:env`, `blasto:time`, `blasto:json`, `blasto:regex`, `blasto:url` and `blasto:compress` | `blasto:mongodb`, `blasto:memcached`, `blasto:aws`, `blasto:gcp`, `blasto:fs`, `blasto:process` and `blasto:sync` |
+| Build | `blasto:http`, `blasto:sql`, `blasto:redis`, `blasto:crypto`, `blasto:path`, `blasto:env`, `blasto:time`, `blasto:json`, `blasto:regex`, `blasto:url` and `blasto:compress` | `blasto:mongodb`, `blasto:memcached`, `blasto:aws`, `blasto:gcp`, `blasto:fs`, `blasto:process` and `blasto:sync` |
 | --- | --- | --- |
 | `run`, `build` and `build --emit=rust` | Yes | Yes |
 | `serve` and `build --emit=server` | Yes | Yes, except [`exit`](core-modules.md#in-a-server) |
-| `build --emit=worker` | Yes. SQL calls use D1 and Redis calls use Workers KV. | No |
+| `build --emit=worker` | Yes. SQL calls use D1 and Redis calls use Workers KV. Crypto calls use Web Crypto. | No |
 | `check` and `doc` | Yes | Yes |
 | `test` | Offline | Offline |
 | `--emit=browser`, `--emit=cgi`, `--emit=asm` and `--target` | No | No |
 
-Where the table says no, the compiler stops and points to the call. `check` and `doc` never send a request, open a file or start a program. In `test`, calls fail with a reason such as `the network is off in tests` or `files are off in tests`. The exceptions are `blasto:path`, and `encode` and `decode` from `blasto:url`. They only work with text you give them, so they run in tests too.
+Where the table says no, the compiler stops and points to the call. `check` and `doc` never send a request, open a file or start a program. In `test`, calls fail with a reason such as `the network is off in tests` or `files are off in tests`. For `blasto:crypto` the reason is `crypto calls are off in tests`. The exceptions are `blasto:path`, and `encode` and `decode` from `blasto:url`. They only work with text you give them, so they run in tests too.
 
 Tests stay offline so they give the same answer each time. Use a backup or an `else` block to test what your program does when a service is down.
 

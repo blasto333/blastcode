@@ -10,6 +10,7 @@ use std::path::PathBuf;
 
 mod aws;
 mod compress;
+mod crypto;
 mod env;
 mod fs;
 mod gcp;
@@ -45,6 +46,7 @@ static MODULES: &[&Module] = &[
     &compress::MODULE,
     &process::MODULE,
     &sync::MODULE,
+    &crypto::MODULE,
 ];
 
 /// Shared by every module: stop at the source line of an unhandled failure.
@@ -96,6 +98,8 @@ pub(crate) enum Input {
     /// Text that a call can leave out, with the text used instead. List it
     /// after the required inputs.
     Optional(&'static str, &'static str),
+    /// A whole number, as a `u32`.
+    Count(&'static str),
     /// One fixed string from a list, checked at compile time.
     Choice(&'static str, &'static [&'static str]),
 }
@@ -110,6 +114,9 @@ pub(crate) struct OptionField {
 pub(crate) enum OptionKind {
     /// The name of an environment variable that holds a secret.
     Env,
+    /// Like `Env`, for functions that cannot work without a key. A call to one
+    /// of them must set it. Other functions reject it.
+    KeyEnv { only: &'static [&'static str] },
     /// Header names with ordinary text values.
     Headers,
     /// Header names with environment variable names as values.
@@ -147,12 +154,23 @@ impl Module {
     pub fn function(&self, name: &str) -> Option<&'static Function> {
         self.functions.iter().find(|f| f.name == name)
     }
+
+    /// The option that a call to this function must set, if there is one.
+    pub fn key_option(&self, function: &Function) -> Option<&'static str> {
+        let mut options = self.options.iter();
+        let needed = |option: &&OptionField| match option.kind {
+            OptionKind::KeyEnv { only } => only.contains(&function.name),
+            _ => false,
+        };
+        options.find(needed).map(|option| option.name)
+    }
 }
 
 impl Input {
     pub fn name(&self) -> &'static str {
         match self {
-            Self::Text(name) | Self::Optional(name, _) | Self::Choice(name, _) => name,
+            Self::Text(name) | Self::Count(name) => name,
+            Self::Optional(name, _) | Self::Choice(name, _) => name,
         }
     }
 }
@@ -413,11 +431,14 @@ function main(): void { console.log(page()); }"#;
             "google-cloud-secretmanager-v1",
         ];
         let core = ["chrono", "regex", "url", "flate2", "base64"];
+        let crypto = [
+            "aes-gcm", "argon2", "base64", "hex", "hmac", "rand", "sha2", "uuid",
+        ];
         for base in [MANIFEST, server] {
             let unix = base.replace("\r\n", "\n");
             for base in [unix.replace('\n', "\r\n"), unix] {
                 let text = manifest(&base, MODULES);
-                for name in shared.iter().chain(&single).chain(&cloud).chain(&core) {
+                for name in shared.iter().chain(&single).chain(&cloud).chain(&core).chain(&crypto) {
                     let start = format!("{name} = ");
                     let lines = text.lines().filter(|line| line.starts_with(&start));
                     assert_eq!(lines.count(), 1, "{name}");
@@ -661,8 +682,12 @@ function main(): void {}"#;
             }
             assert_eq!(module.options.is_empty(), module.options_type.is_empty());
             for option in module.options {
-                if let OptionKind::Seconds { only } = option.kind {
-                    assert!(module.function(only).is_some());
+                match option.kind {
+                    OptionKind::Seconds { only } => assert!(module.function(only).is_some()),
+                    OptionKind::KeyEnv { only } => {
+                        assert!(only.iter().all(|name| module.function(name).is_some()));
+                    }
+                    _ => {}
                 }
             }
         }
