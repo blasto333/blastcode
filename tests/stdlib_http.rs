@@ -100,7 +100,8 @@ fn generated_rust_uses_reqwest_and_reads_secrets_when_it_runs() {
     ] {
         assert!(rust.contains(part), "{part}");
     }
-    assert!(!rust.contains("the network is off"));
+    assert!(!rust.contains("Err(\"the network is off"));
+    assert_eq!(rust.matches("fn blasto_http_transport(").count(), 1);
 }
 
 #[test]
