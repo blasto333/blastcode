@@ -1,0 +1,72 @@
+// The blocking client must stay off the server's Tokio threads, so every
+// request runs on its own thread. The client itself is shared.
+fn blasto_http_transport(request: BlastoHttpRequest) -> Result<String, String> {
+    std::thread::spawn(move || blasto_http_exchange(request))
+        .join()
+        .unwrap_or_else(|_| Err("request failed".into()))
+}
+
+fn blasto_http_client() -> Option<&'static reqwest::blocking::Client> {
+    static CLIENT: std::sync::OnceLock<Option<reqwest::blocking::Client>> =
+        std::sync::OnceLock::new();
+    CLIENT
+        .get_or_init(|| {
+            // A redirect could carry a secret header to another site.
+            reqwest::blocking::Client::builder()
+                .timeout(std::time::Duration::from_secs(__BLASTO_SECONDS__))
+                .redirect(reqwest::redirect::Policy::none())
+                .build()
+                .ok()
+        })
+        .as_ref()
+}
+
+fn blasto_http_exchange(request: BlastoHttpRequest) -> Result<String, String> {
+    use std::io::Read;
+
+    let client = blasto_http_client().ok_or("could not start the HTTP client")?;
+    let method = reqwest::Method::from_bytes(request.method.as_bytes())
+        .map_err(|_| "unsupported HTTP method")?;
+    let mut call = client.request(method, request.url.as_str());
+    for (name, value) in request.headers {
+        call = call.header(name, value);
+    }
+    for (name, prefix, key) in request.secrets {
+        let secret = std::env::var(key)
+            .ok()
+            .filter(|secret| !secret.is_empty())
+            .ok_or_else(|| format!("missing environment variable {key}"))?;
+        let mut value = reqwest::header::HeaderValue::from_str(&format!("{prefix}{secret}"))
+            .map_err(|_| format!("environment variable {key} is not a valid header value"))?;
+        value.set_sensitive(true);
+        call = call.header(name, value);
+    }
+    if !request.body.is_empty() {
+        call = call.body(request.body);
+    }
+    let reply = call.send().map_err(|error| blasto_http_reason(&error))?;
+    let status = reply.status();
+    if !status.is_success() {
+        return Err(format!("HTTP {}", status.as_u16()));
+    }
+    let mut bytes = Vec::new();
+    reply
+        .take(BLASTO_HTTP_LIMIT as u64 + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|_| "could not read the reply")?;
+    blasto_http_text(bytes)
+}
+
+// Never print the error itself. It can contain the full address.
+fn blasto_http_reason(error: &reqwest::Error) -> String {
+    let reason = if error.is_timeout() {
+        "request timed out"
+    } else if error.is_connect() {
+        "could not connect"
+    } else if error.is_builder() {
+        "invalid request"
+    } else {
+        "request failed"
+    };
+    reason.into()
+}

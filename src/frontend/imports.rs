@@ -3,6 +3,7 @@
 use super::{generate_with_text, Hint, Mode, Parsed, Parser, Translation};
 use crate::backend::Failure;
 use crate::modules::{Project, Unit};
+use crate::stdlib;
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
@@ -46,6 +47,7 @@ pub(crate) fn imports(source: &str) -> Parsed<Vec<Import>> {
         }
         parser.expect("}")?;
         parser.expect("from")?;
+        let path_start = parser.rest;
         let Some((path, rest)) = parser
             .rest
             .strip_prefix('"')
@@ -53,6 +55,18 @@ pub(crate) fn imports(source: &str) -> Parsed<Vec<Import>> {
         else {
             return parser.error("use a double-quoted relative path such as \"./prices.blasto\"");
         };
+        if path.starts_with(stdlib::PREFIX) {
+            let Some(module) = stdlib::module(path) else {
+                parser.rest = path_start;
+                return parser.error(stdlib::unknown_module(path));
+            };
+            for (name, &offset) in names.iter().zip(&name_offsets) {
+                if module.function(name).is_none() {
+                    parser.rest = &source[offset..];
+                    return parser.error(stdlib::unknown_function(module, name));
+                }
+            }
+        }
         parser.rest = rest;
         parser.skip();
         parser.expect(";")?;
@@ -128,7 +142,7 @@ impl Translation {
 impl<'a> Parser<'a> {
     pub(super) fn enter_file(&mut self, source: &'a str, unit: &'a Unit) {
         self.source = &source[..unit.end];
-        let start = unit.start + unit.imports.last().map_or(0, |import| import.end);
+        let start = unit.start + unit.import_end;
         self.rest = &self.source[start..];
         self.unit = Some(unit);
         // Resolve once per file. Hidden shapes must not affect inference

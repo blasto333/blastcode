@@ -20,6 +20,8 @@ Use the [market example](../examples/market/) to see how to import an interface 
 
 **Source preview after 0.5.0.** A Blasto program can calculate the price of a meal. The app that runs it handles outside services. Calls such as `fetch(url)`, `db.query(text)` and `shell.exec(text)` have no built-in meaning. A local function with one of these names is still just a calculation.
 
+To read text from a trusted web service, add `import { get } from "blasto:http";` and call `get(url)`. See [HTTP requests](language/http.md).
+
 Keep the service address fixed in the host. Check who may read a record, then send data separately from the database query. Keep user text out of shell commands. Pass only the values the calculation needs. A [public GET route](https://blasto.dev/docs/web.md) cannot check who called it.
 
 ## Missing main

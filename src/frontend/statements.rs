@@ -156,6 +156,13 @@ impl<'a> Parser<'a> {
                 );
             }
             self.terms = 0;
+            if self.std_function(callee).is_some() {
+                // The reply is optional here. A failure still stops the program.
+                let call = self.primary(0)?;
+                self.expect(";")?;
+                output.emit(line, &format!("{indent}let _ = {call};"));
+                return Ok(false);
+            }
             let offset = self.offset();
             let call_start = self.helper_refs.len();
             // A discarded list read still needs a missing-item diagnostic.

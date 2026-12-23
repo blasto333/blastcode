@@ -525,6 +525,7 @@ pub fn compile(
             });
         }
     }
+    crate::stdlib::check_target(code, opt)?;
     let input = scratch.0.join("input.rs");
     fs::write(&input, &code.rust)?;
     if matches!(opt.emit, Emit::Rust) {
@@ -595,6 +596,38 @@ pub fn compile(
         ));
     }
     Ok(scratch.0.join(file))
+}
+
+/// Build a generated project whose files are already in place. Return the binary.
+pub(crate) fn cargo_build(
+    dir: &Path,
+    name: &str,
+    locked: bool,
+    release: bool,
+) -> Result<PathBuf, Failure> {
+    // A private target directory prevents concurrent builds from sharing a binary.
+    let mut cargo = Command::new("cargo");
+    remove_credentials(&mut cargo);
+    cargo
+        .current_dir(dir)
+        .args(["build", "--target-dir", "target"]);
+    if locked {
+        cargo.arg("--locked");
+    }
+    if release {
+        cargo.arg("--release");
+    }
+    let status = cargo
+        .status()
+        .map_err(|e| Failure::new("toolchain", format!("cannot start Cargo: {e}")))?;
+    if !status.success() {
+        let message = format!("Cargo could not build the native {name}");
+        return Err(Failure::new("compile", message));
+    }
+    Ok(dir
+        .join("target")
+        .join(if release { "release" } else { "debug" })
+        .join(format!("blasto-{name}{}", std::env::consts::EXE_SUFFIX)))
 }
 
 // Probe the actual WASI target and linker with a built-in program. A listed

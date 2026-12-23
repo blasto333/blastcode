@@ -1,0 +1,8 @@
+// A call without `??` or an else branch stops at its own source line.
+#[track_caller]
+fn blasto_std_require<T>(module: &str, result: Result<T, String>) -> T {
+    match result {
+        Ok(value) => value,
+        Err(reason) => panic!("{module}: {reason}"),
+    }
+}

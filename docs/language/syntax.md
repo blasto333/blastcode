@@ -74,6 +74,7 @@ The last command prints `375`. The route `GET /apples?bags=3` returns `{"cents":
 
 - Keep `main`, tests, routes and `void` functions in the entry file. A library can contain imports, interfaces and functions that return values. Blasto checks every file it loads.
 - Put imports before declarations. In each file, import each name you need once, directly from the file that exports it. Include interfaces used in parameter and return types and any that Blasto infers from objects. Use plain names without aliases or wildcards. An optional comma can follow the last name.
+- In the source preview, use a `blasto:` path such as `"blasto:http"` to import from the [standard library](stdlib.md). These modules come with the compiler. They need no extra file and do not count toward the file limit.
 - Give each helper and interface a unique name across the program, even for private declarations. Two files can import the same library. An import chain cannot lead back to a file already in that chain.
 - Use a double-quoted path such as `"./shop/prices.blasto"`. Start from the importing file's folder and stay there or in a subfolder. Use ASCII letters, digits, `_` and `-` in folder names and in the name before `.blasto`. Match the spelling and case exactly. Avoid reserved device names. Parent paths, symbolic links, packages and downloads are unsupported.
 - A program with imports can have up to 32 files including the entry file. Together they can use up to 1 MiB of UTF-8 text, counting a newline between files.
@@ -1941,8 +1942,9 @@ A dotted call like `cart.total(2)` selects a built-in function or a helper in th
 
 ```text
 file    = { import } (entry | library)
-import  = "import" "{" name { "," name } [ "," ] "}" "from" local_path ";"
+import  = "import" "{" name { "," name } [ "," ] "}" "from" (local_path | library_path) ";"
 local_path = ? double-quoted relative path starting with ./ and ending in .blasto ?
+library_path = ? "blasto:http" in double quotes ?
 entry   = { interface | helper | test } main { interface | helper | test }
 library = (interface | calculation) { interface | calculation }
 name    = (letter | "_") { letter | digit | "_" }

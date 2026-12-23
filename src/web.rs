@@ -3,7 +3,6 @@ use crate::backend::{quoted, Failure, Scratch};
 use crate::frontend::Translation;
 use std::fs;
 use std::path::PathBuf;
-use std::process::Command;
 
 /// Source limits are read before the parameter type determines the default maximum.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -216,6 +215,8 @@ pub fn compile(
     opt: &crate::Options,
     trial: Option<crate::hotfix::Trial>,
 ) -> Result<PathBuf, Failure> {
+    let modules = crate::stdlib::link(&mut program, crate::stdlib::Host::Server);
+    crate::stdlib::require_crates(&modules)?;
     // Resolve only known routes to static handler names for local monitoring.
     program.emit(
         1,
@@ -255,31 +256,12 @@ pub fn compile(
     let dir = &scratch.0;
     fs::create_dir(dir.join("src"))?;
     fs::write(dir.join("src/main.rs"), program.rust)?;
-    fs::write(dir.join("Cargo.toml"), include_str!("http.toml.template"))?;
+    let manifest = crate::stdlib::manifest(include_str!("http.toml.template"), &modules);
+    fs::write(dir.join("Cargo.toml"), manifest)?;
     fs::write(dir.join("Cargo.lock"), include_str!("http.lock.template"))?;
 
-    // A private target directory prevents concurrent builds from sharing a binary.
-    let mut cargo = Command::new("cargo");
-    crate::backend::remove_credentials(&mut cargo);
-    cargo
-        .current_dir(dir)
-        .args(["build", "--locked", "--target-dir", "target"]);
-    if opt.release {
-        cargo.arg("--release");
-    }
-    let status = cargo
-        .status()
-        .map_err(|e| Failure::new("toolchain", format!("cannot start Cargo: {e}")))?;
-    if !status.success() {
-        return Err(Failure::new(
-            "compile",
-            "Cargo could not build the native server",
-        ));
-    }
-    Ok(dir
-        .join("target")
-        .join(if opt.release { "release" } else { "debug" })
-        .join(format!("blasto-server{}", std::env::consts::EXE_SUFFIX)))
+    // Add the module's crates to the reviewed lock instead of replacing it.
+    crate::backend::cargo_build(dir, "server", modules.is_empty(), opt.release)
 }
 
 #[cfg(test)]

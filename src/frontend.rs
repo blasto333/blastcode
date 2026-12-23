@@ -14,6 +14,7 @@ pub(crate) use imports::{imports, translate_map, translate_project, Import};
 mod loops;
 mod records;
 mod statements;
+mod stdlib;
 mod test_ranges;
 
 use crate::error_help::Hint;
@@ -115,6 +116,8 @@ pub struct Translation {
     pub(crate) uses_loop_budget: bool,
     /// First native-only parallel operation, for target diagnostics.
     pub parallel_at: Option<(usize, usize)>,
+    /// Standard library modules this program calls, except in test builds.
+    pub(crate) stdlib: Option<crate::stdlib::Usage>,
     pub has_mutation: bool,
     pub has_list_params: bool,
     pub reads_stdin: bool,
@@ -755,6 +758,8 @@ fn generate_with_text(
         output.runtime(include_str!("ranges.rs.template"));
     }
     output.install_operator_hook();
+    // Keep this last. A host swaps the end of the file for its own transport.
+    parser.emit_std(&mut output);
     if mode == Mode::Edits {
         output.edits = parser.edits;
     }
@@ -953,6 +958,12 @@ struct Parser<'a> {
     handles_failure: bool,
     template_loops: bool,
     parallel_at: Option<(usize, usize)>,
+    std_modules: Vec<&'static crate::stdlib::Module>,
+    std_at: Option<(usize, usize)>,
+    // The latest call to an imported module, before its failure is required.
+    std_result: Option<String>,
+    // The last guarded read was such a call and carries a reason on failure.
+    std_guard: bool,
     record_types: &'a [Record],
     discovered_signatures: Signatures,
     signatures: Option<&'a Signatures>,
@@ -1012,6 +1023,10 @@ impl<'a> Parser<'a> {
             handles_failure: false,
             template_loops: false,
             parallel_at: None,
+            std_modules: Vec::new(),
+            std_at: None,
+            std_result: None,
+            std_guard: false,
             record_types: &[],
             discovered_signatures: HashMap::new(),
             signatures: None,
@@ -1359,6 +1374,9 @@ impl<'a> Parser<'a> {
                 first
             }
         };
+        if let Some((module, _)) = self.std_function(name) {
+            return self.error(format!("`{name}` is already imported from `{module:?}`"));
+        }
         if !self.declared.insert(name) {
             return self.error(format!("duplicate function `{name}`"));
         }
