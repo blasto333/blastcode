@@ -17,7 +17,7 @@ def run(command, *, plan=None, status=0):
 
 
 def exercise(work, checker):
-    flow = json.loads(Path("spec/class-flow.json").read_text())
+    flow = json.loads(Path("spec/class-flow.blastospec").read_text())
     flow["examples"].append({
         "id": "refill",
         "rule": "Fill the last seat, undo that arrival, then fill it again.",
@@ -48,7 +48,7 @@ def exercise(work, checker):
     if rejected.stdout or rejected.stderr.strip() != b"Check the case inputs or state.":
         raise SystemExit("Expected a state error with empty stdout")
 
-    proposal = run([*checker, "spec/room.json", "--proposal", "spec/room-proposal.json"],
+    proposal = run([*checker, "spec/room.blastospec", "--proposal", "spec/room-proposal.json"],
                    status=3)
     if json.loads(proposal.stdout) != {"state": "review-needed", "scenario": "full", "changes": []}:
         raise SystemExit("Expected the full-room question to remain open")

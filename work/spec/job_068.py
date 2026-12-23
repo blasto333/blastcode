@@ -34,7 +34,7 @@ def main():
         return reply
 
     # The full class uses every action. Both copies use the same intact restart scenario.
-    room = json.loads((SPEC / "class-flow.json").read_bytes())
+    room = json.loads((SPEC / "class-flow.blastospec").read_bytes())
     (restart,) = (row for row in room["examples"] if row["id"] == "restart")
     if room["actions"]["undo"] != {} or any(step["action"] == "undo" for step in restart["steps"]):
         raise ValueError("Expected an unused, input-free undo action.")

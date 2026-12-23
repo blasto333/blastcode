@@ -50,8 +50,8 @@ node ai/evaluate.mjs
 node ai/test-explain.mjs
 node ai/test-inspect.mjs
 node ai/test-steps.mjs
-node ai/inspect.mjs spec/room.json --target python spec/room-results-v2.json --review ai/room-review.json ai/room-reply.json
-node ai/explain.mjs spec/room.json --target python spec/room-results-v2.json
+node ai/inspect.mjs spec/room.blastospec --target python spec/room-results-v2.json --review ai/room-review.json ai/room-reply.json
+node ai/explain.mjs spec/room.blastospec --target python spec/room-results-v2.json
 node ai/check-workstreams.mjs
 ```
 

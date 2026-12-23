@@ -17,14 +17,14 @@ STATES = {1: "invalid", 4: "mismatch", 2: "partial", 0: "examples-match"}
 
 # Draft, independently chosen target and saved measurement in command order.
 RULES = {
-    "room": ("room.json", "python", "room-results-v2.json"),
+    "room": ("room.blastospec", "python", "room-results-v2.json"),
     "cart": ("website/cart.json", "blasto-browser", "website/cart-results.json"),
-    "catalog": ("catalog.json", "python", "catalog-results.json"),
-    "tour-wasi": ("website/tour.json", "blasto-wasi", "website/tour-blasto-wasi.json"),
-    "riders-native": ("tour-riders.json", "blasto-native", "website/tour-riders-blasto-native.json"),
+    "catalog": ("catalog.blastospec", "python", "catalog-results.json"),
+    "tour-wasi": ("website/tour.blastospec", "blasto-wasi", "website/tour-blasto-wasi.blastospec"),
+    "riders-native": ("tour-riders.blastospec", "blasto-native", "website/tour-riders-blasto-native.blastospec"),
     "greeting": ("website/greeting.json", "blasto-worker", "website/greeting-results.json"),
-    "tour-native": ("website/tour.json", "blasto-native", "website/tour-blasto-native.json"),
-    "riders-wasi": ("tour-riders.json", "blasto-wasi", "website/tour-riders-blasto-wasi.json"),
+    "tour-native": ("website/tour.blastospec", "blasto-native", "website/tour-blasto-native.blastospec"),
+    "riders-wasi": ("tour-riders.blastospec", "blasto-wasi", "website/tour-riders-blasto-wasi.blastospec"),
 }
 
 

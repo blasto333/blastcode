@@ -68,7 +68,7 @@ impl Drop for Work {
 
 #[test]
 fn standalone_check_and_plans_expose_only_the_interface_and_calls() {
-    let work = Work::new(&["room.json", "cart.json", "catalog.json"]);
+    let work = Work::new(&["room.blastospec", "cart.blastospec", "catalog.blastospec"]);
     let help = work.command().arg("--help").output().unwrap();
     assert!(help.status.success(), "{help:?}");
     let text = String::from_utf8(help.stdout).unwrap();
@@ -85,9 +85,13 @@ fn standalone_check_and_plans_expose_only_the_interface_and_calls() {
         assert!(text.contains(option), "{text}");
     }
     let valid = json!({"state":"valid", "examples":2});
-    assert_eq!(work.check(0, &["room.json"]), valid);
-    assert_eq!(work.check(0, &["room.json", "--json"]), valid);
-    for (name, version) in [("room.json", 2), ("cart.json", 2), ("catalog.json", 3)] {
+    assert_eq!(work.check(0, &["room.blastospec"]), valid);
+    assert_eq!(work.check(0, &["room.blastospec", "--json"]), valid);
+    for (name, version) in [
+        ("room.blastospec", 2),
+        ("cart.blastospec", 2),
+        ("catalog.blastospec", 3),
+    ] {
         let spec = work.read(name);
         let cases: Vec<_> = spec["examples"]
             .as_array()
@@ -143,18 +147,27 @@ fn describe_has_its_own_help_and_leaves_check_messages_unchanged() {
 
 #[test]
 fn invalid_options_return_json_and_exit_one() {
-    let work = Work::new(&["room.json", "room-results-v2.json", "room-proposal.json"]);
+    let work = Work::new(&[
+        "room.blastospec",
+        "room-results-v2.json",
+        "room-proposal.json",
+    ]);
     for args in [
         &[][..],
         &["--plan"],
-        &["room.json", "--against"],
-        &["room.json", "--apply"],
-        &["room.json", "--plan", "--plan"],
-        &["room.json", "--target", "python"],
-        &["room.json", "--json", "--json"],
-        &["room.json", "--plan", "--proposal", "room-proposal.json"],
+        &["room.blastospec", "--against"],
+        &["room.blastospec", "--apply"],
+        &["room.blastospec", "--plan", "--plan"],
+        &["room.blastospec", "--target", "python"],
+        &["room.blastospec", "--json", "--json"],
         &[
-            "room.json",
+            "room.blastospec",
+            "--plan",
+            "--proposal",
+            "room-proposal.json",
+        ],
+        &[
+            "room.blastospec",
             "--results",
             "room-results-v2.json",
             "--target",
@@ -162,14 +175,14 @@ fn invalid_options_return_json_and_exit_one() {
             "--plan",
         ],
         &[
-            "room.json",
+            "room.blastospec",
             "--compare",
             "python",
             "room-results-v2.json",
             "other",
         ],
         &[
-            "room.json",
+            "room.blastospec",
             "--compare",
             "python",
             "room-results-v2.json",
@@ -183,12 +196,21 @@ fn invalid_options_return_json_and_exit_one() {
 
 #[test]
 fn grouped_specs_require_an_explicit_target_for_each_report_and_no_other_modes() {
-    let work = Work::new(&["room.json", "catalog.json"]);
-    work.check(1, &["room.json", "--also"]);
-    work.check(1, &["room.json", "--also", "--also", "catalog.json"]);
+    let work = Work::new(&["room.blastospec", "catalog.blastospec"]);
+    work.check(1, &["room.blastospec", "--also"]);
     work.check(
         1,
-        &["room.json", "--json", "--also", "catalog.json", "--json"],
+        &["room.blastospec", "--also", "--also", "catalog.blastospec"],
+    );
+    work.check(
+        1,
+        &[
+            "room.blastospec",
+            "--json",
+            "--also",
+            "catalog.blastospec",
+            "--json",
+        ],
     );
     for flags in [
         &["--plan"][..],
@@ -209,23 +231,34 @@ fn grouped_specs_require_an_explicit_target_for_each_report_and_no_other_modes()
     ] {
         work.check(
             1,
-            &[&["room.json"], flags, &["--also", "catalog.json"]].concat(),
+            &[
+                &["room.blastospec"],
+                flags,
+                &["--also", "catalog.blastospec"],
+            ]
+            .concat(),
         );
         work.check(
             1,
-            &[&["room.json", "--also", "catalog.json"], flags].concat(),
+            &[&["room.blastospec", "--also", "catalog.blastospec"], flags].concat(),
         );
-        let third = &["room.json", "--also", "catalog.json", "--also", "cart.json"];
+        let third = &[
+            "room.blastospec",
+            "--also",
+            "catalog.blastospec",
+            "--also",
+            "cart.blastospec",
+        ];
         work.check(1, &[third, flags].concat());
     }
 }
 
 #[test]
 fn at_most_eight_checks_can_share_one_command() {
-    let work = Work::new(&["room.json"]);
-    let mut args = vec!["room.json"];
+    let work = Work::new(&["room.blastospec"]);
+    let mut args = vec!["room.blastospec"];
     for _ in 1..8 {
-        args.extend(["--also", "room.json"]);
+        args.extend(["--also", "room.blastospec"]);
     }
     let valid = work.run(0, &args);
     assert_eq!(valid["state"], "valid");
@@ -234,7 +267,7 @@ fn at_most_eight_checks_can_share_one_command() {
     for item in checks {
         assert_eq!(item["skipped"], json!(["start", "two"]));
     }
-    args.extend(["--also", "room.json"]);
+    args.extend(["--also", "room.blastospec"]);
     assert_eq!(
         work.check(1, &args)["message"],
         "Check at most 8 specs together."
@@ -244,21 +277,21 @@ fn at_most_eight_checks_can_share_one_command() {
 #[test]
 fn paired_checks_replay_each_report_and_keep_invalid_data_out_of_the_summary() {
     let work = Work::new(&[
-        "room.json",
+        "room.blastospec",
         "room-results-v2.json",
-        "catalog.json",
+        "catalog.blastospec",
         "catalog-results.json",
-        "class-flow.json",
+        "class-flow.blastospec",
     ]);
     let room = &[
-        "room.json",
+        "room.blastospec",
         "--target",
         "python",
         "--results",
         "room-results-v2.json",
     ][..];
     let catalog = &[
-        "catalog.json",
+        "catalog.blastospec",
         "--results",
         "catalog-results.json",
         "--target",
@@ -275,7 +308,7 @@ fn paired_checks_replay_each_report_and_keep_invalid_data_out_of_the_summary() {
     let mut report = work.read("catalog-results.json");
     report["results"][2]["actual"] = json!(0);
     work.write("catalog-results.json", &report);
-    let mismatch = work.run(4, &[&["room.json", "--also"], catalog].concat());
+    let mismatch = work.run(4, &[&["room.blastospec", "--also"], catalog].concat());
     assert_eq!(mismatch["state"], "mismatch");
     assert_eq!(mismatch["checks"][0]["skipped"], json!(["start", "two"]));
     assert_eq!(
@@ -293,7 +326,7 @@ fn paired_checks_replay_each_report_and_keep_invalid_data_out_of_the_summary() {
     assert_eq!(both["checks"][1], mismatch["checks"][1]);
     assert!(!both.to_string().contains("private"));
 
-    let mut bad = work.read("room.json");
+    let mut bad = work.read("room.blastospec");
     bad["examples"][0]["id"] = json!("private-id");
     bad["examples"][0]["expected"] = json!(6);
     work.write("private.json", &bad);
@@ -301,13 +334,13 @@ fn paired_checks_replay_each_report_and_keep_invalid_data_out_of_the_summary() {
     for file in [
         "private.json",
         "large.json",
-        "class-flow.json",
+        "class-flow.blastospec",
         "missing-private.json",
         ".",
     ] {
         let result = work.run(
             1,
-            &[catalog, &["--also", file, "--also", "room.json"]].concat(),
+            &[catalog, &["--also", file, "--also", "room.blastospec"]].concat(),
         );
         assert_eq!(result["state"], "invalid");
         assert_eq!(result["checks"][0], mismatch["checks"][1]);
@@ -320,9 +353,9 @@ fn paired_checks_replay_each_report_and_keep_invalid_data_out_of_the_summary() {
 
 #[test]
 fn files_must_be_regular_bounded_utf8_with_unique_keys_and_unsigned_integers() {
-    let work = Work::new(&["room.json"]);
+    let work = Work::new(&["room.blastospec"]);
     let file = work.0.join("input.json");
-    let room = work.read("room.json").to_string();
+    let room = work.read("room.blastospec").to_string();
     for raw in ["-0", "3.0", "3e0", r#"2,"exp\u0065cted":3"#] {
         let bad = room.replace(r#""expected":3"#, &format!(r#""expected":{raw}"#));
         fs::write(&file, bad).unwrap();
@@ -341,23 +374,23 @@ fn files_must_be_regular_bounded_utf8_with_unique_keys_and_unsigned_integers() {
     work.check(1, &["input.json"]);
     work.check(1, &["."]);
     work.check(1, &["missing.json"]);
-    work.check(1, &["room.json", "--against", "./room.json"]);
+    work.check(1, &["room.blastospec", "--against", "./room.json"]);
     #[cfg(unix)]
     {
-        std::os::unix::fs::symlink("room.json", work.0.join("link.json")).unwrap();
+        std::os::unix::fs::symlink("room.blastospec", work.0.join("link.json")).unwrap();
         work.check(1, &["link.json"]);
     }
     #[cfg(any(unix, windows))]
     {
-        fs::hard_link(work.0.join("room.json"), work.0.join("alias.json")).unwrap();
-        work.check(1, &["room.json", "--against", "alias.json"]);
+        fs::hard_link(work.0.join("room.blastospec"), work.0.join("alias.json")).unwrap();
+        work.check(1, &["room.blastospec", "--against", "alias.json"]);
     }
 }
 
 #[test]
 fn spec_limits_are_inclusive_and_examples_must_be_unambiguous() {
-    let work = Work::new(&["room.json"]);
-    let mut spec = work.read("room.json");
+    let work = Work::new(&["room.blastospec"]);
+    let mut spec = work.read("room.blastospec");
     spec["purpose"] = json!("a".repeat(240));
     spec["revision"] = json!(u32::MAX);
     spec["inputs"]["guests"]["max"] = json!(u32::MAX);
@@ -392,16 +425,16 @@ fn spec_limits_are_inclusive_and_examples_must_be_unambiguous() {
 #[test]
 fn baseline_review_precedes_results_and_keeps_answers_out_of_plans_and_proposals() {
     let files = [
-        "room.json",
+        "room.blastospec",
         "room-proposal.json",
         "candidate.json",
         "report.json",
     ];
     let work = Work::new(&files[..2]);
-    let mut spec = work.read("room.json");
+    let mut spec = work.read("room.blastospec");
     spec["examples"].as_array_mut().unwrap().reverse();
     work.write("candidate.json", &spec);
-    work.check(0, &["candidate.json", "--against", "room.json"]);
+    work.check(0, &["candidate.json", "--against", "room.blastospec"]);
     spec["examples"][0]["expected"] = json!(4);
     spec["examples"][0]["rule"] = json!("Private decision.");
     work.write("candidate.json", &spec);
@@ -409,7 +442,7 @@ fn baseline_review_precedes_results_and_keeps_answers_out_of_plans_and_proposals
     let snapshot = || files.map(|name| fs::read(work.0.join(name)).unwrap());
     let before = snapshot();
     let review = |extra: &[&str]| {
-        let mut args = vec!["candidate.json", "--against", "room.json"];
+        let mut args = vec!["candidate.json", "--against", "room.blastospec"];
         args.extend_from_slice(extra);
         work.check(3, &args)
     };
@@ -444,7 +477,7 @@ fn baseline_review_precedes_results_and_keeps_answers_out_of_plans_and_proposals
         &[
             "candidate.json",
             "--against",
-            "room.json",
+            "room.blastospec",
             "--proposal",
             "report.json",
         ],
@@ -455,8 +488,8 @@ fn baseline_review_precedes_results_and_keeps_answers_out_of_plans_and_proposals
 
 #[test]
 fn proposals_can_only_ask_new_unanswered_questions() {
-    let work = Work::new(&["room.json", "room-proposal.json"]);
-    let args = ["room.json", "--proposal", "room-proposal.json"];
+    let work = Work::new(&["room.blastospec", "room-proposal.json"]);
+    let args = ["room.blastospec", "--proposal", "room-proposal.json"];
     assert_eq!(
         work.check(3, &args),
         json!({
@@ -482,10 +515,14 @@ fn proposals_can_only_ask_new_unanswered_questions() {
 
 #[test]
 fn measured_reports_pin_the_target_interface_and_arguments() {
-    let work = Work::new(&["room.json", "room-results-v2.json", "room-results.json"]);
+    let work = Work::new(&[
+        "room.blastospec",
+        "room-results-v2.json",
+        "room-results.json",
+    ]);
     let legacy = work
         .command()
-        .args(["check", "room.json", "--results", "room-results.json"])
+        .args(["check", "room.blastospec", "--results", "room-results.json"])
         .output()
         .unwrap();
     assert!(legacy.status.success(), "{legacy:?}");
@@ -497,17 +534,17 @@ fn measured_reports_pin_the_target_interface_and_arguments() {
     work.check(
         1,
         &[
-            "room.json",
+            "room.blastospec",
             "--results",
             "room-results.json",
             "--target",
             "python",
         ],
     );
-    work.check(1, &["room.json", "--results", "room-results-v2.json"]);
+    work.check(1, &["room.blastospec", "--results", "room-results-v2.json"]);
 
     let args = [
-        "room.json",
+        "room.blastospec",
         "--target",
         "python",
         "--results",
@@ -556,12 +593,12 @@ fn measured_reports_pin_the_target_interface_and_arguments() {
 
 #[test]
 fn units_are_part_of_the_reviewed_decision() {
-    let work = Work::new(&["cart.json"]);
-    let mut cart = work.read("cart.json");
+    let work = Work::new(&["cart.blastospec"]);
+    let mut cart = work.read("cart.blastospec");
     cart["output"]["unit"] = json!("dollars");
     work.write("edited.json", &cart);
     assert_eq!(
-        work.check(3, &["edited.json", "--against", "cart.json"])["changes"],
+        work.check(3, &["edited.json", "--against", "cart.blastospec"])["changes"],
         json!(["Changed output from 0 through 4294967295 cents to 0 through 4294967295 dollars."])
     );
     cart["inputs"]["price"]
@@ -574,9 +611,9 @@ fn units_are_part_of_the_reviewed_decision() {
 
 #[test]
 fn missing_is_explicit_and_distinct_from_zero() {
-    let work = Work::new(&["catalog.json", "catalog-results.json"]);
+    let work = Work::new(&["catalog.blastospec", "catalog-results.json"]);
     let args = [
-        "catalog.json",
+        "catalog.blastospec",
         "--results",
         "catalog-results.json",
         "--target",
@@ -601,17 +638,17 @@ fn missing_is_explicit_and_distinct_from_zero() {
         work.check(4, &args),
         json!({"state":"mismatch","target":"python","failed":["item-2","item-3"]})
     );
-    let mut catalog = work.read("catalog.json");
+    let mut catalog = work.read("catalog.blastospec");
     catalog["output"]["allowMissing"] = json!(false);
-    work.write("catalog.json", &catalog);
-    work.check(1, &["catalog.json"]);
+    work.write("catalog.blastospec", &catalog);
+    work.check(1, &["catalog.blastospec"]);
 }
 
 #[test]
 fn comparisons_check_both_reports_before_showing_differences_even_for_shared_errors() {
-    let work = Work::new(&["catalog.json", "catalog-results.json"]);
+    let work = Work::new(&["catalog.blastospec", "catalog-results.json"]);
     let args = [
-        "catalog.json",
+        "catalog.blastospec",
         "--compare",
         "sqlite",
         "old.json",
@@ -652,9 +689,12 @@ fn comparisons_check_both_reports_before_showing_differences_even_for_shared_err
 
 #[test]
 fn workflow_prefixes_must_agree_and_complete_paths_cannot_repeat() {
-    let work = Work::new(&["class-flow.json", "room-proposal.json"]);
-    work.check(1, &["class-flow.json", "--proposal", "room-proposal.json"]);
-    let mut spec = work.read("class-flow.json");
+    let work = Work::new(&["class-flow.blastospec", "room-proposal.json"]);
+    work.check(
+        1,
+        &["class-flow.blastospec", "--proposal", "room-proposal.json"],
+    );
+    let mut spec = work.read("class-flow.blastospec");
     let first = spec["examples"][0].clone();
     spec["examples"][1] = first;
     spec["examples"][1]["id"] = json!("copy");
@@ -682,8 +722,8 @@ fn workflow_prefixes_must_agree_and_complete_paths_cannot_repeat() {
 
 #[test]
 fn workflows_check_the_initial_output_and_every_step_even_after_a_reset() {
-    let work = Work::new(&["cart-flow.json"]);
-    let mut spec = work.read("cart-flow.json");
+    let work = Work::new(&["cart-flow.blastospec"]);
+    let mut spec = work.read("cart-flow.blastospec");
     spec["examples"].as_array_mut().unwrap().truncate(1);
     work.write("flow.json", &spec);
     let interface = json!({

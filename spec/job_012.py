@@ -35,7 +35,7 @@ def check(work):
     if len(sys.argv) == 2:
         checkers.append([sys.argv[1], "spec", "check"])
 
-    rules = SPEC / "class-flow.json"
+    rules = SPEC / "class-flow.blastospec"
     plan = save(work / "plan.json", run([*reference, rules, "--plan"]))
     python = run([sys.executable, "-I", SPEC / "measure.py"], data=plan.read_text())
     javascript = run([*node, SPEC / "workflow-runner.mjs", plan])

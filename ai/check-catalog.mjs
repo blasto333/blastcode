@@ -29,7 +29,7 @@ export function checkCatalog(plan, reports) {
     return path;
   }
   try {
-    const spec = "spec/catalog.json";
+    const spec = "spec/catalog.blastospec";
     const context = "ai/catalog-context.json";
     const local = "ai/catalog-review.json";
     const checker = "spec/check.mjs";

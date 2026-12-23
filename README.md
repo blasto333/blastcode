@@ -22,7 +22,7 @@ Three guests buy tickets for a bus tour. Their guide rides free. The booking app
 Here’s how we want the three tools to work together.
 
 1. **Blasto AI** asks, “Does the guide ride on the same bus?” You decide the rule. Everyone who rides needs a seat.
-2. **Blasto Spec** keeps [examples of that rule](spec/website/tour.json) with the project. Three guests and one guide need four seats. Four guests need six seats if both guides ride.
+2. **Blasto Spec** keeps [examples of that rule](spec/website/tour.blastospec) with the project. Three guests and one guide need four seats. Four guests need six seats if both guides ride.
 3. **Blasto** runs the [seat calculation](spec/website/tour.blasto). If a rewrite drops the guide, the test shows the missing seat before anyone books the trip.
 
 **[Try all three groups](https://blasto.dev/#projects)** or [test the rule locally](spec/README.md#check-tour-seats-with-the-cart-and-greeting). The group without a guide passes even with the bug. That’s why the business detail matters.
@@ -58,7 +58,7 @@ Write TypeScript-style code. Blasto checks it and compiles it through safe Rust 
 
 **We use it here.** Read [the first spec for blasto.dev](spec/website/). It covers tour seats, cart totals and the requests our greeting service should accept. [Explore the website](https://blasto.dev/) or [see how the three projects fit together](GOALS.md#how-the-three-projects-fit-together).
 
-**Source preview after 0.5.0.** [Blasto Spec](spec/) is built into the native command. From a source checkout, run `cargo build --release --locked` and then `target/release/blasto spec check spec/website/cart.json` to validate the four cart examples. Add `--also spec/website/greeting.json` to [check both files together](spec/README.md#check-both-website-rules-together). The checker lists all eight examples as skipped until you supply reports from your app. It works offline with any language. To explain an app to someone new, [`blasto spec describe`](spec/README.md#describe-an-app-in-plain-words) asks your AI to turn its specs into a written description.
+**Source preview after 0.5.0.** [Blasto Spec](spec/) is built into the native command. From a source checkout, run `cargo build --release --locked` and then `target/release/blasto spec check spec/website/cart.blastospec` to validate the four cart examples. Add `--also spec/website/greeting.blastospec` to [check both files together](spec/README.md#check-both-website-rules-together). The checker lists all eight examples as skipped until you supply reports from your app. It works offline with any language. To explain an app to someone new, [`blasto spec describe`](spec/README.md#describe-an-app-in-plain-words) asks your AI to turn its specs into a written description.
 
 **Breaking change.** Blasto 0.6.0 accepts only TypeScript-style `.blasto` files. Check `blasto --version` before running these examples. If you have 0.4.0, keep your existing compiler for older projects until you rewrite them.
 

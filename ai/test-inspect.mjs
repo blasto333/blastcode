@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const cli = fileURLToPath(new URL("inspect.mjs", import.meta.url));
-const sample = name => JSON.parse(readFileSync(new URL("../" + name + ".json", import.meta.url)));
+const sample = name => JSON.parse(readFileSync(new URL("../" + (name.endsWith(".blastospec") ? name : name + ".json"), import.meta.url)));
 const secret = "PRIVATE_OWNER_NOTE";
 const cwd = mkdtempSync(join(tmpdir(), "blasto-inspect-"));
 
@@ -43,7 +43,7 @@ try {
   const full = sample("ai/room-reply");
   const review = sample("ai/room-review");
   const report = sample("spec/room-results-v2");
-  const room = { spec: sample("spec/room"), target: "python", report, review, replies: [full] };
+  const room = { spec: sample("spec/room.blastospec"), target: "python", report, review, replies: [full] };
   room.spec.examples[1].rule = secret;
   const [start, two] = review.covered;
   const reversed = { ...review, covered: [two, start] };
@@ -78,7 +78,7 @@ try {
     { covered: [{ ...start, inputs: two.inputs }, { ...two, inputs: start.inputs }] },
   ]) inspect(1, { ...room, review: { ...review, ...change } });
 
-  const spec = sample("spec/shop");
+  const spec = sample("spec/shop.blastospec");
   const sale = sample("ai/reply");
   const results = [
     { id: "discount", inputs: { pct: 20, cents: 500 }, actual: 400 },

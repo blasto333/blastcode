@@ -19,7 +19,7 @@ def measure(header, cases):
 
 
 def main():
-    draft = json.loads((HERE / "tour-riders.json").read_text(encoding="utf-8"))
+    draft = json.loads((HERE / "tour-riders.blastospec").read_text(encoding="utf-8"))
     header = {key: draft[key] for key in ("version", "operation", "revision", "inputs", "output")}
 
     def values(name):

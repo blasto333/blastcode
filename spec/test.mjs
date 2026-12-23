@@ -15,7 +15,7 @@ if (process.env.BLASTO_SPEC_TEST_CLI) createRequire(import.meta.url)("./website.
 const here = fileURLToPath(new URL("./", import.meta.url));
 const tmp = mkdtempSync(join(tmpdir(), "spec check-"));
 after(() => rmSync(tmp, { recursive: true, force: true }));
-const spec = read("shop.json");
+const spec = read("shop.blastospec");
 const report = read("results.json");
 const proposal = read("proposal.json");
 
@@ -60,24 +60,24 @@ function run(code, ...args) {
 }
 
 test("the full class stays an open question until a person records a new example", () => {
-  const room = read("room.json");
+  const room = read("room.blastospec");
   const draft = read("room-proposal.json");
-  assert.deepEqual(run(0, "room.json", "--results", "room-results.json"),
+  assert.deepEqual(run(0, "room.blastospec", "--results", "room-results.json"),
     { state: "examples-match", examples: 2 });
-  assert.deepEqual(run(3, "room.json", "--proposal", "room-proposal.json"),
+  assert.deepEqual(run(3, "room.blastospec", "--proposal", "room-proposal.json"),
     { state: "review-needed", scenario: "full", changes: [] });
   run(1, "room-proposal.json");
-  run(1, "room.json", "--results", "room-proposal.json");
-  run(1, "room.json", "--proposal", write({ ...draft, expected: 0 }));
-  run(1, "room.json", "--proposal", write({ ...draft, approved: true }));
+  run(1, "room.blastospec", "--results", "room-proposal.json");
+  run(1, "room.blastospec", "--proposal", write({ ...draft, expected: 0 }));
+  run(1, "room.blastospec", "--proposal", write({ ...draft, approved: true }));
   run(1, write({ ...room, examples: [...room.examples, draft] }));
 
-  assert.deepEqual(read("room.json"), room);
+  assert.deepEqual(read("room.blastospec"), room);
 });
 
 test("a matching revision 2 measurement cannot approve the new one-guest rule", () => {
   const candidate = "room-candidate.json";
-  const against = ["--against", "room.json"];
+  const against = ["--against", "room.blastospec"];
   const plan = run(0, candidate, "--plan");
   assert.equal(plan.revision, 2);
   const report = write(measure(plan), "candidate-results.json");
@@ -87,7 +87,7 @@ test("a matching revision 2 measurement cannot approve the new one-guest rule", 
     state: "review-needed", changes: ["Changed revision from 1 to 2.", "Added one (guests=1 → 4)."],
   });
   assert.deepEqual(run(3, candidate, ...against, "--plan"), { state: "review-needed" });
-  run(1, "room.json", ...args);
+  run(1, "room.blastospec", ...args);
   run(1, candidate, "--results", "room-results-v2.json", ...target);
   run(1, candidate, "--proposal", "room-proposal.json");
 
@@ -97,31 +97,31 @@ test("a matching revision 2 measurement cannot approve the new one-guest rule", 
 });
 
 test("reject overbooking, integer overflow and stale class reports", () => {
-  const room = read("room.json");
+  const room = read("room.blastospec");
   const actual = read("room-results.json");
   const draft = read("room-proposal.json");
   for (const guests of [-1, 6, 4294967296, 9007199254740992]) {
-    run(1, "room.json", "--proposal", write({ ...draft, inputs: { guests } }));
+    run(1, "room.blastospec", "--proposal", write({ ...draft, inputs: { guests } }));
     run(1, write({ ...room, examples: [{ ...room.examples[0], inputs: { guests } }] }));
-    run(1, "room.json", "--results", write({ ...actual, results: [
+    run(1, "room.blastospec", "--results", write({ ...actual, results: [
       { id: "start", actual: guests }, actual.results[1],
     ] }));
   }
   run(1, write({ ...room, inputs: { guests: { min: 0, max: 4294967296 } } }));
-  run(1, "room.json", "--results", write({ ...actual, revision: 2 }));
-  run(1, "room.json", "--proposal", write({ ...draft, revision: 2 }));
+  run(1, "room.blastospec", "--results", write({ ...actual, revision: 2 }));
+  run(1, "room.blastospec", "--proposal", write({ ...draft, revision: 2 }));
   const wrong = { ...actual, results: [actual.results[0], { id: "two", actual: 4 }] };
-  assert.deepEqual(run(4, "room.json", "--results", write(wrong)), { state: "mismatch", failed: ["two"] });
+  assert.deepEqual(run(4, "room.blastospec", "--results", write(wrong)), { state: "mismatch", failed: ["two"] });
 });
 
 test("validate, compare and replay without depending on report order", () => {
-  assert.equal(run(0, "shop.json").state, "valid");
+  assert.equal(run(0, "shop.blastospec").state, "valid");
   const reordered = { ...spec, examples: [...spec.examples].reverse() };
-  assert.equal(run(0, write(reordered), "--against", "shop.json").state, "valid");
+  assert.equal(run(0, write(reordered), "--against", "shop.blastospec").state, "valid");
   const reversed = { ...report, results: [...report.results].reverse() };
-  assert.deepEqual(run(0, "shop.json", "--results", write(reversed)), { state: "examples-match", examples: 2 });
+  assert.deepEqual(run(0, "shop.blastospec", "--results", write(reversed)), { state: "examples-match", examples: 2 });
   const mismatch = { ...report, results: [{ id: "discount", actual: 401 }, report.results[1]] };
-  assert.deepEqual(run(4, "shop.json", "--results", write(mismatch)), { state: "mismatch", failed: ["discount"] });
+  assert.deepEqual(run(4, "shop.blastospec", "--results", write(mismatch)), { state: "mismatch", failed: ["discount"] });
 });
 
 test("reject malformed, contradictory, duplicate or ambiguous specs", () => {
@@ -142,11 +142,11 @@ test("reject malformed, contradictory, duplicate or ambiguous specs", () => {
   run(1, write(" ".repeat(65537)));
   run(1, write("{"));
   run(1, "--results");
-  run(1, "shop.json", "--against", "shop.json", "--against", "shop.json");
+  run(1, "shop.blastospec", "--against", "shop.blastospec", "--against", "shop.blastospec");
 });
 
 test("check a trusted baseline independently of results", () => {
-  run(1, "shop.json", "--against", "shop.json");
+  run(1, "shop.blastospec", "--against", "shop.blastospec");
   const [first, second] = spec.examples;
   for (const edited of [
     { revision: 2 }, { purpose: "New purpose" }, { operation: "other" },
@@ -155,7 +155,7 @@ test("check a trusted baseline independently of results", () => {
     { examples: [{ ...first, rule: "New rule" }, second] },
     { examples: [first, second, { ...first, id: "extra", inputs: { cents: 123, pct: 50 } }] },
   ]) {
-    const result = run(3, write({ ...spec, ...edited }), "--against", "shop.json", "--results", "results.json");
+    const result = run(3, write({ ...spec, ...edited }), "--against", "shop.blastospec", "--results", "results.json");
     assert.equal(result.state, "review-needed");
     assert.ok(result.changes.length > 0);
   }
@@ -167,20 +167,20 @@ test("reject stale or incomplete reports and check each ID exactly once", () => 
     { operation: "other" }, { version: 2 }, { revision: 2 }, { results: [second] },
     { results: [first, first] }, { results: [first, { id: "missing", actual: 0 }] },
     { results: [first, { ...second, actual: "0" }] }, { results: [first, { ...second, expected: 0 }] },
-  ]) run(1, "shop.json", "--results", write({ ...report, ...edit }));
+  ]) run(1, "shop.blastospec", "--results", write({ ...report, ...edit }));
 });
 
 test("proposals cannot provide answers, change examples or count as results", () => {
-  const draft = run(3, "shop.json", "--proposal", "proposal.json");
+  const draft = run(3, "shop.blastospec", "--proposal", "proposal.json");
   assert.equal(draft.state, "review-needed");
   assert.equal(draft.scenario, "full");
   for (const edit of [
     { expected: 0 }, { approved: true }, { revision: 2 }, { scenario: "empty" },
     { question: "\n" }, { inputs: { cents: 500, pct: 20 } }, { inputs: { cents: 0, pct: 120 } },
-  ]) run(1, "shop.json", "--proposal", write({ ...proposal, ...edit }));
-  run(1, "shop.json", "--results", "proposal.json");
-  run(1, "shop.json", "--proposal", "proposal.json", "--results", "results.json");
-  assert.deepEqual(read("shop.json"), spec);
+  ]) run(1, "shop.blastospec", "--proposal", write({ ...proposal, ...edit }));
+  run(1, "shop.blastospec", "--results", "proposal.json");
+  run(1, "shop.blastospec", "--proposal", "proposal.json", "--results", "results.json");
+  assert.deepEqual(read("shop.blastospec"), spec);
   assert.deepEqual(read("proposal.json"), proposal);
 });
 
@@ -199,7 +199,7 @@ const target = ["--target", "python"];
 const measured = read("room-results-v2.json");
 
 test("an independent program can measure version 2 plans without receiving answers or prose", () => {
-  for (const file of ["room.json", "shop.json", "cart.json"]) {
+  for (const file of ["room.blastospec", "shop.blastospec", "cart.blastospec"]) {
     const { operation, revision, inputs, output, examples } = read(file);
     const plan = run(0, file, "--plan");
     assert.deepEqual(plan, {
@@ -207,7 +207,7 @@ test("an independent program can measure version 2 plans without receiving answe
       cases: examples.map(({ id, inputs }) => ({ id, inputs })),
     });
     const report = measure(plan);
-    if (file === "room.json") assert.deepEqual(report, measured);
+    if (file === "room.blastospec") assert.deepEqual(report, measured);
     assert.deepEqual(run(0, file, ...target, "--results", write(report)),
       { state: "examples-match", target: "python", examples: examples.length });
   }
@@ -226,9 +226,9 @@ function together(code, ...rules) {
 }
 
 test("price lookup, discount and cart total give the same results separately and together", () => {
-  const files = ["catalog.json", "shop.json", "cart.json"];
+  const files = ["catalog.blastospec", "shop.blastospec", "cart.blastospec"];
   const reports = files.map(file => measure(run(0, file, "--plan")));
-  const args = files.map((file, i) => [file, "--results", write(reports[i], "private-" + file), ...target]);
+  const args = files.map((file, i) => [file, "--results", write(reports[i], "private-" + file.replace(/\.blastospec$/, ".json")), ...target]);
   const [catalog, shop, cart] = args;
   const matches = together(0, catalog, shop, cart);
   for (const [i, item] of matches.entries()) {
@@ -237,13 +237,13 @@ test("price lookup, discount and cart total give the same results separately and
     assert.equal(item.passed.length, separate.examples);
     assert.deepEqual(item.passed, reports[i].results.map(row => row.id));
   }
-  assert.deepEqual(together(2, catalog, ["shop.json"], cart)[1].skipped, ["discount", "empty"]);
-  assert.deepEqual(together(2, ["cart.json"], shop, ["catalog.json"])[1], matches[1]);
+  assert.deepEqual(together(2, catalog, ["shop.blastospec"], cart)[1].skipped, ["discount", "empty"]);
+  assert.deepEqual(together(2, ["cart.blastospec"], shop, ["catalog.blastospec"])[1], matches[1]);
 
   // Both the cart and the discount have an example named "empty".
   reports[1].results[1].actual = 1;
   write(reports[1], "private-shop.json");
-  const wrong = together(4, cart, shop, ["catalog.json"]);
+  const wrong = together(4, cart, shop, ["catalog.blastospec"]);
   assert.deepEqual(wrong[0], matches[2]);
   assert.deepEqual(wrong[1].failed, run(4, ...shop).failed);
   assert.deepEqual(wrong[1].failed, ["empty"]);
@@ -262,7 +262,7 @@ test("price lookup, discount and cart total give the same results separately and
 
 test("two browser reports for the same cart rule agree with the individual checks", () => {
   const cart = read("website/cart-results.json");
-  const rule = file => ["website/cart.json", "--results", file, "--target", "blasto-browser"];
+  const rule = file => ["website/cart.blastospec", "--results", file, "--target", "blasto-browser"];
   const offline = rule("website/cart-results.json");
   cart.results[1].actual = 1;
   const browser = rule(write(cart, "private-browser.json"));
@@ -281,16 +281,16 @@ test("two browser reports for the same cart rule agree with the individual check
 });
 
 function website(name, file, target) {
-  return ["website/" + name + ".json", "--results", file, "--target", target];
+  return ["website/" + name + ".blastospec", "--results", file, "--target", target];
 }
 
 test("tour seats, cart totals and greetings agree alone and together", () => {
   const cart = website("cart", "website/cart-results.json", "blasto-browser");
   const greeting = website("greeting", "website/greeting-results.json", "blasto-worker");
-  const partial = together(2, cart, greeting, ["website/tour.json"]);
+  const partial = together(2, cart, greeting, ["website/tour.blastospec"]);
   assert.deepEqual(partial[2].skipped, ["one-guide", "two-guides", "guests-only"]);
   for (const target of ["blasto-native", "blasto-wasi"]) {
-    const file = "website/tour-" + target + ".json";
+    const file = "website/tour-" + target + ".blastospec";
     const rule = path => website("tour", path, target);
     const all = [cart, greeting, rule(file)];
     const matches = together(0, ...all);
@@ -325,8 +325,8 @@ test("tour seats, cart totals and greetings agree alone and together", () => {
 test("the same tour can pass on native and miss a seat on WASI in either order", () => {
   const cart = website("cart", "website/cart-results.json", "blasto-browser");
   const greeting = website("greeting", "website/greeting-results.json", "blasto-worker");
-  const native = website("tour", "website/tour-blasto-native.json", "blasto-native");
-  const seats = read("website/tour-blasto-wasi.json");
+  const native = website("tour", "website/tour-blasto-native.blastospec", "blasto-native");
+  const seats = read("website/tour-blasto-wasi.blastospec");
   seats.results.find(row => row.id === "one-guide").actual = 3;
   const wasi = website("tour", write(seats, "private-wasi.json"), "blasto-wasi");
 
@@ -346,7 +346,7 @@ test("the same tour can pass on native and miss a seat on WASI in either order",
   assert.deepEqual(checks[3].failed, ["one-guide"]);
   assert.deepEqual(together(4, ...rules.toReversed()), checks.toReversed());
 
-  const swapped = website("tour", "website/tour-blasto-wasi.json", "blasto-native");
+  const swapped = website("tour", "website/tour-blasto-wasi.blastospec", "blasto-native");
   const [invalid, ...rest] = together(1, swapped, cart, wasi, greeting);
   assert.equal(invalid.target, "blasto-native");
   assert.equal(invalid.report, run(1, ...swapped).state);
@@ -363,7 +363,7 @@ test("all four website reports can fail together without losing a target or an e
     ["tour", "tour-blasto-native", "blasto-native", { "one-guide": 3 }],
     ["tour", "tour-blasto-wasi", "blasto-wasi", { "one-guide": 3, "two-guides": 5 }],
   ]) {
-    const report = read("website/" + file + ".json");
+    const report = read("website/" + file + (name === "tour" ? ".blastospec" : ".json"));
     const passed = report.results.filter(row => !Object.hasOwn(wrong, row.id)).map(row => row.id);
     for (const [id, value] of Object.entries(wrong)) report.results.find(row => row.id === id).actual = value;
     report.results.reverse();
@@ -541,7 +541,7 @@ test("two website runs show a corrected free item and a failed visit despite a s
 });
 
 function greetingDraft(changes, ...messages) {
-  const baseline = "website/greeting.json";
+  const baseline = "website/greeting.blastospec";
   const draft = write({ ...read(baseline), ...changes }, "private-draft.json");
   const cart = read("website/cart-results.json");
   cart.results.find(row => row.id === "free").actual = 1;
@@ -601,13 +601,13 @@ test("a revised greeting skips both old reports but keeps both carts and still n
 });
 
 test("a wider request limit skips both greetings at the same revision and still needs review", () => {
-  const { inputs } = read("website/greeting.json");
+  const { inputs } = read("website/greeting.blastospec");
   inputs.request.max = 5;
   checkStaleGreetings({ inputs }, "Changed input request from 1 through 4 request_id to 1 through 5 request_id.");
 });
 
 test("changing only the expected visit status reverses which greeting passes but still needs review", () => {
-  const { examples } = read("website/greeting.json");
+  const { examples } = read("website/greeting.blastospec");
   examples.find(row => row.id === "visit").expected = 503;
   const { baseline, review, rules, original } = greetingDraft({ examples },
     "Changed example visit from (request=1 → 200) to (request=1 → 503).");
@@ -628,7 +628,7 @@ test("changing only the expected visit status reverses which greeting passes but
 });
 
 test("rewording the visit rule leaves both runs unchanged and needs review without quoting the rule", () => {
-  const { examples } = read("website/greeting.json");
+  const { examples } = read("website/greeting.blastospec");
   const visit = examples.find(row => row.id === "visit");
   visit.rule = "A normal GET request returns HTTP 200.";
   const { baseline, review, rules, original } = greetingDraft({ examples }, "Changed rule text for example visit.");
@@ -651,7 +651,7 @@ test("rewording the visit rule leaves both runs unchanged and needs review witho
 });
 
 test("renaming visit skips both old greeting reports and needs review as a removal and addition", () => {
-  const { examples } = read("website/greeting.json");
+  const { examples } = read("website/greeting.blastospec");
   examples.find(row => row.id === "visit").id = "welcome";
   const { baseline, review, rules, original } = greetingDraft({ examples },
     "Removed visit (request=1 → 200).", "Added welcome (request=1 → 200).");
@@ -696,7 +696,7 @@ function checkTwoCarts(browserFailure) {
   const sample = "website/cart-results.json";
   const offline = read(sample);
   const browser = read(sample);
-  const seats = read("website/tour-blasto-wasi.json");
+  const seats = read("website/tour-blasto-wasi.blastospec");
   offline.results.find(row => row.id === "free").actual = 1;
   browser.results.find(row => row.id === browserFailure).actual = 1;
   offline.results.reverse();
@@ -706,7 +706,7 @@ function checkTwoCarts(browserFailure) {
   const browserFile = write(browser, "private-browser.json");
   const last = cart(browserFile);
   const greeting = website("greeting", "website/greeting-results.json", "blasto-worker");
-  const native = website("tour", "website/tour-blasto-native.json", "blasto-native");
+  const native = website("tour", "website/tour-blasto-native.blastospec", "blasto-native");
   const wasi = website("tour", write(seats, "private-wasi.json"), "blasto-wasi");
   const rules = [first, greeting, native, wasi, last];
   const checks = together(4, ...rules);
@@ -781,7 +781,7 @@ test("a missing cart price and an omitted greeting leave both tour failures visi
   assert.equal(free.actual, 0);
   delete free.inputs.price;
   const cart = website("cart", write(report, "private-cart.json"), "blasto-browser");
-  const greeting = ["website/greeting.json"];
+  const greeting = ["website/greeting.blastospec"];
   assert.deepEqual(run(1, ...cart), { state: "invalid", message: "Missing input price for example free." });
   assert.deepEqual(run(0, ...greeting), { state: "valid", examples: 4 });
 
@@ -789,7 +789,7 @@ test("a missing cart price and an omitted greeting leave both tour failures visi
   const tours = [];
   const failures = [];
   for (const target of ["blasto-native", "blasto-wasi"]) {
-    const file = "website/tour-" + target + ".json";
+    const file = "website/tour-" + target + ".blastospec";
     const seats = read(file);
     seats.results.find(row => row.id === "one-guide").actual = 3;
     const tour = website("tour", write(seats, "private-" + target + ".json"), target);
@@ -826,7 +826,7 @@ test("a missing cart price and an omitted greeting leave both tour failures visi
 });
 
 test("only the assigned guides on board need seats", () => {
-  const file = "tour-riders.json";
+  const file = "tour-riders.blastospec";
   const plan = run(0, file, "--plan");
   const ids = ["no-guides-riding", "one-guide-riding", "both-guides-riding"];
   assert.deepEqual(plan.cases, ids.map((id, riding) => ({ id, inputs: { guests: 4, assigned: 2, riding } })));
@@ -854,7 +854,7 @@ test("only the assigned guides on board need seats", () => {
   const failed = run(4, ...wrong).failed;
   assert.deepEqual(failed, ids.slice(0, 2));
   for (const build of ["blasto-native", "blasto-wasi"]) {
-    const measured = "website/tour-riders-" + build + ".json";
+    const measured = "website/tour-riders-" + build + ".blastospec";
     const args = [file, "--results", measured, "--target", build];
     assert.deepEqual(run(0, file, "--compare", "python", python, build, measured), {
       state: "examples-match", sourceTarget: "python", candidateTarget: build, examples: ids.length,
@@ -863,7 +863,7 @@ test("only the assigned guides on board need seats", () => {
     assert.deepEqual(results, [matched[0], matched[1], { ...matched[2], target: build }]);
     assert.equal(run(0, ...args).examples, results[2].passed.length);
 
-    const tour = website("tour", "website/tour-" + build + ".json", build);
+    const tour = website("tour", "website/tour-" + build + ".blastospec", build);
     const all = together(0, cart, greeting, riders, tour);
     assert.deepEqual(all.slice(0, 3), matched);
     assert.equal(all[3].passed.length, run(0, ...tour).examples);
@@ -881,7 +881,7 @@ test("only the assigned guides on board need seats", () => {
     rule(write(allAssigned, "private-stale-riders.json")),
     rule(write(stale, "private-stale-assignment.json")),
     rule(write({ ...report, target: "private" }, "private-target.json")),
-    [file, "--results", "website/tour-blasto-native.json", "--target", "blasto-native"],
+    [file, "--results", "website/tour-blasto-native.blastospec", "--target", "blasto-native"],
   ]) {
     const checks = together(1, cart, greeting, invalid);
     assert.deepEqual(checks.slice(0, 2), matched.slice(0, 2));
@@ -893,7 +893,7 @@ test("only the assigned guides on board need seats", () => {
 });
 
 test("an unknown count cannot stand in for zero guides on the return trip", () => {
-  const file = "tour-riders.json";
+  const file = "tour-riders.blastospec";
   const plan = run(0, file, "--plan");
   // Put the zero last. Even a correct total would hide a runner that silently filled in zero.
   plan.cases.reverse();
@@ -903,7 +903,7 @@ test("an unknown count cannot stand in for zero guides on the return trip", () =
   assert.equal(back.actual, 4);
   const save = () => write(report, "private-return.json");
   const check = () => run(1, file, "--results", save(), ...target);
-  const native = "website/tour-riders-blasto-native.json";
+  const native = "website/tour-riders-blasto-native.blastospec";
   const compare = code => run(code, file, "--compare", "blasto-native", native, "python", save());
   assert.equal(compare(0).examples, 3);
 
@@ -926,14 +926,14 @@ test("an unknown count cannot stand in for zero guides on the return trip", () =
 });
 
 test("inconsistent guide counts stop measurement without a partial report", () => {
-  const plan = run(0, "tour-riders.json", "--plan");
+  const plan = run(0, "tour-riders.blastospec", "--plan");
   plan.cases.at(-1).inputs.assigned = 1;
   measure(plan, 1);
 });
 
 function websiteDrafts() {
   const files = ["cart", "greeting", "growth-reserve", "growth-build", "steakhouse"]
-    .map(name => "website/" + name + ".json");
+    .map(name => "website/" + name + ".blastospec");
   const plans = files.map(file => run(0, file, "--plan"));
 
   // Synthetic restaurant reports use answer-free plans. No site or account is needed.
@@ -1190,8 +1190,8 @@ test("all six restaurant reports keep failures separate beside the cart and gree
 test("eight reports keep cart, tour and restaurant failures separate as missing or invalid reports return", () => {
   const { rules: [offline, greeting, reserve, build, table], reports, saveReport } = websiteDrafts();
   const browser = website("cart", "website/cart-results.json", "blasto-browser");
-  const native = website("tour", "website/tour-blasto-native.json", "blasto-native");
-  const seats = read("website/tour-blasto-wasi.json");
+  const native = website("tour", "website/tour-blasto-native.blastospec", "blasto-native");
+  const seats = read("website/tour-blasto-wasi.blastospec");
   const wasi = website("tour", write(seats, "private-wasi.json"), "blasto-wasi");
   const rules = [offline, greeting, native, wasi, browser, reserve, build, table];
   const matched = rules.map(rule => singleWebsiteCheck(0, rule));
@@ -1289,23 +1289,23 @@ test("eight reports keep the other cart and pending failures visible with a stal
 });
 
 test("validate all group options first and isolate unreadable or unsupported rules", () => {
-  assert.deepEqual(run(0, "room.json", "--json"), run(0, "room.json"));
-  const eight = Array.from({ length: 8 }, () => ["room.json"]);
+  assert.deepEqual(run(0, "room.blastospec", "--json"), run(0, "room.blastospec"));
+  const eight = Array.from({ length: 8 }, () => ["room.blastospec"]);
   assert.equal(together(0, ...eight).length, 8);
-  const first = ["room.json", "--also"];
+  const first = ["room.blastospec", "--also"];
   for (const rest of [
-    [], ["--also", "room.json"], ["room.json", "--plan"], ["room.json", "--against", "shop.json"],
-    ["room.json", "--proposal", "room-proposal.json"], ["room.json", "--compare", "old", "a", "new", "b"],
-    ["room.json", "--results", "room-results.json"], ["room.json", "--target", "python"],
-    ["room.json", "--json", "--also", "room.json", "--json"],
-    [...Array(7).fill(first).flat(), "room.json"],
+    [], ["--also", "room.blastospec"], ["room.blastospec", "--plan"], ["room.blastospec", "--against", "shop.blastospec"],
+    ["room.blastospec", "--proposal", "room-proposal.json"], ["room.blastospec", "--compare", "old", "a", "new", "b"],
+    ["room.blastospec", "--results", "room-results.json"], ["room.blastospec", "--target", "python"],
+    ["room.blastospec", "--json", "--also", "room.blastospec", "--json"],
+    [...Array(7).fill(first).flat(), "room.blastospec"],
   ]) {
     assert.equal(run(1, ...first, ...rest).checks, undefined);
   }
-  const bad = read("room.json");
+  const bad = read("room.blastospec");
   bad.examples[0].id = "private-id";
   bad.examples[1].expected = 6;
-  const checks = together(1, ["class-flow.json"], [write(bad)], ["missing-private.json"], ["room.json"]);
+  const checks = together(1, ["class-flow.blastospec"], [write(bad)], ["missing-private.json"], ["room.blastospec"]);
   for (const item of checks.slice(0, 3)) {
     assert.equal(item.file, "invalid");
     assert.equal(item.report, "skipped");
@@ -1315,13 +1315,13 @@ test("validate all group options first and isolate unreadable or unsupported rul
 });
 
 test("a changed count with the same ID and answer invalidates the old measurement", () => {
-  const room = read("room.json");
+  const room = read("room.blastospec");
   room.examples[1].inputs.guests = 3;
   const file = write(room, "changed.json");
   const args = [file, "--results", "room-results-v2.json", ...target];
   assert.equal(run(1, ...args).message,
     "Different inputs for example two. Report used guests=2, spec requires guests=3.");
-  assert.deepEqual(run(3, ...args, "--against", "room.json").changes,
+  assert.deepEqual(run(3, ...args, "--against", "room.blastospec").changes,
     ["Changed example two from (guests=2 → 3) to (guests=3 → 3)."]);
   // A new measurement for 3 guests is valid evidence, but disagrees with 3 seats.
   const fresh = measure(run(0, file, "--plan"));
@@ -1330,11 +1330,11 @@ test("a changed count with the same ID and answer invalidates the old measuremen
 });
 
 test("swapping cart arguments keeps the total but exposes both stale inputs", () => {
-  const report = measure(run(0, "cart.json", "--plan"));
+  const report = measure(run(0, "cart.blastospec", "--plan"));
   const row = report.results.find(result => result.id === "three");
   assert.equal(row.actual, 15);
   row.inputs = { quantity: 5, price: 3 };
-  const check = () => run(1, "cart.json", "--results", write(report), ...target);
+  const check = () => run(1, "cart.blastospec", "--results", write(report), ...target);
   assert.equal(check().message, "Different inputs for example three. " +
     "Report used price=3, spec requires price=5. Report used quantity=5, spec requires quantity=3.");
   row.inputs.price = "untrusted text";
@@ -1343,7 +1343,7 @@ test("swapping cart arguments keeps the total but exposes both stale inputs", ()
 
 test("pin the target and require the complete interface and exact arguments", () => {
   const [start, two] = measured.results;
-  const args = ["room.json", ...target, "--results"];
+  const args = ["room.blastospec", ...target, "--results"];
   for (const change of [
     { version: 1 }, { operation: "other" }, { revision: 2 }, { target: "native" }, { target: undefined },
     { inputs: { guests: { min: 0, max: 4 } } }, { output: { min: 0, max: 6 } },
@@ -1353,33 +1353,33 @@ test("pin the target and require the complete interface and exact arguments", ()
     { results: [start, { ...two, expected: 3 }] }, { command: "invalid" },
   ]) run(1, ...args, write({ ...measured, ...change }));
   run(1, ...args, "room-results.json");
-  run(1, "room.json", "--results", "room-results-v2.json");
+  run(1, "room.blastospec", "--results", "room-results-v2.json");
   run(1, ...args, "room-results-v2.json", ...target);
   run(1, ...args, "room-results-v2.json", "--plan");
-  run(1, "room.json", ...target);
-  run(1, "room.json", "--plan", "--proposal", "room-proposal.json");
-  run(1, "room.json", "--plan", "--plan");
+  run(1, "room.blastospec", ...target);
+  run(1, "room.blastospec", "--plan", "--proposal", "room-proposal.json");
+  run(1, "room.blastospec", "--plan", "--plan");
 });
 
 test("a missing price cannot stand in for a known zero", () => {
-  const report = measure(run(0, "cart.json", "--plan"));
+  const report = measure(run(0, "cart.blastospec", "--plan"));
   const free = report.results.find(row => row.id === "free");
   assert.equal(free.actual, 0);
   for (const actual of [null, undefined]) {
     free.actual = actual;
-    run(1, "cart.json", "--results", write(report), ...target);
+    run(1, "cart.blastospec", "--results", write(report), ...target);
   }
 });
 
 test("unit changes need review even when the same numbers come back in a different order", () => {
-  const cart = read("cart.json");
-  const report = measure(run(0, "cart.json", "--plan"));
+  const cart = read("cart.blastospec");
+  const report = measure(run(0, "cart.blastospec", "--plan"));
   report.results.reverse();
   report.results[0].inputs = { quantity: 3, price: 0 };
   report.inputs = { quantity: report.inputs.quantity, price: report.inputs.price };
   const args = ["--results", write(report, "cart-results.json"), ...target];
-  run(0, "cart.json", ...args);
-  run(1, "cart.json", "--results", write({
+  run(0, "cart.blastospec", ...args);
+  run(1, "cart.blastospec", "--results", write({
     ...report, version: 1, target: undefined, inputs: undefined, output: undefined,
     results: report.results.map(({ id, actual }) => ({ id, actual })),
   }));
@@ -1391,7 +1391,7 @@ test("unit changes need review even when the same numbers come back in a differe
   cart.inputs.price.unit = "dollars";
   const candidate = write(cart);
   run(1, candidate, ...args);
-  const review = run(3, candidate, "--against", "cart.json", ...args);
+  const review = run(3, candidate, "--against", "cart.blastospec", ...args);
   assert.deepEqual(review.changes, [
     "Changed input price from 0 through 65535 cents to 0 through 65535 dollars.",
     "Changed output from 0 through 4294967295 cents to 0 through 4294967295 dollars.",
@@ -1399,10 +1399,10 @@ test("unit changes need review even when the same numbers come back in a differe
 });
 
 test("a baseline conflict exposes no answers in plans or drafts and never edits files", () => {
-  const room = read("room.json");
+  const room = read("room.blastospec");
   room.examples[1].expected = 4;
   const candidate = write(room, "candidate.json");
-  const baseline = write(read("room.json"), "baseline.json");
+  const baseline = write(read("room.blastospec"), "baseline.json");
   const draft = write(read("room-proposal.json"), "draft.json");
   const broken = write("{", "broken.json");
   const files = [candidate, baseline, draft, broken];
@@ -1421,7 +1421,7 @@ test("a baseline conflict exposes no answers in plans or drafts and never edits 
 });
 
 test("the Python example fails closed on unsupported operations and malformed plans", () => {
-  const plan = run(0, "room.json", "--plan");
+  const plan = run(0, "room.blastospec", "--plan");
   const [start, two] = plan.cases;
   for (const change of [
     { operation: "other" }, { expected: 3 }, { output: { min: 0, max: 6 } },
@@ -1435,14 +1435,14 @@ test("the Python example fails closed on unsupported operations and malformed pl
 });
 
 test("catalog plans omit decisions and distinguish a free item from an unknown item", () => {
-  const { operation, revision, inputs, output } = read("catalog.json");
-  const plan = run(0, "catalog.json", "--plan");
+  const { operation, revision, inputs, output } = read("catalog.blastospec");
+  const plan = run(0, "catalog.blastospec", "--plan");
   const cases = ["item-1", "item-2", "item-3"].map((id, i) => ({ id, inputs: { item: i + 1 } }));
   assert.deepEqual(plan, { version: 3, operation, revision, inputs, output, cases });
   const report = measure(plan);
   assert.deepEqual(report, read("catalog-results.json"));
   assert.deepEqual(report.results.map(row => row.actual), [500, 0, { missing: true }]);
-  const check = code => run(code, "catalog.json", ...target, "--results", write(report));
+  const check = code => run(code, "catalog.blastospec", ...target, "--results", write(report));
   assert.deepEqual(check(0), { state: "examples-match", target: "python", examples: 3 });
   const [, free, unknown] = report.results;
   [free.actual, unknown.actual] = [unknown.actual, free.actual];
@@ -1450,13 +1450,13 @@ test("catalog plans omit decisions and distinguish a free item from an unknown i
 });
 
 test("only an explicit missing marker can represent an absent price", () => {
-  const catalog = read("catalog.json");
-  const report = measure(run(0, "catalog.json", "--plan"));
+  const catalog = read("catalog.blastospec");
+  const report = measure(run(0, "catalog.blastospec", "--plan"));
   for (const bad of [undefined, null, {}, { missing: false }, { missing: 1 }, { missing: true, value: 0 }]) {
     catalog.examples[2].expected = bad;
     report.results[2].actual = bad;
     run(1, write(catalog));
-    run(1, "catalog.json", ...target, "--results", write(report));
+    run(1, "catalog.blastospec", ...target, "--results", write(report));
   }
   catalog.output.allowMissing = false;
   catalog.examples[2].expected = { missing: true };
@@ -1470,9 +1470,9 @@ test("only an explicit missing marker can represent an absent price", () => {
 });
 
 test("catalog measurements require the same version, limits and missing-value policy", () => {
-  const catalog = read("catalog.json");
+  const catalog = read("catalog.blastospec");
   const { inputs, output } = catalog;
-  const plan = run(0, "catalog.json", "--plan");
+  const plan = run(0, "catalog.blastospec", "--plan");
   const report = measure(plan);
   for (const change of [
     { version: 2 }, { version: 4 }, { inputs: { item: { ...inputs.item, allowMissing: true } } },
@@ -1484,21 +1484,21 @@ test("catalog measurements require the same version, limits and missing-value po
     { output: { ...output, allowMissing: false } }, { output: { ...output, allowMissing: 1 } },
   ]) {
     measure({ ...plan, ...change }, 1);
-    run(1, "catalog.json", ...target, "--results", write({ ...report, ...change }));
+    run(1, "catalog.blastospec", ...target, "--results", write({ ...report, ...change }));
   }
-  run(1, "catalog.json", "--results", write(report));
+  run(1, "catalog.blastospec", "--results", write(report));
 });
 
 test("a baseline change from missing to free remains visible even with a matching report", () => {
-  const candidate = read("catalog.json");
-  const args = ["--against", "catalog.json"];
+  const candidate = read("catalog.blastospec");
+  const args = ["--against", "catalog.blastospec"];
   candidate.examples.reverse();
   run(0, write(candidate), ...args);
   candidate.examples[0].expected = 0;
   const report = read("catalog-results.json");
   report.results[2].actual = 0;
   const check = ["--results", write(report, "fallback.json"), ...target];
-  assert.deepEqual(run(4, "catalog.json", ...check).failed, ["item-3"]);
+  assert.deepEqual(run(4, "catalog.blastospec", ...check).failed, ["item-3"]);
   run(0, write(candidate), ...check);
   const changes = ["Changed example item-3 from (item=3 → missing) to (item=3 → 0)."];
   assert.deepEqual(run(3, write(candidate), ...args, ...check).changes, changes);
@@ -1511,17 +1511,17 @@ test("a baseline change from missing to free remains visible even with a matchin
 });
 
 test("an explicit missing result is covered, while half-cent rounding remains open", () => {
-  const { version, operation, revision } = read("catalog.json");
+  const { version, operation, revision } = read("catalog.blastospec");
   const repeated = { version, operation, revision, scenario: "again", inputs: { item: 3 },
     question: "What should item 3 cost?" };
-  run(1, "catalog.json", "--proposal", write(repeated));
-  assert.deepEqual(run(3, "shop.json", "--proposal", "rounding-proposal.json"),
+  run(1, "catalog.blastospec", "--proposal", write(repeated));
+  assert.deepEqual(run(3, "shop.blastospec", "--proposal", "rounding-proposal.json"),
     { state: "review-needed", scenario: "rounding", changes: [] });
-  run(1, "shop.json", "--results", "rounding-proposal.json");
+  run(1, "shop.blastospec", "--results", "rounding-proposal.json");
 });
 
 test("a migration checks two independent lookups including the latest zero price", () => {
-  const plan = run(0, "catalog.json", "--plan");
+  const plan = run(0, "catalog.blastospec", "--plan");
   const sqlite = measure(plan, 0, "--sqlite");
   const python = measure(plan);
   assert.equal(sqlite.target, "sqlite");
@@ -1530,9 +1530,9 @@ test("a migration checks two independent lookups including the latest zero price
   const source = write(sqlite, "sqlite.json");
   const candidate = write(python, "python.json");
   const args = ["--compare", "sqlite", source, "python", candidate];
-  assert.deepEqual(run(0, "catalog.json", ...args),
+  assert.deepEqual(run(0, "catalog.blastospec", ...args),
     { state: "examples-match", sourceTarget: "sqlite", candidateTarget: "python", examples: 3 });
-  for (const bad of [run(0, "room.json", "--plan"), { ...plan, revision: 2 },
+  for (const bad of [run(0, "room.blastospec", "--plan"), { ...plan, revision: 2 },
     { ...plan, cases: [...plan.cases, { id: "bad", inputs: { item: 4 } }] }]) {
     measure(bad, 1, "--sqlite");
   }
@@ -1544,7 +1544,7 @@ test("a migration checks two independent lookups including the latest zero price
   sqlite.results[2].actual = python.results[0].actual = 400;
   write(sqlite, "sqlite.json");
   write(python, "python.json");
-  assert.deepEqual(run(4, "catalog.json", ...args).mismatches, [
+  assert.deepEqual(run(4, "catalog.blastospec", ...args).mismatches, [
     { id: "item-1", inputs: { item: 1 }, expected: 500, source: 400, candidate: 400 },
     { id: "item-2", inputs: { item: 2 }, expected: 0, source: 200, candidate: 0 },
     { id: "item-3", inputs: { item: 3 }, expected: { missing: true }, source: { missing: true }, candidate: 0 },
@@ -1557,12 +1557,12 @@ test("both measurements must be valid before showing any migration results", () 
   old.results[1].actual = 4;
   const source = write(old, "legacy.json");
   const pair = ["--compare", "legacy", source, "python", "room-results-v2.json"];
-  assert.deepEqual(run(4, "room.json", ...pair).mismatches, [
+  assert.deepEqual(run(4, "room.blastospec", ...pair).mismatches, [
     { id: "two", inputs: { guests: 2 }, expected: 3, source: 4, candidate: 3 },
   ]);
   const stale = structuredClone(measured);
   stale.results[1].inputs.guests = 3;
-  const invalid = run(1, "room.json", ...pair.slice(0, -1), write(stale));
+  const invalid = run(1, "room.blastospec", ...pair.slice(0, -1), write(stale));
   assert.deepEqual(Object.keys(invalid).sort(), ["message", "state"]);
   assert.match(invalid.message, /Different inputs/);
   for (const args of [
@@ -1571,8 +1571,8 @@ test("both measurements must be valid before showing any migration results", () 
     ["--compare", "python", source, "legacy", "room-results-v2.json"],
     ["--compare", "legacy", source, "legacy", source],
     ["--compare", "legacy", source, "python", "room-results.json"],
-  ]) run(1, "room.json", ...args);
-  assert.equal(run(3, "room-candidate.json", "--against", "room.json", ...pair).state, "review-needed");
+  ]) run(1, "room.blastospec", ...args);
+  assert.equal(run(3, "room-candidate.json", "--against", "room.blastospec", ...pair).state, "review-needed");
 });
 
 function measureJavaScript(plan, status = 0) {
@@ -1586,7 +1586,7 @@ function measureJavaScript(plan, status = 0) {
 }
 
 test("Python and JavaScript agree on the initial state and every class and cart step", () => {
-  for (const file of ["class-flow.json", "cart-flow.json"]) {
+  for (const file of ["class-flow.blastospec", "cart-flow.blastospec"]) {
     const plan = run(0, file, "--plan");
     const source = measure(plan);
     const candidate = measureJavaScript(plan);
@@ -1600,8 +1600,8 @@ test("Python and JavaScript agree on the initial state and every class and cart 
 });
 
 test("both runners reject stale plans and leave no partial report after a bad final step", () => {
-  const room = run(0, "class-flow.json", "--plan");
-  const cart = run(0, "cart-flow.json", "--plan");
+  const room = run(0, "class-flow.blastospec", "--plan");
+  const cart = run(0, "cart-flow.blastospec", "--plan");
   function reject(plan) {
     measure(plan, 1);
     measureJavaScript(plan, 1);
@@ -1632,7 +1632,7 @@ test("both runners reject stale plans and leave no partial report after a bad fi
 });
 
 test("workflow ranges and named action arguments apply at every step", () => {
-  const cart = read("cart-flow.json");
+  const cart = read("cart-flow.blastospec");
   const { state, actions, output } = cart;
   const [mugs] = cart.examples;
   const [add] = mugs.steps;
@@ -1654,11 +1654,11 @@ test("workflow ranges and named action arguments apply at every step", () => {
     { state: { price: 500 } }, { state: { price: 500, quantity: 11 } }, { expected: 10001 },
   ]) run(1, write({ ...cart, examples: [{ ...mugs, steps: [{ ...add, ...change }] }] }));
   const { version, operation, revision } = cart;
-  run(1, "cart-flow.json", "--proposal", write({ ...read("proposal.json"), version, operation, revision }));
+  run(1, "cart-flow.blastospec", "--proposal", write({ ...read("proposal.json"), version, operation, revision }));
 });
 
 test("workflow limits include 16 distinct cases and 32 steps per case", () => {
-  const room = read("class-flow.json");
+  const room = read("class-flow.blastospec");
   const [morning, restart] = room.examples;
   const reset = morning.steps.at(-1);
   const cases = Array.from({ length: 17 }, (_, i) => ({
@@ -1674,7 +1674,7 @@ test("workflow limits include 16 distinct cases and 32 steps per case", () => {
 });
 
 test("changing answers or state cannot disguise duplicate workflow paths", () => {
-  const cart = read("cart-flow.json");
+  const cart = read("cart-flow.blastospec");
   const [mugs] = cart.examples;
   const copy = { ...mugs, id: "copy", initial: { quantity: 0, price: 500 } };
   for (const change of [{ expected: 999 }, { state: { price: 500, quantity: 1 } }]) {
@@ -1685,11 +1685,11 @@ test("changing answers or state cannot disguise duplicate workflow paths", () =>
 });
 
 test("workflow review ignores case and key order but protects the steps and rules", () => {
-  const cart = read("cart-flow.json");
+  const cart = read("cart-flow.blastospec");
   cart.examples.reverse();
   cart.state = { quantity: cart.state.quantity, price: cart.state.price };
   cart.examples[0].initial = { quantity: 1, price: 0 };
-  run(0, write(cart), "--against", "cart-flow.json");
+  run(0, write(cart), "--against", "cart-flow.blastospec");
   function review(candidate, baseline) {
     const args = [candidate, "--against", baseline];
     assert.ok(run(3, ...args).changes.length);
@@ -1701,16 +1701,16 @@ test("workflow review ignores case and key order but protects the steps and rule
   ]) {
     const edit = structuredClone(cart);
     Object.assign(edit.examples[0].steps[0], change);
-    review(write(edit), "cart-flow.json");
+    review(write(edit), "cart-flow.blastospec");
   }
   cart.examples[0].rule = "Changed rule.";
-  review(write(cart), "cart-flow.json");
-  review("room.json", "class-flow.json");
-  review("class-flow.json", "room.json");
+  review(write(cart), "cart-flow.blastospec");
+  review("room.blastospec", "class-flow.blastospec");
+  review("class-flow.blastospec", "room.blastospec");
 });
 
 test("shared steps must agree before scenarios branch or stop", () => {
-  const room = read("class-flow.json");
+  const room = read("class-flow.blastospec");
   const morning = room.examples[0];
   const short = { ...morning, id: "short", steps: morning.steps.slice(0, 1) };
   const file = row => write({ ...room, examples: [morning, row] });
@@ -1723,8 +1723,8 @@ test("shared steps must agree before scenarios branch or stop", () => {
 });
 
 test("plans contain only starting values and calls, never rules or observations", () => {
-  const { version, operation, revision, state, actions, output, examples } = read("class-flow.json");
-  const plan = run(0, "class-flow.json", "--plan");
+  const { version, operation, revision, state, actions, output, examples } = read("class-flow.blastospec");
+  const plan = run(0, "class-flow.blastospec", "--plan");
   assert.deepEqual(plan, { version, operation, revision, state, actions, output,
     cases: examples.map(({ id, initial, steps }) =>
       ({ id, initial, steps: steps.map(({ action, inputs }) => ({ action, inputs })) })),
@@ -1736,7 +1736,7 @@ test("plans contain only starting values and calls, never rules or observations"
 });
 
 test("a broken undo is visible even when the final reset succeeds", () => {
-  const file = "class-flow.json";
+  const file = "class-flow.blastospec";
   const plan = run(0, file, "--plan");
   const source = measure(plan);
   const candidate = measureJavaScript(plan);
@@ -1771,7 +1771,7 @@ test("a broken undo is visible even when the final reset succeeds", () => {
 });
 
 test("initial output and intermediate state matter even when the final price is right", () => {
-  const file = "cart-flow.json";
+  const file = "cart-flow.blastospec";
   const report = measure(run(0, file, "--plan"));
   report.results.reverse();
   run(0, file, "--results", write(report), "--target", "python");
@@ -1788,7 +1788,7 @@ test("initial output and intermediate state matter even when the final price is 
 });
 
 test("stale or incomplete workflow reports are invalid even with the right final answer", () => {
-  const file = "cart-flow.json";
+  const file = "cart-flow.blastospec";
   const report = measure(run(0, file, "--plan"));
   const [first, last] = report.results;
   const [add, remove, clear] = first.steps;

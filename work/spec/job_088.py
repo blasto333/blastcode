@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 
 
 ROOT = Path(__file__).resolve().parents[1]
-FLOW = "spec/class-flow.json"
+FLOW = "spec/class-flow.blastospec"
 
 
 def run(command, status=0, data=None):

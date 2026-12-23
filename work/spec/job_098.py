@@ -35,7 +35,7 @@ def replay(checkers, directory):
         pair = [source, files[source], candidate, files[candidate]]
         for checker in checkers:
             result = subprocess.run(
-                [*checker, "spec/catalog.json", "--compare", *pair],
+                [*checker, "spec/catalog.blastospec", "--compare", *pair],
                 cwd=ROOT, capture_output=True, text=True, timeout=5,
             )
             label = f"{checker[0]} {source} → {candidate}"

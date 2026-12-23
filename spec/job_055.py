@@ -33,7 +33,7 @@ def exercise(work):
         return path
 
     # Reuse the class interface, keeping the synthetic scenario separate from owner decisions.
-    room = json.loads((HERE / "class-flow.json").read_text(encoding="utf-8"))
+    room = json.loads((HERE / "class-flow.blastospec").read_text(encoding="utf-8"))
     room["examples"] = [{
         "id": "double-reset", "rule": "Reset twice, then check in two guests.",
         "initial": {"guests": 2}, "expected": 3,

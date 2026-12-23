@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 
 SPEC = Path(__file__).resolve().parent
 ROOT = SPEC.parent
-BASE = SPEC / "room.json"
+BASE = SPEC / "room.blastospec"
 
 
 def checkers():

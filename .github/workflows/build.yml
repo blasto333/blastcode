@@ -403,7 +403,7 @@ jobs:
           (cd dist/downloads && sha256sum -c SHA256SUMS)
           tar -xzf dist/downloads/*-linux-x64.tar.gz -C "$RUNNER_TEMP"
           "$RUNNER_TEMP/blasto" --version
-          PATH="" "$RUNNER_TEMP/blasto" spec check spec/room.json
+          PATH="" "$RUNNER_TEMP/blasto" spec check spec/room.blastospec
       - name: Add the signed Windows installer
         if: inputs.sign
         run: |

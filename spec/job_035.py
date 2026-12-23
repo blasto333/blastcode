@@ -44,7 +44,7 @@ def example(work):
         args.extend(["--also", draft, "--results", path, "--target", "python"])
 
     def group(catalog, code):
-        flags = ["catalog.json", "--results", catalog, "--target", "python", *args, "--json"]
+        flags = ["catalog.blastospec", "--results", catalog, "--target", "python", *args, "--json"]
         summary = json.loads(run([*reference, *flags], code))
         if native := os.environ.get("BLASTO_SPEC_TEST_CLI"):
             binary = Path(native).resolve()
@@ -62,7 +62,7 @@ def example(work):
     if last["id"] != "item-3" or last["actual"]["missing"] is not True:
         raise ValueError("Expected the final lookup to report a missing item.")
     last["actual"] = {"missing": 1}
-    broken = work / "catalog.json"
+    broken = work / "catalog.blastospec"
     broken.write_text(json.dumps(catalog), encoding="utf-8")
     after = group(broken, 1)
     verify(before, after)

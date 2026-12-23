@@ -16,21 +16,21 @@ The check prints `{"ok":true}`. The program prints `Hello, Blasto!`. Use a new d
 
 ## Check a spec offline
 
-**Source preview after 0.5.0.** A shop expects three $5 items to cost $15 and an empty cart to cost $0. A spec records rules like these as examples with the answers you expect. From the repository root, check the four examples in the [website cart spec](https://github.com/blastoinc/blasto/blob/main/spec/website/cart.json).
+**Source preview after 0.5.0.** A shop expects three $5 items to cost $15 and an empty cart to cost $0. A spec records rules like these as examples with the answers you expect. From the repository root, check the four examples in the [website cart spec](https://github.com/blastoinc/blasto/blob/main/spec/website/cart.blastospec).
 
 ```sh
 cargo build --release --locked
-target/release/blasto spec check spec/website/cart.json
+target/release/blasto spec check spec/website/cart.blastospec
 ```
 
 Expect `{"examples":4,"state":"valid"}`. That checks the rules file. To check an app, measure it separately and give Blasto the results. The app can use any programming language.
 
-Try a saved report from a Python app for a pottery class. The teacher expects five seats available at the start and three left after two people arrive. Run `target/release/blasto spec check spec/room.json --results spec/room-results-v2.json --target python`. Both examples should match. Five arrivals leave zero seats. The two checks leave out that case. They also say nothing about offering a waiting list.
+Try a saved report from a Python app for a pottery class. The teacher expects five seats available at the start and three left after two people arrive. Run `target/release/blasto spec check spec/room.blastospec --results spec/room-results-v2.json --target python`. Both examples should match. Five arrivals leave zero seats. The two checks leave out that case. They also say nothing about offering a waiting list.
 
 Use `--also FILE` for each additional rule, up to eight trusted single-call specs in all (versions 1–3). Try the two rules for this website.
 
 ```sh
-target/release/blasto spec check spec/website/cart.json --also spec/website/greeting.json
+target/release/blasto spec check spec/website/cart.blastospec --also spec/website/greeting.blastospec
 ```
 
 Expect `valid` with all eight examples listed as `skipped`. To check [both sample reports](https://github.com/blastoinc/blasto/tree/main/spec#check-both-website-rules-together), add `--results REPORT --target ID` after each file. Each rule lists the examples that passed, failed or were skipped. For a longer example, [check three shop rules](https://github.com/blastoinc/blasto/tree/main/spec#check-three-shop-rules) with a separate report for each.

@@ -1,8 +1,9 @@
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { describeChanges } from "./changes.mjs";
-import room from "./room.json" with { type: "json" };
-import shop from "./shop.json" with { type: "json" };
+const room = JSON.parse(readFileSync(new URL("./room.blastospec", import.meta.url)));
+const shop = JSON.parse(readFileSync(new URL("./shop.blastospec", import.meta.url)));
 
 test("review shows old and new examples without repeating free-form text", () => {
   const edit = structuredClone(room);

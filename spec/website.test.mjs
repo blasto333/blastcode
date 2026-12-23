@@ -9,7 +9,7 @@ import { agreedSummary } from "./check-website.mjs";
 import { checkRiders } from "./check-riders.mjs";
 import cart from "./website/cart-results.json" with { type: "json" };
 import greeting from "./website/greeting-results.json" with { type: "json" };
-import cartSpec from "./website/cart.json" with { type: "json" };
+const cartSpec = JSON.parse(readFileSync(new URL("./website/cart.blastospec", import.meta.url)));
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const checker = resolve(process.env.BLASTO_SPEC_TEST_CLI || "target/release/blasto");
@@ -41,7 +41,7 @@ function group(code, ...args) {
   const states = { 0: args.length ? "examples-match" : "valid", 1: "invalid", 2: "partial", 4: "mismatch" };
   for (const order of [rules, [...rules].reverse()]) {
     const inputs = order.map(([name, , target]) => {
-      const file = ["spec/website/" + name + ".json"];
+      const file = ["spec/website/" + name + ".blastospec"];
       const index = args.indexOf("--" + name);
       if (index >= 0) file.push("--results", args[index + 1], "--target", target);
       return file;
@@ -71,7 +71,7 @@ function save(name, report) {
 test("valid website files alone leave all eight examples unchecked", () => {
   const files = group(0);
   for (const [name, ids] of [["cart", cartIds], ["greeting", greetingIds]]) {
-    const single = run(0, checker, "spec", "check", "spec/website/" + name + ".json");
+    const single = run(0, checker, "spec", "check", "spec/website/" + name + ".blastospec");
     assert.equal(files[name].file, single.state);
     assert.equal(single.examples, ids.length);
     assert.equal(files[name].report, "skipped");
@@ -87,7 +87,7 @@ test("the same website reports agree alone, together and with one report omitted
     ["cart", cartPath, "blasto-browser", cartIds],
     ["greeting", greetingPath, "blasto-worker", greetingIds],
   ]) {
-    const single = run(0, checker, "spec", "check", "spec/website/" + name + ".json",
+    const single = run(0, checker, "spec", "check", "spec/website/" + name + ".blastospec",
       "--results", file, "--target", target);
     assert.deepEqual(all[name], {
       target, file: "valid", report: single.state, passed: ids, failed: [], skipped: [],
@@ -110,7 +110,7 @@ test("both mismatches survive grouping and an invalid report never earns a pass"
   const all = group(4, "--greeting", b, "--cart", a);
   assert.deepEqual(group(4, "--cart", a).cart, all.cart);
   for (const [name, file, target] of [["cart", a, "blasto-browser"], ["greeting", b, "blasto-worker"]]) {
-    const single = run(4, checker, "spec", "check", "spec/website/" + name + ".json",
+    const single = run(4, checker, "spec", "check", "spec/website/" + name + ".blastospec",
       "--results", file, "--target", target);
     assert.equal(all[name].report, single.state);
     assert.deepEqual(all[name].failed, single.failed);
@@ -137,14 +137,14 @@ test("one broken website file leaves the other check intact", () => {
   mkdirSync(join(tmp, "spec/website"), { recursive: true });
   copyFileSync(join(root, "spec/check-website.mjs"), script);
   copyFileSync(join(root, "spec/data.mjs"), join(tmp, "spec/data.mjs"));
-  copyFileSync(join(root, "spec/website/greeting.json"), join(tmp, "spec/website/greeting.json"));
-  writeFileSync(join(tmp, "spec/website/cart.json"), "{");
+  copyFileSync(join(root, "spec/website/greeting.blastospec"), join(tmp, "spec/website/greeting.blastospec"));
+  writeFileSync(join(tmp, "spec/website/cart.blastospec"), "{");
   const result = run(1, process.execPath, script, ...both);
   assert.equal(result.cart.file, "invalid");
   assert.equal(result.cart.report, "skipped");
   assert.deepEqual(result.greeting.passed, greetingIds);
-  const pair = run(1, checker, "spec", "check", join(tmp, "spec/website/cart.json"),
-    "--results", cartPath, "--target", "blasto-browser", "--also", "spec/website/greeting.json",
+  const pair = run(1, checker, "spec", "check", join(tmp, "spec/website/cart.blastospec"),
+    "--results", cartPath, "--target", "blasto-browser", "--also", "spec/website/greeting.blastospec",
     "--results", greetingPath, "--target", "blasto-worker");
   assert.equal(pair.checks[0].file, "invalid");
   assert.equal(pair.checks[0].report, "skipped");
@@ -153,7 +153,7 @@ test("one broken website file leaves the other check intact", () => {
   const bad = structuredClone(cartSpec);
   bad.examples[0].id = "private-id";
   bad.examples[0].expected = "private-answer";
-  writeFileSync(join(tmp, "spec/website/cart.json"), JSON.stringify(bad));
+  writeFileSync(join(tmp, "spec/website/cart.blastospec"), JSON.stringify(bad));
   const redacted = run(1, process.execPath, script, ...both);
   assert.doesNotMatch(JSON.stringify(redacted), /private/);
   assert.deepEqual(redacted, result);
@@ -233,7 +233,7 @@ test("tour replay selects one target and keeps failures visible beside invalid r
     assert.equal(missing.state, "invalid");
     assert.deepEqual(missing.checks.slice(0, 2), pair.checks.slice(0, 2));
     assert.deepEqual(missing.checks[2].skipped, ids);
-    const file = "tour-" + target + ".json";
+    const file = "tour-" + target + ".blastospec";
     const path = join(folder, file);
     copyFileSync(join(root, "spec/website", file), path);
     const all = check(0);
@@ -273,8 +273,8 @@ test("tour replay selects one target and keeps failures visible beside invalid r
 test("tour replay checks both builds with a single cart and greeting", () => {
   const folder = mkdtempSync(join(tmp, "private tours "));
   const check = code => replay(code, folder, "--tour", "both");
-  const native = "tour-blasto-native.json";
-  const wasi = "tour-blasto-wasi.json";
+  const native = "tour-blasto-native.blastospec";
+  const wasi = "tour-blasto-wasi.blastospec";
   for (const file of ["cart-results.json", "greeting-results.json", native, wasi]) {
     copyFileSync(join(root, "spec/website", file), join(folder, file));
   }
@@ -318,8 +318,8 @@ function compareTour(code, folder) {
 
 test("tour comparison separates the same wrong count from two different mistakes", () => {
   const folder = mkdtempSync(join(tmp, "private tours "));
-  const native = "tour-blasto-native.json";
-  const wasi = "tour-blasto-wasi.json";
+  const native = "tour-blasto-native.blastospec";
+  const wasi = "tour-blasto-wasi.blastospec";
   const read = name => JSON.parse(readFileSync(join(root, "spec/website", name), "utf8"));
   const a = read(native);
   const b = read(wasi);
@@ -355,8 +355,8 @@ test("the tour comparison keeps shared and separate failures when all four repor
   for (const [file, wrong] of [
     ["cart-results.json", { free: 1 }],
     ["greeting-results.json", { override: 200 }],
-    ["tour-blasto-native.json", { "one-guide": 3 }],
-    ["tour-blasto-wasi.json", { "one-guide": 3, "two-guides": 5 }],
+    ["tour-blasto-native.blastospec", { "one-guide": 3 }],
+    ["tour-blasto-wasi.blastospec", { "one-guide": 3, "two-guides": 5 }],
   ]) {
     const report = JSON.parse(readFileSync(join(root, "spec/website", file), "utf8"));
     for (const [id, value] of Object.entries(wrong)) report.results.find(row => row.id === id).actual = value;
@@ -373,7 +373,7 @@ test("the tour comparison keeps shared and separate failures when all four repor
   });
 
   // A wrong target stops the comparison but leaves all three other failures visible.
-  copyFileSync(join(folder, "tour-blasto-native.json"), join(folder, "tour-blasto-wasi.json"));
+  copyFileSync(join(folder, "tour-blasto-native.blastospec"), join(folder, "tour-blasto-wasi.blastospec"));
   const invalid = replay(1, folder, "--tour", "both");
   assert.equal(invalid.state, "invalid");
   assert.deepEqual(invalid.checks.slice(0, 3), [browser, worker, native]);
@@ -388,7 +388,7 @@ test("a missing greeting leaves both failed bookings visible and the tour counts
   const folder = cartFolder(cart);
   const check = () => replay(1, folder, "--tour", "both");
   function saveTour(target, count) {
-    const file = "tour-" + target + ".json";
+    const file = "tour-" + target + ".blastospec";
     const report = JSON.parse(readFileSync(join(root, "spec/website", file), "utf8"));
     report.results.find(row => row.id === "one-guide").actual = count;
     writeFileSync(join(folder, file), JSON.stringify(report));
@@ -422,9 +422,9 @@ test("a missing greeting leaves both failed bookings visible and the tour counts
 
 test("missing or stale tour reports withhold differences and keep the other failure", () => {
   const folder = mkdtempSync(join(tmp, "private tours "));
-  const native = join(folder, "tour-blasto-native.json");
-  const wasi = join(folder, "tour-blasto-wasi.json");
-  const wrong = JSON.parse(readFileSync(join(root, "spec/website/tour-blasto-native.json"), "utf8"));
+  const native = join(folder, "tour-blasto-native.blastospec");
+  const wasi = join(folder, "tour-blasto-wasi.blastospec");
+  const wrong = JSON.parse(readFileSync(join(root, "spec/website/tour-blasto-native.blastospec"), "utf8"));
   wrong.results[0].actual = 3;
   writeFileSync(native, JSON.stringify(wrong));
   const missing = compareTour(1, folder);
@@ -479,7 +479,7 @@ test("the selected restaurant target requires all three reports and ignores othe
       ["growth-build", "-build", [0, 0, 0, 1]],
       ["steakhouse", "", [0, 1, 1]],
     ]) {
-      const file = "spec/website/" + name + ".json";
+      const file = "spec/website/" + name + ".blastospec";
       const { cases, ...plan } = run(0, checker, "spec", "check", file, "--plan");
       const results = cases.map((row, i) => ({ ...row, actual: values[i] }));
       writeFileSync(join(folder, target + suffix + ".json"), JSON.stringify({ ...plan, target, results }));
@@ -602,7 +602,7 @@ test("disagreement on the exit code or a single ID withholds both summaries", ()
 
 test("one guide rides out and both ride back, with the same guests and assignments", () => {
   const ids = ["no-guides-riding", "one-guide-riding", "both-guides-riding"];
-  const read = target => readFileSync(join(root, "spec/website/tour-riders-" + target + ".json"), "utf8");
+  const read = target => readFileSync(join(root, "spec/website/tour-riders-" + target + ".blastospec"), "utf8");
   const native = read("blasto-native");
   const wasi = read("blasto-wasi");
   function compare(code, a, b) {
@@ -702,7 +702,7 @@ test("a second cart changes only the cart check when replaying the greeting and 
   const offline = cartFolder(a);
   const browser = cartFolder(b);
   for (const folder of [offline, browser]) {
-    for (const file of ["greeting-results.json", "tour-blasto-native.json", "tour-blasto-wasi.json"]) {
+    for (const file of ["greeting-results.json", "tour-blasto-native.blastospec", "tour-blasto-wasi.blastospec"]) {
       copyFileSync(join(root, "spec/website", file), join(folder, file));
     }
   }

@@ -29,7 +29,7 @@ const replies = [
   null
 ];
 
-const { examples, purpose, ...signature } = read(new URL("../spec/cart-flow.json", import.meta.url));
+const { examples, purpose, ...signature } = read(new URL("../spec/cart-flow.blastospec", import.meta.url));
 const mugs = examples.find(row => row.id === "mugs");
 // Extend only this synthetic example. The saved rule ends at Clear.
 const nextAdd = {
