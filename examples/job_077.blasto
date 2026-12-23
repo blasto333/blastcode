@@ -1,0 +1,30 @@
+function total(prices: u32[]): u32 {
+    let sum = 0;
+    for (const price of prices) {
+        sum += price;
+    }
+    return sum;
+}
+
+/// Pickup tickets come first. Each flag says whether the order includes a drink.
+function ticketTotal(ticket: u32): u32 {
+    const meal = [4];
+    const combo = [4, 3];
+    const pickup = [true, false];
+    const delivery = [false, true];
+
+    // Only one lookup is valid. A pickup ticket would underflow the delivery
+    // index, and a delivery ticket would be past the end of the pickup list.
+    return total(ticket < pickup.length
+        ? (pickup[ticket] ? combo : meal)
+        : (delivery[ticket - pickup.length] ? combo : meal));
+}
+
+test(ticketTotal(0) === 7);
+test(ticketTotal(1) === 4);
+test(ticketTotal(2) === 4);
+test(ticketTotal(3) === 7);
+
+function main(ticket: u32): void {
+    console.log(ticketTotal(ticket));
+}
