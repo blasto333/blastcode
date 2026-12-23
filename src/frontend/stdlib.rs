@@ -811,8 +811,8 @@ mod tests {
             ("randomBytes()", "use `randomBytes(count)`"),
             ("randomUuid(text)", "use `randomUuid()`"),
             ("randomUuid(,)", "use `randomUuid()`"),
-            ("encrypt(text)", "use `encrypt(text, { keyEnv: "),
-            ("encrypt(text,)", "use `encrypt(text, { keyEnv: "),
+            ("encrypt(text)", "use `encrypt(plaintext, { keyEnv: "),
+            ("encrypt(text,)", "use `encrypt(plaintext, { keyEnv: "),
             ("decrypt(text, {})", "use `decrypt(encrypted, { keyEnv: "),
             (
                 "verifyHmacSha256(text, { keyEnv: \"CAFE_KEY\" })",
