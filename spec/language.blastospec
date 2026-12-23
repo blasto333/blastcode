@@ -3,7 +3,7 @@
   "kind": "service",
   "service": "blasto-language",
   "repo": "blastoinc/blasto",
-  "revision": 1,
+  "revision": 2,
   "purpose": "Describe the Blasto programming language as released in 0.6.0. Blasto is a small, strict language with TypeScript-style syntax for calculations, command-line tools and simple web routes. It checks types and arithmetic and makes missing values explicit. This file covers its syntax, types, behavior, limits, commands and spec format.",
   "runtime": [
     "Native command-line program, the default output, built through Rust for the current machine or a --target",
@@ -117,7 +117,7 @@
     },
     {
       "id": "decl.excluded",
-      "rule": "The language has no classes, async functions, exceptions, switch, do loops, spread, optional chaining, bitwise operators, exponent operator, type aliases or package imports.",
+      "rule": "The language has no classes, async functions, exceptions, switch, do loops, spread, optional chaining, bitwise operators, exponent operator, type aliases or third-party package imports. The standard library modules that come with the compiler, imported from \"blasto:...\", are the exception.",
       "severity": "must"
     },
     {
@@ -357,7 +357,7 @@
     },
     {
       "id": "module.import",
-      "rule": "import { Order, subtotal } from \"./prices.blasto\"; brings in exported names from a local file. Imports come first. Paths are double quoted, start with ./ and stay in the importing file's folder or below. Aliases, wildcards, parent paths, symbolic links, packages and downloads are rejected.",
+      "rule": "import { Order, subtotal } from \"./prices.blasto\"; brings in exported names from a local file. Imports come first. Paths are double quoted and start with ./ or blasto:. A ./ path stays in the importing file's folder or below. Aliases, wildcards, parent paths, symbolic links, packages and downloads are rejected.",
       "severity": "must"
     },
     {
@@ -373,6 +373,36 @@
     {
       "id": "module.limits",
       "rule": "A program with imports can have up to 32 files and 1 MiB of source text in total. A program can declare up to 32 interfaces.",
+      "severity": "must"
+    },
+    {
+      "id": "stdlib.modules",
+      "rule": "After 0.6.0, main adds a standard library that is not in a published release yet. Import from \"blasto:http\", \"blasto:sql\", \"blasto:mongodb\", \"blasto:redis\", \"blasto:memcached\" or \"blasto:crypto\". Each file imports the names it uses. An unknown module name stops the check and lists the choices. Two modules can share a function name such as get, so import those in separate files.",
+      "severity": "must"
+    },
+    {
+      "id": "stdlib.functions",
+      "rule": "blasto:http has get, post, put, patch, del, request and headers. blasto:sql has query, queryOne and execute for PostgreSQL, MySQL or SQLite, and D1 on Workers. blasto:mongodb has find, findOne, insertOne, updateOne and deleteOne. blasto:redis has get, set, del, exists and incr, and blasto:memcached has get, set, del and incr. blasto:crypto has sha256, sha512, hmacSha256, verifyHmacSha256, encrypt, decrypt, hashPassword, verifyPassword, randomBytes, randomUuid, base64Encode, base64Decode, hexEncode and hexDecode.",
+      "severity": "must"
+    },
+    {
+      "id": "stdlib.failures",
+      "rule": "A standard library call can fail. Used alone, a failed call stops the program and prints the reason and the line. call(...) ?? backup uses other text instead, and if (const value = call(...)) { ... } else (const reason) { ... } gives the reason as text.",
+      "severity": "must"
+    },
+    {
+      "id": "stdlib.secrets",
+      "rule": "Passwords, keys and connection addresses come from environment variables, never from text in the source. Options such as bearerEnv, urlEnv, uriEnv and keyEnv name the variable. The default variables are DATABASE_URL for sql, MONGODB_URI for mongodb, REDIS_URL for redis and MEMCACHED_URL for memcached.",
+      "severity": "must"
+    },
+    {
+      "id": "stdlib.targets",
+      "rule": "Standard library modules run in run, build, serve and build --emit=server. On Workers, http, sql (D1), redis (Workers KV, without incr) and crypto (Web Crypto, without password hashing) run, while mongodb and memcached stop with a target error. check and doc never connect. In test every module call fails offline, with the network is off in tests or, for crypto, crypto calls are off in tests. --emit=browser, --emit=cgi, --emit=asm and --target do not support the modules.",
+      "severity": "must"
+    },
+    {
+      "id": "stdlib.crates",
+      "rule": "A native program that uses a module is built with Cargo, which downloads the Rust crates the module needs, such as reqwest, sqlx, mongodb, redis, memcache, aes-gcm, argon2, hmac and sha2. The first build needs a network connection. The offline SDK cannot build native programs that use a module. A program that uses no module builds as before.",
       "severity": "must"
     },
     {
@@ -467,7 +497,7 @@
     },
     {
       "id": "run.no-hidden-powers",
-      "rule": "A Blasto program cannot open files, reach the network, start a shell, read a database or load packages. Data comes from arguments, redirected input, route queries or the host page.",
+      "rule": "Without a standard library import, a Blasto program cannot open files, reach the network, start a shell, read a database or load packages. Data then comes from arguments, redirected input, route queries or the host page. A program gets outside access only through the standard library modules it imports, and only on the builds where those modules run.",
       "severity": "must"
     },
     {
