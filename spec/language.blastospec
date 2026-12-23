@@ -1,0 +1,688 @@
+{
+  "version": 5,
+  "kind": "service",
+  "service": "blasto-language",
+  "repo": "blastoinc/blasto",
+  "revision": 2,
+  "purpose": "Describe the Blasto programming language as released in 0.6.0. Blasto is a small, strict language with TypeScript-style syntax for calculations, command-line tools and simple web routes. It checks types and arithmetic and makes missing values explicit. This file covers its syntax, types, behavior, limits, commands and spec format.",
+  "runtime": [
+    "Native command-line program, the default output, built through Rust for the current machine or a --target",
+    "Assembly listing with --emit=asm",
+    "Generated Rust source with --emit=rust",
+    "WebAssembly command for a WASI Preview 1 host with --target wasm32-wasip1",
+    "Standalone HTTP server for @GET routes with --emit=server, or blasto serve during development",
+    "CGI program that answers one @GET request per start with --emit=cgi",
+    "Cloudflare Worker folder with a WASI module and local Wrangler config with --emit=worker",
+    "Browser module that lets JavaScript call one helper with --emit=browser --function name"
+  ],
+  "compatibility": {
+    "policy": "rolling",
+    "min_client_api_version": "0.5.0",
+    "supports_unupdated_clients": false,
+    "rules": [
+      "The clients of this contract are Blasto programs, and the version is the compiler version. Check it with blasto --version.",
+      "This file describes 0.6.0. If the docs and the 0.6.0 compiler disagree, this file follows the compiler and says so in the docs invariants.",
+      "Version 0.5.0 introduced the current TypeScript-style syntax. Programs written for 0.4.0 are rejected and must be rewritten.",
+      "The compiler accepts one syntax at a time. There is no legacy mode, so the policy is rolling and programs that were never updated are not promised to work.",
+      "Programs that use features added in 0.6.0 do not compile with 0.5.0.",
+      "A language change should come with migration notes, updated docs and syntax tests for accepted and rejected programs.",
+      "Raise revision when a rule in this file changes, and have the owner review it against the approved copy."
+    ]
+  },
+  "invariants": [
+    {
+      "id": "source.file",
+      "rule": "A program is UTF-8 text in a file with the lowercase .blasto extension. Any other extension is a usage error. There is one syntax, written in TypeScript style, with no legacy parser and no compatibility switch.",
+      "severity": "must"
+    },
+    {
+      "id": "source.not-javascript",
+      "rule": "Blasto looks like TypeScript but is its own language. The compiler checks the source, turns it into safe Rust and has Rust build it. It never runs the source as JavaScript.",
+      "severity": "must"
+    },
+    {
+      "id": "source.whitespace",
+      "rule": "Whitespace separates tokens and a newline never ends a statement. Bindings, calls, assignments, break, continue, fail and return end with a semicolon. A block does not.",
+      "severity": "must"
+    },
+    {
+      "id": "source.comments",
+      "rule": "A comment starts with // and runs to the end of the line. Consecutive /// lines right above a function document it, and go above @GET on a route. Block comments are not supported.",
+      "severity": "must"
+    },
+    {
+      "id": "source.names",
+      "rule": "Names are case-sensitive, start with an ASCII letter or underscore, and continue with ASCII letters, digits or underscores. Keywords and built-in type names are reserved.",
+      "severity": "must"
+    },
+    {
+      "id": "source.strings",
+      "rule": "Single and double quoted strings stay on one line. Backtick strings can span lines and insert a string, integer or boolean with ${...}. Supported escapes are \\n, \\r, \\t, \\\", \\', \\`, \\$ and \\\\. Any other escape is an error.",
+      "severity": "must"
+    },
+    {
+      "id": "source.numbers",
+      "rule": "A number literal is decimal digits only. Fractions, exponents, separators, type suffixes and hexadecimal or other base prefixes are not supported.",
+      "severity": "must"
+    },
+    {
+      "id": "decl.main",
+      "rule": "An entry file has exactly one main function, declared as function main(...): void. Helpers cannot call main, and main cannot be exported.",
+      "severity": "must"
+    },
+    {
+      "id": "decl.main-inputs",
+      "rule": "Parameters of main are integers, strings or booleans, filled in order from the command line. main cannot take a list or a record.",
+      "severity": "must"
+    },
+    {
+      "id": "decl.stdin",
+      "rule": "One string parameter of main may be marked @stdin to receive redirected standard input. Helpers, tests and routes cannot read standard input.",
+      "severity": "must"
+    },
+    {
+      "id": "decl.helpers",
+      "rule": "A helper is written function name(param: type): type { ... }. Every parameter and the result need an explicit type. Helpers can be declared in any order and can call themselves. Default values, optional parameters and generics are not supported.",
+      "severity": "must"
+    },
+    {
+      "id": "decl.helper-values",
+      "rule": "A helper that returns a value must return one on every path. It cannot print, call a void function or call fail. A void helper can do all three.",
+      "severity": "must"
+    },
+    {
+      "id": "decl.helper-lists",
+      "rule": "A helper can take a list or a record and can return a record. It cannot return a list. A list argument is a read-only view and is not copied.",
+      "severity": "must"
+    },
+    {
+      "id": "decl.parameters-fixed",
+      "rule": "Parameters cannot be reassigned. Copy one into a let binding to change it.",
+      "severity": "must"
+    },
+    {
+      "id": "decl.bindings",
+      "rule": "const makes a binding that cannot be reassigned. let makes one that can. The type is inferred, or checked when written as const count: u32 = 3. var, null and undefined do not exist.",
+      "severity": "must"
+    },
+    {
+      "id": "decl.scope",
+      "rule": "A name lives in the block that declares it. Declaring it twice in one block is an error, while an inner block may reuse it. A declaration cannot be the single unbraced body of an if or a loop.",
+      "severity": "must"
+    },
+    {
+      "id": "decl.namespaces",
+      "rule": "A helper name may have one namespace prefix, as in cart.total. Always use the full name. The prefixes console, html, Math and JSON are reserved. main, routes and functions called from JavaScript need plain names, and a dotted helper cannot be imported.",
+      "severity": "must"
+    },
+    {
+      "id": "decl.excluded",
+      "rule": "The language has no classes, async functions, exceptions, switch, do loops, spread, optional chaining, bitwise operators, exponent operator, type aliases or third-party package imports. The standard library modules that come with the compiler, imported from \"blasto:...\", are the exception.",
+      "severity": "must"
+    },
+    {
+      "id": "type.integers",
+      "rule": "The integer types are u8, u16, u32 and u64 for nonnegative values and i8, i16, i32 and i64 for signed values. The number is the width in bits. An integer whose type nothing else decides is i32.",
+      "severity": "must"
+    },
+    {
+      "id": "type.no-floats",
+      "rule": "There are no floating point numbers. Division gives a whole number.",
+      "severity": "must"
+    },
+    {
+      "id": "type.string",
+      "rule": "string holds Unicode text. length and chars count Unicode scalar values, so one emoji scalar counts as 1. bytes counts UTF-8 bytes. A string cannot be indexed with brackets. Use charAt.",
+      "severity": "must"
+    },
+    {
+      "id": "type.boolean",
+      "rule": "boolean is true or false. if, while, the ternary operator, !, && and || require a boolean. Numbers and text are never treated as true or false.",
+      "severity": "must"
+    },
+    {
+      "id": "type.no-mixing",
+      "rule": "There is no implicit conversion. Arithmetic and comparisons need matching types, and adding a number to a string is a type error. Use a template string, toString() or a checked conversion.",
+      "severity": "must"
+    },
+    {
+      "id": "type.records",
+      "rule": "A record type is declared with interface and an uppercase first letter. Its 1 to 16 fields are integers, strings or booleans, separated by semicolons or commas. Records cannot contain lists or other records.",
+      "severity": "must"
+    },
+    {
+      "id": "type.record-values",
+      "rule": "A record value gives every declared field exactly once, in any order. A field may use the shorthand { name }. Fields are read-only. Replace the whole record held by a let binding or list to change it.",
+      "severity": "must"
+    },
+    {
+      "id": "type.lists",
+      "rule": "A list holds one item type, which is an integer type, string, boolean or a record. Lists cannot be nested, stored in a record or returned from a helper.",
+      "severity": "must"
+    },
+    {
+      "id": "type.fixed-list",
+      "rule": "const values = [1, 2] makes a fixed list of 1 to 64 items. Fixed list literals in one program can hold up to 1,024 items in total.",
+      "severity": "must"
+    },
+    {
+      "id": "type.growable-list",
+      "rule": "let values = [1, 2], or an explicit list type such as const values: u32[] = [], makes a growable list. An empty list literal needs a type. const then fixes the binding, not the contents. Each growable list holds up to 1,024 items and 1 MiB of UTF-8 text.",
+      "severity": "must"
+    },
+    {
+      "id": "expr.checked-arithmetic",
+      "rule": "All integer arithmetic is checked in debug and release builds. Overflow in +, -, *, /, %, negation, compound assignment, ++ or -- stops the calculation. Values never wrap around.",
+      "severity": "must"
+    },
+    {
+      "id": "expr.division",
+      "rule": "Division truncates toward zero, so -7 / 2 is -3. A nonzero remainder takes the sign of the left operand. Dividing by zero stops the program. So does dividing the smallest signed value by -1 or taking that remainder.",
+      "severity": "must"
+    },
+    {
+      "id": "expr.compile-time-overflow",
+      "rule": "The compiler rejects a literal that does not fit its type. It does not promise to find every overflow in advance. A program that passes check can still stop on overflow when it runs.",
+      "severity": "must"
+    },
+    {
+      "id": "expr.conversions",
+      "rule": "u32(value) and checked_u32(value) do the same checked conversion, and every integer type has both spellings. They accept integers, booleans (false is 0 and true is 1) and decimal text. A value that does not fit stops the program unless it is guarded.",
+      "severity": "must"
+    },
+    {
+      "id": "expr.text-to-number",
+      "rule": "Text converted to an integer must be decimal digits, with an optional leading minus for signed types. Leading zeros are allowed. Empty text, spaces, a leading plus and fractions fail. Command-line arguments are the exception and accept a leading plus.",
+      "severity": "must"
+    },
+    {
+      "id": "expr.order",
+      "rule": "Operands and arguments are evaluated from left to right. In g(v[0], f(0)) a missing v[0] is reported before f runs.",
+      "severity": "must"
+    },
+    {
+      "id": "expr.precedence",
+      "rule": "From tightest to loosest, the order is lookups and calls, unary ! and -, then * / %, then + -, then comparisons, then &&, then ||, then the ternary. Operators at the same arithmetic level group from left to right.",
+      "severity": "must"
+    },
+    {
+      "id": "expr.comparison",
+      "rule": "Use ===, !==, <, <=, > and >= on two values of the same type. == and != are errors, and comparisons cannot be chained. Strings compare by UTF-8 bytes, and false comes before true.",
+      "severity": "must"
+    },
+    {
+      "id": "expr.lazy",
+      "rule": "&& and || skip the right side when the left side decides the answer. A ternary runs only the chosen branch. All sides are still type-checked, and both ternary values must have the same type.",
+      "severity": "must"
+    },
+    {
+      "id": "expr.complexity",
+      "rule": "One expression can have up to 256 atoms and 64 nesting levels. Split a larger one with const.",
+      "severity": "must"
+    },
+    {
+      "id": "missing.index",
+      "rule": "List positions are zero-based u32 values. Reading, assigning, setting or removing a missing position stops the program, including in release builds. It never returns null or a guess.",
+      "severity": "must"
+    },
+    {
+      "id": "missing.fallback",
+      "rule": "?? supplies a fallback when a lookup misses. It goes directly after an index, at, charAt, find or findLast. The fallback has the same type as the item and runs only on a miss. A stored 0, false or empty string is a real value and is kept.",
+      "severity": "must"
+    },
+    {
+      "id": "missing.fallback-scope",
+      "rule": "A fallback or guard covers only the last lookup or operation in a chain. In names[0].charAt(0) ?? \"?\" a missing name still stops the program.",
+      "severity": "must"
+    },
+    {
+      "id": "missing.if-binding",
+      "rule": "if (const item = items[i]) { ... } else { ... } handles a miss with separate blocks, and the name exists only in the success block. The form also guards conversions, split and JSON.parse. A final else is required.",
+      "severity": "must"
+    },
+    {
+      "id": "missing.search-and-at",
+      "rule": "at, find and findLast must be handled with ?? or an if binding with else. A bare call does not compile. at takes one i64 position, and -1 means the last item.",
+      "severity": "must"
+    },
+    {
+      "id": "flow.if",
+      "rule": "if, else if and else take a condition in parentheses. One simple statement may omit braces.",
+      "severity": "must"
+    },
+    {
+      "id": "flow.loops",
+      "rule": "The loops are for (const item of items), for (let i = 0; i < n; i++) and while (condition). A counted loop declares one integer counter with let and must update that same counter.",
+      "severity": "must"
+    },
+    {
+      "id": "flow.loop-control",
+      "rule": "break ends the nearest loop and continue skips to its next turn. Both are errors outside a loop. continue in a counted loop still runs the update.",
+      "severity": "must"
+    },
+    {
+      "id": "flow.loop-budget",
+      "rule": "A run, test or web request has a budget of 1,000,000 loop iterations, shared by all loops and helper calls. List callbacks and template loops also count. some, every, find and findLast are charged for the full list length even when they stop early. Going over the budget stops the calculation.",
+      "severity": "must"
+    },
+    {
+      "id": "flow.nesting",
+      "rule": "Statement blocks nest up to 32 levels deep, including up to 16 loops. Each else if counts as a level.",
+      "severity": "must"
+    },
+    {
+      "id": "flow.recursion",
+      "rule": "Recursion is allowed and is not counted by the loop budget. Runaway recursion can overflow the stack and abort the program.",
+      "severity": "must"
+    },
+    {
+      "id": "flow.fail",
+      "rule": "fail(\"message\"); ends a command with one fixed line on standard error and exit status 1. The message must be a string literal. Code after it in the same block is an error.",
+      "severity": "must"
+    },
+    {
+      "id": "list.edits",
+      "rule": "push, set, remove and values[i] = item change a growable list in place. A plain edit that hits a limit or a missing position stops the program.",
+      "severity": "must"
+    },
+    {
+      "id": "list.safe-edits",
+      "rule": "if (list.tryPush(item)), trySet(i, item) and tryRemove(i) attempt one edit and need an else block. On failure the list is unchanged. An error while working out the position or value still stops the program.",
+      "severity": "must"
+    },
+    {
+      "id": "list.no-edit-in-use",
+      "rule": "A list cannot be changed while a loop is visiting it or while a read-only view of it is still in use.",
+      "severity": "must"
+    },
+    {
+      "id": "list.callbacks",
+      "rule": "map, filter, reduce, some, every, find and findLast take an arrow function or the name of a helper. Arrow functions exist only as callbacks and cannot be stored. reduce needs a starting value and passes the running total first. On an empty list some is false and every is true.",
+      "severity": "must"
+    },
+    {
+      "id": "list.slices",
+      "rule": "list.slice(start, end) copies items using two u32 positions and excludes the end. Positions past the end are clamped, and reversed positions give an empty list. string.slice uses i64 positions, where negatives count from the end.",
+      "severity": "must"
+    },
+    {
+      "id": "list.parallel",
+      "rule": "items.parallelMap(callback, workers) keeps input order. workers is a literal from 2 to 8. It works only in native command-line programs, cannot be nested, and can start up to 1,024 workers per run or test. Use map everywhere else.",
+      "severity": "must"
+    },
+    {
+      "id": "builtin.catalog",
+      "rule": "blasto doc --builtins is the exact list of library functions for the installed compiler. In 0.6.0 it covers JSON, Math, html, list, string and toString functions. Math functions work on i64.",
+      "severity": "must"
+    },
+    {
+      "id": "builtin.text-limit",
+      "rule": "One string addition, join, slice, repeat, replaceAll, JSON.stringify, html.escape or html.template result can hold up to 1 MiB of UTF-8 text. A larger result stops the program.",
+      "severity": "must"
+    },
+    {
+      "id": "builtin.ascii-case",
+      "rule": "toUpperCase and toLowerCase change ASCII letters only. trim removes spaces, tabs, line breaks, vertical tabs and NUL. Text searches are case-sensitive.",
+      "severity": "must"
+    },
+    {
+      "id": "builtin.json-write",
+      "rule": "JSON.stringify writes compact JSON for integers, strings, booleans, records and lists of these. Record fields keep their declared order. Slashes and non-ASCII letters are escaped.",
+      "severity": "must"
+    },
+    {
+      "id": "builtin.json-read",
+      "rule": "JSON.parse needs a declared type, either an interface for one object or a list type. Missing, extra or repeated fields, wrong types, decimals, null and nested data are rejected as a whole. Input can be up to 1 MiB, and the list limits apply.",
+      "severity": "must"
+    },
+    {
+      "id": "builtin.json-failure",
+      "rule": "A plain JSON.parse stops the program on bad data. A guarded one takes the else block and yields no partial value. else (const tooBig) receives true when a size or list limit was exceeded and false for bad data.",
+      "severity": "must"
+    },
+    {
+      "id": "html.templates",
+      "rule": "html.template takes one string literal. {{ name }} inserts a string, integer or boolean and escapes it once. {% if flag %}, {% else %}, {% endif %}, {% for item in items %} and {% endfor %} give conditions and repeats. Do calculations before the template.",
+      "severity": "must"
+    },
+    {
+      "id": "html.fixed-markup",
+      "rule": "Placeholders are allowed only in visible text. Tags and attributes are fixed and limited to a supported list, which excludes script, style and links. Tags must balance. Nesting is limited to 16 levels and markers to 256. No option inserts raw HTML.",
+      "severity": "must"
+    },
+    {
+      "id": "html.use-templates",
+      "rule": "Any Blasto code that builds HTML from variable text should use html.template. Ordinary template strings do no HTML escaping.",
+      "severity": "should"
+    },
+    {
+      "id": "module.import",
+      "rule": "import { Order, subtotal } from \"./prices.blasto\"; brings in exported names from a local file. Imports come first. Paths are double quoted and start with ./ or blasto:. A ./ path stays in the importing file's folder or below. Aliases, wildcards, parent paths, symbolic links, packages and downloads are rejected.",
+      "severity": "must"
+    },
+    {
+      "id": "module.export",
+      "rule": "export goes before interface or a value-returning function, and after any @GET. An exported function can use only built-ins and other exported helpers and interfaces. main and void functions cannot be exported.",
+      "severity": "must"
+    },
+    {
+      "id": "module.library",
+      "rule": "main, tests, routes and void functions stay in the entry file. A library holds imports, interfaces and value-returning functions. Helper and interface names are unique across the whole program, and import cycles are errors.",
+      "severity": "must"
+    },
+    {
+      "id": "module.limits",
+      "rule": "A program with imports can have up to 32 files and 1 MiB of source text in total. A program can declare up to 32 interfaces.",
+      "severity": "must"
+    },
+    {
+      "id": "stdlib.modules",
+      "rule": "After 0.6.0, main adds a standard library that is not in a published release yet. Import from \"blasto:http\", \"blasto:sql\", \"blasto:mongodb\", \"blasto:redis\", \"blasto:memcached\" or \"blasto:crypto\". Each file imports the names it uses. An unknown module name stops the check and lists the choices. Two modules can share a function name such as get, so import those in separate files.",
+      "severity": "must"
+    },
+    {
+      "id": "stdlib.functions",
+      "rule": "blasto:http has get, post, put, patch, del, request and headers. blasto:sql has query, queryOne and execute for PostgreSQL, MySQL or SQLite, and D1 on Workers. blasto:mongodb has find, findOne, insertOne, updateOne and deleteOne. blasto:redis has get, set, del, exists and incr, and blasto:memcached has get, set, del and incr. blasto:crypto has sha256, sha512, hmacSha256, verifyHmacSha256, encrypt, decrypt, hashPassword, verifyPassword, randomBytes, randomUuid, base64Encode, base64Decode, hexEncode and hexDecode.",
+      "severity": "must"
+    },
+    {
+      "id": "stdlib.failures",
+      "rule": "A standard library call can fail. Used alone, a failed call stops the program and prints the reason and the line. call(...) ?? backup uses other text instead, and if (const value = call(...)) { ... } else (const reason) { ... } gives the reason as text.",
+      "severity": "must"
+    },
+    {
+      "id": "stdlib.secrets",
+      "rule": "Passwords, keys and connection addresses come from environment variables, never from text in the source. Options such as bearerEnv, urlEnv, uriEnv and keyEnv name the variable. The default variables are DATABASE_URL for sql, MONGODB_URI for mongodb, REDIS_URL for redis and MEMCACHED_URL for memcached.",
+      "severity": "must"
+    },
+    {
+      "id": "stdlib.targets",
+      "rule": "Standard library modules run in run, build, serve and build --emit=server. On Workers, http, sql (D1), redis (Workers KV, without incr) and crypto (Web Crypto, without password hashing) run, while mongodb and memcached stop with a target error. check and doc never connect. In test every module call fails offline, with the network is off in tests or, for crypto, crypto calls are off in tests. --emit=browser, --emit=cgi, --emit=asm and --target do not support the modules.",
+      "severity": "must"
+    },
+    {
+      "id": "stdlib.crates",
+      "rule": "A native program that uses a module is built with Cargo, which downloads the Rust crates the module needs, such as reqwest, sqlx, mongodb, redis, memcache, aes-gcm, argon2, hmac and sha2. The first build needs a network connection. The offline SDK cannot build native programs that use a module. A program that uses no module builds as before.",
+      "severity": "must"
+    },
+    {
+      "id": "route.declare",
+      "rule": "@GET(\"/path\", \"field\", limits) right before a value-returning helper declares a public HTTP route. The path and field are double quoted. The field defaults to result. GET is the only method.",
+      "severity": "must"
+    },
+    {
+      "id": "route.path",
+      "rule": "Route paths are unique and literal. Each segment uses ASCII letters, digits, underscore or hyphen. Only the root path may end in a slash. There are no path parameters or wildcards.",
+      "severity": "must"
+    },
+    {
+      "id": "route.types",
+      "rule": "Route parameters are u8, u16 or u32 and arrive once each as decimal digits in the query string. The result is u8, u16, u32 or string.",
+      "severity": "must"
+    },
+    {
+      "id": "route.limits",
+      "rule": "A route can limit one parameter with a minimum, a maximum or both, as in item >= 1 && item <= 3. Both ends are inclusive and must fit the type. The limit applies to HTTP requests and the browser entry, not to calls inside Blasto.",
+      "severity": "must"
+    },
+    {
+      "id": "route.responses",
+      "rule": "Success is HTTP 200 with a JSON object holding the one named field. A bad, missing, repeated or extra input is 400, an unknown path is 404, another method is 405 and a failed handler is 500. main and tests do not run for a request.",
+      "severity": "must"
+    },
+    {
+      "id": "route.public",
+      "rule": "Every @GET route is public to anyone who can reach it. export is separate and lets people inspect the calculation on their own device.",
+      "severity": "must"
+    },
+    {
+      "id": "route.expect-get",
+      "rule": "Repeat --expect-get /path for each intended route with check, serve, Worker doctor or a server, CGI or Worker build. The command fails if the declared paths differ. It checks paths only, not what a route returns.",
+      "severity": "should"
+    },
+    {
+      "id": "test.form",
+      "rule": "test(actual === expected); sits outside functions in the entry file. The first outer === separates the two sides, which must have the same type.",
+      "severity": "must"
+    },
+    {
+      "id": "test.ranges",
+      "rule": "test.each(0, 16, n => total(n, 0) === 0); checks one direct helper call for each value from the start up to, but excluding, the end. One file can create up to 256 range cases, and each counts as a test.",
+      "severity": "must"
+    },
+    {
+      "id": "test.running",
+      "rule": "blasto test runs the tests and skips main. blasto run type-checks the tests and does not run them. Tests in /// comments run only with test --doc.",
+      "severity": "must"
+    },
+    {
+      "id": "test.results",
+      "rule": "Any failure exits with status 1 and reports the line, call, result and expected value. A file with no tests is an error with code no_tests. A test that crashes stops the test run with code runtime.",
+      "severity": "must"
+    },
+    {
+      "id": "test.expected-values",
+      "rule": "Work out expected answers from the requirements, never from what the program currently prints. Passing tests cover only the cases written down.",
+      "severity": "should"
+    },
+    {
+      "id": "run.console",
+      "rule": "console.log takes 1 to 64 strings, integers or booleans. It writes them left to right with no spaces between and adds one newline. Use JSON.stringify for a list or record.",
+      "severity": "must"
+    },
+    {
+      "id": "run.exit-codes",
+      "rule": "In 0.6.0 a native command exits 0 on success, 1 after fail, 2 for bad command-line arguments or standard input, and 101 when a checked operation or limit stops it. blasto run passes this status on and uses 1 if the program was ended without one. The docs do not document 101.",
+      "severity": "must"
+    },
+    {
+      "id": "run.error-output",
+      "rule": "Errors go to standard error. Output already printed stays visible. Most checked operations report the reason, function, line and column, as in: addition overflow in f at line 1, column 34.",
+      "severity": "must"
+    },
+    {
+      "id": "run.arguments",
+      "rule": "A main with parameters needs exactly the declared arguments. Booleans are lowercase true or false. In 0.6.0 a main without parameters ignores extra arguments.",
+      "severity": "must"
+    },
+    {
+      "id": "run.stdin",
+      "rule": "@stdin reads until the stream closes, after the other arguments pass their checks. A terminal, invalid UTF-8 or more than 1 MiB stops the command with status 2 before main runs.",
+      "severity": "must"
+    },
+    {
+      "id": "run.save-as",
+      "rule": "blasto run --save-as new-file saves up to 1 MiB of printed output, only after success. It never replaces an existing file.",
+      "severity": "must"
+    },
+    {
+      "id": "run.no-hidden-powers",
+      "rule": "Without a standard library import, a Blasto program cannot open files, reach the network, start a shell, read a database or load packages. Data then comes from arguments, redirected input, route queries or the host page. A program gets outside access only through the standard library modules it imports, and only on the builds where those modules run.",
+      "severity": "must"
+    },
+    {
+      "id": "cli.status",
+      "rule": "Compiler commands exit 0 on success and 1 on failure unless a rule here says otherwise. With --json, read the exit status, ok and code. Error codes include usage, io, parse, compile, import, route, scope, toolchain, runtime and no_tests. Treat message and hint text as help, not as an interface.",
+      "severity": "must"
+    },
+    {
+      "id": "cli.default-file",
+      "rule": "Commands that take an optional source file default to src/main.blasto. Values after -- go to the program. blasto file.blasto is short for blasto run file.blasto.",
+      "severity": "must"
+    },
+    {
+      "id": "cli.new-doctor",
+      "rule": "blasto new creates a project and refuses an existing directory. blasto doctor checks the native compiler and linker. doctor --target=cloudflare-workers checks a routed file and the WebAssembly tools without building a Worker.",
+      "severity": "must"
+    },
+    {
+      "id": "cli.check",
+      "rule": "blasto check parses and type-checks without running the program. --json gives {\"ok\":true} or one error with file, line and column. --suggest offers checked edits, and --save-as writes the corrected copy to a new file. The original never changes, and the command still exits 1 if it had an error.",
+      "severity": "must"
+    },
+    {
+      "id": "cli.run-build",
+      "rule": "blasto run compiles and runs. blasto build writes a file chosen with --emit as bin, asm, rust, server, cgi, worker or browser. --release optimizes, --target cross-compiles and -o sets the output. A normal build replaces an old output file, while Worker and browser builds need a new directory.",
+      "severity": "must"
+    },
+    {
+      "id": "cli.serve",
+      "rule": "blasto serve answers @GET routes on 127.0.0.1, port 3000 by default. --threads takes 1 to 64. --watch-ms reports slow or failing handlers. --live-hotfix is a local trial that needs a person to approve it in the terminal.",
+      "severity": "must"
+    },
+    {
+      "id": "cli.test-explore",
+      "rule": "blasto test runs tests, with options for coverage, JSON, WASI, comment tests, extra tests and Docker isolation. Coverage counts helpers called, not branches. blasto explore looks for a small counterexample to a boolean rule or between two helpers and leaves the right answer to a person.",
+      "severity": "must"
+    },
+    {
+      "id": "cli.docs-map",
+      "rule": "blasto doc prints signatures and comments, built-ins, agent guides, OpenAPI for routes, a reading prompt, or what a change may affect. blasto map finds functions across a folder and can save or check blasto-map.json. Both work offline and never run the program. Except with --save or --check, map keeps a cache of names and locations under ~/.blasto/maps.",
+      "severity": "must"
+    },
+    {
+      "id": "cli.diff-import",
+      "rule": "blasto diff compares two files and, with --only-body, fails unless the only edit replaces the final expression of the named helper. blasto import php translates typed integer, boolean and string functions from PHP without running PHP. Compare the result with PHP before switching.",
+      "severity": "must"
+    },
+    {
+      "id": "cli.ai-repair",
+      "rule": "blasto fix proposes one replacement expression for a failing test. blasto generate fills one ?body marker. blasto propose asks a local model for an idea. blasto replay checks a saved reply offline. blasto suggest-tests offers inputs and leaves the expected answers blank.",
+      "severity": "must"
+    },
+    {
+      "id": "cli.ai-verification",
+      "rule": "A proposed expression must pass every original test on native and WASI builds before fix can save it. Only fix --apply edits the source file, and it keeps a backup. A reply for a different source revision is rejected as stale. A model cannot change tests or other code.",
+      "severity": "must"
+    },
+    {
+      "id": "cli.connect",
+      "rule": "blasto connect ai saves only a provider and model name. blasto connect github signs in through GitHub CLI. API keys come from the environment and are never passed on the command line.",
+      "severity": "must"
+    },
+    {
+      "id": "cli.d1-alerts",
+      "rule": "blasto d1 migrate, push and pull store JSON in a local Cloudflare D1 database through Wrangler and require --local. blasto alerts saves server problem reports to a private queue for review. Both are for Linux and macOS.",
+      "severity": "must"
+    },
+    {
+      "id": "cli.spec-info",
+      "rule": "blasto spec check validates spec files offline and blasto spec describe asks an AI to put them in plain words. blasto --licenses, --version and --help print license, version and command information.",
+      "severity": "must"
+    },
+    {
+      "id": "spec.file",
+      "rule": "A BlastoSpec is a JSON file. .blastospec is the preferred extension and .json still works. A checker reads the contents, so the extension does not change the result.",
+      "severity": "must"
+    },
+    {
+      "id": "spec.versions",
+      "rule": "Versions 1 to 4 are checked by blasto spec check. Versions 1 to 3 hold single calls. Version 2 adds a unit to every range, and version 3 can also record a missing result. Version 4 holds ordered actions with state. Version 5 is a service contract.",
+      "severity": "must"
+    },
+    {
+      "id": "spec.single-call",
+      "rule": "A version 1 to 3 spec has version, operation, revision, purpose, inputs, output and examples. It allows up to 16 inputs and 1 to 64 examples. Each example has an id, a rule, inputs and one expected result. Numbers are whole, from 0 to 4,294,967,295.",
+      "severity": "must"
+    },
+    {
+      "id": "spec.actions",
+      "rule": "A version 4 spec replaces inputs with state and actions. It allows 1 to 16 state fields, 1 to 16 actions, 1 to 16 scenarios and 1 to 32 steps in each scenario. Each step records the expected state and output.",
+      "severity": "must"
+    },
+    {
+      "id": "spec.strict",
+      "rule": "In versions 1 to 4 a file is at most 64 KiB. Extra fields, duplicate keys, decimals and repeated example inputs are errors. Purpose, rule and question text is one line of at most 240 characters.",
+      "severity": "must"
+    },
+    {
+      "id": "spec.check-exit",
+      "rule": "blasto spec check prints JSON. Exit 0 means valid or matched, 1 invalid, 2 partial, 3 review needed and 4 mismatch. Partial applies when --also is used, some reports are missing and the rest match.",
+      "severity": "must"
+    },
+    {
+      "id": "spec.check-modes",
+      "rule": "--plan lists inputs without answers. --results checks a saved report. --compare checks two reports. --proposal reviews an open question. --against compares with an approved base. --also checks up to 8 single-call specs together.",
+      "severity": "must"
+    },
+    {
+      "id": "spec.check-is-offline",
+      "rule": "A check never runs the app, calls a model, edits a file or approves a decision. A matching report covers only the listed examples and cannot prove who ran the app. A person approves changes.",
+      "severity": "must"
+    },
+    {
+      "id": "spec.v5-checker",
+      "rule": "Version 5 files, including this one, are checked with node spec/contracts.mjs check, using Node 20 or later from a checkout. In 0.6.0 blasto spec check reports a version 5 file as invalid with exit 1. That is expected.",
+      "severity": "must"
+    },
+    {
+      "id": "spec.v5-content",
+      "rule": "A version 5 file has version, kind, service, repo, revision, purpose, runtime, compatibility, invariants, provides and consumes, plus optional architecture. Unknown fields and duplicate keys fail. purpose is at most 400 characters and the file at most 256 KiB.",
+      "severity": "must"
+    },
+    {
+      "id": "spec.v5-exit",
+      "rule": "The contract checker exits 0 for a valid file, matching contracts or safe changes, 1 for invalid input, 3 for a breaking change found with --against and 4 when services disagree. --strict-all also fails when a needed service is not in the list. It never contacts a service.",
+      "severity": "must"
+    },
+    {
+      "id": "spec.examples-in-folder",
+      "rule": "The other spec files directly inside the spec folder are example apps that show the BlastoSpec format: cart, cart-flow, catalog, class-flow, room, room-candidate, shop and tour-riders, with their saved results and proposals. They describe small shop, class and tour bus calculations. They are examples only and are not part of the Blasto language. language.blastospec is the spec for the Blasto language itself.",
+      "severity": "must"
+    },
+    {
+      "id": "spec.describe",
+      "rule": "blasto spec describe reads named files, or every .blastospec and .json file directly inside a folder. The default folder is spec. If both endings exist for one name, only .blastospec is used. Subfolders and links are skipped. The files can hold any valid JSON up to 512 KiB together.",
+      "severity": "must"
+    },
+    {
+      "id": "spec.describe-ai",
+      "rule": "spec describe sends the spec files to an AI and may cost money. It uses the saved connect ai choice, then Claude Code, then Codex, unless --ai picks one. It prints the AI and file names first. --language sets the output language, and --out writes a new file. Exit 0 means a description was written and 1 means it was not.",
+      "severity": "must"
+    },
+    {
+      "id": "spec.describe-review",
+      "rule": "Compare a description with the specs before sharing it. A description approves nothing. Saved results and proposals are not approved rules.",
+      "severity": "should"
+    },
+    {
+      "id": "docs.preview-labels",
+      "rule": "The language docs still name 0.5.0 and label some features as source previews. Released 0.6.0 includes them: import and export, some, every, find, findLast, at, list slice, toString, parallelMap, helpers as callbacks, JSON.parse of one object, minimum route limits, --expect-get, --threads, d1, spec check and spec describe.",
+      "severity": "should"
+    },
+    {
+      "id": "docs.fail-placement",
+      "rule": "The docs describe fail in main. In 0.6.0 a void helper can also call fail, and it ends the whole command with status 1.",
+      "severity": "should"
+    },
+    {
+      "id": "docs.error-locations",
+      "rule": "The docs show a function, line and column for many runtime errors. In 0.6.0 the loop budget error and a failed plain JSON.parse print a Rust panic message instead. Its input.rs position refers to generated code, not to the Blasto file.",
+      "severity": "should"
+    }
+  ],
+  "provides": [],
+  "consumes": [],
+  "architecture": {
+    "boundaries": [
+      "This is a language and a command-line compiler, not a hosted service. provides is empty because Blasto itself offers no HTTP endpoints. Routes belong to the programs people write.",
+      "Toolchain: the docs ask for Rust 1.88 or later and a native linker. WASI, Worker and browser builds also need the wasm32-wasip1 target. Node.js 22 or later is needed for WASI tests, replay, generate, fix, explore and suggest-tests. Finished native programs need none of these.",
+      "Offline SDK: an optional Linux x64 kit bundles Rust, both targets and the HTTP libraries. Without it, the first server build downloads missing HTTP libraries.",
+      "Native: the program runs as an ordinary process with the user's rights. Build for a matching system. Only native command-line programs can use parallelMap.",
+      "Emitted Rust: --emit=rust skips the Rust type check. Run blasto check separately.",
+      "WASI: the host decides which permissions the program gets. The program runs main and prints its result.",
+      "Server: listens only on 127.0.0.1 and handles up to 64 connections at once with a five-second network timeout. It builds only for the current machine. A long calculation can keep a worker busy past the timeout. Use a proxy such as Apache or Nginx to publish it.",
+      "CGI: the web host starts the program for each request and passes the path in PATH_INFO. FastCGI is not supported, and builds are for the current machine only.",
+      "Worker: the build creates files for local development and deploys nothing. The adapter sets no CPU limit for a handler, so check the host's limits.",
+      "Browser: one selected helper runs in a fresh WebAssembly instance per call, and the call blocks the page until it finishes. It takes up to 32 arguments, up to 4,096 UTF-8 bytes per string and up to 1 MiB of output. u64 and i64 values use BigInt.",
+      "Browser code is public. Keep secrets, permission checks and final decisions such as prices on the server.",
+      "Route replies are JSON with headers that turn off caching and content sniffing and block scripts and framing. Blasto has no login, cookies, sessions or access rules. The host app must provide them.",
+      "Trust: tests, run, explore and repair checks execute real code. Use trusted source and tools. Limits on loops, lists and text prevent common accidents and do not make an untrusted program safe. Total memory is not limited.",
+      "Isolation: --isolate checks a program or saved reply in a local Docker container without network access or the project folder. It needs the Linux x64 SDK. If Docker cannot enforce the limits, it stops and never falls back to the host.",
+      "AI is optional. Compiling, running, testing and spec check never call a model. fix, generate, propose and suggest-tests call one only when a person passes a model option such as --model, --remote or --configured. spec describe always calls one, so running it is the choice.",
+      "Hosted AI receives the selected code, examples or spec files and may cost money. Hidden tests stay on the computer. Keep secrets and customer data out of source, tests and specs.",
+      "People stay in control of repairs. A pull request from fix is a draft, and Blasto never merges or deploys it. Payments, sign-in and permissions always need human approval.",
+      "Phone apps and embedded devices are project goals, not supported targets."
+    ]
+  }
+}
