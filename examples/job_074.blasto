@@ -1,0 +1,18 @@
+// Each repetition adds 2 UTF-8 bytes for é and 6 for 東京.
+function selectedBytes(prefix: string, extra: boolean): i64 {
+    const labels = ["é", "東京"];
+    const kept = labels
+        .map(label => label.repeat(131072) + (extra && label === "東京" ? "!" : ""))
+        .filter(label => label.startsWith(prefix));
+    return kept.reduce((total, label) => total + label.bytes(), 0);
+}
+
+test(selectedBytes("", false) === 1048576);
+test(selectedBytes("é", false) === 262144);
+test(selectedBytes("東京", false) === 786432);
+
+// false prints 262144. With true, the extra byte on the discarded label
+// must fail in map with "list text limit exceeded (1 MiB)" before any output.
+function main(extra: boolean): void {
+    console.log(selectedBytes("é", extra));
+}
