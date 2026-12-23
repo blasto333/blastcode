@@ -1,0 +1,18 @@
+function twoDigits(value: u32): string {
+    return value < 10 ? `0${value}` : value.toString();
+}
+
+/// Format minutes since midnight as HH:MM, wrapping to 00:00 each day.
+function clockTime(minutes: u32): string {
+    const hour = (minutes / 60) % 24;
+    return `${twoDigits(hour)}:${twoDigits(minutes % 60)}`;
+}
+
+test(clockTime(0) === "00:00");
+test(clockTime(720) === "12:00");
+test(clockTime(1439) === "23:59");
+test(clockTime(1440) === "00:00");
+
+function main(minutes: u32): void {
+    console.log(clockTime(minutes));
+}
