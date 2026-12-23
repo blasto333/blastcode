@@ -1,5 +1,7 @@
 # Blasto Spec
 
+[language.blastospec](language.blastospec) is the BlastoSpec for the Blasto language itself. The other spec files in this folder, including the saved results and proposals, are example apps that show the BlastoSpec format. They are not part of the Blasto language.
+
 Two people arrive for a five-seat pottery class. **Three seats are left.** If the app says four, the teacher could let in one person too many.
 
 [The class spec](room.json) records the teacher’s rule in two examples. Start with five seats. After two arrivals, show three. A separate program called a runner tries the examples in your app. Blasto Spec compares the reported inputs and results with the saved examples. It flags a wrong count and rejects a report for three arrivals when the example calls for two.

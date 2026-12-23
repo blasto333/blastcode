@@ -2,15 +2,22 @@
 //! for source mapping only. No token, comment or declaration spans two files.
 use super::{generate_with_text, Hint, Mode, Parsed, Parser, Translation};
 use crate::backend::Failure;
+use crate::interop::{self, Crate};
 use crate::modules::{Project, Unit};
 use crate::stdlib;
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
+const NO_PACKAGES: &str = "Blasto has no package imports. Name a local export, as in `import { total } from \"./prices.blasto\";`, or a Rust crate, as in `import { slugify } from \"rust:slug@0.1\";`";
+
 #[derive(Debug)]
 pub(crate) struct Import {
     pub path: String,
     pub names: Vec<String>,
+    /// The checked crate or library in a `rust:` path.
+    pub rust: Option<Crate>,
+    /// `* as name` gives the whole crate one name.
+    pub namespace: bool,
     name_offsets: Vec<usize>,
     pub line: usize,
     pub column: usize,
@@ -27,8 +34,11 @@ pub(crate) fn imports(source: &str) -> Parsed<Vec<Import>> {
     while parser.at_word("import") {
         let (line, column) = parser.location(parser.offset());
         parser.expect("import")?;
-        if !parser.take("{") {
-            return parser.error("Blasto has no package imports. Name a local export, as in `import { total } from \"./prices.blasto\";`");
+        let bindings = parser.rest;
+        let namespace = parser.take("*");
+        if !parser.take(if namespace { "as" } else { "{" }) {
+            parser.rest = bindings;
+            return parser.error(NO_PACKAGES);
         }
         let mut names = Vec::new();
         let mut name_offsets = Vec::new();
@@ -41,11 +51,13 @@ pub(crate) fn imports(source: &str) -> Parsed<Vec<Import>> {
                 return parser.error(format!("duplicate import `{name}`"));
             }
             names.push(name.to_owned());
-            if !parser.take(",") || parser.rest.starts_with('}') {
+            if namespace || !parser.take(",") || parser.rest.starts_with('}') {
                 break;
             }
         }
-        parser.expect("}")?;
+        if !namespace {
+            parser.expect("}")?;
+        }
         parser.expect("from")?;
         let path_start = parser.rest;
         let Some((path, rest)) = parser
@@ -67,12 +79,35 @@ pub(crate) fn imports(source: &str) -> Parsed<Vec<Import>> {
                 }
             }
         }
+        let rust = if path.starts_with(interop::PREFIX) {
+            let item = Crate::parse(path).or_else(|problem| {
+                parser.rest = path_start;
+                parser.error(problem)
+            })?;
+            for (name, &offset) in names.iter().zip(&name_offsets) {
+                if interop::reserved(name) || crate::builtins::is_namespace(name) {
+                    parser.rest = &source[offset..];
+                    return parser.error(format!(
+                        "`{name}` already has a meaning here. Import the whole crate under another name, as in `import * as tools from \"{}\";`",
+                        item.label()
+                    ));
+                }
+            }
+            Some(item)
+        } else if namespace {
+            parser.rest = bindings;
+            return parser.error(NO_PACKAGES);
+        } else {
+            None
+        };
         parser.rest = rest;
         parser.skip();
         parser.expect(";")?;
         imports.push(Import {
             path: path.into(),
             names,
+            rust,
+            namespace,
             name_offsets,
             line,
             column,
