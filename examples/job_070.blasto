@@ -1,0 +1,14 @@
+/// Print one badge per guest with blasto examples/job_070.blasto < guests.txt
+function main(@stdin saved: string): void {
+    // Keep a final newline from using an extra list slot.
+    const lines: string[] = saved.trim().split("\n");
+    let badge = 0;
+    for (const line of lines) {
+        const name = line.trim();
+        if (name === "") {
+            continue;
+        }
+        badge++;
+        console.log(badge, ". ", name, " (", name.charAt(0), ")");
+    }
+}
