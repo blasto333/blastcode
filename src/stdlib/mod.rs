@@ -215,8 +215,13 @@ pub(crate) fn link(code: &mut Translation, host: Host) -> Vec<&'static Module> {
 /// Add the crates used by these modules to a generated Cargo.toml.
 pub(crate) fn manifest(base: &str, modules: &[&Module]) -> String {
     let crates: String = modules.iter().map(|module| module.crates).collect();
-    let section = format!("[dependencies]\n{crates}");
-    base.replacen("[dependencies]\n", &section, 1)
+    let needle = if base.contains("[dependencies]\r\n") {
+        "[dependencies]\r\n"
+    } else {
+        "[dependencies]\n"
+    };
+    let section = format!("{needle}{crates}");
+    base.replacen(needle, &section, 1)
 }
 
 /// JavaScript for the calls a Worker makes on behalf of its WASI program.
