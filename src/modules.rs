@@ -26,7 +26,9 @@ pub(crate) struct Unit {
     pub imports: Vec<Import>,
     /// Named imports from `blasto:` modules. These never load a file.
     pub std_imports: Vec<Import>,
-    /// Byte offset in this file just after its last import of either kind.
+    /// Imports from Rust crates and libraries. These never load a file either.
+    pub rust_imports: Vec<Import>,
+    /// Byte offset in this file just after its last import of any kind.
     pub import_end: usize,
     /// One index into Project::files per import, in source order.
     pub targets: Vec<usize>,
@@ -87,6 +89,9 @@ impl Project {
     ) -> Result<usize, Failure> {
         let imports = frontend::imports(&source).map_err(|e| Failure::from(e).at_file(&path))?;
         let import_end = imports.last().map_or(0, |import| import.end);
+        let (rust_imports, imports): (Vec<_>, Vec<_>) = imports
+            .into_iter()
+            .partition(|import| import.rust.is_some());
         let (std_imports, imports): (Vec<_>, Vec<_>) = imports
             .into_iter()
             .partition(|import| import.path.starts_with(crate::stdlib::PREFIX));
@@ -115,6 +120,7 @@ impl Project {
             line,
             imports,
             std_imports,
+            rust_imports,
             import_end,
             targets: Vec::new(),
         });

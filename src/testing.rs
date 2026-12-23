@@ -1,7 +1,7 @@
 //! Run generated test cases in a separate process. Only run trusted sources.
 use crate::backend::{compile, Failure, Scratch};
 use crate::frontend::Translation;
-use crate::Options;
+use crate::{interop, Options};
 use std::env;
 use std::io::Read;
 use std::process::{Command, Output, Stdio};
@@ -79,6 +79,7 @@ pub(crate) fn run_process(code: &Translation, opt: &Options) -> Result<Output, F
         None => {
             let mut native = Command::new(&artifact);
             clear_env(&mut native);
+            interop::find_libraries(&mut native, &interop::libraries(code, opt)?);
             native
         }
         Some("wasm32-wasip1") => {

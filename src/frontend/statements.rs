@@ -102,6 +102,9 @@ impl<'a> Parser<'a> {
                 return self.error("put a local declaration inside braces");
             };
             self.binding(output, block, locals, &indent)?;
+        } else if self.at_rust_block() {
+            let code = self.rust_statement()?;
+            output.emit(line, &format!("{indent}{code}"));
         } else if self.take("return") {
             let value = if block.is_void() {
                 if !self.rest.starts_with(';') {
@@ -156,7 +159,7 @@ impl<'a> Parser<'a> {
                 );
             }
             self.terms = 0;
-            if self.std_function(callee).is_some() {
+            if self.std_function(callee).is_some() || self.rust_function(callee).is_some() {
                 // The reply is optional here. A failure still stops the program.
                 let call = self.primary(0)?;
                 self.expect(";")?;

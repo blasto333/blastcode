@@ -446,7 +446,7 @@ impl<'a> Parser<'a> {
 
     // Parentheses and signs can surround a single literal. Keep it intact
     // for signed minima and the i128 suffix used by integer conversions.
-    fn decimal_literal_end(value: &str) -> Option<usize> {
+    pub(super) fn decimal_literal_end(value: &str) -> Option<usize> {
         let prefix = value.trim_end_matches(')');
         let digits = prefix.trim_start_matches(['(', '-', ' ']);
         (!digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit())).then_some(prefix.len())
@@ -540,6 +540,9 @@ impl<'a> Parser<'a> {
         {
             return self.error("expected an expression");
         }
+        if self.at_rust_block() {
+            return self.rust_value();
+        }
         let start = self.rest;
         let name = self.ident()?;
         if let Some(ty) = conversion(name) {
@@ -623,6 +626,9 @@ impl<'a> Parser<'a> {
         if let Some(function) = self.std_function(name).filter(|_| builtin.is_none()) {
             return self.std_call(function, self.source.len() - start.len(), depth);
         }
+        if let Some(function) = self.rust_function(name).filter(|_| builtin.is_none()) {
+            return self.rust_call(function, self.source.len() - start.len(), depth);
+        }
         if builtin.is_none() {
             self.note_helper(name, self.source.len() - start.len());
         }
@@ -674,7 +680,7 @@ impl<'a> Parser<'a> {
         format!("{}({})", rust_helper(name), args.join(", "))
     }
 
-    fn call_arguments(&mut self, depth: usize) -> Parsed<Vec<(String, &'a str)>> {
+    pub(super) fn call_arguments(&mut self, depth: usize) -> Parsed<Vec<(String, &'a str)>> {
         let mut args = Vec::new();
         if !self.take(")") {
             loop {
@@ -914,7 +920,7 @@ impl<'a> Parser<'a> {
                 "pass `{name}` to `{method}` without calling it, or use an arrow"
             ));
         }
-        if self.std_function(name).is_some() {
+        if self.std_function(name).is_some() || self.rust_function(name).is_some() {
             self.rest = start;
             return self.error(format!(
                 "wrap an imported library function in an arrow, as in `items.{method}(item => {name}(item))`"
