@@ -1,0 +1,20 @@
+/// Each loop borrows the name item. After each endfor it names the main dish again.
+function menu(showSides: boolean, sides: string[], drinks: string[]): string {
+    const item = "Fish & Chips";
+    return html.template(`{% if showSides %}<h2>Sides</h2>
+<ul>{% for item in sides %}<li>{{ item }}</li>{% endfor %}</ul>
+{% else %}<p>No sides today.</p>
+{% endif %}<h2>Drinks with {{ item }}</h2>
+<ul>{% for item in drinks %}<li>{{ item }}</li>{% endfor %}</ul>
+<p>You can also order {{ item }} on its own.</p>`);
+}
+
+function main(): void {
+    const sides = ["Peas & Mint", "Slaw <mild>"];
+    const drinks = ["Chef's \"Special\"", "Tea & Lemon"];
+    const empty: string[] = [];
+    console.log(menu(true, sides, drinks));
+    console.log(menu(true, empty, drinks));
+    console.log(menu(true, sides, empty));
+    console.log(menu(false, sides, drinks));
+}
