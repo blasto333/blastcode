@@ -1,0 +1,19 @@
+/// Format signed cents as dollars, for example -123405 becomes -$1,234.05.
+function formatCurrency(cents: i64): string {
+    // Split first because the absolute value of the smallest i64 would overflow.
+    const dollars = Math.abs(cents / 100).toString();
+    const change = Math.abs(cents % 100);
+    const prefix = cents < 0 ? "-$" : "$";
+    let suffix = (change < 10 ? ".0" : ".") + change.toString();
+
+    let end = dollars.chars();
+    while (end > 3) {
+        suffix = "," + dollars.slice(end - 3, end) + suffix;
+        end -= 3;
+    }
+    return prefix + dollars.slice(0, end) + suffix;
+}
+
+function main(cents: i64): void {
+    console.log(formatCurrency(cents));
+}
