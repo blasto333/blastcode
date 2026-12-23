@@ -1,5 +1,16 @@
 # Blasto development review
 
+## Sign packages as a build option
+
+The [build](.github/workflows/build.yml) and [release](.github/workflows/release.yml) workflows have a **sign** option, off by default. Pull requests, pushes and tags still build unsigned packages without credentials. See the [setup guide](docs/CODE_SIGNING.md).
+
+- A signed build first checks the owner, `main` and every required setting for all three platforms. A missing setting stops it by name before anything is signed. Each signing script repeats its own check.
+- Each platform has a protected environment, so a job sees only its own credentials. Windows reuses the existing Azure Artifact Signing workflow without changes.
+- GPG runs last because it signs the final `SHA256SUMS`, including the MSI. A signed release publishes those exact files.
+- Mac downloads stay as `.tar.gz` files. Apple cannot staple a ticket to a bare executable, so the first check needs a connection. A stapled `.pkg` would need a separate Developer ID Installer certificate.
+
+[Offline tests](packaging/signing/test.sh) sign with a temporary GPG key on Linux CI. They reject missing settings, a wrong fingerprint and a changed file. Real Apple, GPG and Azure credentials have not been used with this option. Run a signed rehearsal before the first signed release. Nothing was published.
+
 ## Run the queue with Blasto Node
 
 The [queue guide](docs/blasto-node.md) uses [blasto-node.json](blasto-node.json),

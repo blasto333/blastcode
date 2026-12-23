@@ -31,7 +31,7 @@ The version comes from Cargo. A local 0.5.0 build produces `target/windows/Blast
 
 ## Release and WinGet
 
-The [WinGet community repository](https://github.com/microsoft/winget-pkgs/blob/master/doc/Policies.md) accepts unattended MSI installers. Microsoft checks installer integrity, URL reputation, security scans and installation behavior. Use [individual Azure signing](SIGNING.md) for the public Windows release. Blasto requires a signed MSI and a signed compiler for WinGet. Unsigned installations are for testing only. Publication and submission are separate manual steps.
+The [WinGet community repository](https://github.com/microsoft/winget-pkgs/blob/master/doc/Policies.md) accepts unattended MSI installers. Microsoft checks installer integrity, URL reputation, security scans and installation behavior. Use [individual Azure signing](SIGNING.md) for the public Windows release. See [how signed files reach users](../../docs/CODE_SIGNING.md#how-signed-files-reach-users). Blasto requires a signed MSI and a signed compiler for WinGet. Unsigned installations are for testing only. Publication and submission are separate manual steps.
 
 Use an isolated Windows x64 machine with elevation, PowerShell 7, Cargo, and a WinGet client supporting schema 1.10.0. Use the exact MSI approved for the GitHub release. Rebuilding changes its hash and product code. Obtain the expected SHA-256 independently from the approved release record. Computing the expected hash from the candidate file itself provides no integrity check.
 

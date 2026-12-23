@@ -2,6 +2,8 @@
 
 The manual [Windows signing workflow](../../.github/workflows/windows-sign.yml) prepares release candidates. It can run an unsigned rehearsal without Azure. Signing, publication and WinGet submission each require a separate decision.
 
+To sign Mac, Linux and Windows together, select **sign** in the [build](../../docs/CODE_SIGNING.md). It calls this same workflow and uses the Azure settings below.
+
 **Signed files expose the publisher's certificate details**, including the individual's name and location. Uploading a workflow artifact to this public repository can make that information public before a release. Review the certificate subject and accept that disclosure before approving signing. Keep identity records out of GitHub.
 
 ## Connect an existing Public Trust profile

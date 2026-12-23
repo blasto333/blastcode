@@ -4,6 +4,12 @@ Open [Actions → Release Blasto](https://github.com/blastoinc/blasto/actions/wo
 
 The workflow is manual. Pushing code to GitHub does not publish to package registries. A rehearsal checks builds and registry state without publishing any versions, tags or pull requests. It cannot prove that external credentials will work. The owner’s WinGet run validates the existing public MSI on a disposable runner. The owner’s decision to sign or publish Windows files happens when starting the workflow.
 
+## Sign all three platforms
+
+Select **sign** with `all`, `github` or `npm` to sign the Mac compiler with Developer ID, the Linux archive with GPG and the Windows files with Azure. With `windows`, it signs Windows alone. The option is off by default. When on, the run fails if a credential is missing. Follow the [setup and distribution guide](../../docs/CODE_SIGNING.md) first.
+
+Without **sign**, a published GitHub release still signs its Windows files. Its Mac and Linux files stay unsigned, as in 0.5.0.
+
 ## Check Spec in the next release
 
 The preview after 0.5.0 includes `blasto spec check` in the standard CLI. Test each package from the repository root with `blasto spec check spec/room.json`. Expect `valid` and two examples. Use a mounted file for Docker. The npm launcher requires Node.js. The native checker works with an empty PATH. Verify each installed build before changing its version or availability on the website.
@@ -36,10 +42,10 @@ Open a new terminal and compare `blasto --version` with the catalog version.
 | --- | --- | --- |
 | `crates` | Prefer [crates.io trusted publishing](https://crates.io/docs/trusted-publishing) for `blastoinc/blasto` and `release.yml` with no environment. A configured `CARGO_REGISTRY_TOKEN` takes precedence. | Runs tests, checks the Cargo package and dry run, publishes an unused version and tests a clean install. |
 | `docker` | Store a write-enabled `DOCKERHUB_TOKEN` for `blasto333` and keep the repository public. | Tests both Linux architectures, publishes versioned images and an index tagged with the version and `latest`, then verifies anonymous access. Existing versions leave tags unchanged. |
-| `npm` | Configure [npm trusted publishing](../npm/README.md#configure-trusted-publishing) for `release.yml`. | Validates the standalone archive, tests the launcher and publishes a new version with provenance. Its bundled Windows CLI comes from the native build. Windows installer signing is separate. |
+| `npm` | Configure [npm trusted publishing](../npm/README.md#configure-trusted-publishing) for `release.yml`. | Validates the standalone archive, tests the launcher and publishes a new version with provenance. Its bundled compilers come from the native build. Select **sign** to bundle the signed Mac and Windows compilers. |
 | `homebrew` | Uses the built-in Actions token. | Pins and checks the source archive, tests the formula on macOS and opens or reuses a PR. [The project tap](../homebrew/) updates only after review and merge. Homebrew Core has its own review process. |
 | `windows` | Requires the same signing environment as `github`. | Test, sign and publish only the x64 MSI, Windows ZIP and checksums on GitHub. This uses the version tag. Submit separately to WinGet. Other channels stay unchanged. |
-| `github` | Configure [individual Azure signing](../windows/SIGNING.md) and the protected environment. | Builds native archives, signs and tests the Windows EXE and MSI, substitutes the signed Windows ZIP, verifies checksums and creates a public versioned GitHub release. |
+| `github` | Configure [individual Azure signing](../windows/SIGNING.md) and the protected environment. | Builds native archives, signs and tests the Windows EXE and MSI, substitutes the signed Windows ZIP, verifies checksums and creates a public versioned GitHub release. Select **sign** to include the notarized Mac compiler and the GPG signatures. |
 | `winget` | Configure the [WinGet fork and submission token](../windows/WINGET.md). | Tests the signed public MSI, checks for existing submissions and opens one PR for Microsoft to review. It cannot approve the submission or accept a contributor agreement. |
 
 Store credentials in [GitHub Actions secrets](https://github.com/blastoinc/blasto/settings/secrets/actions). The protected signing environment owns its Azure settings. Revoke temporary tokens when no longer needed. Use the caller filename `release.yml` for trusted publishing through the combined workflow. Running the standalone Cargo workflow via its own dispatch requires separate trust for `crates.yml` or a Cargo token.
@@ -85,7 +91,7 @@ The [build workflow](../../.github/workflows/build.yml) checks the CLI and a loc
 
 Only a push of a tag matching `v<version>` from Cargo.toml can create a draft GitHub Release. Manual runs, branches and pull requests only produce CI artifacts. Use Release Blasto for publication. The build workflow never submits WinGet manifests or makes a release public.
 
-Review platform test results and provenance before publishing. The basic build produces unsigned archives. The coordinated GitHub release replaces the Windows ZIP with a signed build. If adding signatures or otherwise changing files, stage the final files again and regenerate every archive, checksum, package and formula before release. Verify installers and the final asset URLs before distributing the package-manager metadata.
+Review platform test results and provenance before publishing. The basic build produces unsigned archives. A build with **sign** selected produces `signed-downloads` instead of `downloads`. Without it, the coordinated GitHub release replaces the Windows ZIP with a signed build. If adding signatures or otherwise changing files, stage the final files again and regenerate every archive, checksum, package and formula before release. Verify installers and the final asset URLs before distributing the package-manager metadata.
 
 ## Publish to crates.io
 
