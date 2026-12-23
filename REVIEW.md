@@ -1,5 +1,16 @@
 # Blasto development review
 
+## Run programs and share values
+
+The source preview adds [`blasto:process`](docs/language/core-modules.md#other-programs) and [`blasto:sync`](docs/language/core-modules.md#shared-values) to the core modules. Both use only Rust's standard library and work in native programs and servers.
+
+- `run` starts a program directly, never through a shell. It refuses Windows batch files, which need one. Each output stops at 1 MiB. In a server, `run` stops the other program after 4 seconds.
+- `exit` works only in a command-line program. In a server it fails like any other call, since one visit could otherwise stop the server for everyone.
+- `blasto:sync` keeps text in one store behind a lock, with up to 10,000 names. It has no Worker version, since copies of a Worker share no memory.
+- Tests stay offline. A test cannot start a program or depend on a value that another test saved.
+
+The code was reviewed by reading only. Formatting, Clippy and all tests still need to pass in CI. Nothing was published.
+
 ## Sign packages as a build option
 
 The [build](.github/workflows/build.yml) and [release](.github/workflows/release.yml) workflows have a **sign** option, off by default. Pull requests, pushes and tags still build unsigned packages without credentials. See the [setup guide](docs/CODE_SIGNING.md).

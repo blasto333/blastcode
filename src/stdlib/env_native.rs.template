@@ -1,0 +1,14 @@
+fn blasto_env_transport(action: &str, name: &str) -> Result<String, String> {
+    match action {
+        "get" => std::env::var(name).map_err(|error| match error {
+            std::env::VarError::NotPresent => BLASTO_ENV_MISSING.into(),
+            std::env::VarError::NotUnicode(_) => "the value is not UTF-8 text".into(),
+        }),
+        "has" => Ok(std::env::var_os(name).is_some().to_string()),
+        _ => std::env::current_dir()
+            .map_err(|_| "could not find the current folder")?
+            .into_os_string()
+            .into_string()
+            .map_err(|_| "the current folder is not UTF-8 text".into()),
+    }
+}

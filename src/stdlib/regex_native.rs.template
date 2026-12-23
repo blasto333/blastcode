@@ -1,0 +1,41 @@
+fn blasto_regex_transport(request: BlastoRegexRequest) -> Result<String, String> {
+    let matcher = regex::Regex::new(&request.pattern).map_err(|_| BLASTO_REGEX_PATTERN)?;
+    let text = request.text.as_str();
+    match request.action {
+        "isMatch" => return Ok(matcher.is_match(text).to_string()),
+        "find" => {
+            let found = matcher.find(text).ok_or(BLASTO_REGEX_MISSING)?;
+            return Ok(found.as_str().to_owned());
+        }
+        _ => {}
+    }
+    let groups = matcher.captures_len();
+    let missing =
+        |part: &BlastoRegexPart| matches!(part, BlastoRegexPart::Group(n) if *n >= groups);
+    if request.replacement.iter().any(missing) {
+        return Err(BLASTO_REGEX_GROUP.into());
+    }
+    let mut out = String::new();
+    let mut end = 0;
+    for found in matcher.captures_iter(text) {
+        let Some(whole) = found.get(0) else {
+            continue;
+        };
+        out.push_str(&text[end..whole.start()]);
+        end = whole.end();
+        for part in &request.replacement {
+            out.push_str(match part {
+                BlastoRegexPart::Text(text) => text,
+                BlastoRegexPart::Group(n) => found.get(*n).map_or("", |group| group.as_str()),
+            });
+            if out.len() > BLASTO_REGEX_LIMIT {
+                return Err(BLASTO_REGEX_LARGE.into());
+            }
+        }
+    }
+    out.push_str(&text[end..]);
+    if out.len() > BLASTO_REGEX_LIMIT {
+        return Err(BLASTO_REGEX_LARGE.into());
+    }
+    Ok(out)
+}

@@ -1,0 +1,11 @@
+fn blasto_json_transport(action: &str, json: &str, pointer: &str) -> Result<String, String> {
+    blasto_std_host(&format!(
+        r#"{{"module":"json","action":{},"json":{},"pointer":{},"reasons":[{},{},{}]}}"#,
+        quoted(action),
+        quoted(json),
+        quoted(pointer),
+        quoted(BLASTO_JSON_INVALID),
+        quoted(BLASTO_JSON_MISSING),
+        quoted(BLASTO_JSON_LARGE)
+    ))
+}

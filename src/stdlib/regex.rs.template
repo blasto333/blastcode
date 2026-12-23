@@ -1,0 +1,86 @@
+// Check every call here so native programs and Workers follow one set of
+// rules. Reasons are fixed text. They never repeat a pattern or the text.
+const BLASTO_REGEX_LIMIT: usize = 1024 * 1024;
+const BLASTO_REGEX_PATTERN: &str = "the pattern is not valid";
+const BLASTO_REGEX_MISSING: &str = "no part of the text matches";
+const BLASTO_REGEX_GROUP: &str =
+    "the replacement uses a group that the pattern does not have. Write $$ for a dollar sign";
+const BLASTO_REGEX_LARGE: &str = "the result exceeds 1 MiB";
+
+struct BlastoRegexRequest {
+    action: &'static str,
+    pattern: String,
+    text: String,
+    // Empty for every action except replaceAll.
+    replacement: Vec<BlastoRegexPart>,
+}
+
+enum BlastoRegexPart {
+    Text(String),
+    Group(usize),
+}
+
+fn blasto_regex_is_match(pattern: String, text: String) -> Result<bool, String> {
+    blasto_regex_send("isMatch", pattern, text, "").map(|found| found == "true")
+}
+
+fn blasto_regex_find(pattern: String, text: String) -> Result<String, String> {
+    blasto_regex_send("find", pattern, text, "")
+}
+
+fn blasto_regex_replace_all(
+    pattern: String,
+    text: String,
+    replacement: String,
+) -> Result<String, String> {
+    blasto_regex_send("replaceAll", pattern, text, &replacement)
+}
+
+fn blasto_regex_send(
+    action: &'static str,
+    pattern: String,
+    text: String,
+    replacement: &str,
+) -> Result<String, String> {
+    if pattern.len() > 4096 {
+        return Err("the pattern exceeds 4096 bytes".into());
+    }
+    if text.len() > BLASTO_REGEX_LIMIT || replacement.len() > BLASTO_REGEX_LIMIT {
+        return Err("the text exceeds 1 MiB".into());
+    }
+    if text.contains('\0') || replacement.contains('\0') {
+        return Err("the text is not plain text".into());
+    }
+    blasto_regex_transport(BlastoRegexRequest {
+        action,
+        pattern,
+        text,
+        replacement: blasto_regex_parts(replacement),
+    })
+}
+
+// Rust and JavaScript read $1a in different ways, so read it once here. One
+// digit after $ names a group. $$ is a dollar sign.
+fn blasto_regex_parts(replacement: &str) -> Vec<BlastoRegexPart> {
+    let mut parts = Vec::new();
+    let mut text = String::new();
+    let mut chars = replacement.chars().peekable();
+    while let Some(c) = chars.next() {
+        let digit = chars.peek().and_then(|next| next.to_digit(10));
+        match digit.filter(|_| c == '$') {
+            Some(group) => {
+                chars.next();
+                parts.push(BlastoRegexPart::Text(std::mem::take(&mut text)));
+                parts.push(BlastoRegexPart::Group(group as usize));
+            }
+            None => {
+                text.push(c);
+                if c == '$' {
+                    chars.next_if_eq(&'$');
+                }
+            }
+        }
+    }
+    parts.push(BlastoRegexPart::Text(text));
+    parts
+}

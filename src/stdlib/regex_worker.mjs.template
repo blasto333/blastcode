@@ -1,0 +1,32 @@
+// Search with RegExp. Its u flag reads whole characters, as Rust does.
+async function host_regex({ action, pattern, text, parts, reasons }) {
+  const maxBytes = 1024 * 1024
+  const [invalid, missing, noGroup, large] = reasons
+  let matcher
+  let groups
+  try {
+    matcher = new RegExp(pattern, 'gu')
+    // An empty choice always matches, so the result lists every group.
+    groups = new RegExp(`${pattern}|`, 'u').exec('').length
+  } catch {
+    return '!' + invalid
+  }
+  if (action === 'isMatch') return `=${matcher.test(text)}`
+  if (action === 'find') {
+    const found = matcher.exec(text)
+    return found ? '=' + found[0] : '!' + missing
+  }
+  if (parts.some(part => part >= groups && typeof part === 'number')) return '!' + noGroup
+  let out = ''
+  let end = 0
+  for (const found of text.matchAll(matcher)) {
+    out += text.slice(end, found.index)
+    end = found.index + found[0].length
+    for (const part of parts) {
+      out += typeof part === 'number' ? found[part] ?? '' : part
+      if (out.length > maxBytes) return '!' + large
+    }
+  }
+  out += text.slice(end)
+  return new TextEncoder().encode(out).length > maxBytes ? '!' + large : '=' + out
+}

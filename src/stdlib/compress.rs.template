@@ -1,0 +1,28 @@
+// Check every call here so native programs and Workers follow one set of
+// rules. Compressed data is not text, so it travels as base64.
+const BLASTO_COMPRESS_LIMIT: usize = 1024 * 1024;
+const BLASTO_COMPRESS_BASE64: &str = "the input is not base64";
+const BLASTO_COMPRESS_GZIP: &str = "the input is not complete gzip data";
+const BLASTO_COMPRESS_LARGE: &str = "the text exceeds 1 MiB";
+const BLASTO_COMPRESS_TEXT: &str = "the result is not UTF-8 text";
+
+fn blasto_compress_gzip(text: String) -> Result<String, String> {
+    if text.len() > BLASTO_COMPRESS_LIMIT {
+        return Err(BLASTO_COMPRESS_LARGE.into());
+    }
+    blasto_compress_transport("gzip", &text)
+}
+
+fn blasto_compress_gunzip(base64_data: String) -> Result<String, String> {
+    // Text that does not shrink still grows by a third in base64.
+    if base64_data.len() > BLASTO_COMPRESS_LIMIT * 3 / 2 {
+        return Err("the input exceeds 1.5 MiB".into());
+    }
+    let body = base64_data.trim_end_matches('=');
+    let known = |b: u8| b.is_ascii_alphanumeric() || matches!(b, b'+' | b'/');
+    let padding = base64_data.len() - body.len();
+    if base64_data.len() % 4 != 0 || padding > 2 || !body.bytes().all(known) {
+        return Err(BLASTO_COMPRESS_BASE64.into());
+    }
+    blasto_compress_transport("gunzip", &base64_data)
+}

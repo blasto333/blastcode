@@ -1,0 +1,40 @@
+// Use the Worker's own gzip streams. A small input can unpack to a huge one,
+// so stop at the limit.
+async function host_compress({ action, data, reasons }) {
+  const maxBytes = 1024 * 1024
+  const [notBase64, notGzip, large, notText] = reasons
+  const send = (input, step) => new Blob([input]).stream().pipeThrough(step)
+  if (action === 'gzip') {
+    const stream = send(data, new CompressionStream('gzip'))
+    const bytes = new Uint8Array(await new Response(stream).arrayBuffer())
+    let binary = ''
+    for (let i = 0; i < bytes.length; i += 8192) {
+      binary += String.fromCharCode(...bytes.subarray(i, i + 8192))
+    }
+    return '=' + btoa(binary)
+  }
+  let bytes
+  try {
+    bytes = Uint8Array.from(atob(data), c => c.charCodeAt(0))
+  } catch {
+    return '!' + notBase64
+  }
+  const chunks = []
+  let size = 0
+  try {
+    for await (const chunk of send(bytes, new DecompressionStream('gzip'))) {
+      size += chunk.byteLength
+      if (size > maxBytes) return '!' + large
+      chunks.push(chunk)
+    }
+  } catch {
+    return '!' + notGzip
+  }
+  try {
+    const joined = await new Blob(chunks).arrayBuffer()
+    const text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(joined)
+    return text.includes('\0') ? '!' + notText : '=' + text
+  } catch {
+    return '!' + notText
+  }
+}

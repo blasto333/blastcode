@@ -1,0 +1,11 @@
+// The url crate and URL follow the same web standard.
+async function host_url({ action, url, relative, invalid }) {
+  try {
+    if (action === 'join') return '=' + new URL(relative, new URL(url)).href
+    const { protocol, hostname, port, pathname, search } = new URL(url)
+    const parts = { scheme: protocol.slice(0, -1), host: hostname, port }
+    return '=' + JSON.stringify({ ...parts, path: pathname, query: search.slice(1) })
+  } catch {
+    return '!' + invalid
+  }
+}
