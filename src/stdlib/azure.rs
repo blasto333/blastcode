@@ -181,7 +181,7 @@ mod runtime {
             ("cafe-menu", false),
             ("cafe.example.test/", false),
         ] {
-            assert_eq!(blasto_azure_account(account), valid, "{account}");
+            assert_eq!(blasto_azure_account(account), valid);
         }
         for (url, valid) in [
             ("https://cafe.vault.azure.net", true),
