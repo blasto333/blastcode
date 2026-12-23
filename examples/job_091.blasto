@@ -1,0 +1,11 @@
+interface Label { text: string; }
+
+// The list and both records take 25 bytes with empty strings. Tea adds 3,
+// 🍵 adds two 6-byte escapes, and each é adds one 6-byte escape.
+// With 174756 copies and suffix "", the JSON fills 1 MiB before the newline.
+// With the same count and suffix "!", the closing bracket is one byte over.
+function main(copies: i64, suffix: string): void {
+    const first: Label = { text: "Tea🍵" };
+    const second: Label = { text: "é".repeat(copies) + suffix };
+    console.log(JSON.stringify([first, second]));
+}

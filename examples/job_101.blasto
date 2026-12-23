@@ -1,0 +1,40 @@
+// Pass today's day number and pipe in a JSON array of library loans.
+// echo '[{"title":"Atlas","dueDay":9,"returned":false}]' | blasto run examples/job_101.blasto -- 10
+interface Loan {
+    title: string;
+    dueDay: u32;
+    returned: boolean;
+}
+
+/// Print the earliest due day first, keeping input order for ties.
+function printByDueDay(loans: Loan[]): void {
+    const days = loans.map(loan => loan.dueDay);
+    // Insert indices in order so moving a loan never copies its title.
+    let order: u32[] = [];
+    for (let i = 0; i < loans.length; i++) {
+        let pos = order.length;
+        order.push(i);
+        while (pos > 0 && days[order[pos - 1]] > days[i]) {
+            order[pos] = order[pos - 1];
+            pos--;
+        }
+        order[pos] = i;
+    }
+    for (const index of order) {
+        const loan = loans[index];
+        console.log(loan.dueDay, " ", JSON.stringify(loan.title));
+    }
+}
+
+/// Validate the entire list before reporting any outstanding loans.
+function main(@stdin saved: string, today: u32): void {
+    if (const loans: Loan[] = JSON.parse(saved)) {
+        const overdue = loans.filter(loan => !loan.returned && loan.dueDay < today);
+        printByDueDay(overdue);
+    } else (const tooBig) {
+        if (tooBig) {
+            fail("Try a smaller loan list.");
+        }
+        fail("Each loan needs a title, a nonnegative whole dueDay and a true or false returned flag.");
+    }
+}

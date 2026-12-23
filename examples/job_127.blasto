@@ -1,0 +1,20 @@
+/// Write one decimal digit using the symbols for its place.
+function romanDigit(digit: i64, one: string, five: string, ten: string): string {
+    if (digit === 4) { return one + five; }
+    if (digit === 9) { return one + ten; }
+    if (digit >= 5) { return five + one.repeat(digit - 5); }
+    return one.repeat(digit);
+}
+
+/// Print the Roman numeral for an integer from 1 through 3999.
+function main(value: i64): void {
+    if (value < 1 || value > 3999) {
+        fail("Enter an integer from 1 through 3999.");
+    }
+
+    const thousands = "M".repeat(value / 1000);
+    const hundreds = romanDigit((value / 100) % 10, "C", "D", "M");
+    const tens = romanDigit((value / 10) % 10, "X", "L", "C");
+    const ones = romanDigit(value % 10, "I", "V", "X");
+    console.log(thousands + hundreds + tens + ones);
+}

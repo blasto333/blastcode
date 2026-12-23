@@ -1,0 +1,8 @@
+/// Pad a receipt label on the right to at least width Unicode scalar values.
+export function padReceiptLabel(label: string, width: i64): string {
+    const length = label.chars();
+    if (length >= width) {
+        return label;
+    }
+    return label + " ".repeat(width - length);
+}

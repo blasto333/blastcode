@@ -1,0 +1,32 @@
+/// Match up to 1,024 nested bracket pairs, ignoring other characters.
+function bracketsMatch(text: string): boolean {
+    let expected: string[] = [];
+    const count = text.length;
+    for (let i = 0; i < count; i++) {
+        const ch = text.charAt(i);
+        if (ch === "(") {
+            expected.push(")");
+        } else if (ch === "[") {
+            expected.push("]");
+        } else if (ch === "{") {
+            expected.push("}");
+        } else if (ch === ")" || ch === "]" || ch === "}") {
+            if (expected.length === 0) return false;
+            const last = expected.length - 1;
+            if (expected[last] !== ch) return false;
+            expected.remove(last);
+        }
+    }
+    return expected.length === 0;
+}
+
+test(bracketsMatch("") === true);
+test(bracketsMatch("{[()]}") === true);
+test(bracketsMatch("([)]") === false);
+test(bracketsMatch("([]") === false);
+test(bracketsMatch("]") === false);
+test(bracketsMatch("a[b] + (c)") === true);
+
+function main(text: string): void {
+    console.log(bracketsMatch(text));
+}

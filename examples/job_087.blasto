@@ -1,0 +1,21 @@
+function pageSize(): u32 {
+    // The first size makes three pages. Visiting the next size would divide by zero.
+    const sizes: u32[] = [2, 0, 3];
+    return sizes.find(size => 6 / size === 3) ?? 0;
+}
+
+function preview(turns: u32, names: string[]): string {
+    for (let i = 0; i < turns; i++) {}
+    const size = pageSize();
+    return names.slice(0, size).join(", ");
+}
+
+// The search reserves all three sizes. The slice charges only for copied names.
+// Each test spends exactly 1,000,000 turns with a fresh budget.
+test(preview(999995, ["Apple", "Pear", "Plum"]) === "Apple, Pear");
+test(preview(999996, ["Plum"]) === "Plum");
+
+// Run with 999995 to fit exactly or 999996 to exceed the limit at the slice.
+function main(turns: u32): void {
+    console.log(preview(turns, ["Apple", "Pear", "Plum"]));
+}

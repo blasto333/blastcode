@@ -1,0 +1,16 @@
+/// An empty list has found = false. An empty string is still a word.
+export interface WordMatch { found: boolean; word: string; }
+
+/// Return the first word with the most Unicode scalar values.
+export function longestWord(words: string[]): WordMatch {
+    let best = "";
+    let bestLength = 0;
+    for (const word of words) {
+        const length = word.length;
+        if (length > bestLength) {
+            best = word;
+            bestLength = length;
+        }
+    }
+    return { found: words.length > 0, word: best };
+}

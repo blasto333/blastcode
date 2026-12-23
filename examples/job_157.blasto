@@ -1,0 +1,79 @@
+// printf 'Tea\nCoffee\nTea\n' | blasto run examples/job_157.blasto -- 'Tea,Coffee,Water'
+// Give up to 1024 distinct options and pipe in up to 1024 votes, one per line.
+// Names are case-sensitive. Surrounding spaces are ignored.
+// An empty stream means no votes. A blank line or invalid vote rejects the poll.
+
+function validName(name: string): boolean {
+    // Only spaces may pad a name. trim() alone would also discard NUL and tabs.
+    const compact = name.replaceAll(" ", "");
+    return compact !== "" && compact.trim() === compact
+        && !name.includes(",") && !name.includes("\n")
+        && !name.includes("\r") && !name.includes("\t");
+}
+
+function optionIndex(options: string[], vote: string): u32 {
+    // Check pairs so 1024 votes over 1024 options fit the shared loop budget.
+    for (let i = 0; i < options.length; i += 2) {
+        if (options[i] === vote) {
+            return i;
+        }
+        if (i + 1 < options.length && options[i + 1] === vote) {
+            return i + 1;
+        }
+    }
+    return options.length;
+}
+
+function report(options: string[], counts: u32[]): void {
+    const top = counts.reduce((best, count) => count > best ? count : best, 0);
+    let leaders: string[] = [];
+    for (let i = 0; i < options.length; i++) {
+        console.log(options[i], ": ", counts[i]);
+        if (top > 0 && counts[i] === top) {
+            leaders.push(options[i]);
+        }
+    }
+    if (top === 0) {
+        console.log("No votes");
+    } else if (leaders.length === 1) {
+        console.log("Winner: ", leaders[0]);
+    } else {
+        console.log("Tie: ", leaders.join(", "));
+    }
+}
+
+function main(@stdin saved: string, choices: string): void {
+    let options: string[] = [];
+    let counts: u32[] = [];
+    if (const names: string[] = choices.split(",")) {
+        for (const name of names) {
+            const option = name.trim();
+            if (!validName(name) || options.includes(option)) {
+                fail("Provide distinct, nonempty option names separated by commas.");
+            }
+            options.push(option);
+            counts.push(0);
+        }
+    } else {
+        fail("Provide at most 1024 options.");
+    }
+
+    if (saved !== "") {
+        if (const lines: string[] = saved.stripSuffix("\n").split("\n")) {
+            for (const line of lines) {
+                const vote = line.stripSuffix("\r");
+                if (!validName(vote)) {
+                    fail("Malformed vote. Provide one option per line.");
+                }
+                const i = optionIndex(options, vote.trim());
+                if (i === options.length) {
+                    fail("Unknown option. Use a name from the poll.");
+                }
+                counts[i] = counts[i] + 1;
+            }
+        } else {
+            fail("Provide at most 1024 votes.");
+        }
+    }
+    report(options, counts);
+}

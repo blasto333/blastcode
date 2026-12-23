@@ -1,0 +1,20 @@
+import { Order, subtotal } from "./market/prices.blasto";
+
+/// Price pairs of items using the price of a single item.
+@GET("/pairs", "cents", pairs >= 1 && pairs <= 12)
+function pairPrice(unitCents: u16, pairs: u8): u32 {
+    const order: Order = { unitCents, quantity: itemCount(pairs) };
+    return subtotal(order);
+}
+
+/// Convert pairs to individual items.
+function itemCount(pairs: u8): u16 {
+    return u16(pairs) * 2;
+}
+
+function main(unitCents: u16, pairs: u8): void {
+    if (pairs < 1 || pairs > 12) {
+        fail("Choose 1 to 12 pairs.");
+    }
+    console.log(pairPrice(unitCents, pairs));
+}

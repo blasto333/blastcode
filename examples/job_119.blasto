@@ -1,0 +1,37 @@
+interface Player { name: string; score: i64; }
+
+function ranksBefore(a: Player, b: Player): boolean {
+    return a.score > b.score || (a.score === b.score && a.name < b.name);
+}
+
+/// Sort positions so shifting a player never duplicates a name in a full list.
+function leaderboard(players: Player[]): string {
+    const order: u32[] = [];
+    for (let i = 0; i < players.length; i++) {
+        const player = players[i];
+        order.push(i);
+        let slot = i;
+        while (slot > 0) {
+            const previous = order[slot - 1];
+            if (!ranksBefore(player, players[previous])) {
+                break;
+            }
+            order[slot] = previous;
+            slot--;
+        }
+        order[slot] = i;
+    }
+    return JSON.stringify(order.map(index => players[index]));
+}
+
+/// Read a JSON array such as [{"name":"Zoe","score":8},{"name":"Ada","score":8}].
+function main(@stdin saved: string): void {
+    if (const players: Player[] = JSON.parse(saved)) {
+        console.log(leaderboard(players));
+    } else (const tooBig) {
+        if (tooBig) {
+            fail("list limit exceeded (1024 items)");
+        }
+        fail("Expected a JSON array of players with a string name and an integer score.");
+    }
+}

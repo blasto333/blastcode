@@ -1,0 +1,45 @@
+/// Histogram of signed 64-bit integers, one per line. Blank lines are ignored.
+/// Each bucket includes its lower edge and excludes its upper edge.
+function main(@stdin saved: string): void {
+    // Blasto's trim() also removes NUL. Reject it before trimming any input.
+    const nul: string[] = JSON.parse('["\\u0000"]');
+    if (saved.includes(nul[0])) {
+        fail("Expected one signed 64-bit integer per line.");
+    }
+
+    const width: u32 = 10;
+    let counts: u32[] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    const limit = counts.length * width;
+    let below = 0;
+    let above = 0;
+
+    if (const lines: string[] = saved.trim().split("\n")) {
+        for (const line of lines) {
+            const text = line.trim();
+            if (text === "") {
+                continue;
+            }
+            if (const value = i64(text)) {
+                if (value < 0) {
+                    below++;
+                } else if (value >= i64(limit)) {
+                    above++;
+                } else {
+                    const bucket = u32(value) / width;
+                    counts[bucket] = counts[bucket] + 1;
+                }
+            } else {
+                fail("Expected one signed 64-bit integer per line.");
+            }
+        }
+    } else {
+        fail("Expected at most 1024 lines.");
+    }
+
+    console.log("< 0: ", below);
+    for (let i = 0; i < counts.length; i++) {
+        const start = i * width;
+        console.log("[", start, ", ", start + width, "): ", counts[i]);
+    }
+    console.log(">= ", limit, ": ", above);
+}

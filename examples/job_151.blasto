@@ -1,0 +1,18 @@
+/// Pass each package's total cents and size. Measure both sizes in the same unit.
+/// Try `blasto run examples/job_151.blasto -- 199 6 249 8`.
+function main(firstCents: u32, firstSize: u32, secondCents: u32, secondSize: u32): void {
+    if (firstSize === 0 || secondSize === 0) {
+        fail("Package sizes must be greater than zero.");
+    }
+
+    // Compare the cost of the same quantity without rounding. Two u32 factors fit in u64.
+    const firstCost = u64(firstCents) * u64(secondSize);
+    const secondCost = u64(secondCents) * u64(firstSize);
+    if (firstCost < secondCost) {
+        console.log("First package is cheaper per unit.");
+    } else if (secondCost < firstCost) {
+        console.log("Second package is cheaper per unit.");
+    } else {
+        console.log("Equal unit prices.");
+    }
+}

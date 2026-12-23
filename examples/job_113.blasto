@@ -1,0 +1,8 @@
+/// Check whether a year is a leap year under the Gregorian calendar rule.
+function isLeapYear(year: u64): boolean {
+    return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+}
+
+function main(year: u64): void {
+    console.log(isLeapYear(year));
+}

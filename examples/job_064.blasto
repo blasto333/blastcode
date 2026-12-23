@@ -1,0 +1,26 @@
+// Each row starts with its last digit. Each column adds one digit,
+// with zero marking a visit that skipped the rest of the body.
+function trace(lastRow: u8, lastColumn: u8, stopAt: u8): u32 {
+    let steps: u32 = 0;
+    for (let row: u8 = 254; row <= lastRow; row++) {
+        steps = steps * 10 + u32(row % 10);
+        for (let column: u8 = 3; column >= lastColumn; column--) {
+            steps *= 10;
+            if (column % 2 === 0) {
+                continue;
+            }
+            steps += u32(column);
+        }
+        if (row === stopAt) {
+            break;
+        }
+    }
+    return steps;
+}
+
+// 255 1 255 prints 43015301. Breaking at 255 skips row++.
+// 255 0 255 fails at column-- after continue on zero.
+// 255 1 254 stops after 4301. With 255 1 0, row++ overflows.
+function main(lastRow: u8, lastColumn: u8, stopAt: u8): void {
+    console.log(trace(lastRow, lastColumn, stopAt));
+}

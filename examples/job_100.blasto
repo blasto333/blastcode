@@ -1,0 +1,20 @@
+/// Keep the first four Unicode scalars and pad shorter names with spaces.
+function shelfLabel(name: string): string {
+    const width: i64 = 4;
+    const text = name.slice(0, width);
+    const padding = " ".repeat(width - text.chars());
+    return `[${text}${padding}]`;
+}
+
+test(shelfLabel("Tea") === "[Tea ]");
+test(shelfLabel("🍎Jam") === "[🍎Jam]");
+// The e and combining acute accent (U+0301) occupy two positions.
+test(shelfLabel("Thé vert") === "[Thé]");
+test(shelfLabel("") === "[    ]");
+
+function main(): void {
+    console.log(shelfLabel("Tea"));
+    console.log(shelfLabel("🍎Jam"));
+    console.log(shelfLabel("Thé vert"));
+    console.log(shelfLabel(""));
+}

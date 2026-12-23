@@ -1,0 +1,27 @@
+/// Read value only when found is true. An empty list has no median.
+export interface Median { found: boolean; value: i64; }
+
+/// Return the median of a sorted list, rounding halves toward zero.
+export function median(sorted: i64[]): Median {
+    const count = sorted.length;
+    if (count === 0) {
+        return { found: false, value: 0 };
+    }
+
+    const mid = count / 2;
+    const right = sorted[mid];
+    if (count % 2 === 1) {
+        return { found: true, value: right };
+    }
+
+    const left = sorted[mid - 1];
+    // For equal signs the difference fits. Start from the end closer to zero.
+    if (left >= 0 && right >= 0) {
+        return { found: true, value: left + (right - left) / 2 };
+    }
+    if (left < 0 && right < 0) {
+        return { found: true, value: right - (right - left) / 2 };
+    }
+    // Opposite signs make the sum safe even at the i64 limits.
+    return { found: true, value: (left + right) / 2 };
+}
