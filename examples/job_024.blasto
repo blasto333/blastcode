@@ -1,0 +1,14 @@
+/// Replace one grocery by its zero-based position in a saved pantry list.
+/// For ["Milk","Bread"], position 2 fails. Retry with 1 to replace Bread.
+/// Use a fresh --save-as destination so a failed edit leaves no new file.
+function main(@stdin saved: string, position: u32, name: string): void {
+    if (let cart: string[] = JSON.parse(saved)) {
+        if (cart.trySet(position, name)) {
+            console.log(JSON.stringify(cart));
+        } else {
+            fail("Could not replace that item.");
+        }
+    } else {
+        fail("Check your list.");
+    }
+}

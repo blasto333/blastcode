@@ -1,0 +1,29 @@
+import { Order } from "./market/prices.blasto";
+
+/// Count blank lines in the file position, but skip them when decoding orders.
+function firstInvalidLine(saved: string): u32 {
+    const lines: string[] = saved.split("\n");
+    let lineNumber = 0;
+    for (const line of lines) {
+        lineNumber += 1;
+        if (line.trim() === "") {
+            continue;
+        }
+        if (const order: Order = JSON.parse(line)) {
+            continue;
+        } else {
+            return lineNumber;
+        }
+    }
+    return 0;
+}
+
+test(firstInvalidLine("") === 0);
+test(firstInvalidLine("\n  \r\n") === 0);
+test(firstInvalidLine('{"quantity":0,"unitCents":65535}\r\n') === 0);
+test(firstInvalidLine('\r\n{"unitCents":125,"quantity":3}\r\n  \r\n{"quantity":1}') === 4);
+test(firstInvalidLine('{"unitCents":1,"quantity":65536}\n{}') === 1);
+
+function main(@stdin saved: string): void {
+    console.log(firstInvalidLine(saved));
+}

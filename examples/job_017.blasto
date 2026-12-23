@@ -1,0 +1,21 @@
+/// Add whole-dollar expenses from a file, one amount per line.
+function main(@stdin saved: string): void {
+    // A final newline adds an empty part and counts toward the limit.
+    if (const lines: string[] = saved.split("\n")) {
+        let total = u64(0);
+        for (const line of lines) {
+            const amount = line.trim();
+            if (amount === "") {
+                continue;
+            }
+            if (const dollars = u32(amount)) {
+                total += u64(dollars);
+            } else {
+                fail("Check the amount on each line.");
+            }
+        }
+        console.log(total);
+    } else {
+        fail("Too many expense lines. The 1,024-line limit includes blank lines.");
+    }
+}

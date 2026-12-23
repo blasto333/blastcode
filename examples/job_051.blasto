@@ -1,0 +1,11 @@
+/// Count packs of classroom kits, one kit per student.
+function main(students: u32, packSize: u32): void {
+    if (packSize === 0) {
+        fail("Pack size must be greater than zero.");
+    }
+
+    // Round up after division so even the largest student count fits.
+    const fullPacks = students / packSize;
+    const packs = students % packSize === 0 ? fullPacks : fullPacks + 1;
+    console.log(packs);
+}

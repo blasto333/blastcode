@@ -1,0 +1,25 @@
+/// Deliveries add stock and sales subtract it. A later delivery cannot cover an earlier sale.
+function reconcile(opening: u32, deltas: i32[]): string {
+    let stock = i64(opening);
+    for (let i = 0; i < deltas.length; i++) {
+        stock += i64(deltas[i]);
+        if (stock < 0) {
+            return `Overdraw at change ${i + 1}`;
+        }
+    }
+    return `${stock} in stock`;
+}
+
+test(reconcile(0, [0]) === "0 in stock");
+test(reconcile(3, [-3]) === "0 in stock");
+test(reconcile(5, [-2]) === "3 in stock");
+test(reconcile(2, [4, -5]) === "1 in stock");
+test(reconcile(2, [-5, 4]) === "Overdraw at change 1");
+test(reconcile(2, [-2, -1, 4]) === "Overdraw at change 2");
+
+function main(): void {
+    console.log(reconcile(3, [-3]));
+    console.log(reconcile(5, [-2]));
+    console.log(reconcile(2, [4, -5]));
+    console.log(reconcile(2, [-5, 4]));
+}

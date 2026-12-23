@@ -1,0 +1,28 @@
+interface Signup { preference: string; }
+interface MealCounts { vegetarian: u32; regular: u32; }
+
+/// Print both lunch counts only after checking every preference.
+function printSummary(signups: Signup[]): void {
+    let vegetarian = 0;
+    let regular = 0;
+    for (const signup of signups) {
+        if (signup.preference === "vegetarian") {
+            vegetarian++;
+        } else if (signup.preference === "regular") {
+            regular++;
+        } else {
+            fail("Choose vegetarian or regular for each signup.");
+        }
+    }
+    const counts: MealCounts = { vegetarian: vegetarian, regular: regular };
+    console.log(JSON.stringify(counts));
+}
+
+/// Read a JSON list such as [{"preference":"vegetarian"},{"preference":"regular"}].
+function main(@stdin saved: string): void {
+    if (const signups: Signup[] = JSON.parse(saved)) {
+        printSummary(signups);
+    } else {
+        fail("Expected a list of signups with a preference for each meal.");
+    }
+}

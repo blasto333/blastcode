@@ -1,0 +1,32 @@
+interface Price { item: u32; cents: u32; }
+
+/// Read the entire history, oldest first, before selecting the latest price.
+function lookup(saved: string, item: u32): string {
+    if (const prices: Price[] = JSON.parse(saved)) {
+        if (const price = prices.findLast(row => row.item === item)) {
+            return JSON.stringify(price.cents);
+        } else {
+            return "missing";
+        }
+    } else {
+        return "invalid";
+    }
+}
+
+test(lookup('[{"item":1,"cents":500},{"item":1,"cents":350}]', 1) === "350");
+test(lookup('[{"item":2,"cents":200},{"item":2,"cents":0},{"item":1,"cents":500}]', 2) === "0");
+test(lookup('[{"item":1,"cents":500}]', 3) === "missing");
+test(lookup('[]', 2) === "missing");
+test(lookup('[{"item":2,"cents":0},{"item":1}]', 2) === "invalid");
+test(lookup('[{"item":2,"cents":0},{"item":2,"cents":"free"}]', 2) === "invalid");
+
+function main(@stdin saved: string, item: u32): void {
+    if (item === 0 || item > 3) {
+        fail("Choose item 1, 2 or 3.");
+    }
+    const price = lookup(saved, item);
+    if (price === "invalid") {
+        fail("Check the price history.");
+    }
+    console.log(price);
+}

@@ -1,0 +1,40 @@
+interface Price { item: string; cents: u32; }
+
+function main(): void {
+    const saved = '[{"item":"Thé","cents":200},{"item":"Milk","cents":120},' +
+        '{"item":"Thé","cents":200},{"item":"Thé","cents":0},{"item":"Pear","cents":80}]';
+    const prices: Price[] = JSON.parse(saved);
+    const original: Price[] = prices;
+    const teas = prices.filter(row => row.item === "Thé");
+    const pair = prices.slice(2, 4);
+
+    if (const selected = prices.findLast(row => row.item === "Thé")) {
+        // Replace the selected row and remove the other row in the slice.
+        const plum: Price = { item: "Plum", cents: 90 };
+        prices.set(3, plum);
+        prices.remove(2);
+
+        // Move the remaining tea into the old slot of the selected row.
+        const first = prices[0];
+        prices.remove(0);
+        prices.push(first);
+
+        const tea: Price = { item: "Thé", cents: 200 };
+        const freeTea: Price = { item: "Thé", cents: 0 };
+        const milk: Price = { item: "Milk", cents: 120 };
+        const pear: Price = { item: "Pear", cents: 80 };
+        if (original !== [tea, milk, tea, freeTea, pear]) { fail("The original copy changed."); }
+        if (teas !== [tea, tea, freeTea]) { fail("The filtered prices changed."); }
+        if (pair !== [tea, freeTea]) { fail("The slice changed."); }
+        if (selected !== freeTea) { fail("The selected price changed."); }
+        if (prices !== [milk, plum, pear, tea]) { fail("Unexpected price order."); }
+
+        console.log("Original ", JSON.stringify(original));
+        console.log("Filtered ", JSON.stringify(teas));
+        console.log("Slice ", JSON.stringify(pair));
+        console.log("Selected ", JSON.stringify(selected));
+        console.log("Edited ", JSON.stringify(prices));
+    } else {
+        fail("No tea price found.");
+    }
+}
