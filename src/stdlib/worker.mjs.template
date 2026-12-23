@@ -1,0 +1,16 @@
+// Run a handler until it has every reply it needs. Each pass gets fresh
+// memory. Only compiler-written output can start with "=" or "?".
+const hosts = { __BLASTO_HOSTS__ }
+const maxCalls = 20
+
+async function invokeWithHosts(program, args, env) {
+  const replies = []
+  for (;;) {
+    const output = invoke(program, replies.length ? [...args, '--std', ...replies] : args)
+    if (output.startsWith('=')) return output.slice(1)
+    if (!output.startsWith('?')) throw new Error('Invalid output')
+    if (replies.length === maxCalls) throw new Error('Too many outside calls')
+    const request = JSON.parse(output.slice(1))
+    replies.push(await hosts[request.module](request, env))
+  }
+}

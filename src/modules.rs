@@ -24,6 +24,10 @@ pub(crate) struct Unit {
     /// First source line of this file in Project::source, starting at one.
     pub line: usize,
     pub imports: Vec<Import>,
+    /// Named imports from `blasto:` modules. These never load a file.
+    pub std_imports: Vec<Import>,
+    /// Byte offset in this file just after its last import of either kind.
+    pub import_end: usize,
     /// One index into Project::files per import, in source order.
     pub targets: Vec<usize>,
 }
@@ -82,6 +86,10 @@ impl Project {
         read: &mut impl FnMut(&Path) -> Result<String, Failure>,
     ) -> Result<usize, Failure> {
         let imports = frontend::imports(&source).map_err(|e| Failure::from(e).at_file(&path))?;
+        let import_end = imports.last().map_or(0, |import| import.end);
+        let (std_imports, imports): (Vec<_>, Vec<_>) = imports
+            .into_iter()
+            .partition(|import| import.path.starts_with(crate::stdlib::PREFIX));
         let index = self.files.len();
         let (start, line) = if let Some(last) = self.files.last() {
             let lines = self.source[last.start..last.end]
@@ -106,6 +114,8 @@ impl Project {
             end: self.source.len(),
             line,
             imports,
+            std_imports,
+            import_end,
             targets: Vec::new(),
         });
 
@@ -300,6 +310,27 @@ mod tests {
             assert_eq!(&project.source[unit.start..unit.end], *text);
             assert_eq!(unit.line, [1, 4, 6, 7][i]);
         }
+    }
+
+    #[test]
+    fn standard_modules_never_reach_the_file_reader() {
+        let entry = concat!(
+            "import { get } from \"blasto:http\";\n",
+            "import { price } from \"./price.blasto\";\n",
+            "import { post } from \"blasto:http\";\n// rest"
+        );
+        let mut reads = Vec::new();
+        let project = Project::load_with(Path::new("main.blasto"), entry.into(), |path| {
+            reads.push(path.to_owned());
+            Ok("export function price(): u32 { return 5; }".into())
+        })
+        .unwrap();
+        assert_eq!(reads, [PathBuf::from("price.blasto")]);
+        assert_eq!(project.files.len(), 2);
+        let unit = &project.files[0];
+        assert_eq!(unit.imports.len(), unit.targets.len());
+        assert_eq!(unit.std_imports.len(), 2);
+        assert_eq!(&entry[unit.import_end..], "\n// rest");
     }
 
     #[test]

@@ -1,25 +1,25 @@
 //! Branch-local bindings for a checked operation.
 use super::{expressions::Guard, Parsed, Parser};
 
-// Match the result of a JSON read once. The value and the failure reason
-// live in separate arms. Other checks carry no failure value.
+// Match the result of a JSON read or a library call once. The value and the
+// failure reason live in separate arms. Other checks carry no failure value.
 pub(super) enum Condition {
     Plain(String),
-    Json { read: String, binding: String },
+    Reason { read: String, binding: String },
 }
 
 impl Condition {
     pub(super) fn header(&self) -> String {
         match self {
             Self::Plain(test) => format!("if {test}"),
-            Self::Json { read, binding } => format!("match {read} {{ Ok({binding}) =>"),
+            Self::Reason { read, binding } => format!("match {read} {{ Ok({binding}) =>"),
         }
     }
 
     pub(super) fn closing(&self) -> &'static str {
         match self {
             Self::Plain(_) => "}",
-            Self::Json { .. } => "} }",
+            Self::Reason { .. } => "} }",
         }
     }
 }
@@ -34,7 +34,7 @@ impl Parser<'_> {
         }
         let name = self.name()?;
         let mut array = false;
-        let (read, json) = if self.take(":") {
+        let (read, reason) = if self.take(":") {
             let item = self.ty(true)?;
             if self.take("[") {
                 array = true;
@@ -43,11 +43,15 @@ impl Parser<'_> {
                 self.guarded_list(item, depth)?
             } else {
                 self.expect("=")?;
-                (self.json_record(item, depth, true)?, true)
+                if item == "str" && self.at_std_call() {
+                    self.guarded_lookup(depth)?
+                } else {
+                    (self.json_record(item, depth, true)?, true)
+                }
             }
         } else {
             self.expect("=")?;
-            (self.guarded_read(depth, Guard::Lookup)?, false)
+            self.guarded_lookup(depth)?
         };
         self.bindings.push(name);
         self.handles_failure = true;
@@ -59,15 +63,22 @@ impl Parser<'_> {
             ""
         };
         let binding = format!("{modifier}v_{name}");
-        Ok(if json {
-            Condition::Json { read, binding }
+        Ok(if reason {
+            Condition::Reason { read, binding }
         } else {
             Condition::Plain(format!("let Some({binding}) = {read}"))
         })
     }
 
+    // Only a call to an imported library function also gives a reason here.
+    fn guarded_lookup(&mut self, depth: usize) -> Parsed<(String, bool)> {
+        self.std_guard = false;
+        let read = self.guarded_read(depth, Guard::Lookup)?;
+        Ok((read, std::mem::take(&mut self.std_guard)))
+    }
+
     pub(super) fn else_header(&mut self, condition: &Condition) -> Parsed<String> {
-        if !matches!(condition, Condition::Json { .. }) {
+        if !matches!(condition, Condition::Reason { .. }) {
             if self.rest.starts_with('(') {
                 return self.error("use `else (const tooBig)` only after a guarded JSON.parse");
             }

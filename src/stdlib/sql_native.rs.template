@@ -1,0 +1,155 @@
+// The database client has its own small runtime. Each call waits on its own
+// thread, away from the server's Tokio threads. Connections are shared.
+fn blasto_sql_transport(request: BlastoSqlRequest) -> Result<String, String> {
+    std::thread::spawn(move || blasto_sql_exchange(request))
+        .join()
+        .unwrap_or_else(|_| Err("the database call failed".into()))
+}
+
+fn blasto_sql_runtime() -> Option<&'static tokio::runtime::Runtime> {
+    static RUNTIME: std::sync::OnceLock<Option<tokio::runtime::Runtime>> =
+        std::sync::OnceLock::new();
+    RUNTIME
+        .get_or_init(|| {
+            tokio::runtime::Builder::new_multi_thread()
+                .worker_threads(1)
+                .enable_all()
+                .build()
+                .ok()
+        })
+        .as_ref()
+}
+
+fn blasto_sql_exchange(request: BlastoSqlRequest) -> Result<String, String> {
+    let runtime = blasto_sql_runtime().ok_or("could not start the database client")?;
+    let limit = std::time::Duration::from_secs(__BLASTO_SECONDS__);
+    runtime
+        .block_on(async { tokio::time::timeout(limit, blasto_sql_run(&request)).await })
+        .unwrap_or_else(|_| Err("the database took too long to answer".into()))
+}
+
+fn blasto_sql_pool(key: &'static str) -> Result<sqlx::AnyPool, String> {
+    static POOLS: std::sync::Mutex<Vec<(&'static str, sqlx::AnyPool)>> =
+        std::sync::Mutex::new(Vec::new());
+    let mut pools = POOLS.lock().map_err(|_| "the database call failed")?;
+    if let Some((_, pool)) = pools.iter().find(|(name, _)| *name == key) {
+        return Ok(pool.clone());
+    }
+    let url = std::env::var(key)
+        .ok()
+        .filter(|url| !url.is_empty())
+        .ok_or_else(|| format!("missing environment variable {key}"))?;
+    let invalid =
+        || format!("environment variable {key} must start with postgres://, mysql:// or sqlite://");
+    let connections = blasto_sql_connections(&url).ok_or_else(invalid)?;
+    sqlx::any::install_default_drivers();
+    let pool = sqlx::any::AnyPoolOptions::new()
+        .max_connections(connections)
+        // Stop before the whole call does, so the reason names the connection.
+        .acquire_timeout(std::time::Duration::from_secs(__BLASTO_SECONDS__) / 2)
+        .connect_lazy(&url)
+        .map_err(|_| format!("environment variable {key} is not a valid database address"))?;
+    pools.push((key, pool.clone()));
+    Ok(pool)
+}
+
+async fn blasto_sql_run(request: &BlastoSqlRequest) -> Result<String, String> {
+    let values: Vec<serde_json::Value> =
+        serde_json::from_str(&request.values).map_err(|_| BLASTO_SQL_VALUES)?;
+    let mut query = sqlx::query::<sqlx::Any>(&request.sql);
+    // Values travel beside the SQL. They never become part of its text.
+    for value in values {
+        query = match value {
+            serde_json::Value::Null => query.bind(None::<String>),
+            serde_json::Value::Bool(value) => query.bind(value),
+            serde_json::Value::String(value) => query.bind(value),
+            serde_json::Value::Number(number) => {
+                if let Some(value) = number.as_i64() {
+                    query.bind(value)
+                } else if let Some(value) = number.as_f64().filter(|_| number.is_f64()) {
+                    query.bind(value)
+                } else {
+                    return Err("a whole number in the values is too large".into());
+                }
+            }
+            _ => return Err(BLASTO_SQL_VALUES.into()),
+        };
+    }
+    let pool = blasto_sql_pool(request.url_env)?;
+    let reason = |error: sqlx::Error| blasto_sql_reason(&error);
+    match request.action {
+        "execute" => {
+            let done = query.execute(&pool).await.map_err(reason)?;
+            Ok(done.rows_affected().to_string())
+        }
+        "queryOne" => {
+            let row = query.fetch_optional(&pool).await.map_err(reason)?;
+            let row = row.ok_or("no row matched")?;
+            blasto_sql_text(blasto_sql_row(&row)?.to_string())
+        }
+        _ => {
+            let rows = query.fetch_all(&pool).await.map_err(reason)?;
+            let rows: Result<Vec<_>, String> = rows.iter().map(blasto_sql_row).collect();
+            blasto_sql_text(serde_json::Value::Array(rows?).to_string())
+        }
+    }
+}
+
+fn blasto_sql_row(row: &sqlx::any::AnyRow) -> Result<serde_json::Value, String> {
+    use sqlx::any::AnyTypeInfoKind as Kind;
+    use sqlx::{Column, Row, ValueRef};
+
+    let mut fields = serde_json::Map::new();
+    for (index, column) in row.columns().iter().enumerate() {
+        let raw = row.try_get_raw(index).map_err(|_| BLASTO_SQL_COLUMN)?;
+        let kind = raw.type_info().kind();
+        let value: Result<serde_json::Value, sqlx::Error> = if raw.is_null() {
+            Ok(serde_json::Value::Null)
+        } else {
+            match kind {
+                Kind::Null => Ok(serde_json::Value::Null),
+                Kind::Bool => row.try_get::<bool, _>(index).map(Into::into),
+                Kind::SmallInt | Kind::Integer | Kind::BigInt => {
+                    row.try_get::<i64, _>(index).map(Into::into)
+                }
+                Kind::Real => row.try_get::<f32, _>(index).map(Into::into),
+                Kind::Double => row.try_get::<f64, _>(index).map(Into::into),
+                Kind::Text => row.try_get::<String, _>(index).map(Into::into),
+                // MySQL reports a TEXT column as bytes.
+                Kind::Blob => {
+                    let bytes = row.try_get::<Vec<u8>, _>(index);
+                    let bytes = bytes.map_err(|_| BLASTO_SQL_COLUMN)?;
+                    let text = String::from_utf8(bytes).map_err(|_| BLASTO_SQL_COLUMN)?;
+                    Ok(text.into())
+                }
+            }
+        };
+        let value = value.map_err(|_| BLASTO_SQL_COLUMN)?;
+        fields.insert(column.name().to_owned(), value);
+    }
+    Ok(serde_json::Value::Object(fields))
+}
+
+// Never print the error itself. It can contain the address, SQL or a value.
+fn blasto_sql_reason(error: &sqlx::Error) -> String {
+    use sqlx::error::ErrorKind;
+
+    let reason = match error {
+        sqlx::Error::Database(problem) => match problem.kind() {
+            ErrorKind::UniqueViolation
+            | ErrorKind::ForeignKeyViolation
+            | ErrorKind::NotNullViolation
+            | ErrorKind::CheckViolation => "the change breaks a rule of the table",
+            _ => return blasto_sql_rejected(problem.code().as_deref()),
+        },
+        sqlx::Error::ColumnDecode { .. }
+        | sqlx::Error::Decode(_)
+        | sqlx::Error::AnyDriverError(_) => BLASTO_SQL_COLUMN,
+        sqlx::Error::PoolTimedOut | sqlx::Error::Io(_) | sqlx::Error::Tls(_) => {
+            "could not connect to the database"
+        }
+        sqlx::Error::Configuration(_) => "the database address is not valid",
+        _ => "the database call failed",
+    };
+    reason.into()
+}

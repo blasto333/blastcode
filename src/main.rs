@@ -26,6 +26,7 @@ mod propose;
 mod replay;
 mod save;
 mod spec;
+mod stdlib;
 mod suggest;
 mod template;
 mod template_tag;
@@ -999,6 +1000,11 @@ fn compile_and_run(command: &str, opt: &Options) -> Result<ExitCode, backend::Fa
             opt,
             None,
         )?
+    } else if command != "doc"
+        && code.stdlib.is_some()
+        && matches!(opt.emit, Emit::Bin | Emit::Rust)
+    {
+        stdlib::compile(&scratch, &mut code, opt)?
     } else {
         compile(&scratch, &code, opt, command == "doc")?
     };

@@ -1,0 +1,40 @@
+// Read or change one key in a Workers KV namespace. A reply starts with "="
+// for text or "!" for a reason. Reasons never repeat a key, a value or a KV
+// message.
+async function host_redis(request, env) {
+  const maxBytes = 1024 * 1024
+  const { action, key, value, ttl, binding } = request
+  const store = env?.[binding]
+  if (typeof store?.getWithMetadata !== 'function') return `!missing KV binding ${binding}`
+  // Look for a key without loading its value.
+  const exists = async () => {
+    const found = await store.get(key, 'stream')
+    await found?.cancel()
+    return found === null ? '0' : '1'
+  }
+  try {
+    if (action === 'set') {
+      await store.put(key, value, ttl ? { expirationTtl: ttl } : {})
+      return '=OK'
+    }
+    if (action === 'exists') return '=' + await exists()
+    if (action === 'del') {
+      // KV does not say whether a key was there, so look first.
+      const count = await exists()
+      await store.delete(key)
+      return '=' + count
+    }
+    const bytes = await store.get(key, 'arrayBuffer')
+    if (bytes === null) return '!no value is saved for this key'
+    if (bytes.byteLength > maxBytes) return '!the saved value exceeds 1 MiB'
+    let text
+    try {
+      text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes)
+    } catch {
+      return '!the saved value is not UTF-8 text'
+    }
+    return text.includes('\0') ? '!the saved value is not UTF-8 text' : '=' + text
+  } catch {
+    return '!the cache rejected the request'
+  }
+}

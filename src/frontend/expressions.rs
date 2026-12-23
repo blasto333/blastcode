@@ -212,6 +212,7 @@ impl<'a> Parser<'a> {
     ) -> Parsed<String> {
         self.term(depth)?;
         let receiver_start = self.offset();
+        let std_call = self.at_std_call();
         let mut value = if guard == Some(Guard::Lookup) {
             if self.at_word("JSON.parse") {
                 return self.error(
@@ -233,6 +234,16 @@ impl<'a> Parser<'a> {
         };
         if self.mode == Mode::Replacement {
             return Ok(value);
+        }
+        if let Some(read) = self.std_result.take().filter(|_| std_call) {
+            // An if binding also gets the reason. A fallback needs only the miss.
+            if guard == Some(Guard::Lookup) && self.rest.starts_with(')') {
+                self.std_guard = true;
+                return Ok(read);
+            }
+            if self.rest.starts_with("??") {
+                return self.fallback(format!("{read}.ok()"), depth, fallback);
+            }
         }
         while self.rest.starts_with(['.', '[']) {
             self.term(depth)?;
@@ -609,6 +620,9 @@ impl<'a> Parser<'a> {
             self.template_loops |= template.loops;
             return Ok(template.rust);
         }
+        if let Some(function) = self.std_function(name).filter(|_| builtin.is_none()) {
+            return self.std_call(function, self.source.len() - start.len(), depth);
+        }
         if builtin.is_none() {
             self.note_helper(name, self.source.len() - start.len());
         }
@@ -898,6 +912,12 @@ impl<'a> Parser<'a> {
             self.rest = start;
             return self.error(format!(
                 "pass `{name}` to `{method}` without calling it, or use an arrow"
+            ));
+        }
+        if self.std_function(name).is_some() {
+            self.rest = start;
+            return self.error(format!(
+                "wrap an imported library function in an arrow, as in `items.{method}(item => {name}(item))`"
             ));
         }
         self.note_helper(name, offset);
