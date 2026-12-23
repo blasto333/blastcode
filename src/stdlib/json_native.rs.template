@@ -1,0 +1,28 @@
+fn blasto_json_transport(action: &str, json: &str, pointer: &str) -> Result<String, String> {
+    let value = serde_json::from_str::<serde_json::Value>(json);
+    if action == "validate" {
+        return Ok(value.is_ok().to_string());
+    }
+    let value = value.map_err(|_| BLASTO_JSON_INVALID)?;
+    let found = value.pointer(pointer).ok_or(BLASTO_JSON_MISSING)?;
+    if let serde_json::Value::String(text) = found {
+        return Ok(text.clone());
+    }
+    if blasto_json_rounded(found) {
+        return Err(BLASTO_JSON_LARGE.into());
+    }
+    Ok(found.to_string())
+}
+
+// serde_json rounds a whole number that does not fit in 64 bits.
+fn blasto_json_rounded(value: &serde_json::Value) -> bool {
+    match value {
+        serde_json::Value::Number(number) => {
+            let size = number.as_f64().unwrap_or_default().abs();
+            number.is_f64() && size > 9_007_199_254_740_991.0
+        }
+        serde_json::Value::Array(items) => items.iter().any(blasto_json_rounded),
+        serde_json::Value::Object(fields) => fields.values().any(blasto_json_rounded),
+        _ => false,
+    }
+}

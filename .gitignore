@@ -8,3 +8,5 @@ node_modules/
 /examples/alerts/incidents/
 /examples/browser-repair/candidate.blasto
 /examples/browser-repair/request.json
+
+docs/blastospec-drift.md

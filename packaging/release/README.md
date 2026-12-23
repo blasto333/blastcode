@@ -12,7 +12,7 @@ Without **sign**, a published GitHub release still signs its Windows files. Its 
 
 ## Check Spec in the next release
 
-The preview after 0.5.0 includes `blasto spec check` in the standard CLI. Test each package from the repository root with `blasto spec check spec/room.json`. Expect `valid` and two examples. Use a mounted file for Docker. The npm launcher requires Node.js. The native checker works with an empty PATH. Verify each installed build before changing its version or availability on the website.
+The preview after 0.5.0 includes `blasto spec check` in the standard CLI. Test each package from the repository root with `blasto spec check spec/room.blastospec`. Expect `valid` and two examples. Use a mounted file for Docker. The npm launcher requires Node.js. The native checker works with an empty PATH. Verify each installed build before changing its version or availability on the website.
 
 ## Release checklist for 0.5.0
 

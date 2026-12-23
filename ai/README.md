@@ -31,7 +31,7 @@ node ai/tour.mjs pair yes
 node ai/tour.mjs pair one
 ```
 
-The first two print `["How many of the two guides ride on the bus?"]`. In `yes`, the operator knows at least one guide rides. In `one`, the operator knows exactly how many. That command prints `[]`. Try `onsite`, `both` or `deferred` in place of `one` for the other quiet cases. Each command selects a local example. It saves no answers and leaves the [three website examples](../spec/website/tour.json) unchanged. In those examples every guide listed rides.
+The first two print `["How many of the two guides ride on the bus?"]`. In `yes`, the operator knows at least one guide rides. In `one`, the operator knows exactly how many. That command prints `[]`. Try `onsite`, `both` or `deferred` in place of `one` for the other quiet cases. Each command selects a local example. It saves no answers and leaves the [three website examples](../spec/website/tour.blastospec) unchanged. In those examples every guide listed rides.
 
 ### The ride back
 
@@ -331,7 +331,7 @@ The command stays quiet after connection or disconnection. Only the test tries a
 
 ## Rebuild and test a seat counter
 
-One arrival leaves four seats. A counter that waits for a pair before subtracting two seats would still show five. It passes both [saved examples](../spec/room.json) because both guest counts are even. Try testing every possible count.
+One arrival leaves four seats. A counter that waits for a pair before subtracting two seats would still show five. It passes both [saved examples](../spec/room.blastospec) because both guest counts are even. Try testing every possible count.
 
 From a trusted checkout with Node 24, Rust 1.88 and the WASI target installed, run the offline exercise.
 
@@ -439,7 +439,7 @@ In `"$folder/reply.json"`, change only `scenario` from `"second"` to `"early"`. 
 **Check the counts first.** In a [combined checkout](../docs/handoffs/README.md#check-all-three-together), choose a trusted specification, a target and a saved report for the same revision. Use synthetic or authorized, sanitized data only.
 
 ```sh
-node ai/inspect.mjs spec/room.json --target python spec/room-results-v2.json --review ai/room-review.json ai/room-reply.json
+node ai/inspect.mjs spec/room.blastospec --target python spec/room-results-v2.json --review ai/room-review.json ai/room-reply.json
 ```
 
 The two observations match. The report shows five seats at the start and three after two arrivals. The only question is about five arrivals. Try the following changes on separate copies.
@@ -454,9 +454,9 @@ The two observations match. The report shows five seats at the start and three a
 
 ```sh
 work=$(mktemp -d)
-node spec/check.mjs spec/shop.json --plan > "$work/plan.json" &&
-python3 -I spec/measure.py < "$work/plan.json" > "$work/shop.json" &&
-node ai/inspect.mjs spec/shop.json --target python "$work/shop.json" --review ai/review.json ai/rounding-reply.json
+node spec/check.mjs spec/shop.blastospec --plan > "$work/plan.json" &&
+python3 -I spec/measure.py < "$work/plan.json" > "$work/shop.blastospec" &&
+node ai/inspect.mjs spec/shop.blastospec --target python "$work/shop.blastospec" --review ai/review.json ai/rounding-reply.json
 ```
 
 Both saved examples pass. The price of a 101-cent order with 50% off remains open. The [sample addition](shop-addition.json) uses 100 cents with the same discount. Its result divides evenly. It cannot settle how the shop should round.
@@ -477,13 +477,13 @@ To try adding [one arrival](room-addition.json), use a [combined checkout](../do
 
 ```sh
 work=$(mktemp -d)
-node ai/define.mjs ai/room-context.json ai/room-addition.json --extend spec/room.json > "$work/candidate.json" &&
-node spec/check.mjs "$work/candidate.json" --against spec/room.json --plan
+node ai/define.mjs ai/room-context.json ai/room-addition.json --extend spec/room.blastospec > "$work/candidate.json" &&
+node spec/check.mjs "$work/candidate.json" --against spec/room.blastospec --plan
 ```
 
 Expect `review-needed` and exit 3. The candidate keeps the original examples, adds one guest and increments the revision. The command checks temporary copies with Spec before printing. A different purpose, bounds or revision, repeated inputs or IDs, or more than 64 examples stops the draft. Baselines and formatted drafts can be up to 64 KiB. Contexts and decision files can be up to 8 KiB each.
 
-To rehearse the shop addition, run `node ai/define.mjs ai/context.json ai/shop-addition.json --extend spec/shop.json`. Expect a separate revision 2 with a 50-cent total. The [shop exercise](check-shop.mjs) measures the draft with Python and simulates a 51-cent result in a copy. The one-cent overcharge must fail. Even a match against the candidate still needs review against the original.
+To rehearse the shop addition, run `node ai/define.mjs ai/context.json ai/shop-addition.json --extend spec/shop.blastospec`. Expect a separate revision 2 with a 50-cent total. The [shop exercise](check-shop.mjs) measures the draft with Python and simulates a 51-cent result in a copy. The one-cent overcharge must fail. Even a match against the candidate still needs review against the original.
 
 Keep decisions outside prompts. Reports, model replies and approvals fail the format check. Anyone can type a number into a file. Verify who supplied the decisions and which baseline they reviewed. This command cannot approve a change or update the app.
 
@@ -492,7 +492,7 @@ Keep decisions outside prompts. Reports, model replies and approvals fail the fo
 After two arrivals, did the counter show the three seats the teacher expected? Use a [combined checkout](../docs/handoffs/README.md#check-all-three-together) with Spec. Start with a saved Python report.
 
 ```sh
-node ai/explain.mjs spec/room.json --target python spec/room-results-v2.json
+node ai/explain.mjs spec/room.blastospec --target python spec/room-results-v2.json
 ```
 
 Expect two matches. Each line gives the inputs, the rule and the reported value. To check a proposed change, add the second report as the last argument. Use the same trusted specification and target for both. Keep the checker, runner and decisions outside the edit. Run `node ai/check-workstreams.mjs` to see this comparison on native and WASI. A temporary calculation takes away only one seat for every two people. The original takes away one seat per person.
@@ -629,7 +629,7 @@ For [your own measurements](../spec/README.md#include-the-restaurant), choose `b
 
 ### Did anyone get a confirmation?
 
-Two parties ask for the last table at the same dinner time. The [draft rule](../spec/website/steakhouse.json) calls for one confirmation in total. In this [synthetic report](restaurant/blasto-native.json), neither party got one. Try the source preview offline with Node 24 and a [local release build](../docs/handoffs/README.md#check-all-three-together).
+Two parties ask for the last table at the same dinner time. The [draft rule](../spec/website/steakhouse.blastospec) calls for one confirmation in total. In this [synthetic report](restaurant/blasto-native.json), neither party got one. Try the source preview offline with Node 24 and a [local release build](../docs/handoffs/README.md#check-all-three-together).
 
 ```sh
 node ai/explain.mjs --check-confirmations ai/restaurant --target blasto-native
@@ -683,7 +683,7 @@ Failed (unchecked) · The example showed Reserve before the owner verified the l
 The owner must verify that the link opens the right restaurant on OpenTable.
 ```
 
-Here `unchecked` names the [example](../spec/website/growth-reserve.json) for a new link. The check ran and failed (exit 4). In a copy of the folder, change only `actual` for `unchecked` to 0 and check that copy. All four Reserve examples should match (exit 0), even if the test build report is missing or fails.
+Here `unchecked` names the [example](../spec/website/growth-reserve.blastospec) for a new link. The check ran and failed (exit 4). In a copy of the folder, change only `actual` for `unchecked` to 0 and check that copy. All four Reserve examples should match (exit 0), even if the test build report is missing or fails.
 
 The sample has no WASI report. Try the other target to see a skipped check (exit 1).
 
@@ -720,7 +720,7 @@ Try the same command with `ai/restaurant` in place of `reserve-demo`. Native sti
 
 ### Did the test build wait for approval?
 
-A restaurant wants its mobile app to wait for the owner’s approval before allowing a private test build. The [sample report](restaurant/blasto-native-build.json) deliberately breaks that [rule](../spec/website/growth-build.json). Try this offline with Node 24 and a [local release build](../docs/handoffs/README.md#check-all-three-together).
+A restaurant wants its mobile app to wait for the owner’s approval before allowing a private test build. The [sample report](restaurant/blasto-native-build.json) deliberately breaks that [rule](../spec/website/growth-build.blastospec). Try this offline with Node 24 and a [local release build](../docs/handoffs/README.md#check-all-three-together).
 
 ```sh
 node ai/explain.mjs --check-build ai/restaurant --target blasto-native
@@ -773,7 +773,7 @@ cp spec/website/tour-blasto-*.json "$work/"
 node ai/explain.mjs --compare-tour "$work"
 ```
 
-Expect `Native and WASI match all three tour examples.` and exit 0. In both copies, set `actual` to 3 for `one-guide`. In `tour-blasto-wasi.json` only, set `actual` to 5 for `two-guides`. Run the command again.
+Expect `Native and WASI match all three tour examples.` and exit 0. In both copies, set `actual` to 3 for `one-guide`. In `tour-blasto-wasi.blastospec` only, set `actual` to 5 for `two-guides`. Run the command again.
 
 ```sh
 node ai/explain.mjs --compare-tour "$work"
@@ -784,7 +784,7 @@ One guide (one-guide) · Native and WASI show the same wrong seat count.
 Two guides (two-guides) · Native matches. WASI fails.
 ```
 
-Change the WASI result for `one-guide` to 2. The first line now says the two wrong counts differ. Both comparisons exit 4. [Spec](../spec/README.md#did-both-builds-miss-the-same-seat) checks each build against the [tour examples](../spec/website/tour.json). The explanation uses both failure lists to tell which build needs attention.
+Change the WASI result for `one-guide` to 2. The first line now says the two wrong counts differ. Both comparisons exit 4. [Spec](../spec/README.md#did-both-builds-miss-the-same-seat) checks each build against the [tour examples](../spec/website/tour.blastospec). The explanation uses both failure lists to tell which build needs attention.
 
 Use separate regular files up to 64 KiB each in a trusted folder. A missing file, a wrong target or an invalid report stops the command with exit 1 and hides both results. A missing guide count stops the comparison even when zero guides would be correct. The explanation omits counts and paths. It runs locally without a model and cannot verify which code produced the reports.
 
@@ -822,7 +822,7 @@ Free items (free) · The first report fails. The second matches.
 
 Both commands exit 4 because at least one report fails. Reverse the folders and the second report fails. Both target `blasto-browser`, so “first” and “second” follow the command order. A copy cannot prove which app ran.
 
-[Spec](../spec/README.md#what-if-both-carts-charge-for-the-free-item) checks each report against the [cart examples](../spec/website/cart.json). The explanation uses each list of failures even when `different` is empty. Exit 0 means both reports match every example. Use separate regular files up to 64 KiB each in trusted folders. If either report is missing or invalid, both paths name the same file or the checkers disagree, the command exits 1 without a comparison.
+[Spec](../spec/README.md#what-if-both-carts-charge-for-the-free-item) checks each report against the [cart examples](../spec/website/cart.blastospec). The explanation uses each list of failures even when `different` is empty. Exit 0 means both reports match every example. Use separate regular files up to 64 KiB each in trusted folders. If either report is missing or invalid, both paths name the same file or the checkers disagree, the command exits 1 without a comparison.
 
 The explanation uses fixed wording and omits paths and totals. No prompt or model is involved. Run `node ai/test-explain.mjs` to try different mistakes in the two copies.
 
@@ -834,9 +834,9 @@ Use the [ordered examples from Spec](https://github.com/blastoinc/blasto/blob/66
 
 ```sh
 work=$(mktemp -d)
-node spec/check.mjs spec/class-flow.json --plan > "$work/plan.json" &&
+node spec/check.mjs spec/class-flow.blastospec --plan > "$work/plan.json" &&
 python3 -I spec/measure.py < "$work/plan.json" > "$work/report.json" &&
-node ai/explain.mjs spec/class-flow.json --target python "$work/report.json"
+node ai/explain.mjs spec/class-flow.blastospec --target python "$work/report.json"
 ```
 
 Expect eight matches across two sessions. Step zero shows the starting count for each session. Each later line names the action and shows what happened. Here is the third action in the first session.
@@ -845,7 +845,7 @@ Expect eight matches across two sessions. Step zero shows the starting count for
 morning step 3 · Undo. The rule calls for 1 guest, 4 seats left. The report shows 1 guest, 4 seats left. Match.
 ```
 
-Try `spec/cart-flow.json` in both places to check a shopping cart. Adding two free samples to one should leave three items. Even if the price stays at zero, losing those items is a mismatch. To compare a change, append a second report from the same target. A changed starting point, action order or quantity sent to the app invalidates the comparison. Run `node ai/test-steps.mjs` to try these failures.
+Try `spec/cart-flow.blastospec` in both places to check a shopping cart. Adding two free samples to one should leave three items. Even if the price stays at zero, losing those items is a mismatch. To compare a change, append a second report from the same target. A changed starting point, action order or quantity sent to the app invalidates the comparison. Run `node ai/test-steps.mjs` to try these failures.
 
 These version 4 examples use revision 1. Pick `python` or `javascript` for either example, or `class-page` for Spec’s offline browser measurement of the class. That measurement uses refresh for Reset. Keep scenario IDs, observations and decisions local. The assistant can explain these sequences. It cannot draft a sequence or choose a question from it.
 
@@ -962,7 +962,7 @@ In a [combined checkout](../docs/handoffs/README.md#check-all-three-together), c
 work=$(mktemp -d)
 node ai/propose.mjs ai/room-context.json --review ai/room-review.json ai/room-reply.json > "$work/list.json" &&
 node -e 'const list = require(process.argv[1]); if (list.length !== 1) process.exit(1); console.log(JSON.stringify(list[0]))' "$work/list.json" > "$work/draft.json" &&
-node spec/check.mjs spec/room.json --proposal "$work/draft.json"
+node spec/check.mjs spec/room.blastospec --proposal "$work/draft.json"
 ```
 
 Expect `review-needed` and exit 3. The teacher can record five arrivals and zero seats left as a new example for review. This spec checks numbers. A message or a waiting list needs its own decision and checks.

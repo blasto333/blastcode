@@ -4,7 +4,7 @@
 
 ## Homepage and public guides
 
-The [homepage](../../website/home.blasto) follows the same trip as the repair walkthrough. A guide rides free but still needs a seat. Compare [three groups](../../website/spec/tour.json) against the actual calculation with `node website/test-tour.mjs`.
+The [homepage](../../website/home.blasto) follows the same trip as the repair walkthrough. A guide rides free but still needs a seat. Compare [three groups](../../website/spec/tour.blastospec) against the actual calculation with `node website/test-tour.mjs`.
 
 **December 21 daily update.** On `4ec45c3`, the [new entry](../../website/updates.json) covers [the missing guide count](https://github.com/blastoinc/blasto/pull/187) through `2026-12-21T12:01:16Z`. The update tests and date check passed. The [dated page](https://blasto.dev/updates/2026-12-21/) is live. The vision still describes Blasto Vibe as a planned private workspace.
 
@@ -376,7 +376,7 @@ Use a real question, plain words, one working example and a limit. Verify each s
 
 The [blog program](../../website/blog.blasto) builds `/blog/` and `/blog/the-last-table/` from a [reviewed JSON snapshot](../../website/blog/the-last-table.json) pulled from local Cloudflare D1. Keep the site build independent of remote D1. No production database changed. Check the article on a phone and desktop. Run `node website/test-growth.mjs` for the eight Reserve and private build cases. Try both selectors in the story. Switch **Tonight** to **Tomorrow** and confirm that both [menu previews](../../website/dining.blasto) agree.
 
-With a release build from source and the `wasm32-wasip1` target, run `node website/test-steakhouse.mjs`. Expect the [three counts](../../website/spec/steakhouse.json) to match on native and WASI. The helper sees a number of requests in one call. Next, test simultaneous requests and a dropped reply against a single booking system. Keep these separate from the cart and greeting reports.
+With a release build from source and the `wasm32-wasip1` target, run `node website/test-steakhouse.mjs`. Expect the [three counts](../../website/spec/steakhouse.blastospec) to match on native and WASI. The helper sees a number of requests in one call. Next, test simultaneous requests and a dropped reply against a single booking system. Keep these separate from the cart and greeting reports.
 
 All site HTML now has Blasto source. The [reference](../../website/docs.blasto) consumes the combined Markdown on standard input. Run `node website/build-docs.mjs` before the tests. Compare the full reference, code samples and contents with scripts off. Test copying code and the guide with scripts on. The [blog build](../../website/README.md#build-the-blog-from-local-d1) can also take the matching export directly from Blasto’s local D1 preview. The site requires no database credentials.
 

@@ -1,0 +1,24 @@
+// Send the names of the variables, never their values. The Worker reads them.
+fn blasto_bunny_transport(request: BlastoBunnyRequest) -> Result<String, String> {
+    blasto_std_host(&blasto_bunny_message(&request)).map_err(|reason| {
+        // The Worker reports a status. Give the same reason as a native program.
+        match reason.strip_prefix("HTTP ").map(str::parse::<u16>) {
+            Some(Ok(status)) => blasto_bunny_rejected(request.action, status),
+            _ => reason,
+        }
+    })
+}
+
+fn blasto_bunny_message(request: &BlastoBunnyRequest) -> String {
+    format!(
+        r#"{{"module":"bunny","action":{},"method":{},"path":{},"body":{},"key":{},"zone":{},"region":{},"regionRequired":{}}}"#,
+        quoted(request.action),
+        quoted(request.method),
+        quoted(&request.path),
+        quoted(&request.body),
+        quoted(request.key_env),
+        quoted(request.zone_env),
+        quoted(request.region_env),
+        request.region_required
+    )
+}

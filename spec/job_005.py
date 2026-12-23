@@ -42,7 +42,7 @@ def check(checkers, reports, order, swapped):
 
 
 drafts = {
-    1: ("spec/room.json", ["start", "two"]),
+    1: ("spec/room.blastospec", ["start", "two"]),
     2: ("spec/room-candidate.json", ["start", "two", "one"]),
 }
 

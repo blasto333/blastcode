@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 // node ai/job_016.mjs — two handwritten suggestion sets, no model or chat.
 import assert from "node:assert/strict";
 import { rehearse } from "./vibe.mjs";
@@ -5,8 +6,8 @@ import restaurant from "./vibe-steakhouse.json" with { type: "json" };
 import shop from "./vibe-shop.json" with { type: "json" };
 import restaurantA from "./vibe-steakhouse-replies.json" with { type: "json" };
 import shopA from "./vibe-shop-replies.json" with { type: "json" };
-import builds from "../website/spec/growth-build.json" with { type: "json" };
-import prices from "../spec/shop.json" with { type: "json" };
+const builds = JSON.parse(readFileSync(new URL("../website/spec/growth-build.blastospec", import.meta.url)));
+const prices = JSON.parse(readFileSync(new URL("../spec/shop.blastospec", import.meta.url)));
 import buildReport from "./restaurant/blasto-native-build.json" with { type: "json" };
 import priceReport from "../spec/results.json" with { type: "json" };
 

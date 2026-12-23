@@ -5,7 +5,7 @@ import { isDeepStrictEqual as same } from "node:util";
 import { requireThat } from "./context.mjs";
 
 const root = new URL("../", import.meta.url);
-const catalog = "spec/catalog.json";
+const catalog = "spec/catalog.blastospec";
 const invalid = "Check the saved catalog examples and replies.";
 
 function replay(status, ...args) {

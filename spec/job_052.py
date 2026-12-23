@@ -46,8 +46,8 @@ def main():
             raise RuntimeError("Native and reference results differ.")
         return replies[0]
 
-    cents = "cart.json"
-    dollars = "website/cart.json"
+    cents = "cart.blastospec"
+    dollars = "website/cart.blastospec"
     plans = {rule: check(0, rule, "--plan") for rule in (cents, dollars)}
     for rule, operation, unit, ids in [
         (cents, "cart.total.v1", "cents", SHARED),

@@ -8,8 +8,8 @@ import { fileURLToPath } from "node:url";
 import { checkCompatibility, checkCrossRepoContracts, readJsonUnique, validateServiceSpec } from "./contracts.mjs";
 
 const at = name => fileURLToPath(new URL(name, import.meta.url));
-const providerFile = at("examples/service-provider.json");
-const consumerFile = at("examples/service-consumer.json");
+const providerFile = at("examples/service-provider.blastospec");
+const consumerFile = at("examples/service-consumer.blastospec");
 const tmp = mkdtempSync(join(tmpdir(), "contracts-"));
 after(() => rmSync(tmp, { recursive: true, force: true }));
 

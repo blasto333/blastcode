@@ -1,0 +1,190 @@
+const BLASTO_GDRIVE_WAIT: std::time::Duration = std::time::Duration::from_secs(__BLASTO_SECONDS__);
+
+// The blocking client must stay off the server's Tokio threads, so every call
+// runs on its own thread. One limit covers the sign-in and every request.
+fn blasto_gdrive_transport(request: BlastoGdriveRequest) -> Result<String, String> {
+    use std::sync::mpsc::RecvTimeoutError;
+
+    let (sender, receiver) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let _ = sender.send(blasto_gdrive_exchange(request));
+    });
+    receiver
+        .recv_timeout(BLASTO_GDRIVE_WAIT)
+        .unwrap_or_else(|error| match error {
+            RecvTimeoutError::Timeout => Err("Google Drive took too long to answer".into()),
+            RecvTimeoutError::Disconnected => Err("the Google Drive call failed".into()),
+        })
+}
+
+fn blasto_gdrive_client() -> Option<&'static reqwest::blocking::Client> {
+    static CLIENT: std::sync::OnceLock<Option<reqwest::blocking::Client>> =
+        std::sync::OnceLock::new();
+    CLIENT
+        .get_or_init(|| {
+            // A redirect could carry the token to another site.
+            reqwest::blocking::Client::builder()
+                .timeout(BLASTO_GDRIVE_WAIT)
+                .redirect(reqwest::redirect::Policy::none())
+                .user_agent("blasto")
+                .build()
+                .ok()
+        })
+        .as_ref()
+}
+
+fn blasto_gdrive_token(named: Option<&str>) -> Result<String, String> {
+    let key = named.unwrap_or(BLASTO_GDRIVE_TOKEN);
+    match std::env::var(key).ok().filter(|token| !token.is_empty()) {
+        Some(token) if blasto_gdrive_valid(&token) => Ok(token),
+        Some(_) => Err(format!("environment variable {key} is not a valid token")),
+        // Never swap a variable the program named for another account.
+        None if named.is_some() => Err(format!("missing environment variable {key}")),
+        None => blasto_gdrive_sign_in(),
+    }
+}
+
+fn blasto_gdrive_runtime() -> Option<&'static tokio::runtime::Runtime> {
+    static RUNTIME: std::sync::OnceLock<Option<tokio::runtime::Runtime>> =
+        std::sync::OnceLock::new();
+    RUNTIME
+        .get_or_init(|| {
+            // Google's library needs a crypto provider. Keep one that is already set.
+            let _ = rustls::crypto::ring::default_provider().install_default();
+            tokio::runtime::Builder::new_multi_thread()
+                .worker_threads(1)
+                .enable_all()
+                .build()
+                .ok()
+        })
+        .as_ref()
+}
+
+// Google's own library finds Application Default Credentials and keeps the
+// access token fresh. No Blasto option can hold a key.
+fn blasto_gdrive_sign_in() -> Result<String, String> {
+    use google_cloud_auth::credentials::{AccessTokenCredentials, Builder};
+
+    static SIGN_IN: tokio::sync::OnceCell<AccessTokenCredentials> =
+        tokio::sync::OnceCell::const_new();
+    let help = format!("set {BLASTO_GDRIVE_TOKEN} or sign in with a Google account for Drive");
+    let runtime = blasto_gdrive_runtime().ok_or("could not start the Google sign-in")?;
+    let token = runtime.block_on(async {
+        tokio::time::timeout(BLASTO_GDRIVE_WAIT, async {
+            let start = || async {
+                Builder::default()
+                    .with_scopes(["https://www.googleapis.com/auth/drive"])
+                    .build_access_token_credentials()
+                    .ok()
+                    .ok_or(())
+            };
+            let account = SIGN_IN.get_or_try_init(start).await.ok()?;
+            account.access_token().await.ok()
+        })
+        .await
+    });
+    token.ok().flatten().map(|token| token.token).ok_or(help)
+}
+
+fn blasto_gdrive_exchange(request: BlastoGdriveRequest) -> Result<String, String> {
+    let token = blasto_gdrive_token(request.token_env)?;
+    match request.action {
+        "upload" => {
+            let details = serde_json::json!({ "name": request.name, "mimeType": "text/plain" });
+            let parts = blasto_gdrive_multipart(&details.to_string(), &request.body);
+            let reply = blasto_gdrive_call(&request, &request.url, &token, Some(parts))?;
+            let file = blasto_gdrive_json(&reply)?;
+            let id = file["id"].as_str().map(str::to_owned);
+            id.ok_or_else(|| "Google Drive sent an unexpected reply".into())
+        }
+        "deleteFile" => {
+            blasto_gdrive_call(&request, &request.url, &token, None)?;
+            Ok("OK".into())
+        }
+        "listFiles" => {
+            let mut text = String::from("[");
+            let mut url = request.url.clone();
+            loop {
+                let page = blasto_gdrive_call(&request, &url, &token, None)?;
+                let page = blasto_gdrive_json(&page)?;
+                for file in page["files"].as_array().into_iter().flatten() {
+                    if text.len() > 1 {
+                        text.push(',');
+                    }
+                    let part = |name: &str| file[name].as_str().unwrap_or_default();
+                    let item = serde_json::json!({
+                        "id": part("id"),
+                        "name": part("name"),
+                        "mimeType": part("mimeType"),
+                    });
+                    text.push_str(&item.to_string());
+                }
+                let next = page["nextPageToken"].as_str().unwrap_or_default();
+                if next.is_empty() || text.len() > BLASTO_GDRIVE_LIMIT {
+                    break;
+                }
+                url = format!("{}&pageToken={}", request.url, blasto_gdrive_encode(next));
+            }
+            text.push(']');
+            blasto_gdrive_text(text.into_bytes())
+        }
+        _ => {
+            let bytes = blasto_gdrive_call(&request, &request.url, &token, None)?;
+            blasto_gdrive_text(bytes)
+        }
+    }
+}
+
+fn blasto_gdrive_json(bytes: &[u8]) -> Result<serde_json::Value, String> {
+    serde_json::from_slice(bytes).map_err(|_| "Google Drive sent an unexpected reply".into())
+}
+
+fn blasto_gdrive_call(
+    request: &BlastoGdriveRequest,
+    url: &str,
+    token: &str,
+    parts: Option<(String, String)>,
+) -> Result<Vec<u8>, String> {
+    use std::io::Read;
+
+    let client = blasto_gdrive_client().ok_or("could not start the HTTP client")?;
+    let method = reqwest::Method::from_bytes(request.method.as_bytes())
+        .map_err(|_| "unsupported HTTP method")?;
+    let mut call = client.request(method, url).bearer_auth(token);
+    if let Some((content_type, body)) = parts {
+        call = call.header("Content-Type", content_type).body(body);
+    }
+    let reply = call.send().map_err(|error| blasto_gdrive_reason(&error))?;
+    let status = reply.status();
+    let download = status.is_success() && request.action == "download";
+    // A page of a list can be larger than the names a program gets from it.
+    let times = if download { 1 } else { 8 };
+    let mut bytes = Vec::new();
+    reply
+        .take(times * BLASTO_GDRIVE_LIMIT as u64 + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|_| "could not read the reply")?;
+    if status.is_success() {
+        return Ok(bytes);
+    }
+    let problem = blasto_gdrive_json(&bytes).unwrap_or_default();
+    let word = problem["error"]["errors"][0]["reason"].as_str();
+    let word = word.unwrap_or_default();
+    Err(blasto_gdrive_rejected(
+        request.action,
+        status.as_u16(),
+        word,
+    ))
+}
+
+// Never print the error itself. It can contain the full address.
+fn blasto_gdrive_reason(error: &reqwest::Error) -> String {
+    let reason = if error.is_timeout() {
+        "Google Drive took too long to answer"
+    } else if error.is_connect() {
+        "could not connect to Google Drive"
+    } else {
+        "the Google Drive call failed"
+    };
+    reason.into()
+}

@@ -18,6 +18,7 @@ mod import;
 mod import_expr;
 mod import_php;
 mod import_stmt;
+mod interop;
 mod isolate;
 mod json;
 mod modules;
@@ -58,6 +59,8 @@ Blasto compiler
 Usage:
   blasto <file.blasto> [--release] [-- args...]   Compile and run an entry file
     Source preview: import named exports from local .blasto files.
+    Source preview: import a Rust crate with \"rust:name@version\" or write rust { ... }.
+    Add --link-rust-dylib <file> to link a prebuilt Rust library.
   blasto diff <before.blasto> <after.blasto> [--only-body name] [--json]
   blasto new <directory>                   Create a project with src/main.blasto
   blasto connect github                   Sign in with GitHub CLI in your browser
@@ -214,6 +217,7 @@ struct Options {
     auto_pr: Option<String>,
     isolate: bool,
     live_hotfix: bool,
+    rust_dylibs: Vec<PathBuf>,
 }
 
 fn is_test_file(path: &str) -> bool {
@@ -260,6 +264,13 @@ impl Options {
                 ("doc", "--builtins") if !opt.builtins => opt.builtins = true,
                 ("doc", "--openapi") if !opt.openapi => opt.openapi = true,
                 ("build" | "run" | "test" | "serve", "--release") => opt.release = true,
+                ("build" | "check" | "doc" | "run" | "serve" | "test", "--link-rust-dylib") => {
+                    let path = args
+                        .next()
+                        .filter(|v| !v.is_empty() && !v.starts_with('-'))
+                        .ok_or("missing library file after --link-rust-dylib")?;
+                    opt.rust_dylibs.push(path.into());
+                }
                 ("run", "--") => {
                     opt.program_args.extend(args);
                     break;
@@ -550,6 +561,9 @@ impl Options {
         }
         if opt.extra_tests.is_some() && (opt.doc_tests || opt.isolate) {
             return Err("--extra-tests cannot be combined with --doc or --isolate".into());
+        }
+        if opt.isolate && !opt.rust_dylibs.is_empty() {
+            return Err("--link-rust-dylib cannot be combined with --isolate".into());
         }
         if opt.doc_tests && opt.isolate {
             return Err("the offline SDK does not support test --doc with --isolate".into());
@@ -1022,6 +1036,7 @@ fn compile_and_run(command: &str, opt: &Options) -> Result<ExitCode, backend::Fa
             drop(scratch);
             let mut server = Command::new(dest.canonicalize()?);
             backend::remove_credentials(&mut server);
+            interop::find_libraries(&mut server, &interop::libraries(&code, opt)?);
             opt.server_args(&mut server);
             #[cfg(unix)]
             {
@@ -1040,6 +1055,7 @@ fn compile_and_run(command: &str, opt: &Options) -> Result<ExitCode, backend::Fa
         "run" => {
             let mut program = Command::new(artifact);
             backend::remove_credentials(&mut program);
+            interop::find_libraries(&mut program, &interop::libraries(&code, opt)?);
             program.args(&opt.program_args);
             let status = if let Some(path) = &opt.save_as {
                 save::run(&mut program, path)?

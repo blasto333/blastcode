@@ -1,0 +1,214 @@
+// The SDK runs on its own small runtime. Each call waits on its own thread,
+// away from the server's Tokio threads.
+fn blasto_azure_transport(request: BlastoAzureRequest) -> Result<String, String> {
+    std::thread::spawn(move || blasto_azure_exchange(request))
+        .join()
+        .unwrap_or_else(|_| Err("the Azure call failed".into()))
+}
+
+fn blasto_azure_runtime() -> Option<&'static tokio::runtime::Runtime> {
+    static RUNTIME: std::sync::OnceLock<Option<tokio::runtime::Runtime>> =
+        std::sync::OnceLock::new();
+    RUNTIME
+        .get_or_init(|| {
+            // The SDK needs a crypto provider. Keep one that is already set.
+            let _ = rustls::crypto::ring::default_provider().install_default();
+            tokio::runtime::Builder::new_multi_thread()
+                .worker_threads(1)
+                .enable_all()
+                .build()
+                .ok()
+        })
+        .as_ref()
+}
+
+fn blasto_azure_exchange(request: BlastoAzureRequest) -> Result<String, String> {
+    let runtime = blasto_azure_runtime().ok_or("could not start the Azure client")?;
+    let limit = std::time::Duration::from_secs(__BLASTO_SECONDS__);
+    runtime
+        .block_on(async { tokio::time::timeout(limit, blasto_azure_run(request)).await })
+        .unwrap_or_else(|_| Err("Azure took too long to answer".into()))
+}
+
+fn blasto_azure_read(key: &str) -> Option<String> {
+    std::env::var(key).ok().filter(|value| !value.is_empty())
+}
+
+fn blasto_azure_env(key: &str) -> Result<String, String> {
+    blasto_azure_read(key).ok_or_else(|| format!("missing environment variable {key}"))
+}
+
+// The Rust SDK has no DefaultAzureCredential. Pick one source from the same
+// standard variables, in the same order. No Blasto option can hold a secret.
+fn blasto_azure_credential(
+) -> Result<std::sync::Arc<dyn azure_core::credentials::TokenCredential>, String> {
+    use azure_identity::{
+        ClientSecretCredential, DeveloperToolsCredential, ManagedIdentityCredential,
+        ManagedIdentityCredentialOptions, UserAssignedId, WorkloadIdentityCredential,
+    };
+
+    let reason = |_: azure_core::Error| {
+        "could not load the Azure credentials. Check the AZURE_ variables".to_owned()
+    };
+    if let Some(secret) = blasto_azure_read("AZURE_CLIENT_SECRET") {
+        let tenant = blasto_azure_env("AZURE_TENANT_ID")?;
+        let client = blasto_azure_env("AZURE_CLIENT_ID")?;
+        let credential = ClientSecretCredential::new(&tenant, client, secret.into(), None);
+        return Ok(credential.map_err(reason)?);
+    }
+    if blasto_azure_read("AZURE_FEDERATED_TOKEN_FILE").is_some() {
+        return Ok(WorkloadIdentityCredential::new(None).map_err(reason)?);
+    }
+    let choice = blasto_azure_read("AZURE_TOKEN_CREDENTIALS").unwrap_or_default();
+    let managed = choice.eq_ignore_ascii_case("ManagedIdentityCredential");
+    if managed || blasto_azure_read("IDENTITY_ENDPOINT").is_some() {
+        let options = ManagedIdentityCredentialOptions {
+            user_assigned_id: blasto_azure_read("AZURE_CLIENT_ID").map(UserAssignedId::ClientId),
+            ..Default::default()
+        };
+        return Ok(ManagedIdentityCredential::new(Some(options)).map_err(reason)?);
+    }
+    Ok(DeveloperToolsCredential::new(None).map_err(reason)?)
+}
+
+// A client keeps its connections and access tokens.
+#[derive(Clone)]
+enum BlastoAzureClient {
+    Blobs(std::sync::Arc<azure_storage_blob::BlobServiceClient>),
+    Queues(std::sync::Arc<azure_storage_queue::QueueServiceClient>),
+    Secrets(std::sync::Arc<azure_security_keyvault_secrets::SecretClient>),
+}
+
+fn blasto_azure_client(request: &BlastoAzureRequest) -> Result<BlastoAzureClient, String> {
+    type Saved = (&'static str, &'static str, BlastoAzureClient);
+    static CLIENTS: std::sync::Mutex<Vec<Saved>> = std::sync::Mutex::new(Vec::new());
+
+    let service = match request.action {
+        "getSecret" => "vault",
+        "queueSend" => "queue",
+        _ => "blob",
+    };
+    let key = request.place_env;
+    let saved = CLIENTS.lock().ok().and_then(|clients| {
+        let mut clients = clients.iter();
+        clients
+            .find(|(kind, name, _)| *kind == service && *name == key)
+            .map(|(_, _, client)| client.clone())
+    });
+    if let Some(client) = saved {
+        return Ok(client);
+    }
+    let client = blasto_azure_open(service, key)?;
+    if let Ok(mut clients) = CLIENTS.lock() {
+        clients.push((service, key, client.clone()));
+    }
+    Ok(client)
+}
+
+fn blasto_azure_open(service: &str, key: &str) -> Result<BlastoAzureClient, String> {
+    use std::sync::Arc;
+
+    let place = blasto_azure_env(key)?;
+    let reason = |_: azure_core::Error| "could not start the Azure client".to_owned();
+    if service == "vault" {
+        if !blasto_azure_vault(&place) {
+            return Err(format!(
+                "environment variable {key} must hold an address such as https://cafe.vault.azure.net"
+            ));
+        }
+        let credential = blasto_azure_credential()?;
+        let client =
+            azure_security_keyvault_secrets::SecretClient::new(&place, credential, None)
+                .map_err(reason)?;
+        return Ok(BlastoAzureClient::Secrets(Arc::new(client)));
+    }
+    if !blasto_azure_account(&place) {
+        return Err(format!(
+            "environment variable {key} must hold the name of a storage account"
+        ));
+    }
+    let url = format!("https://{place}.{service}.core.windows.net/");
+    let url = azure_core::http::Url::parse(&url).map_err(|_| "the account name is not valid")?;
+    let credential = Some(blasto_azure_credential()?);
+    if service == "queue" {
+        let client = azure_storage_queue::QueueServiceClient::new(url, credential, None)
+            .map_err(reason)?;
+        return Ok(BlastoAzureClient::Queues(Arc::new(client)));
+    }
+    let client =
+        azure_storage_blob::BlobServiceClient::new(url, credential, None).map_err(reason)?;
+    Ok(BlastoAzureClient::Blobs(Arc::new(client)))
+}
+
+async fn blasto_azure_run(request: BlastoAzureRequest) -> Result<String, String> {
+    use azure_core::http::{RequestContent, XmlFormat};
+    use azure_storage_blob::models::{BlobClientDownloadOptions, BlobClientUploadOptions};
+    use azure_storage_queue::models::QueueMessage;
+
+    let reason = |error: azure_core::Error| blasto_azure_reason(request.action, &error);
+    let blobs = match blasto_azure_client(&request)? {
+        BlastoAzureClient::Secrets(client) => {
+            let reply = client.get_secret(&request.target, None).await;
+            let secret = reply.map_err(reason)?.into_model().map_err(reason)?;
+            return secret.value.ok_or_else(|| "the secret has no value".into());
+        }
+        BlastoAzureClient::Queues(client) => {
+            let message = QueueMessage {
+                message_text: Some(request.body),
+            };
+            let message = RequestContent::<QueueMessage, XmlFormat>::try_from(message);
+            let queue = client.queue_client(&request.target).map_err(reason)?;
+            let reply = queue.send_message(message.map_err(reason)?, None).await;
+            let sent = reply.map_err(reason)?.into_model().map_err(reason)?;
+            let sent = sent.into_message().map_err(reason)?;
+            return Ok(sent.message_id.unwrap_or_default());
+        }
+        BlastoAzureClient::Blobs(client) => client,
+    };
+    let blob = blobs.blob_client(&request.target, &request.blob);
+    match request.action {
+        "blobPut" => {
+            let options = BlobClientUploadOptions {
+                blob_content_type: Some("text/plain; charset=utf-8".into()),
+                ..Default::default()
+            };
+            let body = azure_core::Bytes::from(request.body);
+            blob.upload(body.into(), Some(options))
+                .await
+                .map_err(reason)?;
+            Ok("OK".into())
+        }
+        "blobDelete" => {
+            blob.delete(None).await.map_err(reason)?;
+            Ok("OK".into())
+        }
+        _ => {
+            // Ask for one byte too many, so a huge blob cannot fill the memory.
+            let options = BlobClientDownloadOptions {
+                range: Some((0..BLASTO_AZURE_LIMIT + 1).into()),
+                ..Default::default()
+            };
+            let reply = blob.download(Some(options)).await.map_err(reason)?;
+            let bytes = reply.body.collect().await.map_err(reason)?;
+            blasto_azure_text(bytes.to_vec())
+        }
+    }
+}
+
+// Never print the error itself. It can contain a name, a value or an account.
+fn blasto_azure_reason(action: &str, error: &azure_core::Error) -> String {
+    use azure_core::error::ErrorKind;
+
+    let reason = match error.kind() {
+        ErrorKind::HttpResponse {
+            status, error_code, ..
+        } => {
+            let code = error_code.as_deref().unwrap_or_default();
+            return blasto_azure_rejected(action, u16::from(*status), code);
+        }
+        ErrorKind::Credential => "could not sign in to Azure. Check the Azure credentials",
+        ErrorKind::Connection | ErrorKind::Io => "could not connect to Azure",
+        _ => "the Azure call failed",
+    };
+    reason.into()
+}

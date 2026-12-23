@@ -1,5 +1,5 @@
 // Offline pottery class example. A refresh restarts the current page.
-// Explicit Reset is a separate simulated action from spec/class-flow.json.
+// Explicit Reset is a separate simulated action from spec/class-flow.blastospec.
 import assert from "node:assert/strict";
 import { isDeepStrictEqual as same } from "node:util";
 

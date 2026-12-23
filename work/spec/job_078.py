@@ -47,7 +47,7 @@ def exercise(work, checkers):
             if result.returncode != status or json.loads(result.stdout) != expected:
                 raise AssertionError(f"Unexpected reply from {command[0]} for {path.name}: {result!r}")
 
-    cart = json.loads((HERE / "cart.json").read_text(encoding="utf-8"))
+    cart = json.loads((HERE / "cart.blastospec").read_text(encoding="utf-8"))
     examples = [example(quantity) for quantity in range(64)]
     spec = work / "cart.json"
     plan = fixture(spec, cart, examples)

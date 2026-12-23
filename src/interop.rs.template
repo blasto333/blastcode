@@ -1,0 +1,153 @@
+// Calls from Blasto to functions in imported Rust crates. Text goes in as
+// `&str` and a list goes in as a slice. Numbers and booleans are copied.
+#[diagnostic::on_unimplemented(
+    message = "Blasto cannot pass this value to a Rust function. Call the function from a Rust block"
+)]
+trait BlastoRustArgument {
+    type Value<'a>
+    where
+        Self: 'a;
+    fn blasto_argument(&self) -> Self::Value<'_>;
+}
+
+// The answer comes back as a Blasto value or as the reason there is none.
+#[diagnostic::on_unimplemented(
+    message = "Blasto cannot read the result of this Rust function. Call the function from a Rust block and convert its result"
+)]
+trait BlastoRustReply {
+    type Value;
+    fn blasto_reply(self) -> Result<Self::Value, String>;
+}
+
+macro_rules! blasto_rust_scalars {
+    ($($ty:ty),+) => {$(
+        impl BlastoRustArgument for $ty {
+            type Value<'a> = $ty;
+            fn blasto_argument(&self) -> $ty {
+                *self
+            }
+        }
+        impl BlastoRustReply for $ty {
+            type Value = $ty;
+            fn blasto_reply(self) -> Result<$ty, String> {
+                Ok(self)
+            }
+        }
+    )+};
+}
+blasto_rust_scalars!(u8, u16, u32, u64, i8, i16, i32, i64, bool);
+
+impl BlastoRustArgument for String {
+    type Value<'a> = &'a str;
+    fn blasto_argument(&self) -> &str {
+        self.as_str()
+    }
+}
+
+impl<'t> BlastoRustArgument for &'t str {
+    type Value<'a>
+        = &'t str
+    where
+        Self: 'a;
+    fn blasto_argument(&self) -> &'t str {
+        self
+    }
+}
+
+impl<'t, T> BlastoRustArgument for &'t [T] {
+    type Value<'a>
+        = &'t [T]
+    where
+        Self: 'a;
+    fn blasto_argument(&self) -> &'t [T] {
+        self
+    }
+}
+
+impl<'t, T, const N: usize> BlastoRustArgument for &'t [T; N] {
+    type Value<'a>
+        = &'t [T]
+    where
+        Self: 'a;
+    fn blasto_argument(&self) -> &'t [T] {
+        let items: &'t [T; N] = self;
+        items
+    }
+}
+
+impl BlastoRustReply for String {
+    type Value = String;
+    fn blasto_reply(self) -> Result<String, String> {
+        Ok(self)
+    }
+}
+
+impl BlastoRustReply for &str {
+    type Value = String;
+    fn blasto_reply(self) -> Result<String, String> {
+        Ok(self.to_owned())
+    }
+}
+
+impl BlastoRustReply for std::borrow::Cow<'_, str> {
+    type Value = String;
+    fn blasto_reply(self) -> Result<String, String> {
+        Ok(self.into_owned())
+    }
+}
+
+impl BlastoRustReply for char {
+    type Value = String;
+    fn blasto_reply(self) -> Result<String, String> {
+        Ok(self.to_string())
+    }
+}
+
+impl BlastoRustReply for usize {
+    type Value = u64;
+    fn blasto_reply(self) -> Result<u64, String> {
+        u64::try_from(self).map_err(|error| error.to_string())
+    }
+}
+
+impl BlastoRustReply for isize {
+    type Value = i64;
+    fn blasto_reply(self) -> Result<i64, String> {
+        i64::try_from(self).map_err(|error| error.to_string())
+    }
+}
+
+impl BlastoRustReply for () {
+    type Value = ();
+    fn blasto_reply(self) -> Result<(), String> {
+        Ok(())
+    }
+}
+
+impl<T: BlastoRustReply> BlastoRustReply for Option<T> {
+    type Value = T::Value;
+    fn blasto_reply(self) -> Result<T::Value, String> {
+        match self {
+            Some(value) => value.blasto_reply(),
+            None => Err("there is no value".to_owned()),
+        }
+    }
+}
+
+impl<T: BlastoRustReply, E: std::fmt::Display> BlastoRustReply for Result<T, E> {
+    type Value = T::Value;
+    fn blasto_reply(self) -> Result<T::Value, String> {
+        match self {
+            Ok(value) => value.blasto_reply(),
+            Err(error) => Err(error.to_string()),
+        }
+    }
+}
+
+fn blasto_rust_argument<T: BlastoRustArgument>(value: &T) -> T::Value<'_> {
+    value.blasto_argument()
+}
+
+fn blasto_rust_reply<T: BlastoRustReply>(value: T) -> Result<T::Value, String> {
+    value.blasto_reply()
+}

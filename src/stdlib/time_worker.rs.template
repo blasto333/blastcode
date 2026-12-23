@@ -1,0 +1,11 @@
+// The Worker saves each answer, so a handler that starts again sees one time.
+fn blasto_time_transport(action: &str, ms: i64, text: &str) -> Result<String, String> {
+    if action == "sleepMs" && ms > 30_000 {
+        return Err("sleep for at most 30 seconds".into());
+    }
+    blasto_std_host(&format!(
+        r#"{{"module":"time","action":{},"ms":{ms},"text":{}}}"#,
+        quoted(action),
+        quoted(text)
+    ))
+}

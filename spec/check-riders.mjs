@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runCheckers } from "./check-website.mjs";
 
-const draft = fileURLToPath(new URL("./tour-riders.json", import.meta.url));
+const draft = fileURLToPath(new URL("./tour-riders.blastospec", import.meta.url));
 const runner = fileURLToPath(new URL("./measure.py", import.meta.url));
 const targets = ["python", "blasto-native", "blasto-wasi"];
 

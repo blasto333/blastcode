@@ -121,9 +121,25 @@ With a source build after 0.5.0, [read one ticket from JSON](https://blasto.dev/
 
 **Source preview.** Some answers take a while to work out. Save one and use it again. With a source build, [`blasto:redis`](redis.md) saves text in Redis, or in Workers KV on Cloudflare. [`blasto:memcached`](memcached.md) uses Memcached from a native program or server.
 
+## Use a cloud account
+
+**Source preview.** Your files or passwords may already live with a cloud provider. With a source build, [`blasto:aws`](aws.md) saves text in Amazon S3, sends messages with SQS and reads secrets. [`blasto:gcp`](gcp.md) does the same with Google Cloud and [`blasto:azure`](azure.md) with Azure. [`blasto:digitalocean`](digitalocean.md) saves text in Spaces and calls the DigitalOcean API. These four work in native programs and servers.
+
+[`blasto:cloudflare`](cloudflare.md) saves text in R2 or Workers KV and calls the Cloudflare API. It works in native programs and servers, and in Cloudflare Workers.
+
+## Keep files online
+
+**Source preview.** Your menu may be a file that other people open too. With a source build, [`blasto:bunny`](bunny.md) saves text files in Bunny Storage, [`blasto:dropbox`](dropbox.md) uses Dropbox and [`blasto:gdrive`](gdrive.md) uses Google Drive. All three work in native programs, servers and Cloudflare Workers.
+
+## Use files, dates and text
+
+**Source preview.** Everyday jobs have modules too. With a source build, `blasto:fs` saves a menu in a file and `blasto:time` tells you which day it is. Others read settings, JSON and web addresses, search text or make it smaller. `blasto:process` runs another program and `blasto:sync` counts visits to a server. [Save your first file](core-modules.md), then pick what you need. Most of them also work on Cloudflare Workers.
+
 ## Keep a note private
 
 **Source preview.** A customer’s note should stay between you and them. With a source build, [`blasto:crypto`](crypto.md) locks text with a key, protects passwords and makes values nobody can guess.
+
+**Source preview.** Someone may have already written the code you need. With a source build, you can [use a Rust package or a few lines of Rust](rust-interop.md) inside a Blasto program.
 
 ## How Blasto started
 
@@ -140,6 +156,6 @@ For a small local model, try [the short writing guide](https://blasto.dev/llms-s
 - Start with a UTF-8 `.blasto` file with one `main`. Use `console.log` in `main`. Give helpers typed inputs and a result type. Use `return` and a semicolon to give back the answer.
 - Blasto supports [fixed and growable lists, counted loops and combined conditions](https://blasto.dev/docs/syntax.md). Run `target/release/blasto check examples/affordable.blasto` to check for direct list loops and `if` blocks. You can also use `while`, `break` and `continue`. Use `test --doc` to run [examples in comments](https://blasto.dev/docs/example-tests.md).
 - Use `import php` with `--list` to [find PHP functions](https://blasto.dev/docs/migration.md). See the syntax guide for [JSON, text and HTML](https://blasto.dev/docs/syntax.md). The first source build needs a C compiler and downloads locked dependencies.
-- Use integers, strings and booleans. With a source build you can [import a local calculation](https://blasto.dev/docs/#import-a-local-calculation). With a source build you can also [call a web service](http.md), [use a SQL database](sql.md), [use MongoDB](mongodb.md), save text in [Redis](redis.md) or [Memcached](memcached.md) or [encrypt text](crypto.md) through the [standard library](stdlib.md). Package downloads and user-defined async functions remain unavailable.
+- Use integers, strings and booleans. With a source build you can [import a local calculation](https://blasto.dev/docs/#import-a-local-calculation). With a source build you can also [call a web service](http.md), [use a SQL database](sql.md), [use MongoDB](mongodb.md), save text in [Redis](redis.md) or [Memcached](memcached.md), [encrypt text](crypto.md), use [AWS](aws.md), [Google Cloud](gcp.md), [Azure](azure.md), [DigitalOcean](digitalocean.md), [Cloudflare](cloudflare.md), [Bunny](bunny.md), [Dropbox](dropbox.md) or [Google Drive](gdrive.md), or work with [files, dates and text](core-modules.md) through the [standard library](stdlib.md). You can also [use Rust crates and Rust code](rust-interop.md). User-defined async functions remain unavailable.
 - Prefer saved replies for offline verification. Use `--remote` or a hosted `--configured` choice only with permission to share the selected code and incur API charges. Keep extra examples local with `--hidden-tests`.
 - Run `blasto check main.blasto --json`, fix the first error and check again. Blasto can [suggest an edit](https://blasto.dev/docs/#preview-a-compiler-suggestion) without calling AI. Add `--save-as fixed.blasto` to `check --json --suggest` to [save a checked copy](https://blasto.dev/docs/#save-a-suggested-fix). Run trusted code and compare its output with the expected result. The [complete guide](https://blasto.dev/llms-full.txt) is available in one request.

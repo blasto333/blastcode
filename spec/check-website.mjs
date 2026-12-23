@@ -20,7 +20,7 @@ const rules = [
 ];
 
 function spec(name) {
-  return fileURLToPath(new URL("./website/" + name + ".json", import.meta.url));
+  return fileURLToPath(new URL("./website/" + name + ".blastospec", import.meta.url));
 }
 
 function run(command, args) {
@@ -145,7 +145,7 @@ function replay(args) {
   for (const { name, target } of rules) add(name, target, name + "-results.json");
   const targets = selected === "both" ? builds : [selected];
   if (flag === "--tour") {
-    for (const target of targets) add("tour", target, "tour-" + target + ".json");
+    for (const target of targets) add("tour", target, "tour-" + target + ".blastospec");
     return checkBoth(inputs, rules.length + targets.length);
   }
 
@@ -191,7 +191,7 @@ function compare([flag, ...paths]) {
   const folders = paths.map(path => resolve(path));
   const rule = seats ? tour : cart;
   const reports = seats
-    ? builds.map(target => ({ target, folder: folders[0], filename: "tour-" + target + ".json" }))
+    ? builds.map(target => ({ target, folder: folders[0], filename: "tour-" + target + ".blastospec" }))
     : folders.map(folder => ({ target: cart.target, folder, filename: "cart-results.json" }));
   const files = () => reports.map(reportFile);
   try {

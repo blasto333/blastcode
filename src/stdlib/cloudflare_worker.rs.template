@@ -1,0 +1,28 @@
+// Send the name of a binding or a token. Only the Worker can open it.
+fn blasto_cloudflare_transport(request: BlastoCloudflareRequest) -> Result<String, String> {
+    blasto_std_host(&blasto_cloudflare_message(&request)).map_err(|reason| {
+        // The Worker reports a plain status, so both targets share the reasons.
+        let status = reason.strip_prefix("HTTP ").and_then(|text| text.parse::<u16>().ok());
+        match status {
+            Some(status) => blasto_cloudflare_status(request.action, status),
+            None => reason,
+        }
+    })
+}
+
+fn blasto_cloudflare_message(request: &BlastoCloudflareRequest) -> String {
+    // An API call uses a token. R2 and KV use a binding.
+    let token = if request.binding.is_empty() {
+        request.token_env
+    } else {
+        ""
+    };
+    format!(
+        r#"{{"module":"cloudflare","action":{},"target":{},"body":{},"binding":{},"token":{}}}"#,
+        quoted(request.action),
+        quoted(&request.target),
+        quoted(&request.body),
+        quoted(request.binding),
+        quoted(token)
+    )
+}

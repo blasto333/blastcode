@@ -17,7 +17,7 @@ MISSING = {"missing": True}
 
 
 def compare(command, paths, source, candidate, failures):
-    args = [SPEC / "catalog.json", "--compare", source, paths[source], candidate, paths[candidate]]
+    args = [SPEC / "catalog.blastospec", "--compare", source, paths[source], candidate, paths[candidate]]
     run = subprocess.run([*command, *args], capture_output=True, text=True, timeout=5)
     reply = json.loads(run.stdout)
     if failures is None:

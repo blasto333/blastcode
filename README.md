@@ -22,7 +22,7 @@ Three guests buy tickets for a bus tour. Their guide rides free. The booking app
 Here’s how we want the three tools to work together.
 
 1. **Blasto AI** asks, “Does the guide ride on the same bus?” You decide the rule. Everyone who rides needs a seat.
-2. **Blasto Spec** keeps [examples of that rule](spec/website/tour.json) with the project. Three guests and one guide need four seats. Four guests need six seats if both guides ride.
+2. **Blasto Spec** keeps [examples of that rule](spec/website/tour.blastospec) with the project. Three guests and one guide need four seats. Four guests need six seats if both guides ride.
 3. **Blasto** runs the [seat calculation](spec/website/tour.blasto). If a rewrite drops the guide, the test shows the missing seat before anyone books the trip.
 
 **[Try all three groups](https://blasto.dev/#projects)** or [test the rule locally](spec/README.md#check-tour-seats-with-the-cart-and-greeting). The group without a guide passes even with the bug. That’s why the business detail matters.
@@ -50,7 +50,7 @@ You can also [try a saved AI fix on a copy](docs/CHANGE_REVIEW.md) and check the
   <a href="https://blasto.dev/#walkthrough">See a repair step by step</a>
 </p>
 
-**Available today** · [Blasto 0.5.0](#get-blasto) · [Run your first file](#run-a-single-file) · [Language guide](docs/language/) · [Six small models tested](benchmarks/open-model/typescript/)
+**Available today** · [Blasto 0.6.0](#get-blasto) · [Run your first file](#run-a-single-file) · [Language guide](docs/language/) · [Six small models tested](benchmarks/open-model/typescript/)
 
 Write TypeScript-style code. Blasto checks it and compiles it through safe Rust to native code or WebAssembly. Your app can run offline without a model. When a test fails, [ask AI for a fix](docs/language/fix.md). Blasto tests the change on a copy. **You decide what ships.**
 
@@ -58,20 +58,20 @@ Write TypeScript-style code. Blasto checks it and compiles it through safe Rust 
 
 **We use it here.** Read [the first spec for blasto.dev](spec/website/). It covers tour seats, cart totals and the requests our greeting service should accept. [Explore the website](https://blasto.dev/) or [see how the three projects fit together](GOALS.md#how-the-three-projects-fit-together).
 
-**Source preview after 0.5.0.** [Blasto Spec](spec/) is built into the native command. From a source checkout, run `cargo build --release --locked` and then `target/release/blasto spec check spec/website/cart.json` to validate the four cart examples. Add `--also spec/website/greeting.json` to [check both files together](spec/README.md#check-both-website-rules-together). The checker lists all eight examples as skipped until you supply reports from your app. It works offline with any language. To explain an app to someone new, [`blasto spec describe`](spec/README.md#describe-an-app-in-plain-words) asks your AI to turn its specs into a written description.
+**Source preview after 0.5.0.** [Blasto Spec](spec/) is built into the native command. From a source checkout, run `cargo build --release --locked` and then `target/release/blasto spec check spec/website/cart.blastospec` to validate the four cart examples. Add `--also spec/website/greeting.blastospec` to [check both files together](spec/README.md#check-both-website-rules-together). The checker lists all eight examples as skipped until you supply reports from your app. It works offline with any language. To explain an app to someone new, [`blasto spec describe`](spec/README.md#describe-an-app-in-plain-words) asks your AI to turn its specs into a written description.
 
-**Breaking change.** Blasto 0.5.0 accepts only TypeScript-style `.blasto` files. Check `blasto --version` before running these examples. If you have 0.4.0, keep your existing compiler for older projects until you rewrite them.
+**Breaking change.** Blasto 0.6.0 accepts only TypeScript-style `.blasto` files. Check `blasto --version` before running these examples. If you have 0.4.0, keep your existing compiler for older projects until you rewrite them.
 
 ## Get Blasto
 
-Install [Blasto 0.5.0](https://github.com/blastoinc/blasto/releases/tag/v0.5.0) to run these examples. Working on an older project? Use the [0.4.0 examples](https://github.com/blastoinc/blasto/tree/v0.4.0/examples) with that compiler.
+Install [Blasto 0.6.0](https://github.com/blastoinc/blasto/releases/tag/v0.6.0) to run these examples. Working on an older project? Use the [0.4.0 examples](https://github.com/blastoinc/blasto/tree/v0.4.0/examples) with that compiler.
 
 | Choose your setup | Where to start |
 | --- | --- |
-| Windows x64 · 0.5.0 | [Signed MSI](https://github.com/blastoinc/blasto/releases/download/v0.5.0/Blasto-0.5.0-x64.msi) · [Compiler ZIP](https://github.com/blastoinc/blasto/releases/download/v0.5.0/blasto-0.5.0-win32-x64.zip) · [Checksums](https://github.com/blastoinc/blasto/releases/download/v0.5.0/SHA256SUMS) |
+| Windows x64 · 0.6.0 | [Signed MSI](https://github.com/blastoinc/blasto/releases/download/v0.6.0/Blasto-0.6.0-x64.msi) · [Compiler ZIP](https://github.com/blastoinc/blasto/releases/download/v0.6.0/blasto-0.6.0-win32-x64.zip) · [Checksums](https://github.com/blastoinc/blasto/releases/download/v0.6.0/SHA256SUMS) |
 | WinGet · [in review](https://github.com/microsoft/winget-pkgs/pull/511276) | Use the MSI for now. Once the catalog lists 0.5.0, run `winget install --id BlastoInc.Blasto --exact --source winget --version 0.5.0`. |
-| Package managers · 0.5.0 | [Cargo](#install-with-cargo) · [npm or Homebrew](#install-with-npm-or-homebrew) · [Docker](#run-with-docker) |
-| More downloads · 0.5.0 | [Linux x64](https://github.com/blastoinc/blasto/releases/download/v0.5.0/blasto-0.5.0-linux-x64.tar.gz) · [Mac with Apple silicon](https://github.com/blastoinc/blasto/releases/download/v0.5.0/blasto-0.5.0-darwin-arm64.tar.gz) · [Source](#install-from-source) |
+| Package managers · 0.6.0 | [Cargo](#install-with-cargo) · [npm or Homebrew](#install-with-npm-or-homebrew) · [Docker](#run-with-docker) |
+| More downloads · 0.6.0 | [Linux x64](https://github.com/blastoinc/blasto/releases/download/v0.6.0/blasto-0.6.0-linux-x64.tar.gz) · [Mac with Apple silicon](https://github.com/blastoinc/blasto/releases/download/v0.6.0/blasto-0.6.0-darwin-arm64.tar.gz) · [Source](#install-from-source) |
 
 Check the [build tools](#choose-your-development-tools) for your computer. Open a new terminal and run `blasto --version` and `blasto doctor` after installation. Try [test coverage](#find-a-missing-test) or [a draft PR from a crash](#from-a-crash-to-a-draft-pr).
 
@@ -106,7 +106,7 @@ blasto run main.blasto -- 5 3
 Install [Rust 1.88 or newer](https://rustup.rs/) and your [system build tools](#choose-your-development-tools). Keep them installed so Blasto can compile your programs.
 
 ```sh
-cargo install blasto --version '=0.5.0' --locked
+cargo install blasto --version '=0.6.0' --locked
 blasto doctor
 ```
 
@@ -125,7 +125,7 @@ Blasto runs `src/main.blasto` and prints `Hello, Blasto!`.
 **[npm](https://www.npmjs.com/package/blasto)** requires Node.js 22 or newer plus the same Rust and system tools as Cargo. The package supports Linux x64 with glibc, Apple Silicon Macs and Windows x64.
 
 ```sh
-npm install --global blasto@0.5.0
+npm install --global blasto@0.6.0
 blasto doctor
 ```
 
@@ -142,13 +142,13 @@ blasto doctor
 The [Docker image](https://hub.docker.com/r/blastoinc/blasto) includes the compiler and build tools for Linux amd64 and arm64.
 
 ```sh
-docker run --rm --network none blastoinc/blasto:0.5.0 doctor
+docker run --rm --network none blastoinc/blasto:0.6.0 doctor
 ```
 
 Run the [ticket example](#run-a-single-file) from the folder containing `main.blasto`. The container can read your source folder but cannot write to it.
 
 ```sh
-docker run --rm --network none -v "$PWD:/work:ro" blastoinc/blasto:0.5.0 run main.blasto -- 5 3
+docker run --rm --network none -v "$PWD:/work:ro" blastoinc/blasto:0.6.0 run main.blasto -- 5 3
 ```
 
 ## Choose where to run your app
@@ -157,7 +157,7 @@ docker run --rm --network none -v "$PWD:/work:ro" blastoinc/blasto:0.5.0 run mai
 
 ## Build a program with lists and functions
 
-The remaining examples use files from the repository. With 0.5.0 installed, substitute `blasto` for `target/release/blasto` except where an example calls for a newer source build.
+The remaining examples use files from the repository. With 0.6.0 installed, substitute `blasto` for `target/release/blasto` except where an example calls for a newer source build.
 
 [Count the guests](examples/guests.blasto) from a line of text or [add up prices](examples/prices.blasto) with one reusable function. These commands print `3` and `9`.
 
@@ -203,7 +203,7 @@ The [lunch menu](examples/products.blasto) keeps each item’s name and price to
 
 ## Keep two totals separate
 
-In Blasto 0.5.0, [two books](examples/totals.blasto) cost $10 in the cart and $12 with delivery. `cart.total(2)` and `invoice.total(2)` make it clear which price you want. Run `target/release/blasto examples/totals.blasto` to see both answers. [How namespaces work](docs/language/syntax.md#group-helpers-with-namespaces).
+In Blasto 0.6.0, [two books](examples/totals.blasto) cost $10 in the cart and $12 with delivery. `cart.total(2)` and `invoice.total(2)` make it clear which price you want. Run `target/release/blasto examples/totals.blasto` to see both answers. [How namespaces work](docs/language/syntax.md#group-helpers-with-namespaces).
 
 ## Build a page with Blasto
 
@@ -255,7 +255,7 @@ cargo build --release --locked
 target/release/blasto --version
 ```
 
-The version should read `blasto 0.5.0`. Run `target/release/blasto --help` to list the commands. On Windows use `target/release/blasto.exe`.
+The version should read `blasto 0.6.0`. Run `target/release/blasto --help` to list the commands. On Windows use `target/release/blasto.exe`.
 
 ### Choose your development tools
 
@@ -368,7 +368,7 @@ Add `--json` for tools that read [generated documentation](docs/language/documen
 
 ## Learn Blasto
 
-**Looking for one function?** With Blasto 0.5.0, run `target/release/blasto map examples/shopping --find grocery --json`. The [local project map](docs/language/documentation.md#find-a-function-in-a-project) tells your coding assistant where the function lives and which tests use it. No AI call is required. Agents without a terminal can read a saved [blasto-map.json](examples/shopping/blasto-map.json). Create one with `blasto map --save` in the project folder using that same source build.
+**Looking for one function?** With Blasto 0.6.0, run `target/release/blasto map examples/shopping --find grocery --json`. The [local project map](docs/language/documentation.md#find-a-function-in-a-project) tells your coding assistant where the function lives and which tests use it. No AI call is required. Agents without a terminal can read a saved [blasto-map.json](examples/shopping/blasto-map.json). Create one with `blasto map --save` in the project folder using that same source build.
 
 [See how the assistant flags a missing rule for a full class](ai/README.md#ask-a-question-without-sharing-the-app). This source exercise checks a live lookup and a saved map. Both produce the same short prompt. It uses handwritten replies and runs no model.
 

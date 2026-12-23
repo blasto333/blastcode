@@ -1,0 +1,172 @@
+// Check every request here before a client library sees it. Reasons are fixed
+// text. They never repeat a name, a message, a secret or a credential.
+const BLASTO_GCP_LIMIT: usize = 1024 * 1024;
+
+#[derive(Default)]
+struct BlastoGcpOptions {
+    project_env: Option<&'static str>,
+}
+
+struct BlastoGcpRequest {
+    action: &'static str,
+    // A bucket, a topic or a secret.
+    target: String,
+    // Empty for every action outside Cloud Storage.
+    object: String,
+    // The text to save or send. Empty for every other action.
+    body: String,
+    // Read only when a topic or a secret has a short name.
+    project_env: &'static str,
+}
+
+fn blasto_gcp_storage_get(
+    bucket: String,
+    object: String,
+    options: BlastoGcpOptions,
+) -> Result<String, String> {
+    blasto_gcp_object("storageGet", bucket, object, String::new(), options)
+}
+
+fn blasto_gcp_storage_put(
+    bucket: String,
+    object: String,
+    body: String,
+    options: BlastoGcpOptions,
+) -> Result<String, String> {
+    blasto_gcp_object("storagePut", bucket, object, body, options)
+}
+
+fn blasto_gcp_storage_delete(
+    bucket: String,
+    object: String,
+    options: BlastoGcpOptions,
+) -> Result<String, String> {
+    blasto_gcp_object("storageDelete", bucket, object, String::new(), options)
+}
+
+fn blasto_gcp_pubsub_publish(
+    topic: String,
+    message: String,
+    options: BlastoGcpOptions,
+) -> Result<String, String> {
+    if !blasto_gcp_name("topics", &topic) {
+        return Err("use a topic such as orders or projects/cafe/topics/orders".into());
+    }
+    if message.is_empty() {
+        return Err("the message is empty".into());
+    }
+    blasto_gcp_send("pubsubPublish", topic, String::new(), message, options)
+}
+
+fn blasto_gcp_get_secret(name: String, options: BlastoGcpOptions) -> Result<String, String> {
+    if !blasto_gcp_name("secrets", &name) {
+        return Err("use a secret such as menu-key or projects/cafe/secrets/menu-key".into());
+    }
+    blasto_gcp_send("getSecret", name, String::new(), String::new(), options)
+}
+
+fn blasto_gcp_object(
+    action: &'static str,
+    bucket: String,
+    object: String,
+    body: String,
+    options: BlastoGcpOptions,
+) -> Result<String, String> {
+    if bucket.len() < 3 || !blasto_gcp_part(&bucket) {
+        return Err("use a bucket name of 3 or more letters, digits, dots and dashes".into());
+    }
+    if object.is_empty()
+        || object.len() > 1024
+        || object.contains(['\0', '\r', '\n'])
+        || matches!(object.as_str(), "." | "..")
+    {
+        return Err("use an object name of 1 to 1024 bytes on one line".into());
+    }
+    blasto_gcp_send(action, bucket, object, body, options)
+}
+
+fn blasto_gcp_send(
+    action: &'static str,
+    target: String,
+    object: String,
+    body: String,
+    options: BlastoGcpOptions,
+) -> Result<String, String> {
+    if body.len() > BLASTO_GCP_LIMIT {
+        return Err("the text exceeds 1 MiB".into());
+    }
+    blasto_gcp_transport(BlastoGcpRequest {
+        action,
+        target,
+        object,
+        body,
+        project_env: options.project_env.unwrap_or("GOOGLE_CLOUD_PROJECT"),
+    })
+}
+
+// One part of a resource name. It never holds a slash, a percent sign or only
+// dots, so it cannot point at another resource.
+fn blasto_gcp_part(text: &str) -> bool {
+    let allowed = |b: u8| b.is_ascii_alphanumeric() || b"-_.~+:".contains(&b);
+    text.len() <= 255
+        && text.bytes().all(allowed)
+        && text.contains(|c: char| c.is_ascii_alphanumeric())
+}
+
+// Accept a short name or a full path. A secret can also name its version.
+fn blasto_gcp_name(kind: &str, name: &str) -> bool {
+    let parts: Vec<_> = name.split('/').collect();
+    let fixed = match parts.as_slice() {
+        [_] => true,
+        ["projects", _, group, _] => *group == kind,
+        ["projects", _, group, _, "versions", _] => *group == kind && kind == "secrets",
+        _ => false,
+    };
+    fixed && parts.iter().all(|part| blasto_gcp_part(part))
+}
+
+fn blasto_gcp_path(kind: &str, name: &str, project: &str) -> String {
+    let mut path = if name.contains('/') {
+        name.to_owned()
+    } else {
+        format!("projects/{project}/{kind}/{name}")
+    };
+    if kind == "secrets" && !path.contains("/versions/") {
+        path.push_str("/versions/latest");
+    }
+    path
+}
+
+// Some replies have only an HTTP status and others only a code. Both are safe
+// to show. The message beside them can quote names and values.
+fn blasto_gcp_rejected(action: &str, status: Option<u16>, code: &str) -> String {
+    let code = match status {
+        Some(401) => "UNAUTHENTICATED",
+        Some(403) => "PERMISSION_DENIED",
+        Some(404) => "NOT_FOUND",
+        Some(429) => "RESOURCE_EXHAUSTED",
+        _ => code,
+    };
+    match (code, status) {
+        ("NOT_FOUND", _) => match action {
+            "pubsubPublish" => "no topic has this name".into(),
+            "getSecret" => "no secret has this name".into(),
+            _ => "no object has this name in this bucket".into(),
+        },
+        ("PERMISSION_DENIED", _) => "these Google credentials may not do that".into(),
+        ("UNAUTHENTICATED", _) => "Google refused the credentials".into(),
+        ("RESOURCE_EXHAUSTED", _) => "too many requests. Try again later".into(),
+        ("" | "UNKNOWN", Some(status)) => {
+            format!("Google Cloud rejected the request with HTTP {status}")
+        }
+        ("" | "UNKNOWN", None) => "Google Cloud rejected the request".into(),
+        (code, _) => format!("Google Cloud rejected the request with code {code}"),
+    }
+}
+
+fn blasto_gcp_text(bytes: Vec<u8>) -> Result<String, String> {
+    if bytes.len() > BLASTO_GCP_LIMIT {
+        return Err("the object exceeds 1 MiB".into());
+    }
+    String::from_utf8(bytes).map_err(|_| "the reply is not UTF-8 text".into())
+}

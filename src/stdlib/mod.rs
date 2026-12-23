@@ -5,16 +5,33 @@
 //! Cargo project and Worker adapter all read this registry.
 use crate::backend::{self, Failure, Scratch};
 use crate::frontend::Translation;
-use crate::Options;
-use std::fs;
+use crate::{interop, Options};
 use std::path::PathBuf;
 
+mod aws;
+mod azure;
+mod bunny;
+mod cloudflare;
+mod compress;
 mod crypto;
+mod digitalocean;
+mod dropbox;
+mod env;
+mod fs;
+mod gcp;
+mod gdrive;
 mod http;
+mod json;
 mod memcached;
 mod mongodb;
+mod path;
+mod process;
 mod redis;
+mod regex;
 mod sql;
+mod sync;
+mod time;
+mod url;
 
 pub(crate) const PREFIX: &str = "blasto:";
 static MODULES: &[&Module] = &[
@@ -23,6 +40,24 @@ static MODULES: &[&Module] = &[
     &mongodb::MODULE,
     &redis::MODULE,
     &memcached::MODULE,
+    &aws::MODULE,
+    &gcp::MODULE,
+    &azure::MODULE,
+    &digitalocean::MODULE,
+    &cloudflare::MODULE,
+    &bunny::MODULE,
+    &dropbox::MODULE,
+    &gdrive::MODULE,
+    &fs::MODULE,
+    &path::MODULE,
+    &env::MODULE,
+    &time::MODULE,
+    &json::MODULE,
+    &regex::MODULE,
+    &url::MODULE,
+    &compress::MODULE,
+    &process::MODULE,
+    &sync::MODULE,
     &crypto::MODULE,
 ];
 
@@ -31,7 +66,7 @@ pub(crate) const RUNTIME: &str = include_str!("runtime.rs.template");
 const WORKER_BRIDGE: &str = include_str!("worker.rs.template");
 const WORKER_HOST: &str = include_str!("worker.mjs.template");
 const PROGRAM: &str = "program";
-const MANIFEST: &str = include_str!("program.toml.template");
+pub(crate) const MANIFEST: &str = include_str!("program.toml.template");
 
 pub(crate) struct Module {
     /// The part of the import path after `blasto:`.
@@ -39,7 +74,8 @@ pub(crate) struct Module {
     pub functions: &'static [Function],
     /// Checked options in the final object argument.
     pub options: &'static [OptionField],
-    /// Rust type with a `Default` value and one field per option.
+    /// Rust type with a `Default` value and one field per option. Leave it
+    /// empty when there are no options.
     pub options_type: &'static str,
     /// Names people may try first, with the name to use instead.
     pub renamed: &'static [(&'static str, &'static str)],
@@ -48,7 +84,8 @@ pub(crate) struct Module {
     /// Transport for `check` and `test`. It never opens a connection.
     pub offline: &'static str,
     pub native: &'static str,
-    /// Dependency lines for the generated Cargo project.
+    /// Dependency lines for the generated Cargo project. Leave them empty for
+    /// a module that needs only Rust's standard library.
     pub crates: &'static str,
     /// Leave empty for a module that cannot run on Cloudflare Workers.
     pub worker: Option<WorkerHost>,
@@ -62,8 +99,8 @@ pub(crate) struct WorkerHost {
 
 pub(crate) struct Function {
     pub name: &'static str,
-    /// The runtime function. It takes the inputs, then the options, and
-    /// returns `Result<T, String>`.
+    /// The runtime function. It takes the inputs, then the options if the
+    /// module has any, and returns `Result<T, String>`.
     pub rust: &'static str,
     pub inputs: &'static [Input],
 }
@@ -89,6 +126,8 @@ pub(crate) struct OptionField {
 pub(crate) enum OptionKind {
     /// The name of an environment variable that holds a secret.
     Env,
+    /// The same, for an option that only the named functions accept.
+    EnvFor(&'static [&'static str]),
     /// Like `Env`, for functions that cannot work without a key. A call to one
     /// of them must set it. Other functions reject it.
     KeyEnv { only: &'static [&'static str] },
@@ -98,6 +137,8 @@ pub(crate) enum OptionKind {
     HeadersEnv,
     /// A fixed, public name such as a binding. It can never hold an address.
     Name { dash: bool },
+    /// The name of a binding that only the named functions accept.
+    BindingFor(&'static [&'static str]),
     /// A whole number of seconds. Only the named function accepts it.
     Seconds { only: &'static str },
 }
@@ -138,6 +179,17 @@ impl Module {
             _ => false,
         };
         options.find(needed).map(|option| option.name)
+    }
+}
+
+impl OptionKind {
+    /// The functions that accept this option. Empty when all of them do.
+    pub fn only(&self) -> &[&'static str] {
+        match self {
+            Self::EnvFor(names) | Self::BindingFor(names) | Self::KeyEnv { only: names } => names,
+            Self::Seconds { only } => std::slice::from_ref(only),
+            Self::Env | Self::Headers | Self::HeadersEnv | Self::Name { .. } => &[],
+        }
     }
 }
 
@@ -239,7 +291,12 @@ pub(crate) fn link(code: &mut Translation, host: Host) -> Vec<&'static Module> {
             (Host::Cli | Host::Server, _) => module.native,
         });
     }
-    for line in transport.replace("__BLASTO_SECONDS__", seconds).lines() {
+    // Some calls must never run in a server, such as one that ends the program.
+    let server = (host == Host::Server).to_string();
+    let transport = transport
+        .replace("__BLASTO_SECONDS__", seconds)
+        .replace("__BLASTO_SERVER__", &server);
+    for line in transport.lines() {
         code.emit(1, line);
     }
     modules
@@ -282,9 +339,14 @@ pub(crate) fn worker_hosts(modules: &[&Module]) -> String {
     functions + &WORKER_HOST.replace("__BLASTO_HOSTS__", &names.join(", "))
 }
 
+/// Does any of these modules need a crate from outside Rust's own library?
+pub(crate) fn needs_crates(modules: &[&Module]) -> bool {
+    modules.iter().any(|module| !module.crates.is_empty())
+}
+
 /// The bundled SDK works offline, so it cannot fetch the crates a module uses.
 pub(crate) fn require_crates(modules: &[&Module]) -> Result<(), Failure> {
-    let Some(module) = modules.first() else {
+    let Some(module) = modules.iter().find(|module| !module.crates.is_empty()) else {
         return Ok(());
     };
     if cfg!(feature = "bundled-sdk") {
@@ -296,27 +358,31 @@ pub(crate) fn require_crates(modules: &[&Module]) -> Result<(), Failure> {
     Ok(())
 }
 
-/// Build a native command-line program with Cargo.
+/// Build a native command-line program. Cargo is only needed for crates.
 pub(crate) fn compile(
     scratch: &Scratch,
     code: &mut Translation,
     opt: &Options,
 ) -> Result<PathBuf, Failure> {
-    let rust_only = matches!(opt.emit, backend::Emit::Rust);
-    if !rust_only {
+    let crates = code.stdlib.as_ref();
+    let crates = crates.is_some_and(|usage| needs_crates(&usage.modules));
+    let cargo = crates && !matches!(opt.emit, backend::Emit::Rust);
+    if cargo {
         // Report source errors before Cargo downloads anything.
         backend::compile(scratch, code, opt, true)?;
     }
     let modules = link(code, Host::Cli);
-    if rust_only {
+    if !cargo {
         return backend::compile(scratch, code, opt, false);
     }
     require_crates(&modules)?;
     let dir = &scratch.0;
-    fs::create_dir(dir.join("src"))?;
-    fs::write(dir.join("src/main.rs"), &code.rust)?;
-    fs::write(dir.join("Cargo.toml"), manifest(MANIFEST, &modules))?;
-    backend::cargo_build(dir, PROGRAM, false, opt.release)
+    std::fs::create_dir(dir.join("src"))?;
+    std::fs::write(dir.join("src/main.rs"), &code.rust)?;
+    let text = interop::manifest(&manifest(MANIFEST, &modules), &code.interop.crates);
+    std::fs::write(dir.join("Cargo.toml"), text)?;
+    let link = interop::link_args(&interop::libraries(code, opt)?);
+    backend::cargo_build(dir, PROGRAM, false, opt.release, &link)
 }
 
 #[cfg(test)]
@@ -383,6 +449,24 @@ function main(): void { console.log(page()); }"#;
         // Shared crates appear once, whatever the line endings are.
         let shared = ["reqwest", "sqlx", "mongodb", "tokio", "serde_json"];
         let single = ["redis", "rustls", "memcache"];
+        let cloud = [
+            "aws-config",
+            "aws-sdk-s3",
+            "aws-sdk-sqs",
+            "aws-sdk-secretsmanager",
+            "aws-smithy-http-client",
+            "google-cloud-storage",
+            "google-cloud-pubsub",
+            "google-cloud-secretmanager-v1",
+            "azure_core",
+            "azure_identity",
+            "azure_storage_blob",
+            "azure_storage_queue",
+            "azure_security_keyvault_secrets",
+            "azure-reqwest",
+        ];
+        let storage = ["dropbox-sdk", "google-cloud-auth"];
+        let core = ["chrono", "regex", "url", "flate2", "base64"];
         let crypto = [
             "aes-gcm", "argon2", "base64", "hex", "hmac", "rand", "sha2", "uuid",
         ];
@@ -390,7 +474,8 @@ function main(): void { console.log(page()); }"#;
             let unix = base.replace("\r\n", "\n");
             for base in [unix.replace('\n', "\r\n"), unix] {
                 let text = manifest(&base, MODULES);
-                for name in shared.iter().chain(&single).chain(&crypto) {
+                let names = shared.iter().chain(&single).chain(&cloud);
+                for name in names.chain(&storage).chain(&core).chain(&crypto) {
                     let start = format!("{name} = ");
                     let lines = text.lines().filter(|line| line.starts_with(&start));
                     assert_eq!(lines.count(), 1, "{name}");
@@ -483,6 +568,248 @@ function main(): void {}"#;
     }
 
     #[test]
+    fn both_clouds_fit_in_one_server() {
+        let source = r#"import { s3Get } from "blasto:aws";
+import { storageGet } from "blasto:gcp";
+@GET("/menu") function menu(): string {
+    const first = s3Get("cafe-menu", "today.txt") ?? "Tea";
+    return storageGet("cafe-menu", "today.txt") ?? first;
+}
+function main(): void {}"#;
+        let mut code = translate(source, Mode::Server);
+        let worker = std::iter::once("--emit=worker".to_string());
+        let opt = Options::parse("build", worker).unwrap();
+        let error = check_target(&code, &opt).unwrap_err();
+        assert_eq!(error.line(), Some(4));
+        assert_eq!(
+            error.message(),
+            "`blasto:aws` does not support Cloudflare Workers. \
+             Use a native program or a native server"
+        );
+        let modules = link(&mut code, Host::Server);
+        assert_eq!(modules.len(), 2);
+        assert!(!code.rust.contains("network is off"));
+        assert!(!code.rust.contains("__BLASTO"));
+        assert_eq!(code.rust.matches("from_secs(4)").count(), 2);
+        assert_eq!(code.lines.len(), code.rust.lines().count());
+
+        // An SDK release that needs a newer Rust than 1.88 would not build.
+        let text = manifest(MANIFEST, &modules);
+        for line in text.lines() {
+            if line.starts_with("aws-") || line.starts_with("google-cloud-") {
+                assert!(line.contains("version = \"="), "{line}");
+            }
+        }
+    }
+
+    const FILES: &str = r#"import { getFile } from "blasto:bunny";
+import { listFolder } from "blasto:dropbox";
+import { upload } from "blasto:gdrive";
+@GET("/menu") function menu(): string {
+    const page = getFile("today.txt") ?? "Tea";
+    const list = listFolder("/menus") ?? "[]";
+    return upload("today.txt", page) ?? list;
+}
+function main(): void {}"#;
+
+    #[test]
+    fn all_three_file_services_fit_in_one_server() {
+        let mut code = translate(FILES, Mode::Server);
+        let modules = link(&mut code, Host::Server);
+        assert_eq!(modules.len(), 3);
+        assert!(!code.rust.contains("network is off"));
+        assert!(!code.rust.contains("__BLASTO"));
+        assert_eq!(code.rust.matches("from_secs(4)").count(), 3);
+        assert_eq!(code.lines.len(), code.rust.lines().count());
+
+        // They share one HTTP client with `blasto:http`, on the same terms.
+        let line = http::MODULE.crates.trim_end();
+        for module in &modules {
+            assert!(module.crates.lines().any(|other| other == line));
+        }
+        let text = manifest(MANIFEST, &modules);
+        assert_eq!(text.lines().filter(|other| *other == line).count(), 1);
+        // An SDK release that needs a newer Rust than 1.88 would not build.
+        for start in ["dropbox-sdk = ", "google-cloud-auth = "] {
+            let line = text.lines().find(|line| line.starts_with(start));
+            assert!(line.unwrap().contains("version = \"="), "{start}");
+        }
+    }
+
+    #[test]
+    fn all_three_file_services_fit_in_one_worker() {
+        let mut code = translate(FILES, Mode::Server);
+        let worker = std::iter::once("--emit=worker".to_string());
+        let opt = Options::parse("build", worker).unwrap();
+        assert!(check_target(&code, &opt).is_ok());
+        let modules = link(&mut code, Host::Worker);
+        assert!(!code.rust.contains("network is off"));
+        for native in ["reqwest::", "dropbox_sdk::", "tokio::", "std::env::var("] {
+            assert!(!code.rust.contains(native), "{native}");
+        }
+        assert_eq!(code.lines.len(), code.rust.lines().count());
+        let script = worker_hosts(&modules);
+        let hosts = "{ bunny: host_bunny, dropbox: host_dropbox, gdrive: host_gdrive }";
+        assert!(script.contains(hosts));
+        for module in &modules {
+            let start = format!("async function host_{}(request, env) {{", module.name);
+            assert_eq!(script.matches(&start).count(), 1);
+        }
+        assert_eq!(script.matches("await fetch(").count(), 3);
+        assert_eq!(script.matches("redirect: 'manual'").count(), 3);
+        assert_eq!(script.matches("AbortSignal.timeout(30000)").count(), 3);
+    }
+
+    #[test]
+    fn three_more_clouds_fit_in_one_server() {
+        let source = r#"import { blobGet } from "blasto:azure";
+import { spacesGet } from "blasto:digitalocean";
+import { kvGet } from "blasto:cloudflare";
+@GET("/menu") function menu(): string {
+    const saved = kvGet("menu") ?? "Tea";
+    const first = blobGet("cafe-menu", "today.txt") ?? saved;
+    return spacesGet("cafe-menu", "today.txt") ?? first;
+}
+function main(): void {}"#;
+        let mut code = translate(source, Mode::Server);
+        let worker = std::iter::once("--emit=worker".to_string());
+        let opt = Options::parse("build", worker).unwrap();
+        // The Cloudflare call on line 5 can run there. The next one cannot.
+        let error = check_target(&code, &opt).unwrap_err();
+        assert_eq!(error.line(), Some(6));
+        assert_eq!(
+            error.message(),
+            "`blasto:azure` does not support Cloudflare Workers. \
+             Use a native program or a native server"
+        );
+        let modules = link(&mut code, Host::Server);
+        assert_eq!(modules.len(), 3);
+        assert!(!code.rust.contains("network is off"));
+        assert!(!code.rust.contains("__BLASTO"));
+        assert_eq!(code.rust.matches("from_secs(4)").count(), 3);
+        assert_eq!(code.lines.len(), code.rust.lines().count());
+
+        // Every SDK stays at a version that builds with Rust 1.88.
+        let text = manifest(MANIFEST, &modules);
+        for line in text.lines() {
+            if line.starts_with("aws-") || line.starts_with("azure_") {
+                assert!(line.contains("version = \"="), "{line}");
+            }
+        }
+    }
+
+    #[test]
+    fn modules_that_share_a_crate_ask_for_the_same_version() {
+        let mut seen: Vec<(&str, &str)> = Vec::new();
+        for line in MODULES.iter().flat_map(|module| module.crates.lines()) {
+            let (name, rest) = line.split_once(" = ").unwrap();
+            if let Some((_, other)) = seen.iter().find(|(other, _)| *other == name) {
+                assert_eq!(*other, rest, "{name}");
+            }
+            seen.push((name, rest));
+        }
+    }
+
+    #[test]
+    fn a_file_module_works_in_native_builds_only() {
+        let source = r#"import { readText } from "blasto:fs";
+import { basename } from "blasto:path";
+@GET("/menu") function menu(): string {
+    return readText(basename("cafe/menu.txt")) ?? "Tea";
+}
+function main(): void {}"#;
+        let mut code = translate(source, Mode::Server);
+        let worker = std::iter::once("--emit=worker".to_string());
+        let opt = Options::parse("build", worker).unwrap();
+        let error = check_target(&code, &opt).unwrap_err();
+        assert_eq!(error.line(), Some(4));
+        assert_eq!(
+            error.message(),
+            "`blasto:fs` does not support Cloudflare Workers. \
+             Use a native program or a native server"
+        );
+        let modules = link(&mut code, Host::Server);
+        assert_eq!(modules.len(), 2);
+        assert!(!needs_crates(&modules));
+        assert!(require_crates(&modules).is_ok());
+        assert_eq!(manifest(MANIFEST, &modules), MANIFEST);
+        assert!(!code.rust.contains("files are off"));
+        assert_eq!(code.lines.len(), code.rust.lines().count());
+    }
+
+    #[test]
+    fn processes_and_shared_values_work_in_native_builds_only() {
+        let source = r#"import { add } from "blasto:sync";
+import { exit, run } from "blasto:process";
+@GET("/visits") function visits(): string {
+    const visits = add("visits", 1) ?? "0";
+    return run("date", "[]") ?? visits;
+}
+function main(): void { exit(3); }"#;
+        let worker = std::iter::once("--emit=worker".to_string());
+        let opt = Options::parse("build", worker).unwrap();
+        let error = check_target(&translate(source, Mode::Server), &opt).unwrap_err();
+        assert_eq!(error.line(), Some(4));
+        assert_eq!(
+            error.message(),
+            "`blasto:sync` does not support Cloudflare Workers. \
+             Use a native program or a native server"
+        );
+        for (host, server, seconds) in [(Host::Cli, "false", 30), (Host::Server, "true", 4)] {
+            let mut code = translate(source, Mode::Server);
+            assert!(code.rust.contains("programs are off in tests"));
+            assert!(code.rust.contains("shared values are off in tests"));
+            let modules = link(&mut code, host);
+            assert_eq!(modules.len(), 2);
+            assert!(!needs_crates(&modules));
+            assert_eq!(manifest(MANIFEST, &modules), MANIFEST);
+            assert!(!code.rust.contains("off in tests"));
+            assert!(!code.rust.contains("__BLASTO"));
+            // Only a command-line program can reach the real exit.
+            let guard = format!("BlastoProcessCall::Exit(_) if {server} =>");
+            assert_eq!(code.rust.matches(&guard).count(), 1);
+            let limit = format!("from_secs({seconds})");
+            assert_eq!(code.rust.matches(&limit).count(), 1);
+            assert_eq!(code.lines.len(), code.rust.lines().count());
+        }
+    }
+
+    #[test]
+    fn every_portable_module_fits_in_one_server_and_one_worker() {
+        let source = r#"import { get } from "blasto:env";
+import { join } from "blasto:path";
+import { nowIso } from "blasto:time";
+import { minify } from "blasto:json";
+import { isMatch } from "blasto:regex";
+import { encode } from "blasto:url";
+import { gzip } from "blasto:compress";
+@GET("/menu") function menu(): string {
+    const name = get("CAFE_NAME") ?? join("cafe", "menu");
+    const now = nowIso() ?? "";
+    const list = minify("[1, 2]") ?? gzip(encode(name));
+    return (isMatch("Tea", name) ?? false) ? now : list;
+}
+function main(): void {}"#;
+        for host in [Host::Cli, Host::Server, Host::Worker] {
+            let mut code = translate(source, Mode::Server);
+            let modules = link(&mut code, host);
+            assert_eq!(modules.len(), 7);
+            assert!(needs_crates(&modules));
+            assert!(!code.rust.contains("off in tests"), "{host:?}");
+            assert!(!code.rust.contains("__BLASTO"), "{host:?}");
+            for krate in ["chrono::", "serde_json::", "regex::", "url::", "flate2::"] {
+                let native = host != Host::Worker;
+                assert_eq!(code.rust.contains(krate), native, "{host:?} {krate}");
+            }
+            for module in &modules {
+                let transport = format!("fn blasto_{}_transport(", module.name);
+                assert_eq!(code.rust.matches(&transport).count(), 1, "{transport}");
+            }
+            assert_eq!(code.lines.len(), code.rust.lines().count());
+        }
+    }
+
+    #[test]
     fn registry_names_are_unique_and_importable() {
         for (index, module) in MODULES.iter().enumerate() {
             assert!(MODULES[..index].iter().all(|m| m.name != module.name));
@@ -498,13 +825,10 @@ function main(): void {}"#;
                 let first = first.unwrap_or(function.inputs.len());
                 assert!(function.inputs[first..].iter().all(optional));
             }
+            assert_eq!(module.options.is_empty(), module.options_type.is_empty());
             for option in module.options {
-                match option.kind {
-                    OptionKind::Seconds { only } => assert!(module.function(only).is_some()),
-                    OptionKind::KeyEnv { only } => {
-                        assert!(only.iter().all(|name| module.function(name).is_some()));
-                    }
-                    _ => {}
+                for name in option.kind.only() {
+                    assert!(module.function(name).is_some());
                 }
             }
         }

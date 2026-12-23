@@ -9,7 +9,7 @@ import { readJson } from "../spec/data.mjs";
 import { checkWorkflow, validateWorkflow } from "../spec/workflows.mjs";
 import { seats } from "./observations.mjs";
 
-const spec = readJson(new URL("../spec/class-flow.json", import.meta.url));
+const spec = readJson(new URL("../spec/class-flow.blastospec", import.meta.url));
 const cases = validateWorkflow(spec);
 const { version, operation, revision, state, actions, output } = spec;
 assert.deepEqual([version, operation, revision], [4, "room.check-in.v1", 1]);

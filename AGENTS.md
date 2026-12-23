@@ -74,3 +74,7 @@ Record implementation choices, verification and remaining work in [REVIEW.md](RE
 ## Keep deployments portable
 
 Follow the [Option 2 plan](docs/self-hosting.md). Keep host bindings in adapters and preserve the same v5 service contract across hosts. Keep local AI calls opt-in and commercial license checks out of user apps.
+
+## BlastoSpec
+
+Behavior rules live in the BlastoSpec files under [spec/](spec/), such as [spec/shop.blastospec](spec/shop.blastospec). BlastoSpec files use `.blastospec` by default, and `.json` spec files still work. When behavior changes, update the matching BlastoSpec. The coverage checks and their settings are described in [docs/blastospec-enforcement.md](docs/blastospec-enforcement.md).

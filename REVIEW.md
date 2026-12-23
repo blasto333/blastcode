@@ -1,5 +1,16 @@
 # Blasto development review
 
+## Run programs and share values
+
+The source preview adds [`blasto:process`](docs/language/core-modules.md#other-programs) and [`blasto:sync`](docs/language/core-modules.md#shared-values) to the core modules. Both use only Rust's standard library and work in native programs and servers.
+
+- `run` starts a program directly, never through a shell. It refuses Windows batch files, which need one. Each output stops at 1 MiB. In a server, `run` stops the other program after 4 seconds.
+- `exit` works only in a command-line program. In a server it fails like any other call, since one visit could otherwise stop the server for everyone.
+- `blasto:sync` keeps text in one store behind a lock, with up to 10,000 names. It has no Worker version, since copies of a Worker share no memory.
+- Tests stay offline. A test cannot start a program or depend on a value that another test saved.
+
+The code was reviewed by reading only. Formatting, Clippy and all tests still need to pass in CI. Nothing was published.
+
 ## Sign packages as a build option
 
 The [build](.github/workflows/build.yml) and [release](.github/workflows/release.yml) workflows have a **sign** option, off by default. Pull requests, pushes and tags still build unsigned packages without credentials. See the [setup guide](docs/CODE_SIGNING.md).
@@ -108,7 +119,7 @@ On [four synthetic trips](ai/README.md#ask-again-when-the-guide-suggestion-retur
 
 On [eight synthetic trips](ai/README.md#ask-again-when-the-suggestion-changes), the suggestion changed to guides while the bus list stayed the same. Compared with waiting for a confirmation or withdrawal, asking again recovered four wanted reminders and interrupted three people. One preference was undecided. Both choices respected pauses and settled counts. All eight offline AI suites passed. Only the test keeps visit history. The default stays unchanged pending evidence from operators.
 
-The [tour example](website/spec/README.md#check-the-tour-booking) connects the homepage, quick start, one-page PDF and repair guide. The guide rides free but needs a seat. The three [examples](website/spec/tour.json) are written by a person. Blasto calculates the counts when we build the page. Switching groups changes the visible result without sending data or calling a model.
+The [tour example](website/spec/README.md#check-the-tour-booking) connects the homepage, quick start, one-page PDF and repair guide. The guide rides free but needs a seat. The three [examples](website/spec/tour.blastospec) are written by a person. Blasto calculates the counts when we build the page. Switching groups changes the visible result without sending data or calling a model.
 
 When a guide withdraws a confirmation, the dispatcher may still be working out who will ride. On 18 scored [synthetic third visits](ai/test-tour.mjs), asking after either change recovered two wanted reminders and caused two more interruptions compared with asking only on confirmation. Two visits had no stated preference and stayed out of the score. Only the test remembers earlier visits. Keep the default until there is evidence from real operators.
 
@@ -218,7 +229,7 @@ The [Agent Foreman article](website/blog/posts/2026-12-22-agent-foreman.json) me
 
 The [compiled Blasto program](website/blog.blasto) renders the [blog index](https://blasto.dev/blog/) and article from a [reviewed JSON snapshot](website/blog/the-last-table.json) pulled from a local Cloudflare D1 database. Visitors read static HTML without a database call. No production or remote D1 database changed.
 
-The [dining demo](website/dining.blasto) reuses one menu for two screen sizes. Check that **Tomorrow** replaces charred asparagus with wild mushrooms in both previews. The [separate test](website/test-steakhouse.mjs) runs the article’s [count](website/steakhouse.blasto) on native and WASI. The [three examples](website/spec/steakhouse.json) require both targets to show no confirmations for zero requests and one confirmation for either one or two requests. Concurrent bookings, retries and recovery still need a real booking system.
+The [dining demo](website/dining.blasto) reuses one menu for two screen sizes. Check that **Tomorrow** replaces charred asparagus with wild mushrooms in both previews. The [separate test](website/test-steakhouse.mjs) runs the article’s [count](website/steakhouse.blasto) on native and WASI. The [three examples](website/spec/steakhouse.blastospec) require both targets to show no confirmations for zero requests and one confirmation for either one or two requests. Concurrent bookings, retries and recovery still need a real booking system.
 
 The [reference](website/docs.blasto), [contact page](website/contact.blasto) and [missing page](website/missing.blasto) now come from Blasto too. The reference works with scripts disabled. On Linux, native and WASI output matched for the full guide and both blog pages. Chromium loaded the guide at six widths with and without JavaScript. I checked code and Markdown copying with scripts on. At 21 widths from 320 to 1,600 pixels, changing nights updated both menus and selecting two requests showed one confirmation. Neither control sent a request.
 

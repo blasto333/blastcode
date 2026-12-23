@@ -1,0 +1,30 @@
+// The Rust side has already checked every date, pattern and wait.
+async function host_time({ action, ms, text }) {
+  if (action === 'nowIso') return '=' + new Date().toISOString()
+  if (action === 'nowUnixMs') return `=${Date.now()}`
+  if (action === 'parseIso') {
+    const time = Date.parse(text)
+    return Number.isNaN(time) ? '!the time is not valid' : `=${time}`
+  }
+  if (action === 'sleepMs') {
+    await new Promise(resolve => setTimeout(resolve, ms))
+    return '=OK'
+  }
+  const date = new Date(ms)
+  const pad = (value, length = 2) => String(value).padStart(length, '0')
+  const name = options => date.toLocaleDateString('en-US', { timeZone: 'UTC', ...options })
+  const codes = {
+    Y: () => pad(date.getUTCFullYear(), 4),
+    m: () => pad(date.getUTCMonth() + 1),
+    d: () => pad(date.getUTCDate()),
+    H: () => pad(date.getUTCHours()),
+    M: () => pad(date.getUTCMinutes()),
+    S: () => pad(date.getUTCSeconds()),
+    a: () => name({ weekday: 'short' }),
+    A: () => name({ weekday: 'long' }),
+    b: () => name({ month: 'short' }),
+    B: () => name({ month: 'long' }),
+    '%': () => '%',
+  }
+  return '=' + text.replace(/%(.)/g, (_, code) => codes[code]())
+}

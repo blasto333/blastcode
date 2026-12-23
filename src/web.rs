@@ -249,19 +249,34 @@ pub fn compile(
     program.rust.push_str(include_str!("watch.rs"));
     program.rust.push_str("}\n");
     program.rust.push_str(include_str!("query.rs.template"));
-    program.rust.push_str(include_str!("http.rs.template"));
+    let host = include_str!("http.rs.template");
+    if program.interop.shares_top_level() {
+        // Names from the program must not clash with the server's own imports.
+        program
+            .rust
+            .push_str("mod blasto_server {\nuse super::*;\n");
+        let host = host.replacen("fn main()", "pub(super) fn main()", 1);
+        program.rust.push_str(&host);
+        let entry = "}\nfn main() -> std::process::ExitCode { blasto_server::main() }\n";
+        program.rust.push_str(entry);
+    } else {
+        program.rust.push_str(host);
+    }
     if cfg!(feature = "bundled-sdk") {
         return crate::backend::compile(scratch, &program, opt, false);
     }
     let dir = &scratch.0;
     fs::create_dir(dir.join("src"))?;
-    fs::write(dir.join("src/main.rs"), program.rust)?;
+    fs::write(dir.join("src/main.rs"), &program.rust)?;
     let manifest = crate::stdlib::manifest(include_str!("http.toml.template"), &modules);
+    let manifest = crate::interop::manifest(&manifest, &program.interop.crates);
+    let link = crate::interop::link_args(&crate::interop::libraries(&program, opt)?);
     fs::write(dir.join("Cargo.toml"), manifest)?;
     fs::write(dir.join("Cargo.lock"), include_str!("http.lock.template"))?;
 
-    // Add the module's crates to the reviewed lock instead of replacing it.
-    crate::backend::cargo_build(dir, "server", modules.is_empty(), opt.release)
+    // Add the module's crates and Rust crates to the reviewed lock instead of replacing it.
+    let locked = !crate::stdlib::needs_crates(&modules) && !program.interop.needs_cargo();
+    crate::backend::cargo_build(dir, "server", locked, opt.release, &link)
 }
 
 #[cfg(test)]

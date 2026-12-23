@@ -1,0 +1,35 @@
+// Send the name of the token's variable, never its value. The Worker reads it.
+fn blasto_gdrive_transport(request: BlastoGdriveRequest) -> Result<String, String> {
+    blasto_std_host(&blasto_gdrive_message(&request))
+        .map_err(|reason| blasto_gdrive_reply(request.action, reason))
+}
+
+// The Worker reports a status and a word. Give the same reason as a native program.
+fn blasto_gdrive_reply(action: &str, reason: String) -> String {
+    let parts = reason
+        .strip_prefix("HTTP ")
+        .and_then(|rest| rest.split_once(' '));
+    match parts.map(|(status, word)| (status.parse::<u16>(), word)) {
+        Some((Ok(status), word)) => blasto_gdrive_rejected(action, status, word),
+        _ => reason,
+    }
+}
+
+fn blasto_gdrive_message(request: &BlastoGdriveRequest) -> String {
+    let (content_type, body) = if request.action == "upload" {
+        let name = quoted(&request.name);
+        let details = format!(r#"{{"name":{name},"mimeType":"text/plain"}}"#);
+        blasto_gdrive_multipart(&details, &request.body)
+    } else {
+        Default::default()
+    };
+    format!(
+        r#"{{"module":"gdrive","action":{},"method":{},"url":{},"type":{},"body":{},"token":{}}}"#,
+        quoted(request.action),
+        quoted(request.method),
+        quoted(&request.url),
+        quoted(&content_type),
+        quoted(&body),
+        quoted(request.token_env.unwrap_or(BLASTO_GDRIVE_TOKEN))
+    )
+}

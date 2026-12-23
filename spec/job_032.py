@@ -30,7 +30,7 @@ def main():
     if native := os.environ.get("BLASTO_SPEC_TEST_CLI"):
         checkers.append([native, "spec", "check"])
 
-    cart = json.loads((HERE / "cart.json").read_bytes())
+    cart = json.loads((HERE / "cart.blastospec").read_bytes())
     cart["examples"].append({
         "id": "maximum", "rule": "Multiply the two maximum inputs.",
         "inputs": MAXIMUM, "expected": TOTAL,
@@ -42,7 +42,7 @@ def main():
     scratch = HERE.parent / ".scratch"
     scratch.mkdir(exist_ok=True)
     with TemporaryDirectory(dir=scratch, prefix="job_032-") as work:
-        fixture = Path(work) / "cart.json"
+        fixture = Path(work) / "cart.blastospec"
         report = Path(work) / "report.json"
         fixture.write_text(json.dumps(cart), encoding="utf-8")
         for checker in checkers:

@@ -9,7 +9,7 @@ import { cli, compile } from "../tests/contract/targets.mjs";
 import { read } from "./context.mjs";
 
 const local = path => fileURLToPath(new URL(path, import.meta.url));
-const spec = local("../spec/room.json");
+const spec = local("../spec/room.blastospec");
 const rule = read(local("room-build.json"));
 
 function run([bin, ...args], status = 0, expectedError) {

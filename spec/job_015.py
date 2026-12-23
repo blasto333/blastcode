@@ -55,7 +55,7 @@ def replay(work, native):
         path.write_text(json.dumps(data), encoding="utf-8")
         return path
 
-    baseline = SPEC / "cart-flow.json"
+    baseline = SPEC / "cart-flow.blastospec"
     draft = json.loads(baseline.read_bytes())
     draft["examples"].append(REFILL)
     flow = save("flow.json", draft)

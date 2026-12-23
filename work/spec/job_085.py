@@ -46,5 +46,5 @@ def check_limit(fixture, saved_report, targets):
 
 
 if __name__ == "__main__":
-    check_limit("room.json", "room-results-v2.json", ["python"])
-    check_limit("catalog.json", "catalog-results.json", ["python", "sqlite"])
+    check_limit("room.blastospec", "room-results-v2.json", ["python"])
+    check_limit("catalog.blastospec", "catalog-results.json", ["python", "sqlite"])

@@ -133,7 +133,7 @@ function checkSavedReport(base, file) {
 }
 
 function exercise() {
-  const base = "spec/room.json";
+  const base = "spec/room.blastospec";
   checkBaselineQuestion(base);
   // Revision 2 is already a five-seat draft. Keep this trial separate.
   const file = save("trial.json", JSON.stringify({

@@ -1,6 +1,7 @@
 //! Calls to functions imported from `blasto:` modules. The registry in
 //! `crate::stdlib` decides what exists. Nothing here loads a crate by name.
 use super::{Mode, Parsed, Parser, Translation};
+use crate::interop;
 use crate::stdlib::{self, Function, Input, Module, OptionField, OptionKind};
 
 pub(super) type StdFunction = (&'static Module, &'static Function);
@@ -53,7 +54,11 @@ fn header_name(name: &str) -> bool {
 fn env_name(name: &str) -> bool {
     let allowed = |b: u8| b == b'_' || b.is_ascii_uppercase() || b.is_ascii_digit();
     let digit = name.starts_with(|c: char| c.is_ascii_digit());
-    !name.is_empty() && name.len() <= 128 && !digit && name.bytes().all(allowed)
+    // An access key ID from AWS or DigitalOcean also uses only capital letters
+    // and digits.
+    let starts = ["AKIA", "ASIA", "DO00", "DO80"];
+    let key = name.len() == 20 && starts.iter().any(|start| name.starts_with(start));
+    !name.is_empty() && name.len() <= 128 && !digit && !key && name.bytes().all(allowed)
 }
 
 fn fixed_name(name: &str, dash: bool) -> bool {
@@ -74,7 +79,7 @@ fn usage(module: &Module, function: &Function) -> String {
     }
     // A module that only has options for keys has none for this function.
     let only_keys = |option: &OptionField| matches!(option.kind, OptionKind::KeyEnv { .. });
-    if module.options.iter().all(only_keys) {
+    if module.options.is_empty() || module.options.iter().all(only_keys) {
         let inputs = inputs.join(", ");
         return format!("use `{name}({inputs})` from `{module:?}`");
     }
@@ -85,7 +90,8 @@ fn usage(module: &Module, function: &Function) -> String {
         Some(input) => format!("`{}` and options are optional", input.name()),
         None => "Options are optional".into(),
     };
-    format!("use `{name}({inputs})` from `{module:?}`. {optional}")
+    let call = format!("use `{name}({inputs})` from `{module:?}`");
+    format!("{call}. {optional}")
 }
 
 impl<'a> Parser<'a> {
@@ -98,6 +104,9 @@ impl<'a> Parser<'a> {
     }
 
     pub(super) fn at_std_call(&self) -> bool {
+        if self.at_rust_call() {
+            return true;
+        }
         if self.unit.is_none_or(|unit| unit.std_imports.is_empty()) {
             return false;
         }
@@ -142,17 +151,24 @@ impl<'a> Parser<'a> {
                 Input::Choice(name, choices) => self.std_choice(name, choices)?,
             });
         }
-        // Without inputs there is nothing for a comma to follow.
-        let comma = !function.inputs.is_empty() && self.take(",");
-        let options = comma && !self.rest.starts_with(')');
+        // Options come first in a call that takes no inputs, and always start
+        // with a brace. A stray comma is a mistake, not the start of options.
+        let options = if args.is_empty() {
+            self.rest.starts_with('{')
+        } else {
+            self.take(",") && !self.rest.starts_with(')')
+        };
+        if options && module.options.is_empty() {
+            return self.error(usage(module, function));
+        }
         if !options && module.key_option(function).is_some() {
             return self.error(usage(module, function));
         }
-        args.push(if options {
-            self.std_options((module, function), depth)?
-        } else {
-            format!("{}::default()", module.options_type)
-        });
+        if options {
+            args.push(self.std_options((module, function), depth)?);
+        } else if !module.options.is_empty() {
+            args.push(format!("{}::default()", module.options_type));
+        }
         if options {
             self.take(",");
         }
@@ -201,8 +217,14 @@ impl<'a> Parser<'a> {
             }
             seen.push(name);
             self.expect(":")?;
+            let only = option.kind.only();
+            if !only.is_empty() && !only.contains(&function.name) {
+                self.rest = start;
+                let only: Vec<_> = only.iter().map(|name| format!("`{name}`")).collect();
+                return self.error(format!("use `{name}` only with {}", only.join(", ")));
+            }
             let value = match option.kind {
-                OptionKind::Env => {
+                OptionKind::Env | OptionKind::EnvFor(_) => {
                     if name == "bearerEnv" {
                         self.std_header_name("Authorization".into(), start, &mut headers)?;
                     }
@@ -217,10 +239,7 @@ impl<'a> Parser<'a> {
                 OptionKind::Headers => self.std_headers(false, &mut headers, depth)?,
                 OptionKind::HeadersEnv => self.std_headers(true, &mut headers, depth)?,
                 OptionKind::Name { dash } => format!("Some({:?})", self.std_name(dash)?),
-                OptionKind::Seconds { only } if function.name != only => {
-                    self.rest = start;
-                    return self.error(format!("use `{name}` only with `{only}`"));
-                }
+                OptionKind::BindingFor(_) => format!("Some({:?})", self.std_name(false)?),
                 OptionKind::Seconds { .. } => format!("Some({})", self.expression(depth + 1)?),
             };
             fields.push_str(&format!("{}: {value}, ", option.rust));
@@ -329,10 +348,13 @@ impl<'a> Parser<'a> {
 
     /// Add the runtime last. A host replaces only the offline transport.
     pub(super) fn emit_std(&self, output: &mut Translation) {
-        if self.std_modules.is_empty() {
+        if self.std_modules.is_empty() && !self.rust_calls {
             return;
         }
         output.runtime(stdlib::RUNTIME);
+        if self.rust_calls {
+            output.runtime(interop::RUNTIME);
+        }
         for module in &self.std_modules {
             output.runtime(module.runtime);
         }
@@ -340,7 +362,7 @@ impl<'a> Parser<'a> {
         for module in &self.std_modules {
             output.runtime(module.offline);
         }
-        if !matches!(self.mode, Mode::Tests { .. }) {
+        if !self.std_modules.is_empty() && !matches!(self.mode, Mode::Tests { .. }) {
             output.stdlib = Some(stdlib::Usage {
                 modules: self.std_modules.clone(),
                 at: self.std_at.clone(),
@@ -764,6 +786,19 @@ mod tests {
         }
     }
 
+    fn cloud(module: &str, call: &str) -> Result<Translation, Failure> {
+        let names = if module == "aws" {
+            "s3Get, s3Put, s3Delete, sqsSend, getSecret"
+        } else {
+            "storageGet, storagePut, storageDelete, pubsubPublish, getSecret"
+        };
+        let source = format!(
+            "import {{ {names} }} from \"blasto:{module}\";\n\
+             function main(name: string, text: string): void {{ console.log({call}); }}"
+        );
+        project(&source, "")
+    }
+
     fn crypto(call: &str) -> Result<Translation, Failure> {
         let source = format!(
             "import {{ sha256, hmacSha256, verifyHmacSha256, encrypt, decrypt, hashPassword, \
@@ -771,6 +806,504 @@ mod tests {
              function main(text: string, count: u32): void {{ console.log({call}); }}"
         );
         project(&source, "")
+    }
+
+    #[test]
+    fn each_cloud_function_becomes_one_checked_call() {
+        for (module, call, rust) in [
+            ("aws", "s3Get(name, text)", "s3_get"),
+            ("aws", "s3Put(name, text, \"Tea\")", "s3_put"),
+            ("aws", "s3Delete(name, text)", "s3_delete"),
+            ("aws", "sqsSend(name, text)", "sqs_send"),
+            ("aws", "getSecret(name)", "get_secret"),
+            ("gcp", "storageGet(name, text)", "storage_get"),
+            ("gcp", "storagePut(name, text, \"Tea\")", "storage_put"),
+            ("gcp", "storageDelete(name, text)", "storage_delete"),
+            ("gcp", "pubsubPublish(name, text)", "pubsub_publish"),
+            ("gcp", "getSecret(name)", "get_secret"),
+        ] {
+            let code = cloud(module, call).unwrap();
+            let start = format!("\"blasto:{module}\", blasto_{module}_{rust}(");
+            assert_eq!(code.rust.matches(&start).count(), 1, "{call}");
+            assert_eq!(code.stdlib.unwrap().at[0].0, 2);
+        }
+        let aws = cloud("aws", "getSecret(name, { regionEnv: \"CAFE_REGION\" })");
+        let aws = aws.unwrap().rust;
+        assert!(aws.contains("region_env: Some(\"CAFE_REGION\")"));
+        let gcp = cloud("gcp", "getSecret(name, { projectEnv: \"CAFE_PROJECT\" })");
+        let gcp = gcp.unwrap().rust;
+        assert!(gcp.contains("project_env: Some(\"CAFE_PROJECT\")"));
+    }
+
+    #[test]
+    fn cloud_credentials_are_rejected_and_never_repeated() {
+        for (module, options, problem) in [
+            (
+                "aws",
+                "regionEnv: \"us-east-1\"",
+                "name of an environment variable",
+            ),
+            (
+                "aws",
+                "regionEnv: \"AKIASAMPLEKEY1234567\"",
+                "name of an environment variable",
+            ),
+            (
+                "aws",
+                "accessKeyId: \"AKIASAMPLEKEY1234567\"",
+                "unknown option `accessKeyId`. Choose from regionEnv",
+            ),
+            (
+                "aws",
+                "secretAccessKey: \"SAMPLEKEY\"",
+                "unknown option `secretAccessKey`. Choose from regionEnv",
+            ),
+            (
+                "gcp",
+                "projectEnv: \"{ private_key: SAMPLEKEY }\"",
+                "name of an environment variable",
+            ),
+            (
+                "gcp",
+                "credentials: \"SAMPLEKEY\"",
+                "unknown option `credentials`. Choose from projectEnv",
+            ),
+        ] {
+            let error = cloud(module, &format!("getSecret(name, {{ {options} }})")).unwrap_err();
+            assert_eq!(error.line(), Some(2), "{options}");
+            assert!(error.message().contains(problem), "{}", error.message());
+            assert!(!error.message().contains("SAMPLEKEY"), "{options}");
+        }
+    }
+
+    fn storage(module: &str, call: &str) -> Result<Translation, Failure> {
+        let names = match module {
+            "bunny" => "getFile, putFile, deleteFile, listFiles, purgeCache",
+            "dropbox" => "download, upload, deleteFile, listFolder",
+            _ => "download, upload, deleteFile, listFiles",
+        };
+        let source = format!(
+            "import {{ {names} }} from \"blasto:{module}\";\n\
+             function main(name: string, text: string): void {{ console.log({call}); }}"
+        );
+        project(&source, "")
+    }
+
+    fn provider(module: &str, call: &str) -> Result<Translation, Failure> {
+        let names = match module {
+            "azure" => "blobGet, blobPut, blobDelete, queueSend, getSecret",
+            "digitalocean" => "spacesGet, spacesPut, spacesDelete, apiGet, apiPost, apiDelete",
+            _ => "r2Get, r2Put, r2Delete, kvGet, kvPut, kvDelete, apiGet, apiPost",
+        };
+        let source = format!(
+            "import {{ {names} }} from \"blasto:{module}\";\n\
+             function main(name: string, text: string): void {{ console.log({call}); }}"
+        );
+        project(&source, "")
+    }
+
+    #[test]
+    fn each_storage_function_becomes_one_checked_call() {
+        for (module, call, rust) in [
+            ("bunny", "getFile(name)", "get_file"),
+            ("bunny", "putFile(name, text)", "put_file"),
+            ("bunny", "deleteFile(name)", "delete_file"),
+            ("bunny", "listFiles(name)", "list_files"),
+            ("bunny", "purgeCache(name)", "purge_cache"),
+            ("dropbox", "download(name)", "download"),
+            ("dropbox", "upload(name, text)", "upload"),
+            ("dropbox", "deleteFile(name)", "delete_file"),
+            ("dropbox", "listFolder(name)", "list_folder"),
+            ("gdrive", "download(name)", "download"),
+            ("gdrive", "upload(name, text)", "upload"),
+            ("gdrive", "deleteFile(name)", "delete_file"),
+            ("gdrive", "listFiles(name)", "list_files"),
+        ] {
+            let code = storage(module, call).unwrap();
+            let start = format!("\"blasto:{module}\", blasto_{module}_{rust}(");
+            assert_eq!(code.rust.matches(&start).count(), 1, "{call}");
+            assert_eq!(code.stdlib.unwrap().at[0].0, 2);
+        }
+    }
+
+    #[test]
+    fn each_provider_function_becomes_one_checked_call() {
+        for (module, call, rust) in [
+            ("azure", "blobGet(name, text)", "blob_get"),
+            ("azure", "blobPut(name, text, \"Tea\")", "blob_put"),
+            ("azure", "blobDelete(name, text)", "blob_delete"),
+            ("azure", "queueSend(name, text)", "queue_send"),
+            ("azure", "getSecret(name)", "get_secret"),
+            ("digitalocean", "spacesGet(name, text)", "spaces_get"),
+            ("digitalocean", "spacesPut(name, text, text)", "spaces_put"),
+            ("digitalocean", "spacesDelete(name, text)", "spaces_delete"),
+            ("digitalocean", "apiGet(name)", "api_get"),
+            ("digitalocean", "apiPost(name, text)", "api_post"),
+            ("digitalocean", "apiDelete(name)", "api_delete"),
+            ("cloudflare", "r2Get(name)", "r2_get"),
+            ("cloudflare", "r2Put(name, text)", "r2_put"),
+            ("cloudflare", "r2Delete(name)", "r2_delete"),
+            ("cloudflare", "kvGet(name)", "kv_get"),
+            ("cloudflare", "kvPut(name, text)", "kv_put"),
+            ("cloudflare", "kvDelete(name)", "kv_delete"),
+            ("cloudflare", "apiGet(name)", "api_get"),
+            ("cloudflare", "apiPost(name, text)", "api_post"),
+        ] {
+            let code = provider(module, call).unwrap();
+            let start = format!("\"blasto:{module}\", blasto_{module}_{rust}(");
+            assert_eq!(code.rust.matches(&start).count(), 1, "{call}");
+            assert_eq!(code.stdlib.unwrap().at[0].0, 2);
+        }
+    }
+
+    #[test]
+    fn storage_options_name_variables() {
+        for (module, call, option, rust) in [
+            ("bunny", "getFile", "accessKeyEnv", "access_key_env"),
+            ("bunny", "purgeCache", "apiKeyEnv", "api_key_env"),
+            ("bunny", "listFiles", "zoneEnv", "zone_env"),
+            ("bunny", "deleteFile", "regionEnv", "region_env"),
+            ("dropbox", "download", "tokenEnv", "token_env"),
+            ("gdrive", "download", "tokenEnv", "token_env"),
+        ] {
+            let call = format!("{call}(name, {{ {option}: \"CAFE_NAME\" }})");
+            let code = storage(module, &call).unwrap().rust;
+            assert!(code.contains(&format!("{rust}: Some(\"CAFE_NAME\")")));
+            assert!(!code.contains("std::env::var("));
+        }
+    }
+
+    #[test]
+    fn storage_keys_are_rejected_and_never_repeated() {
+        for (module, options, problem) in [
+            (
+                "bunny",
+                "accessKeyEnv: \"sample-pw\"",
+                "name of an environment variable",
+            ),
+            (
+                "bunny",
+                "apiKeyEnv: \"sample-pw\"",
+                "name of an environment variable",
+            ),
+            (
+                "bunny",
+                "accessKey: \"sample-pw\"",
+                "unknown option `accessKey`. Choose from accessKeyEnv, apiKeyEnv, zoneEnv, regionEnv",
+            ),
+            (
+                "dropbox",
+                "tokenEnv: \"sl.sample-pw\"",
+                "name of an environment variable",
+            ),
+            (
+                "dropbox",
+                "tokenEnv: text",
+                "name of an environment variable",
+            ),
+            (
+                "dropbox",
+                "token: \"sl.sample-pw\"",
+                "unknown option `token`. Choose from tokenEnv",
+            ),
+            (
+                "gdrive",
+                "tokenEnv: \"ya29.sample-pw\"",
+                "name of an environment variable",
+            ),
+            (
+                "gdrive",
+                "credentials: \"sample-pw\"",
+                "unknown option `credentials`. Choose from tokenEnv",
+            ),
+        ] {
+            let call = format!("deleteFile(name, {{ {options} }})");
+            let error = storage(module, &call).unwrap_err();
+            assert_eq!(error.line(), Some(2), "{options}");
+            assert!(error.message().contains(problem), "{}", error.message());
+            assert!(!error.message().contains("sample-pw"), "{options}");
+        }
+    }
+
+    #[test]
+    fn storage_mistakes_stop_at_compile_time() {
+        for (module, call, problem) in [
+            (
+                "bunny",
+                "putFile(name)",
+                "use `putFile(path, body, { options })` from `blasto:bunny`",
+            ),
+            (
+                "dropbox",
+                "upload(name)",
+                "use `upload(path, body, { options })` from `blasto:dropbox`",
+            ),
+            (
+                "gdrive",
+                "download()",
+                "use `download(fileId, { options })` from `blasto:gdrive`",
+            ),
+        ] {
+            let error = storage(module, call).unwrap_err();
+            assert!(error.message().contains(problem), "{}", error.message());
+        }
+        let source = "import { purge } from \"blasto:bunny\";\nfunction main(): void {}";
+        let error = project(source, "").unwrap_err();
+        assert!(error.message().contains("Use `purgeCache`"));
+    }
+
+    #[test]
+    fn a_provider_option_works_only_where_it_has_a_use() {
+        for (module, call, rust) in [
+            (
+                "azure",
+                "queueSend(name, text, { accountEnv: \"CAFE_ACCOUNT\" })",
+                "account_env: Some(\"CAFE_ACCOUNT\")",
+            ),
+            (
+                "azure",
+                "getSecret(name, { vaultUrlEnv: \"CAFE_VAULT\" })",
+                "vault_url_env: Some(\"CAFE_VAULT\")",
+            ),
+            (
+                "digitalocean",
+                "spacesGet(name, text, { regionEnv: \"CAFE_REGION\" })",
+                "region_env: Some(\"CAFE_REGION\")",
+            ),
+            (
+                "digitalocean",
+                "apiGet(name, { tokenEnv: \"CAFE_TOKEN\" })",
+                "token_env: Some(\"CAFE_TOKEN\")",
+            ),
+            (
+                "cloudflare",
+                "r2Get(name, { bucketEnv: \"CAFE_BUCKET\", binding: \"MENU\" })",
+                "bucket_env: Some(\"CAFE_BUCKET\"), binding: Some(\"MENU\")",
+            ),
+            (
+                "cloudflare",
+                "kvGet(name, { namespaceEnv: \"CAFE_KV\", accountIdEnv: \"CAFE_ID\" })",
+                "namespace_env: Some(\"CAFE_KV\"), account_id_env: Some(\"CAFE_ID\")",
+            ),
+        ] {
+            let code = provider(module, call).unwrap().rust;
+            assert!(code.contains(rust), "{call}");
+        }
+        for (module, call, problem) in [
+            (
+                "azure",
+                "getSecret(name, { accountEnv: \"CAFE_ACCOUNT\" })",
+                "use `accountEnv` only with `blobGet`, `blobPut`, `blobDelete`, `queueSend`",
+            ),
+            (
+                "azure",
+                "blobGet(name, text, { vaultUrlEnv: \"CAFE_VAULT\" })",
+                "use `vaultUrlEnv` only with `getSecret`",
+            ),
+            (
+                "digitalocean",
+                "apiGet(name, { regionEnv: \"CAFE_REGION\" })",
+                "use `regionEnv` only with `spacesGet`, `spacesPut`, `spacesDelete`",
+            ),
+            (
+                "cloudflare",
+                "kvGet(name, { bucketEnv: \"CAFE_BUCKET\" })",
+                "use `bucketEnv` only with `r2Get`, `r2Put`, `r2Delete`",
+            ),
+            (
+                "cloudflare",
+                "r2Get(name, { tokenEnv: \"CAFE_TOKEN\" })",
+                "use `tokenEnv` only with `kvGet`",
+            ),
+            (
+                "cloudflare",
+                "apiGet(name, { binding: \"MENU\" })",
+                "use `binding` only with `r2Get`",
+            ),
+            (
+                "cloudflare",
+                "r2Get(name, { binding: \"cafe-menu\" })",
+                "write a fixed name in quotes",
+            ),
+            (
+                "digitalocean",
+                "apiPost(name)",
+                "use `apiPost(path, bodyJson, { options })` from `blasto:digitalocean`",
+            ),
+        ] {
+            let error = provider(module, call).unwrap_err();
+            assert_eq!(error.line(), Some(2), "{call}");
+            assert!(error.message().contains(problem), "{}", error.message());
+        }
+    }
+
+    #[test]
+    fn provider_credentials_are_rejected_and_never_repeated() {
+        for (module, call) in [
+            ("azure", "getSecret(name, { vaultUrlEnv: \"sample-Key\" })"),
+            (
+                "azure",
+                "blobGet(name, text, { accountKey: \"sample-Key\" })",
+            ),
+            ("digitalocean", "apiGet(name, { tokenEnv: \"sample-Key\" })"),
+            ("digitalocean", "apiGet(name, { token: \"sample-Key\" })"),
+            (
+                "digitalocean",
+                "spacesGet(name, text, { regionEnv: \"DO00SAMPLEKEY1234567\" })",
+            ),
+            ("cloudflare", "apiGet(name, { tokenEnv: \"sample-Key\" })"),
+            ("cloudflare", "kvGet(name, { apiToken: \"sample-Key\" })"),
+            ("cloudflare", "r2Get(name, { binding: \"sample-Key\" })"),
+        ] {
+            let error = provider(module, call).unwrap_err();
+            let text = error.message();
+            let known = text.contains("environment variable") || text.contains("unknown option");
+            assert!(known, "{text}");
+            assert!(!text.contains("sample-Key"), "{call}");
+            assert!(!text.contains("SAMPLEKEY"), "{call}");
+        }
+    }
+
+    fn core(module: &str, call: &str) -> Result<Translation, Failure> {
+        let names = match module {
+            "fs" => "readText, writeText, appendText, exists, removeFile, createDir, listDir",
+            "path" => "join, dirname, basename, extension, normalize",
+            "env" => "get, has, currentDir",
+            "time" => "nowIso, nowUnixMs, formatUtc, parseIso, sleepMs",
+            "json" => "get, pretty, minify, validate",
+            "regex" => "isMatch, find, replaceAll",
+            "url" => "parse, encode, decode, join",
+            "process" => "args, run, exit",
+            "sync" => "set, get, has, remove, add, swap",
+            _ => "gzip, gunzip",
+        };
+        let source = format!(
+            "import {{ {names} }} from \"blasto:{module}\";\n\
+             function main(text: string, ms: u32): void {{ console.log({call}); }}"
+        );
+        project(&source, "")
+    }
+
+    #[test]
+    fn each_core_function_becomes_one_call_without_options() {
+        for (module, call, rust) in [
+            ("fs", "readText(text)", "read_text"),
+            ("fs", "writeText(text, \"Tea\")", "write_text"),
+            ("fs", "appendText(text, \"Tea\",)", "append_text"),
+            ("fs", "exists(text)", "exists"),
+            ("fs", "removeFile(text)", "remove_file"),
+            ("fs", "createDir(text)", "create_dir"),
+            ("fs", "listDir(text)", "list_dir"),
+            ("path", "join(text, \"menu\")", "join"),
+            ("path", "dirname(text)", "dirname"),
+            ("path", "basename(text)", "basename"),
+            ("path", "extension(text)", "extension"),
+            ("path", "normalize(text)", "normalize"),
+            ("env", "get(text)", "get"),
+            ("env", "has(text)", "has"),
+            ("env", "currentDir()", "current_dir"),
+            ("time", "nowIso()", "now_iso"),
+            ("time", "nowUnixMs()", "now_unix_ms"),
+            ("time", "formatUtc(text, \"%Y\")", "format_utc"),
+            ("time", "parseIso(text)", "parse_iso"),
+            ("time", "sleepMs(ms)", "sleep_ms"),
+            ("json", "get(text, \"/name\")", "get"),
+            ("json", "pretty(text)", "pretty"),
+            ("json", "minify(text)", "minify"),
+            ("json", "validate(text)", "validate"),
+            ("regex", "isMatch(\"Tea\", text)", "is_match"),
+            ("regex", "find(\"Tea\", text)", "find"),
+            ("regex", "replaceAll(\"Tea\", text, \"\")", "replace_all"),
+            ("url", "parse(text)", "parse"),
+            ("url", "encode(text)", "encode"),
+            ("url", "decode(text)", "decode"),
+            ("url", "join(text, \"menu\")", "join"),
+            ("compress", "gzip(text)", "gzip"),
+            ("compress", "gunzip(text)", "gunzip"),
+            ("process", "args()", "args"),
+            ("process", "run(text, \"[]\")", "run"),
+            ("process", "exit(ms)", "exit"),
+            ("sync", "set(text, \"Tea\")", "set"),
+            ("sync", "get(text)", "get"),
+            ("sync", "has(text)", "has"),
+            ("sync", "remove(text)", "remove"),
+            ("sync", "add(text, -1)", "add"),
+            ("sync", "swap(text, \"Tea\")", "swap"),
+        ] {
+            let code = core(module, call).unwrap();
+            let start = format!("\"blasto:{module}\", blasto_{module}_{rust}(");
+            assert_eq!(code.rust.matches(&start).count(), 1, "{call}");
+            assert_eq!(code.stdlib.unwrap().at[0].0, 2);
+        }
+        let sleep = core("time", "sleepMs(ms)").unwrap().rust;
+        assert!(sleep.contains("blasto_time_sleep_ms(v_ms.blasto_read())"));
+    }
+
+    #[test]
+    fn core_mistakes_stop_at_compile_time() {
+        for (module, call, problem) in [
+            ("fs", "readText()", "use `readText(path)` from `blasto:fs`"),
+            (
+                "fs",
+                "writeText(text)",
+                "use `writeText(path, content)` from `blasto:fs`",
+            ),
+            (
+                "path",
+                "join(text, text, text)",
+                "use `join(base, child)` from `blasto:path`",
+            ),
+            (
+                "env",
+                "get(text, { fallback: text })",
+                "use `get(name)` from `blasto:env`",
+            ),
+            ("time", "nowIso(5)", "use `nowIso()` from `blasto:time`"),
+            ("time", "nowIso(,)", "use `nowIso()` from `blasto:time`"),
+            (
+                "regex",
+                "replaceAll(text, text)",
+                "use `replaceAll(pattern, text, replacement)` from `blasto:regex`",
+            ),
+            (
+                "process",
+                "run(text)",
+                "use `run(program, argsJson)` from `blasto:process`",
+            ),
+            (
+                "process",
+                "exit()",
+                "use `exit(code)` from `blasto:process`",
+            ),
+            (
+                "sync",
+                "add(text)",
+                "use `add(name, amount)` from `blasto:sync`",
+            ),
+        ] {
+            let error = core(module, call).unwrap_err();
+            assert_eq!(error.line(), Some(2), "{call}");
+            assert_eq!(error.message(), problem, "{call}");
+        }
+        for (module, name, better) in [
+            ("fs", "readFile", "readText"),
+            ("path", "extname", "extension"),
+            ("env", "cwd", "currentDir"),
+            ("time", "now", "nowUnixMs"),
+            ("json", "stringify", "minify"),
+            ("regex", "replace", "replaceAll"),
+            ("url", "encodeURIComponent", "encode"),
+            ("compress", "decompress", "gunzip"),
+            ("process", "exec", "run"),
+            ("sync", "increment", "add"),
+        ] {
+            let source = format!(
+                "import {{ {name} }} from \"blasto:{module}\";\nfunction main(): void {{}}"
+            );
+            let error = project(&source, "").unwrap_err();
+            let problem = format!("does not export `{name}`. Use `{better}`");
+            assert!(error.message().contains(&problem), "{}", error.message());
+        }
     }
 
     #[test]

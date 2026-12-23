@@ -1,0 +1,4 @@
+// Used by check and test. An answer must not depend on which test ran first.
+fn blasto_sync_transport(_name: String, _call: BlastoSyncCall) -> Result<String, String> {
+    Err("shared values are off in tests".into())
+}

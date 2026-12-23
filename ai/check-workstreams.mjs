@@ -93,7 +93,7 @@ function rejectWithoutOutput(args, input = "") {
 // Compare independently written examples by ID, inputs and required number.
 // The generated sentence is a draft. Prior rules must survive byte for byte.
 function checkOwnerDraft() {
-  const base = "spec/room.json";
+  const base = "spec/room.blastospec";
   const define = ["ai/define.mjs", "ai/room-context.json"];
   const original = read(base);
   const cases = spec => spec.examples.map(({ id, inputs, expected }) => ({ id, inputs, expected }));
@@ -143,7 +143,7 @@ function checkShopDraft() {
 
   const [rounding] = run(0, "ai/propose.mjs", "ai/context.json", "--review", "ai/review.json", "ai/rounding-reply.json");
   assert.deepEqual(rounding, read("spec/rounding-proposal.json"));
-  assert.equal(run(3, "spec/check.mjs", "spec/shop.json", "--proposal", save("rounding.json", rounding)).state,
+  assert.equal(run(3, "spec/check.mjs", "spec/shop.blastospec", "--proposal", save("rounding.json", rounding)).state,
     "review-needed");
 }
 
@@ -151,7 +151,7 @@ function checkShopDraft() {
 // can decide to replace the baseline. Never relabel an old reply or result.
 function checkCandidate() {
   const spec = checkOwnerDraft();
-  assert.deepEqual(run(3, "spec/check.mjs", spec, "--against", "spec/room.json", "--plan"),
+  assert.deepEqual(run(3, "spec/check.mjs", spec, "--against", "spec/room.blastospec", "--plan"),
     { state: "review-needed" });
   const plan = calls(spec);
   const context = { ...read("ai/room-context.json"), revision: 2 };
@@ -173,7 +173,7 @@ function checkCandidate() {
   const measured = save("candidate-python.json", measure("room", "python", plan));
   assert.deepEqual(run(0, "ai/inspect.mjs", spec, "--target", "python", measured, "--review", local, first, full).questions,
     selected);
-  assert.equal(run(3, "spec/check.mjs", spec, "--against", "spec/room.json",
+  assert.equal(run(3, "spec/check.mjs", spec, "--against", "spec/room.blastospec",
     "--results", measured, "--target", "python").state, "review-needed");
   const draft = save("candidate-question.json", selected[0]);
   assert.equal(run(3, "spec/check.mjs", spec, "--proposal", draft).scenario, "full");
@@ -268,7 +268,7 @@ try {
     ["room", "examples/check-in/check.mjs", "room-", "room-"],
     ["shop", "tests/contract/check.mjs", "", ""],
   ]) {
-    const spec = "spec/" + name + ".json";
+    const spec = "spec/" + name + ".blastospec";
     const context = "ai/" + aiPrefix + "context.json";
     const local = "ai/" + aiPrefix + "review.json";
     const reply = "ai/" + aiPrefix + "reply.json";
@@ -335,15 +335,15 @@ try {
     rejectStale(spec, edit, reports);
     console.log(brief.operation + " matched. The new question and the narrower limit both need review.");
   }
-  const cart = read("spec/cart.json");
-  const reports = verifyTargets("cart", "spec/cart.json", calls("spec/cart.json"));
+  const cart = read("spec/cart.blastospec");
+  const reports = verifyTargets("cart", "spec/cart.blastospec", calls("spec/cart.blastospec"));
   cart.inputs.price.unit = "dollars";
-  rejectStale("spec/cart.json", save("changed-unit.json", cart), reports);
+  rejectStale("spec/cart.blastospec", save("changed-unit.json", cart), reports);
   console.log("Changed inputs, limits, units and wrong targets were rejected.");
   checkCandidate();
   checkShopDraft();
   checkShop();
-  const catalog = "spec/catalog.json";
+  const catalog = "spec/catalog.blastospec";
   const plan = calls(catalog, 3);
   checkCatalog(plan, verifyTargets("catalog", catalog, plan));
 } finally {

@@ -28,9 +28,9 @@ In a combined checkout with [Spec #137](https://github.com/blastoinc/blasto/pull
 
 ```sh
 work=$(mktemp -d)
-node spec/check.mjs spec/room.json --plan > "$work/plan.json"
+node spec/check.mjs spec/room.blastospec --plan > "$work/plan.json"
 node tests/contract/measure.mjs room blasto-browser < "$work/plan.json" > "$work/report.json"
-node spec/check.mjs spec/room.json --results "$work/report.json" --target blasto-browser
+node spec/check.mjs spec/room.blastospec --results "$work/report.json" --target blasto-browser
 ```
 
 Expect `{"state":"examples-match","target":"blasto-browser","examples":2}`. The plan gives the runner the counts to try. Only the checker reads the teacher’s answers. If you change the count for `two` in a separate copy of the spec to 3 and keep the original report, the checker rejects the stale input. Run the changed plan and it instead reports a mismatch against the unchanged answer.
@@ -49,9 +49,9 @@ The [catalog](../../examples/catalog/) is a separate version 3 experiment. Check
 
 ```sh
 work=$(mktemp -d)
-node spec/check.mjs spec/catalog.json --plan > "$work/plan.json"
+node spec/check.mjs spec/catalog.blastospec --plan > "$work/plan.json"
 node tests/contract/measure.mjs catalog blasto-worker < "$work/plan.json" > "$work/report.json"
-node spec/check.mjs spec/catalog.json --results "$work/report.json" --target blasto-worker
+node spec/check.mjs spec/catalog.blastospec --results "$work/report.json" --target blasto-worker
 ```
 
 Expect `{"state":"examples-match","target":"blasto-worker","examples":3}`. Repeat with `blasto-native`, `blasto-wasi` or `blasto-browser`. The runner pins `catalog.price.v1` revision 1, item IDs 1 through 3 in `item-id` units and cents from 0 through 4294967295 with `allowMissing: true`. The order and case names come from the plan. The runner never reads saved answers.

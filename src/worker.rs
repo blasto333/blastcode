@@ -288,6 +288,169 @@ mod tests {
     }
 
     #[test]
+    fn a_worker_answers_file_calls_with_fetch() {
+        for (module, call, options, parts) in [
+            (
+                "bunny",
+                "getFile",
+                "accessKeyEnv: \"CAFE_NAME\"",
+                &[
+                    "AccessKey: secret",
+                    "https://${site}storage.bunnycdn.com/${name}/${path}",
+                ][..],
+            ),
+            (
+                "dropbox",
+                "download",
+                "tokenEnv: \"CAFE_NAME\"",
+                &[
+                    "Authorization: `Bearer ${secret}`",
+                    "https://content.dropboxapi.com/2/files/download",
+                    "https://content.dropboxapi.com/2/files/upload",
+                    "https://api.dropboxapi.com/2/files/${route}",
+                ][..],
+            ),
+            (
+                "gdrive",
+                "download",
+                "tokenEnv: \"CAFE_NAME\"",
+                &[
+                    "Authorization: `Bearer ${secret}`",
+                    "&pageToken=${encodeURIComponent(page.nextPageToken)}",
+                ][..],
+            ),
+        ] {
+            let source = format!(
+                "import {{ {call} }} from \"blasto:{module}\";\n\
+                 @GET(\"/menu\") function menu(): string {{\n\
+                 return {call}(\"/today\", {{ {options} }}) ?? \"Tea\"; }}\n\
+                 function main(): void {{}}"
+            );
+            let path = std::path::Path::new("main.blasto");
+            let project =
+                crate::modules::Project::load_with(path, source, |_| unreachable!()).unwrap();
+            let mode = crate::frontend::Mode::Server;
+            let mut code = crate::frontend::translate_project(&project, mode, false).unwrap();
+            let routes = std::mem::take(&mut code.routes);
+            let modules = stdlib::link(&mut code, Host::Worker);
+            dispatch(&mut code, &routes);
+            assert_eq!(code.rust.lines().count(), code.lines.len());
+            assert!(code.rust.contains("Some(\"CAFE_NAME\")"));
+            for native in ["reqwest::", "dropbox_sdk::", "std::env::var("] {
+                assert!(!code.rust.contains(native), "{native}");
+            }
+
+            let script = adapter(&modules);
+            let hosts = format!("const hosts = {{ {module}: host_{module} }}");
+            assert!(script.contains(&hosts));
+            for part in parts {
+                assert!(script.contains(part), "{part}");
+            }
+            assert_eq!(script.matches("await fetch(").count(), 1);
+            assert!(script.contains("redirect: 'manual'"));
+            assert_eq!(script.matches("__BLASTO").count(), 1);
+        }
+    }
+
+    #[test]
+    fn a_worker_answers_cloudflare_calls_with_bindings_and_fetch() {
+        let source = r#"import { r2Get, kvPut, apiGet } from "blasto:cloudflare";
+            @GET("/menu", "menu", day <= 7)
+            function menu(day: u8): string {
+                const saved = kvPut(`menu-${day}`, "Tea", { binding: "MENU_KV" }) ?? "";
+                const zones = apiGet("/zones", { tokenEnv: "CAFE_TOKEN" }) ?? saved;
+                return r2Get(`menu-${day}`) ?? zones;
+            }
+            function main(): void {}"#;
+        let path = std::path::Path::new("main.blasto");
+        let project =
+            crate::modules::Project::load_with(path, source.into(), |_| unreachable!()).unwrap();
+        let mode = crate::frontend::Mode::Server;
+        let mut code = crate::frontend::translate_project(&project, mode, false).unwrap();
+        let routes = std::mem::take(&mut code.routes);
+        let modules = stdlib::link(&mut code, Host::Worker);
+        dispatch(&mut code, &routes);
+        assert_eq!(code.rust.lines().count(), code.lines.len());
+        assert!(code.rust.contains("Some(\"MENU_KV\")"));
+        assert!(code.rust.contains("Some(\"CAFE_TOKEN\")"));
+        assert!(!code.rust.contains("network is off"));
+        for native in ["aws_sdk_s3::", "reqwest::", "tokio::", "std::env::var("] {
+            assert!(!code.rust.contains(native), "{native}");
+        }
+
+        let script = adapter(&modules);
+        assert!(script.contains("const hosts = { cloudflare: host_cloudflare }"));
+        for call in [
+            "bucket.get(target)",
+            "bucket.put(target, body, ",
+            "bucket.delete(target)",
+            "store.get(target, 'arrayBuffer')",
+            "store.put(target, body)",
+            "store.delete(target)",
+            "fetch(`https://api.cloudflare.com/client/v4${target}`",
+            "redirect: 'manual'",
+            "env?.[token]",
+        ] {
+            assert_eq!(script.matches(call).count(), 1, "{call}");
+        }
+        assert_eq!(script.matches("env?.[binding]").count(), 2);
+        assert_eq!(script.matches("__BLASTO").count(), 1);
+    }
+
+    #[test]
+    fn a_worker_answers_core_calls_with_its_own_tools() {
+        let source = r#"import { get } from "blasto:env";
+            import { join } from "blasto:path";
+            import { formatUtc, nowUnixMs } from "blasto:time";
+            import { pretty } from "blasto:json";
+            import { replaceAll } from "blasto:regex";
+            import { parse } from "blasto:url";
+            import { gunzip } from "blasto:compress";
+            @GET("/menu")
+            function menu(): string {
+                const name = get("CAFE_NAME") ?? join("cafe", "menu");
+                const day = formatUtc(nowUnixMs(), "%A") ?? "";
+                const site = parse("https://example.com") ?? pretty("[]");
+                return replaceAll("a", name, day) ?? gunzip(site);
+            }
+            function main(): void {}"#;
+        let path = std::path::Path::new("main.blasto");
+        let project =
+            crate::modules::Project::load_with(path, source.into(), |_| unreachable!()).unwrap();
+        let mode = crate::frontend::Mode::Server;
+        let mut code = crate::frontend::translate_project(&project, mode, false).unwrap();
+        let routes = std::mem::take(&mut code.routes);
+        let modules = stdlib::link(&mut code, Host::Worker);
+        dispatch(&mut code, &routes);
+        assert_eq!(code.rust.lines().count(), code.lines.len());
+        for native in ["std::env::var(", "std::path::Path", "SystemTime", "sleep("] {
+            assert!(!code.rust.contains(native), "{native}");
+        }
+
+        let script = adapter(&modules);
+        for module in &modules {
+            let name = module.name;
+            let host = format!("async function host_{name}(");
+            assert_eq!(script.matches(&host).count(), 1, "{name}");
+            assert!(script.contains(&format!("{name}: host_{name}")), "{name}");
+        }
+        for call in [
+            "env?.[name]",
+            "new Date().toISOString()",
+            "Date.parse(text)",
+            "JSON.parse(json)",
+            "new RegExp(pattern, 'gu')",
+            "new URL(relative, new URL(url))",
+            "new CompressionStream('gzip')",
+            "new DecompressionStream('gzip')",
+        ] {
+            assert_eq!(script.matches(call).count(), 1, "{call}");
+        }
+        assert!(!script.contains("fetch("));
+        assert_eq!(script.matches("__BLASTO").count(), 1);
+    }
+
+    #[test]
     fn a_worker_answers_crypto_calls_with_web_crypto() {
         let source = r#"import { decrypt, encrypt, randomUuid } from "blasto:crypto";
             @GET("/ticket")

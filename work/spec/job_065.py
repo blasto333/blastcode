@@ -37,7 +37,7 @@ def exercise(work):
                 raise AssertionError(f"{result.args} expected {expected!r}, got {reply!r}")
         return expected
 
-    base = SPEC / "cart-flow.json"
+    base = SPEC / "cart-flow.blastospec"
     cart = json.loads(base.read_text(encoding="utf-8"))
     samples = next(row for row in cart["examples"] if row["id"] == "samples")
     steps = samples["steps"]

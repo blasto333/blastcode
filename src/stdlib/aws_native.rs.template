@@ -1,0 +1,160 @@
+// The SDK runs on its own small runtime. Each call waits on its own thread,
+// away from the server's Tokio threads.
+fn blasto_aws_transport(request: BlastoAwsRequest) -> Result<String, String> {
+    std::thread::spawn(move || blasto_aws_exchange(request))
+        .join()
+        .unwrap_or_else(|_| Err("the AWS call failed".into()))
+}
+
+fn blasto_aws_runtime() -> Option<&'static tokio::runtime::Runtime> {
+    static RUNTIME: std::sync::OnceLock<Option<tokio::runtime::Runtime>> =
+        std::sync::OnceLock::new();
+    RUNTIME
+        .get_or_init(|| {
+            tokio::runtime::Builder::new_multi_thread()
+                .worker_threads(1)
+                .enable_all()
+                .build()
+                .ok()
+        })
+        .as_ref()
+}
+
+fn blasto_aws_exchange(request: BlastoAwsRequest) -> Result<String, String> {
+    let runtime = blasto_aws_runtime().ok_or("could not start the AWS client")?;
+    let limit = std::time::Duration::from_secs(__BLASTO_SECONDS__);
+    runtime
+        .block_on(async { tokio::time::timeout(limit, blasto_aws_run(request)).await })
+        .unwrap_or_else(|_| Err("AWS took too long to answer".into()))
+}
+
+// Credentials come only from the SDK's own chain, which starts with the
+// standard AWS environment variables. No Blasto option can hold one.
+async fn blasto_aws_config(key: Option<&'static str>) -> Result<aws_config::SdkConfig, String> {
+    use aws_smithy_http_client::tls::{rustls_provider::CryptoMode, Provider};
+
+    // A saved configuration keeps its connections and temporary credentials.
+    static CONFIGS: std::sync::Mutex<Vec<(Option<&'static str>, aws_config::SdkConfig)>> =
+        std::sync::Mutex::new(Vec::new());
+    let saved = CONFIGS.lock().ok().and_then(|configs| {
+        let mut configs = configs.iter();
+        configs
+            .find(|(name, _)| *name == key)
+            .map(|(_, config)| config.clone())
+    });
+    if let Some(config) = saved {
+        return Ok(config);
+    }
+    let client = aws_smithy_http_client::Builder::new()
+        .tls_provider(Provider::Rustls(CryptoMode::Ring))
+        .build_https();
+    let mut loader =
+        aws_config::defaults(aws_config::BehaviorVersion::latest()).http_client(client);
+    if let Some(key) = key {
+        let region = std::env::var(key)
+            .ok()
+            .filter(|region| !region.is_empty())
+            .ok_or_else(|| format!("missing environment variable {key}"))?;
+        if !blasto_aws_region_name(&region) {
+            return Err(format!(
+                "environment variable {key} must hold a region such as us-east-1"
+            ));
+        }
+        loader = loader.region(aws_config::Region::new(region));
+    }
+    let config = loader.load().await;
+    if config.region().is_none() {
+        return Err("missing environment variable AWS_REGION".into());
+    }
+    if let Ok(mut configs) = CONFIGS.lock() {
+        configs.push((key, config.clone()));
+    }
+    Ok(config)
+}
+
+async fn blasto_aws_run(request: BlastoAwsRequest) -> Result<String, String> {
+    let config = blasto_aws_config(request.region_env).await?;
+    match request.action {
+        "sqsSend" => {
+            let sent = aws_sdk_sqs::Client::new(&config)
+                .send_message()
+                .queue_url(request.target)
+                .message_body(request.body)
+                .send()
+                .await
+                .map_err(blasto_aws_reason)?;
+            Ok(sent.message_id().unwrap_or_default().to_owned())
+        }
+        "getSecret" => {
+            let secret = aws_sdk_secretsmanager::Client::new(&config)
+                .get_secret_value()
+                .secret_id(request.target)
+                .send()
+                .await
+                .map_err(blasto_aws_reason)?;
+            let text = secret.secret_string().ok_or("the secret is not text")?;
+            Ok(text.to_owned())
+        }
+        "s3Put" => {
+            aws_sdk_s3::Client::new(&config)
+                .put_object()
+                .bucket(request.target)
+                .key(request.key)
+                .content_type("text/plain; charset=utf-8")
+                .body(request.body.into_bytes().into())
+                .send()
+                .await
+                .map_err(blasto_aws_reason)?;
+            Ok("OK".into())
+        }
+        "s3Delete" => {
+            aws_sdk_s3::Client::new(&config)
+                .delete_object()
+                .bucket(request.target)
+                .key(request.key)
+                .send()
+                .await
+                .map_err(blasto_aws_reason)?;
+            Ok("OK".into())
+        }
+        _ => {
+            let mut object = aws_sdk_s3::Client::new(&config)
+                .get_object()
+                .bucket(request.target)
+                .key(request.key)
+                .send()
+                .await
+                .map_err(blasto_aws_reason)?;
+            let mut bytes = Vec::new();
+            while let Some(part) = object.body.next().await {
+                let part = part.map_err(|_| "could not read the whole object")?;
+                bytes.extend_from_slice(&part);
+                // Stop early, so a huge object cannot fill the memory.
+                if bytes.len() > BLASTO_AWS_LIMIT {
+                    break;
+                }
+            }
+            blasto_aws_text(bytes)
+        }
+    }
+}
+
+// Never print the error itself. It can contain a name, a value or an account.
+fn blasto_aws_reason<E>(error: aws_sdk_s3::error::SdkError<E>) -> String
+where
+    E: aws_sdk_s3::error::ProvideErrorMetadata,
+{
+    use aws_sdk_s3::error::SdkError;
+
+    let reason = match &error {
+        SdkError::ServiceError(problem) => return blasto_aws_rejected(problem.err().code()),
+        SdkError::TimeoutError(_) => "AWS took too long to answer",
+        SdkError::DispatchFailure(problem) if problem.is_io() || problem.is_timeout() => {
+            "could not connect to AWS"
+        }
+        // The SDK reports missing credentials here, before it sends anything.
+        SdkError::DispatchFailure(_) => "could not sign the request. Check the AWS credentials",
+        _ => "the AWS call failed",
+    };
+    reason.into()
+}

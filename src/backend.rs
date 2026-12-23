@@ -2,6 +2,7 @@
 use crate::error_help::Hint;
 use crate::frontend::{Diagnostic, Translation};
 use crate::Options;
+use std::ffi::OsString;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -193,7 +194,7 @@ impl Failure {
             self.hint.suffix(false)
         )
     }
-    fn compiler(stderr: &str, code: &Translation) -> Self {
+    pub(crate) fn compiler(stderr: &str, code: &Translation) -> Self {
         // rustc --error-format=short uses input.rs:LINE:COLUMN: error[...].
         // Recover a column only when the offending token is unambiguous in the source.
         for msg in stderr.lines() {
@@ -228,6 +229,14 @@ impl Failure {
                     let column = (|| {
                         let source = code.source_lines.get(line?.checked_sub(1)?)?;
                         let rust = code.rust.lines().nth(generated?)?;
+                        // A line in a Rust block keeps its text and its column.
+                        let text = rust.trim_start();
+                        let copied = source
+                            .get(rust.len() - text.len()..)
+                            .is_some_and(|source| source.starts_with(text));
+                        if code.interop.block_at.is_some() && copied && !text.is_empty() {
+                            return col;
+                        }
                         source_column(source, rust, col?)
                     })();
                     let (file, line) = match line {
@@ -486,6 +495,15 @@ fn rustc_command() -> io::Result<Command> {
     Ok(cmd)
 }
 
+/// The folder with Rust's own shared library, used by prebuilt Rust libraries.
+pub(crate) fn rust_library_folder() -> Option<PathBuf> {
+    let mut rustc = rustc_command().ok()?;
+    let output = rustc.args(["--print", "target-libdir"]).output().ok()?;
+    let folder = String::from_utf8(output.stdout).ok()?;
+    let folder = folder.trim();
+    (output.status.success() && !folder.is_empty()).then(|| folder.into())
+}
+
 pub(crate) fn remove_credentials(cmd: &mut Command) {
     for key in [
         "OPENAI_API_KEY",
@@ -526,11 +544,16 @@ pub fn compile(
         }
     }
     crate::stdlib::check_target(code, opt)?;
+    crate::interop::check_target(code, opt)?;
     let input = scratch.0.join("input.rs");
     fs::write(&input, &code.rust)?;
     if matches!(opt.emit, Emit::Rust) {
         return Ok(input);
     }
+    if code.interop.needs_cargo() {
+        return crate::interop::compile(scratch, code, opt, check);
+    }
+    let libraries = crate::interop::libraries(code, opt)?;
     let mut cmd = rustc_command()?;
     if matches!(opt.emit, Emit::Worker | Emit::Browser) {
         // Do not let a rustup proxy fetch a missing toolchain for a WASI bundle.
@@ -588,6 +611,7 @@ pub fn compile(
     } else if let Some(target) = &opt.target {
         cmd.arg("--target").arg(target);
     }
+    cmd.args(crate::interop::link_args(&libraries));
     let result = cmd.output().map_err(rustc_error)?;
     if !result.status.success() {
         return Err(Failure::compiler(
@@ -598,26 +622,37 @@ pub fn compile(
     Ok(scratch.0.join(file))
 }
 
-/// Build a generated project whose files are already in place. Return the binary.
-pub(crate) fn cargo_build(
-    dir: &Path,
-    name: &str,
-    locked: bool,
-    release: bool,
-) -> Result<PathBuf, Failure> {
-    // A private target directory prevents concurrent builds from sharing a binary.
+pub(crate) fn cargo_command(dir: &Path) -> Command {
     let mut cargo = Command::new("cargo");
     remove_credentials(&mut cargo);
     cargo
         .current_dir(dir)
         // Skip a crate release that needs a newer Rust than the project names.
-        .env("CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS", "fallback")
-        .args(["build", "--target-dir", "target"]);
+        .env("CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS", "fallback");
+    cargo
+}
+
+/// Build a generated project whose files are already in place. Return the binary.
+/// `link` holds extra rustc arguments for the program itself.
+pub(crate) fn cargo_build(
+    dir: &Path,
+    name: &str,
+    locked: bool,
+    release: bool,
+    link: &[OsString],
+) -> Result<PathBuf, Failure> {
+    // A private target directory prevents concurrent builds from sharing a binary.
+    let mut cargo = cargo_command(dir);
+    cargo.arg(if link.is_empty() { "build" } else { "rustc" });
+    cargo.args(["--target-dir", "target"]);
     if locked {
         cargo.arg("--locked");
     }
     if release {
         cargo.arg("--release");
+    }
+    if !link.is_empty() {
+        cargo.arg("--").args(link);
     }
     let status = cargo
         .status()

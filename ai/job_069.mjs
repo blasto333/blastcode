@@ -33,7 +33,7 @@ function catalogPrompt(map) {
   const path = local("catalog-context.json");
   const context = read(path);
   validateContext(context);
-  const { examples, ...brief } = read(local("../spec/catalog.json"));
+  const { examples, ...brief } = read(local("../spec/catalog.blastospec"));
   requireThat(context.operation === "catalog.price.v1" && context.revision === 1 && same(context, brief),
     "Review the catalog context against the local specification.");
 

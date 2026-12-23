@@ -7,7 +7,7 @@
 | Step | What the owner should see | Where we are |
 | --- | --- | --- |
 | Surface a decision | “Does the guide ride on the same bus?” Leave the answer open until the owner decides. | The [offline assistant](ai/README.md#ask-about-a-tour) checks handwritten suggestions. With two guides assigned it asks how many ride, even after a yes. It skips decisions the owner settled or set aside. |
-| Record the rule | “Everyone who rides needs a seat.” Keep examples with and without guides. | A person wrote the [tour spec](spec/website/tour.json). The [class and shop preview](ai/README.md#draft-a-specification-from-decisions) drafts examples from supplied answers. |
+| Record the rule | “Everyone who rides needs a seat.” Keep examples with and without guides. | A person wrote the [tour spec](spec/website/tour.blastospec). The [class and shop preview](ai/README.md#draft-a-specification-from-decisions) drafts examples from supplied answers. |
 | Check the app | Show where a change breaks the rule and why. Three seats would leave one rider behind. | The [site test](spec/website/test-tour.mjs) reproduces the mistake in a sample app and checks the corrected calculation on native and WASI builds. |
 | Review a fix | Try a suggestion on a copy. Keep the original rule and tests. Show changes and ask before release. | [Compare the saved repair](docs/CHANGE_REVIEW.md). This is a separate step. |
 
