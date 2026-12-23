@@ -780,6 +780,10 @@ mod tests {
         let source = format!(
             "import {{ {names} }} from \"blasto:{module}\";\n\
              function main(name: string, text: string): void {{ console.log({call}); }}"
+        );
+        project(&source, "")
+    }
+
     fn crypto(call: &str) -> Result<Translation, Failure> {
         let source = format!(
             "import {{ sha256, hmacSha256, verifyHmacSha256, encrypt, decrypt, hashPassword, \
