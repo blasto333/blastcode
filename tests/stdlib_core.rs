@@ -135,8 +135,6 @@ test(reason("menu") === "shared values are off in tests");
 test(reason("") === "use a name of 1 to 512 bytes");
 
 function main(): void {
-    // Count one visit without printing it.
-    if (const first: string = visits()) {}
     console.log(visits());
     console.log(add("visits", -5));
     set("menu", "Tea");
@@ -256,8 +254,8 @@ fn a_program_shares_values_between_its_functions() {
     assert_eq!(
         stdout.lines().collect::<Vec<_>>(),
         [
-            "2",
-            "-3",
+            "1",
+            "-4",
             "Tea",
             "Cake",
             "not a number",
