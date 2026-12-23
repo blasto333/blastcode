@@ -2,7 +2,7 @@
   "version": 1,
   "operation": "room.seats.v1",
   "revision": 1,
-  "purpose": "Example app, not part of Blasto itself. Show how many seats are left in a five-seat class.",
+  "purpose": "Show how many seats are left in a five-seat class.",
   "inputs": { "guests": { "min": 0, "max": 5 } },
   "output": { "min": 0, "max": 5 }
 }

@@ -2,7 +2,7 @@
   "version": 2,
   "operation": "tour.riders.seats.v1",
   "revision": 1,
-  "purpose": "Example app, not part of Blasto itself. Count one seat for each paying guest and each assigned guide who rides the bus.",
+  "purpose": "Count one seat for each paying guest and each assigned guide who rides the bus.",
   "inputs": {
     "guests": { "min": 0, "max": 4, "unit": "guests" },
     "assigned": { "min": 0, "max": 2, "unit": "guides" },

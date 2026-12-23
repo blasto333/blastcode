@@ -2,7 +2,7 @@
   "version": 1,
   "operation": "shop.price.v1",
   "revision": 1,
-  "purpose": "Example app, not part of Blasto itself. Calculate the discounted price in whole cents.",
+  "purpose": "Calculate the discounted price in whole cents.",
   "inputs": {
     "cents": { "min": 0, "max": 4294967295 },
     "pct": { "min": 0, "max": 100 }
