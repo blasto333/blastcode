@@ -768,7 +768,7 @@ fn generate_with_text(
         });
         output.runtime(include_str!("ranges.rs.template"));
     }
-    output.install_operator_hook(parser.std_at.is_some());
+    output.install_operator_hook(!parser.std_at.is_empty());
     // Keep this last. A host swaps the end of the file for its own transport.
     parser.emit_std(&mut output);
     if mode == Mode::Edits {
