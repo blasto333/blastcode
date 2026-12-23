@@ -1,0 +1,34 @@
+/// Check a whole number for primality, including the full u32 range.
+function isPrime(n: u32): boolean {
+    if (n < 2) { return false; }
+    if (n % 2 === 0) { return n === 2; }
+
+    // Division keeps the square-root bound safe even near the u32 maximum.
+    for (let d = 3; d <= n / d; d += 2) {
+        if (n % d === 0) { return false; }
+    }
+    return true;
+}
+
+/// Print the primes through limit, inclusive, as a JSON array.
+function listPrimes(limit: u32): void {
+    // 8167 is the first prime beyond Blasto's 1024-item list capacity.
+    if (limit > 8166) { fail("The prime list limit must be at most 8166."); }
+
+    let primes: u32[] = [];
+    for (let n = 2; n <= limit; n++) {
+        if (isPrime(n)) { primes.push(n); }
+    }
+    console.log(JSON.stringify(primes));
+}
+
+/// Run with `check 97` or `list 20`.
+function main(operation: string, value: u32): void {
+    if (operation === "check") {
+        console.log(isPrime(value));
+    } else if (operation === "list") {
+        listPrimes(value);
+    } else {
+        fail("Use check or list followed by a whole number.");
+    }
+}
