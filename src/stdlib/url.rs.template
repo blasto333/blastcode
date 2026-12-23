@@ -1,0 +1,58 @@
+// Reasons are fixed text. They never repeat an address, which can hold a
+// password.
+const BLASTO_URL_LIMIT: usize = 1024 * 1024;
+const BLASTO_URL_INVALID: &str = "use a full web address, such as https://example.com/menu";
+
+fn blasto_url_parse(url_text: String) -> Result<String, String> {
+    blasto_url_send("parse", &url_text, "")
+}
+
+fn blasto_url_join(base: String, relative: String) -> Result<String, String> {
+    blasto_url_send("join", &base, &relative)
+}
+
+fn blasto_url_send(action: &str, url: &str, relative: &str) -> Result<String, String> {
+    if url.len() > 8192 || relative.len() > 8192 {
+        return Err("the web address exceeds 8192 bytes".into());
+    }
+    blasto_url_transport(action, url, relative)
+}
+
+// Keep only the characters that mean the same thing in every part of an
+// address. All targets share this code.
+fn blasto_url_encode(text: String) -> Result<String, String> {
+    let mut out = String::with_capacity(text.len());
+    for byte in text.bytes() {
+        if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'.' | b'_' | b'~') {
+            out.push(char::from(byte));
+        } else {
+            out.push_str(&format!("%{byte:02X}"));
+        }
+    }
+    if out.len() > BLASTO_URL_LIMIT {
+        return Err("the result exceeds 1 MiB".into());
+    }
+    Ok(out)
+}
+
+fn blasto_url_decode(text: String) -> Result<String, String> {
+    if text.len() > BLASTO_URL_LIMIT {
+        return Err("the text exceeds 1 MiB".into());
+    }
+    let mut bytes = text.bytes();
+    let mut out = Vec::with_capacity(text.len());
+    while let Some(byte) = bytes.next() {
+        if byte != b'%' {
+            out.push(byte);
+            continue;
+        }
+        let mut digit = || char::from(bytes.next()?).to_digit(16);
+        let code = digit().zip(digit());
+        let (high, low) = code.ok_or("write two hex digits after each %, as in %20")?;
+        out.push((high * 16 + low) as u8);
+    }
+    String::from_utf8(out)
+        .ok()
+        .filter(|text| !text.contains('\0'))
+        .ok_or_else(|| "the decoded text is not UTF-8 text".into())
+}

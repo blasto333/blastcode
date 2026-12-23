@@ -1,0 +1,30 @@
+fn blasto_compress_transport(action: &str, data: &str) -> Result<String, String> {
+    use base64::Engine as _;
+    use std::io::{Read, Write};
+
+    let base64 = base64::engine::general_purpose::STANDARD;
+    if action == "gzip" {
+        let level = flate2::Compression::default();
+        let mut encoder = flate2::write::GzEncoder::new(Vec::new(), level);
+        let written = encoder.write_all(data.as_bytes());
+        let bytes = written.and_then(|()| encoder.finish());
+        return Ok(base64.encode(bytes.map_err(|_| "could not compress the text")?));
+    }
+    let bytes = base64.decode(data).map_err(|_| BLASTO_COMPRESS_BASE64)?;
+    let mut decoder = flate2::bufread::GzDecoder::new(bytes.as_slice());
+    let mut text = Vec::new();
+    // A small input can unpack to a huge one, so stop at the limit.
+    Read::take(&mut decoder, BLASTO_COMPRESS_LIMIT as u64 + 1)
+        .read_to_end(&mut text)
+        .map_err(|_| BLASTO_COMPRESS_GZIP)?;
+    if text.len() > BLASTO_COMPRESS_LIMIT {
+        return Err(BLASTO_COMPRESS_LARGE.into());
+    }
+    if !decoder.into_inner().is_empty() {
+        return Err(BLASTO_COMPRESS_GZIP.into());
+    }
+    String::from_utf8(text)
+        .ok()
+        .filter(|text| !text.contains('\0'))
+        .ok_or_else(|| BLASTO_COMPRESS_TEXT.into())
+}

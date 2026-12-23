@@ -1,0 +1,4 @@
+// Used by check and test, which never load a crate.
+fn blasto_json_transport(_action: &str, _json: &str, _pointer: &str) -> Result<String, String> {
+    Err("blasto:json is off in tests".into())
+}
