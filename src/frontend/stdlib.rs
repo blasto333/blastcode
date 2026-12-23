@@ -661,7 +661,10 @@ mod tests {
                 let problem = "use `ttlSeconds` only with `set`";
                 assert!(error.message().contains(problem), "{}", error.message());
             }
-            for (seconds, rust) in [("60", "Some(60)"), ("seconds", "Some(v_seconds.blasto_read())")] {
+            for (seconds, rust) in [
+                ("60", "Some(60)"),
+                ("seconds", "Some(v_seconds.blasto_read())"),
+            ] {
                 let call = format!(
                     "set(key, \"Tea\", {{ urlEnv: \"CAFE_CACHE\", ttlSeconds: {seconds} }})"
                 );
