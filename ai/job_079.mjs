@@ -48,7 +48,7 @@ function extend(context, decisions, baseline, revision, added) {
 }
 
 try {
-  const base = "spec/room.json";
+  const base = "spec/room.blastospec";
   const context = "ai/room-context.json";
   const first = "ai/room-addition.json";
   assert.equal(read(base).revision, 1);

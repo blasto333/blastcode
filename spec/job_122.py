@@ -1,7 +1,7 @@
 """Replay synthetic receipts with python3 -I spec/job_122.py.
 
 Only these fixtures use six-column ASCII labels padded on the right.
-Totals use the fixed cent amounts in cart.json. No historical prices are chosen.
+Totals use the fixed cent amounts in cart.blastospec. No historical prices are chosen.
 The same checks run against .scratch/target/debug/blasto when built locally.
 """
 
@@ -17,7 +17,7 @@ NATIVE = SCRATCH / "target/debug/blasto"
 TARGET = "synthetic-receipt"
 IDS = ["three", "empty", "free"]
 
-# Pin the saved receipt interface independently of the cart decision in cart.json.
+# Pin the saved receipt interface independently of the cart decision in cart.blastospec.
 TOTAL = {
     "version": 2, "operation": "cart.total.v1", "revision": 1,
     "inputs": {
@@ -98,7 +98,7 @@ def exercise(work):
     def replay(name, rows, pad_status, total_status, code):
         pad_rows, total_rows = rows
         labels = entry(padding, PADDING, pad_rows, pad_status)
-        totals = entry(SPEC / "cart.json", TOTAL, total_rows, total_status)
+        totals = entry(SPEC / "cart.blastospec", TOTAL, total_rows, total_status)
         state = {0: "examples-match", 4: "mismatch", 1: "invalid"}[code]
         for (first, a), (second, b) in [(totals, labels), (labels, totals)]:
             for command in commands:

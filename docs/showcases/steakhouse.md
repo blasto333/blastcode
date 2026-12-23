@@ -67,4 +67,4 @@ The samples use fictional connections and handwritten replies. Blasto Vibe would
 
 For the source preview after 0.5.0, [check the saved restaurant reports](../../spec/README.md#include-the-restaurant). **Reserve** needs a verified link. A private build needs a connected account and the owner’s approval. The examples use yes or no inputs. They never contact a service, verify a real link, run a model or build an app.
 
-> **What about the last table?** The [three counts](../../spec/website/steakhouse.json) cover a single call. Two requests together return one confirmation. Two separate calls can each return one. The helper stores no bookings. [Testing simultaneous requests and retries](../../PLAN.md#test-the-last-table) remains future work.
+> **What about the last table?** The [three counts](../../spec/website/steakhouse.blastospec) cover a single call. Two requests together return one confirmation. Two separate calls can each return one. The helper stores no bookings. [Testing simultaneous requests and retries](../../PLAN.md#test-the-last-table) remains future work.

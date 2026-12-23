@@ -9,7 +9,7 @@ import { agreedSummary } from "./check-website.mjs";
 import { checkRiders } from "./check-riders.mjs";
 import cart from "./website/cart-results.json" with { type: "json" };
 import greeting from "./website/greeting-results.json" with { type: "json" };
-import cartSpec from "./website/cart.json" with { type: "json" };
+import cartSpec from "./website/cart.blastospec" with { type: "json" };
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const checker = resolve(process.env.BLASTO_SPEC_TEST_CLI || "target/release/blasto");
@@ -137,14 +137,14 @@ test("one broken website file leaves the other check intact", () => {
   mkdirSync(join(tmp, "spec/website"), { recursive: true });
   copyFileSync(join(root, "spec/check-website.mjs"), script);
   copyFileSync(join(root, "spec/data.mjs"), join(tmp, "spec/data.mjs"));
-  copyFileSync(join(root, "spec/website/greeting.json"), join(tmp, "spec/website/greeting.json"));
-  writeFileSync(join(tmp, "spec/website/cart.json"), "{");
+  copyFileSync(join(root, "spec/website/greeting.blastospec"), join(tmp, "spec/website/greeting.blastospec"));
+  writeFileSync(join(tmp, "spec/website/cart.blastospec"), "{");
   const result = run(1, process.execPath, script, ...both);
   assert.equal(result.cart.file, "invalid");
   assert.equal(result.cart.report, "skipped");
   assert.deepEqual(result.greeting.passed, greetingIds);
-  const pair = run(1, checker, "spec", "check", join(tmp, "spec/website/cart.json"),
-    "--results", cartPath, "--target", "blasto-browser", "--also", "spec/website/greeting.json",
+  const pair = run(1, checker, "spec", "check", join(tmp, "spec/website/cart.blastospec"),
+    "--results", cartPath, "--target", "blasto-browser", "--also", "spec/website/greeting.blastospec",
     "--results", greetingPath, "--target", "blasto-worker");
   assert.equal(pair.checks[0].file, "invalid");
   assert.equal(pair.checks[0].report, "skipped");
@@ -153,7 +153,7 @@ test("one broken website file leaves the other check intact", () => {
   const bad = structuredClone(cartSpec);
   bad.examples[0].id = "private-id";
   bad.examples[0].expected = "private-answer";
-  writeFileSync(join(tmp, "spec/website/cart.json"), JSON.stringify(bad));
+  writeFileSync(join(tmp, "spec/website/cart.blastospec"), JSON.stringify(bad));
   const redacted = run(1, process.execPath, script, ...both);
   assert.doesNotMatch(JSON.stringify(redacted), /private/);
   assert.deepEqual(redacted, result);
@@ -273,8 +273,8 @@ test("tour replay selects one target and keeps failures visible beside invalid r
 test("tour replay checks both builds with a single cart and greeting", () => {
   const folder = mkdtempSync(join(tmp, "private tours "));
   const check = code => replay(code, folder, "--tour", "both");
-  const native = "tour-blasto-native.json";
-  const wasi = "tour-blasto-wasi.json";
+  const native = "tour-blasto-native.blastospec";
+  const wasi = "tour-blasto-wasi.blastospec";
   for (const file of ["cart-results.json", "greeting-results.json", native, wasi]) {
     copyFileSync(join(root, "spec/website", file), join(folder, file));
   }
@@ -318,8 +318,8 @@ function compareTour(code, folder) {
 
 test("tour comparison separates the same wrong count from two different mistakes", () => {
   const folder = mkdtempSync(join(tmp, "private tours "));
-  const native = "tour-blasto-native.json";
-  const wasi = "tour-blasto-wasi.json";
+  const native = "tour-blasto-native.blastospec";
+  const wasi = "tour-blasto-wasi.blastospec";
   const read = name => JSON.parse(readFileSync(join(root, "spec/website", name), "utf8"));
   const a = read(native);
   const b = read(wasi);
@@ -355,8 +355,8 @@ test("the tour comparison keeps shared and separate failures when all four repor
   for (const [file, wrong] of [
     ["cart-results.json", { free: 1 }],
     ["greeting-results.json", { override: 200 }],
-    ["tour-blasto-native.json", { "one-guide": 3 }],
-    ["tour-blasto-wasi.json", { "one-guide": 3, "two-guides": 5 }],
+    ["tour-blasto-native.blastospec", { "one-guide": 3 }],
+    ["tour-blasto-wasi.blastospec", { "one-guide": 3, "two-guides": 5 }],
   ]) {
     const report = JSON.parse(readFileSync(join(root, "spec/website", file), "utf8"));
     for (const [id, value] of Object.entries(wrong)) report.results.find(row => row.id === id).actual = value;
@@ -373,7 +373,7 @@ test("the tour comparison keeps shared and separate failures when all four repor
   });
 
   // A wrong target stops the comparison but leaves all three other failures visible.
-  copyFileSync(join(folder, "tour-blasto-native.json"), join(folder, "tour-blasto-wasi.json"));
+  copyFileSync(join(folder, "tour-blasto-native.blastospec"), join(folder, "tour-blasto-wasi.blastospec"));
   const invalid = replay(1, folder, "--tour", "both");
   assert.equal(invalid.state, "invalid");
   assert.deepEqual(invalid.checks.slice(0, 3), [browser, worker, native]);
@@ -422,9 +422,9 @@ test("a missing greeting leaves both failed bookings visible and the tour counts
 
 test("missing or stale tour reports withhold differences and keep the other failure", () => {
   const folder = mkdtempSync(join(tmp, "private tours "));
-  const native = join(folder, "tour-blasto-native.json");
-  const wasi = join(folder, "tour-blasto-wasi.json");
-  const wrong = JSON.parse(readFileSync(join(root, "spec/website/tour-blasto-native.json"), "utf8"));
+  const native = join(folder, "tour-blasto-native.blastospec");
+  const wasi = join(folder, "tour-blasto-wasi.blastospec");
+  const wrong = JSON.parse(readFileSync(join(root, "spec/website/tour-blasto-native.blastospec"), "utf8"));
   wrong.results[0].actual = 3;
   writeFileSync(native, JSON.stringify(wrong));
   const missing = compareTour(1, folder);
@@ -702,7 +702,7 @@ test("a second cart changes only the cart check when replaying the greeting and 
   const offline = cartFolder(a);
   const browser = cartFolder(b);
   for (const folder of [offline, browser]) {
-    for (const file of ["greeting-results.json", "tour-blasto-native.json", "tour-blasto-wasi.json"]) {
+    for (const file of ["greeting-results.json", "tour-blasto-native.blastospec", "tour-blasto-wasi.blastospec"]) {
       copyFileSync(join(root, "spec/website", file), join(folder, file));
     }
   }

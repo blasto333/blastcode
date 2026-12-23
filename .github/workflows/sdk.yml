@@ -12,7 +12,7 @@ on:
       - 'src/propose.rs'
       - 'src/spec.rs'
       - 'src/spec/**'
-      - 'spec/room.json'
+      - 'spec/room.blastospec'
       - 'tests/propose.mjs'
       - 'packaging/sdk/**'
       - '.github/workflows/sdk.yml'

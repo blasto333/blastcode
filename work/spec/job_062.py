@@ -52,7 +52,7 @@ def main():
     if native:
         commands.append([native.resolve(), "spec", "check"])
 
-    cart = json.loads((SPEC / "cart-flow.json").read_text(encoding="utf-8"))
+    cart = json.loads((SPEC / "cart-flow.blastospec").read_text(encoding="utf-8"))
     scratch = SPEC.parent / ".scratch"
     scratch.mkdir(exist_ok=True)
     with TemporaryDirectory(dir=scratch, prefix="job-062-") as directory:

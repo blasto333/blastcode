@@ -9,7 +9,7 @@ from pathlib import Path
 
 SPEC = Path(__file__).resolve().parent
 ROOT = SPEC.parent
-BASE = SPEC / "shop.json"
+BASE = SPEC / "shop.blastospec"
 MARKER = "synthetic-private-095"
 
 

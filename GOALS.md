@@ -9,7 +9,7 @@ We want to help you catch that missing rule while you’re building the app. Onc
 ## How the three projects fit together
 
 1. **Blasto AI can ask about a missing rule.** “Does the guide ride on the same bus?” If you say yes, the booking needs four seats. If the guide meets the group there, three could be right. The person who runs the tour knows which rule applies.
-2. **Blasto Spec records the answer.** Save a plain-language rule with [examples a computer can check](spec/website/tour.json). Three guests and one guide need four seats. Four guests need six seats if both guides ride. A group of two without a guide needs two.
+2. **Blasto Spec records the answer.** Save a plain-language rule with [examples a computer can check](spec/website/tour.blastospec). Three guests and one guide need four seats. Four guests need six seats if both guides ride. A group of two without a guide needs two.
 3. **Blasto runs the code.** Use a familiar TypeScript-style language to build a fast app. It compiles through safe Rust to native code or WebAssembly and can run offline without a model or API key. [See the targets.](#one-codebase-optimized-for-each-target)
 
 **Why keep the rule separately?** A year later, someone rewrites the app and counts paid tickets again. Their tests use only guests traveling alone. Everything passes. Run your saved examples and you see the problem immediately. The app booked three seats for four riders.

@@ -5,8 +5,8 @@ import restaurant from "./vibe-steakhouse.json" with { type: "json" };
 import shop from "./vibe-shop.json" with { type: "json" };
 import restaurantA from "./vibe-steakhouse-replies.json" with { type: "json" };
 import shopA from "./vibe-shop-replies.json" with { type: "json" };
-import builds from "../website/spec/growth-build.json" with { type: "json" };
-import prices from "../spec/shop.json" with { type: "json" };
+import builds from "../website/spec/growth-build.blastospec" with { type: "json" };
+import prices from "../spec/shop.blastospec" with { type: "json" };
 import buildReport from "./restaurant/blasto-native-build.json" with { type: "json" };
 import priceReport from "../spec/results.json" with { type: "json" };
 

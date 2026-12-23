@@ -51,11 +51,11 @@ def main():
     if native:
         checkers["native"] = [Path(native).resolve(), "spec", "check"]
 
-    room = json.loads((HERE / "room.json").read_bytes())
+    room = json.loads((HERE / "room.blastospec").read_bytes())
     draft = json.loads((HERE / "room-proposal.json").read_bytes())
     SCRATCH.mkdir(exist_ok=True)
     with TemporaryDirectory(dir=SCRATCH, prefix="job_082-") as tmp:
-        spec_file = Path(tmp) / "room.json"
+        spec_file = Path(tmp) / "room.blastospec"
         proposal_file = Path(tmp) / "proposal.json"
         for size, spec_size, draft_size, error in CASES:
             scenario = "full-".ljust(size, "s")

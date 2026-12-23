@@ -28,7 +28,7 @@ assert.deepEqual(alternative, [{
 
 // The new case has a different ID and reversed input keys. Rebuild coverage
 // from the candidate's cases and keep every pause still outside that coverage.
-const { examples, ...brief } = sample("../spec/shop.json");
+const { examples, ...brief } = sample("../spec/shop.blastospec");
 assert.deepEqual(brief, context);
 const cases = examples.map(({ id, inputs }) => ({ id, inputs }));
 assert.deepEqual(original.covered, cases);

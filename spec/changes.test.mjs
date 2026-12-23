@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { describeChanges } from "./changes.mjs";
-import room from "./room.json" with { type: "json" };
-import shop from "./shop.json" with { type: "json" };
+import room from "./room.blastospec" with { type: "json" };
+import shop from "./shop.blastospec" with { type: "json" };
 
 test("review shows old and new examples without repeating free-form text", () => {
   const edit = structuredClone(room);

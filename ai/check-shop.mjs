@@ -23,7 +23,7 @@ export function checkShop() {
     return file;
   }
   try {
-    const base = "spec/shop.json";
+    const base = "spec/shop.blastospec";
     const before = readFileSync(join(cwd, base));
     const original = JSON.parse(before);
     const draft = json(0, "ai/define.mjs", "ai/context.json", "ai/shop-addition.json", "--extend", base);

@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 
 
 SPEC = Path(__file__).resolve().parent
-BASE = SPEC / "catalog.json"
+BASE = SPEC / "catalog.blastospec"
 
 
 def main():
@@ -36,7 +36,7 @@ def main():
     scratch = SPEC.parent / ".scratch"
     scratch.mkdir(exist_ok=True)
     with TemporaryDirectory(dir=scratch, prefix="spec-045-") as directory:
-        copy = Path(directory) / "catalog.json"
+        copy = Path(directory) / "catalog.blastospec"
         copy.write_text(json.dumps(catalog), encoding="utf-8")
 
         def check(label, proposal, code, expected, *options):

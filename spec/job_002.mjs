@@ -7,8 +7,8 @@ import { checkWorkflow, validateWorkflow } from "./workflows.mjs";
 function crossCheck() {
   const args = process.argv.slice(2);
   assert(args.length === 0 || args.length === 2, "Supply both target and report, or neither.");
-  const room = readJson(new URL("./room.json", import.meta.url));
-  const flow = readJson(new URL("./class-flow.json", import.meta.url));
+  const room = readJson(new URL("./room.blastospec", import.meta.url));
+  const flow = readJson(new URL("./class-flow.blastospec", import.meta.url));
   assert.deepEqual([room.version, room.operation, room.revision], [1, "room.seats.v1", 1]);
   assert.deepEqual([flow.version, flow.operation, flow.revision], [4, "room.check-in.v1", 1]);
   const cases = validateWorkflow(flow);

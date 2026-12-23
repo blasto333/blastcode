@@ -14,7 +14,7 @@ def measure(plan):
 
 
 def main():
-    cart = json.loads(Path(__file__).with_name("cart-flow.json").read_bytes())
+    cart = json.loads(Path(__file__).with_name("cart-flow.blastospec").read_bytes())
     fields = ("version", "operation", "revision", "state", "actions", "output")
     interface = {key: cart[key] for key in fields}
     empty = {"price": 1000, "quantity": 0}

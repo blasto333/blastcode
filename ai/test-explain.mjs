@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const cli = fileURLToPath(new URL("explain.mjs", import.meta.url));
 const fixture = name => JSON.parse(readFileSync(new URL(name + ".json", import.meta.url)));
-const sample = name => fixture("../spec/" + name);
+const sample = name => JSON.parse(readFileSync(new URL("../spec/" + name + ".blastospec", import.meta.url)));
 const secret = "PRIVATE_OWNER_NOTE";
 const cwd = mkdtempSync(join(tmpdir(), "blasto-explain-"));
 
