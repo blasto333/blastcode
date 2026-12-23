@@ -37,12 +37,40 @@ def require(ok, reason):
         raise QueueError(reason)
 
 
+WAVE2 = CATALOG.with_name("tasks-wave2.json")
+
+
+def checked_rows(path):
+    rows = json.loads(path.read_text(encoding="utf-8"))
+    require(len(rows) == 100, "Invalid task list")
+    require(all(isinstance(row, list) and len(row) == 2 and row[0] in SCOPES
+                and isinstance(row[1], str) and row[1].isprintable() and 55 <= len(row[1]) <= 215
+                for row in rows), "Invalid task")
+    return rows
+
+
 def catalog(count):
-    rows = json.loads(CATALOG.read_text(encoding="utf-8"))
-    require(count in (50, 100) and len(rows) == 100 and len({text for _, text in rows}) == 100, "Invalid task list")
-    require(all(k in SCOPES and text.isprintable() and 55 <= len(text) <= 215
-                for k, text in rows), "Invalid task")
+    rows = checked_rows(CATALOG)
+    require(count in (50, 100) and len({text for _, text in rows}) == 100, "Invalid task list")
     return {f"{k}-{i:03}": task for i, (k, task) in enumerate(rows[:count], 1)}
+
+
+def wave2():
+    """Second wave: 100 more tasks numbered 101 to 200, so job files never reuse wave 1 names."""
+    if not WAVE2.exists():
+        return {}
+    rows = checked_rows(WAVE2)
+    first = json.loads(CATALOG.read_text(encoding="utf-8"))
+    texts = [text for _, text in first] + [text for _, text in rows]
+    require(len(set(texts)) == len(texts), "Repeated task")
+    return {f"{k}-{i:03}": task for i, (k, task) in enumerate(rows, 101)}
+
+
+def known_catalogs():
+    """A saved queue holds wave 1 alone, or wave 1 followed by wave 2."""
+    full = catalog(100)
+    extra = wave2()
+    return [full, {**full, **extra}] if extra else [full]
 
 
 def stream(key):
@@ -437,7 +465,11 @@ def run(opts, tasks):
         require(not manifest.is_symlink(), "Invalid manifest")
         fresh = not manifest.exists()
         if not fresh:
-            require(json.loads(manifest.read_text()) == expected,
+            saved = json.loads(manifest.read_text())
+            if saved != expected and opts.count == 100 and saved == dict(base=sha, tasks=known_catalogs()[-1]):
+                # Wave 2 was appended to this queue. Keep every finished wave 1 job as it is.
+                tasks = expected["tasks"] = saved["tasks"]
+            require(saved == expected,
                     "Queue or base changed. Review past results before planning a new batch.")
         else:
             require(set(state.iterdir()) == {state / "lock"}, "Use a new state directory")
@@ -479,7 +511,8 @@ def main():
         return 0
     if opts.action == "status":
         manifest = json.loads((opts.state / "queue.json").read_text())
-        require(manifest["tasks"] == catalog(len(manifest["tasks"])), "Invalid queue file")
+        require(manifest["tasks"] in known_catalogs()
+                or manifest["tasks"] == catalog(len(manifest["tasks"])), "Invalid queue file")
         print("Base", manifest["base"])
         print("Local limits", read_caps(opts.state))
         describe(opts.state, manifest["tasks"])
