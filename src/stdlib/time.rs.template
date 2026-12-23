@@ -1,0 +1,87 @@
+// Check every date here so native programs and Workers follow one set of
+// rules. JavaScript alone would read February 30 as March 2.
+const BLASTO_TIME_ISO: &str = "write the time as 2026-12-23T09:30:00Z or the date as 2026-12-23";
+
+fn blasto_time_now_iso() -> Result<String, String> {
+    blasto_time_transport("nowIso", 0, "")
+}
+
+fn blasto_time_now_unix_ms() -> Result<String, String> {
+    blasto_time_transport("nowUnixMs", 0, "")
+}
+
+fn blasto_time_format_utc(unix_ms: String, pattern: String) -> Result<String, String> {
+    // The first moment of year 0 and the last one of year 9999.
+    let ms = unix_ms
+        .parse::<i64>()
+        .ok()
+        .filter(|ms| (-62_167_219_200_000..=253_402_300_799_999).contains(ms))
+        .ok_or("use a whole number of milliseconds from the years 0 to 9999")?;
+    if !blasto_time_pattern(&pattern) {
+        return Err("use only %Y %m %d %H %M %S %a %A %b %B and %% in the pattern".into());
+    }
+    blasto_time_transport("formatUtc", ms, &pattern)
+}
+
+fn blasto_time_parse_iso(iso_text: String) -> Result<String, String> {
+    let time = blasto_time_iso(&iso_text).ok_or(BLASTO_TIME_ISO)?;
+    blasto_time_transport("parseIso", 0, &time)
+}
+
+fn blasto_time_sleep_ms(ms: u32) -> Result<String, String> {
+    blasto_time_transport("sleepMs", i64::from(ms), "")
+}
+
+fn blasto_time_pattern(pattern: &str) -> bool {
+    let mut chars = pattern.chars();
+    while let Some(c) = chars.next() {
+        let unknown = |code: char| !"YmdHMSaAbB%".contains(code);
+        if c == '\0' || (c == '%' && chars.next().is_none_or(unknown)) {
+            return false;
+        }
+    }
+    pattern.len() <= 1024
+}
+
+// Return the complete time if every part is in range. A date alone means
+// midnight in UTC.
+fn blasto_time_iso(text: &str) -> Option<String> {
+    let midnight = if text.len() == 10 { "T00:00:00Z" } else { "" };
+    let time = format!("{text}{midnight}");
+    let bytes = time.as_bytes();
+    let number = |start: usize, length: usize| {
+        let digits = bytes.get(start..start + length)?;
+        let value = |total: u32, digit: &u8| total * 10 + u32::from(digit - b'0');
+        let valid = digits.iter().all(u8::is_ascii_digit);
+        valid.then(|| digits.iter().fold(0, value))
+    };
+    let marks = [(4, b'-'), (7, b'-'), (10, b'T'), (13, b':'), (16, b':')];
+    if marks.iter().any(|(at, mark)| bytes.get(*at) != Some(mark)) {
+        return None;
+    }
+    let (year, month, day) = (number(0, 4)?, number(5, 2)?, number(8, 2)?);
+    let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+    let days = match month {
+        2 if leap => 29,
+        2 => 28,
+        4 | 6 | 9 | 11 => 30,
+        1..=12 => 31,
+        _ => return None,
+    };
+    let clock = number(11, 2)? < 24 && number(14, 2)? < 60 && number(17, 2)? < 60;
+    let mut zone = 19;
+    if bytes.get(zone) == Some(&b'.') {
+        let digits = bytes[20..].iter().take_while(|b| b.is_ascii_digit());
+        let digits = digits.count();
+        if !(1..=9).contains(&digits) {
+            return None;
+        }
+        zone += 1 + digits;
+    }
+    let offset = match bytes.get(zone..)? {
+        [b'Z'] => true,
+        [b'+' | b'-', _, _, b':', _, _] => number(zone + 1, 2)? < 24 && number(zone + 4, 2)? < 60,
+        _ => false,
+    };
+    ((1..=days).contains(&day) && clock && offset).then_some(time)
+}

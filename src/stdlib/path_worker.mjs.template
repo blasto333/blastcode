@@ -1,0 +1,27 @@
+// Follow the same rules as std::path on Linux, where / separates folders.
+async function host_path({ action, path, child }) {
+  if (action === 'join') {
+    if (child.startsWith('/')) return '=' + child
+    return '=' + path + (path && !path.endsWith('/') ? '/' : '') + child
+  }
+  const root = path.startsWith('/') ? '/' : ''
+  // Only a dot at the very start of a path is kept.
+  const parts = path.split('/').filter((part, i) => part && (part !== '.' || i === 0))
+  if (action === 'dirname') return '=' + (root + parts.slice(0, -1).join('/') || '.')
+  if (action === 'normalize') {
+    const clean = []
+    for (const part of parts) {
+      if (part === '.') continue
+      if (part !== '..') clean.push(part)
+      else if (clean.length && clean.at(-1) !== '..') clean.pop()
+      else if (!root) clean.push(part)
+    }
+    return '=' + (root + clean.join('/') || '.')
+  }
+  const last = parts.at(-1) ?? ''
+  const name = last === '.' || last === '..' ? '' : last
+  if (action === 'basename') return '=' + name
+  // A name such as .env has no extension.
+  const dot = name.lastIndexOf('.')
+  return '=' + (dot > 0 ? name.slice(dot + 1) : '')
+}

@@ -1,0 +1,33 @@
+// Read one value with JSON.parse. The Rust side has checked the pointer.
+async function host_json({ action, json, pointer, reasons }) {
+  const [invalid, missing, large] = reasons
+  let value
+  try {
+    value = JSON.parse(json)
+  } catch {
+    return action === 'validate' ? '=false' : '!' + invalid
+  }
+  if (action === 'validate') return '=true'
+  for (const part of pointer.split('/').slice(1)) {
+    const key = part.replaceAll('~1', '/').replaceAll('~0', '~')
+    const holds = Array.isArray(value)
+      ? /^(?:0|[1-9][0-9]*)$/.test(key)
+      : typeof value === 'object' && value !== null
+    if (!holds || !Object.hasOwn(value, key)) return '!' + missing
+    value = value[key]
+  }
+  if (typeof value === 'string') {
+    return value.includes('\0') ? '!the value is not plain text' : '=' + value
+  }
+  // JavaScript has already rounded a number this large.
+  let rounded = false
+  try {
+    const text = JSON.stringify(value, (_, item) => {
+      rounded ||= typeof item === 'number' && Math.abs(item) > Number.MAX_SAFE_INTEGER
+      return item
+    })
+    return rounded ? '!' + large : '=' + text
+  } catch {
+    return '!' + invalid
+  }
+}

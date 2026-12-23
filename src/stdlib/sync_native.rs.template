@@ -1,0 +1,55 @@
+// Every thread of the program shares this one store.
+static BLASTO_SYNC: std::sync::Mutex<std::collections::BTreeMap<String, String>> =
+    std::sync::Mutex::new(std::collections::BTreeMap::new());
+
+fn blasto_sync_transport(name: String, call: BlastoSyncCall) -> Result<String, String> {
+    // Hold the lock for the whole change, so no other thread can step in
+    // between the read and the write. Each change is a single insert or
+    // remove, so the store stays usable even if a thread panicked here.
+    let mut values = BLASTO_SYNC
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    blasto_sync_change(&mut values, name, call)
+}
+
+fn blasto_sync_change(
+    values: &mut std::collections::BTreeMap<String, String>,
+    name: String,
+    call: BlastoSyncCall,
+) -> Result<String, String> {
+    let adds = !matches!(
+        call,
+        BlastoSyncCall::Get | BlastoSyncCall::Has | BlastoSyncCall::Remove
+    );
+    if adds && values.len() >= BLASTO_SYNC_NAMES && !values.contains_key(&name) {
+        return Err("the store already has 10000 names".into());
+    }
+    match call {
+        BlastoSyncCall::Get => {
+            let value = values.get(&name).cloned();
+            value.ok_or_else(|| BLASTO_SYNC_MISSING.into())
+        }
+        BlastoSyncCall::Has => Ok(values.contains_key(&name).to_string()),
+        BlastoSyncCall::Remove => {
+            values.remove(&name);
+            Ok("OK".into())
+        }
+        BlastoSyncCall::Set(value) => {
+            values.insert(name, value);
+            Ok("OK".into())
+        }
+        BlastoSyncCall::Swap(value) => Ok(values.insert(name, value).unwrap_or_default()),
+        BlastoSyncCall::Add(amount) => {
+            // A name without a value counts from zero.
+            let old = match values.get(&name) {
+                Some(value) => value
+                    .parse::<i64>()
+                    .map_err(|_| "the value is not a whole number")?,
+                None => 0,
+            };
+            let new = old.checked_add(amount).ok_or("the total is too large")?;
+            values.insert(name, new.to_string());
+            Ok(new.to_string())
+        }
+    }
+}
