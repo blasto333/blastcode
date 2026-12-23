@@ -1,0 +1,90 @@
+// Use an R2 bucket, a KV namespace or the Cloudflare API. A reply starts with
+// "=" for text or "!" for a reason. Reasons never repeat a key, a path, a value,
+// a token or a Cloudflare message.
+const cloudflareMaxBytes = 1024 * 1024
+
+function cloudflareText(bytes) {
+  if (bytes.byteLength > cloudflareMaxBytes) return '!the reply exceeds 1 MiB'
+  try {
+    const text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes)
+    return text.includes('\0') ? '!the reply is not UTF-8 text' : '=' + text
+  } catch {
+    return '!the reply is not UTF-8 text'
+  }
+}
+
+async function cloudflareR2({ action, target, body, binding }, env) {
+  const bucket = env?.[binding]
+  if (typeof bucket?.createMultipartUpload !== 'function') return `!missing R2 binding ${binding}`
+  if (action === 'r2Put') {
+    await bucket.put(target, body, { httpMetadata: { contentType: 'text/plain; charset=utf-8' } })
+    return '=OK'
+  }
+  if (action === 'r2Delete') {
+    await bucket.delete(target)
+    return '=OK'
+  }
+  const object = await bucket.get(target)
+  if (object === null) return '!no object is saved under this key'
+  if (object.size > cloudflareMaxBytes) {
+    await object.body.cancel()
+    return '!the reply exceeds 1 MiB'
+  }
+  return cloudflareText(await object.arrayBuffer())
+}
+
+async function cloudflareKv({ action, target, body, binding }, env) {
+  const store = env?.[binding]
+  if (typeof store?.getWithMetadata !== 'function') return `!missing KV binding ${binding}`
+  if (action === 'kvPut') {
+    await store.put(target, body)
+    return '=OK'
+  }
+  if (action === 'kvDelete') {
+    await store.delete(target)
+    return '=OK'
+  }
+  const bytes = await store.get(target, 'arrayBuffer')
+  return bytes === null ? '!no value is saved for this key' : cloudflareText(bytes)
+}
+
+async function cloudflareApi({ action, target, body, token }, env) {
+  const secret = env?.[token]
+  if (typeof secret !== 'string' || !secret) return `!missing environment variable ${token}`
+  if (!/^[\t -~]*$/.test(secret)) return `!environment variable ${token} is not a valid header value`
+  const headers = new Headers({ Authorization: `Bearer ${secret}`, 'User-Agent': 'blasto' })
+  if (body) headers.set('Content-Type', 'application/json')
+  const response = await fetch(`https://api.cloudflare.com/client/v4${target}`, {
+    method: action === 'apiPost' ? 'POST' : 'GET',
+    headers,
+    body: body || undefined,
+    // A redirect could carry the token to another site.
+    redirect: 'manual',
+    signal: AbortSignal.timeout(30000),
+  })
+  if (!response.ok) {
+    await response.body?.cancel()
+    return `!HTTP ${response.status}`
+  }
+  const chunks = []
+  let size = 0
+  for await (const chunk of response.body ?? []) {
+    size += chunk.byteLength
+    // Stop early, so a huge reply cannot fill the memory.
+    if (size > cloudflareMaxBytes) return '!the reply exceeds 1 MiB'
+    chunks.push(chunk)
+  }
+  return size ? cloudflareText(await new Blob(chunks).arrayBuffer()) : '=OK'
+}
+
+async function host_cloudflare(request, env) {
+  try {
+    if (request.action.startsWith('r2')) return await cloudflareR2(request, env)
+    if (request.action.startsWith('kv')) return await cloudflareKv(request, env)
+    return await cloudflareApi(request, env)
+  } catch (error) {
+    return error?.name === 'TimeoutError'
+      ? '!Cloudflare took too long to answer'
+      : '!the Cloudflare call failed'
+  }
+}

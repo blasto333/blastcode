@@ -1,0 +1,8 @@
+azure_core = { version = "=1.1.0", default-features = false, features = ["reqwest", "reqwest_gzip", "tokio", "xml"] }
+azure_identity = { version = "=1.0.0", default-features = false, features = ["tokio"] }
+azure_storage_blob = { version = "=1.1.0", default-features = false, features = ["tokio"] }
+azure_storage_queue = { version = "=1.1.0", default-features = false }
+azure_security_keyvault_secrets = { version = "=1.0.1", default-features = false }
+azure-reqwest = { package = "reqwest", version = "0.13.2", default-features = false, features = ["rustls-no-provider"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+tokio = { version = "1", features = ["rt-multi-thread", "net", "time", "sync"] }

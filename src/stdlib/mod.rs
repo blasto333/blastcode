@@ -9,8 +9,11 @@ use crate::{interop, Options};
 use std::path::PathBuf;
 
 mod aws;
+mod azure;
+mod cloudflare;
 mod compress;
 mod crypto;
+mod digitalocean;
 mod env;
 mod fs;
 mod gcp;
@@ -36,6 +39,9 @@ static MODULES: &[&Module] = &[
     &memcached::MODULE,
     &aws::MODULE,
     &gcp::MODULE,
+    &azure::MODULE,
+    &digitalocean::MODULE,
+    &cloudflare::MODULE,
     &fs::MODULE,
     &path::MODULE,
     &env::MODULE,
@@ -114,6 +120,8 @@ pub(crate) struct OptionField {
 pub(crate) enum OptionKind {
     /// The name of an environment variable that holds a secret.
     Env,
+    /// The same, for an option that only the named functions accept.
+    EnvFor(&'static [&'static str]),
     /// Like `Env`, for functions that cannot work without a key. A call to one
     /// of them must set it. Other functions reject it.
     KeyEnv { only: &'static [&'static str] },
@@ -123,6 +131,8 @@ pub(crate) enum OptionKind {
     HeadersEnv,
     /// A fixed, public name such as a binding. It can never hold an address.
     Name { dash: bool },
+    /// The name of a binding that only the named functions accept.
+    BindingFor(&'static [&'static str]),
     /// A whole number of seconds. Only the named function accepts it.
     Seconds { only: &'static str },
 }
@@ -163,6 +173,17 @@ impl Module {
             _ => false,
         };
         options.find(needed).map(|option| option.name)
+    }
+}
+
+impl OptionKind {
+    /// The functions that accept this option. Empty when all of them do.
+    pub fn only(&self) -> &[&'static str] {
+        match self {
+            Self::EnvFor(names) | Self::BindingFor(names) | Self::KeyEnv { only: names } => names,
+            Self::Seconds { only } => std::slice::from_ref(only),
+            Self::Env | Self::Headers | Self::HeadersEnv | Self::Name { .. } => &[],
+        }
     }
 }
 
@@ -431,6 +452,12 @@ function main(): void { console.log(page()); }"#;
             "google-cloud-storage",
             "google-cloud-pubsub",
             "google-cloud-secretmanager-v1",
+            "azure_core",
+            "azure_identity",
+            "azure_storage_blob",
+            "azure_storage_queue",
+            "azure_security_keyvault_secrets",
+            "azure-reqwest",
         ];
         let core = ["chrono", "regex", "url", "flate2", "base64"];
         let crypto = [
@@ -574,6 +601,56 @@ function main(): void {}"#;
     }
 
     #[test]
+    fn three_more_clouds_fit_in_one_server() {
+        let source = r#"import { blobGet } from "blasto:azure";
+import { spacesGet } from "blasto:digitalocean";
+import { kvGet } from "blasto:cloudflare";
+@GET("/menu") function menu(): string {
+    const saved = kvGet("menu") ?? "Tea";
+    const first = blobGet("cafe-menu", "today.txt") ?? saved;
+    return spacesGet("cafe-menu", "today.txt") ?? first;
+}
+function main(): void {}"#;
+        let mut code = translate(source, Mode::Server);
+        let worker = std::iter::once("--emit=worker".to_string());
+        let opt = Options::parse("build", worker).unwrap();
+        // The Cloudflare call on line 5 can run there. The next one cannot.
+        let error = check_target(&code, &opt).unwrap_err();
+        assert_eq!(error.line(), Some(6));
+        assert_eq!(
+            error.message(),
+            "`blasto:azure` does not support Cloudflare Workers. \
+             Use a native program or a native server"
+        );
+        let modules = link(&mut code, Host::Server);
+        assert_eq!(modules.len(), 3);
+        assert!(!code.rust.contains("network is off"));
+        assert!(!code.rust.contains("__BLASTO"));
+        assert_eq!(code.rust.matches("from_secs(4)").count(), 3);
+        assert_eq!(code.lines.len(), code.rust.lines().count());
+
+        // Every SDK stays at a version that builds with Rust 1.88.
+        let text = manifest(MANIFEST, &modules);
+        for line in text.lines() {
+            if line.starts_with("aws-") || line.starts_with("azure_") {
+                assert!(line.contains("version = \"="), "{line}");
+            }
+        }
+    }
+
+    #[test]
+    fn modules_that_share_a_crate_ask_for_the_same_version() {
+        let mut seen: Vec<(&str, &str)> = Vec::new();
+        for line in MODULES.iter().flat_map(|module| module.crates.lines()) {
+            let (name, rest) = line.split_once(" = ").unwrap();
+            if let Some((_, other)) = seen.iter().find(|(other, _)| *other == name) {
+                assert_eq!(*other, rest, "{name}");
+            }
+            seen.push((name, rest));
+        }
+    }
+
+    #[test]
     fn a_file_module_works_in_native_builds_only() {
         let source = r#"import { readText } from "blasto:fs";
 import { basename } from "blasto:path";
@@ -690,12 +767,8 @@ function main(): void {}"#;
             }
             assert_eq!(module.options.is_empty(), module.options_type.is_empty());
             for option in module.options {
-                match option.kind {
-                    OptionKind::Seconds { only } => assert!(module.function(only).is_some()),
-                    OptionKind::KeyEnv { only } => {
-                        assert!(only.iter().all(|name| module.function(name).is_some()));
-                    }
-                    _ => {}
+                for name in option.kind.only() {
+                    assert!(module.function(name).is_some());
                 }
             }
         }

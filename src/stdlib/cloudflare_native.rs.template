@@ -1,0 +1,252 @@
+// The clients run on their own small runtime. Each call waits on its own
+// thread, away from the server's Tokio threads.
+fn blasto_cloudflare_transport(request: BlastoCloudflareRequest) -> Result<String, String> {
+    std::thread::spawn(move || blasto_cloudflare_exchange(request))
+        .join()
+        .unwrap_or_else(|_| Err("the Cloudflare call failed".into()))
+}
+
+fn blasto_cloudflare_runtime() -> Option<&'static tokio::runtime::Runtime> {
+    static RUNTIME: std::sync::OnceLock<Option<tokio::runtime::Runtime>> =
+        std::sync::OnceLock::new();
+    RUNTIME
+        .get_or_init(|| {
+            tokio::runtime::Builder::new_multi_thread()
+                .worker_threads(1)
+                .enable_all()
+                .build()
+                .ok()
+        })
+        .as_ref()
+}
+
+fn blasto_cloudflare_exchange(request: BlastoCloudflareRequest) -> Result<String, String> {
+    let runtime = blasto_cloudflare_runtime().ok_or("could not start the Cloudflare client")?;
+    let limit = std::time::Duration::from_secs(__BLASTO_SECONDS__);
+    let call = async {
+        if request.action.starts_with("r2") {
+            blasto_cloudflare_run(request).await
+        } else {
+            blasto_cloudflare_call(request).await
+        }
+    };
+    runtime
+        .block_on(async { tokio::time::timeout(limit, call).await })
+        .unwrap_or_else(|_| Err("Cloudflare took too long to answer".into()))
+}
+
+fn blasto_cloudflare_env(key: &str) -> Result<String, String> {
+    std::env::var(key)
+        .ok()
+        .filter(|value| !value.is_empty())
+        .ok_or_else(|| format!("missing environment variable {key}"))
+}
+
+fn blasto_cloudflare_env_id(key: &str) -> Result<String, String> {
+    let id = blasto_cloudflare_env(key)?;
+    if !blasto_cloudflare_id(&id) {
+        return Err(format!(
+            "environment variable {key} must hold an ID of 32 letters and digits"
+        ));
+    }
+    Ok(id)
+}
+
+// R2 accepts S3 calls. Read only the Cloudflare variables. The settings of an
+// AWS account on the same computer must not change where a request goes.
+fn blasto_cloudflare_client(key: &'static str) -> Result<aws_sdk_s3::Client, String> {
+    use aws_sdk_s3::config::{
+        BehaviorVersion, Credentials, Region, RequestChecksumCalculation,
+        ResponseChecksumValidation,
+    };
+    use aws_smithy_http_client::tls::{rustls_provider::CryptoMode, Provider};
+
+    // A saved client keeps its connections.
+    static CLIENTS: std::sync::Mutex<Vec<(&'static str, aws_sdk_s3::Client)>> =
+        std::sync::Mutex::new(Vec::new());
+    let saved = CLIENTS.lock().ok().and_then(|clients| {
+        let mut clients = clients.iter();
+        clients
+            .find(|(name, _)| *name == key)
+            .map(|(_, client)| client.clone())
+    });
+    if let Some(client) = saved {
+        return Ok(client);
+    }
+    let account = blasto_cloudflare_env_id(key)?;
+    let id = blasto_cloudflare_env("R2_ACCESS_KEY_ID")?;
+    let secret = blasto_cloudflare_env("R2_SECRET_ACCESS_KEY")?;
+    let http = aws_smithy_http_client::Builder::new()
+        .tls_provider(Provider::Rustls(CryptoMode::Ring))
+        .build_https();
+    let config = aws_sdk_s3::Config::builder()
+        .behavior_version(BehaviorVersion::latest())
+        .http_client(http)
+        .endpoint_url(format!("https://{account}.r2.cloudflarestorage.com"))
+        .force_path_style(true)
+        // R2 has no regions. The SDK still needs a name to sign with.
+        .region(Region::new("auto"))
+        .credentials_provider(Credentials::new(id, secret, None, None, "blasto"))
+        // R2 does not need the extra checksums that newer SDKs add by default.
+        .request_checksum_calculation(RequestChecksumCalculation::WhenRequired)
+        .response_checksum_validation(ResponseChecksumValidation::WhenRequired)
+        .build();
+    let client = aws_sdk_s3::Client::from_conf(config);
+    if let Ok(mut clients) = CLIENTS.lock() {
+        clients.push((key, client.clone()));
+    }
+    Ok(client)
+}
+
+async fn blasto_cloudflare_run(request: BlastoCloudflareRequest) -> Result<String, String> {
+    let key = request.store_env;
+    let bucket = blasto_cloudflare_env(key)?;
+    if !blasto_cloudflare_bucket(&bucket) {
+        return Err(format!(
+            "environment variable {key} must hold the name of a bucket"
+        ));
+    }
+    let client = blasto_cloudflare_client(request.account_id_env)?;
+    match request.action {
+        "r2Put" => {
+            client
+                .put_object()
+                .bucket(bucket)
+                .key(request.target)
+                .content_type("text/plain; charset=utf-8")
+                .body(request.body.into_bytes().into())
+                .send()
+                .await
+                .map_err(blasto_cloudflare_reason)?;
+            Ok("OK".into())
+        }
+        "r2Delete" => {
+            client
+                .delete_object()
+                .bucket(bucket)
+                .key(request.target)
+                .send()
+                .await
+                .map_err(blasto_cloudflare_reason)?;
+            Ok("OK".into())
+        }
+        _ => {
+            let mut object = client
+                .get_object()
+                .bucket(bucket)
+                .key(request.target)
+                .send()
+                .await
+                .map_err(blasto_cloudflare_reason)?;
+            let mut bytes = Vec::new();
+            while let Some(part) = object.body.next().await {
+                let part = part.map_err(|_| "could not read the whole object")?;
+                bytes.extend_from_slice(&part);
+                // Stop early, so a huge object cannot fill the memory.
+                if bytes.len() > BLASTO_CLOUDFLARE_LIMIT {
+                    break;
+                }
+            }
+            blasto_cloudflare_text(bytes)
+        }
+    }
+}
+
+// Never print the error itself. It can contain a name, a value or a key ID.
+fn blasto_cloudflare_reason<E>(error: aws_sdk_s3::error::SdkError<E>) -> String
+where
+    E: aws_sdk_s3::error::ProvideErrorMetadata,
+{
+    use aws_sdk_s3::error::SdkError;
+
+    let reason = match &error {
+        SdkError::ServiceError(problem) => return blasto_cloudflare_code(problem.err().code()),
+        SdkError::TimeoutError(_) => "Cloudflare took too long to answer",
+        SdkError::DispatchFailure(_) => "could not connect to Cloudflare",
+        _ => "the Cloudflare call failed",
+    };
+    reason.into()
+}
+
+fn blasto_cloudflare_http() -> Option<&'static reqwest::Client> {
+    static CLIENT: std::sync::OnceLock<Option<reqwest::Client>> = std::sync::OnceLock::new();
+    CLIENT
+        .get_or_init(|| {
+            // A redirect could carry the token to another site.
+            reqwest::Client::builder()
+                .redirect(reqwest::redirect::Policy::none())
+                .build()
+                .ok()
+        })
+        .as_ref()
+}
+
+async fn blasto_cloudflare_call(request: BlastoCloudflareRequest) -> Result<String, String> {
+    let key = request.token_env;
+    let token = blasto_cloudflare_env(key)?;
+    let mut token = reqwest::header::HeaderValue::from_str(&format!("Bearer {token}"))
+        .map_err(|_| format!("environment variable {key} is not a valid header value"))?;
+    token.set_sensitive(true);
+    let method = match request.action {
+        "apiPost" => reqwest::Method::POST,
+        "kvPut" => reqwest::Method::PUT,
+        "kvDelete" => reqwest::Method::DELETE,
+        _ => reqwest::Method::GET,
+    };
+    let client = blasto_cloudflare_http().ok_or("could not start the Cloudflare client")?;
+    let kv = request.action.starts_with("kv");
+    let path = if kv {
+        let account = blasto_cloudflare_env_id(request.account_id_env)?;
+        let namespace = blasto_cloudflare_env_id(request.store_env)?;
+        let name = blasto_cloudflare_escape(&request.target);
+        format!("/accounts/{account}/storage/kv/namespaces/{namespace}/values/{name}")
+    } else {
+        request.target
+    };
+    let url = format!("https://api.cloudflare.com/client/v4{path}");
+    let mut call = client
+        .request(method, url)
+        .header("Authorization", token)
+        .header("User-Agent", "blasto");
+    if matches!(request.action, "apiPost" | "kvPut") {
+        let kind = if kv {
+            "application/octet-stream"
+        } else {
+            "application/json"
+        };
+        call = call.header("Content-Type", kind).body(request.body);
+    }
+    // The error itself can contain the full address.
+    let mut reply = call
+        .send()
+        .await
+        .map_err(|_| "could not connect to Cloudflare")?;
+    let status = reply.status();
+    if !status.is_success() {
+        return Err(blasto_cloudflare_status(
+            request.action,
+            status.as_u16(),
+        ));
+    }
+    // The reply to a KV change only repeats that it worked.
+    if matches!(request.action, "kvPut" | "kvDelete") {
+        return Ok("OK".into());
+    }
+    let mut bytes = Vec::new();
+    while let Some(part) = reply
+        .chunk()
+        .await
+        .map_err(|_| "could not read the whole reply")?
+    {
+        bytes.extend_from_slice(&part);
+        // Stop early, so a huge reply cannot fill the memory.
+        if bytes.len() > BLASTO_CLOUDFLARE_LIMIT {
+            break;
+        }
+    }
+    // An empty value in KV is still a value.
+    if bytes.is_empty() && !kv {
+        return Ok("OK".into());
+    }
+    blasto_cloudflare_text(bytes)
+}

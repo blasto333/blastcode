@@ -130,7 +130,7 @@ Every input is a string. Every function returns a `string` and accepts options i
 ## Limits
 
 - Files and messages hold UTF-8 text up to 1 MiB. `storagePut` marks the file as plain text.
-- `blasto:aws` also has a `getSecret`. Import each one in its own file.
+- `blasto:aws` and `blasto:azure` also have a `getSecret`. Import each one in its own file.
 - A call stops after 30 seconds in a native program and after 4 seconds in a native server. Finding your sign-in counts too.
 - Google's libraries can try again after a short network problem. A call that ran out of time may still have changed something.
 

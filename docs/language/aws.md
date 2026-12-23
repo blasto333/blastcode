@@ -105,7 +105,7 @@ Use this module in a native program or a native server. It does not run on Cloud
 Blasto does not sign AWS requests with code of its own. In a Worker, you have two other choices.
 
 - Put the AWS call in a small native server and call that server with [`blasto:http`](http.md#use-it-in-a-cloudflare-worker). Check who is asking before the server answers.
-- Keep the file in Cloudflare R2, which also stores files. Read it from the JavaScript part of your Worker with an [R2 binding](https://developers.cloudflare.com/r2/api/workers/workers-api-usage/). Blasto has no R2 function yet.
+- Keep the file in Cloudflare R2, which also stores files. Read it in your Worker with [`blasto:cloudflare`](cloudflare.md#save-a-file-in-r2).
 
 Browser, CGI, assembly and `--target` builds do not support these calls either. See [where modules work](stdlib.md#where-modules-work).
 
@@ -129,7 +129,7 @@ Every input is a string. Every function returns a `string` and accepts options i
 
 - Files and messages hold UTF-8 text up to 1 MiB. A queue can have a lower limit of its own. `s3Put` marks the file as plain text.
 - `getSecret` reads text secrets. It fails for a secret saved as bytes.
-- `blasto:gcp` also has a `getSecret`. Import each one in its own file.
+- `blasto:gcp` and `blasto:azure` also have a `getSecret`. Import each one in its own file.
 - A call stops after 30 seconds in a native program and after 4 seconds in a native server. Finding your sign-in counts too.
 - The AWS SDK can try again after a short network problem. A call that ran out of time may still have changed something.
 
