@@ -10,9 +10,11 @@ use std::fs;
 use std::path::PathBuf;
 
 mod http;
+mod mongodb;
+mod sql;
 
 pub(crate) const PREFIX: &str = "blasto:";
-static MODULES: &[&Module] = &[&http::MODULE];
+static MODULES: &[&Module] = &[&http::MODULE, &sql::MODULE, &mongodb::MODULE];
 
 /// Shared by every module: stop at the source line of an unhandled failure.
 pub(crate) const RUNTIME: &str = include_str!("runtime.rs.template");
@@ -58,6 +60,9 @@ pub(crate) struct Function {
 
 pub(crate) enum Input {
     Text(&'static str),
+    /// Text that a call can leave out, with the text used instead. List it
+    /// after the required inputs.
+    Optional(&'static str, &'static str),
     /// One fixed string from a list, checked at compile time.
     Choice(&'static str, &'static [&'static str]),
 }
@@ -76,14 +81,16 @@ pub(crate) enum OptionKind {
     Headers,
     /// Header names with environment variable names as values.
     HeadersEnv,
+    /// A fixed, public name such as a binding. It can never hold an address.
+    Name { dash: bool },
 }
 
 /// Modules called by a program. Tests never get one, so they stay offline.
 #[derive(Debug)]
 pub(crate) struct Usage {
     pub modules: Vec<&'static Module>,
-    /// First call, for target diagnostics.
-    pub at: (usize, usize),
+    /// First call to each module in the same order, for target diagnostics.
+    pub at: Vec<(usize, usize)>,
     /// Bytes and lines of generated Rust before the offline transport.
     pub transport: (usize, usize),
 }
@@ -110,7 +117,7 @@ impl Module {
 impl Input {
     pub fn name(&self) -> &'static str {
         match self {
-            Self::Text(name) | Self::Choice(name, _) => name,
+            Self::Text(name) | Self::Optional(name, _) | Self::Choice(name, _) => name,
         }
     }
 }
@@ -159,20 +166,18 @@ pub(crate) fn check_target(code: &Translation, opt: &Options) -> Result<(), Fail
     let unsupported = usage
         .modules
         .iter()
-        .find(|module| !matches!(opt.emit, Emit::Worker) || module.worker.is_none());
-    let Some(module) = unsupported else {
+        .zip(&usage.at)
+        .find(|(module, _)| !matches!(opt.emit, Emit::Worker) || module.worker.is_none());
+    let Some((module, &(line, column))) = unsupported else {
         return Ok(());
     };
-    let workers = if module.worker.is_some() {
-        " or a Cloudflare Worker"
+    let choices = if module.worker.is_some() {
+        "a native program, a native server or a Cloudflare Worker"
     } else {
-        ""
+        "a native program or a native server"
     };
-    let (line, column) = usage.at;
     let (path, line) = code.source_location(line);
-    let message = format!(
-        "`{module:?}` does not support {place}. Use a native program, a native server{workers}"
-    );
+    let message = format!("`{module:?}` does not support {place}. Use {choices}");
     let error = Failure::new("target", message)
         .at_line(line)
         .at_column(column);
@@ -214,7 +219,18 @@ pub(crate) fn link(code: &mut Translation, host: Host) -> Vec<&'static Module> {
 
 /// Add the crates used by these modules to a generated Cargo.toml.
 pub(crate) fn manifest(base: &str, modules: &[&Module]) -> String {
-    let crates: String = modules.iter().map(|module| module.crates).collect();
+    let name = |line: &str| line.split('=').next().unwrap_or_default().trim().to_owned();
+    let mut listed: Vec<_> = base.lines().map(name).collect();
+    let mut crates = String::new();
+    for line in modules.iter().flat_map(|module| module.crates.lines()) {
+        // Two modules, or a module and the server, can need the same crate.
+        // TOML allows each name once.
+        if !listed.contains(&name(line)) {
+            listed.push(name(line));
+            crates.push_str(line);
+            crates.push('\n');
+        }
+    }
     let needle = if base.contains("[dependencies]\r\n") {
         "[dependencies]\r\n"
     } else {
@@ -335,6 +351,20 @@ function main(): void { console.log(page()); }"#;
             assert!(text.contains("\"rustls-tls\""));
         }
         assert!(MANIFEST.contains(&format!("name = \"blasto-{PROGRAM}\"")));
+
+        // Shared crates appear once, whatever the line endings are.
+        let modules = [&http::MODULE, &sql::MODULE, &mongodb::MODULE];
+        for base in [MANIFEST, server] {
+            let unix = base.replace("\r\n", "\n");
+            for base in [unix.replace('\n', "\r\n"), unix] {
+                let text = manifest(&base, &modules);
+                for name in ["reqwest", "sqlx", "mongodb", "tokio", "serde_json"] {
+                    let start = format!("{name} = ");
+                    let lines = text.lines().filter(|line| line.starts_with(&start));
+                    assert_eq!(lines.count(), 1, "{name}");
+                }
+            }
+        }
     }
 
     #[test]
@@ -369,6 +399,31 @@ function main(): void { console.log(page()); }"#;
     }
 
     #[test]
+    fn a_target_error_points_to_the_module_that_cannot_run_there() {
+        let source = r#"import { query } from "blasto:sql";
+import { find } from "blasto:mongodb";
+@GET("/menu") function menu(): string {
+    const rows = query("SELECT 1") ?? "";
+    return find("menu") ?? rows;
+}
+function main(): void {}"#;
+        let mut code = translate(source, Mode::Server);
+        let worker = std::iter::once("--emit=worker".to_string());
+        let opt = Options::parse("build", worker).unwrap();
+        let error = check_target(&code, &opt).unwrap_err();
+        assert_eq!(error.line(), Some(5));
+        assert_eq!(
+            error.message(),
+            "`blasto:mongodb` does not support Cloudflare Workers. \
+             Use a native program or a native server"
+        );
+        assert_eq!(link(&mut code, Host::Server).len(), 2);
+        assert!(!code.rust.contains("network is off"));
+        assert!(!code.rust.contains("__BLASTO"));
+        assert_eq!(code.lines.len(), code.rust.lines().count());
+    }
+
+    #[test]
     fn registry_names_are_unique_and_importable() {
         for (index, module) in MODULES.iter().enumerate() {
             assert!(MODULES[..index].iter().all(|m| m.name != module.name));
@@ -378,6 +433,11 @@ function main(): void { console.log(page()); }"#;
                 assert!(!crate::frontend::reserved(function.name));
                 let definition = format!("fn {}(", function.rust);
                 assert!(module.runtime.contains(&definition));
+                // Nothing required can follow an input that a call leaves out.
+                let optional = |input: &Input| matches!(input, Input::Optional(..));
+                let first = function.inputs.iter().position(optional);
+                let first = first.unwrap_or(function.inputs.len());
+                assert!(function.inputs[first..].iter().all(optional));
             }
         }
         assert!(module("blasto:http").is_some());

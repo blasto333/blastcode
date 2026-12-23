@@ -1,0 +1,155 @@
+// The driver has its own small runtime. Each call waits on its own thread,
+// away from the server's Tokio threads. The client keeps its connections.
+fn blasto_mongodb_transport(request: BlastoMongodbRequest) -> Result<String, String> {
+    std::thread::spawn(move || blasto_mongodb_exchange(request))
+        .join()
+        .unwrap_or_else(|_| Err("the database call failed".into()))
+}
+
+fn blasto_mongodb_runtime() -> Option<&'static tokio::runtime::Runtime> {
+    static RUNTIME: std::sync::OnceLock<Option<tokio::runtime::Runtime>> =
+        std::sync::OnceLock::new();
+    RUNTIME
+        .get_or_init(|| {
+            tokio::runtime::Builder::new_multi_thread()
+                .worker_threads(1)
+                .enable_all()
+                .build()
+                .ok()
+        })
+        .as_ref()
+}
+
+fn blasto_mongodb_exchange(request: BlastoMongodbRequest) -> Result<String, String> {
+    let runtime = blasto_mongodb_runtime().ok_or("could not start the database client")?;
+    let limit = std::time::Duration::from_secs(__BLASTO_SECONDS__);
+    runtime
+        .block_on(async { tokio::time::timeout(limit, blasto_mongodb_run(&request)).await })
+        .unwrap_or_else(|_| Err("the database took too long to answer".into()))
+}
+
+fn blasto_mongodb_env(key: &str) -> Result<String, String> {
+    std::env::var(key)
+        .ok()
+        .filter(|value| !value.is_empty())
+        .ok_or_else(|| format!("missing environment variable {key}"))
+}
+
+async fn blasto_mongodb_client(key: &'static str) -> Result<mongodb::Client, String> {
+    static CLIENTS: std::sync::Mutex<Vec<(&'static str, mongodb::Client)>> =
+        std::sync::Mutex::new(Vec::new());
+    let saved = CLIENTS.lock().ok().and_then(|clients| {
+        let mut clients = clients.iter();
+        clients
+            .find(|(name, _)| *name == key)
+            .map(|(_, client)| client.clone())
+    });
+    if let Some(client) = saved {
+        return Ok(client);
+    }
+    let uri = blasto_mongodb_env(key)?;
+    let invalid = || format!("environment variable {key} is not a valid MongoDB address");
+    let mut options = mongodb::options::ClientOptions::parse(uri.as_str())
+        .await
+        .map_err(|error| match &*error.kind {
+            mongodb::error::ErrorKind::InvalidArgument { .. } => invalid(),
+            _ => blasto_mongodb_reason(&error),
+        })?;
+    // Stop before the whole call does, so the reason names the connection.
+    let wait = std::time::Duration::from_secs(__BLASTO_SECONDS__) / 2;
+    options.server_selection_timeout = Some(wait);
+    let client = mongodb::Client::with_options(options).map_err(|_| invalid())?;
+    if let Ok(mut clients) = CLIENTS.lock() {
+        clients.push((key, client.clone()));
+    }
+    Ok(client)
+}
+
+// Extended JSON gives ids and dates a form, such as {"$oid":"..."}.
+fn blasto_mongodb_document(text: &str) -> Result<mongodb::bson::Document, String> {
+    let fields: serde_json::Map<String, serde_json::Value> =
+        serde_json::from_str(text).map_err(|_| "a filter or document is not valid JSON")?;
+    mongodb::bson::Document::try_from(fields)
+        .map_err(|_| "a filter or document has a value MongoDB cannot store".into())
+}
+
+fn blasto_mongodb_json(document: mongodb::bson::Document) -> String {
+    mongodb::bson::Bson::Document(document)
+        .into_relaxed_extjson()
+        .to_string()
+}
+
+async fn blasto_mongodb_run(request: &BlastoMongodbRequest) -> Result<String, String> {
+    let filter = blasto_mongodb_document(&request.filter)?;
+    let document = blasto_mongodb_document(&request.document)?;
+    let database = match request.database {
+        Some(name) => name.to_owned(),
+        None => blasto_mongodb_env(request.database_env)?,
+    };
+    let client = blasto_mongodb_client(request.uri_env).await?;
+    let items = client
+        .database(&database)
+        .collection::<mongodb::bson::Document>(&request.collection);
+    let reason = |error: mongodb::error::Error| blasto_mongodb_reason(&error);
+    match request.action {
+        "findOne" => {
+            let found = items.find_one(filter).await.map_err(reason)?;
+            let found = found.ok_or("no document matched")?;
+            blasto_mongodb_text(blasto_mongodb_json(found))
+        }
+        "insertOne" => {
+            let done = items.insert_one(document).await.map_err(reason)?;
+            Ok(match done.inserted_id {
+                mongodb::bson::Bson::ObjectId(id) => id.to_hex(),
+                mongodb::bson::Bson::String(id) => id,
+                id => id.into_relaxed_extjson().to_string(),
+            })
+        }
+        "updateOne" => {
+            if !document.keys().all(|key| key.starts_with('$')) || document.is_empty() {
+                return Err("start an update with an operator such as $set".into());
+            }
+            let done = items.update_one(filter, document).await.map_err(reason)?;
+            Ok(done.modified_count.to_string())
+        }
+        "deleteOne" => {
+            let done = items.delete_one(filter).await.map_err(reason)?;
+            Ok(done.deleted_count.to_string())
+        }
+        _ => {
+            let mut cursor = items.find(filter).await.map_err(reason)?;
+            let mut text = String::from("[");
+            while cursor.advance().await.map_err(reason)? {
+                let found = cursor.deserialize_current().map_err(reason)?;
+                if text.len() > 1 {
+                    text.push(',');
+                }
+                text.push_str(&blasto_mongodb_json(found));
+                if text.len() >= BLASTO_MONGODB_LIMIT {
+                    break;
+                }
+            }
+            text.push(']');
+            blasto_mongodb_text(text)
+        }
+    }
+}
+
+// Never print the error itself. It can contain the address or a value.
+fn blasto_mongodb_reason(error: &mongodb::error::Error) -> String {
+    use mongodb::error::{ErrorKind, WriteFailure};
+
+    let reason = match &*error.kind {
+        ErrorKind::Command(problem) => return blasto_mongodb_rejected(problem.code),
+        ErrorKind::Write(WriteFailure::WriteError(problem)) => {
+            return blasto_mongodb_rejected(problem.code)
+        }
+        ErrorKind::Authentication { .. } => "the database refused the user name or password",
+        ErrorKind::ServerSelection { .. } | ErrorKind::DnsResolve { .. } | ErrorKind::Io(_) => {
+            "could not connect to the database"
+        }
+        ErrorKind::InvalidArgument { .. } => "the driver did not accept this request",
+        _ => "the database call failed",
+    };
+    reason.into()
+}

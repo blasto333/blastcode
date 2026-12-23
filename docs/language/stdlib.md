@@ -1,6 +1,6 @@
 # Standard library
 
-**Source preview.** A Blasto program can work out the price of a meal by itself. To read today's menu from a web service, it needs help from outside. The standard library gives it that help in small modules.
+**Source preview.** A Blasto program can work out the price of a meal by itself. To read today's menu from a web service or a database, it needs help from outside. The standard library gives it that help in small modules.
 
 These modules are not in a published release yet. [Build Blasto from source](https://github.com/blastoinc/blasto#install-from-source) and use `target/release/blasto`.
 
@@ -16,14 +16,16 @@ The path starts with `blasto:`. The module comes with the compiler, so there is 
 
 ## Choose a module
 
-| Module | What it does |
-| --- | --- |
-| [`blasto:http`](http.md) | Sends requests to web services and returns the reply as text. |
+| Module | What it does | Native programs and servers | Cloudflare Workers |
+| --- | --- | --- | --- |
+| [`blasto:http`](http.md) | Sends requests to web services and returns the reply as text. | `reqwest` | Cloudflare's `fetch` |
+| [`blasto:sql`](sql.md) | Reads and changes rows in a SQL database. | `sqlx` with PostgreSQL, MySQL or SQLite | A Cloudflare D1 binding |
+| [`blasto:mongodb`](mongodb.md) | Reads and changes documents in MongoDB. | `mongodb`, the official driver | Not supported |
 
-This is the only module today. An unknown name stops the check and lists the choices.
+The native column names the main Rust package each module uses. The two database modules also use `tokio` and `serde_json`. An unknown name stops the check and lists the choices.
 
 ```text
-unknown standard library module `blasto:web`. Choose from `blasto:http`
+unknown standard library module `blasto:web`. Choose from `blasto:http`, `blasto:sql`, `blasto:mongodb`
 ```
 
 ## Handle a failure
@@ -42,18 +44,22 @@ Never write a password or key in a `.blasto` file. Save it in an environment var
 get(url, { bearerEnv: "MENU_TOKEN" })
 ```
 
+A database address works the same way, since it often holds a password. `blasto:sql` reads `DATABASE_URL` and `blasto:mongodb` reads `MONGODB_URI` unless you name another variable.
+
 The program reads the value of `MENU_TOKEN` when it runs. The compiler rejects text that does not look like a variable name. The error does not repeat what you typed. This check cannot spot every secret, so review your code before you share it.
 
 ## Where modules work
 
-| Build | `blasto:http` |
-| --- | --- |
-| `run`, `build` and `build --emit=rust` | Yes |
-| `serve` and `build --emit=server` | Yes |
-| `build --emit=worker` | Yes |
-| `check` and `doc` | Yes. They never send a request. |
-| `test` | Every call fails with `the network is off in tests`. |
-| `--emit=browser`, `--emit=cgi`, `--emit=asm` and `--target` | No. The compiler stops and points to the call. |
+| Build | `blasto:http` and `blasto:sql` | `blasto:mongodb` |
+| --- | --- | --- |
+| `run`, `build` and `build --emit=rust` | Yes | Yes |
+| `serve` and `build --emit=server` | Yes | Yes |
+| `build --emit=worker` | Yes. SQL calls use D1. | No |
+| `check` and `doc` | Yes | Yes |
+| `test` | Offline | Offline |
+| `--emit=browser`, `--emit=cgi`, `--emit=asm` and `--target` | No | No |
+
+Where the table says no, the compiler stops and points to the call. `check` and `doc` never send a request. In `test`, every call fails with `the network is off in tests`.
 
 Tests stay offline so they give the same answer each time. Use a backup or an `else` block to test what your program does when a service is down.
 

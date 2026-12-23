@@ -213,4 +213,38 @@ mod tests {
         assert_eq!(script.matches("await fetch(").count(), 1);
         assert_eq!(script.matches("__BLASTO").count(), 1);
     }
+
+    #[test]
+    fn a_worker_answers_sql_calls_with_a_d1_binding() {
+        let source = r#"import { query } from "blasto:sql";
+            @GET("/menu", "menu", price <= 100)
+            function menu(price: u8): string {
+                const sql = "SELECT name FROM menu WHERE price <= ?";
+                return query(sql, JSON.stringify([price]), { binding: "MENU_DB" }) ?? "[]";
+            }
+            function main(): void {}"#;
+        let path = std::path::Path::new("main.blasto");
+        let project =
+            crate::modules::Project::load_with(path, source.into(), |_| unreachable!()).unwrap();
+        let mode = crate::frontend::Mode::Server;
+        let mut code = crate::frontend::translate_project(&project, mode, false).unwrap();
+        let routes = std::mem::take(&mut code.routes);
+        let modules = stdlib::link(&mut code, Host::Worker);
+        dispatch(&mut code, &routes);
+        assert_eq!(code.rust.lines().count(), code.lines.len());
+        assert!(code.rust.contains("Some(\"MENU_DB\")"));
+        for native in ["sqlx::", "tokio::", "std::env::var("] {
+            assert!(!code.rust.contains(native), "{native}");
+        }
+
+        let script = adapter(&modules);
+        assert!(script.contains("const hosts = { sql: host_sql }"));
+        assert!(script.contains("env?.[request.binding]"));
+        assert!(script.contains("database.prepare(request.sql).bind(...inputs)"));
+        for call in ["statement.all()", "statement.first()", "statement.run()"] {
+            assert_eq!(script.matches(call).count(), 1, "{call}");
+        }
+        assert!(!script.contains("fetch("));
+        assert_eq!(script.matches("__BLASTO").count(), 1);
+    }
 }

@@ -1,0 +1,130 @@
+// Check every request here before a driver sees it. Reasons are fixed text.
+// They never repeat an address, a filter or a document.
+const BLASTO_MONGODB_LIMIT: usize = 1024 * 1024;
+
+#[derive(Default)]
+struct BlastoMongodbOptions {
+    uri_env: Option<&'static str>,
+    database_env: Option<&'static str>,
+    database: Option<&'static str>,
+}
+
+struct BlastoMongodbRequest {
+    action: &'static str,
+    collection: String,
+    filter: String,
+    // The new document or the update. Empty for a read or a delete.
+    document: String,
+    uri_env: &'static str,
+    database_env: &'static str,
+    database: Option<&'static str>,
+}
+
+fn blasto_mongodb_find(
+    collection: String,
+    filter: String,
+    options: BlastoMongodbOptions,
+) -> Result<String, String> {
+    blasto_mongodb_send("find", collection, filter, "{}".into(), options)
+}
+
+fn blasto_mongodb_find_one(
+    collection: String,
+    filter: String,
+    options: BlastoMongodbOptions,
+) -> Result<String, String> {
+    blasto_mongodb_send("findOne", collection, filter, "{}".into(), options)
+}
+
+fn blasto_mongodb_insert_one(
+    collection: String,
+    document: String,
+    options: BlastoMongodbOptions,
+) -> Result<String, String> {
+    blasto_mongodb_send("insertOne", collection, "{}".into(), document, options)
+}
+
+fn blasto_mongodb_update_one(
+    collection: String,
+    filter: String,
+    update: String,
+    options: BlastoMongodbOptions,
+) -> Result<String, String> {
+    blasto_mongodb_send("updateOne", collection, filter, update, options)
+}
+
+fn blasto_mongodb_delete_one(
+    collection: String,
+    filter: String,
+    options: BlastoMongodbOptions,
+) -> Result<String, String> {
+    blasto_mongodb_send("deleteOne", collection, filter, "{}".into(), options)
+}
+
+fn blasto_mongodb_send(
+    action: &'static str,
+    collection: String,
+    filter: String,
+    document: String,
+    options: BlastoMongodbOptions,
+) -> Result<String, String> {
+    blasto_mongodb_transport(blasto_mongodb_prepare(
+        action, collection, filter, document, options,
+    )?)
+}
+
+fn blasto_mongodb_prepare(
+    action: &'static str,
+    collection: String,
+    filter: String,
+    document: String,
+    options: BlastoMongodbOptions,
+) -> Result<BlastoMongodbRequest, String> {
+    if collection.is_empty()
+        || collection.len() > 200
+        || collection.starts_with("system.")
+        || collection.contains(['$', '\0'])
+    {
+        return Err("use a collection name such as orders, without $ or a system. prefix".into());
+    }
+    let object = |text: &str| text.trim().starts_with('{') && text.trim().ends_with('}');
+    if !object(&filter) {
+        return Err("write the filter as a JSON object".into());
+    }
+    if !object(&document) {
+        return Err("write the document or update as a JSON object".into());
+    }
+    if filter.len() + document.len() > BLASTO_MONGODB_LIMIT {
+        return Err("the request exceeds 1 MiB".into());
+    }
+    if options.database.is_some() && options.database_env.is_some() {
+        return Err("use database or databaseEnv, not both".into());
+    }
+    Ok(BlastoMongodbRequest {
+        action,
+        collection,
+        filter,
+        document,
+        uri_env: options.uri_env.unwrap_or("MONGODB_URI"),
+        database_env: options.database_env.unwrap_or("MONGODB_DATABASE"),
+        database: options.database,
+    })
+}
+
+// A code is safe to show. The message beside it can quote names and values.
+fn blasto_mongodb_rejected(code: i32) -> String {
+    match code {
+        13 => "this database user may not do that".into(),
+        18 => "the database refused the user name or password".into(),
+        121 => "the change breaks a rule of the collection".into(),
+        11000 | 11001 => "a document with the same unique value already exists".into(),
+        code => format!("the database rejected the request with code {code}"),
+    }
+}
+
+fn blasto_mongodb_text(text: String) -> Result<String, String> {
+    if text.len() > BLASTO_MONGODB_LIMIT {
+        return Err("the reply exceeds 1 MiB. Use a narrower filter".into());
+    }
+    Ok(text)
+}

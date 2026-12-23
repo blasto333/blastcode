@@ -610,6 +610,8 @@ pub(crate) fn cargo_build(
     remove_credentials(&mut cargo);
     cargo
         .current_dir(dir)
+        // Skip a crate release that needs a newer Rust than the project names.
+        .env("CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS", "fallback")
         .args(["build", "--target-dir", "target"]);
     if locked {
         cargo.arg("--locked");

@@ -1,0 +1,104 @@
+// Check every statement here so native programs and Workers follow one set of
+// rules. Reasons are fixed text. They never repeat an address, a value or SQL.
+const BLASTO_SQL_LIMIT: usize = 1024 * 1024;
+const BLASTO_SQL_VALUES: &str =
+    "write the values as a JSON array of text, numbers, true, false or null";
+const BLASTO_SQL_COLUMN: &str =
+    "a column has a type this module cannot read. Cast it to text in the query";
+
+#[derive(Default)]
+struct BlastoSqlOptions {
+    url_env: Option<&'static str>,
+    binding: Option<&'static str>,
+}
+
+struct BlastoSqlRequest {
+    action: &'static str,
+    sql: String,
+    values: String,
+    // Native programs read the variable. Workers read the binding.
+    url_env: &'static str,
+    binding: &'static str,
+}
+
+fn blasto_sql_query(
+    sql: String,
+    values: String,
+    options: BlastoSqlOptions,
+) -> Result<String, String> {
+    blasto_sql_transport(blasto_sql_prepare("query", sql, values, options)?)
+}
+
+fn blasto_sql_query_one(
+    sql: String,
+    values: String,
+    options: BlastoSqlOptions,
+) -> Result<String, String> {
+    blasto_sql_transport(blasto_sql_prepare("queryOne", sql, values, options)?)
+}
+
+fn blasto_sql_execute(
+    sql: String,
+    values: String,
+    options: BlastoSqlOptions,
+) -> Result<String, String> {
+    blasto_sql_transport(blasto_sql_prepare("execute", sql, values, options)?)
+}
+
+fn blasto_sql_prepare(
+    action: &'static str,
+    sql: String,
+    values: String,
+    options: BlastoSqlOptions,
+) -> Result<BlastoSqlRequest, String> {
+    if sql.trim().is_empty() || sql.contains('\0') {
+        return Err("write one SQL statement".into());
+    }
+    let list = values.trim();
+    if !list.starts_with('[') || !list.ends_with(']') {
+        return Err(BLASTO_SQL_VALUES.into());
+    }
+    if sql.len() + values.len() > BLASTO_SQL_LIMIT {
+        return Err("the statement and its values exceed 1 MiB".into());
+    }
+    Ok(BlastoSqlRequest {
+        action,
+        sql,
+        values,
+        url_env: options.url_env.unwrap_or("DATABASE_URL"),
+        binding: options.binding.unwrap_or("DB"),
+    })
+}
+
+// SQLite allows one writer, and each connection to `sqlite::memory:` opens
+// its own empty database. Keep a single connection there.
+fn blasto_sql_connections(url: &str) -> Option<u32> {
+    if url.starts_with("sqlite:") {
+        return Some(1);
+    }
+    ["postgres://", "postgresql://", "mysql://"]
+        .iter()
+        .any(|scheme| url.starts_with(scheme))
+        .then_some(5)
+}
+
+// A code is safe to show. The message beside it can quote names and values.
+fn blasto_sql_rejected(code: Option<&str>) -> String {
+    match code {
+        Some("14") => "could not open the SQLite file".into(),
+        Some(code) if code.len() == 5 && code.starts_with("28") => {
+            "the database refused the user name or password".into()
+        }
+        Some(code) if code.len() <= 8 && code.bytes().all(|b| b.is_ascii_alphanumeric()) => {
+            format!("the database rejected the statement with code {code}")
+        }
+        _ => "the database rejected the statement".into(),
+    }
+}
+
+fn blasto_sql_text(text: String) -> Result<String, String> {
+    if text.len() > BLASTO_SQL_LIMIT {
+        return Err("the reply exceeds 1 MiB. Add a LIMIT to the query".into());
+    }
+    Ok(text)
+}

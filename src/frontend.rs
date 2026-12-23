@@ -970,7 +970,8 @@ struct Parser<'a> {
     template_loops: bool,
     parallel_at: Option<(usize, usize)>,
     std_modules: Vec<&'static crate::stdlib::Module>,
-    std_at: Option<(usize, usize)>,
+    // The first call to each of those modules, in the same order.
+    std_at: Vec<(usize, usize)>,
     // The latest call to an imported module, before its failure is required.
     std_result: Option<String>,
     // The last guarded read was such a call and carries a reason on failure.
@@ -1035,7 +1036,7 @@ impl<'a> Parser<'a> {
             template_loops: false,
             parallel_at: None,
             std_modules: Vec::new(),
-            std_at: None,
+            std_at: Vec::new(),
             std_result: None,
             std_guard: false,
             record_types: &[],

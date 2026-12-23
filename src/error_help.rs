@@ -109,7 +109,7 @@ impl Hint {
             Self::TestEquality => ("test-equality", "Use `===` between the two sides of a test, as in `test(2 + 2 === 4);`."),
             Self::Body => ("missing-expression", "Replace `?body` with the expression that computes the result."),
             Self::Network => ("host-operations", "To ask a trusted service for text, add `import { get } from \"blasto:http\";` and call `get(url)`. Use it in native programs and Cloudflare Workers."),
-            Self::Database => ("host-operations", "Blasto has no SQL client. Check access in the host and bind values separately from the query."),
+            Self::Database => ("host-operations", "To use a database, add `import { query } from \"blasto:sql\";` and call `query(sql, params)`. Check who may read a record and bind values separately from the query."),
             Self::Process => ("host-operations", "Blasto cannot start other programs. Pass data to a helper instead of building a shell command."),
             Self::Name => ("unknown-name", "Check the spelling. Define values before use and check the function declaration or import."),
             Self::Type => ("type-mismatch", "Match the expected type. For integers, consider a checked conversion such as `u32(value)`."),

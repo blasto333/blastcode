@@ -36,6 +36,8 @@ const SECRET_WORDS: &[&str] = &[
 
 const SECRET_HELP: &str = "this header can hold a secret. Put the name of an environment variable in `headersEnv` or use `bearerEnv`";
 const ENV_HELP: &str = "write the name of an environment variable in quotes, such as \"API_TOKEN\". Keep the secret itself out of the source";
+const NAME_HELP: &str =
+    "write a fixed name in quotes, using letters, digits and _. An address belongs in an environment variable";
 
 fn secret_header(name: &str) -> bool {
     let name = name.to_ascii_lowercase().replace('_', "-");
@@ -54,6 +56,12 @@ fn env_name(name: &str) -> bool {
     !name.is_empty() && name.len() <= 128 && !digit && name.bytes().all(allowed)
 }
 
+fn fixed_name(name: &str, dash: bool) -> bool {
+    let allowed = |b: u8| b == b'_' || b.is_ascii_alphanumeric() || (dash && b == b'-');
+    let digit = name.starts_with(|c: char| c.is_ascii_digit());
+    !name.is_empty() && name.len() <= 63 && !digit && name.bytes().all(allowed)
+}
+
 fn usage(module: &Module, function: &Function) -> String {
     let mut inputs: Vec<_> = function.inputs.iter().map(Input::name).collect();
     if !module.options.is_empty() {
@@ -61,7 +69,12 @@ fn usage(module: &Module, function: &Function) -> String {
     }
     let inputs = inputs.join(", ");
     let name = function.name;
-    format!("use `{name}({inputs})` from `{module:?}`. Options are optional")
+    let optional = |input: &&Input| matches!(input, Input::Optional(..));
+    let optional = match function.inputs.iter().find(optional) {
+        Some(input) => format!("`{}` and options are optional", input.name()),
+        None => "Options are optional".into(),
+    };
+    format!("use `{name}({inputs})` from `{module:?}`. {optional}")
 }
 
 impl<'a> Parser<'a> {
@@ -94,17 +107,25 @@ impl<'a> Parser<'a> {
     ) -> Parsed<String> {
         self.needs_text = true;
         if !self.std_modules.iter().any(|m| m.name == module.name) {
+            let location = self.location(offset);
             self.std_modules.push(module);
+            self.std_at.push(location);
         }
-        let location = self.location(offset);
-        self.std_at.get_or_insert(location);
         let mut args = Vec::new();
         for (index, input) in function.inputs.iter().enumerate() {
+            if let Input::Optional(_, default) = input {
+                // A brace after the comma starts the options, never this text.
+                let mut probe = self.look_ahead();
+                if !probe.take(",") || probe.rest.starts_with([',', ')', '{']) {
+                    args.push(format!("String::from({default:?})"));
+                    continue;
+                }
+            }
             if (index > 0 && !self.take(",")) || self.rest.starts_with([',', ')']) {
                 return self.error(usage(module, function));
             }
             args.push(match input {
-                Input::Text(_) => self.expression(depth + 1)?,
+                Input::Text(_) | Input::Optional(..) => self.expression(depth + 1)?,
                 Input::Choice(name, choices) => self.std_choice(name, choices)?,
             });
         }
@@ -171,6 +192,7 @@ impl<'a> Parser<'a> {
                 }
                 OptionKind::Headers => self.std_headers(false, &mut headers, depth)?,
                 OptionKind::HeadersEnv => self.std_headers(true, &mut headers, depth)?,
+                OptionKind::Name { dash } => format!("Some({:?})", self.std_name(dash)?),
             };
             fields.push_str(&format!("{}: {value}, ", option.rust));
             if !self.take(",") {
@@ -241,25 +263,34 @@ impl<'a> Parser<'a> {
         self.error(problem)
     }
 
-    /// Accept only the name of a variable. An error never repeats the text,
-    /// since someone may have pasted a real key here.
+    /// Accept only the name of a variable.
     fn std_env(&mut self) -> Parsed<String> {
+        self.std_fixed(env_name, ENV_HELP)
+    }
+
+    fn std_name(&mut self, dash: bool) -> Parsed<String> {
+        self.std_fixed(|name| fixed_name(name, dash), NAME_HELP)
+    }
+
+    /// An error never repeats the text, since someone may have pasted a real
+    /// key or a database address here.
+    fn std_fixed(&mut self, valid: impl Fn(&str) -> bool, help: &str) -> Parsed<String> {
         let start = self.rest;
         if self.rest.starts_with(['"', '\'']) {
             let name = self.string_value()?;
-            if env_name(&name) && self.rest.starts_with([',', '}']) {
+            if valid(&name) && self.rest.starts_with([',', '}']) {
                 return Ok(name);
             }
         }
         self.rest = start;
-        self.error(ENV_HELP)
+        self.error(help)
     }
 
     /// Add the runtime last. A host replaces only the offline transport.
     pub(super) fn emit_std(&self, output: &mut Translation) {
-        let Some(at) = self.std_at else {
+        if self.std_modules.is_empty() {
             return;
-        };
+        }
         output.runtime(stdlib::RUNTIME);
         for module in &self.std_modules {
             output.runtime(module.runtime);
@@ -271,7 +302,7 @@ impl<'a> Parser<'a> {
         if !matches!(self.mode, Mode::Tests { .. }) {
             output.stdlib = Some(stdlib::Usage {
                 modules: self.std_modules.clone(),
-                at,
+                at: self.std_at.clone(),
                 transport,
             });
         }
@@ -315,7 +346,7 @@ mod tests {
             let start = format!("blasto_std_require(\"blasto:http\", {rust}");
             assert_eq!(code.rust.matches(&start).count(), 1, "{call}");
             assert!(code.rust.contains("BlastoHttpOptions::default()))"));
-            assert_eq!(code.stdlib.unwrap().at.0, 2);
+            assert_eq!(code.stdlib.unwrap().at[0].0, 2);
         }
         let statement = body("post(url, \"{}\");").unwrap().rust;
         assert!(statement.contains("let _ = ({"));
@@ -468,6 +499,133 @@ mod tests {
             let error = project(&source, "").unwrap_err();
             assert_eq!(error.line(), Some(line), "{import}");
             assert!(error.message().contains(problem), "{}", error.message());
+        }
+    }
+
+    fn database(call: &str) -> Result<Translation, Failure> {
+        let source = format!(
+            "import {{ query, queryOne, execute }} from \"blasto:sql\";\n\
+             import {{ find, findOne, insertOne, updateOne, deleteOne }} from \"blasto:mongodb\";\n\
+             function main(text: string): void {{ console.log({call}); }}"
+        );
+        project(&source, "")
+    }
+
+    #[test]
+    fn an_optional_input_has_a_default_before_the_options() {
+        let sql = "BlastoSqlOptions";
+        let mongo = "BlastoMongodbOptions";
+        for (call, function, middle, options) in [
+            (
+                "query(text)",
+                "blasto_sql_query(",
+                "String::from(\"[]\"), ",
+                format!("{sql}::default()"),
+            ),
+            (
+                "queryOne(text, { binding: \"MENU_DB\" })",
+                "blasto_sql_query_one(",
+                "String::from(\"[]\"), ",
+                format!("{sql} {{ binding: Some(\"MENU_DB\"), .."),
+            ),
+            (
+                "execute(text, \"[5]\", { urlEnv: \"MENU_URL\", },)",
+                "blasto_sql_execute(",
+                "String::from(\"[5]\"), ",
+                format!("{sql} {{ url_env: Some(\"MENU_URL\"), .."),
+            ),
+            (
+                "find(text,)",
+                "blasto_mongodb_find(",
+                "String::from(\"{}\"), ",
+                format!("{mongo}::default()"),
+            ),
+            (
+                "findOne(text, { database: \"cafe-menu\" })",
+                "blasto_mongodb_find_one(",
+                "String::from(\"{}\"), ",
+                format!("{mongo} {{ database: Some(\"cafe-menu\"), .."),
+            ),
+            (
+                "insertOne(text, \"{}\", { uriEnv: \"CAFE_URI\" })",
+                "blasto_mongodb_insert_one(",
+                "String::from(\"{}\"), ",
+                format!("{mongo} {{ uri_env: Some(\"CAFE_URI\"), .."),
+            ),
+            (
+                "updateOne(text, \"{}\", \"{1}\")",
+                "blasto_mongodb_update_one(",
+                "String::from(\"{}\"), String::from(\"{1}\"), ",
+                format!("{mongo}::default()"),
+            ),
+            (
+                "deleteOne(text, \"{}\", { databaseEnv: \"CAFE_DATABASE\" })",
+                "blasto_mongodb_delete_one(",
+                "String::from(\"{}\"), ",
+                format!("{mongo} {{ database_env: Some(\"CAFE_DATABASE\"), .."),
+            ),
+        ] {
+            let rust = database(call).unwrap().rust;
+            assert!(rust.contains(&format!(", {function}")), "{call}");
+            assert!(rust.contains(&format!("{middle}{options}")), "{call}");
+        }
+    }
+
+    #[test]
+    fn database_mistakes_stop_at_compile_time() {
+        for (call, problem) in [
+            (
+                "query()",
+                "use `query(sql, params, { options })` from `blasto:sql`. `params` and options are optional",
+            ),
+            ("query(text, text, text)", "write options in braces"),
+            (
+                "deleteOne(text)",
+                "use `deleteOne(collection, filter, { options })` from `blasto:mongodb`",
+            ),
+            (
+                "updateOne(text, text)",
+                "use `updateOne(collection, filter, update, { options })`",
+            ),
+            (
+                "query(text, { url: text })",
+                "unknown option `url`. Choose from urlEnv, binding",
+            ),
+            (
+                "find(text, { uri: text })",
+                "unknown option `uri`. Choose from uriEnv, databaseEnv, database",
+            ),
+            (
+                "query(text, { binding: text })",
+                "write a fixed name in quotes",
+            ),
+            (
+                "query(text, { binding: \"MENU-DB\" })",
+                "write a fixed name in quotes",
+            ),
+            (
+                "find(text, { database: \"\" })",
+                "write a fixed name in quotes",
+            ),
+        ] {
+            let error = database(call).unwrap_err();
+            assert_eq!(error.line(), Some(3), "{call}");
+            assert!(error.message().contains(problem), "{}", error.message());
+        }
+    }
+
+    #[test]
+    fn a_pasted_database_address_is_rejected_and_never_repeated() {
+        for call in [
+            "query(text, { urlEnv: \"postgres://sam:sample-pw@db.test/menu\" })",
+            "query(text, { binding: \"mysql://sam:sample-pw@db.test/menu\" })",
+            "find(text, { uriEnv: \"mongodb://sam:sample-pw@db.test\" })",
+            "find(text, { databaseEnv: \"mongodb://sam:sample-pw@db.test\" })",
+            "find(text, { database: \"mongodb://sam:sample-pw@db.test\" })",
+        ] {
+            let error = database(call).unwrap_err();
+            assert!(error.message().contains("environment variable"), "{call}");
+            assert!(!error.message().contains("sample-pw"), "{call}");
         }
     }
 
