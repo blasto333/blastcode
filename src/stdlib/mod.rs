@@ -10,6 +10,9 @@ use std::fs;
 use std::path::PathBuf;
 
 mod aws;
+mod azure;
+mod cloudflare;
+mod digitalocean;
 mod gcp;
 mod http;
 mod memcached;
@@ -26,6 +29,9 @@ static MODULES: &[&Module] = &[
     &memcached::MODULE,
     &aws::MODULE,
     &gcp::MODULE,
+    &azure::MODULE,
+    &digitalocean::MODULE,
+    &cloudflare::MODULE,
 ];
 
 /// Shared by every module: stop at the source line of an unhandled failure.
@@ -89,12 +95,16 @@ pub(crate) struct OptionField {
 pub(crate) enum OptionKind {
     /// The name of an environment variable that holds a secret.
     Env,
+    /// The same, for an option that only the named functions accept.
+    EnvFor(&'static [&'static str]),
     /// Header names with ordinary text values.
     Headers,
     /// Header names with environment variable names as values.
     HeadersEnv,
     /// A fixed, public name such as a binding. It can never hold an address.
     Name { dash: bool },
+    /// The name of a binding that only the named functions accept.
+    BindingFor(&'static [&'static str]),
     /// A whole number of seconds. Only the named function accepts it.
     Seconds { only: &'static str },
 }
@@ -125,6 +135,17 @@ impl std::fmt::Debug for Module {
 impl Module {
     pub fn function(&self, name: &str) -> Option<&'static Function> {
         self.functions.iter().find(|f| f.name == name)
+    }
+}
+
+impl OptionKind {
+    /// The functions that accept this option. Empty when all of them do.
+    pub fn only(&self) -> &[&'static str] {
+        match self {
+            Self::EnvFor(names) | Self::BindingFor(names) => names,
+            Self::Seconds { only } => std::slice::from_ref(only),
+            Self::Env | Self::Headers | Self::HeadersEnv | Self::Name { .. } => &[],
+        }
     }
 }
 
@@ -378,6 +399,12 @@ function main(): void { console.log(page()); }"#;
             "google-cloud-storage",
             "google-cloud-pubsub",
             "google-cloud-secretmanager-v1",
+            "azure_core",
+            "azure_identity",
+            "azure_storage_blob",
+            "azure_storage_queue",
+            "azure_security_keyvault_secrets",
+            "azure-reqwest",
         ];
         for base in [MANIFEST, server] {
             let unix = base.replace("\r\n", "\n");
@@ -511,6 +538,56 @@ function main(): void {}"#;
     }
 
     #[test]
+    fn three_more_clouds_fit_in_one_server() {
+        let source = r#"import { blobGet } from "blasto:azure";
+import { spacesGet } from "blasto:digitalocean";
+import { kvGet } from "blasto:cloudflare";
+@GET("/menu") function menu(): string {
+    const saved = kvGet("menu") ?? "Tea";
+    const first = blobGet("cafe-menu", "today.txt") ?? saved;
+    return spacesGet("cafe-menu", "today.txt") ?? first;
+}
+function main(): void {}"#;
+        let mut code = translate(source, Mode::Server);
+        let worker = std::iter::once("--emit=worker".to_string());
+        let opt = Options::parse("build", worker).unwrap();
+        // The Cloudflare call on line 5 can run there. The next one cannot.
+        let error = check_target(&code, &opt).unwrap_err();
+        assert_eq!(error.line(), Some(6));
+        assert_eq!(
+            error.message(),
+            "`blasto:azure` does not support Cloudflare Workers. \
+             Use a native program or a native server"
+        );
+        let modules = link(&mut code, Host::Server);
+        assert_eq!(modules.len(), 3);
+        assert!(!code.rust.contains("network is off"));
+        assert!(!code.rust.contains("__BLASTO"));
+        assert_eq!(code.rust.matches("from_secs(4)").count(), 3);
+        assert_eq!(code.lines.len(), code.rust.lines().count());
+
+        // Every SDK stays at a version that builds with Rust 1.88.
+        let text = manifest(MANIFEST, &modules);
+        for line in text.lines() {
+            if line.starts_with("aws-") || line.starts_with("azure_") {
+                assert!(line.contains("version = \"="), "{line}");
+            }
+        }
+    }
+
+    #[test]
+    fn modules_that_share_a_crate_ask_for_the_same_version() {
+        let mut seen: Vec<(&str, &str)> = Vec::new();
+        for line in MODULES.iter().flat_map(|module| module.crates.lines()) {
+            let (name, rest) = line.split_once(" = ").unwrap();
+            if let Some((_, other)) = seen.iter().find(|(other, _)| *other == name) {
+                assert_eq!(*other, rest, "{name}");
+            }
+            seen.push((name, rest));
+        }
+    }
+
+    #[test]
     fn registry_names_are_unique_and_importable() {
         for (index, module) in MODULES.iter().enumerate() {
             assert!(MODULES[..index].iter().all(|m| m.name != module.name));
@@ -527,8 +604,8 @@ function main(): void {}"#;
                 assert!(function.inputs[first..].iter().all(optional));
             }
             for option in module.options {
-                if let OptionKind::Seconds { only } = option.kind {
-                    assert!(module.function(only).is_some());
+                for name in option.kind.only() {
+                    assert!(module.function(name).is_some());
                 }
             }
         }

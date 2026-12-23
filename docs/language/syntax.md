@@ -1944,7 +1944,7 @@ A dotted call like `cart.total(2)` selects a built-in function or a helper in th
 file    = { import } (entry | library)
 import  = "import" "{" name { "," name } [ "," ] "}" "from" (local_path | library_path) ";"
 local_path = ? double-quoted relative path starting with ./ and ending in .blasto ?
-library_path = ? "blasto:http", "blasto:sql", "blasto:mongodb", "blasto:redis", "blasto:memcached", "blasto:aws" or "blasto:gcp" in double quotes ?
+library_path = ? "blasto:http", "blasto:sql", "blasto:mongodb", "blasto:redis", "blasto:memcached", "blasto:aws", "blasto:gcp", "blasto:azure", "blasto:digitalocean" or "blasto:cloudflare" in double quotes ?
 entry   = { interface | helper | test } main { interface | helper | test }
 library = (interface | calculation) { interface | calculation }
 name    = (letter | "_") { letter | digit | "_" }

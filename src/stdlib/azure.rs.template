@@ -1,0 +1,192 @@
+// Check every request here before the SDK sees it. Reasons are fixed text.
+// They never repeat a name, a message, a secret or a credential.
+const BLASTO_AZURE_LIMIT: usize = 1024 * 1024;
+const BLASTO_AZURE_MESSAGE_LIMIT: usize = 64 * 1024;
+
+#[derive(Default)]
+struct BlastoAzureOptions {
+    account_env: Option<&'static str>,
+    vault_url_env: Option<&'static str>,
+}
+
+struct BlastoAzureRequest {
+    action: &'static str,
+    // A container, a queue or a secret.
+    target: String,
+    // Empty for every action outside Blob Storage.
+    blob: String,
+    // The text to save or send. Empty for every other action.
+    body: String,
+    // The variable with the storage account or the address of the vault.
+    place_env: &'static str,
+}
+
+fn blasto_azure_blob_get(
+    container: String,
+    blob: String,
+    options: BlastoAzureOptions,
+) -> Result<String, String> {
+    blasto_azure_blob("blobGet", container, blob, String::new(), options)
+}
+
+fn blasto_azure_blob_put(
+    container: String,
+    blob: String,
+    body: String,
+    options: BlastoAzureOptions,
+) -> Result<String, String> {
+    blasto_azure_blob("blobPut", container, blob, body, options)
+}
+
+fn blasto_azure_blob_delete(
+    container: String,
+    blob: String,
+    options: BlastoAzureOptions,
+) -> Result<String, String> {
+    blasto_azure_blob("blobDelete", container, blob, String::new(), options)
+}
+
+fn blasto_azure_queue_send(
+    queue: String,
+    message: String,
+    options: BlastoAzureOptions,
+) -> Result<String, String> {
+    if !blasto_azure_name(&queue) {
+        return Err("use a queue name of 3 to 63 small letters, digits and single dashes".into());
+    }
+    if message.is_empty() {
+        return Err("the message is empty".into());
+    }
+    if message.len() > BLASTO_AZURE_MESSAGE_LIMIT {
+        return Err("the message exceeds 64 KiB".into());
+    }
+    // The queue stores a message as XML, which cannot hold these characters.
+    let refused = |c: char| {
+        (c < ' ' && !matches!(c, '\t' | '\n' | '\r')) || matches!(c, '\u{fffe}' | '\u{ffff}')
+    };
+    if message.contains(refused) {
+        return Err("the message has a control character that a queue cannot hold".into());
+    }
+    blasto_azure_transport(BlastoAzureRequest {
+        action: "queueSend",
+        target: queue,
+        blob: String::new(),
+        body: message,
+        place_env: blasto_azure_account_env(&options),
+    })
+}
+
+fn blasto_azure_get_secret(
+    secret_name: String,
+    options: BlastoAzureOptions,
+) -> Result<String, String> {
+    let allowed = |b: u8| b.is_ascii_alphanumeric() || b == b'-';
+    if !(1..=127).contains(&secret_name.len()) || !secret_name.bytes().all(allowed) {
+        return Err("use a secret name of 1 to 127 letters, digits and dashes".into());
+    }
+    blasto_azure_transport(BlastoAzureRequest {
+        action: "getSecret",
+        target: secret_name,
+        blob: String::new(),
+        body: String::new(),
+        place_env: options.vault_url_env.unwrap_or("AZURE_KEYVAULT_URL"),
+    })
+}
+
+fn blasto_azure_blob(
+    action: &'static str,
+    container: String,
+    blob: String,
+    body: String,
+    options: BlastoAzureOptions,
+) -> Result<String, String> {
+    if !blasto_azure_name(&container) {
+        return Err(
+            "use a container name of 3 to 63 small letters, digits and single dashes".into(),
+        );
+    }
+    let long = blob.chars().count() > 1024;
+    if blob.is_empty() || long || blob == "." || blob == ".." || blob.contains(char::is_control) {
+        return Err("use a blob name of 1 to 1024 characters on one line".into());
+    }
+    if body.len() > BLASTO_AZURE_LIMIT {
+        return Err("the text exceeds 1 MiB".into());
+    }
+    blasto_azure_transport(BlastoAzureRequest {
+        action,
+        target: container,
+        blob,
+        body,
+        place_env: blasto_azure_account_env(&options),
+    })
+}
+
+fn blasto_azure_account_env(options: &BlastoAzureOptions) -> &'static str {
+    options.account_env.unwrap_or("AZURE_STORAGE_ACCOUNT")
+}
+
+// Containers and queues follow the same rules.
+fn blasto_azure_name(name: &str) -> bool {
+    let allowed = |b: u8| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-';
+    (3..=63).contains(&name.len())
+        && name.bytes().all(allowed)
+        && !name.starts_with('-')
+        && !name.ends_with('-')
+        && !name.contains("--")
+}
+
+// An account becomes part of the address that receives the access token.
+fn blasto_azure_account(name: &str) -> bool {
+    let allowed = |b: u8| b.is_ascii_lowercase() || b.is_ascii_digit();
+    (3..=24).contains(&name.len()) && name.bytes().all(allowed)
+}
+
+// Accept only the front page of a vault, such as https://cafe.vault.azure.net.
+fn blasto_azure_vault(url: &str) -> bool {
+    let allowed = |b: u8| b.is_ascii_alphanumeric() || b == b'-';
+    let Some(host) = url.strip_prefix("https://") else {
+        return false;
+    };
+    let host = host.strip_suffix('/').unwrap_or(host);
+    let Some((name, cloud)) = host.split_once('.') else {
+        return false;
+    };
+    let clouds = [
+        "vault.azure.net",
+        "vault.azure.cn",
+        "vault.usgovcloudapi.net",
+    ];
+    !name.is_empty() && name.bytes().all(allowed) && clouds.contains(&cloud)
+}
+
+// A code is safe to show. The message beside it can quote names and values.
+fn blasto_azure_rejected(action: &str, status: u16, code: &str) -> String {
+    let reason = match (code, status) {
+        ("BlobNotFound", _) => "no blob has this name in this container",
+        ("ContainerNotFound", _) => "no container has this name in this account",
+        ("QueueNotFound", _) => "no queue has this name in this account",
+        ("SecretNotFound", _) => "no secret has this name in this vault",
+        (_, 401) | ("AuthenticationFailed" | "InvalidAuthenticationInfo", _) => {
+            "Azure refused the credentials"
+        }
+        (_, 403) => "this Azure identity may not do that",
+        (_, 404) if action == "getSecret" => "no secret has this name in this vault",
+        (_, 429 | 503) => "Azure is busy. Try again later",
+        _ if !code.is_empty()
+            && code.len() <= 64
+            && code.starts_with(|c: char| c.is_ascii_alphabetic())
+            && code.bytes().all(|b| b.is_ascii_alphanumeric()) =>
+        {
+            return format!("Azure rejected the request with code {code}")
+        }
+        _ => return format!("Azure rejected the request with HTTP {status}"),
+    };
+    reason.into()
+}
+
+fn blasto_azure_text(bytes: Vec<u8>) -> Result<String, String> {
+    if bytes.len() > BLASTO_AZURE_LIMIT {
+        return Err("the blob exceeds 1 MiB".into());
+    }
+    String::from_utf8(bytes).map_err(|_| "the blob is not UTF-8 text".into())
+}
