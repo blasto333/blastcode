@@ -1,0 +1,25 @@
+/// Write a u32 in base 2, 8 or 16 without a prefix.
+function toBase(value: u32, base: u32): string {
+    if (base !== 2 && base !== 8 && base !== 16) {
+        return "Unsupported base";
+    }
+    if (value === 0) {
+        return "0";
+    }
+
+    const digits = "0123456789abcdef";
+    let remaining = value;
+    let result = "";
+    while (remaining > 0) {
+        result = digits.charAt(remaining % base) + result;
+        remaining /= base;
+    }
+    return result;
+}
+
+/// Print binary, octal and hexadecimal on separate lines.
+function main(value: u32): void {
+    console.log(toBase(value, 2));
+    console.log(toBase(value, 8));
+    console.log(toBase(value, 16));
+}
