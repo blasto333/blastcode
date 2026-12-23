@@ -87,7 +87,11 @@ fn standalone_check_and_plans_expose_only_the_interface_and_calls() {
     let valid = json!({"state":"valid", "examples":2});
     assert_eq!(work.check(0, &["room.blastospec"]), valid);
     assert_eq!(work.check(0, &["room.blastospec", "--json"]), valid);
-    for (name, version) in [("room.blastospec", 2), ("cart.blastospec", 2), ("catalog.blastospec", 3)] {
+    for (name, version) in [
+        ("room.blastospec", 2),
+        ("cart.blastospec", 2),
+        ("catalog.blastospec", 3),
+    ] {
         let spec = work.read(name);
         let cases: Vec<_> = spec["examples"]
             .as_array()
@@ -143,7 +147,11 @@ fn describe_has_its_own_help_and_leaves_check_messages_unchanged() {
 
 #[test]
 fn invalid_options_return_json_and_exit_one() {
-    let work = Work::new(&["room.blastospec", "room-results-v2.json", "room-proposal.json"]);
+    let work = Work::new(&[
+        "room.blastospec",
+        "room-results-v2.json",
+        "room-proposal.json",
+    ]);
     for args in [
         &[][..],
         &["--plan"],
@@ -152,7 +160,12 @@ fn invalid_options_return_json_and_exit_one() {
         &["room.blastospec", "--plan", "--plan"],
         &["room.blastospec", "--target", "python"],
         &["room.blastospec", "--json", "--json"],
-        &["room.blastospec", "--plan", "--proposal", "room-proposal.json"],
+        &[
+            "room.blastospec",
+            "--plan",
+            "--proposal",
+            "room-proposal.json",
+        ],
         &[
             "room.blastospec",
             "--results",
@@ -185,10 +198,19 @@ fn invalid_options_return_json_and_exit_one() {
 fn grouped_specs_require_an_explicit_target_for_each_report_and_no_other_modes() {
     let work = Work::new(&["room.blastospec", "catalog.blastospec"]);
     work.check(1, &["room.blastospec", "--also"]);
-    work.check(1, &["room.blastospec", "--also", "--also", "catalog.blastospec"]);
     work.check(
         1,
-        &["room.blastospec", "--json", "--also", "catalog.blastospec", "--json"],
+        &["room.blastospec", "--also", "--also", "catalog.blastospec"],
+    );
+    work.check(
+        1,
+        &[
+            "room.blastospec",
+            "--json",
+            "--also",
+            "catalog.blastospec",
+            "--json",
+        ],
     );
     for flags in [
         &["--plan"][..],
@@ -209,13 +231,24 @@ fn grouped_specs_require_an_explicit_target_for_each_report_and_no_other_modes()
     ] {
         work.check(
             1,
-            &[&["room.blastospec"], flags, &["--also", "catalog.blastospec"]].concat(),
+            &[
+                &["room.blastospec"],
+                flags,
+                &["--also", "catalog.blastospec"],
+            ]
+            .concat(),
         );
         work.check(
             1,
             &[&["room.blastospec", "--also", "catalog.blastospec"], flags].concat(),
         );
-        let third = &["room.blastospec", "--also", "catalog.blastospec", "--also", "cart.blastospec"];
+        let third = &[
+            "room.blastospec",
+            "--also",
+            "catalog.blastospec",
+            "--also",
+            "cart.blastospec",
+        ];
         work.check(1, &[third, flags].concat());
     }
 }
@@ -482,7 +515,11 @@ fn proposals_can_only_ask_new_unanswered_questions() {
 
 #[test]
 fn measured_reports_pin_the_target_interface_and_arguments() {
-    let work = Work::new(&["room.blastospec", "room-results-v2.json", "room-results.json"]);
+    let work = Work::new(&[
+        "room.blastospec",
+        "room-results-v2.json",
+        "room-results.json",
+    ]);
     let legacy = work
         .command()
         .args(["check", "room.blastospec", "--results", "room-results.json"])
@@ -653,7 +690,10 @@ fn comparisons_check_both_reports_before_showing_differences_even_for_shared_err
 #[test]
 fn workflow_prefixes_must_agree_and_complete_paths_cannot_repeat() {
     let work = Work::new(&["class-flow.blastospec", "room-proposal.json"]);
-    work.check(1, &["class-flow.blastospec", "--proposal", "room-proposal.json"]);
+    work.check(
+        1,
+        &["class-flow.blastospec", "--proposal", "room-proposal.json"],
+    );
     let mut spec = work.read("class-flow.blastospec");
     let first = spec["examples"][0].clone();
     spec["examples"][1] = first;
