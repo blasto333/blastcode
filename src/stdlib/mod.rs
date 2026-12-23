@@ -1,0 +1,536 @@
+//! Standard library modules, imported by name as in `from "blasto:http"`.
+//!
+//! To add a module, write its `Module` table and templates beside `http.rs`
+//! and list it in `MODULES`. The parser, import checks, target diagnostics,
+//! Cargo project and Worker adapter all read this registry.
+use crate::backend::{self, Failure, Scratch};
+use crate::frontend::Translation;
+use crate::Options;
+use std::fs;
+use std::path::PathBuf;
+
+mod crypto;
+mod http;
+mod memcached;
+mod mongodb;
+mod redis;
+mod sql;
+
+pub(crate) const PREFIX: &str = "blasto:";
+static MODULES: &[&Module] = &[
+    &http::MODULE,
+    &sql::MODULE,
+    &mongodb::MODULE,
+    &redis::MODULE,
+    &memcached::MODULE,
+    &crypto::MODULE,
+];
+
+/// Shared by every module: stop at the source line of an unhandled failure.
+pub(crate) const RUNTIME: &str = include_str!("runtime.rs.template");
+const WORKER_BRIDGE: &str = include_str!("worker.rs.template");
+const WORKER_HOST: &str = include_str!("worker.mjs.template");
+const PROGRAM: &str = "program";
+const MANIFEST: &str = include_str!("program.toml.template");
+
+pub(crate) struct Module {
+    /// The part of the import path after `blasto:`.
+    pub name: &'static str,
+    pub functions: &'static [Function],
+    /// Checked options in the final object argument.
+    pub options: &'static [OptionField],
+    /// Rust type with a `Default` value and one field per option.
+    pub options_type: &'static str,
+    /// Names people may try first, with the name to use instead.
+    pub renamed: &'static [(&'static str, &'static str)],
+    /// Rust shared by all targets. It ends in a call to the transport.
+    pub runtime: &'static str,
+    /// Transport for `check` and `test`. It never opens a connection.
+    pub offline: &'static str,
+    pub native: &'static str,
+    /// Dependency lines for the generated Cargo project.
+    pub crates: &'static str,
+    /// Leave empty for a module that cannot run on Cloudflare Workers.
+    pub worker: Option<WorkerHost>,
+}
+
+pub(crate) struct WorkerHost {
+    pub rust: &'static str,
+    /// JavaScript declaring `async function host_<name>(request, env)`.
+    pub javascript: &'static str,
+}
+
+pub(crate) struct Function {
+    pub name: &'static str,
+    /// The runtime function. It takes the inputs, then the options, and
+    /// returns `Result<T, String>`.
+    pub rust: &'static str,
+    pub inputs: &'static [Input],
+}
+
+pub(crate) enum Input {
+    Text(&'static str),
+    /// Text that a call can leave out, with the text used instead. List it
+    /// after the required inputs.
+    Optional(&'static str, &'static str),
+    /// A whole number, as a `u32`.
+    Count(&'static str),
+    /// One fixed string from a list, checked at compile time.
+    Choice(&'static str, &'static [&'static str]),
+}
+
+pub(crate) struct OptionField {
+    pub name: &'static str,
+    pub rust: &'static str,
+    pub kind: OptionKind,
+}
+
+#[derive(Clone, Copy)]
+pub(crate) enum OptionKind {
+    /// The name of an environment variable that holds a secret.
+    Env,
+    /// Like `Env`, for functions that cannot work without a key. A call to one
+    /// of them must set it. Other functions reject it.
+    KeyEnv { only: &'static [&'static str] },
+    /// Header names with ordinary text values.
+    Headers,
+    /// Header names with environment variable names as values.
+    HeadersEnv,
+    /// A fixed, public name such as a binding. It can never hold an address.
+    Name { dash: bool },
+    /// A whole number of seconds. Only the named function accepts it.
+    Seconds { only: &'static str },
+}
+
+/// Modules called by a program. Tests never get one, so they stay offline.
+#[derive(Debug)]
+pub(crate) struct Usage {
+    pub modules: Vec<&'static Module>,
+    /// First call to each module in the same order, for target diagnostics.
+    pub at: Vec<(usize, usize)>,
+    /// Bytes and lines of generated Rust before the offline transport.
+    pub transport: (usize, usize),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Host {
+    Cli,
+    Server,
+    Worker,
+}
+
+impl std::fmt::Debug for Module {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{PREFIX}{}", self.name)
+    }
+}
+
+impl Module {
+    pub fn function(&self, name: &str) -> Option<&'static Function> {
+        self.functions.iter().find(|f| f.name == name)
+    }
+
+    /// The option that a call to this function must set, if there is one.
+    pub fn key_option(&self, function: &Function) -> Option<&'static str> {
+        let mut options = self.options.iter();
+        let needed = |option: &&OptionField| match option.kind {
+            OptionKind::KeyEnv { only } => only.contains(&function.name),
+            _ => false,
+        };
+        options.find(needed).map(|option| option.name)
+    }
+}
+
+impl Input {
+    pub fn name(&self) -> &'static str {
+        match self {
+            Self::Text(name) | Self::Count(name) => name,
+            Self::Optional(name, _) | Self::Choice(name, _) => name,
+        }
+    }
+}
+
+pub(crate) fn module(path: &str) -> Option<&'static Module> {
+    let name = path.strip_prefix(PREFIX)?;
+    MODULES.iter().copied().find(|module| module.name == name)
+}
+
+pub(crate) fn unknown_module(path: &str) -> String {
+    let known = MODULES
+        .iter()
+        .map(|module| format!("`{module:?}`"))
+        .collect::<Vec<_>>()
+        .join(", ");
+    format!("unknown standard library module `{path}`. Choose from {known}")
+}
+
+pub(crate) fn unknown_function(module: &Module, name: &str) -> String {
+    if let Some((_, better)) = module.renamed.iter().find(|(other, _)| *other == name) {
+        return format!("`{module:?}` does not export `{name}`. Use `{better}`");
+    }
+    let known = module
+        .functions
+        .iter()
+        .map(|f| format!("`{}`", f.name))
+        .collect::<Vec<_>>()
+        .join(", ");
+    format!("`{module:?}` does not export `{name}`. Choose from {known}")
+}
+
+/// Stop before rustc or Cargo when a target has no transport for a module.
+pub(crate) fn check_target(code: &Translation, opt: &Options) -> Result<(), Failure> {
+    use backend::Emit;
+    let Some(usage) = &code.stdlib else {
+        return Ok(());
+    };
+    let place = match opt.emit {
+        Emit::Browser => "browser builds",
+        Emit::Cgi => "CGI builds",
+        Emit::Asm => "assembly listings",
+        Emit::Worker => "Cloudflare Workers",
+        _ if opt.target.is_some() => "builds with --target",
+        Emit::Bin | Emit::Rust | Emit::Server => return Ok(()),
+    };
+    let unsupported = usage
+        .modules
+        .iter()
+        .zip(&usage.at)
+        .find(|(module, _)| !matches!(opt.emit, Emit::Worker) || module.worker.is_none());
+    let Some((module, &(line, column))) = unsupported else {
+        return Ok(());
+    };
+    let choices = if module.worker.is_some() {
+        "a native program, a native server or a Cloudflare Worker"
+    } else {
+        "a native program or a native server"
+    };
+    let (path, line) = code.source_location(line);
+    let message = format!("`{module:?}` does not support {place}. Use {choices}");
+    let error = Failure::new("target", message)
+        .at_line(line)
+        .at_column(column);
+    Err(match path {
+        Some(path) => error.at_file(path),
+        None => error,
+    })
+}
+
+/// Replace the offline transport, which is the last part of a translation.
+/// Call this before adding a dispatcher or any other generated code.
+pub(crate) fn link(code: &mut Translation, host: Host) -> Vec<&'static Module> {
+    let Some(usage) = &code.stdlib else {
+        return Vec::new();
+    };
+    let modules = usage.modules.clone();
+    let (bytes, lines) = usage.transport;
+    code.rust.truncate(bytes);
+    code.lines.truncate(lines);
+    let mut transport = String::new();
+    if host == Host::Worker {
+        transport.push_str(include_str!("../json.rs"));
+        transport.push_str(WORKER_BRIDGE);
+    }
+    // A server handler shares its thread and has five seconds to reply.
+    let seconds = if host == Host::Server { "4" } else { "30" };
+    for module in &modules {
+        transport.push_str(match (host, &module.worker) {
+            (Host::Worker, Some(worker)) => worker.rust,
+            (Host::Worker, None) => module.offline,
+            (Host::Cli | Host::Server, _) => module.native,
+        });
+    }
+    for line in transport.replace("__BLASTO_SECONDS__", seconds).lines() {
+        code.emit(1, line);
+    }
+    modules
+}
+
+/// Add the crates used by these modules to a generated Cargo.toml.
+pub(crate) fn manifest(base: &str, modules: &[&Module]) -> String {
+    let name = |line: &str| line.split('=').next().unwrap_or_default().trim().to_owned();
+    let mut listed: Vec<_> = base.lines().map(name).collect();
+    let mut crates = String::new();
+    for line in modules.iter().flat_map(|module| module.crates.lines()) {
+        // Two modules, or a module and the server, can need the same crate.
+        // TOML allows each name once.
+        if !listed.contains(&name(line)) {
+            listed.push(name(line));
+            crates.push_str(line);
+            crates.push('\n');
+        }
+    }
+    let needle = if base.contains("[dependencies]\r\n") {
+        "[dependencies]\r\n"
+    } else {
+        "[dependencies]\n"
+    };
+    let section = format!("{needle}{crates}");
+    base.replacen(needle, &section, 1)
+}
+
+/// JavaScript for the calls a Worker makes on behalf of its WASI program.
+pub(crate) fn worker_hosts(modules: &[&Module]) -> String {
+    let mut functions = String::new();
+    let mut names = Vec::new();
+    for module in modules {
+        if let Some(worker) = &module.worker {
+            functions.push_str(worker.javascript);
+            functions.push('\n');
+            names.push(format!("{0}: host_{0}", module.name));
+        }
+    }
+    functions + &WORKER_HOST.replace("__BLASTO_HOSTS__", &names.join(", "))
+}
+
+/// The bundled SDK works offline, so it cannot fetch the crates a module uses.
+pub(crate) fn require_crates(modules: &[&Module]) -> Result<(), Failure> {
+    let Some(module) = modules.first() else {
+        return Ok(());
+    };
+    if cfg!(feature = "bundled-sdk") {
+        let message = format!(
+            "the offline SDK cannot build native programs with `{module:?}`. Use standard Blasto"
+        );
+        return Err(Failure::new("toolchain", message));
+    }
+    Ok(())
+}
+
+/// Build a native command-line program with Cargo.
+pub(crate) fn compile(
+    scratch: &Scratch,
+    code: &mut Translation,
+    opt: &Options,
+) -> Result<PathBuf, Failure> {
+    let rust_only = matches!(opt.emit, backend::Emit::Rust);
+    if !rust_only {
+        // Report source errors before Cargo downloads anything.
+        backend::compile(scratch, code, opt, true)?;
+    }
+    let modules = link(code, Host::Cli);
+    if rust_only {
+        return backend::compile(scratch, code, opt, false);
+    }
+    require_crates(&modules)?;
+    let dir = &scratch.0;
+    fs::create_dir(dir.join("src"))?;
+    fs::write(dir.join("src/main.rs"), &code.rust)?;
+    fs::write(dir.join("Cargo.toml"), manifest(MANIFEST, &modules))?;
+    backend::cargo_build(dir, PROGRAM, false, opt.release)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::frontend::{translate_project, Mode};
+    use crate::modules::Project;
+    use std::path::Path;
+
+    const PAGE: &str = r#"import { get } from "blasto:http";
+@GET("/page") function page(): string { return get("https://example.com/") ?? ""; }
+function main(): void { console.log(page()); }"#;
+
+    fn translate(source: &str, mode: Mode) -> Translation {
+        let path = Path::new("main.blasto");
+        let project = Project::load_with(path, source.into(), |_| unreachable!()).unwrap();
+        translate_project(&project, mode, false).unwrap()
+    }
+
+    #[test]
+    fn each_host_replaces_only_the_offline_transport() {
+        for (host, marker) in [
+            (Host::Cli, "from_secs(30)"),
+            (Host::Server, "from_secs(4)"),
+            (Host::Worker, "fn blasto_std_host("),
+        ] {
+            let mut code = translate(PAGE, Mode::Server);
+            assert!(code.rust.contains("network is off"));
+            let program = code.rust[..code.stdlib.as_ref().unwrap().transport.0].to_owned();
+            assert_eq!(link(&mut code, host).len(), 1);
+            assert!(code.rust.starts_with(&program));
+            assert!(code.rust.contains(marker), "{host:?}");
+            assert!(!code.rust.contains("network is off"));
+            assert!(!code.rust.contains("__BLASTO"));
+            assert_eq!(code.rust.contains("reqwest::"), host != Host::Worker);
+            let transports = code.rust.matches("fn blasto_http_transport(");
+            assert_eq!(transports.count(), 1);
+            assert_eq!(code.lines.len(), code.rust.lines().count());
+        }
+    }
+
+    #[test]
+    fn only_programs_that_call_a_module_need_its_crates() {
+        let unused = r#"import { get } from "blasto:http"; function main(): void {}"#;
+        for source in [unused, crate::HELLO] {
+            let mut code = translate(source, Mode::Program);
+            assert!(code.stdlib.is_none());
+            let before = code.rust.clone();
+            assert!(link(&mut code, Host::Cli).is_empty());
+            assert_eq!(code.rust, before);
+            assert!(!before.contains("blasto_http"));
+        }
+        let server = include_str!("../http.toml.template");
+        assert_eq!(manifest(server, &[]), server);
+        let modules = [&http::MODULE];
+        for base in [MANIFEST, server] {
+            let text = manifest(base, &modules);
+            assert_eq!(text.matches("reqwest = {").count(), 1);
+            assert!(text.contains("default-features = false"));
+            assert!(text.contains("\"rustls-tls\""));
+        }
+        assert!(MANIFEST.contains(&format!("name = \"blasto-{PROGRAM}\"")));
+
+        // Shared crates appear once, whatever the line endings are.
+        let shared = ["reqwest", "sqlx", "mongodb", "tokio", "serde_json"];
+        let single = ["redis", "rustls", "memcache"];
+        let crypto = [
+            "aes-gcm", "argon2", "base64", "hex", "hmac", "rand", "sha2", "uuid",
+        ];
+        for base in [MANIFEST, server] {
+            let unix = base.replace("\r\n", "\n");
+            for base in [unix.replace('\n', "\r\n"), unix] {
+                let text = manifest(&base, MODULES);
+                for name in shared.iter().chain(&single).chain(&crypto) {
+                    let start = format!("{name} = ");
+                    let lines = text.lines().filter(|line| line.starts_with(&start));
+                    assert_eq!(lines.count(), 1, "{name}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn tests_stay_offline() {
+        let code = translate(PAGE, Mode::Tests { coverage: false });
+        assert!(code.stdlib.is_none());
+        assert!(code.rust.contains("network is off"));
+        assert!(!code.rust.contains("reqwest"));
+    }
+
+    #[test]
+    fn unsupported_targets_name_the_call_and_the_alternatives() {
+        let code = translate(PAGE, Mode::Server);
+        for args in [
+            &["--emit=cgi"][..],
+            &["--emit=asm"],
+            &["--target", "wasm32-wasip1"],
+            &["--emit=browser", "--function", "page"],
+        ] {
+            let args = args.iter().map(|arg| arg.to_string());
+            let opt = Options::parse("build", args).unwrap();
+            let error = check_target(&code, &opt).unwrap_err();
+            assert_eq!(error.line(), Some(2));
+            assert!(error.message().contains("`blasto:http` does not support"));
+            assert!(error.message().contains("Cloudflare Worker"));
+        }
+        for emit in ["bin", "rust", "server", "worker"] {
+            let arg = format!("--emit={emit}");
+            let opt = Options::parse("build", std::iter::once(arg)).unwrap();
+            assert!(check_target(&code, &opt).is_ok(), "{emit}");
+        }
+    }
+
+    #[test]
+    fn a_target_error_points_to_the_module_that_cannot_run_there() {
+        let source = r#"import { query } from "blasto:sql";
+import { find } from "blasto:mongodb";
+@GET("/menu") function menu(): string {
+    const rows = query("SELECT 1") ?? "";
+    return find("menu") ?? rows;
+}
+function main(): void {}"#;
+        let mut code = translate(source, Mode::Server);
+        let worker = std::iter::once("--emit=worker".to_string());
+        let opt = Options::parse("build", worker).unwrap();
+        let error = check_target(&code, &opt).unwrap_err();
+        assert_eq!(error.line(), Some(5));
+        assert_eq!(
+            error.message(),
+            "`blasto:mongodb` does not support Cloudflare Workers. \
+             Use a native program or a native server"
+        );
+        assert_eq!(link(&mut code, Host::Server).len(), 2);
+        assert!(!code.rust.contains("network is off"));
+        assert!(!code.rust.contains("__BLASTO"));
+        assert_eq!(code.lines.len(), code.rust.lines().count());
+    }
+
+    #[test]
+    fn both_caches_fit_in_one_server() {
+        let source = r#"import { get } from "blasto:redis";
+import { incr } from "blasto:memcached";
+@GET("/visits") function visits(): string {
+    const greeting = get("greeting") ?? "Welcome";
+    const visits = incr("visits") ?? "0";
+    return greeting + visits;
+}
+function main(): void {}"#;
+        let mut code = translate(source, Mode::Server);
+        let worker = std::iter::once("--emit=worker".to_string());
+        let opt = Options::parse("build", worker).unwrap();
+        let error = check_target(&code, &opt).unwrap_err();
+        assert_eq!(error.line(), Some(5));
+        assert_eq!(
+            error.message(),
+            "`blasto:memcached` does not support Cloudflare Workers. \
+             Use a native program or a native server"
+        );
+        assert_eq!(link(&mut code, Host::Server).len(), 2);
+        assert!(!code.rust.contains("network is off"));
+        assert!(!code.rust.contains("__BLASTO"));
+        assert_eq!(code.rust.matches("from_secs(4)").count(), 2);
+        assert_eq!(code.lines.len(), code.rust.lines().count());
+    }
+
+    #[test]
+    fn registry_names_are_unique_and_importable() {
+        for (index, module) in MODULES.iter().enumerate() {
+            assert!(MODULES[..index].iter().all(|m| m.name != module.name));
+            for function in module.functions {
+                let twins = module.functions.iter().filter(|f| f.name == function.name);
+                assert_eq!(twins.count(), 1);
+                assert!(!crate::frontend::reserved(function.name));
+                let definition = format!("fn {}(", function.rust);
+                assert!(module.runtime.contains(&definition));
+                // Nothing required can follow an input that a call leaves out.
+                let optional = |input: &Input| matches!(input, Input::Optional(..));
+                let first = function.inputs.iter().position(optional);
+                let first = first.unwrap_or(function.inputs.len());
+                assert!(function.inputs[first..].iter().all(optional));
+            }
+            for option in module.options {
+                match option.kind {
+                    OptionKind::Seconds { only } => assert!(module.function(only).is_some()),
+                    OptionKind::KeyEnv { only } => {
+                        assert!(only.iter().all(|name| module.function(name).is_some()));
+                    }
+                    _ => {}
+                }
+            }
+        }
+        assert!(module("blasto:http").is_some());
+        assert!(module("http").is_none());
+    }
+
+    // Compile the Worker bridge here too, since tests cannot start a Worker.
+    #[allow(dead_code)]
+    mod bridge {
+        include!("runtime.rs.template");
+        include!("worker.rs.template");
+
+        #[test]
+        fn a_reply_is_text_or_a_reason() {
+            assert_eq!(blasto_std_reply("=!Tea"), Ok("!Tea".into()));
+            assert_eq!(blasto_std_reply("="), Ok(String::new()));
+            assert_eq!(blasto_std_reply("!HTTP 404"), Err("HTTP 404".into()));
+            assert_eq!(blasto_std_reply("--std"), Err("invalid reply".into()));
+            assert_eq!(blasto_std_require("blasto:http", Ok(3)), 3);
+        }
+
+        #[test]
+        #[should_panic(expected = "blasto:http: HTTP 404")]
+        fn an_unhandled_failure_names_the_module_and_the_reason() {
+            blasto_std_require::<()>("blasto:http", Err("HTTP 404".into()));
+        }
+    }
+}

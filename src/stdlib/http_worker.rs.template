@@ -1,0 +1,27 @@
+// Send the name of a secret, never its value. The Worker adds the value.
+fn blasto_http_transport(request: BlastoHttpRequest) -> Result<String, String> {
+    blasto_std_host(&blasto_http_message(&request))
+}
+
+fn blasto_http_message(request: &BlastoHttpRequest) -> String {
+    let headers: Vec<_> = request
+        .headers
+        .iter()
+        .map(|(name, value)| format!("[{},{}]", quoted(name), quoted(value)))
+        .collect();
+    let secrets: Vec<_> = request
+        .secrets
+        .iter()
+        .map(|(name, prefix, key)| {
+            format!("[{},{},{}]", quoted(name), quoted(prefix), quoted(key))
+        })
+        .collect();
+    format!(
+        r#"{{"module":"http","method":{},"url":{},"headers":[{}],"secrets":[{}],"body":{}}}"#,
+        quoted(request.method),
+        quoted(&request.url),
+        headers.join(","),
+        secrets.join(","),
+        quoted(&request.body)
+    )
+}

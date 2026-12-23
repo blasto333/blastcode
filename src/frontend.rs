@@ -14,6 +14,7 @@ pub(crate) use imports::{imports, translate_map, translate_project, Import};
 mod loops;
 mod records;
 mod statements;
+mod stdlib;
 mod test_ranges;
 
 use crate::error_help::Hint;
@@ -115,6 +116,8 @@ pub struct Translation {
     pub(crate) uses_loop_budget: bool,
     /// First native-only parallel operation, for target diagnostics.
     pub parallel_at: Option<(usize, usize)>,
+    /// Standard library modules this program calls, except in test builds.
+    pub(crate) stdlib: Option<crate::stdlib::Usage>,
     pub has_mutation: bool,
     pub has_list_params: bool,
     pub reads_stdin: bool,
@@ -181,7 +184,7 @@ impl Translation {
         self.lines.push(line);
     }
 
-    fn install_operator_hook(&mut self) {
+    fn install_operator_hook(&mut self, has_stdlib: bool) {
         if self.operator_sites.is_empty() {
             return;
         }
@@ -202,7 +205,18 @@ impl Translation {
             self.emit(1, &format!("    {:?},", self.functions[i].name));
         }
         self.emit(1, "];");
-        self.runtime(include_str!("operator.rs.template"));
+        let hook = include_str!("operator.rs.template");
+        if has_stdlib {
+            let std_arm = "            Some(problem) if problem.starts_with(\"blasto:\") => problem,\n            Some(\"attempt to add with overflow\")";
+            let hook = hook.replacen(
+                "            Some(\"attempt to add with overflow\")",
+                std_arm,
+                1,
+            );
+            self.runtime(&hook);
+        } else {
+            self.runtime(hook);
+        }
     }
 }
 
@@ -754,7 +768,9 @@ fn generate_with_text(
         });
         output.runtime(include_str!("ranges.rs.template"));
     }
-    output.install_operator_hook();
+    output.install_operator_hook(!parser.std_at.is_empty());
+    // Keep this last. A host swaps the end of the file for its own transport.
+    parser.emit_std(&mut output);
     if mode == Mode::Edits {
         output.edits = parser.edits;
     }
@@ -953,6 +969,13 @@ struct Parser<'a> {
     handles_failure: bool,
     template_loops: bool,
     parallel_at: Option<(usize, usize)>,
+    std_modules: Vec<&'static crate::stdlib::Module>,
+    // The first call to each of those modules, in the same order.
+    std_at: Vec<(usize, usize)>,
+    // The latest call to an imported module, before its failure is required.
+    std_result: Option<String>,
+    // The last guarded read was such a call and carries a reason on failure.
+    std_guard: bool,
     record_types: &'a [Record],
     discovered_signatures: Signatures,
     signatures: Option<&'a Signatures>,
@@ -1012,6 +1035,10 @@ impl<'a> Parser<'a> {
             handles_failure: false,
             template_loops: false,
             parallel_at: None,
+            std_modules: Vec::new(),
+            std_at: Vec::new(),
+            std_result: None,
+            std_guard: false,
             record_types: &[],
             discovered_signatures: HashMap::new(),
             signatures: None,
@@ -1359,6 +1386,9 @@ impl<'a> Parser<'a> {
                 first
             }
         };
+        if let Some((module, _)) = self.std_function(name) {
+            return self.error(format!("`{name}` is already imported from `{module:?}`"));
+        }
         if !self.declared.insert(name) {
             return self.error(format!("duplicate function `{name}`"));
         }

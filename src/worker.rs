@@ -2,6 +2,7 @@
 //! a single WASI command dispatches to the same typed helpers as the native server.
 use crate::backend::{self, Failure, Scratch};
 use crate::frontend::Translation;
+use crate::stdlib::{self, Host, Module};
 use crate::web::Route;
 use crate::Options;
 use std::fs;
@@ -21,6 +22,13 @@ const CONFIG: &str = r#"{
 // The first argument identifies the route in declaration order. Parse and
 // check the bounds again in WASI, even when running the module without JS.
 fn dispatch(code: &mut Translation, routes: &[Route]) {
+    // With a standard module, saved replies follow the route's own arguments
+    // and "=" separates a result from a request for the next reply.
+    let (rest, prefix) = if code.stdlib.is_some() {
+        (r#"is_some_and(|arg| arg != "--std")"#, "=")
+    } else {
+        ("is_some()", "")
+    };
     code.emit(1, "fn main() {");
     code.emit(1, "let mut args = std::env::args().skip(1);");
     code.emit(1, "match args.next().as_deref() {");
@@ -36,11 +44,14 @@ fn dispatch(code: &mut Translation, routes: &[Route]) {
             // Route::add_param ensures the checked bound fits the helper's argument type.
             args.push(format!("p{i}.try_into().unwrap()"));
         }
-        code.emit(line, "if args.next().is_some() { std::process::exit(2); }");
+        code.emit(
+            line,
+            &format!("if args.next().{rest} {{ std::process::exit(2); }}"),
+        );
         code.emit(
             line,
             &format!(
-                r#"println!("{{}}", f_{}({}));"#,
+                r#"println!("{prefix}{{}}", f_{}({}));"#,
                 route.helper,
                 args.join(", ")
             ),
@@ -59,6 +70,29 @@ fn routes_json(routes: &[Route]) -> String {
     )
 }
 
+// Only a program that calls a standard module needs an async handler and the
+// Worker's environment. Other Workers keep their synchronous handler.
+fn adapter(modules: &[&Module]) -> String {
+    let mut wasi = include_str!("wasi.mjs.template").to_owned();
+    let (handler, call) = if modules.is_empty() {
+        (
+            "function handle(request)",
+            "invoke(program, [String(index), ...args])",
+        )
+    } else {
+        wasi.push('\n');
+        wasi.push_str(&stdlib::worker_hosts(modules));
+        (
+            "async function handle(request, env)",
+            "await invokeWithHosts(program, [String(index), ...args], env)",
+        )
+    };
+    ADAPTER
+        .replace("__BLASTO_WASI__", &wasi)
+        .replace("__BLASTO_HANDLER__", handler)
+        .replace("__BLASTO_CALL__", call)
+}
+
 pub fn doctor(opt: &Options) -> Result<std::process::ExitCode, Failure> {
     let source = fs::read_to_string(&opt.source)?;
     let project = crate::modules::Project::load(&opt.source, source)?;
@@ -72,6 +106,7 @@ pub fn doctor(opt: &Options) -> Result<std::process::ExitCode, Failure> {
             r#"no @GET routes found. Add @GET("/") above a pure helper."#,
         ));
     }
+    stdlib::link(&mut code, Host::Worker);
     dispatch(&mut code, &routes);
     let scratch = Scratch::new(&std::env::temp_dir())?;
     backend::worker_tools(&scratch, opt)?;
@@ -99,6 +134,7 @@ pub fn compile(
     opt: &Options,
 ) -> Result<PathBuf, Failure> {
     let routes = std::mem::take(&mut code.routes);
+    let modules = stdlib::link(&mut code, Host::Worker);
     dispatch(&mut code, &routes);
     let program = backend::compile(scratch, &code, opt, false)?;
     let metadata = routes_json(&routes);
@@ -107,9 +143,7 @@ pub fn compile(
     fs::rename(program, directory.join("program.wasm"))?;
     fs::write(
         directory.join("worker.mjs"),
-        ADAPTER
-            .replace("__BLASTO_WASI__", include_str!("wasi.mjs.template"))
-            .replace("__BLASTO_ROUTES__", &metadata),
+        adapter(&modules).replace("__BLASTO_ROUTES__", &metadata),
     )?;
     fs::write(directory.join("routes.json"), metadata + "\n")?;
     fs::write(directory.join("wrangler.jsonc"), CONFIG)?;
@@ -139,5 +173,159 @@ mod tests {
         assert!(entry.contains("f_items(p0.try_into().unwrap())"));
         assert!(entry.contains("(1..=5).contains(v)"));
         assert_eq!(code.rust.lines().count(), code.lines.len());
+
+        let plain = adapter(&[]);
+        assert!(plain.contains("export function handle(request) {"));
+        assert!(plain.contains("const value = invoke(program, [String(index), ...args])"));
+        assert!(!plain.contains("fetch(") && !plain.contains("async "));
+        assert_eq!(plain.matches("__BLASTO").count(), 1);
+    }
+
+    #[test]
+    fn a_worker_answers_http_calls_outside_the_wasi_program() {
+        let source = r#"import { get } from "blasto:http";
+            @GET("/menu", "menu", day <= 7)
+            function menu(day: u8): string {
+                return get(`https://example.com/${day}`, { bearerEnv: "MENU_TOKEN" }) ?? "";
+            }
+            function main(): void {}"#;
+        let path = std::path::Path::new("main.blasto");
+        let project =
+            crate::modules::Project::load_with(path, source.into(), |_| unreachable!()).unwrap();
+        let mode = crate::frontend::Mode::Server;
+        let mut code = crate::frontend::translate_project(&project, mode, false).unwrap();
+        let routes = std::mem::take(&mut code.routes);
+        let modules = stdlib::link(&mut code, Host::Worker);
+        dispatch(&mut code, &routes);
+        assert_eq!(code.rust.lines().count(), code.lines.len());
+        assert!(!code.rust.contains("reqwest"));
+        assert!(!code.rust.contains("std::env::var"));
+        let entry = code.rust.split_once("fn main()").unwrap().1;
+        assert!(entry.contains(r#"is_some_and(|arg| arg != "--std")"#));
+        assert!(entry.contains(r#"println!("={}", f_menu("#));
+
+        let script = adapter(&modules);
+        assert!(script.contains("export async function handle(request, env) {"));
+        assert!(script.contains("await invokeWithHosts(program, "));
+        assert!(script.contains("const hosts = { http: host_http }"));
+        assert!(script.contains("redirect: 'manual'"));
+        assert!(script.contains("env?.[key]"));
+        assert_eq!(script.matches("await fetch(").count(), 1);
+        assert_eq!(script.matches("__BLASTO").count(), 1);
+    }
+
+    #[test]
+    fn a_worker_answers_sql_calls_with_a_d1_binding() {
+        let source = r#"import { query } from "blasto:sql";
+            @GET("/menu", "menu", price <= 100)
+            function menu(price: u8): string {
+                const sql = "SELECT name FROM menu WHERE price <= ?";
+                return query(sql, JSON.stringify([price]), { binding: "MENU_DB" }) ?? "[]";
+            }
+            function main(): void {}"#;
+        let path = std::path::Path::new("main.blasto");
+        let project =
+            crate::modules::Project::load_with(path, source.into(), |_| unreachable!()).unwrap();
+        let mode = crate::frontend::Mode::Server;
+        let mut code = crate::frontend::translate_project(&project, mode, false).unwrap();
+        let routes = std::mem::take(&mut code.routes);
+        let modules = stdlib::link(&mut code, Host::Worker);
+        dispatch(&mut code, &routes);
+        assert_eq!(code.rust.lines().count(), code.lines.len());
+        assert!(code.rust.contains("Some(\"MENU_DB\")"));
+        for native in ["sqlx::", "tokio::", "std::env::var("] {
+            assert!(!code.rust.contains(native), "{native}");
+        }
+
+        let script = adapter(&modules);
+        assert!(script.contains("const hosts = { sql: host_sql }"));
+        assert!(script.contains("env?.[request.binding]"));
+        assert!(script.contains("database.prepare(request.sql).bind(...inputs)"));
+        for call in ["statement.all()", "statement.first()", "statement.run()"] {
+            assert_eq!(script.matches(call).count(), 1, "{call}");
+        }
+        assert!(!script.contains("fetch("));
+        assert_eq!(script.matches("__BLASTO").count(), 1);
+    }
+
+    #[test]
+    fn a_worker_answers_redis_calls_with_a_kv_binding() {
+        let source = r#"import { get, set } from "blasto:redis";
+            @GET("/menu", "menu", day <= 7)
+            function menu(day: u8): string {
+                const saved = set(`menu-${day}`, "Tea", { ttlSeconds: 60 }) ?? "";
+                return get(`menu-${day}`, { binding: "MENU_KV" }) ?? saved;
+            }
+            function main(): void {}"#;
+        let path = std::path::Path::new("main.blasto");
+        let project =
+            crate::modules::Project::load_with(path, source.into(), |_| unreachable!()).unwrap();
+        let mode = crate::frontend::Mode::Server;
+        let mut code = crate::frontend::translate_project(&project, mode, false).unwrap();
+        let routes = std::mem::take(&mut code.routes);
+        let modules = stdlib::link(&mut code, Host::Worker);
+        dispatch(&mut code, &routes);
+        assert_eq!(code.rust.lines().count(), code.lines.len());
+        assert!(code.rust.contains("Some(\"MENU_KV\")"));
+        assert!(code.rust.contains("unwrap_or(\"CACHE\")"));
+        for native in ["redis::", "rustls::", "std::env::var("] {
+            assert!(!code.rust.contains(native), "{native}");
+        }
+
+        let script = adapter(&modules);
+        assert!(script.contains("const hosts = { redis: host_redis }"));
+        assert!(script.contains("env?.[binding]"));
+        for call in [
+            "store.get(key, 'arrayBuffer')",
+            "store.get(key, 'stream')",
+            "store.put(key, value, ttl ? { expirationTtl: ttl } : {})",
+            "store.delete(key)",
+        ] {
+            assert_eq!(script.matches(call).count(), 1, "{call}");
+        }
+        assert!(!script.contains("fetch("));
+        assert_eq!(script.matches("__BLASTO").count(), 1);
+    }
+
+    #[test]
+    fn a_worker_answers_crypto_calls_with_web_crypto() {
+        let source = r#"import { decrypt, encrypt, randomUuid } from "blasto:crypto";
+            @GET("/ticket")
+            function ticket(): string {
+                const sealed = encrypt(randomUuid(), { keyEnv: "TICKET_KEY" }) ?? "";
+                return decrypt(sealed, { keyEnv: "TICKET_KEY" }) ?? "";
+            }
+            function main(): void {}"#;
+        let path = std::path::Path::new("main.blasto");
+        let project =
+            crate::modules::Project::load_with(path, source.into(), |_| unreachable!()).unwrap();
+        let mode = crate::frontend::Mode::Server;
+        let mut code = crate::frontend::translate_project(&project, mode, false).unwrap();
+        let routes = std::mem::take(&mut code.routes);
+        let modules = stdlib::link(&mut code, Host::Worker);
+        dispatch(&mut code, &routes);
+        assert_eq!(code.rust.lines().count(), code.lines.len());
+        assert!(code.rust.contains("Some(\"TICKET_KEY\")"));
+        for native in ["aes_gcm::", "argon2::", "rand::", "std::env::var("] {
+            assert!(!code.rust.contains(native), "{native}");
+        }
+
+        let script = adapter(&modules);
+        assert!(script.contains("const hosts = { crypto: host_crypto }"));
+        assert!(script.contains("env?.[keyEnv]"));
+        for call in [
+            "crypto.subtle.digest('SHA-256', data)",
+            "crypto.subtle.digest('SHA-512', data)",
+            "crypto.subtle.sign('HMAC', ",
+            "crypto.subtle.verify('HMAC', ",
+            "crypto.subtle.encrypt({ name: 'AES-GCM', iv }, ",
+            "crypto.subtle.decrypt({ name: 'AES-GCM', iv }, ",
+            "crypto.getRandomValues(new Uint8Array(12))",
+            "crypto.randomUUID()",
+        ] {
+            assert_eq!(script.matches(call).count(), 1, "{call}");
+        }
+        assert!(!script.contains("fetch("));
+        assert_eq!(script.matches("__BLASTO").count(), 1);
     }
 }

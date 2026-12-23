@@ -1,0 +1,870 @@
+//! Calls to functions imported from `blasto:` modules. The registry in
+//! `crate::stdlib` decides what exists. Nothing here loads a crate by name.
+use super::{Mode, Parsed, Parser, Translation};
+use crate::stdlib::{self, Function, Input, Module, OptionField, OptionKind};
+
+pub(super) type StdFunction = (&'static Module, &'static Function);
+
+/// The host sets these itself. Changing one could alter where a request goes.
+const HOST_HEADERS: &[&str] = &[
+    "connection",
+    "content-length",
+    "expect",
+    "host",
+    "keep-alive",
+    "proxy-connection",
+    "te",
+    "trailer",
+    "transfer-encoding",
+    "upgrade",
+];
+
+/// Header names that usually hold a secret. Their values come from the
+/// environment, so a key never needs to appear in a source file.
+const SECRET_WORDS: &[&str] = &[
+    "access-key",
+    "api-key",
+    "apikey",
+    "authorization",
+    "cookie",
+    "credential",
+    "password",
+    "secret",
+    "subscription-key",
+    "token",
+];
+
+const SECRET_HELP: &str = "this header can hold a secret. Put the name of an environment variable in `headersEnv` or use `bearerEnv`";
+const ENV_HELP: &str = "write the name of an environment variable in quotes, such as \"API_TOKEN\". Keep the secret itself out of the source";
+const NAME_HELP: &str =
+    "write a fixed name in quotes, using letters, digits and _. An address belongs in an environment variable";
+
+fn secret_header(name: &str) -> bool {
+    let name = name.to_ascii_lowercase().replace('_', "-");
+    // Match the whole word here, so `X-Author` stays an ordinary header.
+    name.split('-').any(|part| part == "auth") || SECRET_WORDS.iter().any(|w| name.contains(w))
+}
+
+fn header_name(name: &str) -> bool {
+    let allowed = |b: u8| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_');
+    !name.is_empty() && name.bytes().all(allowed)
+}
+
+fn env_name(name: &str) -> bool {
+    let allowed = |b: u8| b == b'_' || b.is_ascii_uppercase() || b.is_ascii_digit();
+    let digit = name.starts_with(|c: char| c.is_ascii_digit());
+    !name.is_empty() && name.len() <= 128 && !digit && name.bytes().all(allowed)
+}
+
+fn fixed_name(name: &str, dash: bool) -> bool {
+    let allowed = |b: u8| b == b'_' || b.is_ascii_alphanumeric() || (dash && b == b'-');
+    let digit = name.starts_with(|c: char| c.is_ascii_digit());
+    !name.is_empty() && name.len() <= 63 && !digit && name.bytes().all(allowed)
+}
+
+fn usage(module: &Module, function: &Function) -> String {
+    let name = function.name;
+    let mut inputs: Vec<_> = function.inputs.iter().map(Input::name).collect();
+    if let Some(key) = module.key_option(function) {
+        let inputs = inputs.join(", ");
+        return format!(
+            "use `{name}({inputs}, {{ {key}: \"SECRET_KEY\" }})` from `{module:?}`. \
+             `{key}` names the environment variable that holds the key"
+        );
+    }
+    // A module that only has options for keys has none for this function.
+    let only_keys = |option: &OptionField| matches!(option.kind, OptionKind::KeyEnv { .. });
+    if module.options.iter().all(only_keys) {
+        let inputs = inputs.join(", ");
+        return format!("use `{name}({inputs})` from `{module:?}`");
+    }
+    inputs.push("{ options }");
+    let inputs = inputs.join(", ");
+    let optional = |input: &&Input| matches!(input, Input::Optional(..));
+    let optional = match function.inputs.iter().find(optional) {
+        Some(input) => format!("`{}` and options are optional", input.name()),
+        None => "Options are optional".into(),
+    };
+    format!("use `{name}({inputs})` from `{module:?}`. {optional}")
+}
+
+impl<'a> Parser<'a> {
+    /// Each file sees only the names in its own imports.
+    pub(super) fn std_function(&self, name: &str) -> Option<StdFunction> {
+        let mut imports = self.unit?.std_imports.iter();
+        let import = imports.find(|import| import.names.iter().any(|other| other == name))?;
+        let module = stdlib::module(&import.path)?;
+        Some((module, module.function(name)?))
+    }
+
+    pub(super) fn at_std_call(&self) -> bool {
+        if self.unit.is_none_or(|unit| unit.std_imports.is_empty()) {
+            return false;
+        }
+        let mut probe = self.look_ahead();
+        let Ok(name) = probe.ident() else {
+            return false;
+        };
+        probe.rest.starts_with('(') && self.std_function(name).is_some()
+    }
+
+    /// Parse the arguments after `name(`. Keep the unchecked result for a
+    /// guard or a fallback, and return a call that stops on failure.
+    pub(super) fn std_call(
+        &mut self,
+        (module, function): StdFunction,
+        offset: usize,
+        depth: usize,
+    ) -> Parsed<String> {
+        self.needs_text = true;
+        if !self.std_modules.iter().any(|m| m.name == module.name) {
+            let location = self.location(offset);
+            self.std_modules.push(module);
+            self.std_at.push(location);
+        }
+        let mut args = Vec::new();
+        for (index, input) in function.inputs.iter().enumerate() {
+            if let Input::Optional(_, default) = input {
+                // A brace after the comma starts the options, never this text.
+                let mut probe = self.look_ahead();
+                if !probe.take(",") || probe.rest.starts_with([',', ')', '{']) {
+                    args.push(format!("String::from({default:?})"));
+                    continue;
+                }
+            }
+            if (index > 0 && !self.take(",")) || self.rest.starts_with([',', ')', '{']) {
+                return self.error(usage(module, function));
+            }
+            args.push(match input {
+                Input::Text(_) | Input::Count(_) | Input::Optional(..) => {
+                    self.expression(depth + 1)?
+                }
+                Input::Choice(name, choices) => self.std_choice(name, choices)?,
+            });
+        }
+        // Without inputs there is nothing for a comma to follow.
+        let comma = !function.inputs.is_empty() && self.take(",");
+        let options = comma && !self.rest.starts_with(')');
+        if !options && module.key_option(function).is_some() {
+            return self.error(usage(module, function));
+        }
+        args.push(if options {
+            self.std_options((module, function), depth)?
+        } else {
+            format!("{}::default()", module.options_type)
+        });
+        if options {
+            self.take(",");
+        }
+        if !self.take(")") {
+            return self.error(usage(module, function));
+        }
+        let call = format!("{}({})", function.rust, args.join(", "));
+        let name = format!("{module:?}");
+        let required = format!("blasto_std_require({name:?}, {call})");
+        self.std_result = Some(call);
+        Ok(self.mark_operator(offset, required))
+    }
+
+    fn std_choice(&mut self, name: &str, choices: &[&str]) -> Parsed<String> {
+        let start = self.rest;
+        if self.rest.starts_with(['"', '\'']) {
+            let value = self.string_value()?;
+            if choices.contains(&value.as_str()) && self.rest.starts_with(',') {
+                return Ok(format!("{value:?}"));
+            }
+        }
+        self.rest = start;
+        let choices = choices.join(", ");
+        self.error(format!("put the {name} in quotes. Choose from {choices}"))
+    }
+
+    fn std_options(&mut self, (module, function): StdFunction, depth: usize) -> Parsed<String> {
+        let known = module.options.iter().map(|option| option.name);
+        let known = known.collect::<Vec<_>>().join(", ");
+        if !self.take("{") {
+            return self.error(format!("write options in braces. Choose from {known}"));
+        }
+        let mut seen = Vec::new();
+        let mut headers = Vec::new();
+        let mut fields = String::new();
+        while !self.rest.starts_with('}') {
+            let start = self.rest;
+            let name = self.ident()?;
+            let Some(option) = module.options.iter().find(|o| o.name == name) else {
+                self.rest = start;
+                return self.error(format!("unknown option `{name}`. Choose from {known}"));
+            };
+            if seen.contains(&name) {
+                self.rest = start;
+                return self.error(format!("duplicate option `{name}`"));
+            }
+            seen.push(name);
+            self.expect(":")?;
+            let value = match option.kind {
+                OptionKind::Env => {
+                    if name == "bearerEnv" {
+                        self.std_header_name("Authorization".into(), start, &mut headers)?;
+                    }
+                    format!("Some({:?})", self.std_env()?)
+                }
+                OptionKind::KeyEnv { only } if !only.contains(&function.name) => {
+                    self.rest = start;
+                    let only = only.join("`, `");
+                    return self.error(format!("use `{name}` only with `{only}`"));
+                }
+                OptionKind::KeyEnv { .. } => format!("Some({:?})", self.std_key_env()?),
+                OptionKind::Headers => self.std_headers(false, &mut headers, depth)?,
+                OptionKind::HeadersEnv => self.std_headers(true, &mut headers, depth)?,
+                OptionKind::Name { dash } => format!("Some({:?})", self.std_name(dash)?),
+                OptionKind::Seconds { only } if function.name != only => {
+                    self.rest = start;
+                    return self.error(format!("use `{name}` only with `{only}`"));
+                }
+                OptionKind::Seconds { .. } => format!("Some({})", self.expression(depth + 1)?),
+            };
+            fields.push_str(&format!("{}: {value}, ", option.rust));
+            if !self.take(",") {
+                break;
+            }
+        }
+        if module
+            .key_option(function)
+            .is_some_and(|key| !seen.contains(&key))
+        {
+            return self.error(usage(module, function));
+        }
+        self.expect("}")?;
+        let name = module.options_type;
+        Ok(format!("{name} {{ {fields}..{name}::default() }}"))
+    }
+
+    fn std_headers(
+        &mut self,
+        env: bool,
+        headers: &mut Vec<String>,
+        depth: usize,
+    ) -> Parsed<String> {
+        if !self.take("{") {
+            return self.error("write headers in braces, as in `{ Accept: \"text/plain\" }`");
+        }
+        let mut values = Vec::new();
+        while !self.rest.starts_with('}') {
+            let start = self.rest;
+            let name = if self.rest.starts_with(['"', '\'']) {
+                self.string_value()?
+            } else {
+                self.ident()?.to_owned()
+            };
+            if !env && secret_header(&name) {
+                self.rest = start;
+                return self.error(SECRET_HELP);
+            }
+            let name = self.std_header_name(name, start, headers)?;
+            self.expect(":")?;
+            let value = if env {
+                format!("{:?}", self.std_env()?)
+            } else {
+                self.expression(depth + 1)?
+            };
+            values.push(format!("({name:?}, {value})"));
+            if !self.take(",") {
+                break;
+            }
+        }
+        self.expect("}")?;
+        Ok(format!("vec![{}]", values.join(", ")))
+    }
+
+    /// Header names ignore letter case. Each one appears once per request.
+    fn std_header_name(
+        &mut self,
+        name: String,
+        start: &'a str,
+        headers: &mut Vec<String>,
+    ) -> Parsed<String> {
+        let key = name.to_ascii_lowercase();
+        let problem = if !header_name(&name) {
+            "use letters, digits, - and _ in a header name"
+        } else if HOST_HEADERS.contains(&key.as_str()) {
+            "the HTTP client sets this header. Remove it here"
+        } else if headers.contains(&key) {
+            "set each header once"
+        } else {
+            headers.push(key);
+            return Ok(name);
+        };
+        self.rest = start;
+        self.error(problem)
+    }
+
+    /// Accept only the name of a variable.
+    fn std_env(&mut self) -> Parsed<String> {
+        self.std_fixed(env_name, ENV_HELP)
+    }
+
+    /// A key written in hex can pass for a variable name, so reject that too.
+    fn std_key_env(&mut self) -> Parsed<String> {
+        let hex = |name: &str| name.len() >= 32 && name.bytes().all(|b| b.is_ascii_hexdigit());
+        self.std_fixed(|name| env_name(name) && !hex(name), ENV_HELP)
+    }
+
+    fn std_name(&mut self, dash: bool) -> Parsed<String> {
+        self.std_fixed(|name| fixed_name(name, dash), NAME_HELP)
+    }
+
+    /// An error never repeats the text, since someone may have pasted a real
+    /// key or a database address here.
+    fn std_fixed(&mut self, valid: impl Fn(&str) -> bool, help: &str) -> Parsed<String> {
+        let start = self.rest;
+        if self.rest.starts_with(['"', '\'']) {
+            let name = self.string_value()?;
+            if valid(&name) && self.rest.starts_with([',', '}']) {
+                return Ok(name);
+            }
+        }
+        self.rest = start;
+        self.error(help)
+    }
+
+    /// Add the runtime last. A host replaces only the offline transport.
+    pub(super) fn emit_std(&self, output: &mut Translation) {
+        if self.std_modules.is_empty() {
+            return;
+        }
+        output.runtime(stdlib::RUNTIME);
+        for module in &self.std_modules {
+            output.runtime(module.runtime);
+        }
+        let transport = (output.rust.len(), output.lines.len());
+        for module in &self.std_modules {
+            output.runtime(module.offline);
+        }
+        if !matches!(self.mode, Mode::Tests { .. }) {
+            output.stdlib = Some(stdlib::Usage {
+                modules: self.std_modules.clone(),
+                at: self.std_at.clone(),
+                transport,
+            });
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::{translate_project, Mode, Translation};
+    use crate::backend::Failure;
+    use crate::modules::Project;
+    use std::path::Path;
+
+    const IMPORT: &str = "import { get, post, put, patch, del, request } from \"blasto:http\";\n";
+
+    fn project(entry: &str, library: &str) -> Result<Translation, Failure> {
+        let path = Path::new("main.blasto");
+        let project = Project::load_with(path, entry.into(), |_| Ok(library.into()))?;
+        translate_project(&project, Mode::Program, false)
+    }
+
+    fn body(code: &str) -> Result<Translation, Failure> {
+        let main = format!("{IMPORT}function main(url: string): void {{ {code} }}");
+        project(&main, "")
+    }
+
+    #[test]
+    fn each_function_becomes_one_checked_call() {
+        for (call, rust) in [
+            ("get(url)", "blasto_http_get("),
+            ("post(url, \"{}\")", "blasto_http_post("),
+            ("put(url, \"{}\",)", "blasto_http_put("),
+            ("patch(url, \"{}\")", "blasto_http_patch("),
+            ("del(url)", "blasto_http_del("),
+            (
+                "request(\"OPTIONS\", url, \"\")",
+                "blasto_http_request(\"OPTIONS\", ",
+            ),
+        ] {
+            let code = body(&format!("console.log({call});")).unwrap();
+            let start = format!("blasto_std_require(\"blasto:http\", {rust}");
+            assert_eq!(code.rust.matches(&start).count(), 1, "{call}");
+            assert!(code.rust.contains("BlastoHttpOptions::default()))"));
+            assert_eq!(code.stdlib.unwrap().at[0].0, 2);
+        }
+        let statement = body("post(url, \"{}\");").unwrap().rust;
+        assert!(statement.contains("let _ = ({"));
+    }
+
+    #[test]
+    fn options_name_secrets_without_reading_them() {
+        let code = body(
+            r#"console.log(get(url, {
+                headers: { Accept: "text/plain", "X-Author": url },
+                bearerEnv: "MENU_TOKEN",
+                headersEnv: { "X-Api-Key": 'MENU_KEY', },
+            }));"#,
+        )
+        .unwrap()
+        .rust;
+        assert!(code.contains("headers: vec![(\"Accept\", "));
+        assert!(code.contains("(\"X-Author\", "));
+        assert!(code.contains("bearer_env: Some(\"MENU_TOKEN\")"));
+        assert!(code.contains("headers_env: vec![(\"X-Api-Key\", \"MENU_KEY\")]"));
+        assert!(!code.contains("std::env::var("));
+    }
+
+    #[test]
+    fn failures_use_the_existing_guard_and_fallback() {
+        let strict = "blasto_std_require(\"";
+        for annotation in ["", ": string"] {
+            let guard = body(&format!(
+                "if (const page{annotation} = get(url)) {{ console.log(page); }} \
+                 else (const reason) {{ console.log(reason); }}"
+            ))
+            .unwrap();
+            assert!(guard.handles_failure);
+            assert!(guard.rust.contains("match blasto_http_get("));
+            assert!(guard.rust.contains("Ok(v_page) =>"));
+            assert!(guard.rust.contains("Err(v_reason) =>"));
+            assert!(!guard.rust.contains(strict));
+        }
+        let fallback = body("console.log(get(url) ?? \"closed\");").unwrap();
+        assert!(fallback.handles_failure);
+        assert!(fallback.rust.contains(".ok().unwrap_or_else(|| "));
+        assert!(!fallback.rust.contains(strict));
+
+        // Only the outer call has a fallback. The inner one stays strict.
+        let nested = body("console.log(post(url, get(url)) ?? \"closed\");").unwrap();
+        assert_eq!(nested.rust.matches(strict).count(), 1);
+    }
+
+    #[test]
+    fn mistakes_stop_at_compile_time() {
+        for (call, problem) in [
+            ("get()", "use `get(url, { options })` from `blasto:http`"),
+            ("post(url)", "use `post(url, body, { options })`"),
+            ("get(url, url)", "write options in braces"),
+            ("get(url, { retry: 3 })", "unknown option `retry`"),
+            (
+                "get(url, { bearerEnv: \"A\", bearerEnv: \"B\" })",
+                "duplicate option",
+            ),
+            ("get(url, { headers: url })", "write headers in braces"),
+            ("get(url, { headers: { Host: url } })", "sets this header"),
+            (
+                "get(url, { headers: { Accept: url, \"accept\": url } })",
+                "set each header once",
+            ),
+            (
+                "get(url, { bearerEnv: \"A\", headersEnv: { Authorization: \"B\" } })",
+                "set each header once",
+            ),
+            (
+                "get(url, { headers: { \"X Team\": url } })",
+                "in a header name",
+            ),
+            ("request(\"FETCH\", url, \"\")", "Choose from GET, POST"),
+            ("request(url, url, \"\")", "put the method in quotes"),
+        ] {
+            let error = body(&format!("console.log({call});")).unwrap_err();
+            assert_eq!(error.line(), Some(2), "{call}");
+            assert!(error.message().contains(problem), "{}", error.message());
+        }
+    }
+
+    #[test]
+    fn a_pasted_secret_is_rejected_and_never_repeated() {
+        for options in [
+            "bearerEnv: \"sample-Key-123\"",
+            "bearerEnv: \"API_TOKEN\" + \"sample-Key-123\"",
+            "headersEnv: { \"X-Api-Key\": \"sample-Key-123\" }",
+            "headers: { Authorization: \"Bearer sample-Key-123\" }",
+            "headers: { \"X-Api-Key\": \"sample-Key-123\" }",
+            "headers: { \"x_auth\": \"sample-Key-123\" }",
+            "headers: { Cookie: \"id=sample-Key-123\" }",
+        ] {
+            let error = body(&format!("console.log(get(url, {{ {options} }}));")).unwrap_err();
+            assert!(error.message().contains("environment variable"));
+            assert!(!error.message().contains("sample-Key"), "{options}");
+        }
+    }
+
+    #[test]
+    fn imported_names_belong_to_one_file() {
+        let library = "export function page(): string { return get(\"https://a.test\"); }";
+        let main = "import { page } from \"./page.blasto\";\n\
+                    import { get } from \"blasto:http\";\n\
+                    function main(): void { console.log(get(page())); }";
+        let error = project(main, library).unwrap_err();
+        assert!(error.message().contains("unknown function `get`"));
+        assert_eq!(error.file(), Some(Path::new("page.blasto")));
+
+        let library = format!("import {{ get }} from \"blasto:http\";\n{library}");
+        let code = project(main, &library).unwrap();
+        assert_eq!(code.rust.matches("blasto_std_require(\"").count(), 2);
+        assert_eq!(code.stdlib.unwrap().modules.len(), 1);
+
+        let twice = format!("{IMPORT}function get(): u8 {{ return 1; }}");
+        let error = project(&twice, "").unwrap_err();
+        assert!(error.message().contains("`get` is already imported"));
+
+        // Without the import, `get` is an ordinary helper name.
+        let local =
+            "function get(): u8 { return 1; } function main(): void { console.log(get()); }";
+        assert!(project(local, "").unwrap().stdlib.is_none());
+    }
+
+    #[test]
+    fn unknown_imports_list_the_choices() {
+        for (import, line, problem) in [
+            (
+                "import { get }\nfrom \"blasto:web\";",
+                2,
+                "unknown standard library module `blasto:web`. Choose from `blasto:http`",
+            ),
+            (
+                "import { get,\n  head } from \"blasto:http\";",
+                2,
+                "does not export `head`. Choose from `get`",
+            ),
+            (
+                "import { delete } from \"blasto:http\";",
+                1,
+                "does not export `delete`. Use `del`",
+            ),
+            (
+                "import { fetch } from \"blasto:http\";",
+                1,
+                "does not export `fetch`. Use `request`",
+            ),
+        ] {
+            let source = format!("{import}\nfunction main(): void {{}}");
+            let error = project(&source, "").unwrap_err();
+            assert_eq!(error.line(), Some(line), "{import}");
+            assert!(error.message().contains(problem), "{}", error.message());
+        }
+    }
+
+    fn database(call: &str) -> Result<Translation, Failure> {
+        let source = format!(
+            "import {{ query, queryOne, execute }} from \"blasto:sql\";\n\
+             import {{ find, findOne, insertOne, updateOne, deleteOne }} from \"blasto:mongodb\";\n\
+             function main(text: string): void {{ console.log({call}); }}"
+        );
+        project(&source, "")
+    }
+
+    #[test]
+    fn an_optional_input_has_a_default_before_the_options() {
+        let sql = "BlastoSqlOptions";
+        let mongo = "BlastoMongodbOptions";
+        for (call, function, middle, options) in [
+            (
+                "query(text)",
+                "blasto_sql_query(",
+                "String::from(\"[]\"), ",
+                format!("{sql}::default()"),
+            ),
+            (
+                "queryOne(text, { binding: \"MENU_DB\" })",
+                "blasto_sql_query_one(",
+                "String::from(\"[]\"), ",
+                format!("{sql} {{ binding: Some(\"MENU_DB\"), .."),
+            ),
+            (
+                "execute(text, \"[5]\", { urlEnv: \"MENU_URL\", },)",
+                "blasto_sql_execute(",
+                "String::from(\"[5]\"), ",
+                format!("{sql} {{ url_env: Some(\"MENU_URL\"), .."),
+            ),
+            (
+                "find(text,)",
+                "blasto_mongodb_find(",
+                "String::from(\"{}\"), ",
+                format!("{mongo}::default()"),
+            ),
+            (
+                "findOne(text, { database: \"cafe-menu\" })",
+                "blasto_mongodb_find_one(",
+                "String::from(\"{}\"), ",
+                format!("{mongo} {{ database: Some(\"cafe-menu\"), .."),
+            ),
+            (
+                "insertOne(text, \"{}\", { uriEnv: \"CAFE_URI\" })",
+                "blasto_mongodb_insert_one(",
+                "String::from(\"{}\"), ",
+                format!("{mongo} {{ uri_env: Some(\"CAFE_URI\"), .."),
+            ),
+            (
+                "updateOne(text, \"{}\", \"{1}\")",
+                "blasto_mongodb_update_one(",
+                "String::from(\"{}\"), String::from(\"{1}\"), ",
+                format!("{mongo}::default()"),
+            ),
+            (
+                "deleteOne(text, \"{}\", { databaseEnv: \"CAFE_DATABASE\" })",
+                "blasto_mongodb_delete_one(",
+                "String::from(\"{}\"), ",
+                format!("{mongo} {{ database_env: Some(\"CAFE_DATABASE\"), .."),
+            ),
+        ] {
+            let rust = database(call).unwrap().rust;
+            assert!(rust.contains(&format!(", {function}")), "{call}");
+            assert!(rust.contains(&format!("{middle}{options}")), "{call}");
+        }
+    }
+
+    #[test]
+    fn database_mistakes_stop_at_compile_time() {
+        for (call, problem) in [
+            (
+                "query()",
+                "use `query(sql, params, { options })` from `blasto:sql`. `params` and options are optional",
+            ),
+            ("query(text, text, text)", "write options in braces"),
+            (
+                "deleteOne(text)",
+                "use `deleteOne(collection, filter, { options })` from `blasto:mongodb`",
+            ),
+            (
+                "updateOne(text, text)",
+                "use `updateOne(collection, filter, update, { options })`",
+            ),
+            (
+                "query(text, { url: text })",
+                "unknown option `url`. Choose from urlEnv, binding",
+            ),
+            (
+                "find(text, { uri: text })",
+                "unknown option `uri`. Choose from uriEnv, databaseEnv, database",
+            ),
+            (
+                "query(text, { binding: text })",
+                "write a fixed name in quotes",
+            ),
+            (
+                "query(text, { binding: \"MENU-DB\" })",
+                "write a fixed name in quotes",
+            ),
+            (
+                "find(text, { database: \"\" })",
+                "write a fixed name in quotes",
+            ),
+        ] {
+            let error = database(call).unwrap_err();
+            assert_eq!(error.line(), Some(3), "{call}");
+            assert!(error.message().contains(problem), "{}", error.message());
+        }
+    }
+
+    #[test]
+    fn a_pasted_database_address_is_rejected_and_never_repeated() {
+        for call in [
+            "query(text, { urlEnv: \"postgres://sam:sample-pw@db.test/menu\" })",
+            "query(text, { binding: \"mysql://sam:sample-pw@db.test/menu\" })",
+            "find(text, { uriEnv: \"mongodb://sam:sample-pw@db.test\" })",
+            "find(text, { databaseEnv: \"mongodb://sam:sample-pw@db.test\" })",
+            "find(text, { database: \"mongodb://sam:sample-pw@db.test\" })",
+        ] {
+            let error = database(call).unwrap_err();
+            assert!(error.message().contains("environment variable"), "{call}");
+            assert!(!error.message().contains("sample-pw"), "{call}");
+        }
+    }
+
+    fn cache(module: &str, call: &str) -> Result<Translation, Failure> {
+        let exists = if module == "redis" { ", exists" } else { "" };
+        let source = format!(
+            "import {{ get, set, del, incr{exists} }} from \"blasto:{module}\";\n\
+             function main(key: string, seconds: u32): void {{ console.log({call}); }}"
+        );
+        project(&source, "")
+    }
+
+    #[test]
+    fn cache_calls_accept_a_time_limit_only_when_saving() {
+        for (module, options) in [
+            ("redis", "BlastoRedisOptions"),
+            ("memcached", "BlastoMemcachedOptions"),
+        ] {
+            for name in ["get", "del", "incr"] {
+                let rust = cache(module, &format!("{name}(key)")).unwrap().rust;
+                let start = format!("\"blasto:{module}\", blasto_{module}_{name}(");
+                assert!(rust.contains(&start), "{module} {name}");
+                assert!(rust.contains(&format!("{options}::default()")));
+
+                let call = format!("{name}(key, {{ ttlSeconds: 60 }})");
+                let error = cache(module, &call).unwrap_err();
+                assert_eq!(error.line(), Some(2), "{call}");
+                let problem = "use `ttlSeconds` only with `set`";
+                assert!(error.message().contains(problem), "{}", error.message());
+            }
+            for (seconds, rust) in [
+                ("60", "Some(60)"),
+                ("seconds", "Some(v_seconds.blasto_read())"),
+            ] {
+                let call = format!(
+                    "set(key, \"Tea\", {{ urlEnv: \"CAFE_CACHE\", ttlSeconds: {seconds} }})"
+                );
+                let code = cache(module, &call).unwrap().rust;
+                assert!(code.contains("url_env: Some(\"CAFE_CACHE\")"), "{call}");
+                assert!(code.contains(&format!("ttl_seconds: {rust}")), "{call}");
+            }
+        }
+        let code = cache("redis", "exists(key, { binding: \"MENU_KV\" })").unwrap();
+        assert!(code.rust.contains("binding: Some(\"MENU_KV\")"));
+    }
+
+    #[test]
+    fn cache_mistakes_stop_at_compile_time() {
+        for (module, call, problem) in [
+            (
+                "redis",
+                "set(key)",
+                "use `set(key, value, { options })` from `blasto:redis`",
+            ),
+            (
+                "redis",
+                "get(key, { url: key })",
+                "unknown option `url`. Choose from urlEnv, binding, ttlSeconds",
+            ),
+            (
+                "redis",
+                "get(key, { binding: \"MENU-KV\" })",
+                "write a fixed name in quotes",
+            ),
+            (
+                "memcached",
+                "get()",
+                "use `get(key, { options })` from `blasto:memcached`",
+            ),
+            (
+                "memcached",
+                "get(key, { binding: \"CACHE\" })",
+                "unknown option `binding`. Choose from urlEnv, ttlSeconds",
+            ),
+        ] {
+            let error = cache(module, call).unwrap_err();
+            assert_eq!(error.line(), Some(2), "{call}");
+            assert!(error.message().contains(problem), "{}", error.message());
+        }
+    }
+
+    #[test]
+    fn a_pasted_cache_address_is_rejected_and_never_repeated() {
+        for (module, options) in [
+            ("redis", "urlEnv: \"redis://sam:sample-pw@cache.test\""),
+            ("redis", "binding: \"rediss://sam:sample-pw@cache.test\""),
+            (
+                "memcached",
+                "urlEnv: \"memcache://sam:sample-pw@cache.test\"",
+            ),
+        ] {
+            let error = cache(module, &format!("get(key, {{ {options} }})")).unwrap_err();
+            assert!(error.message().contains("environment variable"), "{module}");
+            assert!(!error.message().contains("sample-pw"), "{module}");
+        }
+    }
+
+    fn crypto(call: &str) -> Result<Translation, Failure> {
+        let source = format!(
+            "import {{ sha256, hmacSha256, verifyHmacSha256, encrypt, decrypt, hashPassword, \
+             verifyPassword, randomBytes, randomUuid }} from \"blasto:crypto\";\n\
+             function main(text: string, count: u32): void {{ console.log({call}); }}"
+        );
+        project(&source, "")
+    }
+
+    #[test]
+    fn crypto_calls_name_a_key_only_when_they_need_one() {
+        let none = "BlastoCryptoOptions::default()";
+        let key = "BlastoCryptoOptions { key_env: Some(\"CAFE_KEY\"), ..";
+        for (call, function, options) in [
+            ("sha256(text,)", "sha256", none),
+            ("hashPassword(text)", "hash_password", none),
+            ("verifyPassword(text, text)", "verify_password", none),
+            ("randomBytes(16)", "random_bytes(16, ", none),
+            (
+                "randomBytes(count)",
+                "random_bytes(v_count.blasto_read(), ",
+                none,
+            ),
+            ("randomUuid()", "random_uuid(", none),
+            (
+                "hmacSha256(text, { keyEnv: \"CAFE_KEY\" })",
+                "hmac_sha256(",
+                key,
+            ),
+            (
+                "verifyHmacSha256(text, text, { keyEnv: 'CAFE_KEY', },)",
+                "verify_hmac_sha256(",
+                key,
+            ),
+            ("encrypt(text, { keyEnv: \"CAFE_KEY\" })", "encrypt(", key),
+            ("decrypt(text, { keyEnv: \"CAFE_KEY\" })", "decrypt(", key),
+        ] {
+            let rust = crypto(call).unwrap().rust;
+            let start = format!("\"blasto:crypto\", blasto_crypto_{function}");
+            assert!(rust.contains(&start), "{call}");
+            assert!(rust.contains(options), "{call}");
+        }
+    }
+
+    #[test]
+    fn crypto_mistakes_stop_at_compile_time() {
+        for (call, problem) in [
+            ("sha256()", "use `sha256(text)` from `blasto:crypto`"),
+            ("randomBytes()", "use `randomBytes(count)`"),
+            ("randomUuid(text)", "use `randomUuid()`"),
+            ("randomUuid(,)", "use `randomUuid()`"),
+            ("encrypt(text)", "use `encrypt(plaintext, { keyEnv: "),
+            ("encrypt(text,)", "use `encrypt(plaintext, { keyEnv: "),
+            ("decrypt(text, {})", "use `decrypt(encrypted, { keyEnv: "),
+            (
+                "verifyHmacSha256(text, { keyEnv: \"CAFE_KEY\" })",
+                "use `verifyHmacSha256(text, macHex, { keyEnv: ",
+            ),
+            (
+                "sha256(text, { keyEnv: \"CAFE_KEY\" })",
+                "use `keyEnv` only with `hmacSha256`, `verifyHmacSha256`, `encrypt`, `decrypt`",
+            ),
+            (
+                "encrypt(text, { keyEnv: text })",
+                "write the name of an environment variable",
+            ),
+        ] {
+            let error = crypto(call).unwrap_err();
+            assert_eq!(error.line(), Some(2), "{call}");
+            assert!(error.message().contains(problem), "{}", error.message());
+        }
+    }
+
+    #[test]
+    fn a_pasted_key_is_rejected_and_never_repeated() {
+        let hex = "ABCDEF0123456789".repeat(4);
+        for options in [
+            "\"sample-Key-123\"".to_owned(),
+            "{ key: \"sample-Key-123\" }".to_owned(),
+            "{ keyEnv: \"sample-Key-123\" }".to_owned(),
+            "{ keyEnv: \"CAFE_KEY\" + \"sample-Key-123\" }".to_owned(),
+            "{ keyEnv: `sample-Key-123` }".to_owned(),
+            format!("{{ keyEnv: \"{hex}\" }}"),
+        ] {
+            for name in ["encrypt", "decrypt", "hmacSha256"] {
+                let error = crypto(&format!("{name}(text, {options})")).unwrap_err();
+                assert_eq!(error.line(), Some(2), "{options}");
+                let message = error.message();
+                assert!(message.contains("keyEnv") || message.contains("environment variable"));
+                assert!(!message.contains("sample-Key"), "{message}");
+                assert!(!message.contains(&hex), "{message}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_library_callback_needs_an_arrow() {
+        let list = "const pages: string[] = [url];";
+        let named = body(&format!("{list} const all: string[] = pages.map(get);")).unwrap_err();
+        assert!(named.message().contains("in an arrow"));
+        let arrow = format!("{list} const all: string[] = pages.map(page => get(page));");
+        assert!(body(&arrow).unwrap().stdlib.is_some());
+    }
+}

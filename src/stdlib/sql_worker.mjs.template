@@ -1,0 +1,51 @@
+// Run one checked statement on a D1 binding. A reply starts with "=" for text
+// or "!" for a reason. Reasons never repeat SQL, a value or a D1 message.
+async function host_sql(request, env) {
+  const maxBytes = 1024 * 1024
+  const badValues = '!write the values as a JSON array of text, numbers, true, false or null'
+  const badColumn = '!a column has a type this module cannot read. Cast it to text in the query'
+  const database = env?.[request.binding]
+  if (typeof database?.prepare !== 'function') return `!missing D1 binding ${request.binding}`
+  let values
+  try {
+    values = JSON.parse(request.values)
+  } catch {
+    return badValues
+  }
+  if (!Array.isArray(values)) return badValues
+  for (const value of values) {
+    if (value !== null && !['string', 'number', 'boolean'].includes(typeof value)) return badValues
+    // JavaScript has already rounded a whole number this large.
+    if (Number.isInteger(value) && !Number.isSafeInteger(value)) {
+      return '!a whole number in the values is too large'
+    }
+  }
+  // Values travel beside the SQL. They never become part of its text.
+  const inputs = values.map(value => typeof value === 'boolean' ? Number(value) : value)
+  try {
+    const statement = database.prepare(request.sql).bind(...inputs)
+    if (request.action === 'execute') {
+      const { meta } = await statement.run()
+      return `=${meta.changes ?? 0}`
+    }
+    let rows
+    if (request.action === 'queryOne') {
+      const row = await statement.first()
+      if (row === null) return '!no row matched'
+      rows = [row]
+    } else {
+      rows = (await statement.all()).results
+    }
+    // D1 returns a BLOB as an array of bytes.
+    if (rows.some(row => Object.values(row).some(Array.isArray))) return badColumn
+    const text = JSON.stringify(request.action === 'queryOne' ? rows[0] : rows)
+    if (new TextEncoder().encode(text).length > maxBytes) {
+      return '!the reply exceeds 1 MiB. Add a LIMIT to the query'
+    }
+    return '=' + text
+  } catch (error) {
+    return /constraint failed/i.test(error?.message ?? '')
+      ? '!the change breaks a rule of the table'
+      : '!the database rejected the statement'
+  }
+}

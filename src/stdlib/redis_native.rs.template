@@ -1,0 +1,116 @@
+// Each call waits on its own thread, so a slow name lookup cannot outlast the
+// limit either.
+fn blasto_redis_transport(request: BlastoRedisRequest) -> Result<String, String> {
+    use std::sync::mpsc::RecvTimeoutError;
+
+    let limit = std::time::Duration::from_secs(__BLASTO_SECONDS__);
+    let (sender, receiver) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let _ = sender.send(blasto_redis_exchange(&request));
+    });
+    receiver.recv_timeout(limit).unwrap_or_else(|error| match error {
+        RecvTimeoutError::Timeout => Err("the cache took too long to answer".into()),
+        RecvTimeoutError::Disconnected => Err("the cache call failed".into()),
+    })
+}
+
+// Connections that finished their last call and wait for the next one.
+static BLASTO_REDIS_IDLE: std::sync::Mutex<Vec<(&'static str, redis::Connection)>> =
+    std::sync::Mutex::new(Vec::new());
+
+fn blasto_redis_exchange(request: &BlastoRedisRequest) -> Result<String, String> {
+    let mut connection = blasto_redis_open(request.url_env)?;
+    // A broken call can leave half a reply behind. Drop its connection, so the
+    // next call never reads it.
+    let answer = blasto_redis_run(request, &mut connection)
+        .map_err(|error| blasto_redis_reason(request.action, &error))?;
+    if let Ok(mut idle) = BLASTO_REDIS_IDLE.lock() {
+        if idle.len() < 5 {
+            idle.push((request.url_env, connection));
+        }
+    }
+    answer
+}
+
+fn blasto_redis_idle(key: &str) -> Option<redis::Connection> {
+    let mut idle = BLASTO_REDIS_IDLE.lock().ok()?;
+    let index = idle.iter().position(|(name, _)| *name == key)?;
+    Some(idle.swap_remove(index).1)
+}
+
+fn blasto_redis_open(key: &'static str) -> Result<redis::Connection, String> {
+    // The server may have closed an idle connection. Ask before using it, since
+    // sending incr twice could count twice.
+    while let Some(mut connection) = blasto_redis_idle(key) {
+        if redis::cmd("PING").exec(&mut connection).is_ok() {
+            return Ok(connection);
+        }
+    }
+    let url = std::env::var(key)
+        .ok()
+        .filter(|url| !url.is_empty())
+        .ok_or_else(|| format!("missing environment variable {key}"))?;
+    if !blasto_redis_address(&url) {
+        return Err(format!(
+            "environment variable {key} must start with redis:// or rediss://"
+        ));
+    }
+    let client = redis::Client::open(url)
+        .map_err(|_| format!("environment variable {key} is not a valid Redis address"))?;
+    // A rediss:// address needs a crypto provider. Keep one that is already set.
+    let _ = rustls::crypto::ring::default_provider().install_default();
+    // Stop before the whole call does, so the reason names the connection.
+    let wait = std::time::Duration::from_secs(std::cmp::min(__BLASTO_SECONDS__, 10)) / 2;
+    let reason = |error: redis::RedisError| blasto_redis_reason("connect", &error);
+    let connection = client.get_connection_with_timeout(wait).map_err(reason)?;
+    connection.set_read_timeout(Some(wait)).map_err(reason)?;
+    connection.set_write_timeout(Some(wait)).map_err(reason)?;
+    Ok(connection)
+}
+
+// The outer result says whether the connection still works. The inner one is
+// the answer for the program.
+fn blasto_redis_run(
+    request: &BlastoRedisRequest,
+    connection: &mut redis::Connection,
+) -> Result<Result<String, String>, redis::RedisError> {
+    let name = match request.action {
+        "get" => {
+            let saved: Option<Vec<u8>> = redis::cmd("GET").arg(&request.key).query(connection)?;
+            return Ok(saved
+                .ok_or_else(|| BLASTO_REDIS_MISSING.to_owned())
+                .and_then(blasto_redis_text));
+        }
+        "set" => {
+            let mut command = redis::cmd("SET");
+            command.arg(&request.key).arg(&request.value);
+            if let Some(seconds) = request.ttl_seconds {
+                command.arg("EX").arg(seconds);
+            }
+            command.exec(connection)?;
+            return Ok(Ok("OK".into()));
+        }
+        "del" => "DEL",
+        "exists" => "EXISTS",
+        _ => "INCR",
+    };
+    let number: i64 = redis::cmd(name).arg(&request.key).query(connection)?;
+    Ok(Ok(number.to_string()))
+}
+
+// Never print the error itself. It can contain the address, a key or a value.
+fn blasto_redis_reason(action: &str, error: &redis::RedisError) -> String {
+    use redis::ErrorKind;
+
+    let reason = match error.kind() {
+        ErrorKind::AuthenticationFailed => "the cache refused the user name or password",
+        ErrorKind::Io if action != "connect" && error.is_timeout() => {
+            "the cache took too long to answer"
+        }
+        ErrorKind::Io => "could not connect to the cache",
+        ErrorKind::InvalidClientConfig => "the cache address is not valid",
+        _ if error.code().is_some() => return blasto_redis_rejected(action, error.code()),
+        _ => "the cache call failed",
+    };
+    reason.into()
+}

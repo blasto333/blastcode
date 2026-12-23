@@ -1,0 +1,46 @@
+// Send one checked request with Workers fetch. A reply starts with "=" for
+// text or "!" for a reason. Reasons never repeat an address or a secret.
+async function host_http(request, env) {
+  const maxBytes = 1024 * 1024
+  const headers = new Headers(request.headers)
+  for (const [name, prefix, key] of request.secrets) {
+    const secret = env?.[key]
+    if (typeof secret !== 'string' || !secret) return `!missing environment variable ${key}`
+    if (!/^[\t -~]*$/.test(secret)) return `!environment variable ${key} is not a valid header value`
+    headers.set(name, prefix + secret)
+  }
+  try {
+    const response = await fetch(request.url, {
+      method: request.method,
+      headers,
+      body: request.body || undefined,
+      // A redirect could carry a secret header to another site.
+      redirect: 'manual',
+      signal: AbortSignal.timeout(30000),
+    })
+    if (!response.ok) {
+      await response.body?.cancel()
+      return `!HTTP ${response.status}`
+    }
+    const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true })
+    let size = 0
+    let text = ''
+    for await (const chunk of response.body ?? []) {
+      size += chunk.byteLength
+      if (size > maxBytes) return '!the reply exceeds 1 MiB'
+      try {
+        text += decoder.decode(chunk, { stream: true })
+      } catch {
+        return '!the reply is not UTF-8 text'
+      }
+    }
+    try {
+      text += decoder.decode()
+    } catch {
+      return '!the reply is not UTF-8 text'
+    }
+    return text.includes('\0') ? '!the reply is not UTF-8 text' : '=' + text
+  } catch (error) {
+    return error?.name === 'TimeoutError' ? '!request timed out' : '!request failed'
+  }
+}

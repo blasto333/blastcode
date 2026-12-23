@@ -1,0 +1,108 @@
+// Check every request here so native programs and Workers follow one set of
+// rules. Reasons are fixed text. They never repeat an address, a key or a value.
+const BLASTO_REDIS_LIMIT: usize = 1024 * 1024;
+const BLASTO_REDIS_MISSING: &str = "no value is saved for this key";
+
+#[derive(Default)]
+struct BlastoRedisOptions {
+    url_env: Option<&'static str>,
+    binding: Option<&'static str>,
+    ttl_seconds: Option<u32>,
+}
+
+struct BlastoRedisRequest {
+    action: &'static str,
+    key: String,
+    // Empty for every action except set.
+    value: String,
+    ttl_seconds: Option<u32>,
+    // Native programs read the variable. Workers read the binding.
+    url_env: &'static str,
+    binding: &'static str,
+}
+
+fn blasto_redis_get(key: String, options: BlastoRedisOptions) -> Result<String, String> {
+    blasto_redis_send("get", key, String::new(), options)
+}
+
+fn blasto_redis_set(
+    key: String,
+    value: String,
+    options: BlastoRedisOptions,
+) -> Result<String, String> {
+    blasto_redis_send("set", key, value, options)
+}
+
+fn blasto_redis_del(key: String, options: BlastoRedisOptions) -> Result<String, String> {
+    blasto_redis_send("del", key, String::new(), options)
+}
+
+fn blasto_redis_exists(key: String, options: BlastoRedisOptions) -> Result<String, String> {
+    blasto_redis_send("exists", key, String::new(), options)
+}
+
+fn blasto_redis_incr(key: String, options: BlastoRedisOptions) -> Result<String, String> {
+    blasto_redis_send("incr", key, String::new(), options)
+}
+
+fn blasto_redis_send(
+    action: &'static str,
+    key: String,
+    value: String,
+    options: BlastoRedisOptions,
+) -> Result<String, String> {
+    blasto_redis_transport(blasto_redis_prepare(action, key, value, options)?)
+}
+
+fn blasto_redis_prepare(
+    action: &'static str,
+    key: String,
+    value: String,
+    options: BlastoRedisOptions,
+) -> Result<BlastoRedisRequest, String> {
+    if key.is_empty() || key.len() > 512 || key.contains('\0') {
+        return Err("use a key of 1 to 512 bytes".into());
+    }
+    if value.len() > BLASTO_REDIS_LIMIT {
+        return Err("the value exceeds 1 MiB".into());
+    }
+    if options.ttl_seconds == Some(0) {
+        return Err("use a ttlSeconds of 1 or more".into());
+    }
+    Ok(BlastoRedisRequest {
+        action,
+        key,
+        value,
+        ttl_seconds: options.ttl_seconds,
+        url_env: options.url_env.unwrap_or("REDIS_URL"),
+        binding: options.binding.unwrap_or("CACHE"),
+    })
+}
+
+fn blasto_redis_address(url: &str) -> bool {
+    url.starts_with("redis://") || url.starts_with("rediss://")
+}
+
+// A code is safe to show. The message beside it can quote names and values.
+fn blasto_redis_rejected(action: &str, code: Option<&str>) -> String {
+    match code {
+        Some("ERR") if action == "incr" => {
+            "the saved value is not a whole number or is too large to count".into()
+        }
+        Some("NOAUTH" | "WRONGPASS") => "the cache refused the user name or password".into(),
+        Some("NOPERM") => "this cache user may not do that".into(),
+        Some("WRONGTYPE") => "the key holds a list or another kind of value".into(),
+        Some("OOM") => "the cache is full".into(),
+        Some(code) if code.len() <= 16 && code.bytes().all(|b| b.is_ascii_uppercase()) => {
+            format!("the cache rejected the request with code {code}")
+        }
+        _ => "the cache rejected the request".into(),
+    }
+}
+
+fn blasto_redis_text(bytes: Vec<u8>) -> Result<String, String> {
+    if bytes.len() > BLASTO_REDIS_LIMIT {
+        return Err("the saved value exceeds 1 MiB".into());
+    }
+    String::from_utf8(bytes).map_err(|_| "the saved value is not UTF-8 text".into())
+}

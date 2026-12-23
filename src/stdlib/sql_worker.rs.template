@@ -1,0 +1,14 @@
+// Send the name of a D1 binding. Only the Worker can open the database.
+fn blasto_sql_transport(request: BlastoSqlRequest) -> Result<String, String> {
+    blasto_std_host(&blasto_sql_message(&request)).and_then(blasto_sql_text)
+}
+
+fn blasto_sql_message(request: &BlastoSqlRequest) -> String {
+    format!(
+        r#"{{"module":"sql","action":{},"sql":{},"values":{},"binding":{}}}"#,
+        quoted(request.action),
+        quoted(&request.sql),
+        quoted(&request.values),
+        quoted(request.binding)
+    )
+}

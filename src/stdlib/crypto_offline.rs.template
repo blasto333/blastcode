@@ -1,0 +1,4 @@
+// Used by check and test, which build without any crates.
+fn blasto_crypto_transport(_request: BlastoCryptoRequest) -> Result<String, String> {
+    Err("crypto calls are off in tests".into())
+}

@@ -1,0 +1,139 @@
+// Each call waits on its own thread, so a slow server cannot outlast the limit.
+fn blasto_memcached_transport(request: BlastoMemcachedRequest) -> Result<String, String> {
+    use std::sync::mpsc::RecvTimeoutError;
+
+    let limit = std::time::Duration::from_secs(__BLASTO_SECONDS__);
+    let (sender, receiver) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let _ = sender.send(blasto_memcached_exchange(&request));
+    });
+    receiver.recv_timeout(limit).unwrap_or_else(|error| match error {
+        RecvTimeoutError::Timeout => Err("the cache took too long to answer".into()),
+        RecvTimeoutError::Disconnected => Err("the cache call failed".into()),
+    })
+}
+
+// Clients that finished their last call and wait for the next one. Each has a
+// single connection and checks it before every command.
+static BLASTO_MEMCACHED_IDLE: std::sync::Mutex<Vec<(&'static str, memcache::Client)>> =
+    std::sync::Mutex::new(Vec::new());
+
+fn blasto_memcached_exchange(request: &BlastoMemcachedRequest) -> Result<String, String> {
+    let client = match blasto_memcached_idle(request.url_env) {
+        Some(client) => client,
+        None => blasto_memcached_open(request.url_env)?,
+    };
+    // A broken call can leave half a reply behind. Drop its connection, so the
+    // next call never reads it.
+    let answer = blasto_memcached_run(request, &client)
+        .map_err(|error| blasto_memcached_reason(request.action, &error))?;
+    if let Ok(mut idle) = BLASTO_MEMCACHED_IDLE.lock() {
+        if idle.len() < 5 {
+            idle.push((request.url_env, client));
+        }
+    }
+    answer
+}
+
+fn blasto_memcached_idle(key: &str) -> Option<memcache::Client> {
+    let mut idle = BLASTO_MEMCACHED_IDLE.lock().ok()?;
+    let index = idle.iter().position(|(name, _)| *name == key)?;
+    Some(idle.swap_remove(index).1)
+}
+
+fn blasto_memcached_open(key: &'static str) -> Result<memcache::Client, String> {
+    let url = std::env::var(key)
+        .ok()
+        .filter(|url| !url.is_empty())
+        .ok_or_else(|| format!("missing environment variable {key}"))?;
+    // Stop before the whole call does, so the reason names the connection.
+    let seconds: u64 = std::cmp::min(__BLASTO_SECONDS__, 10) / 2;
+    let wait = std::time::Duration::from_secs(seconds);
+    let address = blasto_memcached_address(&url, seconds).ok_or_else(|| {
+        format!("environment variable {key} must look like memcache://127.0.0.1:11211")
+    })?;
+    memcache::Client::builder()
+        .add_server(address)
+        .and_then(|builder| {
+            builder
+                .with_max_pool_size(1)
+                .with_connection_timeout(wait)
+                .with_read_timeout(wait)
+                .with_write_timeout(wait)
+                .build()
+        })
+        .map_err(|error| blasto_memcached_reason("connect", &error))
+}
+
+// The outer result says whether the connection still works. The inner one is
+// the answer for the program.
+fn blasto_memcached_run(
+    request: &BlastoMemcachedRequest,
+    client: &memcache::Client,
+) -> Result<Result<String, String>, memcache::MemcacheError> {
+    let key = request.key.as_str();
+    Ok(match request.action {
+        "get" => client
+            .get::<Vec<u8>>(key)?
+            .ok_or_else(|| BLASTO_MEMCACHED_MISSING.to_owned())
+            .and_then(blasto_memcached_text),
+        "set" => {
+            client.set(key, request.value.as_str(), request.ttl_seconds)?;
+            Ok("OK".into())
+        }
+        "del" => Ok(u8::from(client.delete(key)?).to_string()),
+        _ => Ok(blasto_memcached_count(client, key)?.to_string()),
+    })
+}
+
+// Start a missing counter at 1. The binary protocol creates it as 0 and returns
+// that. The text protocol reports a miss, and add saves 0 only if no other
+// program has done so. Both then count this call.
+fn blasto_memcached_count(
+    client: &memcache::Client,
+    key: &str,
+) -> Result<u64, memcache::MemcacheError> {
+    use memcache::{CommandError, MemcacheError};
+
+    match client.increment(key, 1) {
+        Ok(0) => {}
+        Err(MemcacheError::CommandError(CommandError::KeyNotFound)) => client.add(key, "0", 0)?,
+        result => return result,
+    }
+    client.increment(key, 1)
+}
+
+// Never print the error itself. It can contain the address, a key or a value.
+fn blasto_memcached_reason(action: &str, error: &memcache::MemcacheError) -> String {
+    use memcache::{CommandError, MemcacheError};
+    use std::io::ErrorKind;
+
+    let reason = match error {
+        MemcacheError::CommandError(CommandError::AuthenticationRequired) => {
+            "the cache refused the user name or password"
+        }
+        MemcacheError::CommandError(CommandError::ValueTooLarge) => {
+            "the value is too large for this cache"
+        }
+        // The binary protocol uses status 6 for a value it cannot count.
+        MemcacheError::CommandError(CommandError::Unknown(6)) | MemcacheError::ClientError(_)
+            if action == "incr" =>
+        {
+            "the saved value is not a whole number"
+        }
+        MemcacheError::CommandError(_)
+        | MemcacheError::ClientError(_)
+        | MemcacheError::ServerError(_) => "the cache rejected the request",
+        MemcacheError::IOError(problem)
+            if matches!(problem.kind(), ErrorKind::TimedOut | ErrorKind::WouldBlock) =>
+        {
+            "the cache took too long to answer"
+        }
+        MemcacheError::IOError(_) => "could not connect to the cache",
+        // The client reports a refused password this way too.
+        MemcacheError::PoolError(_) => "could not connect to the cache or sign in",
+        MemcacheError::BadURL(_) => "the cache address is not valid",
+        _ => "the cache call failed",
+    };
+    reason.into()
+}
