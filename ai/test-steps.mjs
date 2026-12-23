@@ -36,7 +36,7 @@ function run(status, [bin, ...args], input) {
 const python = plan => JSON.parse(run(0, ["python3", "-I", "spec/measure.py"], plan));
 const row = (rows, id) => rows.find(item => item.id === id);
 function measure(app) {
-  const spec = JSON.parse(readFileSync(join(cwd, "spec", app + "-flow.json")));
+  const spec = JSON.parse(readFileSync(join(cwd, "spec", app + "-flow.blastospec")));
   spec.examples[0].rule = secret;
   const path = save(spec);
   const plan = JSON.parse(run(0, [process.execPath, "spec/check.mjs", path, "--plan"]));

@@ -268,7 +268,7 @@ try {
     ["room", "examples/check-in/check.mjs", "room-", "room-"],
     ["shop", "tests/contract/check.mjs", "", ""],
   ]) {
-    const spec = "spec/" + name + ".json";
+    const spec = "spec/" + name + ".blastospec";
     const context = "ai/" + aiPrefix + "context.json";
     const local = "ai/" + aiPrefix + "review.json";
     const reply = "ai/" + aiPrefix + "reply.json";

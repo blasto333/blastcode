@@ -31,7 +31,7 @@ function focus(operation, report) {
   const path = local(app.prefix + "context.json");
   const context = read(path);
   validateContext(context);
-  const { examples, ...brief } = read(local("../spec/" + app.spec + ".json"));
+  const { examples, ...brief } = read(local("../spec/" + app.spec + ".blastospec"));
   requireThat(context.operation === operation && context.revision === 1 && same(brief, context),
     "Review the context against the local spec.");
   const result = spawnSync(process.execPath, [local("propose.mjs"), path],

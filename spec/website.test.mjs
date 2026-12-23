@@ -41,7 +41,7 @@ function group(code, ...args) {
   const states = { 0: args.length ? "examples-match" : "valid", 1: "invalid", 2: "partial", 4: "mismatch" };
   for (const order of [rules, [...rules].reverse()]) {
     const inputs = order.map(([name, , target]) => {
-      const file = ["spec/website/" + name + ".json"];
+      const file = ["spec/website/" + name + ".blastospec"];
       const index = args.indexOf("--" + name);
       if (index >= 0) file.push("--results", args[index + 1], "--target", target);
       return file;
@@ -71,7 +71,7 @@ function save(name, report) {
 test("valid website files alone leave all eight examples unchecked", () => {
   const files = group(0);
   for (const [name, ids] of [["cart", cartIds], ["greeting", greetingIds]]) {
-    const single = run(0, checker, "spec", "check", "spec/website/" + name + ".json");
+    const single = run(0, checker, "spec", "check", "spec/website/" + name + ".blastospec");
     assert.equal(files[name].file, single.state);
     assert.equal(single.examples, ids.length);
     assert.equal(files[name].report, "skipped");
@@ -87,7 +87,7 @@ test("the same website reports agree alone, together and with one report omitted
     ["cart", cartPath, "blasto-browser", cartIds],
     ["greeting", greetingPath, "blasto-worker", greetingIds],
   ]) {
-    const single = run(0, checker, "spec", "check", "spec/website/" + name + ".json",
+    const single = run(0, checker, "spec", "check", "spec/website/" + name + ".blastospec",
       "--results", file, "--target", target);
     assert.deepEqual(all[name], {
       target, file: "valid", report: single.state, passed: ids, failed: [], skipped: [],
@@ -110,7 +110,7 @@ test("both mismatches survive grouping and an invalid report never earns a pass"
   const all = group(4, "--greeting", b, "--cart", a);
   assert.deepEqual(group(4, "--cart", a).cart, all.cart);
   for (const [name, file, target] of [["cart", a, "blasto-browser"], ["greeting", b, "blasto-worker"]]) {
-    const single = run(4, checker, "spec", "check", "spec/website/" + name + ".json",
+    const single = run(4, checker, "spec", "check", "spec/website/" + name + ".blastospec",
       "--results", file, "--target", target);
     assert.equal(all[name].report, single.state);
     assert.deepEqual(all[name].failed, single.failed);
@@ -233,7 +233,7 @@ test("tour replay selects one target and keeps failures visible beside invalid r
     assert.equal(missing.state, "invalid");
     assert.deepEqual(missing.checks.slice(0, 2), pair.checks.slice(0, 2));
     assert.deepEqual(missing.checks[2].skipped, ids);
-    const file = "tour-" + target + ".json";
+    const file = "tour-" + target + ".blastospec";
     const path = join(folder, file);
     copyFileSync(join(root, "spec/website", file), path);
     const all = check(0);
@@ -388,7 +388,7 @@ test("a missing greeting leaves both failed bookings visible and the tour counts
   const folder = cartFolder(cart);
   const check = () => replay(1, folder, "--tour", "both");
   function saveTour(target, count) {
-    const file = "tour-" + target + ".json";
+    const file = "tour-" + target + ".blastospec";
     const report = JSON.parse(readFileSync(join(root, "spec/website", file), "utf8"));
     report.results.find(row => row.id === "one-guide").actual = count;
     writeFileSync(join(folder, file), JSON.stringify(report));
@@ -479,7 +479,7 @@ test("the selected restaurant target requires all three reports and ignores othe
       ["growth-build", "-build", [0, 0, 0, 1]],
       ["steakhouse", "", [0, 1, 1]],
     ]) {
-      const file = "spec/website/" + name + ".json";
+      const file = "spec/website/" + name + ".blastospec";
       const { cases, ...plan } = run(0, checker, "spec", "check", file, "--plan");
       const results = cases.map((row, i) => ({ ...row, actual: values[i] }));
       writeFileSync(join(folder, target + suffix + ".json"), JSON.stringify({ ...plan, target, results }));
@@ -602,7 +602,7 @@ test("disagreement on the exit code or a single ID withholds both summaries", ()
 
 test("one guide rides out and both ride back, with the same guests and assignments", () => {
   const ids = ["no-guides-riding", "one-guide-riding", "both-guides-riding"];
-  const read = target => readFileSync(join(root, "spec/website/tour-riders-" + target + ".json"), "utf8");
+  const read = target => readFileSync(join(root, "spec/website/tour-riders-" + target + ".blastospec"), "utf8");
   const native = read("blasto-native");
   const wasi = read("blasto-wasi");
   function compare(code, a, b) {

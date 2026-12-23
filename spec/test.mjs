@@ -281,7 +281,7 @@ test("two browser reports for the same cart rule agree with the individual check
 });
 
 function website(name, file, target) {
-  return ["website/" + name + ".json", "--results", file, "--target", target];
+  return ["website/" + name + ".blastospec", "--results", file, "--target", target];
 }
 
 test("tour seats, cart totals and greetings agree alone and together", () => {
@@ -290,7 +290,7 @@ test("tour seats, cart totals and greetings agree alone and together", () => {
   const partial = together(2, cart, greeting, ["website/tour.blastospec"]);
   assert.deepEqual(partial[2].skipped, ["one-guide", "two-guides", "guests-only"]);
   for (const target of ["blasto-native", "blasto-wasi"]) {
-    const file = "website/tour-" + target + ".json";
+    const file = "website/tour-" + target + ".blastospec";
     const rule = path => website("tour", path, target);
     const all = [cart, greeting, rule(file)];
     const matches = together(0, ...all);
@@ -789,7 +789,7 @@ test("a missing cart price and an omitted greeting leave both tour failures visi
   const tours = [];
   const failures = [];
   for (const target of ["blasto-native", "blasto-wasi"]) {
-    const file = "website/tour-" + target + ".json";
+    const file = "website/tour-" + target + ".blastospec";
     const seats = read(file);
     seats.results.find(row => row.id === "one-guide").actual = 3;
     const tour = website("tour", write(seats, "private-" + target + ".json"), target);
@@ -854,7 +854,7 @@ test("only the assigned guides on board need seats", () => {
   const failed = run(4, ...wrong).failed;
   assert.deepEqual(failed, ids.slice(0, 2));
   for (const build of ["blasto-native", "blasto-wasi"]) {
-    const measured = "website/tour-riders-" + build + ".json";
+    const measured = "website/tour-riders-" + build + ".blastospec";
     const args = [file, "--results", measured, "--target", build];
     assert.deepEqual(run(0, file, "--compare", "python", python, build, measured), {
       state: "examples-match", sourceTarget: "python", candidateTarget: build, examples: ids.length,
@@ -863,7 +863,7 @@ test("only the assigned guides on board need seats", () => {
     assert.deepEqual(results, [matched[0], matched[1], { ...matched[2], target: build }]);
     assert.equal(run(0, ...args).examples, results[2].passed.length);
 
-    const tour = website("tour", "website/tour-" + build + ".json", build);
+    const tour = website("tour", "website/tour-" + build + ".blastospec", build);
     const all = together(0, cart, greeting, riders, tour);
     assert.deepEqual(all.slice(0, 3), matched);
     assert.equal(all[3].passed.length, run(0, ...tour).examples);
@@ -933,7 +933,7 @@ test("inconsistent guide counts stop measurement without a partial report", () =
 
 function websiteDrafts() {
   const files = ["cart", "greeting", "growth-reserve", "growth-build", "steakhouse"]
-    .map(name => "website/" + name + ".json");
+    .map(name => "website/" + name + ".blastospec");
   const plans = files.map(file => run(0, file, "--plan"));
 
   // Synthetic restaurant reports use answer-free plans. No site or account is needed.
