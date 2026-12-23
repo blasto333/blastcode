@@ -438,7 +438,13 @@ function main(): void { console.log(page()); }"#;
             let unix = base.replace("\r\n", "\n");
             for base in [unix.replace('\n', "\r\n"), unix] {
                 let text = manifest(&base, MODULES);
-                for name in shared.iter().chain(&single).chain(&cloud).chain(&core).chain(&crypto) {
+                for name in shared
+                    .iter()
+                    .chain(&single)
+                    .chain(&cloud)
+                    .chain(&core)
+                    .chain(&crypto)
+                {
                     let start = format!("{name} = ");
                     let lines = text.lines().filter(|line| line.starts_with(&start));
                     assert_eq!(lines.count(), 1, "{name}");

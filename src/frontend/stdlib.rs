@@ -87,6 +87,7 @@ fn usage(module: &Module, function: &Function) -> String {
         Some(input) => format!("`{}` and options are optional", input.name()),
         None => "Options are optional".into(),
     };
+    let call = format!("use `{name}({inputs})` from `{module:?}`");
     format!("{call}. {optional}")
 }
 
