@@ -1,0 +1,14 @@
+/// Split the bill including any tip. Print one share in cents per diner, in order.
+/// blasto run examples/job_105.blasto -- 1001 3 prints 334, 334 and 333.
+function main(billCents: u32, diners: u32): void {
+    // Check the loop limit before printing any shares.
+    if (diners === 0 || diners > 1000000) {
+        fail("Enter between 1 and 1000000 diners.");
+    }
+
+    const base = billCents / diners;
+    const leftover = billCents % diners;
+    for (let diner = 0; diner < diners; diner++) {
+        console.log(diner < leftover ? base + 1 : base);
+    }
+}
