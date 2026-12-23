@@ -49,7 +49,7 @@ A new teacher joins the pottery studio and wants to know what the booking app do
 blasto spec describe
 ```
 
-Expect a few short paragraphs about what the app is for, what people can do and the rules it follows. The exact words change from run to run. Compare them with your specs before you share them. A description does not check or approve a rule.
+Expect a few short paragraphs about what the app is for, what people can do and the rules it follows. The exact words change from run to run. Compare them with your specs before you share them. A description does not check or approve a rule. See [how the command works](../docs/language/spec-describe.md) for the file format and a full example description.
 
 | What you want | Command |
 | --- | --- |
