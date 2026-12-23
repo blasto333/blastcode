@@ -142,9 +142,8 @@ fn generated_rust_keeps_the_block_and_forbids_unsafe_code() {
 
 #[test]
 fn a_rust_error_points_to_its_line_and_column() {
-    let work = Work::new(
-        "function main(): void {\n    rust {\n        let n: u32 = \"tea\";\n    }\n}\n",
-    );
+    let work =
+        Work::new("function main(): void {\n    rust {\n        let n: u32 = \"tea\";\n    }\n}\n");
     let error = work.error(&["check", "cafe.blasto", "--json"]);
     assert_eq!(error["line"], 3, "{error}");
     assert_eq!(error["column"], 22, "{error}");

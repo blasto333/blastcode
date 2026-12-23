@@ -59,7 +59,7 @@ Blasto compiler
 Usage:
   blasto <file.blasto> [--release] [-- args...]   Compile and run an entry file
     Source preview: import named exports from local .blasto files.
-    Source preview: import a Rust crate with "rust:name@version" or write rust { ... }.
+    Source preview: import a Rust crate with \"rust:name@version\" or write rust { ... }.
     Add --link-rust-dylib <file> to link a prebuilt Rust library.
   blasto diff <before.blasto> <after.blasto> [--only-body name] [--json]
   blasto new <directory>                   Create a project with src/main.blasto
