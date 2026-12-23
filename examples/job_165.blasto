@@ -1,0 +1,17 @@
+/// Grade a whole-number score from 0 through 100 on a ten-point scale.
+function grade(score: i32): string {
+    if (score < 0 || score > 100) { return "invalid"; }
+    if (score >= 90) { return "A"; }
+    if (score >= 80) { return "B"; }
+    if (score >= 70) { return "C"; }
+    if (score >= 60) { return "D"; }
+    return "F";
+}
+
+function main(score: i32): void {
+    const letter = grade(score);
+    if (letter === "invalid") {
+        fail("Enter a score from 0 through 100.");
+    }
+    console.log(letter);
+}
