@@ -596,6 +596,11 @@
       "severity": "must"
     },
     {
+      "id": "spec.examples-in-folder",
+      "rule": "The other spec files directly inside the spec folder are example apps that show the BlastoSpec format: cart, cart-flow, catalog, class-flow, room, room-candidate, shop and tour-riders, with their saved results and proposals. They describe small shop, class and tour bus calculations. They are examples only and are not part of the Blasto language. language.blastospec is the spec for the Blasto language itself.",
+      "severity": "must"
+    },
+    {
       "id": "spec.describe",
       "rule": "blasto spec describe reads named files, or every .blastospec and .json file directly inside a folder. The default folder is spec. If both endings exist for one name, only .blastospec is used. Subfolders and links are skipped. The files can hold any valid JSON up to 512 KiB together.",
       "severity": "must"
