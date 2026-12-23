@@ -1,0 +1,21 @@
+/// Compare mirrored characters, ignoring spaces and ASCII letter case.
+function isPalindrome(text: string): boolean {
+    const clean = text.replaceAll(" ", "").toLowerCase();
+    const size = clean.length;
+    for (let i = 0; i < size / 2; i++) {
+        if (clean.charAt(i) !== clean.charAt(size - 1 - i)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+test(isPalindrome("") === true);
+test(isPalindrome("Q") === true);
+test(isPalindrome("Never odd or even") === true);
+test(isPalindrome("Never old or even") === false);
+
+function main(): void {
+    console.log(isPalindrome("Never odd or even"));
+    console.log(isPalindrome("Never old or even"));
+}
