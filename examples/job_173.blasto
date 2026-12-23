@@ -1,0 +1,26 @@
+/// Convert snake_case to camelCase, skipping leading and repeated underscores.
+function snakeToCamel(identifier: string): string {
+    let result = "";
+    let capitalize = false;
+    const length = identifier.length;
+    for (let i = 0; i < length; i++) {
+        const ch = identifier.charAt(i);
+        if (ch === "_") {
+            capitalize = result !== "";
+        } else {
+            result += capitalize ? ch.toUpperCase() : ch;
+            capitalize = false;
+        }
+    }
+    return result;
+}
+
+test(snakeToCamel("user_account_id") === "userAccountId");
+test(snakeToCamel("user") === "user");
+test(snakeToCamel("user__id") === "userId");
+test(snakeToCamel("_user_id") === "userId");
+test(snakeToCamel("") === "");
+
+function main(identifier: string): void {
+    console.log(snakeToCamel(identifier));
+}
