@@ -12,7 +12,7 @@ Put the import at the top of the file. Name each function you want.
 import { get, post } from "blasto:http";
 ```
 
-The path starts with `blasto:`. The module comes with the compiler, so there is no package to install by hand. Each file imports the names it uses.
+The path starts with `blasto:`. The module comes with the compiler, so there is no package to install by hand. Each file imports the names it uses. Some modules share a name, such as `get`. Import those in separate files.
 
 ## Choose a module
 
@@ -21,11 +21,13 @@ The path starts with `blasto:`. The module comes with the compiler, so there is 
 | [`blasto:http`](http.md) | Sends requests to web services and returns the reply as text. | `reqwest` | Cloudflare's `fetch` |
 | [`blasto:sql`](sql.md) | Reads and changes rows in a SQL database. | `sqlx` with PostgreSQL, MySQL or SQLite | A Cloudflare D1 binding |
 | [`blasto:mongodb`](mongodb.md) | Reads and changes documents in MongoDB. | `mongodb`, the official driver | Not supported |
+| [`blasto:redis`](redis.md) | Saves small pieces of text under a name and counts things. | `redis` | A Cloudflare Workers KV binding, without counting |
+| [`blasto:memcached`](memcached.md) | Keeps text for a short time so you can reuse it. | `memcache` | Not supported |
 
-The native column names the main Rust package each module uses. The two database modules also use `tokio` and `serde_json`. An unknown name stops the check and lists the choices.
+The native column names the main Rust package each module uses. The two database modules also use `tokio` and `serde_json`. `blasto:redis` also uses `rustls` for secure connections. An unknown name stops the check and lists the choices.
 
 ```text
-unknown standard library module `blasto:web`. Choose from `blasto:http`, `blasto:sql`, `blasto:mongodb`
+unknown standard library module `blasto:web`. Choose from `blasto:http`, `blasto:sql`, `blasto:mongodb`, `blasto:redis`, `blasto:memcached`
 ```
 
 ## Handle a failure
@@ -44,17 +46,24 @@ Never write a password or key in a `.blasto` file. Save it in an environment var
 get(url, { bearerEnv: "MENU_TOKEN" })
 ```
 
-A database address works the same way, since it often holds a password. `blasto:sql` reads `DATABASE_URL` and `blasto:mongodb` reads `MONGODB_URI` unless you name another variable.
+A database or cache address works the same way, since it often holds a password. Each module reads its own variable unless you name another one.
+
+| Module | Variable |
+| --- | --- |
+| `blasto:sql` | `DATABASE_URL` |
+| `blasto:mongodb` | `MONGODB_URI` |
+| `blasto:redis` | `REDIS_URL` |
+| `blasto:memcached` | `MEMCACHED_URL` |
 
 The program reads the value of `MENU_TOKEN` when it runs. The compiler rejects text that does not look like a variable name. The error does not repeat what you typed. This check cannot spot every secret, so review your code before you share it.
 
 ## Where modules work
 
-| Build | `blasto:http` and `blasto:sql` | `blasto:mongodb` |
+| Build | `blasto:http`, `blasto:sql` and `blasto:redis` | `blasto:mongodb` and `blasto:memcached` |
 | --- | --- | --- |
 | `run`, `build` and `build --emit=rust` | Yes | Yes |
 | `serve` and `build --emit=server` | Yes | Yes |
-| `build --emit=worker` | Yes. SQL calls use D1. | No |
+| `build --emit=worker` | Yes. SQL calls use D1 and Redis calls use Workers KV. | No |
 | `check` and `doc` | Yes | Yes |
 | `test` | Offline | Offline |
 | `--emit=browser`, `--emit=cgi`, `--emit=asm` and `--target` | No | No |

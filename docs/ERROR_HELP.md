@@ -24,6 +24,8 @@ To read text from a trusted web service, add `import { get } from "blasto:http";
 
 To read a database, add `import { query } from "blasto:sql";` and call `query(sql, params)`. See [SQL databases](language/sql.md) and [MongoDB](language/mongodb.md).
 
+To save text and use it again, add `import { get, set } from "blasto:redis";`. See [Redis](language/redis.md) and [Memcached](language/memcached.md).
+
 Keep the service address fixed in the host. Check who may read a record, then send data separately from the database query. Keep user text out of shell commands. Pass only the values the calculation needs. A [public GET route](https://blasto.dev/docs/web.md) cannot check who called it.
 
 ## Missing main

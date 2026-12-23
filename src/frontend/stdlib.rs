@@ -131,7 +131,7 @@ impl<'a> Parser<'a> {
         }
         let options = self.take(",") && !self.rest.starts_with(')');
         args.push(if options {
-            self.std_options(module, depth)?
+            self.std_options((module, function), depth)?
         } else {
             format!("{}::default()", module.options_type)
         });
@@ -161,7 +161,7 @@ impl<'a> Parser<'a> {
         self.error(format!("put the {name} in quotes. Choose from {choices}"))
     }
 
-    fn std_options(&mut self, module: &'static Module, depth: usize) -> Parsed<String> {
+    fn std_options(&mut self, (module, function): StdFunction, depth: usize) -> Parsed<String> {
         let known = module.options.iter().map(|option| option.name);
         let known = known.collect::<Vec<_>>().join(", ");
         if !self.take("{") {
@@ -193,6 +193,11 @@ impl<'a> Parser<'a> {
                 OptionKind::Headers => self.std_headers(false, &mut headers, depth)?,
                 OptionKind::HeadersEnv => self.std_headers(true, &mut headers, depth)?,
                 OptionKind::Name { dash } => format!("Some({:?})", self.std_name(dash)?),
+                OptionKind::Seconds { only } if function.name != only => {
+                    self.rest = start;
+                    return self.error(format!("use `{name}` only with `{only}`"));
+                }
+                OptionKind::Seconds { .. } => format!("Some({})", self.expression(depth + 1)?),
             };
             fields.push_str(&format!("{}: {value}, ", option.rust));
             if !self.take(",") {
@@ -626,6 +631,97 @@ mod tests {
             let error = database(call).unwrap_err();
             assert!(error.message().contains("environment variable"), "{call}");
             assert!(!error.message().contains("sample-pw"), "{call}");
+        }
+    }
+
+    fn cache(module: &str, call: &str) -> Result<Translation, Failure> {
+        let exists = if module == "redis" { ", exists" } else { "" };
+        let source = format!(
+            "import {{ get, set, del, incr{exists} }} from \"blasto:{module}\";\n\
+             function main(key: string, seconds: u32): void {{ console.log({call}); }}"
+        );
+        project(&source, "")
+    }
+
+    #[test]
+    fn cache_calls_accept_a_time_limit_only_when_saving() {
+        for (module, options) in [
+            ("redis", "BlastoRedisOptions"),
+            ("memcached", "BlastoMemcachedOptions"),
+        ] {
+            for name in ["get", "del", "incr"] {
+                let rust = cache(module, &format!("{name}(key)")).unwrap().rust;
+                let start = format!("\"blasto:{module}\", blasto_{module}_{name}(");
+                assert!(rust.contains(&start), "{module} {name}");
+                assert!(rust.contains(&format!("{options}::default()")));
+
+                let call = format!("{name}(key, {{ ttlSeconds: 60 }})");
+                let error = cache(module, &call).unwrap_err();
+                assert_eq!(error.line(), Some(2), "{call}");
+                let problem = "use `ttlSeconds` only with `set`";
+                assert!(error.message().contains(problem), "{}", error.message());
+            }
+            for (seconds, rust) in [("60", "Some(60)"), ("seconds", "Some(v_seconds)")] {
+                let call = format!(
+                    "set(key, \"Tea\", {{ urlEnv: \"CAFE_CACHE\", ttlSeconds: {seconds} }})"
+                );
+                let code = cache(module, &call).unwrap().rust;
+                assert!(code.contains("url_env: Some(\"CAFE_CACHE\")"), "{call}");
+                assert!(code.contains(&format!("ttl_seconds: {rust}")), "{call}");
+            }
+        }
+        let code = cache("redis", "exists(key, { binding: \"MENU_KV\" })").unwrap();
+        assert!(code.rust.contains("binding: Some(\"MENU_KV\")"));
+    }
+
+    #[test]
+    fn cache_mistakes_stop_at_compile_time() {
+        for (module, call, problem) in [
+            (
+                "redis",
+                "set(key)",
+                "use `set(key, value, { options })` from `blasto:redis`",
+            ),
+            (
+                "redis",
+                "get(key, { url: key })",
+                "unknown option `url`. Choose from urlEnv, binding, ttlSeconds",
+            ),
+            (
+                "redis",
+                "get(key, { binding: \"MENU-KV\" })",
+                "write a fixed name in quotes",
+            ),
+            (
+                "memcached",
+                "get()",
+                "use `get(key, { options })` from `blasto:memcached`",
+            ),
+            (
+                "memcached",
+                "get(key, { binding: \"CACHE\" })",
+                "unknown option `binding`. Choose from urlEnv, ttlSeconds",
+            ),
+        ] {
+            let error = cache(module, call).unwrap_err();
+            assert_eq!(error.line(), Some(2), "{call}");
+            assert!(error.message().contains(problem), "{}", error.message());
+        }
+    }
+
+    #[test]
+    fn a_pasted_cache_address_is_rejected_and_never_repeated() {
+        for (module, options) in [
+            ("redis", "urlEnv: \"redis://sam:sample-pw@cache.test\""),
+            ("redis", "binding: \"rediss://sam:sample-pw@cache.test\""),
+            (
+                "memcached",
+                "urlEnv: \"memcache://sam:sample-pw@cache.test\"",
+            ),
+        ] {
+            let error = cache(module, &format!("get(key, {{ {options} }})")).unwrap_err();
+            assert!(error.message().contains("environment variable"), "{module}");
+            assert!(!error.message().contains("sample-pw"), "{module}");
         }
     }
 

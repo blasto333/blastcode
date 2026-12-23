@@ -10,11 +10,19 @@ use std::fs;
 use std::path::PathBuf;
 
 mod http;
+mod memcached;
 mod mongodb;
+mod redis;
 mod sql;
 
 pub(crate) const PREFIX: &str = "blasto:";
-static MODULES: &[&Module] = &[&http::MODULE, &sql::MODULE, &mongodb::MODULE];
+static MODULES: &[&Module] = &[
+    &http::MODULE,
+    &sql::MODULE,
+    &mongodb::MODULE,
+    &redis::MODULE,
+    &memcached::MODULE,
+];
 
 /// Shared by every module: stop at the source line of an unhandled failure.
 pub(crate) const RUNTIME: &str = include_str!("runtime.rs.template");
@@ -83,6 +91,8 @@ pub(crate) enum OptionKind {
     HeadersEnv,
     /// A fixed, public name such as a binding. It can never hold an address.
     Name { dash: bool },
+    /// A whole number of seconds. Only the named function accepts it.
+    Seconds { only: &'static str },
 }
 
 /// Modules called by a program. Tests never get one, so they stay offline.
@@ -353,12 +363,13 @@ function main(): void { console.log(page()); }"#;
         assert!(MANIFEST.contains(&format!("name = \"blasto-{PROGRAM}\"")));
 
         // Shared crates appear once, whatever the line endings are.
-        let modules = [&http::MODULE, &sql::MODULE, &mongodb::MODULE];
+        let shared = ["reqwest", "sqlx", "mongodb", "tokio", "serde_json"];
+        let single = ["redis", "rustls", "memcache"];
         for base in [MANIFEST, server] {
             let unix = base.replace("\r\n", "\n");
             for base in [unix.replace('\n', "\r\n"), unix] {
-                let text = manifest(&base, &modules);
-                for name in ["reqwest", "sqlx", "mongodb", "tokio", "serde_json"] {
+                let text = manifest(&base, MODULES);
+                for name in shared.iter().chain(&single) {
                     let start = format!("{name} = ");
                     let lines = text.lines().filter(|line| line.starts_with(&start));
                     assert_eq!(lines.count(), 1, "{name}");
@@ -424,6 +435,33 @@ function main(): void {}"#;
     }
 
     #[test]
+    fn both_caches_fit_in_one_server() {
+        let source = r#"import { get } from "blasto:redis";
+import { incr } from "blasto:memcached";
+@GET("/visits") function visits(): string {
+    const greeting = get("greeting") ?? "Welcome";
+    const visits = incr("visits") ?? "0";
+    return greeting + visits;
+}
+function main(): void {}"#;
+        let mut code = translate(source, Mode::Server);
+        let worker = std::iter::once("--emit=worker".to_string());
+        let opt = Options::parse("build", worker).unwrap();
+        let error = check_target(&code, &opt).unwrap_err();
+        assert_eq!(error.line(), Some(5));
+        assert_eq!(
+            error.message(),
+            "`blasto:memcached` does not support Cloudflare Workers. \
+             Use a native program or a native server"
+        );
+        assert_eq!(link(&mut code, Host::Server).len(), 2);
+        assert!(!code.rust.contains("network is off"));
+        assert!(!code.rust.contains("__BLASTO"));
+        assert_eq!(code.rust.matches("from_secs(4)").count(), 2);
+        assert_eq!(code.lines.len(), code.rust.lines().count());
+    }
+
+    #[test]
     fn registry_names_are_unique_and_importable() {
         for (index, module) in MODULES.iter().enumerate() {
             assert!(MODULES[..index].iter().all(|m| m.name != module.name));
@@ -438,6 +476,11 @@ function main(): void {}"#;
                 let first = function.inputs.iter().position(optional);
                 let first = first.unwrap_or(function.inputs.len());
                 assert!(function.inputs[first..].iter().all(optional));
+            }
+            for option in module.options {
+                if let OptionKind::Seconds { only } = option.kind {
+                    assert!(module.function(only).is_some());
+                }
             }
         }
         assert!(module("blasto:http").is_some());

@@ -1,0 +1,25 @@
+// Send the name of a KV binding. Only the Worker can open the namespace.
+fn blasto_redis_transport(request: BlastoRedisRequest) -> Result<String, String> {
+    if request.action == "incr" {
+        // KV has no counter. Two visits that read and save at once would lose one.
+        return Err("incr does not work on Cloudflare Workers, since KV cannot count safely".into());
+    }
+    if request.key == "." || request.key == ".." {
+        return Err("Workers KV cannot use . or .. as a key".into());
+    }
+    if request.ttl_seconds.is_some_and(|seconds| seconds < 60) {
+        return Err("Workers KV needs a ttlSeconds of 60 or more".into());
+    }
+    blasto_std_host(&blasto_redis_message(&request))
+}
+
+fn blasto_redis_message(request: &BlastoRedisRequest) -> String {
+    format!(
+        r#"{{"module":"redis","action":{},"key":{},"value":{},"ttl":{},"binding":{}}}"#,
+        quoted(request.action),
+        quoted(&request.key),
+        quoted(&request.value),
+        request.ttl_seconds.unwrap_or(0),
+        quoted(request.binding)
+    )
+}

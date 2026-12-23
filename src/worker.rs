@@ -247,4 +247,43 @@ mod tests {
         assert!(!script.contains("fetch("));
         assert_eq!(script.matches("__BLASTO").count(), 1);
     }
+
+    #[test]
+    fn a_worker_answers_redis_calls_with_a_kv_binding() {
+        let source = r#"import { get, set } from "blasto:redis";
+            @GET("/menu", "menu", day <= 7)
+            function menu(day: u8): string {
+                const saved = set(`menu-${day}`, "Tea", { ttlSeconds: 60 }) ?? "";
+                return get(`menu-${day}`, { binding: "MENU_KV" }) ?? saved;
+            }
+            function main(): void {}"#;
+        let path = std::path::Path::new("main.blasto");
+        let project =
+            crate::modules::Project::load_with(path, source.into(), |_| unreachable!()).unwrap();
+        let mode = crate::frontend::Mode::Server;
+        let mut code = crate::frontend::translate_project(&project, mode, false).unwrap();
+        let routes = std::mem::take(&mut code.routes);
+        let modules = stdlib::link(&mut code, Host::Worker);
+        dispatch(&mut code, &routes);
+        assert_eq!(code.rust.lines().count(), code.lines.len());
+        assert!(code.rust.contains("Some(\"MENU_KV\")"));
+        assert!(code.rust.contains("unwrap_or(\"CACHE\")"));
+        for native in ["redis::", "rustls::", "std::env::var("] {
+            assert!(!code.rust.contains(native), "{native}");
+        }
+
+        let script = adapter(&modules);
+        assert!(script.contains("const hosts = { redis: host_redis }"));
+        assert!(script.contains("env?.[binding]"));
+        for call in [
+            "store.get(key, 'arrayBuffer')",
+            "store.get(key, 'stream')",
+            "store.put(key, value, ttl ? { expirationTtl: ttl } : {})",
+            "store.delete(key)",
+        ] {
+            assert_eq!(script.matches(call).count(), 1, "{call}");
+        }
+        assert!(!script.contains("fetch("));
+        assert_eq!(script.matches("__BLASTO").count(), 1);
+    }
 }
