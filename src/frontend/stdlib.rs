@@ -782,7 +782,11 @@ mod tests {
             ("hashPassword(text)", "hash_password", none),
             ("verifyPassword(text, text)", "verify_password", none),
             ("randomBytes(16)", "random_bytes(16, ", none),
-            ("randomBytes(count)", "random_bytes(v_count.blasto_read(), ", none),
+            (
+                "randomBytes(count)",
+                "random_bytes(v_count.blasto_read(), ",
+                none,
+            ),
             ("randomUuid()", "random_uuid(", none),
             (
                 "hmacSha256(text, { keyEnv: \"CAFE_KEY\" })",
