@@ -1,0 +1,27 @@
+import { Order, subtotal } from "./market/prices.blasto";
+
+// Native CLI only. On WASI, use orders.map(subtotal).
+function main(): void {
+    const orders: Order[] = [
+        { unitCents: 125, quantity: 3 },
+        { unitCents: 40, quantity: 2 },
+        { unitCents: 225, quantity: 4 },
+        { unitCents: 99, quantity: 1 },
+        { unitCents: 60, quantity: 5 }
+    ];
+
+    // Two workers split five orders unevenly. Asking for eight starts only five.
+    const serial = JSON.stringify(orders.map(subtotal));
+    const two = JSON.stringify(orders.parallelMap(subtotal, 2));
+    const eight = JSON.stringify(orders.parallelMap(subtotal, 8));
+
+    if (serial !== "[375,80,900,99,300]") {
+        fail("Unexpected subtotals in input order.");
+    }
+    if (two !== serial || eight !== serial) {
+        fail("Parallel subtotals differ from map.");
+    }
+    console.log("map ", serial);
+    console.log("parallelMap(2) ", two);
+    console.log("parallelMap(8) ", eight);
+}
