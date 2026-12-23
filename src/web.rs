@@ -274,8 +274,8 @@ pub fn compile(
     fs::write(dir.join("Cargo.toml"), manifest)?;
     fs::write(dir.join("Cargo.lock"), include_str!("http.lock.template"))?;
 
-    // Add other crates to the reviewed lock instead of replacing it.
-    let locked = modules.is_empty() && !program.interop.needs_cargo();
+    // Add the module's crates and Rust crates to the reviewed lock instead of replacing it.
+    let locked = !crate::stdlib::needs_crates(&modules) && !program.interop.needs_cargo();
     crate::backend::cargo_build(dir, "server", locked, opt.release, &link)
 }
 

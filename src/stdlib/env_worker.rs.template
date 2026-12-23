@@ -1,0 +1,12 @@
+// Only the Worker can see its variables and secrets.
+fn blasto_env_transport(action: &str, name: &str) -> Result<String, String> {
+    if action == "currentDir" {
+        return Err("currentDir does not work on Cloudflare Workers, which have no folders".into());
+    }
+    blasto_std_host(&format!(
+        r#"{{"module":"env","action":{},"name":{},"missing":{}}}"#,
+        quoted(action),
+        quoted(name),
+        quoted(BLASTO_ENV_MISSING)
+    ))
+}

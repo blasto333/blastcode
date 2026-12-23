@@ -1,0 +1,18 @@
+fn blasto_url_transport(action: &str, url: &str, relative: &str) -> Result<String, String> {
+    let url = url::Url::parse(url).map_err(|_| BLASTO_URL_INVALID)?;
+    if action == "join" {
+        let joined = url.join(relative).map_err(|_| BLASTO_URL_INVALID)?;
+        return Ok(joined.into());
+    }
+    let port = url.port().map(|port| port.to_string()).unwrap_or_default();
+    // A parsed address has no control characters left. Only these two
+    // characters need care in JSON.
+    let text = |part: &str| part.replace('\\', "\\\\").replace('"', "\\\"");
+    Ok(format!(
+        r#"{{"scheme":"{}","host":"{}","port":"{port}","path":"{}","query":"{}"}}"#,
+        text(url.scheme()),
+        text(url.host_str().unwrap_or_default()),
+        text(url.path()),
+        text(url.query().unwrap_or_default())
+    ))
+}

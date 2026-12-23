@@ -1,0 +1,4 @@
+// Used by check and test. An answer must not depend on who runs the test.
+fn blasto_env_transport(_action: &str, _name: &str) -> Result<String, String> {
+    Err("the environment is off in tests".into())
+}

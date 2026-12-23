@@ -1,0 +1,29 @@
+fn blasto_regex_transport(request: BlastoRegexRequest) -> Result<String, String> {
+    blasto_std_host(&blasto_regex_message(&request))
+}
+
+// Text in the replacement travels as a string and a group as its number.
+fn blasto_regex_message(request: &BlastoRegexRequest) -> String {
+    let parts: Vec<_> = request
+        .replacement
+        .iter()
+        .map(|part| match part {
+            BlastoRegexPart::Text(text) => quoted(text),
+            BlastoRegexPart::Group(group) => group.to_string(),
+        })
+        .collect();
+    let reasons = [
+        BLASTO_REGEX_PATTERN,
+        BLASTO_REGEX_MISSING,
+        BLASTO_REGEX_GROUP,
+        BLASTO_REGEX_LARGE,
+    ];
+    format!(
+        r#"{{"module":"regex","action":{},"pattern":{},"text":{},"parts":[{}],"reasons":[{}]}}"#,
+        quoted(request.action),
+        quoted(&request.pattern),
+        quoted(&request.text),
+        parts.join(","),
+        reasons.map(quoted).join(",")
+    )
+}

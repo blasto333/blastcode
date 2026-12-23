@@ -288,6 +288,59 @@ mod tests {
     }
 
     #[test]
+    fn a_worker_answers_core_calls_with_its_own_tools() {
+        let source = r#"import { get } from "blasto:env";
+            import { join } from "blasto:path";
+            import { formatUtc, nowUnixMs } from "blasto:time";
+            import { pretty } from "blasto:json";
+            import { replaceAll } from "blasto:regex";
+            import { parse } from "blasto:url";
+            import { gunzip } from "blasto:compress";
+            @GET("/menu")
+            function menu(): string {
+                const name = get("CAFE_NAME") ?? join("cafe", "menu");
+                const day = formatUtc(nowUnixMs(), "%A") ?? "";
+                const site = parse("https://example.com") ?? pretty("[]");
+                return replaceAll("a", name, day) ?? gunzip(site);
+            }
+            function main(): void {}"#;
+        let path = std::path::Path::new("main.blasto");
+        let project =
+            crate::modules::Project::load_with(path, source.into(), |_| unreachable!()).unwrap();
+        let mode = crate::frontend::Mode::Server;
+        let mut code = crate::frontend::translate_project(&project, mode, false).unwrap();
+        let routes = std::mem::take(&mut code.routes);
+        let modules = stdlib::link(&mut code, Host::Worker);
+        dispatch(&mut code, &routes);
+        assert_eq!(code.rust.lines().count(), code.lines.len());
+        for native in ["std::env::var(", "std::path::Path", "SystemTime", "sleep("] {
+            assert!(!code.rust.contains(native), "{native}");
+        }
+
+        let script = adapter(&modules);
+        for module in &modules {
+            let name = module.name;
+            let host = format!("async function host_{name}(");
+            assert_eq!(script.matches(&host).count(), 1, "{name}");
+            assert!(script.contains(&format!("{name}: host_{name}")), "{name}");
+        }
+        for call in [
+            "env?.[name]",
+            "new Date().toISOString()",
+            "Date.parse(text)",
+            "JSON.parse(json)",
+            "new RegExp(pattern, 'gu')",
+            "new URL(relative, new URL(url))",
+            "new CompressionStream('gzip')",
+            "new DecompressionStream('gzip')",
+        ] {
+            assert_eq!(script.matches(call).count(), 1, "{call}");
+        }
+        assert!(!script.contains("fetch("));
+        assert_eq!(script.matches("__BLASTO").count(), 1);
+    }
+
+    #[test]
     fn a_worker_answers_crypto_calls_with_web_crypto() {
         let source = r#"import { decrypt, encrypt, randomUuid } from "blasto:crypto";
             @GET("/ticket")

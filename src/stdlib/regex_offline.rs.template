@@ -1,0 +1,4 @@
+// Used by check and test, which never load a crate.
+fn blasto_regex_transport(_request: BlastoRegexRequest) -> Result<String, String> {
+    Err("blasto:regex is off in tests".into())
+}

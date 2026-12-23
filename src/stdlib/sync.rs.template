@@ -1,0 +1,49 @@
+// Reasons are fixed text. They never repeat a name or a value.
+const BLASTO_SYNC_LIMIT: usize = 1024 * 1024;
+const BLASTO_SYNC_NAMES: usize = 10_000;
+const BLASTO_SYNC_MISSING: &str = "no value has this name";
+
+enum BlastoSyncCall {
+    Get,
+    Has,
+    Remove,
+    Set(String),
+    Swap(String),
+    Add(i64),
+}
+
+fn blasto_sync_set(name: String, value: String) -> Result<String, String> {
+    blasto_sync_send(name, BlastoSyncCall::Set(value))
+}
+
+fn blasto_sync_get(name: String) -> Result<String, String> {
+    blasto_sync_send(name, BlastoSyncCall::Get)
+}
+
+fn blasto_sync_has(name: String) -> Result<bool, String> {
+    blasto_sync_send(name, BlastoSyncCall::Has).map(|found| found == "true")
+}
+
+fn blasto_sync_remove(name: String) -> Result<String, String> {
+    blasto_sync_send(name, BlastoSyncCall::Remove)
+}
+
+fn blasto_sync_add(name: String, amount: i64) -> Result<String, String> {
+    blasto_sync_send(name, BlastoSyncCall::Add(amount))
+}
+
+fn blasto_sync_swap(name: String, value: String) -> Result<String, String> {
+    blasto_sync_send(name, BlastoSyncCall::Swap(value))
+}
+
+fn blasto_sync_send(name: String, call: BlastoSyncCall) -> Result<String, String> {
+    if name.is_empty() || name.len() > 512 {
+        return Err("use a name of 1 to 512 bytes".into());
+    }
+    if let BlastoSyncCall::Set(value) | BlastoSyncCall::Swap(value) = &call {
+        if value.len() > BLASTO_SYNC_LIMIT {
+            return Err("the value exceeds 1 MiB".into());
+        }
+    }
+    blasto_sync_transport(name, call)
+}

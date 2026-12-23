@@ -1,0 +1,92 @@
+// Reasons are fixed text. They never repeat the JSON or a pointer.
+const BLASTO_JSON_LIMIT: usize = 1024 * 1024;
+const BLASTO_JSON_INVALID: &str = "the text is not valid JSON";
+const BLASTO_JSON_MISSING: &str = "the JSON has nothing at this pointer";
+const BLASTO_JSON_LARGE: &str = "a number in the result is too large to copy exactly";
+
+fn blasto_json_get(json_text: String, pointer: String) -> Result<String, String> {
+    // In a pointer, ~0 stands for ~ and ~1 stands for /.
+    let mut escapes = pointer.split('~').skip(1);
+    let valid = pointer.is_empty() || pointer.starts_with('/');
+    if !valid || !escapes.all(|rest| rest.starts_with(['0', '1'])) {
+        return Err("start the pointer with /, as in /items/0/name".into());
+    }
+    let text = blasto_json_send("get", &json_text, &pointer)?;
+    if text.contains('\0') {
+        return Err("the value is not plain text".into());
+    }
+    Ok(text)
+}
+
+fn blasto_json_pretty(json_text: String) -> Result<String, String> {
+    blasto_json_layout(&json_text, true)
+}
+
+fn blasto_json_minify(json_text: String) -> Result<String, String> {
+    blasto_json_layout(&json_text, false)
+}
+
+fn blasto_json_validate(json_text: String) -> Result<bool, String> {
+    blasto_json_send("validate", &json_text, "").map(|valid| valid == "true")
+}
+
+fn blasto_json_send(action: &str, json: &str, pointer: &str) -> Result<String, String> {
+    if json.len() > BLASTO_JSON_LIMIT {
+        return Err("the JSON exceeds 1 MiB".into());
+    }
+    blasto_json_transport(action, json, pointer)
+}
+
+// Change only the spaces between values. Reading and writing each value again
+// could round a long number or drop a repeated name.
+fn blasto_json_layout(json: &str, pretty: bool) -> Result<String, String> {
+    if blasto_json_send("validate", json, "")? != "true" {
+        return Err(BLASTO_JSON_INVALID.into());
+    }
+    let line = |out: &mut String, depth: usize| {
+        if pretty {
+            out.push('\n');
+            out.push_str(&"  ".repeat(depth));
+        }
+    };
+    let mut out = String::with_capacity(json.len());
+    let mut depth = 0;
+    let mut in_text = false;
+    let mut escaped = false;
+    // An empty list or object stays on one line.
+    let mut opened = false;
+    for c in json.chars() {
+        if in_text {
+            out.push(c);
+            in_text = escaped || c != '"';
+            escaped = !escaped && c == '\\';
+            continue;
+        }
+        if c.is_ascii_whitespace() {
+            continue;
+        }
+        let closes = matches!(c, '}' | ']');
+        if closes {
+            depth -= 1;
+        }
+        if opened != closes {
+            line(&mut out, depth);
+        }
+        out.push(c);
+        opened = matches!(c, '{' | '[');
+        match c {
+            '{' | '[' => depth += 1,
+            ',' => line(&mut out, depth),
+            ':' if pretty => out.push(' '),
+            '"' => in_text = true,
+            _ => {}
+        }
+        if depth > 127 {
+            return Err("the JSON has too many levels".into());
+        }
+        if out.len() > BLASTO_JSON_LIMIT {
+            return Err("the result exceeds 1 MiB".into());
+        }
+    }
+    Ok(out)
+}

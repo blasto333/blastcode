@@ -1,0 +1,4 @@
+// Used by check and test. An answer must not depend on when the test runs.
+fn blasto_time_transport(_action: &str, _ms: i64, _text: &str) -> Result<String, String> {
+    Err("the clock is off in tests".into())
+}

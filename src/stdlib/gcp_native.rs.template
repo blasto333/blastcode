@@ -1,0 +1,183 @@
+// The client libraries run on their own small runtime. Each call waits on its
+// own thread, away from the server's Tokio threads.
+fn blasto_gcp_transport(request: BlastoGcpRequest) -> Result<String, String> {
+    std::thread::spawn(move || blasto_gcp_exchange(request))
+        .join()
+        .unwrap_or_else(|_| Err("the Google Cloud call failed".into()))
+}
+
+fn blasto_gcp_runtime() -> Option<&'static tokio::runtime::Runtime> {
+    static RUNTIME: std::sync::OnceLock<Option<tokio::runtime::Runtime>> =
+        std::sync::OnceLock::new();
+    RUNTIME
+        .get_or_init(|| {
+            // The libraries need a crypto provider. Keep one that is already set.
+            let _ = rustls::crypto::ring::default_provider().install_default();
+            tokio::runtime::Builder::new_multi_thread()
+                .worker_threads(1)
+                .enable_all()
+                .build()
+                .ok()
+        })
+        .as_ref()
+}
+
+fn blasto_gcp_exchange(request: BlastoGcpRequest) -> Result<String, String> {
+    let runtime = blasto_gcp_runtime().ok_or("could not start the Google Cloud client")?;
+    let limit = std::time::Duration::from_secs(__BLASTO_SECONDS__);
+    runtime
+        .block_on(async { tokio::time::timeout(limit, blasto_gcp_run(request)).await })
+        .unwrap_or_else(|_| Err("Google Cloud took too long to answer".into()))
+}
+
+// Each client finds Application Default Credentials by itself. No Blasto
+// option can hold one. A client keeps its connections and access tokens.
+const BLASTO_GCP_START: &str =
+    "could not load the Google credentials. Check GOOGLE_APPLICATION_CREDENTIALS";
+
+async fn blasto_gcp_storage() -> Result<&'static google_cloud_storage::client::Storage, String> {
+    use google_cloud_storage::client::Storage;
+
+    static CLIENT: tokio::sync::OnceCell<Storage> = tokio::sync::OnceCell::const_new();
+    CLIENT
+        .get_or_try_init(|| async { Storage::builder().build().await })
+        .await
+        .map_err(|_| BLASTO_GCP_START.into())
+}
+
+async fn blasto_gcp_control(
+) -> Result<&'static google_cloud_storage::client::StorageControl, String> {
+    use google_cloud_storage::client::StorageControl;
+
+    static CLIENT: tokio::sync::OnceCell<StorageControl> = tokio::sync::OnceCell::const_new();
+    CLIENT
+        .get_or_try_init(|| async { StorageControl::builder().build().await })
+        .await
+        .map_err(|_| BLASTO_GCP_START.into())
+}
+
+async fn blasto_gcp_publisher(
+) -> Result<&'static google_cloud_pubsub::client::BasePublisher, String> {
+    use google_cloud_pubsub::client::BasePublisher;
+
+    static CLIENT: tokio::sync::OnceCell<BasePublisher> = tokio::sync::OnceCell::const_new();
+    CLIENT
+        .get_or_try_init(|| async { BasePublisher::builder().build().await })
+        .await
+        .map_err(|_| BLASTO_GCP_START.into())
+}
+
+async fn blasto_gcp_secrets(
+) -> Result<&'static google_cloud_secretmanager_v1::client::SecretManagerService, String> {
+    use google_cloud_secretmanager_v1::client::SecretManagerService;
+
+    static CLIENT: tokio::sync::OnceCell<SecretManagerService> =
+        tokio::sync::OnceCell::const_new();
+    CLIENT
+        .get_or_try_init(|| async { SecretManagerService::builder().build().await })
+        .await
+        .map_err(|_| BLASTO_GCP_START.into())
+}
+
+// A full path names its own project. A short name uses the variable.
+fn blasto_gcp_resource(kind: &str, request: &BlastoGcpRequest) -> Result<String, String> {
+    let mut project = String::new();
+    if !request.target.contains('/') {
+        let key = request.project_env;
+        project = std::env::var(key)
+            .ok()
+            .filter(|project| !project.is_empty())
+            .ok_or_else(|| format!("missing environment variable {key}"))?;
+        if !blasto_gcp_part(&project) {
+            return Err(format!("environment variable {key} is not a project ID"));
+        }
+    }
+    Ok(blasto_gcp_path(kind, &request.target, &project))
+}
+
+async fn blasto_gcp_run(request: BlastoGcpRequest) -> Result<String, String> {
+    let reason = |error: google_cloud_storage::Error| blasto_gcp_reason(request.action, &error);
+    let bucket = format!("projects/_/buckets/{}", request.target);
+    match request.action {
+        "pubsubPublish" => {
+            use google_cloud_pubsub::error::PublishError;
+
+            let topic = blasto_gcp_resource("topics", &request)?;
+            let message = google_cloud_pubsub::model::Message::new().set_data(request.body);
+            // Send this message now. The program waits for its ID.
+            let publisher = blasto_gcp_publisher()
+                .await?
+                .publisher(topic)
+                .set_message_count_threshold(1)
+                .build();
+            publisher
+                .publish(message)
+                .await
+                .map_err(|error| match error {
+                    PublishError::Rpc(error) => blasto_gcp_reason(request.action, &error),
+                    _ => "the Google Cloud call failed".into(),
+                })
+        }
+        "getSecret" => {
+            let name = blasto_gcp_resource("secrets", &request)?;
+            let client = blasto_gcp_secrets().await?;
+            let secret = client.access_secret_version().set_name(name);
+            let payload = secret.send().await.map_err(reason)?.payload;
+            blasto_gcp_text(payload.ok_or("the secret has no value")?.data.to_vec())
+        }
+        "storagePut" => {
+            let client = blasto_gcp_storage().await?;
+            client
+                .write_object(bucket, request.object, request.body)
+                .set_content_type("text/plain; charset=utf-8")
+                .send_unbuffered()
+                .await
+                .map_err(reason)?;
+            Ok("OK".into())
+        }
+        "storageDelete" => {
+            let client = blasto_gcp_control().await?;
+            client
+                .delete_object()
+                .set_bucket(bucket)
+                .set_object(request.object)
+                .send()
+                .await
+                .map_err(reason)?;
+            Ok("OK".into())
+        }
+        _ => {
+            let client = blasto_gcp_storage().await?;
+            let read = client.read_object(bucket, request.object);
+            let mut reply = read.send().await.map_err(reason)?;
+            let mut bytes = Vec::new();
+            while let Some(part) = reply.next().await {
+                bytes.extend_from_slice(&part.map_err(reason)?);
+                // Stop early, so a huge object cannot fill the memory.
+                if bytes.len() > BLASTO_GCP_LIMIT {
+                    break;
+                }
+            }
+            blasto_gcp_text(bytes)
+        }
+    }
+}
+
+// Never print the error itself. It can contain a name, a value or an account.
+fn blasto_gcp_reason(action: &str, error: &google_cloud_storage::Error) -> String {
+    let code = error.status().map(|status| status.code.name());
+    let status = error.http_status_code();
+    if code.is_some() || status.is_some() {
+        return blasto_gcp_rejected(action, status, code.unwrap_or_default());
+    }
+    let reason = if error.is_authentication() {
+        "could not sign in with the Google credentials"
+    } else if error.is_timeout() {
+        "Google Cloud took too long to answer"
+    } else if error.is_connect() || error.is_io() {
+        "could not connect to Google Cloud"
+    } else {
+        "the Google Cloud call failed"
+    };
+    reason.into()
+}

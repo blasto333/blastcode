@@ -1,0 +1,9 @@
+fn blasto_url_transport(action: &str, url: &str, relative: &str) -> Result<String, String> {
+    blasto_std_host(&format!(
+        r#"{{"module":"url","action":{},"url":{},"relative":{},"invalid":{}}}"#,
+        quoted(action),
+        quoted(url),
+        quoted(relative),
+        quoted(BLASTO_URL_INVALID)
+    ))
+}
