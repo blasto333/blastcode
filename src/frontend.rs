@@ -184,7 +184,7 @@ impl Translation {
         self.lines.push(line);
     }
 
-    fn install_operator_hook(&mut self) {
+    fn install_operator_hook(&mut self, has_stdlib: bool) {
         if self.operator_sites.is_empty() {
             return;
         }
@@ -205,7 +205,18 @@ impl Translation {
             self.emit(1, &format!("    {:?},", self.functions[i].name));
         }
         self.emit(1, "];");
-        self.runtime(include_str!("operator.rs.template"));
+        let hook = include_str!("operator.rs.template");
+        if has_stdlib {
+            let std_arm = "            Some(problem) if problem.starts_with(\"blasto:\") => problem,\n            Some(\"attempt to add with overflow\")";
+            let hook = hook.replacen(
+                "            Some(\"attempt to add with overflow\")",
+                std_arm,
+                1,
+            );
+            self.runtime(&hook);
+        } else {
+            self.runtime(hook);
+        }
     }
 }
 
@@ -757,7 +768,7 @@ fn generate_with_text(
         });
         output.runtime(include_str!("ranges.rs.template"));
     }
-    output.install_operator_hook();
+    output.install_operator_hook(parser.std_at.is_some());
     // Keep this last. A host swaps the end of the file for its own transport.
     parser.emit_std(&mut output);
     if mode == Mode::Edits {
