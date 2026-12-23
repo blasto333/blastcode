@@ -151,6 +151,10 @@ Run the [ticket example](#run-a-single-file) from the folder containing `main.bl
 docker run --rm --network none -v "$PWD:/work:ro" blastoinc/blasto:0.5.0 run main.blasto -- 5 3
 ```
 
+## Choose where to run your app
+
+[Compare hosting options](docs/self-hosting.md) for Cloudflare Workers, your own server or your computer. The guide covers existing examples and the planned one-click Blasto Inc suite installer.
+
 ## Build a program with lists and functions
 
 The remaining examples use files from the repository. With 0.5.0 installed, substitute `blasto` for `target/release/blasto` except where an example calls for a newer source build.

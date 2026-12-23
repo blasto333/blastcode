@@ -70,3 +70,7 @@ Record implementation choices, verification and remaining work in [REVIEW.md](RE
 - When changing `@GET` routes, run `node tests/serve.mjs target/release/blasto`. When changing the SDK, run the [SDK build and extraction checks](.github/workflows/sdk.yml). Keep the host CLI and the optional offline kit distinct.
 - Keep private data and credentials out of the repository and examples. Use synthetic test data.
 - Report what changed, which checks passed and whether the live website or packages were updated. Respect the user's publication scope. A source change alone does not authorize a package release.
+
+## Keep deployments portable
+
+Follow the [Option 2 plan](docs/self-hosting.md). Keep host bindings in adapters and preserve the same v5 service contract across hosts. Keep local AI calls opt-in and commercial license checks confined to suite services.

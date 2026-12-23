@@ -903,6 +903,8 @@ Choose at most one of `--plan`, `--results REPORT`, `--compare SOURCE_ID SOURCE_
 
 ## Service & Cross-Repo Contract Specs (version 5)
 
+**Deployment guidance for Option 2.** Keep one provider contract across [Worker, Node.js and local deployments](../docs/self-hosting.md). Keep storage choices and credentials outside the spec. Run the same requests against each adapter and compare status codes and response fields. For commercial services, include a suspended license case and verify that customer data stays intact. The contract checker compares declarations only.
+
 A pottery website asks a class service how many seats are left. The two apps live in separate repositories. If the service renames `seats_left`, the website breaks. A contract check catches the mismatch before you release either app.
 
 Each app keeps one JSON file. The class service lists what it [provides](examples/service-provider.json). The website lists what it [consumes](examples/service-consumer.json). This source preview needs Node 20 or later and nothing else to install. It is separate from the `blasto spec check` command, which reads versions 1 to 4.
