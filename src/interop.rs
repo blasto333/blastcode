@@ -387,8 +387,7 @@ pub(crate) fn libraries(code: &Translation, opt: &Options) -> Result<Vec<Library
             return Err(Failure::new("import", message));
         };
         let clash = |item: &Crate| !item.dylib && item.ident() == name;
-        if found.iter().any(|library| library.name == name)
-            || code.interop.crates.iter().any(clash)
+        if found.iter().any(|library| library.name == name) || code.interop.crates.iter().any(clash)
         {
             let message = format!("`{name}` is already linked. Remove one of the two");
             return Err(Failure::new("import", message));

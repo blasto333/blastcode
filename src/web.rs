@@ -252,7 +252,9 @@ pub fn compile(
     let host = include_str!("http.rs.template");
     if program.interop.shares_top_level() {
         // Names from the program must not clash with the server's own imports.
-        program.rust.push_str("mod blasto_server {\nuse super::*;\n");
+        program
+            .rust
+            .push_str("mod blasto_server {\nuse super::*;\n");
         let host = host.replacen("fn main()", "pub(super) fn main()", 1);
         program.rust.push_str(&host);
         let entry = "}\nfn main() -> std::process::ExitCode { blasto_server::main() }\n";
