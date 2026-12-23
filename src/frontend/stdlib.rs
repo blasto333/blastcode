@@ -145,8 +145,13 @@ impl<'a> Parser<'a> {
                 Input::Choice(name, choices) => self.std_choice(name, choices)?,
             });
         }
-        // Options come first in a call that takes no inputs.
-        let options = (args.is_empty() || self.take(",")) && !self.rest.starts_with(')');
+        // Options come first in a call that takes no inputs, and always start
+        // with a brace. A stray comma is a mistake, not the start of options.
+        let options = if args.is_empty() {
+            self.rest.starts_with('{')
+        } else {
+            self.take(",") && !self.rest.starts_with(')')
+        };
         if options && module.options.is_empty() {
             return self.error(usage(module, function));
         }
