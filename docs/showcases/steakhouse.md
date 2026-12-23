@@ -10,7 +10,7 @@ Maya, a server, suggests a website. Neither owner has built one, so Maya looks i
 
 ## Week one · A menu you can find
 
-Blasto Vibe’s guide explains how Cloudflare can host a private workspace and a public site. It walks Jo, one of the owners, through costs, permissions and setup in the restaurant’s own Cloudflare account. Blasto Vibe would be self-hosted only, with Docker as another option.
+Blasto Vibe’s guide helps Jo, one of the owners, choose a hosting service where the website will live. Jo gets a private workspace to control, reviews the costs and decides who has access. Nothing goes public until Jo approves it.
 
 Jo chooses an AI. Maya starts vibe coding in plain English.
 
@@ -32,13 +32,13 @@ A guest sees old hours on Google Maps. Blasto Vibe suggests claiming the existin
 
 > Can we have the menu and Reserve button on iPhone and Android too?
 
-Jo opens the same project in Blasto Vibe and vibe codes two Flutter apps. They reuse the website’s menu, hours and approved OpenTable link. The team can preview all three using the existing Cloudflare connection. Maya checks that a missing link hides **Reserve** on every screen.
+Jo opens the same project in Blasto Vibe and vibe codes an iPhone app and an Android app. They reuse the website’s menu, hours and approved OpenTable link. The team can preview the website and both apps together before guests see them. Maya checks that a missing link hides **Reserve** on every screen.
 
 ## Month four · A private tasting
 
-Blasto Vibe suggests Codemagic to build the Flutter apps in the cloud. It asks about an existing account first. Jo reviews costs and grants access at Codemagic, then approves one private build.
+Blasto Vibe suggests a build service to get the apps ready for phones. It asks about an existing account first. Jo reviews costs, connects the account and approves one private build.
 
-With Jo’s permission, Codemagic sends the iOS build to TestFlight and the Android build to Google Play internal testing for staff to try. Each public release needs separate approval.
+With Jo’s permission, the build service sends the iPhone app to TestFlight and the Android app to Google Play internal testing for staff to try. Each public release needs separate approval.
 
 ## First anniversary · One change before dinner
 
@@ -60,8 +60,8 @@ node ai/vibe.mjs shop build
 node ai/vibe.mjs shop develop
 ```
 
-- **Develop** shows Cloudflare with the restaurant group’s **Menu preview** label. **Deploy** shows only the app’s **Dining site** label.
-- **Build** suggests Codemagic and asks about an existing account. The shop already lists Codemagic and skips the question. Its **Catalog archive** label belongs to the shop’s account and stays out of the restaurant’s view.
+- **Develop** shows the hosting connection with the restaurant group’s **Menu preview** label. **Deploy** shows only the app’s **Dining site** label.
+- **Build** suggests a build service and asks about an existing account. The shop already has one connected and skips the question. Its **Catalog archive** label belongs to the shop’s account and stays out of the restaurant’s view.
 
 The samples use fictional connections and handwritten replies. Blasto Vibe would give the AI only the details needed for the task. Secret values stay private. Group and account access would require an explicit link to the app.
 
