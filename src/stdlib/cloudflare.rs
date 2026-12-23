@@ -259,9 +259,8 @@ mod runtime {
         for key in [".", ".."] {
             assert!(kv(key).unwrap_err().contains("as a key"));
         }
-        let post = |path: &str, body: &str| {
-            blasto_cloudflare_api_post(path.into(), body.into(), none())
-        };
+        let post =
+            |path: &str, body: &str| blasto_cloudflare_api_post(path.into(), body.into(), none());
         assert!(post("/zones", "").unwrap_err().contains("as JSON"));
         assert!(post("zones", "{}").unwrap_err().contains("such as /zones"));
 

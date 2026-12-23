@@ -186,9 +186,8 @@ mod runtime {
             assert!(reason.contains("1024 bytes"));
         }
 
-        let post = |path: &str, body: &str| {
-            blasto_digitalocean_api_post(path.into(), body.into(), none())
-        };
+        let post =
+            |path: &str, body: &str| blasto_digitalocean_api_post(path.into(), body.into(), none());
         assert!(post("/v2/droplets", " [1]").is_ok());
         for body in ["", "name=menu"] {
             let reason = post("/v2/droplets", body).unwrap_err();
