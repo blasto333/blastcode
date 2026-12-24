@@ -21,7 +21,8 @@
 - `blasto spec check <spec> [--json]` — Validate rules offline.
 - `blasto spec describe [folder | file...] [--language name] [--out file]` — Ask the signed-in AI to describe the app from its specs.
 - `blasto spec ask [folder | file...] question [--question text] [--language name] [--json]` — Answer a question from the specs offline. Never calls a model.
-- `blasto new <directory>` — Create a project with src/main.blasto.
+- `blasto new <directory> [--template <name>]` — Create a project with src/main.blasto.
+- `blasto new --list-templates` — List the embedded starter templates.
 - `blasto doctor` — Check the native compiler and linker.
 - `blasto --help` — Show compiler commands.
 - `blasto --version` — Show the compiler version.

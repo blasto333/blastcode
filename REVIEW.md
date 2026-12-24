@@ -1,5 +1,15 @@
 # Blasto development review
 
+## Starter projects and local playground
+
+Based on `889bb2b`. The six starters ship inside the CLI. Plain `new` still writes Hello and refuses an existing directory. The Worker uses a fresh build directory. The CGI starter prints an HTML response as a native executable and returns HTML inside JSON through the route adapter.
+
+The Node playground runs trusted code on loopback with the user's permissions. Temporary directories and time and size limits do not isolate programs from files, credentials or the network. The browser streams output as it arrives. API clients receive one JSON result by default.
+
+- Clippy passed with warnings denied. All 116 CLI, two catalog and two starter integration tests passed. Every starter passed check and test outside the checkout. Cargo listed all seven embedded files for packaging.
+- Checked both cafe routes, built the Worker and CGI adapter, ran the HTML executable and verified the scheduled log with and without a configured task. Chromium ran all three commands for five presets at widths of 390 and 1360 pixels. A timed process stopped at the ten-second limit and its directory was removed.
+- Generated docs and checked freshness. BlastoSpec coverage passed locally with sibling comparisons skipped. The extension is in PR #335. This checkout has no website directory. No live deployment, package publication or remote review.
+
 ## Compiler hardening and sandbox checks
 
 The seeded [compiler suite](tests/compiler_fuzz.rs) checks 1,000 distinct mutations of five examples, the five originals, 24 integer boundaries and 31 malformed or deeply nested inputs. Each runs through `check --json` in a separate process. No input caused a compiler panic, stack overflow or internal error. [Diagnostic tests](tests/error_messages.rs) check source positions and local hints for imports, function signatures, calls, templates, punctuation and unsupported targets.

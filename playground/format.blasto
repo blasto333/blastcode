@@ -1,0 +1,9 @@
+function label(item: string, size: string): string {
+    return item + " (" + size + ")";
+}
+
+test(label("Tea", "large") === "Tea (large)");
+
+function main(): void {
+    console.log(label("Coffee", "small"));
+}

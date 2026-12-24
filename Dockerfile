@@ -5,6 +5,7 @@ FROM toolchain AS builder
 WORKDIR /build
 COPY Cargo.toml Cargo.lock LICENSE THIRD_PARTY_NOTICES.txt ./
 COPY src/ src/
+COPY templates/ templates/
 COPY examples/hello.blasto examples/
 RUN cargo fetch --locked
 RUN cargo build --release --locked --offline

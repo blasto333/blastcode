@@ -64,6 +64,19 @@ Write TypeScript-style code. Blasto checks it and compiles it through safe Rust 
 
 **Breaking change.** Blasto 0.6.0 accepts only TypeScript-style `.blasto` files. Check `blasto --version` before running these examples. If you have 0.4.0, keep your existing compiler for older projects until you rewrite them.
 
+## Try a starter
+
+[Install Blasto](#get-blasto) with Homebrew, npm or Cargo, or [run it in Docker](#run-with-docker). See the Windows row below for WinGet availability and the MSI.
+
+**Source preview.** From this checkout, run `cargo build --release --locked` and put `target/release` first on your PATH. Start a cafe API with two passing tests.
+
+```sh
+blasto new my-app --template api
+blasto test my-app/src/main.blasto
+```
+
+Choose `api`, `worker`, `cli`, `cgi`, `chat` or `cron` with [the starter guide](docs/language/cli.md#choose-a-starter). Run `node playground/server.mjs` to edit trusted examples in the [local playground](playground/). Explore the [chat and weather apps](examples/apps/) or preview the [VS Code and Cursor extension](https://github.com/blastoinc/blasto/tree/aab354f2fda338c2728532254f57e60df188cd83/editors/vscode/) in PR #335.
+
 ## Get Blasto
 
 Install [Blasto 0.6.0](https://github.com/blastoinc/blasto/releases/tag/v0.6.0) to run these examples. Working on an older project? Use the [0.4.0 examples](https://github.com/blastoinc/blasto/tree/v0.4.0/examples) with that compiler.

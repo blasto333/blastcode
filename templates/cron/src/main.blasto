@@ -1,0 +1,16 @@
+import { nowIso } from "blasto:time";
+import { get as setting } from "blasto:env";
+import { get } from "blasto:json";
+
+function entry(time: string, task: string): string {
+    return time + " " + task;
+}
+
+test(entry("09:00", "report") === "09:00 report");
+
+// Schedule this program to write one timestamped log entry per run.
+function main(): void {
+    const config = setting("JOB_CONFIG") ?? "{}";
+    const task = get(config, "/task") ?? "heartbeat";
+    console.log(entry(nowIso(), task));
+}

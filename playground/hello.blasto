@@ -1,0 +1,9 @@
+function hello(name: string): string {
+    return "Hello, " + name + "!";
+}
+
+test(hello("Ada") === "Hello, Ada!");
+
+function main(): void {
+    console.log(hello("Blasto"));
+}
