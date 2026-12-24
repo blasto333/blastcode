@@ -1,0 +1,85 @@
+{
+  "functions": [
+    {
+      "description": "Read track on Spotify and return the reply as text.",
+      "example": "getTrack(\"123\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getTrack",
+      "result": "string",
+      "signature": "getTrack(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Search Spotify and return the reply as text.",
+      "example": "search(\"tea\")",
+      "inputs": [
+        "q: string"
+      ],
+      "name": "search",
+      "result": "string",
+      "signature": "search(q: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read playlist on Spotify and return the reply as text.",
+      "example": "getPlaylist(\"123\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getPlaylist",
+      "result": "string",
+      "signature": "getPlaylist(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read the signed-in Spotify account.",
+      "example": "getMe()",
+      "inputs": [],
+      "name": "getMe",
+      "result": "string",
+      "signature": "getMe(): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/sdks.md",
+  "name": "blasto:spotify",
+  "options": [
+    {
+      "description": "The variable with the Spotify token or key.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with another Spotify address, such as a local test server.",
+      "name": "baseUrlEnv"
+    }
+  ],
+  "summary": "Call Spotify from a Blasto program.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

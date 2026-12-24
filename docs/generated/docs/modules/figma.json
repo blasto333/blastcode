@@ -1,0 +1,89 @@
+{
+  "functions": [
+    {
+      "description": "Read file on Figma and return the reply as text.",
+      "example": "getFile(\"123\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getFile",
+      "result": "string",
+      "signature": "getFile(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read file nodes on Figma and return the reply as text.",
+      "example": "getFileNodes(\"123\", \"1,2\")",
+      "inputs": [
+        "id: string",
+        "ids: string"
+      ],
+      "name": "getFileNodes",
+      "result": "string",
+      "signature": "getFileNodes(id: string, ids: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read comments on Figma and return the reply as text.",
+      "example": "getComments(\"123\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getComments",
+      "result": "string",
+      "signature": "getComments(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Post comment on Figma and return the reply as text.",
+      "example": "postComment(\"123\", \"{}\")",
+      "inputs": [
+        "id: string",
+        "json: string"
+      ],
+      "name": "postComment",
+      "result": "string",
+      "signature": "postComment(id: string, json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/sdks.md",
+  "name": "blasto:figma",
+  "options": [
+    {
+      "description": "The variable with the Figma token or key.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with another Figma address, such as a local test server.",
+      "name": "baseUrlEnv"
+    }
+  ],
+  "summary": "Call Figma from a Blasto program.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

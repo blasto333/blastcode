@@ -1,0 +1,71 @@
+{
+  "functions": [
+    {
+      "description": "Read the current weather from OpenWeather and return the reply as text.",
+      "example": "current(\"tea\")",
+      "inputs": [
+        "q: string"
+      ],
+      "name": "current",
+      "result": "string",
+      "signature": "current(q: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read the weather forecast from OpenWeather and return the reply as text.",
+      "example": "forecast(\"tea\")",
+      "inputs": [
+        "q: string"
+      ],
+      "name": "forecast",
+      "result": "string",
+      "signature": "forecast(q: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Look up items on OpenWeather and return the reply as text.",
+      "example": "geocode(\"tea\")",
+      "inputs": [
+        "q: string"
+      ],
+      "name": "geocode",
+      "result": "string",
+      "signature": "geocode(q: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/sdks.md",
+  "name": "blasto:openweather",
+  "options": [
+    {
+      "description": "The variable with the OpenWeather token or key.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with another OpenWeather address, such as a local test server.",
+      "name": "baseUrlEnv"
+    }
+  ],
+  "summary": "Call OpenWeather from a Blasto program.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

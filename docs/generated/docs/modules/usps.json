@@ -1,0 +1,71 @@
+{
+  "functions": [
+    {
+      "description": "Track items on USPS and return the reply as text.",
+      "example": "track(\"123\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "track",
+      "result": "string",
+      "signature": "track(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Get rates for items on USPS and return the reply as text.",
+      "example": "rate(\"{}\")",
+      "inputs": [
+        "json: string"
+      ],
+      "name": "rate",
+      "result": "string",
+      "signature": "rate(json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Create label on USPS and return the reply as text.",
+      "example": "createLabel(\"{}\")",
+      "inputs": [
+        "json: string"
+      ],
+      "name": "createLabel",
+      "result": "string",
+      "signature": "createLabel(json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/sdks.md",
+  "name": "blasto:usps",
+  "options": [
+    {
+      "description": "The variable with the USPS token or key.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with another USPS address, such as a local test server.",
+      "name": "baseUrlEnv"
+    }
+  ],
+  "summary": "Call USPS from a Blasto program.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

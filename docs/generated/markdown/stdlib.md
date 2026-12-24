@@ -195,6 +195,304 @@ Guide: `docs/language/gdrive.md`
 | `deleteFile(fileId: string): string` | `string` | Delete a file permanently. A folder ID deletes the files in it too. |
 | `listFiles(query: string): string` | `string` | Find files and return JSON with the id, name and mimeType of each. |
 
+## blasto:appstore
+
+Call the App Store from a Blasto program.
+
+Guide: `docs/language/sdks.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `getTransaction(id: string): string` | `string` | Read transaction on the App Store and return the reply as text. |
+| `getTransactionHistory(id: string): string` | `string` | Read transaction history on the App Store and return the reply as text. |
+| `getSubscriptionStatuses(id: string): string` | `string` | Read subscription statuses on the App Store and return the reply as text. |
+| `lookupOrder(id: string): string` | `string` | Look up order on the App Store and return the reply as text. |
+
+## blasto:apns
+
+Call Apple Push Notification service from a Blasto program.
+
+Guide: `docs/language/sdks.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `send(id: string, json: string): string` | `string` | Send items on Apple Push Notification service and return the reply as text. |
+
+## blasto:applepay
+
+Call Apple Pay from a Blasto program.
+
+Guide: `docs/language/sdks.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `startSession(json: string): string` | `string` | Start session on Apple Pay and return the reply as text. |
+
+## blasto:cloudkit
+
+Call CloudKit from a Blasto program.
+
+Guide: `docs/language/sdks.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `queryRecords(id: string, json: string): string` | `string` | Call queryRecords on CloudKit and return the reply as text. |
+| `lookupRecords(id: string, json: string): string` | `string` | Look up records on CloudKit and return the reply as text. |
+| `modifyRecords(id: string, json: string): string` | `string` | Change records on CloudKit and return the reply as text. |
+
+## blasto:quickbooks
+
+Call QuickBooks from a Blasto program.
+
+Guide: `docs/language/sdks.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `getCompany(id: string): string` | `string` | Read company on QuickBooks and return the reply as text. |
+| `getInvoice(companyId: string, id: string): string` | `string` | Read invoice on QuickBooks and return the reply as text. |
+| `createInvoice(id: string, json: string): string` | `string` | Create invoice on QuickBooks and return the reply as text. |
+| `query(id: string, query: string): string` | `string` | Run a query on QuickBooks and return the reply as text. |
+
+## blasto:xero
+
+Call Xero from a Blasto program.
+
+Guide: `docs/language/sdks.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `getOrganisation(): string` | `string` | Read organisation on Xero and return the reply as text. |
+| `getInvoices(): string` | `string` | Read invoices on Xero and return the reply as text. |
+| `createInvoice(json: string): string` | `string` | Create invoice on Xero and return the reply as text. |
+| `getContacts(): string` | `string` | Read contacts on Xero and return the reply as text. |
+
+## blasto:plaid
+
+Call Plaid from a Blasto program.
+
+Guide: `docs/language/sdks.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `createLinkToken(json: string): string` | `string` | Create link token on Plaid and return the reply as text. |
+| `exchangePublicToken(json: string): string` | `string` | Exchange public token on Plaid and return the reply as text. |
+| `getAccounts(json: string): string` | `string` | Read accounts on Plaid and return the reply as text. |
+| `getTransactions(json: string): string` | `string` | Read transactions on Plaid and return the reply as text. |
+
+## blasto:coinbase
+
+Call Coinbase from a Blasto program.
+
+Guide: `docs/language/sdks.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `getAccounts(): string` | `string` | Read accounts on Coinbase and return the reply as text. |
+| `getAccount(id: string): string` | `string` | Read account on Coinbase and return the reply as text. |
+| `sendMoney(id: string, json: string): string` | `string` | Send money on Coinbase and return the reply as text. |
+| `getExchangeRates(): string` | `string` | Read exchange rates on Coinbase and return the reply as text. |
+
+## blasto:zendesk
+
+Call Zendesk from a Blasto program.
+
+Guide: `docs/language/sdks.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `getTicket(id: string): string` | `string` | Read ticket on Zendesk and return the reply as text. |
+| `createTicket(json: string): string` | `string` | Create ticket on Zendesk and return the reply as text. |
+| `listTickets(): string` | `string` | List tickets on Zendesk and return the reply as text. |
+| `updateTicket(id: string, json: string): string` | `string` | Change ticket on Zendesk and return the reply as text. |
+
+## blasto:intercom
+
+Call Intercom from a Blasto program.
+
+Guide: `docs/language/sdks.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `getContact(id: string): string` | `string` | Read contact on Intercom and return the reply as text. |
+| `createContact(json: string): string` | `string` | Create contact on Intercom and return the reply as text. |
+| `listConversations(): string` | `string` | List conversations on Intercom and return the reply as text. |
+| `reply(id: string, json: string): string` | `string` | Reply with items on Intercom and return the reply as text. |
+
+## blasto:freshdesk
+
+Call Freshdesk from a Blasto program.
+
+Guide: `docs/language/sdks.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `getTicket(id: string): string` | `string` | Read ticket on Freshdesk and return the reply as text. |
+| `createTicket(json: string): string` | `string` | Create ticket on Freshdesk and return the reply as text. |
+| `listTickets(): string` | `string` | List tickets on Freshdesk and return the reply as text. |
+| `updateTicket(id: string, json: string): string` | `string` | Change ticket on Freshdesk and return the reply as text. |
+
+## blasto:shippo
+
+Call Shippo from a Blasto program.
+
+Guide: `docs/language/sdks.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `createShipment(json: string): string` | `string` | Create shipment on Shippo and return the reply as text. |
+| `getRates(id: string): string` | `string` | Read rates on Shippo and return the reply as text. |
+| `createTransaction(json: string): string` | `string` | Create transaction on Shippo and return the reply as text. |
+| `getTracking(id: string, id2: string): string` | `string` | Read tracking on Shippo and return the reply as text. |
+
+## blasto:easypost
+
+Call EasyPost from a Blasto program.
+
+Guide: `docs/language/sdks.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `createShipment(json: string): string` | `string` | Create shipment on EasyPost and return the reply as text. |
+| `buyShipment(id: string, json: string): string` | `string` | Buy shipment on EasyPost and return the reply as text. |
+| `getTracker(id: string): string` | `string` | Read tracker on EasyPost and return the reply as text. |
+| `createTracker(json: string): string` | `string` | Create tracker on EasyPost and return the reply as text. |
+
+## blasto:ups
+
+Call UPS from a Blasto program.
+
+Guide: `docs/language/sdks.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `track(id: string): string` | `string` | Track items on UPS and return the reply as text. |
+| `rate(json: string): string` | `string` | Get rates for items on UPS and return the reply as text. |
+| `ship(json: string): string` | `string` | Ship items on UPS and return the reply as text. |
+
+## blasto:fedex
+
+Call FedEx from a Blasto program.
+
+Guide: `docs/language/sdks.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `track(json: string): string` | `string` | Track items on FedEx and return the reply as text. |
+| `rate(json: string): string` | `string` | Get rates for items on FedEx and return the reply as text. |
+| `ship(json: string): string` | `string` | Ship items on FedEx and return the reply as text. |
+
+## blasto:usps
+
+Call USPS from a Blasto program.
+
+Guide: `docs/language/sdks.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `track(id: string): string` | `string` | Track items on USPS and return the reply as text. |
+| `rate(json: string): string` | `string` | Get rates for items on USPS and return the reply as text. |
+| `createLabel(json: string): string` | `string` | Create label on USPS and return the reply as text. |
+
+## blasto:mux
+
+Call Mux from a Blasto program.
+
+Guide: `docs/language/sdks.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `createAsset(json: string): string` | `string` | Create asset on Mux and return the reply as text. |
+| `getAsset(id: string): string` | `string` | Read asset on Mux and return the reply as text. |
+| `createLiveStream(json: string): string` | `string` | Create live stream on Mux and return the reply as text. |
+| `getLiveStream(id: string): string` | `string` | Read live stream on Mux and return the reply as text. |
+
+## blasto:cloudinary
+
+Call Cloudinary from a Blasto program.
+
+Guide: `docs/language/sdks.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `upload(id: string, json: string): string` | `string` | Upload items on Cloudinary and return the reply as text. |
+| `getResource(id: string, id2: string): string` | `string` | Read resource on Cloudinary and return the reply as text. |
+| `deleteResource(id: string, id2: string, json: string): string` | `string` | Delete resource on Cloudinary and return the reply as text. |
+
+## blasto:elevenlabs
+
+Call ElevenLabs from a Blasto program.
+
+Guide: `docs/language/sdks.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `textToSpeech(id: string, json: string): string` | `string` | Turn text into speech with ElevenLabs and return the audio as base64. |
+| `listVoices(): string` | `string` | List voices on ElevenLabs and return the reply as text. |
+| `getVoice(id: string): string` | `string` | Read voice on ElevenLabs and return the reply as text. |
+
+## blasto:spotify
+
+Call Spotify from a Blasto program.
+
+Guide: `docs/language/sdks.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `getTrack(id: string): string` | `string` | Read track on Spotify and return the reply as text. |
+| `search(q: string): string` | `string` | Search Spotify and return the reply as text. |
+| `getPlaylist(id: string): string` | `string` | Read playlist on Spotify and return the reply as text. |
+| `getMe(): string` | `string` | Read the signed-in Spotify account. |
+
+## blasto:figma
+
+Call Figma from a Blasto program.
+
+Guide: `docs/language/sdks.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `getFile(id: string): string` | `string` | Read file on Figma and return the reply as text. |
+| `getFileNodes(id: string, ids: string): string` | `string` | Read file nodes on Figma and return the reply as text. |
+| `getComments(id: string): string` | `string` | Read comments on Figma and return the reply as text. |
+| `postComment(id: string, json: string): string` | `string` | Post comment on Figma and return the reply as text. |
+
+## blasto:gmaps
+
+Call Google Maps from a Blasto program.
+
+Guide: `docs/language/sdks.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `geocode(address: string): string` | `string` | Look up items on Google Maps and return the reply as text. |
+| `reverseGeocode(latlng: string): string` | `string` | Look up the address of a map point with Google Maps and return the reply as text. |
+| `directions(origin: string, destination: string): string` | `string` | Call directions on Google Maps and return the reply as text. |
+| `distanceMatrix(origins: string, destinations: string): string` | `string` | Call distanceMatrix on Google Maps and return the reply as text. |
+
+## blasto:mapbox
+
+Call Mapbox from a Blasto program.
+
+Guide: `docs/language/sdks.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `geocode(id: string): string` | `string` | Look up items on Mapbox and return the reply as text. |
+| `reverseGeocode(id: string): string` | `string` | Look up the address of a map point with Mapbox and return the reply as text. |
+| `directions(id: string): string` | `string` | Call directions on Mapbox and return the reply as text. |
+
+## blasto:openweather
+
+Call OpenWeather from a Blasto program.
+
+Guide: `docs/language/sdks.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `current(q: string): string` | `string` | Read the current weather from OpenWeather and return the reply as text. |
+| `forecast(q: string): string` | `string` | Read the weather forecast from OpenWeather and return the reply as text. |
+| `geocode(q: string): string` | `string` | Look up items on OpenWeather and return the reply as text. |
+
 ## blasto:fs
 
 Read and save files on the computer that runs the program.

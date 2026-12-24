@@ -1,0 +1,89 @@
+{
+  "functions": [
+    {
+      "description": "Look up items on Google Maps and return the reply as text.",
+      "example": "geocode(\"1 Main St\")",
+      "inputs": [
+        "address: string"
+      ],
+      "name": "geocode",
+      "result": "string",
+      "signature": "geocode(address: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Look up the address of a map point with Google Maps and return the reply as text.",
+      "example": "reverseGeocode(\"43.1,-77.4\")",
+      "inputs": [
+        "latlng: string"
+      ],
+      "name": "reverseGeocode",
+      "result": "string",
+      "signature": "reverseGeocode(latlng: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Call directions on Google Maps and return the reply as text.",
+      "example": "directions(\"Rochester\", \"Buffalo\")",
+      "inputs": [
+        "origin: string",
+        "destination: string"
+      ],
+      "name": "directions",
+      "result": "string",
+      "signature": "directions(origin: string, destination: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Call distanceMatrix on Google Maps and return the reply as text.",
+      "example": "distanceMatrix(\"Rochester\", \"Buffalo\")",
+      "inputs": [
+        "origins: string",
+        "destinations: string"
+      ],
+      "name": "distanceMatrix",
+      "result": "string",
+      "signature": "distanceMatrix(origins: string, destinations: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/sdks.md",
+  "name": "blasto:gmaps",
+  "options": [
+    {
+      "description": "The variable with the Google Maps token or key.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with another Google Maps address, such as a local test server.",
+      "name": "baseUrlEnv"
+    }
+  ],
+  "summary": "Call Google Maps from a Blasto program.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

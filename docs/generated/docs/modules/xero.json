@@ -1,0 +1,85 @@
+{
+  "functions": [
+    {
+      "description": "Read organisation on Xero and return the reply as text.",
+      "example": "getOrganisation()",
+      "inputs": [],
+      "name": "getOrganisation",
+      "result": "string",
+      "signature": "getOrganisation(): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read invoices on Xero and return the reply as text.",
+      "example": "getInvoices()",
+      "inputs": [],
+      "name": "getInvoices",
+      "result": "string",
+      "signature": "getInvoices(): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Create invoice on Xero and return the reply as text.",
+      "example": "createInvoice(\"{}\")",
+      "inputs": [
+        "json: string"
+      ],
+      "name": "createInvoice",
+      "result": "string",
+      "signature": "createInvoice(json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read contacts on Xero and return the reply as text.",
+      "example": "getContacts()",
+      "inputs": [],
+      "name": "getContacts",
+      "result": "string",
+      "signature": "getContacts(): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/sdks.md",
+  "name": "blasto:xero",
+  "options": [
+    {
+      "description": "The variable with the Xero token or key.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with another Xero address, such as a local test server.",
+      "name": "baseUrlEnv"
+    },
+    {
+      "description": "The variable with the Xero tenant ID.",
+      "name": "tenantEnv"
+    }
+  ],
+  "summary": "Call Xero from a Blasto program.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

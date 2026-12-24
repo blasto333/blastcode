@@ -1,0 +1,87 @@
+{
+  "functions": [
+    {
+      "description": "Read transaction on the App Store and return the reply as text.",
+      "example": "getTransaction(\"123\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getTransaction",
+      "result": "string",
+      "signature": "getTransaction(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read transaction history on the App Store and return the reply as text.",
+      "example": "getTransactionHistory(\"123\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getTransactionHistory",
+      "result": "string",
+      "signature": "getTransactionHistory(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read subscription statuses on the App Store and return the reply as text.",
+      "example": "getSubscriptionStatuses(\"123\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getSubscriptionStatuses",
+      "result": "string",
+      "signature": "getSubscriptionStatuses(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Look up order on the App Store and return the reply as text.",
+      "example": "lookupOrder(\"123\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "lookupOrder",
+      "result": "string",
+      "signature": "lookupOrder(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/sdks.md",
+  "name": "blasto:appstore",
+  "options": [
+    {
+      "description": "The variable with the the App Store token or key.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with another the App Store address, such as a local test server.",
+      "name": "baseUrlEnv"
+    }
+  ],
+  "summary": "Call the App Store from a Blasto program.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

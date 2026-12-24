@@ -1,0 +1,71 @@
+{
+  "functions": [
+    {
+      "description": "Track items on FedEx and return the reply as text.",
+      "example": "track(\"{}\")",
+      "inputs": [
+        "json: string"
+      ],
+      "name": "track",
+      "result": "string",
+      "signature": "track(json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Get rates for items on FedEx and return the reply as text.",
+      "example": "rate(\"{}\")",
+      "inputs": [
+        "json: string"
+      ],
+      "name": "rate",
+      "result": "string",
+      "signature": "rate(json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Ship items on FedEx and return the reply as text.",
+      "example": "ship(\"{}\")",
+      "inputs": [
+        "json: string"
+      ],
+      "name": "ship",
+      "result": "string",
+      "signature": "ship(json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/sdks.md",
+  "name": "blasto:fedex",
+  "options": [
+    {
+      "description": "The variable with the FedEx token or key.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with another FedEx address, such as a local test server.",
+      "name": "baseUrlEnv"
+    }
+  ],
+  "summary": "Call FedEx from a Blasto program.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}
