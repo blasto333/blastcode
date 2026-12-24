@@ -148,7 +148,10 @@ impl Seed {
             0 => source.truncate(start),
             1 => source.replace_range(start..end, ""),
             2 => source.insert_str(start, token),
-            3 => { let chunk = source[start..end].to_owned(); source.insert_str(start, &chunk); }
+            3 => {
+                let chunk = source[start..end].to_owned();
+                source.insert_str(start, &chunk);
+            }
             _ => source.replace_range(start..end, token),
         }
     }
