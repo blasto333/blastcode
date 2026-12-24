@@ -1,5 +1,18 @@
 # Blasto development review
 
+## Nested values, more methods and file formats
+
+The source preview lets [records, lists, maps, sets and enums hold each other](docs/language/types.md#put-records-and-lists-inside-each-other). It adds [list](docs/language/syntax.md#sort-group-and-pair-a-list) and [text](docs/language/syntax.md#tidy-search-and-line-up-text) methods, and [`blasto:csv`](docs/language/core-modules.md#spreadsheets), [`blasto:yaml`](docs/language/core-modules.md#settings-in-yaml) and [`blasto:toml`](docs/language/core-modules.md#settings-in-toml). No package was added.
+
+- A list or a map inside another value owns its contents. Reading one gives a view, and changing one means replacing it, so two names never share a value that can change. In 99 existing programs only the shared support code changed. The code for the programs themselves stayed the same.
+- `JSON.parse` names the place of a bad value with field names and positions only. An inner list has the limits of any list.
+- `sort`, `reverse` and the other new list methods return a copy. Using one as a statement is an error, since JavaScript would change the list.
+- `indexOf` needs a fallback instead of returning `-1`, like `find`. `chars()` still returns a count, because programs already use it that way. `contains`, `toLower`, `toUpper`, `any` and `all` are second names for existing methods. A helper with a dotted name such as `menu.sort` still wins over a new method.
+- The three format modules turn text into JSON text, so `JSON.parse` checks the types. They are plain Rust without a host, so they also run in tests, in browser and CGI builds and with `--target`. YAML covers what JSON can hold and rejects anchors, aliases and tags.
+- A helper still cannot return a bare list, and an interface still cannot contain itself. Repair and generation refuse files with nested values.
+
+[Nested values](tests/nested_types.rs), [methods](tests/list_text_methods.rs) and [formats](tests/stdlib_formats.rs) have their own tests, which also compile the generated Rust with warnings as errors. The TOML reader agreed with Python's `tomllib` on 180,000 changed files, about 12,500 of them valid. The CSV module agreed with Python's `csv`. Text written by the YAML and TOML writers was read back correctly by PyYAML and `tomllib`. The YAML reader differs from PyYAML where YAML 1.2 differs from 1.1, and where it rejects the features above. The WASI tests ran on Node 20 with the check for Node 22 turned off. No Worker was deployed. Nothing was published.
+
 ## Documentation links and Worker Rust checks
 
 The README now opens the [language guide](docs/language/) and the live [Blasto page](https://blasto.dev/blasto/) anchors. Broken `https://blasto.dev/docs/` links in the README and `docs/language/` now point at the matching local chapters. The [SDK guide](docs/language/sdk.md) still names the verified 0.5.0 artifact and does not invent a 0.6.0 download.

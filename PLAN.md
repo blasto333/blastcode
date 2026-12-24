@@ -213,7 +213,7 @@ Keep the [native and WASI cases](verification/syntax/v2.json) aligned, including
 
 ## Source preview after 0.6.0
 
-[Language and type foundations](docs/language/types.md) add `float`, `bytes`, `Map`, `Set`, `enum` with a checked `match`, and type parameters on helpers and interfaces. They become plain safe Rust with no new packages. A float is never infinite or `NaN`. Maps and sets are sorted, so every target prints the same answer.
+[Language and type foundations](docs/language/types.md) add `float`, `bytes`, `Map`, `Set`, `enum` with a checked `match`, and type parameters on helpers and interfaces. They become plain safe Rust with no new packages. A float is never infinite or `NaN`. Maps and sets are sorted, so every target prints the same answer. [Records, lists, maps and sets can go inside each other](docs/language/types.md#put-records-and-lists-inside-each-other), and `JSON.stringify` and `JSON.parse` keep every level. Lists gain methods to [sort, group and pair](docs/language/syntax.md#sort-group-and-pair-a-list). `blasto:csv`, `blasto:yaml` and `blasto:toml` read and write [files from other tools](docs/language/core-modules.md#spreadsheets). A helper that returns a bare list and an interface that contains itself are still open work.
 
 Next, let interfaces hold lists and other interfaces, then return lists from helpers. Decide whether maps can be read from JSON. Extend repair tools to these files only after each rewrite has its own checks.
 

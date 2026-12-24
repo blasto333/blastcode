@@ -1,0 +1,781 @@
+// Read and write the parts of YAML 1.2 that match JSON. Anchors, aliases and
+// tags can hide what a file does, so a file that uses one is an error.
+const BLASTO_YAML_QUOTE: &str = "the text has no closing quote";
+const BLASTO_YAML_INDENT: &str = "check the spaces at the start of this line";
+const BLASTO_YAML_COLON: &str = "put quotes around text that has a colon and a space";
+const BLASTO_YAML_AFTER: &str = "start a new line after this value";
+const BLASTO_YAML_TWICE: &str = "this name already has a value";
+const BLASTO_YAML_FLOW: &str = "put a comma or a closing bracket after this value";
+
+type BlastoYamlResult<T> = Result<T, &'static str>;
+
+struct BlastoYaml<'a> {
+    lines: Vec<&'a str>,
+    row: usize,
+    // A byte position in the line. Only spaces come before a block, so it is
+    // also the number of columns.
+    col: usize,
+}
+
+impl<'a> BlastoYaml<'a> {
+    fn rest(&self) -> &'a str {
+        self.lines
+            .get(self.row)
+            .map_or("", |line| &line[self.col..])
+    }
+
+    fn ended(&self) -> bool {
+        self.row >= self.lines.len()
+    }
+
+    fn space(&mut self) {
+        let rest = self.rest();
+        self.col += rest.len() - rest.trim_start_matches([' ', '\t']).len();
+    }
+
+    // Is there nothing left on this line apart from a comment?
+    fn line_done(&self) -> bool {
+        let rest = self.rest();
+        let text = rest.trim_start_matches([' ', '\t']);
+        let spaced = text.len() < rest.len() || self.col == 0;
+        text.is_empty() || (spaced && text.starts_with('#'))
+    }
+
+    // Move to the first character of the next line that has a value.
+    fn next_line(&mut self) -> BlastoYamlResult<()> {
+        self.row += 1;
+        self.col = 0;
+        self.first_line()
+    }
+
+    fn first_line(&mut self) -> BlastoYamlResult<()> {
+        while !self.ended() && self.line_done() {
+            self.row += 1;
+        }
+        let rest = self.rest();
+        self.col = rest.len() - rest.trim_start_matches(' ').len();
+        if self.rest().starts_with('\t') {
+            return Err("indent with spaces, not tabs");
+        }
+        Ok(())
+    }
+
+    fn finish_line(&mut self) -> BlastoYamlResult<()> {
+        if !self.line_done() {
+            return Err(BLASTO_YAML_AFTER);
+        }
+        self.next_line()
+    }
+
+    fn at_item(&self) -> bool {
+        let rest = self.rest().strip_prefix('-');
+        rest.is_some_and(|rest| rest.is_empty() || rest.starts_with([' ', '\t']))
+    }
+
+    // Read a list, an object or one value that starts here. Its lines are
+    // indented by more than `outer`, or by anything when there is no `outer`.
+    fn block(&mut self, outer: Option<usize>, depth: usize) -> BlastoYamlResult<BlastoValue> {
+        if depth > BLASTO_VALUE_DEPTH {
+            return Err(BLASTO_VALUE_DEEP);
+        }
+        if self.at_item() {
+            return self.list(depth);
+        }
+        if self.name()?.is_some() {
+            return self.object(depth);
+        }
+        self.scalar(outer, depth)
+    }
+
+    fn list(&mut self, depth: usize) -> BlastoYamlResult<BlastoValue> {
+        let indent = self.col;
+        let mut items = Vec::new();
+        while !self.ended() && self.col == indent && self.at_item() {
+            self.col += 1;
+            items.push(if self.line_done() {
+                self.next_line()?;
+                if !self.ended() && self.col > indent {
+                    self.block(Some(indent), depth + 1)?
+                } else {
+                    BlastoValue::Null
+                }
+            } else {
+                self.space();
+                self.block(Some(indent), depth + 1)?
+            });
+        }
+        if !self.ended() && self.col > indent {
+            return Err(BLASTO_YAML_INDENT);
+        }
+        Ok(BlastoValue::List(items))
+    }
+
+    fn object(&mut self, depth: usize) -> BlastoYamlResult<BlastoValue> {
+        let indent = self.col;
+        let mut fields = BlastoFields::default();
+        while !self.ended() && self.col == indent {
+            if self.at_item() {
+                return Err("a list and names cannot share one level");
+            }
+            let Some((name, end)) = self.name()? else {
+                return Err("expected a name and a colon, as in name: Tea");
+            };
+            if fields.get(&name).is_some() {
+                return Err(BLASTO_YAML_TWICE);
+            }
+            self.col = end;
+            let value = if self.line_done() {
+                self.next_line()?;
+                if self.ended() || self.col < indent {
+                    BlastoValue::Null
+                } else if self.col > indent {
+                    self.block(Some(indent), depth + 1)?
+                } else if self.at_item() {
+                    // A list can line up with the name above it.
+                    if depth >= BLASTO_VALUE_DEPTH {
+                        return Err(BLASTO_VALUE_DEEP);
+                    }
+                    self.list(depth + 1)?
+                } else {
+                    BlastoValue::Null
+                }
+            } else {
+                self.space();
+                if self.at_item() {
+                    return Err("start a list on a new line");
+                }
+                if self.name()?.is_some() {
+                    return Err(BLASTO_YAML_COLON);
+                }
+                self.scalar(Some(indent), depth + 1)?
+            };
+            fields.add(name, value);
+        }
+        if !self.ended() && self.col > indent {
+            return Err(BLASTO_YAML_INDENT);
+        }
+        Ok(BlastoValue::Object(fields))
+    }
+
+    // Read the name before a colon, and find where the colon ends. The
+    // cursor stays in place.
+    fn name(&mut self) -> BlastoYamlResult<Option<(String, usize)>> {
+        let rest = self.rest();
+        if rest == "?" || rest.starts_with("? ") {
+            return Err("write a plain name before the colon");
+        }
+        let start = (self.row, self.col);
+        if rest.starts_with(['"', '\'']) {
+            let name = self.quoted(None);
+            let (row, end) = (self.row, self.col);
+            let after = self.rest().trim_start_matches([' ', '\t']);
+            let end = end + self.rest().len() - after.len() + 1;
+            (self.row, self.col) = start;
+            // Report a missing quote when the value is read.
+            let Ok(name) = name else {
+                return Ok(None);
+            };
+            return Ok((row == start.0 && blasto_yaml_colon(after)).then_some((name, end)));
+        }
+        if rest.starts_with(['[', '{', '|', '>', '#']) {
+            return Ok(None);
+        }
+        let end = blasto_yaml_plain_end(rest, false);
+        if !blasto_yaml_colon(&rest[end..]) {
+            return Ok(None);
+        }
+        let name = rest[..end].trim_end();
+        blasto_yaml_start(name)?;
+        Ok(Some((name.to_owned(), self.col + end + 1)))
+    }
+
+    // Read one value, then move to the next line that has something on it.
+    fn scalar(&mut self, outer: Option<usize>, depth: usize) -> BlastoYamlResult<BlastoValue> {
+        let rest = self.rest();
+        if rest.starts_with(['|', '>']) {
+            return self.long_text(outer).map(BlastoValue::Text);
+        }
+        if rest.starts_with(['"', '\'']) {
+            let text = self.quoted(Some(outer))?;
+            self.finish_line()?;
+            return Ok(BlastoValue::Text(text));
+        }
+        if rest.starts_with(['[', '{']) {
+            let value = self.flow(depth)?;
+            self.finish_line()?;
+            return Ok(value);
+        }
+        let end = blasto_yaml_plain_end(rest, false);
+        let first = rest[..end].trim_end();
+        blasto_yaml_start(first)?;
+        if rest[end..].starts_with(':') {
+            return Err(BLASTO_YAML_COLON);
+        }
+        self.col += first.len();
+        let mut text = first.to_owned();
+        let mut lines = 1;
+        // Plain text can go on over lines that are indented further.
+        while self.rest().trim().is_empty() {
+            let mut row = self.row + 1;
+            while self
+                .lines
+                .get(row)
+                .is_some_and(|line| line.trim().is_empty())
+            {
+                row += 1;
+            }
+            let Some(line) = self.lines.get(row) else {
+                break;
+            };
+            let more = line.trim_start_matches([' ', '\t']);
+            let indent = line.len() - more.len();
+            if outer.is_some_and(|outer| indent <= outer) || more.starts_with('#') {
+                break;
+            }
+            let end = blasto_yaml_plain_end(more, false);
+            let next = more[..end].trim_end();
+            let blank = row - self.row - 1;
+            (self.row, self.col) = (row, indent + next.len());
+            // This is more likely to be a name in the wrong place.
+            if more[end..].starts_with(':') {
+                return Err(BLASTO_YAML_INDENT);
+            }
+            blasto_yaml_fold(blank, &mut text);
+            text.push_str(next);
+            lines += 1;
+        }
+        self.finish_line()?;
+        if lines > 1 {
+            return Ok(BlastoValue::Text(text));
+        }
+        blasto_yaml_value(&text)
+    }
+
+    // Read quoted text. `outer` is missing when it has to end on this line.
+    fn quoted(&mut self, outer: Option<Option<usize>>) -> BlastoYamlResult<String> {
+        let double = self.rest().starts_with('"');
+        self.col += 1;
+        let mut out = String::new();
+        // Text before this point keeps its spaces when a line ends.
+        let mut kept = 0;
+        loop {
+            let mut chars = self.rest().chars();
+            let mut joined = false;
+            match chars.next() {
+                Some('"') if double => {
+                    self.col += 1;
+                    return Ok(out);
+                }
+                Some('\'') if !double => {
+                    self.col += 1;
+                    if !self.rest().starts_with('\'') {
+                        return Ok(out);
+                    }
+                    self.col += 1;
+                    out.push('\'');
+                    continue;
+                }
+                Some('\\') if double => {
+                    if !chars.as_str().is_empty() {
+                        let c = blasto_yaml_escape(&mut chars);
+                        out.push(c.ok_or("unknown escape. Use \\n, \\t, \\\", \\\\ or \\u00e9")?);
+                        kept = out.len();
+                        self.col += self.rest().len() - chars.as_str().len();
+                        continue;
+                    }
+                    // A backslash at the end joins this line to the next.
+                    joined = true;
+                }
+                Some(c) => {
+                    out.push(c);
+                    self.col += c.len_utf8();
+                    continue;
+                }
+                None => {}
+            }
+            let Some(outer) = outer else {
+                return Err(BLASTO_YAML_QUOTE);
+            };
+            if !joined {
+                let end = out.trim_end_matches([' ', '\t']).len();
+                out.truncate(end.max(kept));
+            }
+            let start = self.row;
+            loop {
+                self.row += 1;
+                self.col = 0;
+                if self.ended() {
+                    self.row = start;
+                    self.col = self.lines[start].len();
+                    return Err(BLASTO_YAML_QUOTE);
+                }
+                self.space();
+                if !self.rest().is_empty() {
+                    break;
+                }
+            }
+            if outer.is_some_and(|outer| self.col <= outer) {
+                return Err(BLASTO_YAML_INDENT);
+            }
+            let blank = self.row - start - 1;
+            if !joined || blank > 0 {
+                blasto_yaml_fold(blank, &mut out);
+            }
+            kept = out.len();
+        }
+    }
+
+    // Read the lines after | or >.
+    fn long_text(&mut self, outer: Option<usize>) -> BlastoYamlResult<String> {
+        let folded = self.rest().starts_with('>');
+        self.col += 1;
+        let mut end = ' ';
+        let mut indent = None;
+        let least = outer.map_or(0, |outer| outer + 1);
+        while let Some(c) = self.rest().chars().next() {
+            match c {
+                '+' | '-' if end == ' ' => end = c,
+                '1'..='9' if indent.is_none() => {
+                    let more = c as usize - '0' as usize;
+                    indent = Some(outer.map_or(more, |outer| outer + more));
+                }
+                _ => break,
+            }
+            self.col += 1;
+        }
+        if !self.line_done() {
+            return Err("start the text on the line after | or >");
+        }
+        self.row += 1;
+        self.col = 0;
+        let mut lines: Vec<&str> = Vec::new();
+        while let Some(line) = self.lines.get(self.row) {
+            let spaces = line.len() - line.trim_start_matches(' ').len();
+            if spaces == line.len() {
+                let extra = indent.filter(|indent| spaces > *indent);
+                lines.push(extra.map_or("", |indent| &line[indent..]));
+            } else {
+                let indent = *indent.get_or_insert(spaces.max(least));
+                if spaces < indent {
+                    break;
+                }
+                lines.push(&line[indent..]);
+            }
+            self.row += 1;
+        }
+        self.first_line()?;
+        let used = lines.iter().rposition(|line| !line.is_empty());
+        let used = used.map_or(0, |last| last + 1);
+        let blank = lines.len() - used;
+        let mut out = String::new();
+        let deeper = |line: &str| line.starts_with([' ', '\t']);
+        let mut before = None;
+        let mut gap = 0;
+        for line in &lines[..used] {
+            if line.is_empty() {
+                gap += 1;
+                continue;
+            }
+            match before {
+                None => out.push_str(&"\n".repeat(gap)),
+                // Join two ordinary lines. Keep the breaks around others.
+                Some(before) if folded && !deeper(before) && !deeper(line) => {
+                    blasto_yaml_fold(gap, &mut out);
+                }
+                Some(_) => out.push_str(&"\n".repeat(gap + 1)),
+            }
+            out.push_str(line);
+            before = Some(line);
+            gap = 0;
+        }
+        match end {
+            '+' if used > 0 => out.push_str(&"\n".repeat(blank + 1)),
+            '+' => out.push_str(&"\n".repeat(blank)),
+            ' ' if used > 0 => out.push('\n'),
+            _ => {}
+        }
+        Ok(out)
+    }
+
+    // Move to the next character inside brackets, which can span lines.
+    fn flow_space(&mut self) -> BlastoYamlResult<()> {
+        loop {
+            if !self.line_done() {
+                self.space();
+                return Ok(());
+            }
+            if self.row + 1 >= self.lines.len() {
+                return Err("a list or an object has no closing bracket");
+            }
+            self.row += 1;
+            self.col = 0;
+        }
+    }
+
+    fn take(&mut self, token: char) -> bool {
+        let found = self.rest().starts_with(token);
+        self.col += usize::from(found);
+        found
+    }
+
+    // Read a value written with brackets, as in [1, 2] or {name: Tea}.
+    fn flow(&mut self, depth: usize) -> BlastoYamlResult<BlastoValue> {
+        if depth > BLASTO_VALUE_DEPTH {
+            return Err(BLASTO_VALUE_DEEP);
+        }
+        if self.take('[') {
+            let mut items = Vec::new();
+            loop {
+                self.flow_space()?;
+                if self.take(']') {
+                    return Ok(BlastoValue::List(items));
+                }
+                items.push(self.flow(depth + 1)?);
+                self.flow_space()?;
+                if !self.take(',') && !self.rest().starts_with(']') {
+                    return Err(BLASTO_YAML_FLOW);
+                }
+            }
+        }
+        if self.take('{') {
+            let mut fields = BlastoFields::default();
+            loop {
+                self.flow_space()?;
+                if self.take('}') {
+                    return Ok(BlastoValue::Object(fields));
+                }
+                let quoted = self.rest().starts_with(['"', '\'']);
+                let name = if quoted {
+                    self.quoted(None)?
+                } else {
+                    self.flow_plain()?.0
+                };
+                self.flow_space()?;
+                let mut value = BlastoValue::Null;
+                if self.take(':') {
+                    self.flow_space()?;
+                    if !self.rest().starts_with([',', '}']) {
+                        value = self.flow(depth + 1)?;
+                        self.flow_space()?;
+                    }
+                }
+                if !fields.add(name, value) {
+                    return Err(BLASTO_YAML_TWICE);
+                }
+                if !self.take(',') && !self.rest().starts_with('}') {
+                    return Err(BLASTO_YAML_FLOW);
+                }
+            }
+        }
+        if self.rest().starts_with(['"', '\'']) {
+            return self.quoted(Some(None)).map(BlastoValue::Text);
+        }
+        match self.flow_plain()? {
+            (text, true) => Ok(BlastoValue::Text(text)),
+            (text, false) => blasto_yaml_value(&text),
+        }
+    }
+
+    // Read plain text inside brackets, and say if it went on over more lines.
+    fn flow_plain(&mut self) -> BlastoYamlResult<(String, bool)> {
+        let rest = self.rest();
+        let first = rest[..blasto_yaml_plain_end(rest, true)].trim_end();
+        blasto_yaml_start(first)?;
+        self.col += first.len();
+        let mut text = first.to_owned();
+        let mut long = false;
+        while self.rest().trim().is_empty() {
+            let after = self.lines[self.row + 1..].iter();
+            let Some(blank) = after.clone().position(|line| !line.trim().is_empty()) else {
+                break;
+            };
+            let line = self.lines[self.row + 1 + blank];
+            let more = line.trim_start_matches([' ', '\t']);
+            let next = more[..blasto_yaml_plain_end(more, true)].trim_end();
+            if next.is_empty() || more.starts_with('#') {
+                break;
+            }
+            self.row += 1 + blank;
+            self.col = line.len() - more.len() + next.len();
+            blasto_yaml_fold(blank, &mut text);
+            text.push_str(next);
+            long = true;
+        }
+        Ok((text, long))
+    }
+}
+
+// Does a colon here end a name?
+fn blasto_yaml_colon(text: &str) -> bool {
+    let after = text.strip_prefix(':');
+    after.is_some_and(|after| after.is_empty() || after.starts_with([' ', '\t']))
+}
+
+// Plain text ends at a colon and a space, or at a comment.
+fn blasto_yaml_plain_end(text: &str, flow: bool) -> usize {
+    let mut spaced = false;
+    for (index, c) in text.char_indices() {
+        let bracket = |c: char| matches!(c, ',' | '[' | ']' | '{' | '}');
+        let ends = match c {
+            '#' => spaced,
+            ':' if flow && text[index + 1..].starts_with(bracket) => true,
+            ':' => blasto_yaml_colon(&text[index..]),
+            c => flow && bracket(c),
+        };
+        if ends {
+            return index;
+        }
+        spaced = matches!(c, ' ' | '\t');
+    }
+    text.len()
+}
+
+// Some characters have a special meaning at the start of plain text.
+fn blasto_yaml_start(text: &str) -> BlastoYamlResult<()> {
+    match text.chars().next() {
+        None => Err("expected a value here"),
+        Some('&' | '*') => Err("anchors and aliases are not supported. Write the value again"),
+        Some('!') => Err("tags are not supported. Write the value without one"),
+        Some(',' | '[' | ']' | '{' | '}' | '#' | '|' | '>' | '"' | '\'' | '%' | '@' | '`') => {
+            Err("put quotes around text that starts with this character")
+        }
+        Some('-' | '?') if text.len() == 1 || text[1..].starts_with(' ') => {
+            Err("put quotes around text that starts with this character")
+        }
+        Some(_) => Ok(()),
+    }
+}
+
+// One line break becomes a space. Blank lines become line breaks.
+fn blasto_yaml_fold(blank: usize, out: &mut String) {
+    if blank == 0 {
+        out.push(' ');
+    } else {
+        out.push_str(&"\n".repeat(blank));
+    }
+}
+
+fn blasto_yaml_escape(chars: &mut std::str::Chars<'_>) -> Option<char> {
+    Some(match chars.next()? {
+        c @ ('"' | '\\' | '/' | ' ' | '\t') => c,
+        '0' => '\0',
+        'a' => '\u{7}',
+        'b' => '\u{8}',
+        't' => '\t',
+        'n' => '\n',
+        'v' => '\u{b}',
+        'f' => '\u{c}',
+        'r' => '\r',
+        'e' => '\u{1b}',
+        'N' => '\u{85}',
+        '_' => '\u{a0}',
+        'L' => '\u{2028}',
+        'P' => '\u{2029}',
+        'x' => char::from_u32(blasto_value_hex(chars, 2)?)?,
+        'u' => {
+            let mut code = blasto_value_hex(chars, 4)?;
+            // JSON writes an emoji as two codes in a row.
+            if (0xd800..0xdc00).contains(&code) {
+                let next = chars.next() == Some('\\') && chars.next() == Some('u');
+                let low = blasto_value_hex(chars, 4)?;
+                if !next || !(0xdc00..0xe000).contains(&low) {
+                    return None;
+                }
+                code = 0x10000 + ((code - 0xd800) << 10) + (low - 0xdc00);
+            }
+            char::from_u32(code)?
+        }
+        'U' => char::from_u32(blasto_value_hex(chars, 8)?)?,
+        _ => return None,
+    })
+}
+
+// Words such as yes, no and on are text in YAML 1.2.
+fn blasto_yaml_value(text: &str) -> BlastoYamlResult<BlastoValue> {
+    match text {
+        "~" | "null" | "Null" | "NULL" => return Ok(BlastoValue::Null),
+        "true" | "True" | "TRUE" => return Ok(BlastoValue::Bool(true)),
+        "false" | "False" | "FALSE" => return Ok(BlastoValue::Bool(false)),
+        _ => {}
+    }
+    let number = blasto_yaml_number(text)?;
+    Ok(number.map_or_else(|| BlastoValue::Text(text.into()), BlastoValue::Number))
+}
+
+fn blasto_yaml_number(text: &str) -> BlastoYamlResult<Option<String>> {
+    for (prefix, radix) in [("0x", 16), ("0o", 8)] {
+        if let Some(digits) = text.strip_prefix(prefix) {
+            if digits.is_empty() || !digits.chars().all(|c| c.is_digit(radix)) {
+                return Ok(None);
+            }
+            let number = u64::from_str_radix(digits, radix);
+            let number = number.map_err(|_| "a whole number must fit in 64 bits")?;
+            return Ok(Some(number.to_string()));
+        }
+    }
+    let (sign, digits) = match text.strip_prefix('-') {
+        Some(digits) => ("-", digits),
+        None => ("", text.strip_prefix('+').unwrap_or(text)),
+    };
+    if matches!(digits, ".inf" | ".Inf" | ".INF") || matches!(text, ".nan" | ".NaN" | ".NAN") {
+        return Err("JSON has no way to write .inf or .nan");
+    }
+    let (digits, power) = match digits.find(['e', 'E']) {
+        Some(place) => digits.split_at(place),
+        None => (digits, ""),
+    };
+    let (whole, part) = match digits.split_once('.') {
+        Some((whole, part)) => (whole, Some(part)),
+        None => (digits, None),
+    };
+    // JSON needs a digit on both sides of the point and no extra zeros.
+    let known = |text: &str| text.is_empty() || blasto_value_digits(text);
+    let some = !whole.is_empty() || part.is_some_and(|part| !part.is_empty());
+    if !some || !known(whole) || !part.is_none_or(known) {
+        return Ok(None);
+    }
+    let whole = whole.trim_start_matches('0');
+    let mut number = format!("{sign}{}", if whole.is_empty() { "0" } else { whole });
+    if let Some(part) = part {
+        number.push('.');
+        number.push_str(if part.is_empty() { "0" } else { part });
+    }
+    number.push_str(power);
+    Ok(blasto_value_number(&number).then_some(number))
+}
+
+fn blasto_yaml_document(yaml: &mut BlastoYaml<'_>) -> BlastoYamlResult<BlastoValue> {
+    let control = |c: char| c.is_control() && !matches!(c, '\t' | '\u{85}');
+    if let Some(row) = yaml.lines.iter().position(|line| line.contains(control)) {
+        yaml.row = row;
+        return Err("write a control character as an escape in double quotes");
+    }
+    yaml.first_line()?;
+    if yaml.rest().starts_with('%') && yaml.col == 0 {
+        return Err("directives are not supported. Remove this line");
+    }
+    let marker = |line: &str, mark: &str| {
+        let after = line.strip_prefix(mark);
+        after.is_some_and(|after| after.is_empty() || after.starts_with([' ', '\t']))
+    };
+    if !yaml.ended() && marker(yaml.lines[yaml.row], "---") {
+        yaml.col = 3;
+        yaml.finish_line()?;
+    }
+    // A file can hold one document. It ends at the end or at three dots.
+    let first = yaml.row;
+    for row in first..yaml.lines.len() {
+        let line = yaml.lines[row];
+        if marker(line, "...") {
+            let place = (yaml.row, yaml.col);
+            (yaml.row, yaml.col) = (row, 3);
+            yaml.finish_line()?;
+            if !yaml.ended() {
+                return Err("keep one document in each file");
+            }
+            (yaml.row, yaml.col) = place;
+            yaml.lines.truncate(row);
+            break;
+        }
+        if marker(line, "---") {
+            yaml.row = row;
+            return Err("keep one document in each file");
+        }
+    }
+    if yaml.ended() {
+        return Ok(BlastoValue::Null);
+    }
+    let value = yaml.block(None, 0)?;
+    if !yaml.ended() {
+        return Err(BLASTO_YAML_INDENT);
+    }
+    Ok(value)
+}
+
+fn blasto_yaml_parse(text: String) -> Result<String, String> {
+    blasto_value_size(&text)?;
+    let text = text.strip_prefix('\u{feff}').unwrap_or(&text);
+    let lines = text.strip_suffix('\n').unwrap_or(text).split('\n');
+    let lines = lines.map(|line| line.strip_suffix('\r').unwrap_or(line));
+    let mut yaml = BlastoYaml {
+        lines: lines.collect(),
+        row: 0,
+        col: 0,
+    };
+    match blasto_yaml_document(&mut yaml) {
+        Ok(value) => blasto_value_json(&value),
+        Err(reason) => {
+            let line = (yaml.row + 1).min(yaml.lines.len());
+            Err(blasto_value_at(line, reason))
+        }
+    }
+}
+
+// Leave quotes off only when every YAML reader sees the same plain text.
+fn blasto_yaml_text(text: &str, out: &mut String) {
+    let inside = |c: char| c.is_alphanumeric() || matches!(c, ' ' | '_' | '-' | '.' | '/');
+    let safe = text.starts_with(char::is_alphabetic)
+        && !text.ends_with(' ')
+        && text.chars().all(inside)
+        && !matches!(
+            text.to_ascii_lowercase().as_str(),
+            "null" | "true" | "false" | "yes" | "no" | "on" | "off" | "y" | "n"
+        );
+    if safe {
+        out.push_str(text);
+    } else {
+        blasto_value_quote(text, out);
+    }
+}
+
+// Write one value. The first line starts where `out` ends.
+fn blasto_yaml_write(value: &BlastoValue, indent: usize, out: &mut String) -> Result<(), String> {
+    if out.len() > BLASTO_VALUE_LIMIT {
+        return Err("the result exceeds 1 MiB".into());
+    }
+    let line = |indent: usize, out: &mut String| {
+        out.push('\n');
+        out.push_str(&" ".repeat(indent));
+    };
+    match value {
+        BlastoValue::Text(text) => blasto_yaml_text(text, out),
+        BlastoValue::List(items) if !items.is_empty() => {
+            for (index, item) in items.iter().enumerate() {
+                if index > 0 {
+                    line(indent, out);
+                }
+                out.push_str("- ");
+                blasto_yaml_write(item, indent + 2, out)?;
+            }
+        }
+        BlastoValue::Object(fields) if !fields.list.is_empty() => {
+            for (index, (name, value)) in fields.list.iter().enumerate() {
+                if index > 0 {
+                    line(indent, out);
+                }
+                blasto_yaml_text(name, out);
+                out.push(':');
+                let nested = match value {
+                    BlastoValue::List(items) => !items.is_empty(),
+                    BlastoValue::Object(fields) => !fields.list.is_empty(),
+                    _ => false,
+                };
+                if nested {
+                    line(indent + 2, out);
+                } else {
+                    out.push(' ');
+                }
+                blasto_yaml_write(value, indent + 2, out)?;
+            }
+        }
+        value => blasto_value_write(value, out),
+    }
+    Ok(())
+}
+
+fn blasto_yaml_stringify(json_text: String) -> Result<String, String> {
+    let value = blasto_value_read(&json_text)?;
+    let mut out = String::new();
+    blasto_yaml_write(&value, 0, &mut out)?;
+    blasto_value_result(out)
+}

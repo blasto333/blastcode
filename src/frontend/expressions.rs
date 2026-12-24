@@ -1,4 +1,5 @@
 use super::collections::is_collection_method;
+use super::enums::{after_brackets, after_parentheses};
 use super::*;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -51,6 +52,95 @@ impl<'a> Parser<'a> {
         } else {
             value
         }
+    }
+
+    /// The declared type of a literal that starts here and ends the value.
+    /// `[a].map(...)` can hold something else, so it gets no hint.
+    pub(super) fn hint_type(&mut self, ty: &str) {
+        let ends = self.rest.starts_with(['[', '{'])
+            && after_brackets(self.rest)
+                .is_some_and(|rest| rest.starts_with([',', ';', ')', ']', '}', ':']));
+        self.hint = ends.then(|| (self.offset(), ty.to_owned()));
+    }
+
+    fn take_hint(&mut self, start: usize) -> Option<String> {
+        self.hint.take_if(|(at, _)| *at == start).map(|(_, ty)| ty)
+    }
+
+    /// Was the value that started here an array? Only the first pass needs to
+    /// know, so it looks at names and at arrays a method just made.
+    pub(super) fn is_list_value(&self, start: usize) -> bool {
+        let made = |(span, _): &(std::ops::Range<usize>, String)| *span == (start..self.token_end);
+        if self.temporary_list.as_ref().is_some_and(made) {
+            return true;
+        }
+        let source = &self.source[start..self.token_end];
+        let name = source.trim_end_matches(ident_char).is_empty();
+        let first = source.split(|c| !ident_char(c)).next().unwrap_or("");
+        (name || self.last_slice == Some(self.token_end)) && self.list_names.contains(first)
+    }
+
+    /// Give a stored value its own contents. Nothing changes in a program
+    /// without values inside other values.
+    pub(super) fn stored(&self, value: String) -> String {
+        let digits = value.bytes().all(|b| b.is_ascii_digit());
+        if self.uses.nested && self.owned && !digits {
+            format!("blasto_mutable({value})")
+        } else {
+            value
+        }
+    }
+
+    /// Read a list from inside another value as a view.
+    pub(super) fn nested_view(&self, value: String) -> String {
+        if self.uses.nested && self.owned {
+            format!("({value}).blasto_view()")
+        } else {
+            value
+        }
+    }
+
+    /// One value that goes inside another: a field, a list item, an entry or
+    /// the result of a callback. Pass its declared type if there is one.
+    pub(super) fn item(&mut self, depth: usize, ty: Option<&str>) -> Parsed<String> {
+        if depth > 64 {
+            return self.error("expression too complex; split it into const bindings");
+        }
+        if let Some(empty) = self.empty_list()? {
+            return Ok(empty);
+        }
+        if let Some(ty) = ty {
+            self.hint_type(ty);
+        }
+        let start = self.offset();
+        if self.owned && !self.uses.nested {
+            return self.expression(depth);
+        }
+        // Each branch owns its result, so a list can appear in just one.
+        let condition = self.logical(depth, true)?;
+        if self.take("?") {
+            let yes = self.item(depth + 1, ty)?;
+            self.expect(":")?;
+            let no = self.item(depth + 1, ty)?;
+            return Ok(format!("(if {condition} {{ {yes} }} else {{ {no} }})"));
+        }
+        if !self.owned && self.is_list_value(start) {
+            self.nest();
+        }
+        let value = self.read_slice(condition);
+        Ok(self.stored(value))
+    }
+
+    /// `[]` has a type only where another value holds it.
+    fn empty_list(&mut self) -> Parsed<Option<String>> {
+        let mut probe = self.look_ahead();
+        if !probe.take("[") || !probe.take("]") {
+            return Ok(None);
+        }
+        self.nest();
+        self.expect("[")?;
+        self.expect("]")?;
+        Ok(Some("BlastoList::new()".into()))
     }
 
     pub(super) fn logical(&mut self, depth: usize, allow_equality: bool) -> Parsed<String> {
@@ -173,7 +263,7 @@ impl<'a> Parser<'a> {
         Ok(result)
     }
 
-    fn list(&mut self, depth: usize) -> Parsed<String> {
+    fn list(&mut self, depth: usize, ty: Option<&str>) -> Parsed<String> {
         if self.rest.starts_with(']') {
             return self.error("give an empty array a type, as in `const items: string[] = [];`");
         }
@@ -188,7 +278,7 @@ impl<'a> Parser<'a> {
                 return self.error("a program supports at most 1024 list items");
             }
             self.list_items += 1;
-            values.push(self.expression(depth + 1)?);
+            values.push(self.item(depth + 1, ty)?);
             if self.take("]") {
                 break;
             }
@@ -264,12 +354,21 @@ impl<'a> Parser<'a> {
                 return self.fallback(format!("{read}.ok()"), depth, fallback);
             }
         }
+        // The field that `value` copies. Reading a part of it needs no copy of
+        // everything around that part.
+        let mut place: Option<String> = None;
         while self.rest.starts_with(['.', '[']) {
             self.term(depth)?;
             value = self.read_slice(value);
+            let field = place.take();
+            let viewed = match &field {
+                Some(field) => format!("(&{field})"),
+                None => value.clone(),
+            };
             let bracket = self.offset();
             if self.take("[") {
                 self.list_ops = true;
+                value = viewed;
                 let index = self.expression(depth + 1)?;
                 self.expect("]")?;
                 value = self.item_view(value);
@@ -304,7 +403,7 @@ impl<'a> Parser<'a> {
                         let required = self.require_split(start, &split);
                         value = format!("&({required})[..]");
                     } else if matches!(property, "find" | "findLast") {
-                        let read = self.array_callback(value, property, depth + 1)?;
+                        let read = self.array_callback(viewed, property, depth + 1)?;
                         if guard == Some(Guard::Lookup) && self.rest.starts_with(')') {
                             return Ok(read);
                         }
@@ -365,12 +464,45 @@ impl<'a> Parser<'a> {
                                 .error_with_hint("`.at()` needs one position", Hint::ListAt);
                         };
                         self.list_ops = true;
-                        value = self.item_view(value);
+                        value = self.item_view(viewed);
                         let read = format!("blasto_list_at({value}, {index})");
                         if guarded {
                             return Ok(read);
                         }
                         return self.fallback(read, depth, fallback);
+                    } else if crate::builtins::is_recent(property) && self.signatures.is_none() {
+                        // This can still be a helper such as `menu.sort(1, 2)`.
+                        // The next pass knows, so only read past the inputs.
+                        self.skip_inputs(property, depth)?;
+                        if matches!(property, "flatMap" | "sortBy")
+                            || crate::builtins::is_array_copy(property)
+                        {
+                            self.temporary_list =
+                                Some((receiver_start..self.token_end, String::new()));
+                        }
+                        if guard == Some(Guard::Lookup) && self.rest.starts_with(')') {
+                            return Ok(value);
+                        }
+                        if self.rest.starts_with("??") {
+                            return self.fallback(value, depth, fallback);
+                        }
+                    } else if property == "indexOf" {
+                        self.needs_text = true;
+                        let wanted = self.item(depth + 1, None)?;
+                        self.take(",");
+                        self.expect(")")?;
+                        let read = format!("({viewed}).blasto_index_of({wanted})");
+                        if guard == Some(Guard::Lookup) && self.rest.starts_with(')') {
+                            return Ok(read);
+                        }
+                        if self.rest.starts_with("??") {
+                            return self.fallback(read, depth, fallback);
+                        }
+                        self.rest = start;
+                        return self.error_with_hint(
+                            "handle a missing .indexOf() match with `??` or `if (const position = ...)`",
+                            Hint::MissingMatch,
+                        );
                     } else if property == "charAt" {
                         self.needs_text = true;
                         let index = self.expression(depth + 1)?;
@@ -393,15 +525,25 @@ impl<'a> Parser<'a> {
                     } else if is_collection_method(property)
                         && (self.signatures.is_none() || self.uses.collections)
                     {
-                        let call =
-                            self.collection_method(value, property, start, depth, fallback, guard)?;
+                        // `delete` needs the name itself to change its contents.
+                        let receiver = if property == "delete" { value } else { viewed };
+                        let call = self
+                            .collection_method(receiver, property, start, depth, fallback, guard)?;
                         match call {
                             Ok(read) => value = read,
                             Err(finished) => return Ok(finished),
                         }
                     } else {
-                        value = self.method(value, property, depth + 1, start)?;
-                        if matches!(property, "map" | "parallelMap" | "filter" | "split") {
+                        let borrows = crate::builtins::is_array_callback(property)
+                            || crate::builtins::is_array_copy(property)
+                            || matches!(property, "includes" | "contains" | "join" | "slice");
+                        let receiver = if borrows { viewed } else { value };
+                        value = self.method(receiver, property, depth + 1, start)?;
+                        if matches!(
+                            property,
+                            "map" | "parallelMap" | "filter" | "split" | "flatMap" | "sortBy"
+                        ) || crate::builtins::is_array_copy(property)
+                        {
                             self.temporary_list = Some((
                                 receiver_start..self.token_end,
                                 format!("BlastoSelection::Copied({value})"),
@@ -411,9 +553,18 @@ impl<'a> Parser<'a> {
                     }
                 } else if property == "length" {
                     self.needs_text = true;
-                    value = format!("({value}).blasto_length()");
+                    value = format!("({viewed}).blasto_length()");
                 } else if property == "size" && self.uses.collections {
-                    value = format!("({value}).blasto_size()");
+                    value = format!("({viewed}).blasto_size()");
+                } else if self.uses.nested && self.owned {
+                    let whole =
+                        field.unwrap_or_else(|| match value.strip_suffix(".blasto_read()") {
+                            Some(name) if name.chars().all(ident_char) => name.to_owned(),
+                            _ => value,
+                        });
+                    let field = format!("({whole}).field_{property}");
+                    value = format!("Clone::clone(&{field})");
+                    place = Some(field);
                 } else {
                     value = format!("Clone::clone(&({value}).field_{property})");
                 }
@@ -424,7 +575,7 @@ impl<'a> Parser<'a> {
                 self.error("finish the guarded array read with `.split(separator)`")
             }
             Some(Guard::Lookup) => self.error(
-                "use an index, .at(), .charAt(), .find(), .findLast(), .get() or a number conversion in this guard",
+                "use an index, .at(), .charAt(), .find(), .findLast(), .indexOf(), .get() or a number conversion in this guard",
             ),
             None => Ok(value),
         }
@@ -444,7 +595,13 @@ impl<'a> Parser<'a> {
         };
         self.expect("??")?;
         self.handles_failure = true;
-        let default = self.comparison(depth + 1, allow_equality, true)?;
+        let default = match self.empty_list()? {
+            Some(empty) => empty,
+            None => {
+                let default = self.comparison(depth + 1, allow_equality, true)?;
+                self.stored(self.read_slice(default))
+            }
+        };
         if self.rest.starts_with("&&") || self.rest.starts_with("||") {
             return self.error("use parentheses when combining ?? with && or ||");
         }
@@ -507,7 +664,9 @@ impl<'a> Parser<'a> {
     pub(super) fn primary(&mut self, depth: usize) -> Parsed<String> {
         let start = self.offset();
         if self.mode != Mode::Replacement && self.take("[") {
-            let items = self.list(depth)?;
+            let ty = self.take_hint(start);
+            let ty = ty.as_deref().and_then(|ty| ty.strip_suffix("[]"));
+            let items = self.list(depth, ty)?;
             self.temporary_list = Some((
                 start..self.token_end,
                 format!("BlastoSelection::Fixed(Box::new({items}))"),
@@ -549,7 +708,8 @@ impl<'a> Parser<'a> {
             ));
         }
         if self.mode != Mode::Replacement && self.take("{") {
-            return self.object_literal(depth, None);
+            let ty = self.take_hint(start);
+            return self.object_literal(depth, ty.as_deref());
         }
         if self.rest.starts_with('`') && self.mode != Mode::Replacement {
             return self.template_string(depth);
@@ -638,6 +798,8 @@ impl<'a> Parser<'a> {
                 && self.bindings.contains(&name)
                 && !(self.collect_edits && member == "length")
                 && (member != "parallelMap" || self.parallel_callback_start(probe))
+                && !(crate::builtins::is_recent(member)
+                    && self.helper_exists(&format!("{name}.{member}")))
             {
                 return Ok(self.variable(name));
             }
@@ -771,8 +933,15 @@ impl<'a> Parser<'a> {
             .into_iter()
             .enumerate()
             .map(|(i, (arg, source))| {
-                if signature.and_then(|sig| sig.borrow.get(i)) == Some(&true) {
+                let is = |kinds: fn(&HelperSignature) -> &Vec<bool>| {
+                    signature.is_some_and(|sig| kinds(sig).get(i) == Some(&true))
+                };
+                if is(|sig| &sig.borrow) {
                     Self::record_argument(arg, source)
+                } else if is(|sig| &sig.lists) {
+                    self.nested_view(arg)
+                } else if is(|sig| &sig.open) {
+                    self.stored(arg)
                 } else {
                     arg
                 }
@@ -900,6 +1069,9 @@ impl<'a> Parser<'a> {
         if crate::builtins::is_array_callback(method) {
             return self.array_callback(receiver, method, depth);
         }
+        if crate::builtins::is_array_copy(method) {
+            return self.array_copy(receiver, method, depth, start);
+        }
         let mut args = Vec::new();
         while !self.take(")") {
             if method == "slice" && (args.len() >= 2 || self.rest.starts_with(',')) {
@@ -923,8 +1095,9 @@ impl<'a> Parser<'a> {
             let split = format!("blasto_text_split({receiver}, {})", args[0]);
             return Ok(self.require_split(start, &split));
         }
-        if method == "includes" && args.len() == 1 {
-            return Ok(format!("({receiver}).blasto_includes({})", args[0]));
+        if matches!(method, "includes" | "contains") && args.len() == 1 {
+            let value = self.stored(args.remove(0));
+            return Ok(format!("({receiver}).blasto_includes({value})"));
         }
         if method == "toString" {
             if !args.is_empty() {
@@ -937,6 +1110,7 @@ impl<'a> Parser<'a> {
         if method == "join" && args.len() <= 1 {
             self.builtins = true;
             let separator = args.first().map_or("String::from(\",\")", String::as_str);
+            let receiver = self.nested_view(receiver);
             let call = format!("blasto_text_join({receiver}, {separator})");
             return Ok(self.mark_operator(self.source.len() - start.len(), call));
         }
@@ -953,6 +1127,9 @@ impl<'a> Parser<'a> {
             };
             return self.error_with_hint(format!("unknown method `.{method}()`. Run `blasto doc --builtins` for the available methods"), hint);
         };
+        if matches!(method, "padStart" | "padEnd") && args.len() == 1 {
+            args.push("String::from(\" \")".into());
+        }
         if entry.inputs.len() != args.len() + 1 {
             self.rest = start;
             if method == "slice" {
@@ -979,7 +1156,10 @@ impl<'a> Parser<'a> {
             entry.name.replace('.', "_"),
             args.join(", ")
         );
-        if matches!(method, "substr" | "repeat" | "replaceAll") {
+        if matches!(
+            method,
+            "substr" | "repeat" | "replaceAll" | "replace" | "padStart" | "padEnd"
+        ) {
             return Ok(self.mark_operator(self.source.len() - start.len(), call));
         }
         Ok(call)
@@ -1041,7 +1221,9 @@ impl<'a> Parser<'a> {
         };
         if sig.borrow.len() != arity {
             self.rest = start;
-            let expected = if arity == 2 {
+            let expected = if method == "zip" {
+                "two parameters (first, second)"
+            } else if arity == 2 {
                 "two parameters (total, item)"
             } else {
                 "one parameter (item)"
@@ -1050,14 +1232,16 @@ impl<'a> Parser<'a> {
                 "`{method}` needs a helper with {expected}. Check `{name}`"
             ));
         }
-        if sig.takes_list {
+        if sig.lists.contains(&true) && !self.uses.nested {
             self.rest = start;
             return self.error(format!(
                 "`{name}` takes a list. Choose a helper that handles one item at a time for `{method}`"
             ));
         }
-        if matches!(method, "filter" | "some" | "every" | "find" | "findLast")
-            && !sig.returns_boolean
+        if matches!(
+            method,
+            "filter" | "some" | "every" | "any" | "all" | "find" | "findLast"
+        ) && !sig.returns_boolean
         {
             self.rest = start;
             return self.error(format!(
@@ -1065,16 +1249,18 @@ impl<'a> Parser<'a> {
             ));
         }
         let helper = rust_helper(name);
-        if !sig.borrow.contains(&true) {
+        if !sig.borrow.contains(&true) && !sig.lists.contains(&true) {
             return Ok(helper);
         }
         let params = &["blasto_arg0", "blasto_arg1"][..arity];
         let args = params
             .iter()
-            .zip(&sig.borrow)
-            .map(|(arg, borrow)| {
+            .zip(sig.borrow.iter().zip(&sig.lists))
+            .map(|(arg, (borrow, list))| {
                 if *borrow {
                     format!("&{arg}")
+                } else if *list {
+                    format!("&{arg}[..]")
                 } else {
                     arg.to_string()
                 }
@@ -1090,7 +1276,7 @@ impl<'a> Parser<'a> {
     // Arrow bodies are ordinary checked expressions. The only generated closure
     // identifiers are prefixed, validated parameter names. A callback cannot
     // mutate a captured value, start a statement or run code supplied as data.
-    fn arrow_callback(&mut self, arity: usize, depth: usize) -> Parsed<String> {
+    fn arrow_callback(&mut self, arity: usize, depth: usize, stored: bool) -> Parsed<String> {
         let parens = self.take("(");
         let mut names = Vec::new();
         let mut params = Vec::new();
@@ -1119,14 +1305,21 @@ impl<'a> Parser<'a> {
         self.expect("=>")?;
         let outer = self.bindings.len();
         self.bindings.extend(names);
+        let result = |parser: &mut Self| {
+            if stored {
+                parser.item(depth, None)
+            } else {
+                parser.expression(depth)
+            }
+        };
         let body = if self.take("{") {
             self.expect("return")?;
-            let result = self.expression(depth)?;
+            let result = result(self)?;
             self.take(";");
             self.expect("}")?;
             result
         } else {
-            self.expression(depth)?
+            result(self)?
         };
         self.bindings.truncate(outer);
         Ok(format!("|{}| {body}", params.join(", ")))
@@ -1136,19 +1329,26 @@ impl<'a> Parser<'a> {
         self.needs_text = true;
         self.template_loops = true;
         let arity = if method == "reduce" { 2 } else { 1 };
+        let stored = matches!(method, "map" | "parallelMap" | "reduce" | "flatMap");
+        if method == "flatMap" {
+            self.nest();
+        }
         let mut probe = self.look_ahead();
         let callback = if probe.ident().is_ok() && !probe.rest.starts_with("=>") {
+            if method == "flatMap" {
+                return self.error("give flatMap an arrow with an array as its result, as in `orders.flatMap(order => order.items)`");
+            }
             self.named_callback(method, arity)?
         } else {
-            self.arrow_callback(arity, depth)?
+            self.arrow_callback(arity, depth, stored)?
         };
         // Charge the same budget used by for...of. Build bounded outputs via
         // BlastoList, and pass shared slices to subsequent operations.
         let receiver = self.item_view(receiver);
         let items = format!("blasto_items({receiver})");
         let result = match method {
-            "some" => format!("{items}.cloned().any({callback})"),
-            "every" => format!("{items}.cloned().all({callback})"),
+            "some" | "any" => format!("{items}.cloned().any({callback})"),
+            "every" | "all" => format!("{items}.cloned().all({callback})"),
             "find" => format!("blasto_find({items}, {callback})"),
             "findLast" => format!("blasto_find({items}.rev(), {callback})"),
             "parallelMap" => {
@@ -1170,14 +1370,107 @@ impl<'a> Parser<'a> {
                 if !self.take(",") {
                     return self.error("give reduce an initial value, as in `items.reduce((sum, item) => sum + item, 0)`");
                 }
-                let initial = self.expression(depth)?;
+                let initial = self.item(depth, None)?;
                 format!("{items}.cloned().fold({initial}, {callback})")
             }
+            "flatMap" => format!("blasto_flat_map({items}.cloned(), {callback})"),
+            "sortBy" => format!("blasto_sort_by({items}.cloned(), {callback})"),
             _ => format!("blasto_{method}({items}.cloned(), {callback})"),
         };
         self.take(",");
         self.expect(")")?;
         Ok(result)
+    }
+
+    /// Methods that copy an array in a new order or in new groups.
+    fn array_copy(
+        &mut self,
+        receiver: String,
+        method: &str,
+        depth: usize,
+        start: &'a str,
+    ) -> Parsed<String> {
+        self.template_loops = true;
+        let receiver = self.item_view(receiver);
+        let items = format!("blasto_items({receiver}).cloned()");
+        let offset = self.source.len() - start.len();
+        let result = match method {
+            "chunk" => {
+                self.nest();
+                if self.rest.starts_with([',', ')']) {
+                    return self.error("give chunk a size, as in `items.chunk(2)`");
+                }
+                let size = self.expression(depth)?;
+                self.mark_operator(offset, format!("blasto_chunk({receiver}, {size})"))
+            }
+            "zip" => {
+                if self.rest.starts_with([',', ')']) {
+                    return self.error("give zip another array, as in `names.zip(prices, (name, price) => ({ name, price }))`");
+                }
+                let other = self.expression(depth)?;
+                let other = self.item_view(other);
+                if self.take(",") && !self.rest.starts_with(')') {
+                    let mut probe = self.look_ahead();
+                    let callback = if probe.ident().is_ok() {
+                        self.named_callback(method, 2)?
+                    } else {
+                        self.arrow_callback(2, depth, true)?
+                    };
+                    format!("blasto_zip({items}, blasto_items({other}).cloned(), {callback})")
+                } else {
+                    self.nest();
+                    let pairs = format!("blasto_pairs({receiver}, {other})");
+                    self.mark_operator(offset, pairs)
+                }
+            }
+            _ => {
+                if !self.rest.starts_with(')') {
+                    let tip = match method {
+                        "sort" => "use `.sort()` without arguments. For another order use `.sortBy(item => item.price)`".into(),
+                        _ => format!("use `.{method}()` without arguments"),
+                    };
+                    return self.error(tip);
+                }
+                match method {
+                    "sort" => format!("blasto_sort({items})"),
+                    "unique" => format!("blasto_unique({items})"),
+                    _ => format!("blasto_collect({items}.rev())"),
+                }
+            }
+        };
+        self.take(",");
+        self.expect(")")?;
+        Ok(result)
+    }
+
+    // Read the inputs of a call that is a method or a helper. Notice what the
+    // next pass has to know, including arrays that go inside other values.
+    fn skip_inputs(&mut self, method: &str, depth: usize) -> Parsed<()> {
+        self.needs_text = true;
+        if matches!(method, "chunk" | "zip" | "flatMap") {
+            self.nest();
+        }
+        while !self.take(")") {
+            let mut probe = self.look_ahead();
+            let single = probe.ident().is_ok() && probe.rest.starts_with("=>");
+            let pair = after_parentheses(self.rest).is_some_and(|rest| rest.starts_with("=>"));
+            if single || pair {
+                // Read two names after sort too, so the next pass can explain it.
+                let names = if matches!(method, "zip" | "sort") {
+                    2
+                } else {
+                    1
+                };
+                self.arrow_callback(names, depth + 1, true)?;
+            } else {
+                self.item(depth + 1, None)?;
+            }
+            if self.take(")") {
+                break;
+            }
+            self.expect(",")?;
+        }
+        Ok(())
     }
 
     // A literal is parsed once and quoted by Rust's Debug formatter. Neither

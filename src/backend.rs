@@ -519,15 +519,36 @@ fn source_names(message: &str) -> String {
 /// Other types and names keep their existing spelling.
 fn source_type(part: &str) -> Option<String> {
     let part = part.trim_start_matches('&');
-    let generated = ["BlastoMap<", "BlastoSet<", "Param_", "Vec<u8>"]
-        .iter()
-        .any(|name| part.contains(name));
+    let generated = [
+        "BlastoList<",
+        "BlastoMap<",
+        "BlastoSet<",
+        "Param_",
+        "Vec<u8>",
+    ]
+    .iter()
+    .any(|name| part.contains(name));
     if part != "f64" && !generated && !(part.starts_with("Record_") && part.contains('<')) {
         return None;
     }
     let part = part
         .replace("std::string::String", "String")
         .replace("Vec<u8>", "bytes");
+    // A list is written as its item type and brackets.
+    if let Some((before, rest)) = part.split_once("BlastoList<") {
+        let mut depth = 1;
+        let end = rest.find(|c| {
+            depth += i32::from(c == '<') - i32::from(c == '>');
+            depth == 0
+        })?;
+        let item = source_type(&rest[..end]).unwrap_or_else(|| match &rest[..end] {
+            "String" => "string".into(),
+            "bool" => "boolean".into(),
+            item => item.trim_start_matches("Record_").to_owned(),
+        });
+        let part = format!("{before}{item}[]{}", &rest[end + 1..]);
+        return Some(source_type(&part).unwrap_or(part));
+    }
     let mut result = String::with_capacity(part.len());
     let mut rest = part.as_str();
     while let Some(first) = rest.chars().next() {

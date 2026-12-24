@@ -104,7 +104,7 @@ Give models [practice with checked answers](benchmarks/open-model/training-v2/),
 
 Test a small function once and reuse it by name. In the source preview after 0.5.0, [clean up a guest list](examples/guest-names.blasto) with the same function that cleans up one name.
 
-Make sure a new kind of order cannot be forgotten. In the source preview after 0.6.0, [list the choices once](docs/language/types.md#handle-every-case-with-an-enum) and Blasto points to every place that does not handle one of them.
+Make sure a new kind of order cannot be forgotten. In the source preview after 0.6.0, [list the choices once](docs/language/types.md#handle-every-case-with-an-enum) and Blasto points to every place that does not handle one of them. [Keep the customer and the items with the order](docs/language/types.md#put-records-and-lists-inside-each-other), so one saved file holds all of it.
 
 Help developers catch mistakes where data enters an app. In the source preview after 0.5.0, [read one ticket](examples/read-ticket.blasto) and check that it has a seat number before showing the seat.
 

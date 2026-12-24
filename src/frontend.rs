@@ -116,7 +116,8 @@ pub struct Translation {
     pub declarations: Vec<Declaration>,
     pub records: Vec<Record>,
     pub enums: Vec<Enum>,
-    /// Uses floats, bytes, collections, enums, match or type parameters.
+    /// Uses floats, bytes, collections, enums, match, type parameters or
+    /// values inside other values.
     pub(crate) extended: bool,
     pub routes: Vec<Route>,
     // Diagnostics only. Moving a token must not change a route contract.
@@ -461,7 +462,9 @@ fn generate(
 // can then borrow a record even when the helper is declared after the call.
 struct HelperSignature {
     borrow: Vec<bool>,
-    takes_list: bool,
+    // Which parameters are arrays, and which stand for a value of any type.
+    lists: Vec<bool>,
+    open: Vec<bool>,
     returns_boolean: bool,
     type_params: usize,
     returns_collection: bool,
@@ -566,7 +569,8 @@ fn generate_with_text(
                 want: expected,
                 calls: std::mem::take(&mut parser.calls),
             });
-            comparisons.push((got, want));
+            // Both sides can be a list, a view of one or a value inside another.
+            comparisons.push((parser.stored(got), parser.stored(want)));
         } else {
             let start = parser.offset();
             let index = output.functions.len();
@@ -930,7 +934,7 @@ fn scalar_type(ty: &str) -> bool {
 struct Parameter<'a> {
     name: &'a str,
     line: usize,
-    // For a list, this is its item type. The parser never accepts nested lists.
+    // For a list, this is its item type, which can be a list too.
     ty: Cow<'a, str>,
     list: bool,
 }
@@ -1054,6 +1058,13 @@ struct Parser<'a> {
     record_types: &'a [Record],
     enum_types: &'a [Enum],
     uses: Features,
+    // Names that hold an array anywhere in the program. The first pass uses
+    // them to notice an array that goes inside another value.
+    list_names: std::collections::HashSet<&'a str>,
+    // Where a literal starts and the type it should have.
+    hint: Option<(usize, String)>,
+    type_depth: usize,
+    in_interface: bool,
     // An expression changed a collection, as in `if (seen.delete(name))`.
     mutates: bool,
     // Type parameters of the current helper or interface. Those in the second
@@ -1129,6 +1140,10 @@ impl<'a> Parser<'a> {
             record_types: &[],
             enum_types: &[],
             uses: Features::default(),
+            list_names: Default::default(),
+            hint: None,
+            type_depth: 0,
+            in_interface: false,
             mutates: false,
             type_params: Vec::new(),
             key_params: Vec::new(),
@@ -1494,17 +1509,16 @@ impl<'a> Parser<'a> {
                 }
                 self.expect(":")?;
                 let ty = self.ty(place)?;
-                let list = self.take("[");
+                let bracket = self.rest;
+                let (ty, list) = self.array_of(ty)?;
                 if list {
                     if !internal {
+                        self.rest = bracket;
                         return self.error(
                             "only a helper can take an array. Use a single value for main or @GET",
                         );
                     }
-                    if types::is_collection(&ty) {
-                        return self.error("an array cannot hold a Map or a Set");
-                    }
-                    self.expect("]")?;
+                    self.list_names.insert(param);
                     self.needs_text |= ty == "str";
                     output.has_list_params = true;
                 }
@@ -1623,7 +1637,11 @@ impl<'a> Parser<'a> {
                     name.to_owned(),
                     HelperSignature {
                         borrow: params.iter().map(Parameter::record).collect(),
-                        takes_list: params.iter().any(|p| p.list),
+                        lists: params.iter().map(|p| p.list).collect(),
+                        open: params
+                            .iter()
+                            .map(|p| !p.list && p.ty.starts_with('$'))
+                            .collect(),
                         returns_boolean: ty == "bool",
                         type_params: self.type_params.len(),
                         returns_collection: types::is_collection(&ty),
@@ -2299,10 +2317,9 @@ function main(): void {
     fn array_parameters_are_only_for_helpers() {
         for bad in [
             "function count(items:[u8]): u32 { return items.length; }",
-            "function count(items:u8[][]): u32 { return items.length; }",
             "function count(items:Unknown[]): u32 { return items.length; }",
             "function copy(items:string[]): string[] { return items; }",
-            "interface Cart { items: u8[]; }",
+            "interface Cart { items: u8[; }",
             r#"@GET("/count") function count(items:u8[]): u32 { return items.length; }"#,
         ] {
             assert!(

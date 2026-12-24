@@ -5,6 +5,10 @@ use std::borrow::Cow;
 use std::collections::HashSet;
 
 const MAX_TYPE_PARAMETERS: usize = 8;
+/// Levels of types inside a written type, such as `Map<string, u32[]>`.
+const MAX_TYPE_DEPTH: usize = 16;
+
+const MAX_ARRAY_LEVELS: usize = 8;
 
 /// Optional parts of the language. The first pass finds the ones a program
 /// uses, so every other program keeps the same generated code.
@@ -16,12 +20,19 @@ pub(super) struct Features {
     pub generics: bool,
     /// An enum declaration or a match.
     pub matching: bool,
+    /// An array, a map, a set or an interface inside another value.
+    pub nested: bool,
     pub json: bool,
 }
 
 impl Features {
     pub fn extended(self) -> bool {
-        self.float || self.bytes || self.collections || self.generics || self.matching
+        self.float
+            || self.bytes
+            || self.collections
+            || self.generics
+            || self.matching
+            || self.nested
     }
 }
 
@@ -44,16 +55,15 @@ fn is_word(c: char) -> bool {
     c == '$' || ident_char(c)
 }
 
-/// Replace each name in a type, keeping brackets and commas. The second
-/// argument tells whether type arguments follow the name.
-fn map_names(ty: &str, name: impl Fn(&str, bool) -> String) -> String {
+/// Replace each name in a type, keeping brackets and commas.
+pub(super) fn map_names(ty: &str, name: impl Fn(&str) -> String) -> String {
     let mut out = String::with_capacity(ty.len() + 16);
     let mut rest = ty;
     while let Some(first) = rest.chars().next() {
         let after = rest.trim_start_matches(is_word);
         if after.len() < rest.len() {
             let word = &rest[..rest.len() - after.len()];
-            out.push_str(&name(word, after.starts_with('<')));
+            out.push_str(&name(word));
             rest = after;
         } else {
             out.push(first);
@@ -89,7 +99,7 @@ pub(super) fn public_type(ty: &str) -> Cow<'_, str> {
         "str" => "string".into(),
         "bool" => "boolean".into(),
         _ if !ty.contains(['<', '$']) => ty.into(),
-        _ => map_names(ty, |word, _| match word {
+        _ => map_names(ty, |word| match word {
             "str" => "string".into(),
             "bool" => "boolean".into(),
             _ => word.trim_start_matches('$').into(),
@@ -105,21 +115,66 @@ pub(super) fn rust_type(ty: &str, owned: bool) -> Cow<'_, str> {
         "str" => "&'s str".into(),
         "bool" => "bool".into(),
         _ if INTEGERS.contains(&ty) => ty.into(),
-        _ => map_names(ty, |word, arguments| match word {
-            "str" | "string" => "String".into(),
-            "bool" | "boolean" => "bool".into(),
-            "float" => "f64".into(),
-            "bytes" => "Vec<u8>".into(),
-            "Map" if arguments => "BlastoMap".into(),
-            "Set" if arguments => "BlastoSet".into(),
-            _ if INTEGERS.contains(&word) => word.into(),
-            _ => match word.strip_prefix('$') {
-                Some(parameter) => format!("Param_{parameter}"),
-                None => format!("Record_{word}"),
-            },
-        })
-        .into(),
+        _ => owned_type(ty).into(),
     }
+}
+
+/// The Rust type of a value that another value can hold.
+fn owned_type(ty: &str) -> String {
+    if let Some(item) = ty.strip_suffix("[]") {
+        return format!("BlastoList<{}>", owned_type(item));
+    }
+    if let Some((name, arguments)) = ty.strip_suffix('>').and_then(|s| s.split_once('<')) {
+        let name = match name {
+            // Only the type arguments of a call.
+            "" => String::new(),
+            "Map" => "BlastoMap".into(),
+            "Set" => "BlastoSet".into(),
+            _ => format!("Record_{name}"),
+        };
+        let arguments: Vec<_> = split_arguments(arguments)
+            .into_iter()
+            .map(owned_type)
+            .collect();
+        return format!("{name}<{}>", arguments.join(", "));
+    }
+    match ty {
+        "str" | "string" => "String".into(),
+        "bool" | "boolean" => "bool".into(),
+        "float" => "f64".into(),
+        "bytes" => "Vec<u8>".into(),
+        _ if INTEGERS.contains(&ty) => ty.into(),
+        _ => match ty.strip_prefix('$') {
+            Some(parameter) => format!("Param_{parameter}"),
+            None => format!("Record_{ty}"),
+        },
+    }
+}
+
+/// The types between the outer angle brackets, or none.
+pub(super) fn type_arguments(ty: &str) -> Vec<&str> {
+    let inner = ty.strip_suffix('>').and_then(|s| s.split_once('<'));
+    inner.map_or_else(Vec::new, |(_, arguments)| split_arguments(arguments))
+}
+
+/// Split `string, Map<string, u32>` at its outer commas.
+fn split_arguments(text: &str) -> Vec<&str> {
+    let mut parts = Vec::new();
+    let mut depth = 0;
+    let mut start = 0;
+    for (at, c) in text.char_indices() {
+        match c {
+            '<' => depth += 1,
+            '>' => depth -= 1,
+            ',' if depth == 0 => {
+                parts.push(text[start..at].trim());
+                start = at + 1;
+            }
+            _ => {}
+        }
+    }
+    parts.push(text[start..].trim());
+    parts
 }
 
 impl<'a> Parser<'a> {
@@ -191,6 +246,55 @@ impl<'a> Parser<'a> {
     }
 
     pub(super) fn ty(&mut self, place: Place) -> Parsed<Cow<'a, str>> {
+        if self.type_depth == MAX_TYPE_DEPTH {
+            return self.error(format!("nest types at most {MAX_TYPE_DEPTH} levels"));
+        }
+        self.type_depth += 1;
+        let ty = self.single_type(place)?;
+        // Elsewhere the caller decides what one pair of brackets means.
+        let ty = match place {
+            Place::Field | Place::Item => self.nested_array(ty)?,
+            Place::Input | Place::Key | Place::Value => ty,
+        };
+        self.type_depth -= 1;
+        Ok(ty)
+    }
+
+    /// `[]` after a type inside another type, once for each level.
+    fn nested_array(&mut self, mut ty: Cow<'a, str>) -> Parsed<Cow<'a, str>> {
+        let mut levels = 0;
+        while self.take("[") {
+            self.expect("]")?;
+            levels += 1;
+            if levels > MAX_ARRAY_LEVELS {
+                return self.error(format!("nest arrays at most {MAX_ARRAY_LEVELS} levels"));
+            }
+            self.nest();
+            ty = format!("{ty}[]").into();
+        }
+        Ok(ty)
+    }
+
+    /// `[]` after the type of a parameter or a local value. Any other pair
+    /// belongs to the item, so `u32[][]` is an array of `u32[]`.
+    pub(super) fn array_of(&mut self, ty: Cow<'a, str>) -> Parsed<(Cow<'a, str>, bool)> {
+        if !self.take("[") {
+            return Ok((ty, false));
+        }
+        self.expect("]")?;
+        if is_collection(&ty) {
+            self.nest();
+        }
+        Ok((self.nested_array(ty)?, true))
+    }
+
+    /// The next pass gives every stored value its own copy of its contents.
+    pub(super) fn nest(&mut self) {
+        self.uses.nested = true;
+        self.needs_text = true;
+    }
+
+    fn single_type(&mut self, place: Place) -> Parsed<Cow<'a, str>> {
         let start = self.rest;
         let offset = self.offset();
         let name = self.ident()?;
@@ -217,6 +321,11 @@ impl<'a> Parser<'a> {
             if place == Place::Key && !self.key_params.contains(&name) {
                 if !self.in_signature {
                     self.rest = start;
+                    if self.in_interface {
+                        return self.error(format!(
+                            "an interface cannot use `{name}` as a key. Choose a type such as string"
+                        ));
+                    }
                     return self.error(format!(
                         "to use `{name}` as a key here, also use it as a Map key or Set value in the helper's parameters or result"
                     ));
@@ -226,11 +335,19 @@ impl<'a> Parser<'a> {
             return Ok(format!("${name}").into());
         }
         if matches!(name, "Map" | "Set") && self.rest.starts_with('<') {
-            if place != Place::Value {
-                self.rest = start;
-                return self.error(format!(
-                    "a {name} can be a local value or a helper's parameter or result. It cannot go inside another value"
-                ));
+            match place {
+                Place::Value => {}
+                Place::Field | Place::Item => self.nest(),
+                Place::Key => {
+                    self.rest = start;
+                    return self.error("a Map key or Set value is a string, boolean or integer");
+                }
+                Place::Input => {
+                    self.rest = start;
+                    return self.error(format!(
+                        "a {name} can be a helper's parameter but not an input of main or a route"
+                    ));
+                }
             }
             return self.collection_type(name).map(Cow::Owned);
         }
@@ -240,17 +357,16 @@ impl<'a> Parser<'a> {
             self.needs_text = true;
             let interface = self.record_types.iter().find(|r| r.name == name);
             let enumeration = self.enum_types.iter().any(|e| e.name == name);
-            // An interface holds simple values. An enum is one of them.
-            let allowed = enumeration || (interface.is_some() && place != Place::Field);
-            if !self.owned || allowed {
+            if place == Place::Field && interface.is_some() {
+                self.nest();
+            }
+            if !self.owned || enumeration || interface.is_some() {
                 self.use_type(name, offset);
                 let wanted = self.owned.then(|| interface.map_or(0, |r| r.params.len()));
                 return self.type_arguments(name, wanted);
             }
             self.rest = start;
-            if interface.is_none() {
-                return self.error(format!("unknown interface `{name}`"));
-            }
+            return self.error(format!("unknown interface `{name}`"));
         }
         self.rest = start;
         let tip = match (name, place) {
@@ -259,9 +375,6 @@ impl<'a> Parser<'a> {
             ("number", _) => "Choose an integer type such as u32 or i64, or use float",
             (_, Place::Key) => "A Map key or Set value is a string, boolean or integer",
             (_, Place::Input) => "Use string, boolean, float or an integer type",
-            (_, Place::Field) => {
-                "An interface field is a string, boolean, integer, float, bytes or enum"
-            }
             _ => "Use string, boolean, float, bytes, an integer type or an interface",
         };
         self.error(format!("unsupported type `{name}`. {tip}"))
@@ -274,7 +387,7 @@ impl<'a> Parser<'a> {
         let mut arguments = Vec::new();
         if self.take("<") {
             loop {
-                arguments.push(self.type_argument()?);
+                arguments.push(self.ty(Place::Item)?);
                 if self.take(">") {
                     break;
                 }
@@ -299,14 +412,6 @@ impl<'a> Parser<'a> {
         })
     }
 
-    fn type_argument(&mut self) -> Parsed<Cow<'a, str>> {
-        let ty = self.ty(Place::Item)?;
-        if self.rest.starts_with('[') {
-            return self.error("a type argument stands for one value and cannot be an array");
-        }
-        Ok(ty)
-    }
-
     /// The caller consumed the name. The next token is `<`.
     pub(super) fn collection_type(&mut self, name: &str) -> Parsed<String> {
         self.uses.collections = true;
@@ -317,7 +422,7 @@ impl<'a> Parser<'a> {
             if !self.take(",") {
                 return self.error("give a Map a key and a value type, as in `Map<string, u32>`");
             }
-            format!("Map<{key}, {}>", self.type_argument()?)
+            format!("Map<{key}, {}>", self.ty(Place::Item)?)
         } else {
             format!("Set<{key}>")
         };
@@ -401,6 +506,24 @@ impl<'a> Parser<'a> {
                 include_str!("../types/float_rust.rs.template"),
             );
         }
+        if uses.bytes || uses.nested {
+            add(true, include_str!("../types/view.rs.template"));
+        }
+        if uses.nested {
+            add(true, include_str!("../types/nested.rs.template"));
+            add(uses.json, include_str!("../types/nested_json.rs.template"));
+            add(reads, include_str!("../types/nested_decode.rs.template"));
+        } else {
+            // Only the binding of a list, a map or a set ever owns one.
+            add(
+                self.last_slice.is_some(),
+                include_str!("../types/owned_list.rs.template"),
+            );
+            add(
+                uses.collections,
+                include_str!("../types/owned_collections.rs.template"),
+            );
+        }
         if uses.bytes {
             add(true, include_str!("../types/bytes.rs.template"));
             add(
@@ -419,6 +542,14 @@ impl<'a> Parser<'a> {
             add(
                 uses.json,
                 include_str!("../types/collections_json.rs.template"),
+            );
+            add(
+                reads,
+                include_str!("../types/collections_decode.rs.template"),
+            );
+            add(
+                uses.nested,
+                include_str!("../types/nested_collections.rs.template"),
             );
         }
         if uses.generics {

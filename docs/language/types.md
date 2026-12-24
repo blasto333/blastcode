@@ -2,15 +2,84 @@
 
 **Source preview.** These features come after 0.6.0 and are not in a published package. Build this checkout with `cargo build --release --locked` and use `target/release/blasto`.
 
-Whole numbers, text, lists and interfaces cover most small programs. Reach for these five when you need prices with a fraction, a count for each name, a choice between a few cases, raw data or one helper for many types.
+Whole numbers, text, lists and interfaces cover most small programs. Reach for these six when you need an order with its customer and items, prices with a fraction, a count for each name, a choice between a few cases, raw data or one helper for many types.
 
 | You want to | Use |
 | --- | --- |
+| Keep an order with its customer and items | [Records and lists inside each other](#put-records-and-lists-inside-each-other) |
 | Work with 2.5 cups | [`float`](#use-numbers-with-a-fraction) |
 | Count votes for each name | [`Map` and `Set`](#count-by-name-with-a-map) |
 | Handle every kind of order | [`enum` and `match`](#handle-every-case-with-an-enum) |
 | Write one helper for many types | [Type parameters](#write-one-helper-for-many-types) |
 | Read or write raw data | [`bytes`](#work-with-bytes) |
+
+## Put records and lists inside each other
+
+An order has a customer, and the customer has an address. The order also has a list of items. Keep them together and read each part with a dot.
+
+```blasto
+interface Address { city: string; }
+interface Customer { name: string; address: Address; }
+interface Item { name: string; price: u32; }
+interface Order { customer: Customer; items: Item[]; }
+
+function total(order: Order): u32 {
+    return order.items.reduce((sum, item) => sum + item.price, 0);
+}
+
+function main(): void {
+    const order: Order = {
+        customer: { name: "Sam", address: { city: "Lima" } },
+        items: [{ name: "Tea", price: 4 }, { name: "Cake", price: 6 }],
+    };
+    console.log(order.customer.address.city);
+    console.log(order.items[1].name);
+    console.log(total(order));
+
+    const saved = JSON.stringify(order);
+    const again: Order = JSON.parse(saved);
+    console.log(again === order);
+}
+```
+
+```output
+Lima
+Cake
+10
+true
+```
+
+`JSON.stringify` keeps every level, and `JSON.parse` reads it back into the same types. The last line checks that nothing was lost.
+
+A list can hold lists too. Write `string[][]` for rows of text.
+
+```blasto
+function main(): void {
+    let seats: string[][] = [["Sam", "Jo"], ["Ada"]];
+    seats.push(["Bo"]);
+    seats[1] = ["Ada", "Lee"];
+    console.log(seats[0][1]);
+    for (const row of seats) {
+        console.log(row.join(" and "));
+    }
+}
+```
+
+```output
+Jo
+Sam and Jo
+Ada and Lee
+Bo
+```
+
+- An interface field, a list item, a map value or a value in an enum can be a list, a map, a set, another interface or an enum. A map of lists is `Map<string, Item[]>`.
+- **A value inside another one is a copy.** To change a row, copy it with `let row = seats[0];`, change `row` and put it back with `seats[0] = row;`. Interface fields stay read-only, so build a new object.
+- A missing position still needs care. Write `seats[0][5] ?? "Free"` or use an `if` binding with `else`.
+- If saved JSON is wrong, a plain `JSON.parse` stops and names the place, as in `items[1].price`. It does not repeat the value.
+- Every list, map and set keeps its limit of 1,024 entries and 1 MiB of text. The text inside inner values counts too. For inner lists, maps and sets, each entry also counts as one byte.
+- An interface cannot contain itself, even through a list. Types can go 16 levels deep.
+- `===` compares every level.
+- A helper can take a list and return an interface that holds one. It cannot return a bare list yet.
 
 ## Use numbers with a fraction
 
@@ -99,12 +168,11 @@ Jo, Sam
 | `map.keys()`, `map.values()` or `set.values()` | Copy them into a list. |
 
 - **The order is sorted by key**, not the order you added them. JavaScript keeps the order you added them.
-- A key or a set value is a string, a boolean or a whole number. A map value can also be a float, bytes, an enum or an interface.
+- A key or a set value is a string, a boolean or a whole number. A map value can be [any type](#put-records-and-lists-inside-each-other).
 - Each one holds up to 1,024 entries and 1 MiB of text.
 - A helper can take a map or a set and return one. It cannot change its input. Copy it first with `let copy = totals;`.
 - `new Set<string>(names)` starts a set from a list. A map starts empty.
-- `JSON.stringify` writes a map as an object and a set as a list. `JSON.parse` cannot read them.
-- A map or a set cannot go inside a list, an interface, an enum or another map.
+- `JSON.stringify` writes a map as an object and a set as a list. `JSON.parse` reads them back when you name the type, as in `const totals: Map<string, u32> = JSON.parse(text);`.
 
 ## Handle every case with an enum
 
@@ -203,7 +271,7 @@ function main(): void {
 
 - Inside the helper you can copy a `T`, store it, compare it with `===` and write it as JSON. You cannot add two of them, since `T` might be a boolean.
 - Start each type parameter with an uppercase letter and use it in an input or the result. You can have up to eight, as in `<A, B>`.
-- `T` stands for one value. Use `T[]` for a list. A list, a map or a set cannot take the place of `T`.
+- Use `T[]` for a list of `T`. A list, a map or a set can also take the place of `T`, as in `Box<string[]>`.
 - `main`, routes and enums cannot have type parameters.
 
 ## Work with bytes

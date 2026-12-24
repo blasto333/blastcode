@@ -36,6 +36,13 @@ impl BlastoScalar for f64 {
     }
 }
 
+// Every float here is a real number, so any two have an order.
+impl BlastoOrder for f64 {
+    fn blasto_order(&self, other: &Self) -> std::cmp::Ordering {
+        self.total_cmp(other)
+    }
+}
+
 impl BlastoAdd for f64 {
     #[track_caller]
     fn blasto_plus_assign(&mut self, rhs: Self) {

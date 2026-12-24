@@ -30,7 +30,7 @@ To use files, messages or secrets in the cloud, add an import such as `import { 
 
 To keep text files online, add `import { getFile } from "blasto:bunny";`, `import { download } from "blasto:dropbox";` or `import { download } from "blasto:gdrive";`. See [Bunny Storage](language/bunny.md), [Dropbox](language/dropbox.md) and [Google Drive](language/gdrive.md).
 
-To open a file on your own computer, add `import { readText } from "blasto:fs";`. For settings, dates, JSON, patterns and web addresses, see the [core modules](language/core-modules.md). To run another program, add `import { run } from "blasto:process";`. See [other programs](language/core-modules.md#other-programs).
+To open a file on your own computer, add `import { readText } from "blasto:fs";`. For settings, dates, JSON, patterns and web addresses, see the [core modules](language/core-modules.md). They also read [CSV, YAML and TOML files](language/core-modules.md#spreadsheets). To run another program, add `import { run } from "blasto:process";`. See [other programs](language/core-modules.md#other-programs).
 
 To encrypt text, protect a password or make a random value, add `import { encrypt } from "blasto:crypto";`. Keep the key in an environment variable. See [hashes, encryption and random values](language/crypto.md).
 

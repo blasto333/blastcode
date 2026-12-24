@@ -442,7 +442,12 @@ fn map_and_set_mistakes_are_explained() {
             "compile",
             "`const [key, value] of map`",
         ),
-        ("const all: Map<string, u32>[] = [];", 4, "parse", "array"),
+        (
+            "const all = new Map<Set<u8>, u32>();",
+            4,
+            "parse",
+            "a Map key or Set value",
+        ),
         (
             "const all = new Map<float, u32>();",
             4,
@@ -450,10 +455,10 @@ fn map_and_set_mistakes_are_explained() {
             "A Map key or Set value",
         ),
         (
-            "const all = new Map<string, Set<u8>>();",
-            4,
-            "parse",
-            "cannot go inside",
+            "const all = new Map<string, Set<u8>>();\nall.set(\"a\", 1);",
+            5,
+            "compile",
+            "expected `Set<u8>`, found integer",
         ),
         ("const all = new Date();", 4, "parse", "`new` makes a Map"),
     ] {

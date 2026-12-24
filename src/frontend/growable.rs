@@ -1,5 +1,5 @@
 //! Typed JSON reads and local lists. Only the owner has access to list updates.
-use super::types::{is_collection, is_open};
+use super::types::is_open;
 use super::{rust_type, scalar_type, Parsed, Parser, Translation};
 
 impl Parser<'_> {
@@ -11,9 +11,6 @@ impl Parser<'_> {
         depth: usize,
         guarded: bool,
     ) -> Parsed<String> {
-        if is_collection(item) {
-            return self.error("JSON.parse gives an object or an array. Read a list of objects and add each one to the Map or Set");
-        }
         if is_open(item) {
             return self.error("JSON.parse needs a type without type parameters");
         }
@@ -56,7 +53,9 @@ impl Parser<'_> {
             self.expect("]")?;
             return Ok(format!("BlastoList::<{ty}>::new()"));
         }
+        self.hint_type(&format!("{item}[]"));
         let value = self.expression(0)?;
+        let value = self.nested_view(value);
         Ok(format!("BlastoList::<{ty}>::from_items({value})"))
     }
 
@@ -159,13 +158,17 @@ impl Parser<'_> {
         if self.rest.starts_with([',', ')']) {
             return self.error(usage());
         }
-        let mut arguments = self.expression(0)?;
+        let mut arguments = if matches!(method, "push" | "tryPush") {
+            self.item(0, None)?
+        } else {
+            self.expression(0)?
+        };
         if matches!(method, "set" | "trySet") {
             if !self.take(",") || self.rest.starts_with([',', ')']) {
                 return self.error(usage());
             }
             arguments.push_str(", ");
-            arguments.push_str(&self.expression(0)?);
+            arguments.push_str(&self.item(0, None)?);
         }
         if self.rest.starts_with(',') {
             return self.error(usage());
@@ -426,7 +429,7 @@ function main(): void { console.log(count()); }"#,
     fn invalid_list_declarations_and_updates_are_rejected() {
         for body in [
             "const cart = [];",
-            "let cart: string[][] = [];",
+            "let cart: string[][][][][][][][][][] = [];",
             "let cart: Missing[] = [];",
             "let cart: string[] = []; cart.push();",
             "let cart: string[] = []; cart.set(0);",

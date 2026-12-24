@@ -1,0 +1,268 @@
+// One JSON-shaped value, shared by the csv, yaml and toml modules. Numbers
+// stay as text, so reading and writing one never rounds it.
+const BLASTO_VALUE_LIMIT: usize = 1024 * 1024;
+const BLASTO_VALUE_DEPTH: usize = 64;
+const BLASTO_VALUE_JSON: &str = "the text is not valid JSON";
+const BLASTO_VALUE_DEEP: &str = "the values are nested more than 64 levels deep";
+
+enum BlastoValue {
+    Null,
+    Bool(bool),
+    Number(String),
+    Text(String),
+    List(Vec<BlastoValue>),
+    Object(BlastoFields),
+}
+
+// Fields keep their order, and a lookup stays quick in a large file.
+#[derive(Default)]
+struct BlastoFields {
+    list: Vec<(String, BlastoValue)>,
+    places: std::collections::BTreeMap<String, usize>,
+}
+
+impl BlastoFields {
+    // Return false when the name is already there.
+    fn add(&mut self, name: String, value: BlastoValue) -> bool {
+        if self.places.contains_key(&name) {
+            return false;
+        }
+        self.places.insert(name.clone(), self.list.len());
+        self.list.push((name, value));
+        true
+    }
+
+    fn get(&self, name: &str) -> Option<&BlastoValue> {
+        self.places.get(name).map(|&place| &self.list[place].1)
+    }
+
+    fn get_mut(&mut self, name: &str) -> Option<&mut BlastoValue> {
+        self.places.get(name).map(|&place| &mut self.list[place].1)
+    }
+}
+
+fn blasto_value_size(text: &str) -> Result<(), String> {
+    if text.len() > BLASTO_VALUE_LIMIT {
+        return Err("the text exceeds 1 MiB".into());
+    }
+    Ok(())
+}
+
+fn blasto_value_result(text: String) -> Result<String, String> {
+    if text.len() > BLASTO_VALUE_LIMIT {
+        return Err("the result exceeds 1 MiB".into());
+    }
+    Ok(text)
+}
+
+// Reasons give a line but never repeat the text, which can be private.
+fn blasto_value_at(line: usize, reason: &str) -> String {
+    format!("line {line}: {reason}")
+}
+
+// JSON, YAML and TOML all read this form the same way.
+fn blasto_value_quote(text: &str, out: &mut String) {
+    out.push('"');
+    for c in text.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            '\u{2028}' | '\u{2029}' | '\u{feff}' | '\u{fffe}' | '\u{ffff}' => {
+                out.push_str(&format!("\\u{:04x}", c as u32));
+            }
+            c if c.is_control() => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+}
+
+fn blasto_value_write(value: &BlastoValue, out: &mut String) {
+    match value {
+        BlastoValue::Null => out.push_str("null"),
+        BlastoValue::Bool(value) => out.push_str(if *value { "true" } else { "false" }),
+        BlastoValue::Number(number) => out.push_str(number),
+        BlastoValue::Text(text) => blasto_value_quote(text, out),
+        BlastoValue::List(items) => {
+            out.push('[');
+            for (index, item) in items.iter().enumerate() {
+                if index > 0 {
+                    out.push(',');
+                }
+                blasto_value_write(item, out);
+            }
+            out.push(']');
+        }
+        BlastoValue::Object(fields) => {
+            out.push('{');
+            for (index, (name, value)) in fields.list.iter().enumerate() {
+                if index > 0 {
+                    out.push(',');
+                }
+                blasto_value_quote(name, out);
+                out.push(':');
+                blasto_value_write(value, out);
+            }
+            out.push('}');
+        }
+    }
+}
+
+fn blasto_value_json(value: &BlastoValue) -> Result<String, String> {
+    let mut out = String::new();
+    blasto_value_write(value, &mut out);
+    blasto_value_result(out)
+}
+
+fn blasto_value_read(json: &str) -> Result<BlastoValue, String> {
+    blasto_value_size(json)?;
+    let mut reader = BlastoValueReader { rest: json };
+    let value = reader.value(0)?;
+    reader.space();
+    if !reader.rest.is_empty() {
+        return Err(BLASTO_VALUE_JSON.into());
+    }
+    Ok(value)
+}
+
+struct BlastoValueReader<'a> {
+    rest: &'a str,
+}
+
+impl BlastoValueReader<'_> {
+    fn space(&mut self) {
+        self.rest = self.rest.trim_start_matches([' ', '\n', '\r', '\t']);
+    }
+
+    fn take(&mut self, token: &str) -> bool {
+        self.space();
+        let rest = self.rest.strip_prefix(token);
+        self.rest = rest.unwrap_or(self.rest);
+        rest.is_some()
+    }
+
+    fn value(&mut self, depth: usize) -> Result<BlastoValue, String> {
+        if depth > BLASTO_VALUE_DEPTH {
+            return Err(BLASTO_VALUE_DEEP.into());
+        }
+        if self.take("[") {
+            let mut items = Vec::new();
+            if self.take("]") {
+                return Ok(BlastoValue::List(items));
+            }
+            loop {
+                items.push(self.value(depth + 1)?);
+                if self.take("]") {
+                    return Ok(BlastoValue::List(items));
+                }
+                if !self.take(",") {
+                    return Err(BLASTO_VALUE_JSON.into());
+                }
+            }
+        }
+        if self.take("{") {
+            let mut fields = BlastoFields::default();
+            if self.take("}") {
+                return Ok(BlastoValue::Object(fields));
+            }
+            loop {
+                let name = if self.take("\"") { self.text() } else { None };
+                let name = name.ok_or(BLASTO_VALUE_JSON)?;
+                if !self.take(":") {
+                    return Err(BLASTO_VALUE_JSON.into());
+                }
+                if !fields.add(name, self.value(depth + 1)?) {
+                    return Err("the JSON has the same field name twice".into());
+                }
+                if self.take("}") {
+                    return Ok(BlastoValue::Object(fields));
+                }
+                if !self.take(",") {
+                    return Err(BLASTO_VALUE_JSON.into());
+                }
+            }
+        }
+        if self.take("\"") {
+            let text = self.text().ok_or(BLASTO_VALUE_JSON)?;
+            return Ok(BlastoValue::Text(text));
+        }
+        let end = self.rest.find([',', ']', '}', ' ', '\n', '\r', '\t']);
+        let (word, rest) = self.rest.split_at(end.unwrap_or(self.rest.len()));
+        self.rest = rest;
+        match word {
+            "null" => Ok(BlastoValue::Null),
+            "true" => Ok(BlastoValue::Bool(true)),
+            "false" => Ok(BlastoValue::Bool(false)),
+            _ if blasto_value_number(word) => Ok(BlastoValue::Number(word.into())),
+            _ => Err(BLASTO_VALUE_JSON.into()),
+        }
+    }
+
+    // Read the text after an opening quote.
+    fn text(&mut self) -> Option<String> {
+        let mut out = String::new();
+        let mut chars = self.rest.chars();
+        loop {
+            match chars.next()? {
+                '"' => break,
+                '\\' => match chars.next()? {
+                    c @ ('"' | '\\' | '/') => out.push(c),
+                    'b' => out.push('\u{8}'),
+                    'f' => out.push('\u{c}'),
+                    'n' => out.push('\n'),
+                    'r' => out.push('\r'),
+                    't' => out.push('\t'),
+                    'u' => {
+                        let mut code = blasto_value_hex(&mut chars, 4)?;
+                        // An emoji takes two codes in a row.
+                        if (0xd800..0xdc00).contains(&code) {
+                            let next = chars.next() == Some('\\') && chars.next() == Some('u');
+                            let low = blasto_value_hex(&mut chars, 4)?;
+                            if !next || !(0xdc00..0xe000).contains(&low) {
+                                return None;
+                            }
+                            code = 0x10000 + ((code - 0xd800) << 10) + (low - 0xdc00);
+                        }
+                        out.push(char::from_u32(code)?);
+                    }
+                    _ => return None,
+                },
+                '\0'..='\u{1f}' => return None,
+                c => out.push(c),
+            }
+        }
+        self.rest = chars.as_str();
+        Some(out)
+    }
+}
+
+fn blasto_value_hex(chars: &mut std::str::Chars<'_>, digits: usize) -> Option<u32> {
+    let mut code = 0;
+    for _ in 0..digits {
+        code = code * 16 + chars.next()?.to_digit(16)?;
+    }
+    Some(code)
+}
+
+fn blasto_value_digits(text: &str) -> bool {
+    !text.is_empty() && text.bytes().all(|b| b.is_ascii_digit())
+}
+
+// Is this exactly one JSON number?
+fn blasto_value_number(text: &str) -> bool {
+    let text = text.strip_prefix('-').unwrap_or(text);
+    let (text, power) = match text.split_once(['e', 'E']) {
+        Some((text, power)) => (text, Some(power)),
+        None => (text, None),
+    };
+    let power = power.is_none_or(|p| blasto_value_digits(p.strip_prefix(['+', '-']).unwrap_or(p)));
+    let (whole, part) = match text.split_once('.') {
+        Some((whole, part)) => (whole, Some(part)),
+        None => (text, None),
+    };
+    let whole = blasto_value_digits(whole) && (whole == "0" || !whole.starts_with('0'));
+    power && whole && part.is_none_or(blasto_value_digits)
+}

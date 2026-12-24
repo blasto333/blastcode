@@ -143,6 +143,71 @@ const TABLE: &[Builtin] = &[
         result: Str,
     },
     Builtin {
+        name: "text.trim_start",
+        public: "string.trimStart",
+        example: r#""  Tea".trimStart()"#,
+        description: "Remove the same characters as trim, only from the start.",
+        inputs: &[Some(Str)],
+        result: Str,
+    },
+    Builtin {
+        name: "text.trim_end",
+        public: "string.trimEnd",
+        example: r#""Tea  ".trimEnd()"#,
+        description: "Remove the same characters as trim, only from the end.",
+        inputs: &[Some(Str)],
+        result: Str,
+    },
+    Builtin {
+        name: "text.replace_first",
+        public: "string.replace",
+        example: r#""Tea, Tea".replace("Tea", "Milk")"#,
+        description:
+            "Replace only the first match. An empty search leaves the text unchanged.",
+        inputs: &[Some(Str), Some(Str), Some(Str)],
+        result: Str,
+    },
+    Builtin {
+        name: "text.lower",
+        public: "string.toLower",
+        example: r#""TEA".toLower()"#,
+        description: "Short for toLowerCase.",
+        inputs: &[Some(Str)],
+        result: Str,
+    },
+    Builtin {
+        name: "text.upper",
+        public: "string.toUpper",
+        example: r#""tea".toUpper()"#,
+        description: "Short for toUpperCase.",
+        inputs: &[Some(Str)],
+        result: Str,
+    },
+    Builtin {
+        name: "text.pad_start",
+        public: "string.padStart",
+        example: r#""7".padStart(3, "0")"#,
+        description: "Add text before the start until the result has this many characters. Omit the text for spaces.",
+        inputs: &[Some(Str), Some(Int), Some(Str)],
+        result: Str,
+    },
+    Builtin {
+        name: "text.pad_end",
+        public: "string.padEnd",
+        example: r#""Tea".padEnd(6, ".")"#,
+        description: "Add text after the end until the result has this many characters. Omit the text for spaces.",
+        inputs: &[Some(Str), Some(Int), Some(Str)],
+        result: Str,
+    },
+    Builtin {
+        name: "text.contains",
+        public: "string.contains",
+        example: r#""Iced tea".contains("tea")"#,
+        description: "The same check as includes.",
+        inputs: &[Some(Str), Some(Str)],
+        result: Bool,
+    },
+    Builtin {
         name: "text.contains",
         public: "string.includes",
         example: r#""Iced tea".includes("tea")"#,
@@ -366,15 +431,54 @@ pub(crate) fn method(name: &str) -> Option<&'static Builtin> {
 pub(crate) fn is_array_callback(name: &str) -> bool {
     matches!(
         name,
-        "map" | "parallelMap" | "filter" | "reduce" | "some" | "every" | "find" | "findLast"
+        "map"
+            | "parallelMap"
+            | "filter"
+            | "reduce"
+            | "some"
+            | "every"
+            | "find"
+            | "findLast"
+            | "any"
+            | "all"
+            | "flatMap"
+            | "sortBy"
     )
+}
+
+/// Array methods that take values instead of a callback first.
+pub(crate) fn is_array_copy(name: &str) -> bool {
+    matches!(name, "sort" | "reverse" | "unique" | "chunk" | "zip")
+}
+
+/// Methods added after 0.6.0. A program may already have a helper such as
+/// `menu.sort`, so a declared helper comes before any of these.
+pub(crate) fn is_recent(name: &str) -> bool {
+    is_array_copy(name)
+        || matches!(
+            name,
+            "any"
+                | "all"
+                | "flatMap"
+                | "sortBy"
+                | "indexOf"
+                | "contains"
+                | "replace"
+                | "trimStart"
+                | "trimEnd"
+                | "toLower"
+                | "toUpper"
+                | "padStart"
+                | "padEnd"
+        )
 }
 
 pub(crate) fn is_method(name: &str) -> bool {
     is_array_callback(name)
+        || is_array_copy(name)
         || matches!(
             name,
-            "at" | "length" | "join" | "split" | "charAt" | "toString"
+            "at" | "indexOf" | "length" | "join" | "split" | "charAt" | "toString"
         )
         || method(name).is_some()
 }
@@ -523,6 +627,90 @@ fn catalog() -> Vec<Entry> {
             description: "Read one object with a declared interface or a typed array of up to 1,024 items. In a guarded read, else (const tooBig) gives true for a size limit and false for invalid data.",
         },
         Entry {
+            name: "string.indexOf",
+            inputs: vec!["string".into(), "string".into()],
+            result: "u32".into(),
+            example: r#""Café tea".indexOf("tea") ?? 0"#,
+            description: "Find the position of the first match, counting characters from zero. Handle a missing match with ?? or an if binding with else.",
+        },
+        Entry {
+            name: "array.all",
+            inputs: vec!["T[]".into(), "(item: T) => boolean".into()],
+            result: "boolean".into(),
+            example: "[1, 2, 3].all(n => n > 0)",
+            description: "The same check as every.",
+        },
+        Entry {
+            name: "array.any",
+            inputs: vec!["T[]".into(), "(item: T) => boolean".into()],
+            result: "boolean".into(),
+            example: "[1, 2, 3].any(n => n > 2)",
+            description: "The same check as some.",
+        },
+        Entry {
+            name: "array.chunk",
+            inputs: vec!["T[]".into(), "u32".into()],
+            result: "T[][]".into(),
+            example: "JSON.stringify([1, 2, 3].chunk(2))",
+            description: "Split a list into lists of this many items. The last one can be shorter.",
+        },
+        Entry {
+            name: "array.contains",
+            inputs: vec!["T[]".into(), "T".into()],
+            result: "boolean".into(),
+            example: "[1, 2, 3].contains(2)",
+            description: "The same check as includes.",
+        },
+        Entry {
+            name: "array.flatMap",
+            inputs: vec!["T[]".into(), "(item: T) => U[]".into()],
+            result: "U[]".into(),
+            example: r#"["a b", "c"].flatMap(line => line.split(" ")).join(",")"#,
+            description: "Use an arrow that gives an array for each item. Join the results into one array.",
+        },
+        Entry {
+            name: "array.indexOf",
+            inputs: vec!["T[]".into(), "T".into()],
+            result: "u32".into(),
+            example: r#"["Milk", "Tea"].indexOf("Tea") ?? 0"#,
+            description: "Find the position of the first equal item. Handle a missing item with ?? or an if binding with else.",
+        },
+        Entry {
+            name: "array.reverse",
+            inputs: vec!["T[]".into()],
+            result: "T[]".into(),
+            example: "JSON.stringify([1, 2, 3].reverse())",
+            description: "Copy the items in the opposite order. The original list stays the same.",
+        },
+        Entry {
+            name: "array.sort",
+            inputs: vec!["T[]".into()],
+            result: "T[]".into(),
+            example: "JSON.stringify([10, 9, 1].sort())",
+            description: "Copy numbers, strings or booleans from smallest to largest. The original list stays the same.",
+        },
+        Entry {
+            name: "array.sortBy",
+            inputs: vec!["T[]".into(), "(item: T) => number | string | boolean".into()],
+            result: "T[]".into(),
+            example: "JSON.stringify([1, 2, 3].sortBy(n => 3 - n))",
+            description: "Copy the items in the order of the value the callback gives. Equal ones keep their order.",
+        },
+        Entry {
+            name: "array.unique",
+            inputs: vec!["T[]".into()],
+            result: "T[]".into(),
+            example: "JSON.stringify([1, 2, 1].unique())",
+            description: "Copy each different item once, in the order it first appears.",
+        },
+        Entry {
+            name: "array.zip",
+            inputs: vec!["T[]".into(), "U[]".into(), "(first: T, second: U) => V".into()],
+            result: "V[]".into(),
+            example: r#"["Tea", "Milk"].zip([4, 3], (name, price) => `${name} $${price}`).join(", ")"#,
+            description: "Combine items at the same position. Without the callback, two arrays of one type give pairs as T[][]. Stop at the end of the shorter array.",
+        },
+        Entry {
             name: "string.split",
             inputs: vec!["string".into(), "string".into()],
             result: "string[]".into(),
@@ -659,7 +847,7 @@ mod tests {
     #[test]
     fn catalog_matches_the_compiler_and_contains_valid_examples() {
         let entries = catalog();
-        assert_eq!(entries.len(), TABLE.len() + 32);
+        assert_eq!(entries.len(), TABLE.len() + 44);
         assert!(entries.windows(2).all(|pair| pair[0].name < pair[1].name));
         for entry in entries {
             if let Some(function) = static_function(entry.name) {
@@ -674,6 +862,7 @@ mod tests {
                             entry.name,
                             "float"
                                 | "string.charAt"
+                                | "string.indexOf"
                                 | "string.length"
                                 | "string.split"
                                 | "JSON.parse"

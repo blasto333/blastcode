@@ -329,9 +329,6 @@ impl<'a> Parser<'a> {
                 return self.error(payload_usage(variant));
             }
             let ty = self.ty(Place::Item)?;
-            if self.rest.starts_with('[') {
-                return self.error("a variant holds single values, not arrays");
-            }
             fields.push((field.to_owned(), public_type(&ty).into_owned()));
             if self.take(")") {
                 return Ok(fields);
@@ -398,11 +395,7 @@ impl<'a> Parser<'a> {
                 return self.error(usage);
             }
             // The declared type picks the interface for an object here.
-            values.push(if self.take("{") {
-                self.object_literal(depth + 1, Some(ty))?
-            } else {
-                self.expression(depth + 1)?
-            });
+            values.push(self.item(depth + 1, Some(ty))?);
         }
         self.take(",");
         if !self.take(")") {
@@ -754,15 +747,17 @@ const PATTERN: &str =
 
 /// Text after a balanced `(...)`, skipping quoted text and comments.
 pub(super) fn after_parentheses(text: &str) -> Option<&str> {
-    if !text.starts_with('(') {
-        return None;
-    }
+    text.starts_with('(').then(|| after_brackets(text))?
+}
+
+/// The same for any bracket or quoted text at the start.
+pub(super) fn after_brackets(text: &str) -> Option<&str> {
     let mut depth = 0;
     let mut chars = text.char_indices().peekable();
     while let Some((at, c)) = chars.next() {
         match c {
-            '(' => depth += 1,
-            ')' => {
+            '(' | '[' | '{' => depth += 1,
+            ')' | ']' | '}' => {
                 depth -= 1;
                 if depth == 0 {
                     return Some(after_space(&text[at + 1..]));
@@ -782,11 +777,16 @@ pub(super) fn after_parentheses(text: &str) -> Option<&str> {
             },
             _ => {}
         }
+        if depth == 0 {
+            // The text starts with a quote. Continue right after it.
+            let rest = chars.peek().map_or("", |&(at, _)| &text[at..]);
+            return Some(after_space(rest));
+        }
     }
     None
 }
 
-fn after_space(text: &str) -> &str {
+pub(super) fn after_space(text: &str) -> &str {
     let mut rest = text.trim_start();
     while rest.starts_with("//") {
         rest = rest.trim_start_matches(|c| c != '\n').trim_start();

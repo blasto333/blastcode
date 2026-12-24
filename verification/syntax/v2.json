@@ -722,6 +722,67 @@
       ],
       "stdout": "241234\n",
       "tests": 0
+    },
+    {
+      "name": "nested-values",
+      "source": [
+        "interface Address { city: string; }",
+        "interface Customer { name: string; address: Address; }",
+        "interface Item { name: string; price: u32; }",
+        "interface Order { customer: Customer; items: Item[]; groups: Map<string, u32[]>; }",
+        "function total(order: Order): u32 { return order.items.reduce((sum, item) => sum + item.price, 0); }",
+        "test([[1, 2], [3]].map(row => row.length) === [2, 1]);",
+        "function main(): void {",
+        "    const groups = new Map<string, u32[]>();",
+        "    groups.set(\"hot\", [1, 2]);",
+        "    const order: Order = { customer: { name: \"Sam\", address: { city: \"Lima\" } }, items: [{ name: \"Tea\", price: 4 }, { name: \"Cake\", price: 6 }], groups };",
+        "    const again: Order = JSON.parse(JSON.stringify(order));",
+        "    console.log(again.customer.address.city, \" \", again.items[1].name, \" \", total(again), \" \", again === order);",
+        "    let rows: string[][] = JSON.parse('[[\"a\"],[]]');",
+        "    rows[1] = [\"b\", \"c\"];",
+        "    console.log(rows[1][1], \" \", JSON.stringify(rows), \" \", rows[0][5] ?? \"none\");",
+        "}"
+      ],
+      "stdout": "Lima Cake 10 true\nc [[\"a\"],[\"b\",\"c\"]] none\n",
+      "tests": 1
+    },
+    {
+      "name": "new-list-and-text-methods",
+      "source": [
+        "interface Item { name: string; price: u32; }",
+        "test([3, 1, 2].sort() === [1, 2, 3]);",
+        "test(\"tea tea\".replace(\"tea\", \"milk\") === \"milk tea\");",
+        "function main(): void {",
+        "    const names = [\"Cake\", \"Tea\", \"Milk\", \"Tea\"];",
+        "    const items: Item[] = names.unique().zip([6, 4, 3], (name, price) => ({ name, price }));",
+        "    console.log(items.sortBy(item => item.price)[0].name, \" \", names.reverse().join(\",\"), \" \", names.chunk(3).length);",
+        "    console.log(names.indexOf(\"Milk\") ?? 9, \" \", \"green tea\".indexOf(\"tea\") ?? 9, \" \", [1, 2].flatMap(n => [n, n]).length);",
+        "    console.log(\"7\".padStart(3, \"0\"), \" \", \"Tea\".padEnd(5, \".\"), \" \", \" a \".trimStart(), \"|\", \" a \".trimEnd(), \"|\", names.contains(\"Tea\"));",
+        "}"
+      ],
+      "stdout": "Milk Tea,Milk,Tea,Cake 2\n2 6 4\n007 Tea.. a | a|true\n",
+      "tests": 2
+    },
+    {
+      "name": "file-formats",
+      "source": [
+        "import { parse } from \"blasto:toml\";",
+        "import { toYaml } from \"./yaml.blasto\";",
+        "interface Shop { name: string; menu: string[]; }",
+        "test(toYaml('{\"a\":[1]}') === \"a:\\n  - 1\");",
+        "function main(): void {",
+        "    const shop: Shop = JSON.parse(parse(\"name = 'Cafe'\\nmenu = ['Tea']\"));",
+        "    console.log(toYaml(JSON.stringify(shop)));",
+        "}"
+      ],
+      "modules": {
+        "yaml.blasto": [
+          "import { stringify } from \"blasto:yaml\";",
+          "export function toYaml(json: string): string { return stringify(json); }"
+        ]
+      },
+      "stdout": "name: Cafe\nmenu:\n  - Tea\n",
+      "tests": 1
     }
   ],
   "reject": [
@@ -1541,6 +1602,83 @@
         "}"
       ],
       "code": "compile",
+      "line": 2
+    },
+    {
+      "name": "reject-change-inside-list",
+      "source": [
+        "function main(): void {",
+        "    let rows: u32[][] = [[1]];",
+        "    rows[0][0] = 2;",
+        "}"
+      ],
+      "code": "parse",
+      "line": 3
+    },
+    {
+      "name": "reject-change-inside-record",
+      "source": [
+        "interface Cart { items: string[]; }",
+        "function main(): void {",
+        "    let cart: Cart = { items: [] };",
+        "    cart.items.push(\"Tea\");",
+        "}"
+      ],
+      "code": "parse",
+      "line": 4
+    },
+    {
+      "name": "reject-record-in-itself",
+      "source": [
+        "interface Tree {",
+        "    children: Tree[];",
+        "}",
+        "function main(): void {}"
+      ],
+      "code": "parse",
+      "line": 1
+    },
+    {
+      "name": "reject-nested-field-type",
+      "source": [
+        "interface Item { price: u32; }",
+        "interface Cart { items: Item[]; }",
+        "function main(): void {",
+        "    const cart: Cart = { items: [{ price: \"3\" }] };",
+        "}"
+      ],
+      "code": "compile",
+      "line": 4
+    },
+    {
+      "name": "reject-sort-as-statement",
+      "source": [
+        "function main(): void {",
+        "    const names = [\"b\", \"a\"];",
+        "    names.sort();",
+        "}"
+      ],
+      "code": "parse",
+      "line": 3
+    },
+    {
+      "name": "reject-index-of-without-fallback",
+      "source": [
+        "function main(): void {",
+        "    console.log(\"tea\".indexOf(\"t\"));",
+        "}"
+      ],
+      "code": "parse",
+      "line": 2
+    },
+    {
+      "name": "reject-sort-callback",
+      "source": [
+        "function main(): void {",
+        "    console.log([2, 1].sort((a, b) => a - b).length);",
+        "}"
+      ],
+      "code": "parse",
       "line": 2
     }
   ]

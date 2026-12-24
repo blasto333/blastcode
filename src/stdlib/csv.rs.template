@@ -1,0 +1,187 @@
+// Follow RFC 4180. A cell with a comma, a quote or a line break goes in
+// quotes, and a quote inside it is written twice.
+fn blasto_csv_rows(text: &str) -> Result<Vec<(usize, Vec<String>)>, String> {
+    blasto_value_size(text)?;
+    // Some spreadsheets put a hidden mark at the start of the file.
+    let mut rest = text.strip_prefix('\u{feff}').unwrap_or(text);
+    let mut rows = Vec::new();
+    let mut line = 1;
+    while !rest.is_empty() {
+        let first = line;
+        let mut row = Vec::new();
+        let mut quoted;
+        loop {
+            quoted = rest.starts_with('"');
+            let cell;
+            if quoted {
+                let mut value = String::new();
+                rest = &rest[1..];
+                loop {
+                    let Some((part, after)) = rest.split_once('"') else {
+                        return Err(blasto_value_at(first, "a quoted cell has no closing quote"));
+                    };
+                    value.push_str(part);
+                    line += part.matches('\n').count();
+                    rest = after;
+                    let Some(after) = rest.strip_prefix('"') else {
+                        break;
+                    };
+                    value.push('"');
+                    rest = after;
+                }
+                if !rest.is_empty() && !rest.starts_with([',', '\n', '\r']) {
+                    let reason = "put a comma after the closing quote";
+                    return Err(blasto_value_at(line, reason));
+                }
+                cell = value;
+            } else {
+                let end = rest.find([',', '\n', '\r']).unwrap_or(rest.len());
+                if rest[..end].contains('"') {
+                    let reason =
+                        "put quotes around the whole cell and write each inner quote twice";
+                    return Err(blasto_value_at(line, reason));
+                }
+                cell = rest[..end].to_owned();
+                rest = &rest[end..];
+            }
+            row.push(cell);
+            let Some(after) = rest.strip_prefix(',') else {
+                break;
+            };
+            rest = after;
+        }
+        rest = match rest.strip_prefix("\r\n") {
+            Some(after) => after,
+            None => rest.strip_prefix(['\n', '\r']).unwrap_or(rest),
+        };
+        line += 1;
+        // Skip a blank line. An empty cell on its own is written as "".
+        if quoted || row.len() > 1 || !row[0].is_empty() {
+            rows.push((first, row));
+        }
+    }
+    Ok(rows)
+}
+
+fn blasto_csv_parse(text: String) -> Result<String, String> {
+    let rows = blasto_csv_rows(&text)?.into_iter();
+    let list = |row: Vec<String>| row.into_iter().map(BlastoValue::Text).collect();
+    let rows = rows.map(|(_, row)| BlastoValue::List(list(row))).collect();
+    blasto_value_json(&BlastoValue::List(rows))
+}
+
+fn blasto_csv_parse_records(text: String) -> Result<String, String> {
+    let mut rows = blasto_csv_rows(&text)?.into_iter();
+    let Some((line, header)) = rows.next() else {
+        return Ok("[]".into());
+    };
+    let mut names = std::collections::BTreeSet::new();
+    if !header.iter().all(|name| names.insert(name)) {
+        let reason = "two columns have the same name";
+        return Err(blasto_value_at(line, reason));
+    }
+    // Every record repeats the names, so stop before the text gets too long.
+    let mut size = 0;
+    let mut records = Vec::new();
+    for (line, row) in rows {
+        if row.len() != header.len() {
+            let (cells, columns) = (row.len(), header.len());
+            let reason = format!("the row has {cells} cells but the header has {columns}");
+            return Err(blasto_value_at(line, &reason));
+        }
+        let mut fields = BlastoFields::default();
+        for (name, cell) in header.iter().zip(row) {
+            size += name.len() + cell.len();
+            fields.add(name.clone(), BlastoValue::Text(cell));
+        }
+        if size > BLASTO_VALUE_LIMIT {
+            return Err("the result exceeds 1 MiB".into());
+        }
+        records.push(BlastoValue::Object(fields));
+    }
+    blasto_value_json(&BlastoValue::List(records))
+}
+
+fn blasto_csv_cell(value: &BlastoValue) -> Result<&str, String> {
+    match value {
+        BlastoValue::Null => Ok(""),
+        BlastoValue::Bool(true) => Ok("true"),
+        BlastoValue::Bool(false) => Ok("false"),
+        BlastoValue::Number(text) | BlastoValue::Text(text) => Ok(text),
+        BlastoValue::List(_) | BlastoValue::Object(_) => {
+            Err("a cell holds text, a number or a boolean, not a list or an object".into())
+        }
+    }
+}
+
+fn blasto_csv_line<'a>(cells: impl Iterator<Item = &'a str>, out: &mut String) {
+    if !out.is_empty() {
+        out.push('\n');
+    }
+    let start = out.len();
+    for (index, cell) in cells.enumerate() {
+        if index > 0 {
+            out.push(',');
+        }
+        // A space at either end is easy to lose, so it goes in quotes too.
+        if cell.contains([',', '"', '\n', '\r', '\u{feff}']) || cell.trim() != cell {
+            out.push('"');
+            out.push_str(&cell.replace('"', "\"\""));
+            out.push('"');
+        } else {
+            out.push_str(cell);
+        }
+    }
+    if out.len() == start {
+        out.push_str("\"\"");
+    }
+}
+
+fn blasto_csv_stringify(json_text: String) -> Result<String, String> {
+    const ROWS: &str = "give a list of rows, as in [[\"Tea\", 3]]";
+    let BlastoValue::List(rows) = blasto_value_read(&json_text)? else {
+        return Err(ROWS.into());
+    };
+    let mut out = String::new();
+    for row in &rows {
+        let BlastoValue::List(row) = row else {
+            return Err(ROWS.into());
+        };
+        if row.is_empty() {
+            return Err("a row needs at least one cell".into());
+        }
+        let cells = row.iter().map(blasto_csv_cell);
+        let cells: Vec<_> = cells.collect::<Result<_, _>>()?;
+        blasto_csv_line(cells.into_iter(), &mut out);
+    }
+    blasto_value_result(out)
+}
+
+fn blasto_csv_stringify_records(json_text: String) -> Result<String, String> {
+    const RECORDS: &str = "give a list of objects, as in [{\"name\": \"Tea\"}]";
+    let BlastoValue::List(records) = blasto_value_read(&json_text)? else {
+        return Err(RECORDS.into());
+    };
+    let mut header: Vec<&str> = Vec::new();
+    let mut out = String::new();
+    for (index, record) in records.iter().enumerate() {
+        let BlastoValue::Object(record) = record else {
+            return Err(RECORDS.into());
+        };
+        if index == 0 {
+            header = record.list.iter().map(|(name, _)| name.as_str()).collect();
+            if header.is_empty() {
+                return Err("a record needs at least one field".into());
+            }
+            blasto_csv_line(header.iter().copied(), &mut out);
+        }
+        let cells = header.iter().map(|name| record.get(name));
+        let cells: Option<Vec<_>> = cells.collect();
+        let cells = cells.filter(|cells| cells.len() == record.list.len());
+        let cells = cells.ok_or("every record needs the same field names")?;
+        let cells = cells.into_iter().map(blasto_csv_cell);
+        let cells: Vec<_> = cells.collect::<Result<_, _>>()?;
+        blasto_csv_line(cells.into_iter(), &mut out);
+    }
+    blasto_value_result(out)
+}

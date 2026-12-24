@@ -1,0 +1,7 @@
+impl<T: BlastoItem> BlastoMutable for BlastoList<T> {
+    type Owned = Self;
+
+    fn into_mutable(self) -> Self {
+        self
+    }
+}
