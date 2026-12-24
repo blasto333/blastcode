@@ -415,6 +415,9 @@ mod tests {
         let remaining = MAX_FILE as usize - import(1).len() - 1;
         assert!(Project::load_with(path, import(1), |_| Ok(" ".repeat(remaining))).is_ok());
         assert!(Project::load_with(path, import(1), |_| Ok(" ".repeat(remaining + 1))).is_err());
+        let oversized = format!("{}{}", import(1), " ".repeat(MAX_FILE as usize));
+        let error = Project::load_with(path, oversized, |_| unreachable!()).unwrap_err();
+        assert!(error.message().contains("1 MiB"));
         assert!(
             Project::load_with(path, " ".repeat(MAX_FILE as usize + 1), |_| unreachable!()).is_ok()
         );
