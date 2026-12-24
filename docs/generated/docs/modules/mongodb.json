@@ -14,7 +14,7 @@
         "browser": false,
         "native": true,
         "wasi": false,
-        "workers": false
+        "workers": true
       }
     },
     {
@@ -31,7 +31,7 @@
         "browser": false,
         "native": true,
         "wasi": false,
-        "workers": false
+        "workers": true
       }
     },
     {
@@ -48,7 +48,7 @@
         "browser": false,
         "native": true,
         "wasi": false,
-        "workers": false
+        "workers": true
       }
     },
     {
@@ -66,7 +66,7 @@
         "browser": false,
         "native": true,
         "wasi": false,
-        "workers": false
+        "workers": true
       }
     },
     {
@@ -83,7 +83,7 @@
         "browser": false,
         "native": true,
         "wasi": false,
-        "workers": false
+        "workers": true
       }
     }
   ],
@@ -101,6 +101,10 @@
     {
       "description": "The database name itself. Use it instead of databaseEnv.",
       "name": "database"
+    },
+    {
+      "description": "The variable with the REST gateway address. Workers use this.",
+      "name": "restEnv"
     }
   ],
   "summary": "Read and change documents in MongoDB.",
@@ -108,6 +112,6 @@
     "browser": false,
     "native": true,
     "wasi": false,
-    "workers": false
+    "workers": true
   }
 }

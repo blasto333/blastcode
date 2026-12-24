@@ -3,7 +3,7 @@
 fn blasto_mongodb_transport(request: BlastoMongodbRequest) -> Result<String, String> {
     std::thread::spawn(move || blasto_mongodb_exchange(request))
         .join()
-        .unwrap_or_else(|_| Err("the database call failed".into()))
+        .unwrap_or_else(|_| Err("the database call failed".to_string()))
 }
 
 fn blasto_mongodb_runtime() -> Option<&'static tokio::runtime::Runtime> {
@@ -21,11 +21,16 @@ fn blasto_mongodb_runtime() -> Option<&'static tokio::runtime::Runtime> {
 }
 
 fn blasto_mongodb_exchange(request: BlastoMongodbRequest) -> Result<String, String> {
+    if let Ok(rest) = std::env::var(request.rest_env) {
+        if !rest.is_empty() {
+            return blasto_mongodb_rest(&request, &rest);
+        }
+    }
     let runtime = blasto_mongodb_runtime().ok_or("could not start the database client")?;
     let limit = std::time::Duration::from_secs(__BLASTO_SECONDS__);
     runtime
         .block_on(async { tokio::time::timeout(limit, blasto_mongodb_run(&request)).await })
-        .unwrap_or_else(|_| Err("the database took too long to answer".into()))
+        .unwrap_or_else(|_| Err("the database took too long to answer".to_string()))
 }
 
 fn blasto_mongodb_env(key: &str) -> Result<String, String> {
@@ -70,7 +75,7 @@ fn blasto_mongodb_document(text: &str) -> Result<mongodb::bson::Document, String
     let fields: serde_json::Map<String, serde_json::Value> =
         serde_json::from_str(text).map_err(|_| "a filter or document is not valid JSON")?;
     mongodb::bson::Document::try_from(fields)
-        .map_err(|_| "a filter or document has a value MongoDB cannot store".into())
+        .map_err(|_| "a filter or document has a value MongoDB cannot store".to_string())
 }
 
 fn blasto_mongodb_json(document: mongodb::bson::Document) -> String {
@@ -107,7 +112,7 @@ async fn blasto_mongodb_run(request: &BlastoMongodbRequest) -> Result<String, St
         }
         "updateOne" => {
             if !document.keys().all(|key| key.starts_with('$')) || document.is_empty() {
-                return Err("start an update with an operator such as $set".into());
+                return Err("start an update with an operator such as $set".to_string());
             }
             let done = items.update_one(filter, document).await.map_err(reason)?;
             Ok(done.modified_count.to_string())
@@ -151,5 +156,64 @@ fn blasto_mongodb_reason(error: &mongodb::error::Error) -> String {
         ErrorKind::InvalidArgument { .. } => "the driver did not accept this request",
         _ => "the database call failed",
     };
-    reason.into()
+    reason.to_string()
+}
+
+fn blasto_mongodb_rest(request: &BlastoMongodbRequest, rest: &str) -> Result<String, String> {
+    use std::io::Read;
+
+    let rest = rest.trim_end_matches('/');
+    let local = rest.starts_with("http://127.0.0.1")
+        || rest.starts_with("http://localhost")
+        || rest.starts_with("http://[::1]");
+    if !(rest.starts_with("https://") || local) {
+        return Err("use an https address, or http on this computer for tests".to_string());
+    }
+    let database = match request.database {
+        Some(name) => name.to_owned(),
+        None => blasto_mongodb_env(request.database_env)?,
+    };
+    let key = std::env::var("MONGODB_API_KEY")
+        .ok()
+        .filter(|value| !value.is_empty())
+        .ok_or("missing environment variable MONGODB_API_KEY")?;
+    let action = match request.action {
+        "findOne" => "findOne",
+        "insertOne" => "insertOne",
+        "updateOne" => "updateOne",
+        "deleteOne" => "deleteOne",
+        _ => "find",
+    };
+    let body = format!(
+        "{{\"database\":{},\"collection\":{},\"filter\":{},\"document\":{}}}",
+        serde_json::to_string(&database).unwrap_or_else(|_| "\"\"".to_string()),
+        serde_json::to_string(&request.collection).unwrap_or_else(|_| "\"\"".to_string()),
+        request.filter.trim(),
+        request.document.trim()
+    );
+    let client = reqwest::blocking::Client::builder()
+        .timeout(std::time::Duration::from_secs(__BLASTO_SECONDS__))
+        .redirect(reqwest::redirect::Policy::none())
+        .build()
+        .map_err(|_| "could not start the HTTP client")?;
+    let url = reqwest::Url::parse(&format!("{rest}/action/{action}")).map_err(|_| "invalid request")?;
+    let method = reqwest::Method::from_bytes(b"POST").map_err(|_| "unsupported HTTP method")?;
+    let reply = client
+        .request(method, url)
+        .header("User-Agent", reqwest::header::HeaderValue::from_str("blasto").map_err(|_| "invalid request")?)
+        .header("api-key", reqwest::header::HeaderValue::from_str(&key).map_err(|_| "environment variable MONGODB_API_KEY is not a valid header value")?)
+        .header("Content-Type", reqwest::header::HeaderValue::from_str("application/json").map_err(|_| "invalid request")?)
+        .body(body.into_bytes())
+        .send()
+        .map_err(|_| "the database call failed")?;
+    let status = reply.status().as_u16();
+    let mut bytes = Vec::new();
+    reply
+        .take(BLASTO_MONGODB_LIMIT as u64 + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|_| "could not read the reply")?;
+    if !(200..300).contains(&status) {
+        return Err(format!("the database rejected the request with HTTP {status}"));
+    }
+    blasto_mongodb_text(String::from_utf8(bytes).map_err(|_| "the reply is not UTF-8 text")?)
 }

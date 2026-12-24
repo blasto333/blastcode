@@ -1,0 +1,168 @@
+fn blasto_rabbitmq_transport(request: BlastoRabbitmqRequest) -> Result<String, String> {
+    std::thread::spawn(move || blasto_rabbitmq_exchange(request))
+        .join()
+        .unwrap_or_else(|_| Err("the RabbitMQ call failed".to_string()))
+}
+
+fn blasto_rabbitmq_runtime() -> Option<&'static tokio::runtime::Runtime> {
+    static RUNTIME: std::sync::OnceLock<Option<tokio::runtime::Runtime>> =
+        std::sync::OnceLock::new();
+    RUNTIME
+        .get_or_init(|| {
+            tokio::runtime::Builder::new_multi_thread()
+                .worker_threads(1)
+                .enable_all()
+                .build()
+                .ok()
+        })
+        .as_ref()
+}
+
+
+fn blasto_rabbitmq_client() -> Option<&'static reqwest::blocking::Client> {
+    static CLIENT: std::sync::OnceLock<Option<reqwest::blocking::Client>> =
+        std::sync::OnceLock::new();
+    CLIENT
+        .get_or_init(|| {
+            reqwest::blocking::Client::builder()
+                .timeout(std::time::Duration::from_secs(__BLASTO_SECONDS__))
+                .redirect(reqwest::redirect::Policy::none())
+                .build()
+                .ok()
+        })
+        .as_ref()
+}
+
+fn blasto_rabbitmq_env(key: &str) -> Result<String, String> {
+    std::env::var(key)
+        .ok()
+        .filter(|value| !value.is_empty())
+        .ok_or_else(|| format!("missing environment variable {key}"))
+}
+
+fn blasto_rabbitmq_optional(key: &str) -> Option<String> {
+    std::env::var(key).ok().filter(|value| !value.is_empty())
+}
+
+fn blasto_rabbitmq_address(base: &str, path: &str) -> Result<String, String> {
+    let base = base.trim_end_matches('/');
+    let local = base.starts_with("http://127.0.0.1")
+        || base.starts_with("http://localhost")
+        || base.starts_with("http://[::1]");
+    if !(base.starts_with("https://") || local) {
+        return Err("use an https address, or http on this computer for tests".to_string());
+    }
+    if path.starts_with("http://") || path.starts_with("https://") {
+        return Ok(path.to_owned());
+    }
+    Ok(format!("{base}{path}"))
+}
+
+fn blasto_rabbitmq_send(
+    method: &str,
+    url: &str,
+    headers: &[(&str, String)],
+    body: &str,
+) -> Result<(u16, String), String> {
+    use std::io::Read;
+    let client = blasto_rabbitmq_client().ok_or("could not start the HTTP client")?;
+    let parsed =
+        reqwest::Method::from_bytes(method.as_bytes()).map_err(|_| "unsupported HTTP method")?;
+    let address = reqwest::Url::parse(url).map_err(|_| "invalid request")?;
+    let mut call = client.request(parsed, address).header("User-Agent", reqwest::header::HeaderValue::from_str("blasto").map_err(|_| "invalid request")?);
+    for (name, value) in headers {
+        let mut header = reqwest::header::HeaderValue::from_str(value)
+            .map_err(|_| "a header value is not valid text")?;
+        header.set_sensitive(true);
+        call = call.header(*name, header);
+    }
+    if !body.is_empty() || matches!(method, "POST" | "PUT" | "PATCH") {
+        call = call
+            .header("Content-Type", reqwest::header::HeaderValue::from_str("application/json").map_err(|_| "invalid request")?)
+            .body(body.as_bytes().to_vec());
+    }
+    let reply = call.send().map_err(|error| {
+        if error.is_timeout() {
+            "RabbitMQ took too long to answer".to_string()
+        } else if error.is_connect() {
+            "could not connect to RabbitMQ".to_string()
+        } else {
+            "the RabbitMQ call failed".to_string()
+        }
+    })?;
+    let status = reply.status().as_u16();
+    let mut bytes = Vec::new();
+    reply
+        .take(BLASTO_RABBITMQ_LIMIT as u64 + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|_| "could not read the reply")?;
+    Ok((status, blasto_rabbitmq_text(bytes)?))
+}
+
+
+fn blasto_rabbitmq_exchange(request: BlastoRabbitmqRequest) -> Result<String, String> {
+    if let Some(rest) = blasto_rabbitmq_optional(request.rest_env) {
+        return blasto_rabbitmq_rest(&request, &rest);
+    }
+    let runtime = blasto_rabbitmq_runtime().ok_or("could not start the RabbitMQ client")?;
+    let limit = std::time::Duration::from_secs(__BLASTO_SECONDS__);
+    runtime
+        .block_on(async { tokio::time::timeout(limit, blasto_rabbitmq_run(&request)).await })
+        .unwrap_or_else(|_| Err("RabbitMQ took too long to answer".to_string()))
+}
+
+fn blasto_rabbitmq_rest(request: &BlastoRabbitmqRequest, rest: &str) -> Result<String, String> {
+    let path = format!("/queues/{}/{}", request.target, request.action);
+    let url = blasto_rabbitmq_address(rest, &path)?;
+    let method = if request.action == "publish" { "POST" } else { "GET" };
+    let (status, text) = blasto_rabbitmq_send(method, &url, &[], &request.body)?;
+    if !(200..300).contains(&status) {
+        return Err(blasto_rabbitmq_rejected(request.action, status));
+    }
+    Ok(if text.is_empty() { "OK".to_string() } else { text })
+}
+
+async fn blasto_rabbitmq_run(request: &BlastoRabbitmqRequest) -> Result<String, String> {
+    use lapin::options::{BasicGetOptions, BasicPublishOptions, QueueDeclareOptions};
+    use lapin::{BasicProperties, Connection, ConnectionProperties};
+    use lapin::types::FieldTable;
+
+    let url = blasto_rabbitmq_env(request.url_env)?;
+    if !(url.starts_with("amqp://") || url.starts_with("amqps://")) {
+        return Err(format!("environment variable {} must start with amqp:// or amqps://", request.url_env));
+    }
+    let conn = Connection::connect(&url, ConnectionProperties::default())
+        .await
+        .map_err(|_| "could not connect to RabbitMQ")?;
+    let channel = conn.create_channel().await.map_err(|_| "the RabbitMQ call failed")?;
+    channel
+        .queue_declare(request.target.as_str(), QueueDeclareOptions::default(), FieldTable::default())
+        .await
+        .map_err(|_| "RabbitMQ could not open this queue")?;
+    if request.action == "publish" {
+        channel
+            .basic_publish(
+                "",
+                request.target.as_str(),
+                BasicPublishOptions::default(),
+                request.body.as_bytes(),
+                BasicProperties::default(),
+            )
+            .await
+            .map_err(|_| "RabbitMQ rejected the message")?
+            .await
+            .map_err(|_| "RabbitMQ rejected the message")?;
+        return Ok("OK".to_string());
+    }
+    match channel
+        .basic_get(request.target.as_str(), BasicGetOptions { no_ack: true })
+        .await
+        .map_err(|_| "RabbitMQ could not read this queue")?
+    {
+        Some(message) => {
+            let text = String::from_utf8(message.data.clone()).map_err(|_| "the reply is not UTF-8 text")?;
+            blasto_rabbitmq_text(text.into_bytes())
+        }
+        None => Err("no message is waiting".to_string()),
+    }
+}

@@ -105,6 +105,22 @@ Read and change rows in PostgreSQL, MySQL, SQLite or Cloudflare D1.
 - `execute(sql: string, params?: string): string`: Run a change and return how many rows changed, as text. Example: `execute("UPDATE drinks SET price = ?", "[3]")`
 - `transaction(statements: string): string`: Run a list of statements together. Return how many rows each one changed. Example: `transaction("[\"UPDATE drinks SET stock = stock - 1\",\"INSERT INTO sales (name) VALUES ('Tea')\"]")`
 
+### blasto:postgres
+
+Read and change rows in PostgreSQL, or through a REST gateway.
+
+- `query(sql: string, params?: string): string`: Run a statement and return every row as a JSON list of objects. Example: `query("SELECT name FROM drinks")`
+- `queryOne(sql: string, params?: string): string`: Return the first row as a JSON object. Fail if there is none. Example: `queryOne("SELECT name FROM drinks WHERE id = $1", "[1]")`
+- `execute(sql: string, params?: string): string`: Run a change and return how many rows changed, as text. Example: `execute("UPDATE drinks SET price = $1", "[3]")`
+
+### blasto:mysql
+
+Read and change rows in MySQL, or through a REST gateway.
+
+- `query(sql: string, params?: string): string`: Run a statement and return every row as a JSON list of objects. Example: `query("SELECT name FROM drinks")`
+- `queryOne(sql: string, params?: string): string`: Return the first row as a JSON object. Fail if there is none. Example: `queryOne("SELECT name FROM drinks WHERE id = ?", "[1]")`
+- `execute(sql: string, params?: string): string`: Run a change and return how many rows changed, as text. Example: `execute("UPDATE drinks SET price = ?", "[3]")`
+
 ### blasto:mongodb
 
 Read and change documents in MongoDB.
@@ -133,6 +149,28 @@ Keep text for a short time so a program can reuse it.
 - `set(key: string, value: string): string`: Save text under a key. Replace any older value. Example: `set("drink", "Mint tea")`
 - `del(key: string): string`: Remove a key and return how many keys were removed. Example: `del("drink")`
 - `incr(key: string): string`: Add one to a stored number and return the new value. Example: `incr("visits")`
+
+### blasto:kafka
+
+Send and read messages on a Kafka topic.
+
+- `produce(topic: string, message: string): string`: Send a message to a topic and return OK. Example: `produce("orders", "Tea")`
+- `consume(topic: string): string`: Read waiting messages from a topic as a JSON list. Example: `consume("orders")`
+
+### blasto:rabbitmq
+
+Publish and read messages on a RabbitMQ queue.
+
+- `publish(queue: string, message: string): string`: Send a message to a queue and return OK. Example: `publish("orders", "Tea")`
+- `get(queue: string): string`: Read one waiting message from a queue. Example: `get("orders")`
+
+### blasto:sqs
+
+Send, receive and delete messages on Amazon SQS.
+
+- `send(queueUrl: string, message: string): string`: Send a message to SQS and return the reply. Example: `send("https://sqs.example/queue", "Tea")`
+- `receive(queueUrl: string): string`: Read waiting messages from a queue. Example: `receive("https://sqs.example/queue")`
+- `delete(queueUrl: string, receipt: string): string`: Delete a received message with its receipt handle. Example: `delete("https://sqs.example/queue", "receipt")`
 
 ### blasto:aws
 
@@ -571,6 +609,78 @@ List envelopes and send a document for signature.
 - `getEnvelope(id: string): string`: Read one envelope by ID. Example: `getEnvelope("env-1")`
 - `createEnvelope(json: string): string`: Create an envelope from JSON. Example: `createEnvelope("{\"subject\":\"Menu\"}")`
 - `updateEnvelope(id: string, json: string): string`: Update an envelope from JSON. Example: `updateEnvelope("env-1", "{\"status\":\"sent\"}")`
+
+### blasto:supabase
+
+Read and change tables through the Supabase REST API.
+
+- `select(table: string, query: string): string`: Read rows from a table with a PostgREST query. Example: `select("menu", "select=name")`
+- `insert(table: string, row: string): string`: Insert one JSON row into a table. Example: `insert("menu", "{\"name\":\"Tea\"}")`
+- `update(table: string, query: string, row: string): string`: Change matching rows with a JSON object. Example: `update("menu", "name=eq.Tea", "{\"price\":3}")`
+- `remove(table: string, query: string): string`: Delete matching rows from a table. Example: `remove("menu", "name=eq.Tea")`
+
+### blasto:firebase
+
+Read and change documents through the Firebase REST API.
+
+- `get(path: string): string`: Read the JSON saved at a path. Example: `get("menus/today")`
+- `set(path: string, document: string): string`: Save JSON at a path. Replace any older value. Example: `set("menus/today", "{\"item\":\"Tea\"}")`
+- `remove(path: string): string`: Delete the value at a path. Example: `remove("menus/today")`
+
+### blasto:auth0
+
+Look up and create users through the Auth0 API.
+
+- `getUser(id: string): string`: Read one user by ID. Example: `getUser("auth0|1")`
+- `createUser(body: string): string`: Create a user from JSON. Example: `createUser("{\"email\":\"sam@example.com\"}")`
+- `listUsers(query: string): string`: List users with a query string. Example: `listUsers("q=email:sam@example.com")`
+
+### blasto:clerk
+
+Look up and create users through the Clerk API.
+
+- `getUser(id: string): string`: Read one user by ID. Example: `getUser("user_1")`
+- `listUsers(query: string): string`: List users with a query string. Example: `listUsers("limit=10")`
+- `createUser(body: string): string`: Create a user from JSON. Example: `createUser("{\"email_address\":[\"sam@example.com\"]}")`
+
+### blasto:s3
+
+Save, read and delete files in Amazon S3.
+
+- `get(bucket: string, key: string): string`: Read a text file from S3. Fail if there is none. Example: `get("cafe", "menu.txt")`
+- `put(bucket: string, key: string, body: string): string`: Save text in S3. Replace an older file with the same key. Example: `put("cafe", "menu.txt", "Tea")`
+- `delete(bucket: string, key: string): string`: Delete an S3 object. Succeed even if it was already gone. Example: `delete("cafe", "menu.txt")`
+
+### blasto:r2
+
+Save, read and delete files in Cloudflare R2.
+
+- `get(key: string): string`: Read a text file from R2. Fail if there is none. Example: `get("menu.txt")`
+- `put(key: string, body: string): string`: Save text in R2. Replace an older file with the same key. Example: `put("menu.txt", "Tea")`
+- `delete(key: string): string`: Delete an R2 object. Example: `delete("menu.txt")`
+
+### blasto:datadog
+
+Send metrics, logs and events to Datadog.
+
+- `metric(name: string, value: string): string`: Send one metric value. Example: `metric("cafe.cups", "3")`
+- `log(message: string): string`: Send one log message. Example: `log("menu missing")`
+- `event(title: string, text: string): string`: Send one event with a title and text. Example: `event("Oven", "The oven is down")`
+
+### blasto:sentry
+
+Send error reports to Sentry.
+
+- `capture(message: string): string`: Send one error message. Example: `capture("menu missing")`
+- `event(body: string): string`: Send one JSON event. Example: `event("{\"message\":\"menu missing\"}")`
+
+### blasto:pagerduty
+
+Open, acknowledge and resolve PagerDuty alerts.
+
+- `trigger(summary: string): string`: Open an alert with a short summary. Example: `trigger("oven down")`
+- `resolve(dedupKey: string): string`: Resolve an alert with its dedup key. Example: `resolve("oven-1")`
+- `acknowledge(dedupKey: string): string`: Acknowledge an alert with its dedup key. Example: `acknowledge("oven-1")`
 
 ### blasto:stripe
 

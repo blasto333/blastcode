@@ -1,5 +1,6 @@
-//! `blasto:mongodb`: checked document calls through the official Rust driver.
-use super::{Function, Input, Module, OptionField, OptionKind};
+//! `blasto:mongodb`: checked document calls through the official Rust driver,
+//! or a REST gateway on Workers.
+use super::{Function, Input, Module, OptionField, OptionKind, WorkerHost};
 
 const COLLECTION: Input = Input::Text("collection");
 const FILTER: Input = Input::Text("filter");
@@ -50,6 +51,11 @@ pub(super) static MODULE: Module = Module {
             rust: "database",
             kind: OptionKind::Name { dash: true },
         },
+        OptionField {
+            name: "restEnv",
+            rust: "rest_env",
+            kind: OptionKind::Env,
+        },
     ],
     options_type: "BlastoMongodbOptions",
     renamed: &[
@@ -61,8 +67,10 @@ pub(super) static MODULE: Module = Module {
     offline: include_str!("mongodb_offline.rs.template"),
     native: include_str!("mongodb_native.rs.template"),
     crates: include_str!("mongodb.crates.template"),
-    // The driver opens raw TCP sockets from Rust. A Worker cannot run it.
-    worker: None,
+    worker: Some(WorkerHost {
+        rust: include_str!("mongodb_worker.rs.template"),
+        javascript: include_str!("mongodb_worker.mjs.template"),
+    }),
 };
 
 // Compile the same request checks that go into every generated program.
@@ -82,6 +90,31 @@ mod runtime {
             request.database.unwrap_or(request.database_env),
         ]
         .join(" "))
+    }
+
+    mod worker {
+        use super::*;
+        use crate::json::quoted;
+
+        include!("mongodb_worker.rs.template");
+
+        fn blasto_std_host(request: &str) -> Result<String, String> {
+            Ok(request.to_owned())
+        }
+
+        #[test]
+        fn a_worker_call_names_the_rest_gateway() {
+            let none = BlastoMongodbOptions::default();
+            let request =
+                blasto_mongodb_prepare("find", "orders".into(), "{}".into(), "{}".into(), none)
+                    .unwrap();
+            let data: serde_json::Value =
+                serde_json::from_str(&blasto_mongodb_message(&request)).unwrap();
+            assert_eq!(data["module"], "mongodb");
+            assert_eq!(data["endpoint"], "MONGODB_REST_URL");
+            assert_eq!(data["token"], "MONGODB_API_KEY");
+            assert_eq!(data["databaseIsEnv"], true);
+        }
     }
 
     #[test]

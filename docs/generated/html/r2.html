@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>blasto:r2</title>
+  <style>
+    body { font-family: sans-serif; line-height: 1.5; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; color: #1b1b1b; }
+    code, pre { font-family: ui-monospace, monospace; }
+    pre { background: #f4f4f4; padding: 0.75rem; overflow: auto; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #ccc; padding: 0.35rem 0.5rem; text-align: left; vertical-align: top; }
+    nav a { margin-right: 0.75rem; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html">Docs</a>
+    <a href="stdlib.html">Library</a>
+    <a href="builtins.html">Builtins</a>
+    <a href="cli.html">CLI</a>
+    <a href="errors.html">Errors</a>
+    <a href="examples.html">Examples</a>
+    <a href="../llms.txt">llms.txt</a>
+  </nav>
+  <h1>blasto:r2</h1><p>Save, read and delete files in Cloudflare R2.</p><table><thead><tr><th>Function</th><th>What it does</th></tr></thead><tbody><tr><td><code>get(key: string): string</code></td><td>Read a text file from R2. Fail if there is none.</td></tr><tr><td><code>put(key: string, body: string): string</code></td><td>Save text in R2. Replace an older file with the same key.</td></tr><tr><td><code>delete(key: string): string</code></td><td>Delete an R2 object.</td></tr></tbody></table>
+</body>
+</html>

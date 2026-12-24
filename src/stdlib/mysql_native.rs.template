@@ -1,0 +1,219 @@
+fn blasto_mysql_transport(request: BlastoMysqlRequest) -> Result<String, String> {
+    std::thread::spawn(move || blasto_mysql_exchange(request))
+        .join()
+        .unwrap_or_else(|_| Err("the database call failed".to_string()))
+}
+
+fn blasto_mysql_runtime() -> Option<&'static tokio::runtime::Runtime> {
+    static RUNTIME: std::sync::OnceLock<Option<tokio::runtime::Runtime>> =
+        std::sync::OnceLock::new();
+    RUNTIME
+        .get_or_init(|| {
+            tokio::runtime::Builder::new_multi_thread()
+                .worker_threads(1)
+                .enable_all()
+                .build()
+                .ok()
+        })
+        .as_ref()
+}
+
+
+fn blasto_mysql_client() -> Option<&'static reqwest::blocking::Client> {
+    static CLIENT: std::sync::OnceLock<Option<reqwest::blocking::Client>> =
+        std::sync::OnceLock::new();
+    CLIENT
+        .get_or_init(|| {
+            reqwest::blocking::Client::builder()
+                .timeout(std::time::Duration::from_secs(__BLASTO_SECONDS__))
+                .redirect(reqwest::redirect::Policy::none())
+                .build()
+                .ok()
+        })
+        .as_ref()
+}
+
+fn blasto_mysql_env(key: &str) -> Result<String, String> {
+    std::env::var(key)
+        .ok()
+        .filter(|value| !value.is_empty())
+        .ok_or_else(|| format!("missing environment variable {key}"))
+}
+
+fn blasto_mysql_optional(key: &str) -> Option<String> {
+    std::env::var(key).ok().filter(|value| !value.is_empty())
+}
+
+fn blasto_mysql_address(base: &str, path: &str) -> Result<String, String> {
+    let base = base.trim_end_matches('/');
+    let local = base.starts_with("http://127.0.0.1")
+        || base.starts_with("http://localhost")
+        || base.starts_with("http://[::1]");
+    if !(base.starts_with("https://") || local) {
+        return Err("use an https address, or http on this computer for tests".to_string());
+    }
+    if path.starts_with("http://") || path.starts_with("https://") {
+        return Ok(path.to_owned());
+    }
+    Ok(format!("{base}{path}"))
+}
+
+fn blasto_mysql_send(
+    method: &str,
+    url: &str,
+    headers: &[(&str, String)],
+    body: &str,
+) -> Result<(u16, String), String> {
+    use std::io::Read;
+    let client = blasto_mysql_client().ok_or("could not start the HTTP client")?;
+    let parsed =
+        reqwest::Method::from_bytes(method.as_bytes()).map_err(|_| "unsupported HTTP method")?;
+    let address = reqwest::Url::parse(url).map_err(|_| "invalid request")?;
+    let mut call = client.request(parsed, address).header("User-Agent", reqwest::header::HeaderValue::from_str("blasto").map_err(|_| "invalid request")?);
+    for (name, value) in headers {
+        let mut header = reqwest::header::HeaderValue::from_str(value)
+            .map_err(|_| "a header value is not valid text")?;
+        header.set_sensitive(true);
+        call = call.header(*name, header);
+    }
+    if !body.is_empty() || matches!(method, "POST" | "PUT" | "PATCH") {
+        call = call
+            .header("Content-Type", reqwest::header::HeaderValue::from_str("application/json").map_err(|_| "invalid request")?)
+            .body(body.as_bytes().to_vec());
+    }
+    let reply = call.send().map_err(|error| {
+        if error.is_timeout() {
+            "MySQL took too long to answer".to_string()
+        } else if error.is_connect() {
+            "could not connect to MySQL".to_string()
+        } else {
+            "the MySQL call failed".to_string()
+        }
+    })?;
+    let status = reply.status().as_u16();
+    let mut bytes = Vec::new();
+    reply
+        .take(BLASTO_MYSQL_LIMIT as u64 + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|_| "could not read the reply")?;
+    Ok((status, blasto_mysql_text(bytes)?))
+}
+
+
+fn blasto_mysql_exchange(request: BlastoMysqlRequest) -> Result<String, String> {
+    if let Some(rest) = blasto_mysql_optional(request.rest_env) {
+        return blasto_mysql_rest(&request, &rest);
+    }
+    let runtime = blasto_mysql_runtime().ok_or("could not start the database client")?;
+    let limit = std::time::Duration::from_secs(__BLASTO_SECONDS__);
+    runtime
+        .block_on(async { tokio::time::timeout(limit, blasto_mysql_run(&request)).await })
+        .unwrap_or_else(|_| Err("the database took too long to answer".to_string()))
+}
+
+fn blasto_mysql_rest(request: &BlastoMysqlRequest, rest: &str) -> Result<String, String> {
+    let url = blasto_mysql_address(rest, "/sql")?;
+    let body = format!(
+        "{{\"action\":{},\"query\":{},\"params\":{}}}",
+        blasto_mysql_quote(request.action),
+        blasto_mysql_quote(&request.sql),
+        request.values.trim()
+    );
+    let mut headers = Vec::new();
+    if let Some(conn) = blasto_mysql_optional(request.url_env) {
+        headers.push(("X-Blasto-Database", conn));
+    }
+    let (status, text) = blasto_mysql_send("POST", &url, &headers, &body)?;
+    if !(200..300).contains(&status) {
+        return Err(blasto_mysql_rejected(request.action, status));
+    }
+    if request.action == "queryOne" && (text.trim() == "null" || text.trim() == "[]") {
+        return Err("no row matched".to_string());
+    }
+    Ok(if text.is_empty() { "OK".to_string() } else { text })
+}
+
+fn blasto_mysql_pool(key: &'static str) -> Result<sqlx::MySqlPool, String> {
+    static POOLS: std::sync::Mutex<Vec<(&'static str, sqlx::MySqlPool)>> = std::sync::Mutex::new(Vec::new());
+    let mut pools = POOLS.lock().map_err(|_| "the database call failed")?;
+    if let Some((_, pool)) = pools.iter().find(|(name, _)| *name == key) {
+        return Ok(pool.clone());
+    }
+    let url = blasto_mysql_env(key)?;
+    if !blasto_mysql_address_ok(&url) {
+        return Err(format!("environment variable {key} must start with mysql://"));
+    }
+    let wait = std::time::Duration::from_secs(__BLASTO_SECONDS__) / 2;
+    let pool = sqlx::mysql::MySqlPoolOptions::new()
+        .max_connections(4)
+        .acquire_timeout(wait)
+        .connect_lazy(&url)
+        .map_err(|_| format!("environment variable {key} is not a valid database address"))?;
+    pools.push((key, pool.clone()));
+    Ok(pool)
+}
+
+async fn blasto_mysql_run(request: &BlastoMysqlRequest) -> Result<String, String> {
+    let pool = blasto_mysql_pool(request.url_env)?;
+    let values: Vec<serde_json::Value> =
+        serde_json::from_str(request.values.trim()).map_err(|_| BLASTO_MYSQL_VALUES)?;
+    let mut query = sqlx::query::<sqlx::MySql>(&request.sql);
+    for value in values {
+        query = match value {
+            serde_json::Value::Null => query.bind(None::<String>),
+            serde_json::Value::Bool(value) => query.bind(value),
+            serde_json::Value::Number(number) => {
+                if let Some(value) = number.as_i64() {
+                    query.bind(value)
+                } else if let Some(value) = number.as_f64() {
+                    query.bind(value)
+                } else {
+                    return Err("a whole number in the values is too large".to_string());
+                }
+            }
+            serde_json::Value::String(value) => query.bind(value),
+            _ => return Err(BLASTO_MYSQL_VALUES.into()),
+        };
+    }
+    let reason = |_| "the database rejected the statement".to_string();
+    match request.action {
+        "execute" => {
+            let done = query.execute(&pool).await.map_err(reason)?;
+            Ok(done.rows_affected().to_string())
+        }
+        "queryOne" => {
+            let row = query.fetch_optional(&pool).await.map_err(reason)?;
+            let row = row.ok_or("no row matched")?;
+            blasto_mysql_text(blasto_mysql_row(&row)?.to_string().into_bytes())
+        }
+        _ => {
+            let rows = query.fetch_all(&pool).await.map_err(reason)?;
+            let mut list = Vec::new();
+            for row in &rows {
+                list.push(blasto_mysql_row(row)?);
+            }
+            blasto_mysql_text(serde_json::Value::Array(list).to_string().into_bytes())
+        }
+    }
+}
+
+fn blasto_mysql_row(row: &<sqlx::MySql as sqlx::Database>::Row) -> Result<serde_json::Value, String> {
+    use sqlx::Column;
+    use sqlx::Row;
+    let mut object = serde_json::Map::new();
+    for (index, column) in row.columns().iter().enumerate() {
+        let value = if let Ok(value) = row.try_get::<Option<String>, _>(index) {
+            value.map(serde_json::Value::String).unwrap_or(serde_json::Value::Null)
+        } else if let Ok(value) = row.try_get::<Option<i64>, _>(index) {
+            value.map(|n| serde_json::json!(n)).unwrap_or(serde_json::Value::Null)
+        } else if let Ok(value) = row.try_get::<Option<f64>, _>(index) {
+            value.map(|n| serde_json::json!(n)).unwrap_or(serde_json::Value::Null)
+        } else if let Ok(value) = row.try_get::<Option<bool>, _>(index) {
+            value.map(serde_json::Value::Bool).unwrap_or(serde_json::Value::Null)
+        } else {
+            return Err("a column has a type this module cannot read. Cast it to text in the query".to_string());
+        };
+        object.insert(column.name().to_owned(), value);
+    }
+    Ok(serde_json::Value::Object(object))
+}

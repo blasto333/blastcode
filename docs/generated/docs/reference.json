@@ -1257,6 +1257,154 @@
     {
       "functions": [
         {
+          "description": "Run a statement and return every row as a JSON list of objects.",
+          "example": "query(\"SELECT name FROM drinks\")",
+          "inputs": [
+            "sql: string",
+            "params?: string"
+          ],
+          "name": "query",
+          "result": "string",
+          "signature": "query(sql: string, params?: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Return the first row as a JSON object. Fail if there is none.",
+          "example": "queryOne(\"SELECT name FROM drinks WHERE id = $1\", \"[1]\")",
+          "inputs": [
+            "sql: string",
+            "params?: string"
+          ],
+          "name": "queryOne",
+          "result": "string",
+          "signature": "queryOne(sql: string, params?: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Run a change and return how many rows changed, as text.",
+          "example": "execute(\"UPDATE drinks SET price = $1\", \"[3]\")",
+          "inputs": [
+            "sql: string",
+            "params?: string"
+          ],
+          "name": "execute",
+          "result": "string",
+          "signature": "execute(sql: string, params?: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/postgres.md",
+      "name": "blasto:postgres",
+      "options": [
+        {
+          "description": "The variable with the PostgreSQL address. Native programs only.",
+          "name": "urlEnv"
+        },
+        {
+          "description": "The variable with the REST gateway address.",
+          "name": "restEnv"
+        }
+      ],
+      "summary": "Read and change rows in PostgreSQL, or through a REST gateway.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Run a statement and return every row as a JSON list of objects.",
+          "example": "query(\"SELECT name FROM drinks\")",
+          "inputs": [
+            "sql: string",
+            "params?: string"
+          ],
+          "name": "query",
+          "result": "string",
+          "signature": "query(sql: string, params?: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Return the first row as a JSON object. Fail if there is none.",
+          "example": "queryOne(\"SELECT name FROM drinks WHERE id = ?\", \"[1]\")",
+          "inputs": [
+            "sql: string",
+            "params?: string"
+          ],
+          "name": "queryOne",
+          "result": "string",
+          "signature": "queryOne(sql: string, params?: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Run a change and return how many rows changed, as text.",
+          "example": "execute(\"UPDATE drinks SET price = ?\", \"[3]\")",
+          "inputs": [
+            "sql: string",
+            "params?: string"
+          ],
+          "name": "execute",
+          "result": "string",
+          "signature": "execute(sql: string, params?: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/mysql.md",
+      "name": "blasto:mysql",
+      "options": [
+        {
+          "description": "The variable with the MySQL address. Native programs only.",
+          "name": "urlEnv"
+        },
+        {
+          "description": "The variable with the REST gateway address.",
+          "name": "restEnv"
+        }
+      ],
+      "summary": "Read and change rows in MySQL, or through a REST gateway.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
           "description": "Return every matching document as a JSON list.",
           "example": "find(\"drinks\")",
           "inputs": [
@@ -1270,7 +1418,7 @@
             "browser": false,
             "native": true,
             "wasi": false,
-            "workers": false
+            "workers": true
           }
         },
         {
@@ -1287,7 +1435,7 @@
             "browser": false,
             "native": true,
             "wasi": false,
-            "workers": false
+            "workers": true
           }
         },
         {
@@ -1304,7 +1452,7 @@
             "browser": false,
             "native": true,
             "wasi": false,
-            "workers": false
+            "workers": true
           }
         },
         {
@@ -1322,7 +1470,7 @@
             "browser": false,
             "native": true,
             "wasi": false,
-            "workers": false
+            "workers": true
           }
         },
         {
@@ -1339,7 +1487,7 @@
             "browser": false,
             "native": true,
             "wasi": false,
-            "workers": false
+            "workers": true
           }
         }
       ],
@@ -1357,6 +1505,10 @@
         {
           "description": "The database name itself. Use it instead of databaseEnv.",
           "name": "database"
+        },
+        {
+          "description": "The variable with the REST gateway address. Workers use this.",
+          "name": "restEnv"
         }
       ],
       "summary": "Read and change documents in MongoDB.",
@@ -1364,7 +1516,7 @@
         "browser": false,
         "native": true,
         "wasi": false,
-        "workers": false
+        "workers": true
       }
     },
     {
@@ -1561,6 +1713,191 @@
         "native": true,
         "wasi": false,
         "workers": false
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Send a message to a topic and return OK.",
+          "example": "produce(\"orders\", \"Tea\")",
+          "inputs": [
+            "topic: string",
+            "message: string"
+          ],
+          "name": "produce",
+          "result": "string",
+          "signature": "produce(topic: string, message: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read waiting messages from a topic as a JSON list.",
+          "example": "consume(\"orders\")",
+          "inputs": [
+            "topic: string"
+          ],
+          "name": "consume",
+          "result": "string",
+          "signature": "consume(topic: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/kafka.md",
+      "name": "blasto:kafka",
+      "options": [
+        {
+          "description": "The variable with the Kafka address. Native programs only.",
+          "name": "urlEnv"
+        },
+        {
+          "description": "The variable with the REST gateway address.",
+          "name": "restEnv"
+        }
+      ],
+      "summary": "Send and read messages on a Kafka topic.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Send a message to a queue and return OK.",
+          "example": "publish(\"orders\", \"Tea\")",
+          "inputs": [
+            "queue: string",
+            "message: string"
+          ],
+          "name": "publish",
+          "result": "string",
+          "signature": "publish(queue: string, message: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read one waiting message from a queue.",
+          "example": "get(\"orders\")",
+          "inputs": [
+            "queue: string"
+          ],
+          "name": "get",
+          "result": "string",
+          "signature": "get(queue: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/rabbitmq.md",
+      "name": "blasto:rabbitmq",
+      "options": [
+        {
+          "description": "The variable with the RabbitMQ address. Native programs only.",
+          "name": "urlEnv"
+        },
+        {
+          "description": "The variable with the REST gateway address.",
+          "name": "restEnv"
+        }
+      ],
+      "summary": "Publish and read messages on a RabbitMQ queue.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Send a message to SQS and return the reply.",
+          "example": "send(\"https://sqs.example/queue\", \"Tea\")",
+          "inputs": [
+            "queueUrl: string",
+            "message: string"
+          ],
+          "name": "send",
+          "result": "string",
+          "signature": "send(queueUrl: string, message: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read waiting messages from a queue.",
+          "example": "receive(\"https://sqs.example/queue\")",
+          "inputs": [
+            "queueUrl: string"
+          ],
+          "name": "receive",
+          "result": "string",
+          "signature": "receive(queueUrl: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Delete a received message with its receipt handle.",
+          "example": "delete(\"https://sqs.example/queue\", \"receipt\")",
+          "inputs": [
+            "queueUrl: string",
+            "receipt: string"
+          ],
+          "name": "delete",
+          "result": "string",
+          "signature": "delete(queueUrl: string, receipt: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/sqs.md",
+      "name": "blasto:sqs",
+      "options": [
+        {
+          "description": "The variable with the AWS region. Native programs only.",
+          "name": "urlEnv"
+        },
+        {
+          "description": "The variable with a local SQS address for tests.",
+          "name": "restEnv"
+        }
+      ],
+      "summary": "Send, receive and delete messages on Amazon SQS.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
       }
     },
     {
@@ -6404,6 +6741,686 @@
         }
       ],
       "summary": "List envelopes and send a document for signature.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read rows from a table with a PostgREST query.",
+          "example": "select(\"menu\", \"select=name\")",
+          "inputs": [
+            "table: string",
+            "query: string"
+          ],
+          "name": "select",
+          "result": "string",
+          "signature": "select(table: string, query: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Insert one JSON row into a table.",
+          "example": "insert(\"menu\", \"{\\\"name\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "table: string",
+            "row: string"
+          ],
+          "name": "insert",
+          "result": "string",
+          "signature": "insert(table: string, row: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Change matching rows with a JSON object.",
+          "example": "update(\"menu\", \"name=eq.Tea\", \"{\\\"price\\\":3}\")",
+          "inputs": [
+            "table: string",
+            "query: string",
+            "row: string"
+          ],
+          "name": "update",
+          "result": "string",
+          "signature": "update(table: string, query: string, row: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Delete matching rows from a table.",
+          "example": "remove(\"menu\", \"name=eq.Tea\")",
+          "inputs": [
+            "table: string",
+            "query: string"
+          ],
+          "name": "remove",
+          "result": "string",
+          "signature": "remove(table: string, query: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/supabase.md",
+      "name": "blasto:supabase",
+      "options": [
+        {
+          "description": "The variable with the Supabase project address.",
+          "name": "endpointEnv"
+        },
+        {
+          "description": "The variable with the Supabase API key.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the database schema name.",
+          "name": "extraEnv"
+        }
+      ],
+      "summary": "Read and change tables through the Supabase REST API.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read the JSON saved at a path.",
+          "example": "get(\"menus/today\")",
+          "inputs": [
+            "path: string"
+          ],
+          "name": "get",
+          "result": "string",
+          "signature": "get(path: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Save JSON at a path. Replace any older value.",
+          "example": "set(\"menus/today\", \"{\\\"item\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "path: string",
+            "document: string"
+          ],
+          "name": "set",
+          "result": "string",
+          "signature": "set(path: string, document: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Delete the value at a path.",
+          "example": "remove(\"menus/today\")",
+          "inputs": [
+            "path: string"
+          ],
+          "name": "remove",
+          "result": "string",
+          "signature": "remove(path: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/firebase.md",
+      "name": "blasto:firebase",
+      "options": [
+        {
+          "description": "The variable with the Firebase database address.",
+          "name": "endpointEnv"
+        },
+        {
+          "description": "The variable with the Firebase access token.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the Firebase project ID.",
+          "name": "extraEnv"
+        }
+      ],
+      "summary": "Read and change documents through the Firebase REST API.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read one user by ID.",
+          "example": "getUser(\"auth0|1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getUser",
+          "result": "string",
+          "signature": "getUser(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Create a user from JSON.",
+          "example": "createUser(\"{\\\"email\\\":\\\"sam@example.com\\\"}\")",
+          "inputs": [
+            "body: string"
+          ],
+          "name": "createUser",
+          "result": "string",
+          "signature": "createUser(body: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "List users with a query string.",
+          "example": "listUsers(\"q=email:sam@example.com\")",
+          "inputs": [
+            "query: string"
+          ],
+          "name": "listUsers",
+          "result": "string",
+          "signature": "listUsers(query: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/auth0.md",
+      "name": "blasto:auth0",
+      "options": [
+        {
+          "description": "The variable with the Auth0 domain.",
+          "name": "endpointEnv"
+        },
+        {
+          "description": "The variable with the Auth0 management token.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the Auth0 API audience.",
+          "name": "extraEnv"
+        }
+      ],
+      "summary": "Look up and create users through the Auth0 API.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read one user by ID.",
+          "example": "getUser(\"user_1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getUser",
+          "result": "string",
+          "signature": "getUser(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "List users with a query string.",
+          "example": "listUsers(\"limit=10\")",
+          "inputs": [
+            "query: string"
+          ],
+          "name": "listUsers",
+          "result": "string",
+          "signature": "listUsers(query: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Create a user from JSON.",
+          "example": "createUser(\"{\\\"email_address\\\":[\\\"sam@example.com\\\"]}\")",
+          "inputs": [
+            "body: string"
+          ],
+          "name": "createUser",
+          "result": "string",
+          "signature": "createUser(body: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/clerk.md",
+      "name": "blasto:clerk",
+      "options": [
+        {
+          "description": "The variable with the Clerk API address.",
+          "name": "endpointEnv"
+        },
+        {
+          "description": "The variable with the Clerk secret key.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the Clerk frontend API address.",
+          "name": "extraEnv"
+        }
+      ],
+      "summary": "Look up and create users through the Clerk API.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read a text file from S3. Fail if there is none.",
+          "example": "get(\"cafe\", \"menu.txt\")",
+          "inputs": [
+            "bucket: string",
+            "key: string"
+          ],
+          "name": "get",
+          "result": "string",
+          "signature": "get(bucket: string, key: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Save text in S3. Replace an older file with the same key.",
+          "example": "put(\"cafe\", \"menu.txt\", \"Tea\")",
+          "inputs": [
+            "bucket: string",
+            "key: string",
+            "body: string"
+          ],
+          "name": "put",
+          "result": "string",
+          "signature": "put(bucket: string, key: string, body: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Delete an S3 object. Succeed even if it was already gone.",
+          "example": "delete(\"cafe\", \"menu.txt\")",
+          "inputs": [
+            "bucket: string",
+            "key: string"
+          ],
+          "name": "delete",
+          "result": "string",
+          "signature": "delete(bucket: string, key: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/s3.md",
+      "name": "blasto:s3",
+      "options": [
+        {
+          "description": "The variable with the AWS region. Native programs only.",
+          "name": "urlEnv"
+        },
+        {
+          "description": "The variable with a local S3 address for tests.",
+          "name": "restEnv"
+        }
+      ],
+      "summary": "Save, read and delete files in Amazon S3.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read a text file from R2. Fail if there is none.",
+          "example": "get(\"menu.txt\")",
+          "inputs": [
+            "key: string"
+          ],
+          "name": "get",
+          "result": "string",
+          "signature": "get(key: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Save text in R2. Replace an older file with the same key.",
+          "example": "put(\"menu.txt\", \"Tea\")",
+          "inputs": [
+            "key: string",
+            "body: string"
+          ],
+          "name": "put",
+          "result": "string",
+          "signature": "put(key: string, body: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Delete an R2 object.",
+          "example": "delete(\"menu.txt\")",
+          "inputs": [
+            "key: string"
+          ],
+          "name": "delete",
+          "result": "string",
+          "signature": "delete(key: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/r2.md",
+      "name": "blasto:r2",
+      "options": [
+        {
+          "description": "The variable with the AWS region. Native programs only.",
+          "name": "urlEnv"
+        },
+        {
+          "description": "The variable with the R2 address.",
+          "name": "restEnv"
+        }
+      ],
+      "summary": "Save, read and delete files in Cloudflare R2.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Send one metric value.",
+          "example": "metric(\"cafe.cups\", \"3\")",
+          "inputs": [
+            "name: string",
+            "value: string"
+          ],
+          "name": "metric",
+          "result": "string",
+          "signature": "metric(name: string, value: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Send one log message.",
+          "example": "log(\"menu missing\")",
+          "inputs": [
+            "message: string"
+          ],
+          "name": "log",
+          "result": "string",
+          "signature": "log(message: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Send one event with a title and text.",
+          "example": "event(\"Oven\", \"The oven is down\")",
+          "inputs": [
+            "title: string",
+            "text: string"
+          ],
+          "name": "event",
+          "result": "string",
+          "signature": "event(title: string, text: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/datadog.md",
+      "name": "blasto:datadog",
+      "options": [
+        {
+          "description": "The variable with the Datadog API address.",
+          "name": "endpointEnv"
+        },
+        {
+          "description": "The variable with the Datadog API key.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the Datadog application key.",
+          "name": "extraEnv"
+        }
+      ],
+      "summary": "Send metrics, logs and events to Datadog.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Send one error message.",
+          "example": "capture(\"menu missing\")",
+          "inputs": [
+            "message: string"
+          ],
+          "name": "capture",
+          "result": "string",
+          "signature": "capture(message: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Send one JSON event.",
+          "example": "event(\"{\\\"message\\\":\\\"menu missing\\\"}\")",
+          "inputs": [
+            "body: string"
+          ],
+          "name": "event",
+          "result": "string",
+          "signature": "event(body: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/sentry.md",
+      "name": "blasto:sentry",
+      "options": [
+        {
+          "description": "The variable with the Sentry API address.",
+          "name": "endpointEnv"
+        },
+        {
+          "description": "The variable with the Sentry auth token.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the Sentry DSN.",
+          "name": "extraEnv"
+        }
+      ],
+      "summary": "Send error reports to Sentry.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Open an alert with a short summary.",
+          "example": "trigger(\"oven down\")",
+          "inputs": [
+            "summary: string"
+          ],
+          "name": "trigger",
+          "result": "string",
+          "signature": "trigger(summary: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Resolve an alert with its dedup key.",
+          "example": "resolve(\"oven-1\")",
+          "inputs": [
+            "dedupKey: string"
+          ],
+          "name": "resolve",
+          "result": "string",
+          "signature": "resolve(dedupKey: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Acknowledge an alert with its dedup key.",
+          "example": "acknowledge(\"oven-1\")",
+          "inputs": [
+            "dedupKey: string"
+          ],
+          "name": "acknowledge",
+          "result": "string",
+          "signature": "acknowledge(dedupKey: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/pagerduty.md",
+      "name": "blasto:pagerduty",
+      "options": [
+        {
+          "description": "The variable with the PagerDuty API address.",
+          "name": "endpointEnv"
+        },
+        {
+          "description": "The variable with the PagerDuty API token.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the PagerDuty routing key.",
+          "name": "extraEnv"
+        }
+      ],
+      "summary": "Open, acknowledge and resolve PagerDuty alerts.",
       "targets": {
         "browser": false,
         "native": true,

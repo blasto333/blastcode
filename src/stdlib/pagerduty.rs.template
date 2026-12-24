@@ -1,0 +1,137 @@
+// Check every request here so native programs and Workers follow one set of
+// rules. Reasons are fixed text. They never repeat a key, a path or a body.
+const BLASTO_PAGERDUTY_LIMIT: usize = 1024 * 1024;
+
+fn blasto_pagerduty_plain(text: &str, what: &str) -> Result<(), String> {
+    if text.is_empty() || text.len() > 2048 || text.contains(['\0', '\r', '\n']) {
+        return Err(format!("use a {what} of 1 to 2048 bytes, without line breaks"));
+    }
+    Ok(())
+}
+
+fn blasto_pagerduty_json_object(text: &str, what: &str) -> Result<(), String> {
+    let text = text.trim();
+    if !(text.starts_with('{') && text.ends_with('}')) {
+        return Err(format!("write the {what} as a JSON object"));
+    }
+    if text.len() > BLASTO_PAGERDUTY_LIMIT {
+        return Err("the request exceeds 1 MiB".into());
+    }
+    Ok(())
+}
+
+fn blasto_pagerduty_json_array(text: &str) -> Result<(), String> {
+    let text = text.trim();
+    if !(text.starts_with('[') && text.ends_with(']')) {
+        return Err("write the values as a JSON array of text, numbers, true, false or null".into());
+    }
+    Ok(())
+}
+
+fn blasto_pagerduty_text(bytes: Vec<u8>) -> Result<String, String> {
+    if bytes.len() > BLASTO_PAGERDUTY_LIMIT {
+        return Err("the reply exceeds 1 MiB".into());
+    }
+    String::from_utf8(bytes)
+        .ok()
+        .filter(|text| !text.contains('\0'))
+        .ok_or_else(|| "the reply is not UTF-8 text".into())
+}
+
+fn blasto_pagerduty_rejected(action: &str, status: u16) -> String {
+    match status {
+        401 | 403 => "the service refused the key or token".into(),
+        404 => format!("nothing was found for this {action} call"),
+        409 => "the change conflicts with a value that already exists".into(),
+        429 => "too many requests. Try again later".into(),
+        _ => format!("the service rejected the request with HTTP {status}"),
+    }
+}
+
+fn blasto_pagerduty_quote(text: &str) -> String {
+    let mut out = String::from("\"");
+    for c in text.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if (c as u32) < 32 => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+#[derive(Default)]
+struct BlastoPagerdutyOptions {
+    endpoint_env: Option<&'static str>,
+    token_env: Option<&'static str>,
+    extra_env: Option<&'static str>,
+}
+
+struct BlastoPagerdutyRequest {
+    action: &'static str,
+    method: &'static str,
+    path: String,
+    body: String,
+    endpoint_env: &'static str,
+    token_env: &'static str,
+    extra_env: &'static str,
+}
+
+fn blasto_pagerduty_options(options: &BlastoPagerdutyOptions) -> (&'static str, &'static str, &'static str) {
+    (
+        options.endpoint_env.unwrap_or("PAGERDUTY_URL"),
+        options.token_env.unwrap_or("PAGERDUTY_TOKEN"),
+        options.extra_env.unwrap_or("PAGERDUTY_ROUTING_KEY"),
+    )
+}
+
+
+fn blasto_pagerduty_trigger(summary: String, options: BlastoPagerdutyOptions) -> Result<String, String> {
+    if summary.len() > BLASTO_PAGERDUTY_LIMIT { return Err("the request exceeds 1 MiB".into()); }
+    let (endpoint_env, token_env, extra_env) = blasto_pagerduty_options(&options);
+    blasto_pagerduty_transport(BlastoPagerdutyRequest {
+        action: "trigger",
+        method: "POST",
+        path: "/v2/enqueue".into(),
+        body: format!("{{\"event_action\":\"trigger\",\"payload\":{{\"summary\":{},\"severity\":\"error\",\"source\":\"blasto\"}}}}", blasto_pagerduty_quote(&summary)),
+        endpoint_env,
+        token_env,
+        extra_env,
+    })
+}
+
+
+fn blasto_pagerduty_resolve(dedup_key: String, options: BlastoPagerdutyOptions) -> Result<String, String> {
+    blasto_pagerduty_plain(&dedup_key, "dedupKey")?;
+    let (endpoint_env, token_env, extra_env) = blasto_pagerduty_options(&options);
+    blasto_pagerduty_transport(BlastoPagerdutyRequest {
+        action: "resolve",
+        method: "POST",
+        path: "/v2/enqueue".into(),
+        body: format!("{{\"event_action\":\"resolve\",\"dedup_key\":{}}}", blasto_pagerduty_quote(&dedup_key)),
+        endpoint_env,
+        token_env,
+        extra_env,
+    })
+}
+
+
+fn blasto_pagerduty_acknowledge(dedup_key: String, options: BlastoPagerdutyOptions) -> Result<String, String> {
+    blasto_pagerduty_plain(&dedup_key, "dedupKey")?;
+    let (endpoint_env, token_env, extra_env) = blasto_pagerduty_options(&options);
+    blasto_pagerduty_transport(BlastoPagerdutyRequest {
+        action: "acknowledge",
+        method: "POST",
+        path: "/v2/enqueue".into(),
+        body: format!("{{\"event_action\":\"acknowledge\",\"dedup_key\":{}}}", blasto_pagerduty_quote(&dedup_key)),
+        endpoint_env,
+        token_env,
+        extra_env,
+    })
+}
+

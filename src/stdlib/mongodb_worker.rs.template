@@ -1,0 +1,17 @@
+fn blasto_mongodb_transport(request: BlastoMongodbRequest) -> Result<String, String> {
+    blasto_std_host(&blasto_mongodb_message(&request))
+}
+
+fn blasto_mongodb_message(request: &BlastoMongodbRequest) -> String {
+    format!(
+        r#"{{"module":"mongodb","action":{},"collection":{},"filter":{},"document":{},"endpoint":{},"token":{},"database":{},"databaseIsEnv":{}}}"#,
+        quoted(request.action),
+        quoted(&request.collection),
+        quoted(&request.filter),
+        quoted(&request.document),
+        quoted(request.rest_env),
+        quoted("MONGODB_API_KEY"),
+        quoted(request.database.unwrap_or(request.database_env)),
+        if request.database.is_some() { "false" } else { "true" },
+    )
+}
