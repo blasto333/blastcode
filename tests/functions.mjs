@@ -35,12 +35,21 @@ try {
     'array.join': 'Tea time', 'string.toLowerCase': 'tea', 'string.repeat': 'HiHi', 'string.replaceAll': 'Coffee',
     'string.slice': 'fé', 'string.split': '2', 'string.startsWith': 'true',
     'string.stripPrefix': 'tea', 'string.stripSuffix': 'Iced', 'string.trim': 'Tea', 'string.toUpperCase': 'TEA',
+    'float': '2.5', 'Math.ceil': '3', 'Math.floor': '2', 'Math.round': '3', 'Math.sqrt': '2.5', 'Math.trunc': '-2',
+    'Bytes.from': '2', 'Bytes.fromBase64': '2', 'Bytes.fromBase64Url': '2', 'Bytes.fromHex': '2', 'Bytes.fromString': '5',
+    'Bytes.toBase64': 'SGk=', 'Bytes.toBase64Url': 'SGk', 'Bytes.toHex': '4869', 'Bytes.toString': 'Tea',
+    'bytes.length': '3', 'bytes.slice': '5465',
+    'Map.delete': '0', 'Map.get': '0', 'Map.has': 'false', 'Map.keys': '', 'Map.set': '1', 'Map.size': '0', 'Map.values': '[]',
+    'Set.add': '1', 'Set.delete': '1', 'Set.has': 'true', 'Set.size': '2', 'Set.values': 'Milk, Tea',
   }
   assert.deepEqual(catalog.functions.map(f => f.name), Object.keys(expected).sort())
   const lines = catalog.functions.map(({ name, example }) => {
     assert.ok(help.includes(example), name)
     if (name === 'JSON.parse') return example + ' console.log(prices.length);'
     if (name === 'string.split') return example + ' console.log(items.length);'
+    // These examples change a map or set, so print how many items are left.
+    const changed = /^const (\w+) = new (?:Map|Set)/.exec(example)
+    if (changed) return `if (true) { ${example} console.log(${changed[1]}.size); }`
     return 'console.log(' + example + ');'
   })
   source('catalog.blasto', 'function main(): void {\n' + lines.join('\n') + '\n}')

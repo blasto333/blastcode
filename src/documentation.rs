@@ -19,6 +19,12 @@ fn reading_value(ty: &str, value: &str) -> Option<String> {
         ($($t:ty),*) => {
             match ty {
                 "string" => Some(quoted(value)),
+                "float" => {
+                    let number: f64 = value.parse().ok().filter(|n: &f64| n.is_finite())?;
+                    value
+                        .ends_with(|c: char| c.is_ascii_digit())
+                        .then(|| format!("{:?}", number + 0.0))
+                }
                 "boolean" => value.parse::<bool>().ok().map(|n| n.to_string()),
                 $(stringify!($t) => value.parse::<$t>().ok().map(|n| n.to_string()),)*
                 _ => None,
@@ -263,7 +269,33 @@ fn as_json(code: &Translation) -> String {
                 json_location(code, record.line)
             )
             .unwrap();
+            if !record.params.is_empty() {
+                let params: Vec<_> = record.params.iter().map(|name| quoted(name)).collect();
+                write!(out, r#","type_parameters":[{}]"#, params.join(",")).unwrap();
+            }
             if record.exported {
+                out.push_str(r#","exported":true"#);
+            }
+            out.push('}');
+        }
+        out.push(']');
+    }
+    if !code.enums.is_empty() {
+        out.push_str(r#","enums":["#);
+        for (i, choice) in code.enums.iter().enumerate() {
+            if i != 0 {
+                out.push(',');
+            }
+            let variants: Vec<_> = choice.variants.iter().map(|v| quoted(&v.label())).collect();
+            write!(
+                out,
+                r#"{{"name":{},{},"variants":[{}]"#,
+                quoted(&choice.name),
+                json_location(code, choice.line),
+                variants.join(",")
+            )
+            .unwrap();
+            if choice.exported {
                 out.push_str(r#","exported":true"#);
             }
             out.push('}');
@@ -389,8 +421,18 @@ fn markdown(code: &Translation) -> String {
         writeln!(
             out,
             "\n## Interface `{0}`\n\n`{prefix}interface {0} {{ {fields}; }}`\n\nLine {1}",
-            record.name,
+            record.title(),
             line_label(code, record.line)
+        )
+        .unwrap();
+    }
+    for choice in &code.enums {
+        writeln!(
+            out,
+            "\n## Enum `{}`\n\n`{}`\n\nLine {}",
+            choice.name,
+            choice.source(),
+            line_label(code, choice.line)
         )
         .unwrap();
     }

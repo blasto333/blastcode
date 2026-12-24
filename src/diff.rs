@@ -1,6 +1,6 @@
 //! Compare two checked snapshots. Never run either program or print its body.
 use crate::backend::{self, quoted, Failure, Scratch};
-use crate::frontend::{self, Declaration, Record, Translation};
+use crate::frontend::{self, Declaration, Enum, Record, Translation};
 use crate::Options;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -114,12 +114,26 @@ fn describe(f: &Declaration, json: bool) -> String {
 
 // Compare ordered field declarations, ignoring record locations and formatting.
 fn record_changes<'a>(before: &'a [Record], after: &'a [Record]) -> Vec<(&'a str, &'static str)> {
-    let mut pairs = BTreeMap::new();
-    for r in before {
-        pairs.insert(r.name.as_str(), (Some((r.exported, &r.fields)), None));
+    let shape = |r: &'a Record| (r.name.as_str(), (r.exported, &r.params, &r.fields));
+    changes(before.iter().map(shape), after.iter().map(shape))
+}
+
+// The order of variants does not matter to a match, but it is part of the source.
+fn enum_changes<'a>(before: &'a [Enum], after: &'a [Enum]) -> Vec<(&'a str, &'static str)> {
+    let shape = |e: &'a Enum| (e.name.as_str(), (e.exported, &e.variants));
+    changes(before.iter().map(shape), after.iter().map(shape))
+}
+
+fn changes<'a, T: PartialEq + Copy>(
+    before: impl Iterator<Item = (&'a str, T)>,
+    after: impl Iterator<Item = (&'a str, T)>,
+) -> Vec<(&'a str, &'static str)> {
+    let mut pairs: BTreeMap<&str, (Option<T>, Option<T>)> = BTreeMap::new();
+    for (name, shape) in before {
+        pairs.insert(name, (Some(shape), None));
     }
-    for r in after {
-        pairs.entry(r.name.as_str()).or_default().1 = Some((r.exported, &r.fields));
+    for (name, shape) in after {
+        pairs.entry(name).or_insert((None, None)).1 = Some(shape);
     }
     pairs
         .into_iter()
@@ -148,7 +162,9 @@ fn review(a: &Snapshot, b: &Snapshot, only: Option<&str>, json: bool) -> bool {
     let mut functions = Vec::new();
     let has_records = !a.code.records.is_empty() || !b.code.records.is_empty();
     let records = record_changes(&a.code.records, &b.code.records);
-    let mut api_changed = !records.is_empty();
+    let has_enums = !a.code.enums.is_empty() || !b.code.enums.is_empty();
+    let enums = enum_changes(&a.code.enums, &b.code.enums);
+    let mut api_changed = !records.is_empty() || !enums.is_empty();
     for (name, (before, after)) in pairs {
         let signature =
             before.map(|f| (f.exported, &f.signature)) != after.map(|f| (f.exported, &f.signature));
@@ -217,16 +233,18 @@ fn review(a: &Snapshot, b: &Snapshot, only: Option<&str>, json: bool) -> bool {
         } else {
             format!(r#","code":"scope","message":{}"#, quoted(&scope()))
         };
-        let records = if has_records {
-            let changes = records
+        let list = |used: bool, key: &str, changes: &[(&str, &str)]| {
+            if !used {
+                return String::new();
+            }
+            let changes = changes
                 .iter()
                 .map(|(name, kind)| format!(r#"{{"name":{},"kind":"{kind}"}}"#, quoted(name)))
                 .collect::<Vec<_>>()
                 .join(",");
-            format!(r#","records":[{changes}]"#)
-        } else {
-            String::new()
+            format!(r#","{key}":[{changes}]"#)
         };
+        let records = list(has_records, "records", &records) + &list(has_enums, "enums", &enums);
         println!(
             r#"{{"ok":{ok},"schema":"blasto.diff.v1"{error},"only_body":{},"source_changed":{source_changed},"api_changed":{api_changed},"get_added":[{}],"get_removed":[{}],"tests_changed":{tests_changed},"tests_before":{tests_before},"tests_after":{tests_after},"doc_tests_changed":{doc_tests_changed},"doc_tests_before":{doc_tests_before},"doc_tests_after":{doc_tests_after},"functions":[{}]{records}}}"#,
             only.map_or_else(|| "null".into(), quoted),
@@ -238,6 +256,9 @@ fn review(a: &Snapshot, b: &Snapshot, only: Option<&str>, json: bool) -> bool {
         let status = |changed| if changed { "changed" } else { "unchanged" };
         for (name, kind) in records {
             println!("Record {name} {kind}");
+        }
+        for (name, kind) in enums {
+            println!("Enum {name} {kind}");
         }
         println!(
             "Source {}. API {}.",

@@ -41,7 +41,24 @@ pub(crate) fn after_literal(text: &str) -> Option<&str> {
     }
     let digits = text.strip_prefix('-').unwrap_or(text);
     let tail = digits.trim_start_matches(|c: char| c.is_ascii_digit());
-    (digits.len() != tail.len()).then_some(tail)
+    if digits.len() == tail.len() {
+        return None;
+    }
+    // A float adds a fraction, an exponent or both. The parser checked them.
+    let number =
+        |text: &'_ str| text.len() - text.trim_start_matches(|c: char| c.is_ascii_digit()).len();
+    let mut end = 0;
+    if tail.starts_with('.') && number(&tail[1..]) > 0 {
+        end = 1 + number(&tail[1..]);
+    }
+    if let Some(exponent) = tail[end..].strip_prefix(['e', 'E']) {
+        let sign = usize::from(exponent.starts_with(['-', '+']));
+        let count = number(&exponent[sign..]);
+        if count > 0 {
+            end += 1 + sign + count;
+        }
+    }
+    Some(&tail[end..])
 }
 
 pub(crate) fn direct_call(expr: &str, name: &str) -> bool {
@@ -247,6 +264,24 @@ pub fn execute(opt: &Options) -> Result<ExitCode, Failure> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn float_answers_are_literals_but_calls_are_not() {
+        for text in ["1.5", "-0.25", "1e3", "2.5E-3", "7", "\"a\"", "true"] {
+            assert_eq!(after_literal(text), Some(""), "{text}");
+        }
+        for (text, rest) in [
+            ("1.", "."),
+            ("1.x", ".x"),
+            ("1.5e", "e"),
+            ("1.5.toString()", ".toString()"),
+        ] {
+            assert_eq!(after_literal(text), Some(rest), "{text}");
+        }
+        for text in ["price()", "-x", ".5"] {
+            assert_eq!(after_literal(text), None, "{text}");
+        }
+    }
 
     #[test]
     fn only_a_single_final_hole_is_editable() {

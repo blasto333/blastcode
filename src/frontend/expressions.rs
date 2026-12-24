@@ -1,3 +1,4 @@
+use super::collections::is_collection_method;
 use super::*;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -123,8 +124,9 @@ impl<'a> Parser<'a> {
             }
             let right = self.product(depth, None)?;
             self.has_addition |= add;
-            if add && self.owned && !self.numeric_only {
-                result = format!("blasto_add({result}, {right})");
+            if self.owned && !self.numeric_only && (add || self.uses.float) {
+                let function = if add { "add" } else { "minus" };
+                result = format!("blasto_{function}({result}, {right})");
             } else {
                 result.push_str(if add { " + " } else { " - " });
                 result.push_str(&right);
@@ -155,10 +157,17 @@ impl<'a> Parser<'a> {
             let operator = self.offset();
             self.rest = &self.rest[1..];
             self.skip();
-            result.push(' ');
-            result.push(op);
-            result.push(' ');
-            result.push_str(&self.atom(depth, None)?);
+            let right = self.atom(depth, None)?;
+            result = if self.uses.float && self.owned {
+                let function = match op {
+                    '*' => "times",
+                    '/' => "divide",
+                    _ => "remainder",
+                };
+                format!("blasto_{function}({result}, {right})")
+            } else {
+                format!("{result} {op} {right}")
+            };
             result = self.mark_operator(operator, result);
         }
         Ok(result)
@@ -212,8 +221,18 @@ impl<'a> Parser<'a> {
     ) -> Parsed<String> {
         self.term(depth)?;
         let receiver_start = self.offset();
-        let std_call = self.at_std_call();
-        let mut value = if guard == Some(Guard::Lookup) {
+        let std_call = self.at_std_call() || self.at_bytes_call();
+        let mut value = if self.mode != Mode::Replacement && self.starts_float_conversion() {
+            self.ident()?;
+            let converted = self.float_conversion(depth + 1)?;
+            if guard == Some(Guard::Lookup) && self.rest.starts_with(')') {
+                return Ok(converted);
+            }
+            if self.rest.starts_with("??") {
+                return self.fallback(converted, depth, fallback);
+            }
+            self.require_float(receiver_start, &converted)
+        } else if guard == Some(Guard::Lookup) {
             if self.at_word("JSON.parse") {
                 return self.error(
                     "give JSON.parse an interface or array type, as in `if (const ticket: Ticket = JSON.parse(saved))`",
@@ -253,6 +272,7 @@ impl<'a> Parser<'a> {
                 self.list_ops = true;
                 let index = self.expression(depth + 1)?;
                 self.expect("]")?;
+                value = self.item_view(value);
                 if guard == Some(Guard::Lookup) && self.rest.starts_with(')') {
                     return Ok(format!("blasto_try_at({value}, {index})"));
                 }
@@ -330,7 +350,7 @@ impl<'a> Parser<'a> {
                                 if self.mode == Mode::Documentation {
                                     self.calls.insert(calls, path.to_owned());
                                 }
-                                value = self.helper_call(path, args);
+                                value = self.helper_call(path, "", args);
                                 continue;
                             }
                             self.rest = start;
@@ -345,6 +365,7 @@ impl<'a> Parser<'a> {
                                 .error_with_hint("`.at()` needs one position", Hint::ListAt);
                         };
                         self.list_ops = true;
+                        value = self.item_view(value);
                         let read = format!("blasto_list_at({value}, {index})");
                         if guarded {
                             return Ok(read);
@@ -369,6 +390,15 @@ impl<'a> Parser<'a> {
                         } else {
                             format!(r#"{read}.expect("{message}")"#)
                         };
+                    } else if is_collection_method(property)
+                        && (self.signatures.is_none() || self.uses.collections)
+                    {
+                        let call =
+                            self.collection_method(value, property, start, depth, fallback, guard)?;
+                        match call {
+                            Ok(read) => value = read,
+                            Err(finished) => return Ok(finished),
+                        }
                     } else {
                         value = self.method(value, property, depth + 1, start)?;
                         if matches!(property, "map" | "parallelMap" | "filter" | "split") {
@@ -382,6 +412,8 @@ impl<'a> Parser<'a> {
                 } else if property == "length" {
                     self.needs_text = true;
                     value = format!("({value}).blasto_length()");
+                } else if property == "size" && self.uses.collections {
+                    value = format!("({value}).blasto_size()");
                 } else {
                     value = format!("Clone::clone(&({value}).field_{property})");
                 }
@@ -392,7 +424,7 @@ impl<'a> Parser<'a> {
                 self.error("finish the guarded array read with `.split(separator)`")
             }
             Some(Guard::Lookup) => self.error(
-                "use an index, .at(), .charAt(), .find(), .findLast() or an integer conversion in this guard",
+                "use an index, .at(), .charAt(), .find(), .findLast(), .get() or a number conversion in this guard",
             ),
             None => Ok(value),
         }
@@ -401,7 +433,12 @@ impl<'a> Parser<'a> {
     // Only the first operand of a comparison may start a fallback. A
     // top-level test still owns its === separator. Unparenthesized && / ||
     // cannot be mixed with ??, and a ternary selects on the whole result.
-    fn fallback(&mut self, read: String, depth: usize, equality: Option<bool>) -> Parsed<String> {
+    pub(super) fn fallback(
+        &mut self,
+        read: String,
+        depth: usize,
+        equality: Option<bool>,
+    ) -> Parsed<String> {
         let Some(allow_equality) = equality else {
             return self.error("put the read and fallback in parentheses, as in `(items[i] ?? 0)`");
         };
@@ -497,6 +534,11 @@ impl<'a> Parser<'a> {
             if Self::decimal_literal_end(&value).is_some() {
                 return Ok(value);
             }
+            let value = if self.uses.float && self.owned {
+                format!("blasto_negate({})", &value[2..])
+            } else {
+                value
+            };
             return Ok(self.mark_operator(start, value));
         }
         if self.mode != Mode::Replacement && self.take("!") {
@@ -521,6 +563,11 @@ impl<'a> Parser<'a> {
             });
         }
         if self.rest.starts_with(|c: char| c.is_ascii_digit()) {
+            if self.mode != Mode::Replacement {
+                if let Some(value) = self.float_literal()? {
+                    return Ok(value);
+                }
+            }
             return Ok(self.consume_while(|c| c.is_ascii_digit()).to_owned());
         }
         if self.rest.starts_with('?') {
@@ -543,8 +590,30 @@ impl<'a> Parser<'a> {
         if self.at_rust_block() {
             return self.rust_value();
         }
+        if self.mode != Mode::Replacement {
+            if self.at_new_collection() {
+                return self.new_collection(depth);
+            }
+            if self.at_match() {
+                return self.match_expression(depth);
+            }
+        }
         let start = self.rest;
         let name = self.ident()?;
+        if self.mode != Mode::Replacement {
+            if self.at_float_conversion(name) {
+                let converted = self.float_conversion(depth + 1)?;
+                return Ok(self.require_float(self.source.len() - start.len(), &converted));
+            }
+            if let Some(choice) = self
+                .known_enum(name)
+                .filter(|_| !self.bindings.contains(&name))
+            {
+                if let Some(value) = self.variant_value(choice, start, depth)? {
+                    return Ok(value);
+                }
+            }
+        }
         if let Some(ty) = conversion(name) {
             let converted = self.integer_conversion(ty, depth + 1)?;
             return Ok(self.require_integer(self.source.len() - start.len(), ty, &converted));
@@ -558,6 +627,7 @@ impl<'a> Parser<'a> {
         }
         // A property or a familiar method is consumed by the postfix parser.
         // A dotted helper call remains a single symbol for docs and repair.
+        let mut types = String::new();
         let (name, builtin) = if self.rest.starts_with('.') && self.is_dotted_call() {
             let mut probe = self.look_ahead();
             probe.expect(".")?;
@@ -568,6 +638,12 @@ impl<'a> Parser<'a> {
                 && self.bindings.contains(&name)
                 && !(self.collect_edits && member == "length")
                 && (member != "parallelMap" || self.parallel_callback_start(probe))
+            {
+                return Ok(self.variable(name));
+            }
+            if is_collection_method(member)
+                && self.bindings.contains(&name)
+                && !self.helper_exists(&format!("{name}.{member}"))
             {
                 return Ok(self.variable(name));
             }
@@ -594,9 +670,17 @@ impl<'a> Parser<'a> {
                 return self.error("use a guarded array update only in an if condition");
             } else {
                 let full = self.qualified_helper(name)?;
+                types = self.call_types(full)?;
                 self.expect("(")?;
                 (full, None)
             }
+        } else if self.rest.starts_with('<')
+            && !self.bindings.contains(&name)
+            && self.at_type_arguments()
+        {
+            types = self.call_types(name)?;
+            self.expect("(")?;
+            (name, None)
         } else if self.take("(") {
             (name, None)
         } else {
@@ -645,26 +729,43 @@ impl<'a> Parser<'a> {
                     entry.inputs.len()
                 ));
             }
+            let implementation = match entry.name.strip_prefix("math.") {
+                Some(name @ ("abs" | "min" | "max" | "clamp")) if self.uses.float => {
+                    format!("number_{name}")
+                }
+                _ => entry.name.replace('.', "_"),
+            };
             let call = format!(
-                "blasto_{}({})",
-                entry.name.replace('.', "_"),
+                "blasto_{implementation}({})",
                 args.into_iter()
                     .map(|(arg, _)| arg)
                     .collect::<Vec<_>>()
                     .join(", ")
             );
-            if matches!(entry.name, "math.abs" | "math.clamp") {
+            if let Some(member) = entry.name.strip_prefix("bytes.") {
+                let member = entry
+                    .public_name()
+                    .split_once('.')
+                    .map_or(member, |(_, m)| m);
+                return Ok(self.bytes_call(member, call, self.source.len() - start.len()));
+            }
+            self.uses.float |= matches!(
+                entry.name,
+                "math.floor" | "math.ceil" | "math.round" | "math.trunc" | "math.sqrt"
+            );
+            self.needs_text |= self.uses.float;
+            if matches!(entry.name, "math.abs" | "math.clamp" | "math.sqrt") {
                 return Ok(self.mark_operator(self.source.len() - start.len(), call));
             }
             return Ok(call);
         }
-        Ok(self.helper_call(name, args))
+        Ok(self.helper_call(name, &types, args))
     }
 
     // A local and a dotted helper can share the same name. Resolve record
     // borrowing only after the closing parenthesis distinguishes a helper
     // call from a guarded list read.
-    fn helper_call(&self, name: &str, args: Vec<(String, &str)>) -> String {
+    fn helper_call(&self, name: &str, types: &str, args: Vec<(String, &str)>) -> String {
         let signature = self.signatures.and_then(|all| all.get(name));
         let args = args
             .into_iter()
@@ -677,7 +778,7 @@ impl<'a> Parser<'a> {
                 }
             })
             .collect::<Vec<_>>();
-        format!("{}({})", rust_helper(name), args.join(", "))
+        format!("{}{types}({})", rust_helper(name), args.join(", "))
     }
 
     pub(super) fn call_arguments(&mut self, depth: usize) -> Parsed<Vec<(String, &'a str)>> {
@@ -1006,7 +1107,7 @@ impl<'a> Parser<'a> {
             }
             names.push(name);
             let annotation = if parens && self.take(":") {
-                format!(": {}", rust_type(self.ty(true)?, true))
+                format!(": {}", rust_type(&self.ty(Place::Item)?, true))
             } else {
                 String::new()
             };
@@ -1043,6 +1144,7 @@ impl<'a> Parser<'a> {
         };
         // Charge the same budget used by for...of. Build bounded outputs via
         // BlastoList, and pass shared slices to subsequent operations.
+        let receiver = self.item_view(receiver);
         let items = format!("blasto_items({receiver})");
         let result = match method {
             "some" => format!("{items}.cloned().any({callback})"),

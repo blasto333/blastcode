@@ -211,6 +211,12 @@ Create a project or connect one existing repository and environment at a time. S
 
 Keep the [native and WASI cases](verification/syntax/v2.json) aligned, including empty lists, zero, false, early matches and rejected calls. On fresh model tasks, measure how often a program gives the intended answer separately from how often it compiles.
 
+## Source preview after 0.6.0
+
+[Language and type foundations](docs/language/types.md) add `float`, `bytes`, `Map`, `Set`, `enum` with a checked `match`, and type parameters on helpers and interfaces. They become plain safe Rust with no new packages. A float is never infinite or `NaN`. Maps and sets are sorted, so every target prints the same answer.
+
+Next, let interfaces hold lists and other interfaces, then return lists from helpers. Decide whether maps can be read from JSON. Extend repair tools to these files only after each rewrite has its own checks.
+
 ## What works in Blasto 0.5.0
 
 [Build from this checkout](#11-installation-and-package-manager-rollout) with `cargo build --release --locked`. Use `target/release/blasto` wherever an example says `blasto`. For an installed CLI, use [Blasto 0.5.0](README.md#get-blasto). See [the language guide](docs/language/), [package status](README.md#get-blasto) and [decisions to review](REVIEW.md).

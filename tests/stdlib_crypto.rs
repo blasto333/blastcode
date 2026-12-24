@@ -7,7 +7,8 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 const CAFE: &str = r#"import {
     sha256, sha512, hmacSha256, verifyHmacSha256, encrypt, decrypt, hashPassword, verifyPassword,
-    randomBytes, randomUuid, base64Encode, base64Decode, hexEncode, hexDecode,
+    randomBytes, randomUuid, base64Encode, base64Decode, base64UrlEncode, base64UrlDecode,
+    hexEncode, hexDecode,
 } from "blasto:crypto";
 
 @GET("/ticket")
@@ -57,7 +58,9 @@ function others(note: string): string {
     const unpacked = base64Decode(note) ?? "g";
     const digits = hexEncode(note) ?? "h";
     const letters = hexDecode(note) ?? "i";
-    return short + long + code + opened + saved + packed + unpacked + digits + letters;
+    const link = base64UrlEncode(note) ?? "j";
+    const linked = base64UrlDecode(note) ?? "k";
+    return short + long + code + opened + saved + packed + unpacked + digits + letters + link + linked;
 }
 
 test(ticket() === "no ticket");
@@ -67,7 +70,7 @@ test(login("", "abc") === "use a password of 1 to 1024 bytes");
 test(login("tea", "abc") === "use a password hash made by hashPassword");
 test(token(16) === "crypto calls are off in tests");
 test(token(0) === "ask for 1 to 1024 random bytes");
-test(others("Tea") === "abcdefghi");
+test(others("Tea") === "abcdefghijk");
 
 function main(): void {
     console.log(sha256("Tea"));
@@ -151,6 +154,8 @@ fn generated_code_uses_the_crates_and_reads_keys_when_it_runs() {
         "argon2::Argon2::default()",
         "rand::rngs::OsRng",
         "base64::engine::general_purpose::STANDARD",
+        "URL_SAFE_NO_PAD.encode(text)",
+        "URL_SAFE_NO_PAD.decode(text)",
         "hex::encode(",
         "uuid::Uuid::new_v4()",
         "std::env::var(key)",

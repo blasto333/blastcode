@@ -143,6 +143,7 @@ Your route is public. Do not return a decrypted note to every visitor.
 | `randomBytes(count)` | Random bytes as lowercase hex, two digits for each byte. |
 | `randomUuid()` | A random ID, version 4. |
 | `base64Encode(text)` and `base64Decode(encoded)` | Text to base64 and back. |
+| `base64UrlEncode(text)` and `base64UrlDecode(encoded)` | Text to web-safe base64 and back. **Source preview.** |
 | `hexEncode(text)` and `hexDecode(encoded)` | Text to lowercase hex and back. |
 
 `count` is a `u32`. Every other input is a string. Every function returns a `string`.
@@ -151,8 +152,8 @@ Your route is public. Do not return a decrypted note to every visitor.
 
 - Text can hold up to 1 MiB. Encoded or encrypted text can hold up to 2 MiB.
 - A password can hold 1 to 1024 bytes. `randomBytes` makes 1 to 1024 bytes.
-- `decrypt`, `base64Decode` and `hexDecode` return text. They fail if the bytes are not UTF-8 text.
-- Base64 uses the standard alphabet with `+`, `/` and `=` at the end. The web-safe kind with `-` and `_` does not work.
+- `decrypt`, `base64Decode`, `base64UrlDecode` and `hexDecode` return text. They fail if the bytes are not UTF-8 text.
+- `base64Encode` and `base64Decode` use the standard alphabet with `+`, `/` and `=` at the end. `base64UrlEncode` and `base64UrlDecode` use `-` and `_` without `=`, so the result fits in a link or a file name. Each decoder accepts only its own kind.
 - `encrypt` uses AES-256-GCM. The result is base64 of a new random 12-byte nonce, then the encrypted text, then a 16-byte tag. Change the key before you lock 4 billion texts with it.
 - To change a key, open each text with the old one and lock it with the new one. Keep the old key until you finish.
 

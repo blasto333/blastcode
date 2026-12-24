@@ -3,7 +3,7 @@ const BLASTO_CRYPTO_FAILED: &str = "the crypto call failed";
 const BLASTO_CRYPTO_UNREADABLE: &str = "the encrypted text was changed or the key is different";
 
 fn blasto_crypto_transport(request: BlastoCryptoRequest) -> Result<String, String> {
-    use base64::engine::general_purpose::STANDARD;
+    use base64::engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD};
     use base64::Engine;
     use hmac::Mac;
     use sha2::Digest;
@@ -36,6 +36,11 @@ fn blasto_crypto_transport(request: BlastoCryptoRequest) -> Result<String, Strin
         "base64Decode" => {
             let bytes = STANDARD.decode(text);
             blasto_crypto_text(bytes.map_err(|_| "the text is not valid base64")?)
+        }
+        "base64UrlEncode" => Ok(URL_SAFE_NO_PAD.encode(text)),
+        "base64UrlDecode" => {
+            let bytes = URL_SAFE_NO_PAD.decode(text);
+            blasto_crypto_text(bytes.map_err(|_| "the text is not valid base64url")?)
         }
         "hexEncode" => Ok(hex::encode(text)),
         "hexDecode" => {

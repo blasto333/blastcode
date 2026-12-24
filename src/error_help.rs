@@ -14,6 +14,8 @@ pub enum Hint {
     Length,
     Slice,
     MissingMatch,
+    MissingValue,
+    FloatType,
     OptionalMatch,
     OptionalIndex,
     ListAt,
@@ -71,6 +73,8 @@ impl Hint {
         } else if message.starts_with("error[E0308]: mismatched types:") {
             if restored.contains("expected `boolean`") {
                 Self::BooleanType
+            } else if restored.contains("expected `float`, found integer") {
+                Self::FloatType
             } else if restored.contains("`string`") {
                 Self::TextType
             } else {
@@ -94,6 +98,8 @@ impl Hint {
             Self::Slice => ("slice-positions", "For lists, use two `u32` positions starting at zero. `items.slice(0, 2)` copies up to two items. Only text slices accept negative `i64` positions."),
             Self::MissingImport => ("missing-import", "Check the public names in the other file. Add a named import for the helper or interface you need. Keep private code private."),
             Self::MissingMatch => ("missing-match", "Use an if binding with an else branch, or choose a fallback with `??` when the array has no match."),
+            Self::MissingValue => ("missing-value", "Choose a fallback, as in `counts.get(name) ?? 0`, or use an if binding with an else branch."),
+            Self::FloatType => ("type-mismatch", "Write a decimal point for a float, as in `2.0`. Convert an integer value with `float(count)`."),
             Self::OptionalMatch => ("missing-match", "Bind the match with `if (const item = ...)`. Use `item` inside that block and handle a missing match in `else`."),
             Self::ListAt => ("missing-item", "Give `.at()` one `i64` position. Use `items.at(-1) ?? fallback` or `if (const item = items.at(-1))` with an `else` branch."),
             Self::OptionalIndex => ("missing-item", "Check the position with `if (const item = items[i])`. Use `item` inside that block and handle a missing item in `else`."),

@@ -809,7 +809,7 @@ Tea
 
 ### Record limits
 
-Start each record type name with `A` through `Z`. Give it a different name from any helper. A program can declare up to 32 record types, each with 1 to 16 read-only fields. Each field holds an integer, a string or a boolean. Records cannot contain other records. Use `let` if you need to replace the whole object. A previous copy keeps its original values.
+Start each record type name with `A` through `Z`. Give it a different name from any helper. A program can declare up to 32 record types, each with 1 to 16 read-only fields. Each field holds an integer, a string or a boolean. In the source preview, a field can also hold a float, bytes, an enum or a [type parameter](types.md#write-one-helper-for-many-types). Records cannot contain other records. Use `let` if you need to replace the whole object. A previous copy keeps its original values.
 
 For `suggest-tests`, choose a helper that takes individual values and returns one. You can write tests for record helpers directly, as in `test(price(tea()) === 4);`. Automatic repair is unavailable in files that declare records.
 
@@ -1083,6 +1083,10 @@ A command can pass text to your program through standard input. In `function mai
 - Redirect a file or pipe text in. A terminal, invalid UTF-8, read error or more than 1 MiB of input stops the command before the body runs. No file path goes to Blasto through `@stdin`.
 - Keep files that read standard input out of automatic expression repair.
 
+## More kinds of values
+
+**Source preview.** Newer builds also have [numbers with a fraction](types.md#use-numbers-with-a-fraction), [maps and sets](types.md#count-by-name-with-a-map), [enums with `match`](types.md#handle-every-case-with-an-enum), [type parameters](types.md#write-one-helper-for-many-types) and [bytes](types.md#work-with-bytes). Published packages up to 0.6.0 do not have them.
+
 ## Integers and evaluation
 
 Pack seven apples into bags of three. Division gives the number of full bags. The remainder gives the apples left over.
@@ -1102,7 +1106,7 @@ function main(): void {
 
 Use `u8`, `u16`, `u32` or `u64` for nonnegative numbers. Use `i8`, `i16`, `i32` or `i64` when negative values are possible. The number in the type is its width in bits. For example, `u8` holds 0 through 255 and `i8` holds −128 through 127.
 
-Write decimal digits without separators, suffixes or base prefixes. The surrounding expression, parameter or result can determine a number's type. Otherwise it defaults to `i32`. Arithmetic needs matching types.
+Write decimal digits without separators, suffixes or base prefixes. In the source preview, a decimal point or an exponent makes [a float](types.md#use-numbers-with-a-fraction). The surrounding expression, parameter or result can determine a number's type. Otherwise it defaults to `i32`. Arithmetic needs matching types.
 
 Use parentheses to group calculations. Unary minus comes first, then `*`, `/` and `%`, then `+` and `-`. Operators at the same level group left to right. Arguments and operands evaluate left to right. Division truncates toward zero. A nonzero remainder has the sign of the first number.
 
@@ -1720,7 +1724,7 @@ function main(): void {
 [4,3,2]
 ```
 
-`JSON.stringify` accepts strings, integers and booleans. It can also encode fixed and growable lists of those values. It writes compact JSON. Slashes and non-ASCII letters use escapes, matching the default PHP encoder on the [supported inputs](https://blasto.dev/docs/migration.md). Floating point numbers and custom encoding options are unavailable.
+`JSON.stringify` accepts strings, integers and booleans. It can also encode fixed and growable lists of those values. It writes compact JSON. Slashes and non-ASCII letters use escapes, matching the default PHP encoder on the [supported inputs](https://blasto.dev/docs/migration.md). In the source preview it can also write [floats, bytes, enums, maps and sets](types.md). Custom encoding options are unavailable.
 
 You can also send a record or a list of records. The fields appear in the order you declared them. Here, `name` still comes first in the JSON even though we filled in the price first.
 
@@ -1950,19 +1954,28 @@ library_path = ? "blasto:http", "blasto:sql", "blasto:mongodb", "blasto:redis", 
 rust_path = ? double-quoted rust:crate, rust:crate@version, either one with ?features=a,b or rust:dylib:library ?
 rust_code = ? safe Rust with balanced braces, not counting braces in Rust strings, characters and comments ?
 rust_block = "rust" "{" rust_code "}"
-entry   = { interface | helper | test | rust_block [ ";" ] } main { interface | helper | test | rust_block [ ";" ] }
-library = { rust_block [ ";" ] } (interface | calculation) { interface | calculation | rust_block [ ";" ] }
+entry   = { interface | enum | helper | test | rust_block [ ";" ] } main { interface | enum | helper | test | rust_block [ ";" ] }
+library = { rust_block [ ";" ] } (interface | enum | calculation) { interface | enum | calculation | rust_block [ ";" ] }
 name    = (letter | "_") { letter | digit | "_" }
 letter  = uppercase | ? ASCII lowercase letter ?
 uppercase = ? ASCII uppercase letter ?
 digit   = ? ASCII decimal digit ?
 decimal = digit { digit }
+float   = decimal "." decimal [ exponent ] | decimal exponent
+exponent = ("e" | "E") [ "-" | "+" ] decimal
 string  = ? single or double quoted string ?
 template = ? backtick string with optional interpolation ?
-interface = [ "export" ] "interface" interface_name "{" field_type { separator field_type } [ separator ] "}"
+interface = [ "export" ] "interface" interface_name [ type_params ] "{" field_type { separator field_type } [ separator ] "}"
 separator = ";" | ","
 interface_name = uppercase { letter | digit | "_" }
-field_type = name ":" scalar
+field_type = name ":" (scalar | "bytes" | enum_name | type_param)
+enum    = [ "export" ] "enum" enum_name "{" variant { "," variant } [ "," ] "}"
+enum_name = interface_name
+variant = interface_name [ "(" payload { "," payload } [ "," ] ")" ]
+payload = name ":" item
+type_params = "<" type_param { "," type_param } ">"
+type_param = interface_name
+type_args = "<" item { "," item } ">"
 field   = name [ ":" expr ]
 object  = "{" field { "," field } [ "," ] "}"
 main    = "function" "main" "(" [ input { "," input } ] ")" ":" "void" block
@@ -1972,21 +1985,23 @@ limits  = lower [ "&&" upper ] | upper [ "&&" lower ]
 lower   = name ">=" decimal
 upper   = name "<=" decimal
 helper  = [ route ] calculation | signature ":" "void" block
-calculation = [ "export" ] signature ":" item block
-signature = "function" helper_name "(" [ param { "," param } ] ")"
+calculation = [ "export" ] signature ":" (item | collection) block
+signature = "function" helper_name [ type_params ] "(" [ param { "," param } ] ")"
 helper_name = name [ "." name ]
-param   = name ":" item [ "[" "]" ]
-item    = scalar | interface_name
-scalar  = integer_type | "string" | "boolean"
+param   = name ":" (item [ "[" "]" ] | collection)
+item    = scalar | "bytes" | interface_name [ type_args ] | enum_name | type_param
+collection = "Map" "<" key "," item ">" | "Set" "<" key ">"
+key     = integer_type | "string" | "boolean" | type_param
+scalar  = integer_type | "string" | "boolean" | "float" | "f64"
 integer_type = "u8" | "u16" | "u32" | "u64" | "i8" | "i16" | "i32" | "i64"
 conversion = integer_type | "checked_u8" | "checked_u16" | "checked_u32" | "checked_u64"
-           | "checked_i8" | "checked_i16" | "checked_i32" | "checked_i64"
+           | "checked_i8" | "checked_i16" | "checked_i32" | "checked_i64" | "float" | "f64"
 block   = "{" { statement } "}"
 statement = binding ";" | action | rust_block [ ";" ]
 action  = (assign | call | print | fail | "break" | "continue" | "return" [ expr ]) ";"
-        | branch | loop
+        | branch | loop | match_steps
 body    = block | action | rust_block [ ";" ]
-binding = declaration name [ ":" item [ "[" "]" ] ] "=" expr | json_guard
+binding = declaration name [ ":" (item [ "[" "]" ] | collection) ] "=" expr | json_guard
 declaration = "const" | "let"
 assign  = update | name "[" expr "]" "=" expr
 update  = name ("=" | "+=" | "-=" | "*=" | "/=" | "%=") expr
@@ -1995,14 +2010,21 @@ step    = "++" | "--"
 branch  = "if" "(" expr ")" body [ "else" body ]
         | "if" "(" guard ")" body "else" body
         | "if" "(" json_guard ")" body "else" limit_name block
+        | "if" "(" declaration name [ ":" item ] "=" bytes_call ")" body "else" limit_name block
 json_guard = declaration name ":" (interface_name | item "[" "]") "=" "JSON.parse" "(" expr ")"
 limit_name = "(" "const" name ")"
 guard   = declaration name "=" (lookup | conversion "(" expr ")")
         | declaration name ":" "string" "[" "]" "=" chain "." "split" "(" expr [ "," ] ")"
+        | declaration name [ ":" item ] "=" bytes_call
         | json_guard
         | name "." ("tryPush" | "trySet" | "tryRemove") args
 loop    = "for" "(" (declaration name "of" expr | counted) ")" body
+        | "for" "(" declaration "[" name "," name "]" "of" expr ")" body
         | "while" "(" expr ")" body
+match_steps = "match" "(" expr ")" "{" pattern "=>" block { [ "," ] pattern "=>" block } [ "," ] "}"
+match_value = "match" "(" expr ")" "{" pattern "=>" expr { "," pattern "=>" expr } [ "," ] "}"
+pattern = "_" | choice { "|" choice }
+choice  = enum_name "." interface_name [ "(" name { "," name } [ "," ] ")" ] | [ "-" ] decimal | string | "true" | "false"
 counted = "let" name [ ":" integer_type ] "=" expr ";" expr ";" update
 fail    = "fail" "(" string ")"
 print   = "console.log" "(" expr { "," expr } ")"
@@ -2015,7 +2037,8 @@ side_cmp = sum [ other sum ]
 expr    = condition [ "?" expr ":" expr ]
 condition = and { "||" and } | fallback
 fallback = lookup "??" compare
-lookup  = chain ("[" expr "]" | "." "charAt" "(" expr ")" | "." "at" "(" expr [ "," ] ")" | "." ("find" | "findLast") "(" callback [ "," ] ")")
+lookup  = chain ("[" expr "]" | "." "charAt" "(" expr ")" | "." "at" "(" expr [ "," ] ")" | "." ("find" | "findLast") "(" callback [ "," ] ")" | "." "get" "(" expr [ "," ] ")") | ("float" | "f64") "(" expr ")" | bytes_call
+bytes_call = "Bytes" "." ("toString" | "fromHex" | "fromBase64" | "fromBase64Url") args
 and     = compare { "&&" compare }
 compare = sum [ ("===" | other) sum ]
 other   = "!==" | "<=" | ">=" | "<" | ">"
@@ -2036,16 +2059,17 @@ arrow   = (name | "(" arrow_item ")") "=>" arrow_body
 arrow_item = name [ ":" item ]
 arrow_body = expr | "{" "return" expr [ ";" ] "}"
 list    = "[" [ expr { "," expr } [ "," ] ] "]"
-call    = helper_name args
-primary = decimal | string | template | "true" | "false" | name | list | "(" expr ")"
-        | object | call | conversion "(" expr ")"
+call    = helper_name [ type_args ] args
+new     = "new" ("Map" [ "<" key "," item ">" ] "(" ")" | "Set" [ "<" key ">" ] "(" [ expr ] ")")
+primary = decimal | float | string | template | "true" | "false" | name | list | "(" expr ")"
+        | object | call | conversion "(" expr ")" | new | match_value | enum_name "." interface_name [ args ]
         | rust_block | "rust" "(" item ")" "{" rust_code "}"
 ```
 
-The compiler also checks types, scope and limits. A name in a test range must be the range variable. Only the entry file has a `main`. Use a typed list binding for `.split()`. Give `JSON.parse` a list type or, in the source preview after 0.5.0, an interface for one object. A guarded read or update needs a final `else`. Use `??` immediately after an index, `.at()`, `.charAt()`, `.find()` or `.findLast()`. The grammar includes the source previews `at` and `slice` on lists, `some`, `every`, `find`, `findLast`, `toString`, `import`, `export` and lower limits on GET inputs. A counted loop updates its own counter. Route names and response fields need double quotes.
+The compiler also checks types, scope and limits. A name in a test range must be the range variable. Only the entry file has a `main`. Use a typed list binding for `.split()`. Give `JSON.parse` a list type or, in the source preview after 0.5.0, an interface for one object. A guarded read or update needs a final `else`. Use `??` immediately after an index, `.at()`, `.charAt()`, `.find()` or `.findLast()`. The grammar includes the source previews in [more kinds of values](types.md), and `at` and `slice` on lists, `some`, `every`, `find`, `findLast`, `toString`, `import`, `export` and lower limits on GET inputs. A counted loop updates its own counter. Route names and response fields need double quotes.
 
 ## Diagnostics and limits
 
 Read the exit status and JSON from `check`. Success returns `{"ok":true}`. For errors, `line` and `column` start at one. An unknown location is `null`. The [compiler error guide](https://blasto.dev/docs/#reading-json) explains how to read locations and suggested edits.
 
-The parser limits each expression to 256 atoms and 64 nesting levels. Split complex expressions with `const`. Use checked conversions for numbers and `console.log` for output. The argument to `html.template` must be a string literal. Only this function fills in placeholders. Only the [generation command](https://blasto.dev/docs/generation.md) accepts a missing `?body` expression. This subset has no floats. Only a Rust block can use them.
+The parser limits each expression to 256 atoms and 64 nesting levels. Split complex expressions with `const`. Use checked conversions for numbers and `console.log` for output. The argument to `html.template` must be a string literal. Only this function fills in placeholders. Only the [generation command](https://blasto.dev/docs/generation.md) accepts a missing `?body` expression. Floats need a [source build after 0.6.0](types.md#use-numbers-with-a-fraction).

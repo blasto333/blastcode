@@ -85,6 +85,20 @@ fn blasto_crypto_base64_decode(
     blasto_crypto_send("base64Decode", text, options)
 }
 
+fn blasto_crypto_base64_url_encode(
+    text: String,
+    options: BlastoCryptoOptions,
+) -> Result<String, String> {
+    blasto_crypto_send("base64UrlEncode", text, options)
+}
+
+fn blasto_crypto_base64_url_decode(
+    text: String,
+    options: BlastoCryptoOptions,
+) -> Result<String, String> {
+    blasto_crypto_send("base64UrlDecode", text, options)
+}
+
 fn blasto_crypto_hex_encode(text: String, options: BlastoCryptoOptions) -> Result<String, String> {
     blasto_crypto_send("hexEncode", text, options)
 }
@@ -118,7 +132,10 @@ fn blasto_crypto_prepare(
     options: BlastoCryptoOptions,
 ) -> Result<BlastoCryptoRequest, String> {
     // Encoded text is longer than the text inside it.
-    let encoded = matches!(action, "decrypt" | "base64Decode" | "hexDecode");
+    let encoded = matches!(
+        action,
+        "decrypt" | "base64Decode" | "base64UrlDecode" | "hexDecode"
+    );
     if encoded && text.len() > 2 * BLASTO_CRYPTO_LIMIT {
         return Err("the encoded text exceeds 2 MiB".into());
     }

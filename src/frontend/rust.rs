@@ -1,8 +1,12 @@
 //! Rust written inside a Blasto file, and calls to imported Rust crates. The
 //! scanner only finds where a block ends. rustc checks everything inside it.
-use super::{ident_char, rust_type, Diagnostic, Hint, Import, Mode, Parsed, Parser, Translation};
+use super::types::{self, is_collection};
+use super::{
+    ident_char, rust_type, Diagnostic, Hint, Import, Mode, Parsed, Parser, Place, Translation,
+};
 use crate::interop::{self, Crate};
 use crate::modules::Unit;
+use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
 
 const OPEN_BLOCK: &str = "this Rust block has no closing `}`";
@@ -13,7 +17,7 @@ const UNSAFE: &str =
 const NO_VALUE: &str = "a Rust block with a type gives a value. Use it in an expression, as in `const n = rust(u32) { 1 + 1 };`";
 
 pub(super) struct RustBlock<'a> {
-    ty: Option<&'a str>,
+    ty: Option<Cow<'a, str>>,
     text: &'a str,
     /// Source line and text. The first line keeps its original column.
     lines: Vec<(usize, String)>,
@@ -130,6 +134,9 @@ impl<'a> Parser<'a> {
         if probe.take("(") {
             // The real parse explains a missing or unsupported type.
             let _ = probe.ident();
+            if let Some(rest) = types::skip_type_arguments(probe.rest) {
+                probe.rest = rest;
+            }
             if probe.take("[") {
                 probe.take("]");
             }
@@ -151,7 +158,14 @@ impl<'a> Parser<'a> {
         self.expect("rust")?;
         let mut ty = None;
         if self.take("(") {
-            ty = Some(self.ty(true)?);
+            let start = self.rest;
+            let written = self.ty(Place::Value)?;
+            if is_collection(&written) {
+                self.rest = start;
+                return self
+                    .error("a Rust block cannot give a Map or a Set. Return text or an interface");
+            }
+            ty = Some(written);
             if self.rest.starts_with('[') {
                 return self.error("a Rust block can give one value but not an array");
             }
@@ -209,7 +223,10 @@ impl<'a> Parser<'a> {
     pub(super) fn rust_value(&mut self) -> Parsed<String> {
         let block = self.rust_block()?;
         let code = self.rust_code(&block);
-        Ok(match block.ty {
+        Ok(match &block.ty {
+            Some(ty) if ty == "float" => {
+                format!("({{ let blasto_rust: f64 = {code}; blasto_finite(blasto_rust) }})")
+            }
             Some(ty) => {
                 let ty = rust_type(ty, true);
                 format!("({{ let blasto_rust: {ty} = {code}; blasto_rust }})")
@@ -490,7 +507,7 @@ test(twice(rust(u32) { 2 }) === 4);";
             ("rust { \"} }", 8, "no closing quote"),
             ("rust(u32) { 1 }", 1, "a Rust block with a type"),
             ("const n = rust(u8[]) { x };", 18, "not an array"),
-            ("const n = rust(float) { 1.0 };", 16, "unsupported type"),
+            ("const n = rust(double) { 1.0 };", 16, "unsupported type"),
             ("rust { \0 }", 8, "NUL"),
         ] {
             let source = format!("function main(): void {{\n{body}\n}}");

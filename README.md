@@ -201,6 +201,8 @@ The [lunch menu](examples/products.blasto) keeps each item’s name and price to
 
 **Source preview after 0.5.0.** [Clean up a guest list](examples/guest-names.blasto) with `guests.map(cleanName).filter(hasName)`. Run `target/release/blasto examples/guest-names.blasto` to see `Jo, Lee`. [Test each helper on its own](docs/language/syntax.md#reuse-a-helper-on-a-list).
 
+**Source preview after 0.6.0.** [Count votes, use fractions and handle every kind of order](docs/language/types.md) with maps, floats and enums. If you forget one kind of order, Blasto names it before the program runs. Use a [fresh source build](#install-from-source).
+
 ## Keep two totals separate
 
 In Blasto 0.6.0, [two books](examples/totals.blasto) cost $10 in the cart and $12 with delivery. `cart.total(2)` and `invoice.total(2)` make it clear which price you want. Run `target/release/blasto examples/totals.blasto` to see both answers. [How namespaces work](docs/language/syntax.md#group-helpers-with-namespaces).

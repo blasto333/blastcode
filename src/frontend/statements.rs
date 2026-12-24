@@ -1,6 +1,8 @@
 //! Statements lower directly to checked Rust. Only a function's final return
 //! expression is eligible for expression-level repairs.
+use super::collections::is_collection_method;
 use super::guards::Condition;
+use super::types::is_collection;
 use super::*;
 use std::collections::HashSet;
 
@@ -116,13 +118,16 @@ impl<'a> Parser<'a> {
                 // even when several interfaces have the same fields.
                 format!(" {}", self.object_literal(0, Some(block.result))?)
             } else {
-                format!(" {}", self.expression(0)?)
+                let value = self.expression(0)?;
+                format!(" {}", self.returned_value(block.result, value))
             };
             self.expect(";")?;
             output.emit(line, &format!("{indent}return{value};"));
             return Ok(true);
         } else if self.at_word("if") {
             return self.if_statement(output, block);
+        } else if self.at_match() {
+            return self.match_statement(output, block);
         } else if self.at_word("for") || self.at_word("while") {
             self.loop_statement(output, block, &indent)?;
         } else if self.at_word("break") || self.at_word("continue") {
@@ -170,7 +175,10 @@ impl<'a> Parser<'a> {
             let call_start = self.helper_refs.len();
             // A discarded list read still needs a missing-item diagnostic.
             // Let the same parser distinguish it from a dotted void helper.
-            let call = if callee.ends_with(".at") {
+            let read = callee
+                .rsplit_once('.')
+                .is_some_and(|(_, method)| method == "at" || is_collection_method(method));
+            let call = if read {
                 self.atom(0, None)?
             } else {
                 self.primary(0)?
@@ -195,7 +203,7 @@ impl<'a> Parser<'a> {
         Ok(false)
     }
 
-    fn helper_call_name(&self) -> Option<&'a str> {
+    pub(super) fn helper_call_name(&self) -> Option<&'a str> {
         let mut probe = self.look_ahead();
         let first = probe.name().ok()?;
         let name = if probe.rest.starts_with('.') {
@@ -225,14 +233,18 @@ impl<'a> Parser<'a> {
             return self.error(format!("duplicate declaration of `{name}` in this block"));
         }
         let ty = if self.take(":") {
-            Some(self.ty(true)?)
+            Some(self.ty(Place::Value)?)
         } else {
             None
         };
         let array = ty.is_some() && self.take("[");
         if array {
+            if ty.as_deref().is_some_and(is_collection) {
+                return self.error("an array cannot hold a Map or a Set");
+            }
             self.expect("]")?;
         }
+        let ty = ty.as_deref();
         self.expect("=")?;
         let modifier = if mutable { "mut " } else { "" };
         output.has_mutation |= mutable;
@@ -248,6 +260,7 @@ impl<'a> Parser<'a> {
                 Some(ty) => format!(": {}", rust_type(ty, self.owned)),
                 None => String::new(),
             };
+            let owns = self.owns_collection(ty);
             let value = if let Some(record) = ty.filter(|_| self.at_word("JSON.parse")) {
                 self.json_record(record, 0, false)?
             } else if self.take("{") {
@@ -255,6 +268,21 @@ impl<'a> Parser<'a> {
             } else {
                 self.initializer(0)?
             };
+            if owns {
+                // Const fixes the binding. Its contents can still change.
+                let value = match ty {
+                    Some(ty) => format!("blasto_owned::<{}, _>({value})", rust_type(ty, true)),
+                    None => value,
+                };
+                let borrow = if mutable { "" } else { "&mut " };
+                self.finish_binding(block)?;
+                self.bindings.push(name);
+                output.emit(
+                    line,
+                    &format!("{indent}let {modifier}v_{name} = {borrow}{value};"),
+                );
+                return Ok(());
+            }
             let value = if mutable {
                 // Mutable inferred arrays own their contents, so subsequent
                 // array reads must borrow them like explicit array bindings.
@@ -267,11 +295,16 @@ impl<'a> Parser<'a> {
             };
             format!("let {modifier}v_{name}{annotation} = {value};")
         };
+        self.finish_binding(block)?;
+        self.bindings.push(name);
+        output.emit(line, &format!("{indent}{binding}"));
+        Ok(())
+    }
+
+    fn finish_binding(&mut self, block: Block<'_>) -> Parsed<()> {
         if !(self.collect_edits && self.suggest_binding_separator(block.is_void())) {
             self.expect(";")?;
         }
-        self.bindings.push(name);
-        output.emit(line, &format!("{indent}{binding}"));
         Ok(())
     }
 
@@ -315,6 +348,17 @@ impl<'a> Parser<'a> {
                 let marker = self.operator_marker(operator).unwrap_or_default();
                 let rhs = self.expression(0)?;
                 format!("v_{name}.{marker}blasto_plus_assign({rhs});")
+            }
+            "-=" | "*=" | "/=" | "%=" if self.uses.float && self.owned => {
+                let method = match op {
+                    "-=" => "minus",
+                    "*=" => "times",
+                    "/=" => "divide",
+                    _ => "remainder",
+                };
+                let marker = self.operator_marker(operator).unwrap_or_default();
+                let rhs = self.expression(0)?;
+                format!("v_{name}.{marker}blasto_{method}_assign({rhs});")
             }
             "+=" | "-=" | "*=" | "/=" | "%=" => {
                 let update = format!("v_{name} {op} {}", self.expression(0)?);

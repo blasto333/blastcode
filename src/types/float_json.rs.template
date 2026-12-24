@@ -1,0 +1,6 @@
+impl BlastoJson for f64 {
+    fn append_json(&self, out: &mut String) {
+        use std::fmt::Write as _;
+        write!(out, "{self}").expect("writing to a String cannot fail");
+    }
+}

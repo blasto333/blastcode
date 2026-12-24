@@ -1,0 +1,6 @@
+impl BlastoDecode for Vec<u8> {
+    fn decode(r: &mut BlastoReader<'_>) -> BlastoDecoded<Self> {
+        let text = String::decode(r)?;
+        blasto_base64_decode(&text, BLASTO_BASE64, true).ok_or("expected base64 text")
+    }
+}

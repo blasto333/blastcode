@@ -1,0 +1,157 @@
+// Bytes are values, like strings. A reason never repeats the input.
+const BLASTO_BYTES_LIMIT: usize = 1024 * 1024;
+
+impl BlastoScalar for Vec<u8> {
+    fn text_bytes(&self) -> usize {
+        self.len()
+    }
+}
+
+impl BlastoAdd for Vec<u8> {
+    #[track_caller]
+    fn blasto_plus_assign(&mut self, rhs: Self) {
+        assert!(
+            self.len().saturating_add(rhs.len()) <= BLASTO_BYTES_LIMIT,
+            "bytes result exceeds 1 MiB"
+        );
+        self.extend(rhs);
+    }
+}
+
+// Read an array or bytes by position through the same shared view.
+trait BlastoView<T> {
+    fn blasto_view(&self) -> &[T];
+}
+
+impl<T> BlastoView<T> for [T] {
+    fn blasto_view(&self) -> &[T] {
+        self
+    }
+}
+
+#[track_caller]
+fn blasto_bytes_require<T>(result: Result<T, String>) -> T {
+    match result {
+        Ok(value) => value,
+        Err(reason) => panic!("{reason}"),
+    }
+}
+
+fn blasto_bytes_from(items: &[u8]) -> Vec<u8> {
+    items.to_vec()
+}
+
+fn blasto_bytes_from_string(text: String) -> Vec<u8> {
+    text.into_bytes()
+}
+
+fn blasto_bytes_to_string(bytes: Vec<u8>) -> Result<String, String> {
+    String::from_utf8(bytes).map_err(|_| "the bytes are not UTF-8 text".to_owned())
+}
+
+#[track_caller]
+fn blasto_bytes_check_text(len: usize) {
+    assert!(len <= BLASTO_BYTES_LIMIT, "text result exceeds 1 MiB");
+}
+
+#[track_caller]
+fn blasto_bytes_to_hex(bytes: Vec<u8>) -> String {
+    blasto_bytes_check_text(bytes.len().saturating_mul(2));
+    const DIGITS: &[u8; 16] = b"0123456789abcdef";
+    let digit = |n: u8| char::from(DIGITS[usize::from(n)]);
+    let mut text = String::with_capacity(bytes.len() * 2);
+    for byte in bytes {
+        text.push(digit(byte >> 4));
+        text.push(digit(byte & 15));
+    }
+    text
+}
+
+fn blasto_bytes_from_hex(text: String) -> Result<Vec<u8>, String> {
+    let digit = |byte: u8| char::from(byte).to_digit(16).map(|n| n as u8);
+    let pair = |pair: &[u8]| Some(digit(pair[0])? << 4 | digit(*pair.get(1)?)?);
+    let bytes: Option<Vec<u8>> = text.as_bytes().chunks(2).map(pair).collect();
+    bytes.ok_or_else(|| "the text is not valid hex".to_owned())
+}
+
+const BLASTO_BASE64: &[u8; 64] =
+    b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+const BLASTO_BASE64_URL: &[u8; 64] =
+    b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+
+fn blasto_base64_encode(bytes: &[u8], alphabet: &[u8; 64], padding: bool) -> String {
+    let mut text = String::with_capacity(bytes.len().div_ceil(3) * 4);
+    for chunk in bytes.chunks(3) {
+        let byte = |i: usize| u32::from(chunk.get(i).copied().unwrap_or(0));
+        let bits = byte(0) << 16 | byte(1) << 8 | byte(2);
+        for i in 0..4 {
+            if i <= chunk.len() {
+                let index = bits >> (18 - 6 * i) & 63;
+                text.push(char::from(alphabet[index as usize]));
+            } else if padding {
+                text.push('=');
+            }
+        }
+    }
+    text
+}
+
+// Accept exactly the text that the encoder writes for some bytes. Reject
+// spaces, missing or extra padding and leftover bits.
+fn blasto_base64_decode(text: &str, alphabet: &[u8; 64], padding: bool) -> Option<Vec<u8>> {
+    let digits = if padding {
+        if text.len() % 4 != 0 {
+            return None;
+        }
+        let digits = text.trim_end_matches('=');
+        if text.len() - digits.len() > 2 {
+            return None;
+        }
+        digits
+    } else {
+        text
+    };
+    let mut bytes = Vec::with_capacity(digits.len() / 4 * 3 + 2);
+    for chunk in digits.as_bytes().chunks(4) {
+        if chunk.len() == 1 {
+            return None;
+        }
+        let mut bits = 0u32;
+        for i in 0..4 {
+            let value = match chunk.get(i) {
+                Some(byte) => alphabet.iter().position(|other| other == byte)?,
+                None => 0,
+            };
+            bits = bits << 6 | value as u32;
+        }
+        let [_, all @ ..] = bits.to_be_bytes();
+        let (kept, left) = all.split_at(chunk.len() - 1);
+        if left.iter().any(|&byte| byte != 0) {
+            return None;
+        }
+        bytes.extend_from_slice(kept);
+    }
+    Some(bytes)
+}
+
+#[track_caller]
+fn blasto_bytes_to_base64(bytes: Vec<u8>) -> String {
+    blasto_bytes_check_text(bytes.len().div_ceil(3).saturating_mul(4));
+    blasto_base64_encode(&bytes, BLASTO_BASE64, true)
+}
+
+fn blasto_bytes_from_base64(text: String) -> Result<Vec<u8>, String> {
+    blasto_base64_decode(&text, BLASTO_BASE64, true)
+        .ok_or_else(|| "the text is not valid base64".to_owned())
+}
+
+#[track_caller]
+fn blasto_bytes_to_base64_url(bytes: Vec<u8>) -> String {
+    blasto_bytes_check_text(bytes.len().div_ceil(3).saturating_mul(4));
+    blasto_base64_encode(&bytes, BLASTO_BASE64_URL, false)
+}
+
+fn blasto_bytes_from_base64_url(text: String) -> Result<Vec<u8>, String> {
+    blasto_base64_decode(&text, BLASTO_BASE64_URL, false)
+        .ok_or_else(|| "the text is not valid base64url".to_owned())
+}

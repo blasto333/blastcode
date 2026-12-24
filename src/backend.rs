@@ -398,6 +398,24 @@ fn compiler_message(message: &str) -> String {
         if message.contains("`blasto_length`") {
             return "`.length` requires a string or an array".into();
         }
+        for (method, problem) in [
+            ("set", "`.set()` requires a Map or an array"),
+            ("size", "`.size` requires a Map or a Set"),
+            ("get", "`.get()` requires a Map"),
+            ("has", "`.has()` requires a Map or a Set"),
+            ("delete", "`.delete()` requires a Map or a Set"),
+            ("keys", "`.keys()` requires a Map"),
+            ("values", "`.values()` requires a Map or a Set"),
+            ("add", "`.add()` requires a Set"),
+            (
+                "view",
+                "read a position or loop over an array or bytes, not this value",
+            ),
+        ] {
+            if message.contains(&format!("`blasto_{method}`")) {
+                return problem.into();
+            }
+        }
         if message.contains("`blasto_includes`") {
             return "`.includes()` requires a string or an array".into();
         }
@@ -406,9 +424,42 @@ fn compiler_message(message: &str) -> String {
         if message.contains("`std::fmt::Display`") {
             return "cannot print this value directly. Use JSON.stringify(value) for arrays and objects".into();
         }
+        if (message.contains("cannot add-assign") && message.contains("to `f64`"))
+            || (message.contains("cannot subtract-assign") && message.contains("from `f64`"))
+        {
+            return "`++` and `--` need an integer. Change a float with `+= 1.0` or `-= 1.0`"
+                .into();
+        }
+        if message.contains("the trait `Blasto") {
+            if message.contains("is not implemented for `Param_") {
+                return "a type parameter can stand for any type, so you can only copy, compare with `===` or store its value".into();
+            }
+            // Keep our own sentence and the type, without the Rust trait.
+            if let Some((problem, rest)) = message.split_once(": the trait `Blasto") {
+                if let Some((_, ty)) = rest.split_once("is not implemented for ") {
+                    // An array type here would show Rust's own spelling.
+                    if ty.contains(['[', '{']) {
+                        return problem.to_owned();
+                    }
+                    if !problem.contains("the trait bound") {
+                        return source_names(&format!("{problem}, not {ty}"));
+                    }
+                }
+            }
+        }
         if message.contains("cannot add `") {
             return "use + with two strings or two integers of the same type".into();
         }
+    }
+    if let Some((name, _)) = message
+        .strip_prefix("error[E0596]: cannot borrow `*v_")
+        .and_then(|rest| rest.split_once('`'))
+    {
+        return format!("a helper cannot change its parameter `{name}`. Make a copy with `let copy = {name};` and return it");
+    }
+    if message.starts_with("error[E0608]") && message.contains("Blasto") {
+        return "loop over `.values()` or `.keys()`, or over a Map with `const [key, value] of map`"
+            .into();
     }
     let mut text = source_names(message);
     for label in [
@@ -438,7 +489,9 @@ fn source_names(message: &str) -> String {
             result.push_str(part);
             continue;
         }
-        if let Some(name) = part
+        if let Some(name) = source_type(part) {
+            result.push_str(&name);
+        } else if let Some(name) = part
             .trim_start_matches('&')
             .strip_prefix("Record_")
             .or_else(|| part.strip_prefix("field_"))
@@ -460,6 +513,45 @@ fn source_names(message: &str) -> String {
         }
     }
     result
+}
+
+/// Write a generated type the way the program does, as in `Map<string, float>`.
+/// Other types and names keep their existing spelling.
+fn source_type(part: &str) -> Option<String> {
+    let part = part.trim_start_matches('&');
+    let generated = ["BlastoMap<", "BlastoSet<", "Param_", "Vec<u8>"]
+        .iter()
+        .any(|name| part.contains(name));
+    if part != "f64" && !generated && !(part.starts_with("Record_") && part.contains('<')) {
+        return None;
+    }
+    let part = part
+        .replace("std::string::String", "String")
+        .replace("Vec<u8>", "bytes");
+    let mut result = String::with_capacity(part.len());
+    let mut rest = part.as_str();
+    while let Some(first) = rest.chars().next() {
+        let after = rest.trim_start_matches(|c: char| c == '_' || c.is_ascii_alphanumeric());
+        let word = &rest[..rest.len() - after.len()];
+        if word.is_empty() {
+            result.push(first);
+            rest = &rest[first.len_utf8()..];
+            continue;
+        }
+        result.push_str(match word {
+            "BlastoMap" => "Map",
+            "BlastoSet" => "Set",
+            "String" => "string",
+            "bool" => "boolean",
+            "f64" => "float",
+            _ => word
+                .strip_prefix("Record_")
+                .or_else(|| word.strip_prefix("Param_"))
+                .unwrap_or(word),
+        });
+        rest = after;
+    }
+    Some(result)
 }
 
 fn rustc_error(e: io::Error) -> Failure {
@@ -766,6 +858,23 @@ mod tests {
         );
         for other in ["ns_4_cart_total", "`ns_1_ß_f`", "`ns_99_a`", "`ns_hello`"] {
             assert_eq!(super::source_names(other), other);
+        }
+    }
+
+    #[test]
+    fn generated_types_read_like_the_source() {
+        for (rust, source) in [
+            ("`f64`", "`float`"),
+            ("`Vec<u8>`", "`bytes`"),
+            (
+                "`&BlastoMap<std::string::String, f64>`",
+                "`Map<string, float>`",
+            ),
+            ("`Record_Box<BlastoSet<Param_T>>`", "`Box<Set<T>>`"),
+            ("`Record_Shop`", "`Shop`"),
+            ("`Vec<u32>`", "`Vec<u32>`"),
+        ] {
+            assert_eq!(super::source_names(rust), source);
         }
     }
 

@@ -1,5 +1,7 @@
 //! Small, immutable records of scalar fields declared in the program.
-use super::{doc_directive, ident_start, rust_type, Hint, Parsed, Parser, Translation};
+use super::{
+    doc_directive, ident_start, rust_type, scalar_type, Hint, Parsed, Parser, Place, Translation,
+};
 
 const MAX_RECORDS: usize = 32;
 const MAX_FIELDS: usize = 16;
@@ -10,6 +12,8 @@ pub struct Record {
     pub name: String,
     pub line: usize,
     pub fields: Vec<(String, String)>,
+    /// Names of its type parameters, as in `Box<T>`.
+    pub params: Vec<String>,
 }
 
 // Field names are ASCII. Check one extra, missing, changed or swapped
@@ -33,6 +37,30 @@ fn close_spelling(a: &str, b: &str) -> bool {
 }
 
 impl Record {
+    /// Both parts of `impl<...> Trait for Record_Box<...>`.
+    fn generics(&self, bound: &str) -> (String, String) {
+        if self.params.is_empty() {
+            return Default::default();
+        }
+        let list = |bound: &str| {
+            let names: Vec<_> = self
+                .params
+                .iter()
+                .map(|name| format!("Param_{name}{bound}"))
+                .collect();
+            format!("<{}>", names.join(", "))
+        };
+        (list(bound), list(""))
+    }
+
+    /// The name with its type parameters, for docs.
+    pub fn title(&self) -> String {
+        if self.params.is_empty() {
+            return self.name.clone();
+        }
+        format!("{}<{}>", self.name, self.params.join(", "))
+    }
+
     fn unknown_field(&self, field: &str, seen: &[&str]) -> String {
         let mut matches = self
             .fields
@@ -69,6 +97,9 @@ impl Record {
             let value = match ty.as_str() {
                 "string" => "\"\"",
                 "boolean" => "false",
+                "float" => "0.0",
+                "bytes" => "Bytes.fromString(\"\")",
+                _ if !scalar_type(ty) => "value",
                 _ => "0",
             };
             example.push_str(&format!(", {field}: {value}"));
@@ -83,7 +114,11 @@ impl Record {
     // names from the source program enter Rust code. JSON stays runtime data.
     pub(super) fn emit_decoder(&self, output: &mut Translation) {
         let mut emit = |code: &str| output.emit(self.line, code);
-        emit(&format!("impl BlastoDecode for Record_{} {{", self.name));
+        let (parameters, arguments) = self.generics(": BlastoValue + BlastoDecode");
+        emit(&format!(
+            "impl{parameters} BlastoDecode for Record_{}{arguments} {{",
+            self.name
+        ));
         emit("    fn decode(r: &mut BlastoReader<'_>) -> BlastoDecoded<Self> {");
         for (field, _) in &self.fields {
             emit(&format!("        let mut field_{field} = None;"));
@@ -117,9 +152,13 @@ impl Record {
     // prepared at compile time. Values use the same encoder as scalar calls.
     pub(super) fn emit_json(&self, output: &mut Translation) {
         let line = self.line;
+        let (parameters, arguments) = self.generics(": BlastoValue");
         output.emit(
             line,
-            &format!("impl BlastoJson for Record_{} {{", self.name),
+            &format!(
+                "impl{parameters} BlastoJson for Record_{}{arguments} {{",
+                self.name
+            ),
         );
         output.emit(line, "    fn append_json(&self, out: &mut String) {");
         for (index, (field, _)) in self.fields.iter().enumerate() {
@@ -170,14 +209,37 @@ impl Parser<'_> {
         if output.records.iter().any(|record| record.name == name) {
             return self.error(format!("duplicate interface `{name}`"));
         }
+        if output.enums.iter().any(|choice| choice.name == name) {
+            return self.error(format!("duplicate type name `{name}`"));
+        }
+        let generic = self.rest;
+        self.type_parameters()?;
+        if !self.type_params.is_empty() && matches!(name, "Map" | "Set") {
+            self.rest = generic;
+            return self.error(format!("`{name}` is a built-in type. Choose another name"));
+        }
+        if self.owned {
+            self.check_finite_type(name)?;
+        }
+        // An enum used by a public interface has to be public too.
+        self.export_types = exported.then(Vec::new);
         self.expect("{")?;
         if self.rest.starts_with('}') {
             return self.error("an interface needs at least one field");
         }
         output.emit(line, "#[allow(non_camel_case_types)]");
-        output.emit(line, "#[derive(Clone, Debug, PartialEq, Eq)]");
-        output.emit(line, &format!("struct Record_{name} {{"));
+        // A float has no total equality in Rust. Other fields keep it.
+        let total = self.record_types.iter().any(|record| {
+            record.name == name
+                && (record.fields.iter()).all(|(_, ty)| ty != "float" && scalar_type(ty))
+        });
+        let equality = if total { "PartialEq, Eq" } else { "PartialEq" };
+        output.emit(line, &format!("#[derive(Clone, Debug, {equality})]"));
+        let parameters = self.rust_parameters(true);
+        let arguments = self.rust_parameters(false);
+        output.emit(line, &format!("struct Record_{name}{arguments} {{"));
         let mut length_type = None;
+        let mut size_type = None;
         let mut fields: Vec<(String, String)> = Vec::new();
         loop {
             if fields.len() == MAX_FIELDS {
@@ -189,15 +251,18 @@ impl Parser<'_> {
                 return self.error(format!("duplicate field `{field}` in `{name}`"));
             }
             self.expect(":")?;
-            let ty = self.ty(false)?;
+            let ty = self.ty(Place::Field)?;
             if field == "length" {
-                length_type = Some(ty);
+                length_type = Some(ty.clone());
+            }
+            if field == "size" && self.uses.collections {
+                size_type = Some(ty.clone());
             }
             output.emit(
                 field_line,
-                &format!("    field_{field}: {},", rust_type(ty, true)),
+                &format!("    field_{field}: {},", rust_type(&ty, true)),
             );
-            fields.push((field.to_owned(), super::public_type(ty).to_owned()));
+            fields.push((field.to_owned(), super::public_type(&ty).into_owned()));
             if self.take("}") {
                 break;
             }
@@ -211,22 +276,33 @@ impl Parser<'_> {
         output.emit(line, "}");
         // The expression parser emits the same property access for a string,
         // an array or an object. An object field keeps its own declared type.
-        if let Some(ty) = length_type {
-            output.emit(line, &format!("impl Record_{name} {{"));
+        for (property, ty) in [("length", length_type), ("size", size_type)] {
+            let Some(ty) = ty else { continue };
+            output.emit(
+                line,
+                &format!("impl{parameters} Record_{name}{arguments} {{"),
+            );
             output.emit(
                 line,
                 &format!(
-                    "    fn blasto_length(&self) -> {} {{ self.field_length.clone() }}",
-                    rust_type(ty, true)
+                    "    fn blasto_{property}(&self) -> {} {{ self.field_{property}.clone() }}",
+                    rust_type(&ty, true)
                 ),
             );
             output.emit(line, "}");
         }
-        output.emit(line, &format!("impl BlastoItem for Record_{name} {{"));
+        output.emit(
+            line,
+            &format!("impl{parameters} BlastoItem for Record_{name}{arguments} {{"),
+        );
         let mut size = "0usize".to_string();
         for (field, ty) in &fields {
             if ty == "string" {
                 size.push_str(&format!(".saturating_add(self.field_{field}.len())"));
+            } else if !scalar_type(ty) {
+                size.push_str(&format!(
+                    ".saturating_add(self.field_{field}.blasto_bytes())"
+                ));
             }
         }
         output.emit(
@@ -234,14 +310,27 @@ impl Parser<'_> {
             &format!("    fn blasto_bytes(&self) -> usize {{ {size} }}"),
         );
         output.emit(line, "}");
-        if exported {
-            output.export(name, first_line, Vec::new());
+        if let Some(unused) = self.type_params.iter().find(|param| {
+            !fields.iter().any(|(_, ty)| {
+                ty.split(|c| !super::ident_char(c))
+                    .any(|word| word == **param)
+            })
+        }) {
+            let message = format!("use type parameter `{unused}` in a field of `{name}`");
+            self.rest = generic;
+            return self.error(message);
         }
+        if let Some(dependencies) = self.export_types.take() {
+            output.export(name, first_line, dependencies);
+        }
+        let params = self.type_params.iter().map(|p| (*p).to_owned()).collect();
+        self.type_params.clear();
         output.records.push(Record {
             exported,
             name: name.to_owned(),
             line,
             fields,
+            params,
         });
         Ok(())
     }
@@ -250,7 +339,9 @@ impl Parser<'_> {
     // Parentheses distinguish local fields like text.name from text.trim(...).
     pub(super) fn is_dotted_call(&self) -> bool {
         let mut next = self.look_ahead();
-        next.take(".") && next.ident().is_ok() && next.rest.starts_with('(')
+        next.take(".")
+            && next.ident().is_ok()
+            && (next.rest.starts_with('(') || next.at_type_arguments())
     }
 
     pub(super) fn is_field_assignment(&self) -> bool {
@@ -323,6 +414,8 @@ impl Parser<'_> {
             self.expect("}")?;
             return Ok(String::new());
         }
+        // `Box<string>` uses the fields of `Box`.
+        let expected = expected.map(|ty| ty.split('<').next().unwrap_or(ty));
         let records = self.visible_records.as_slice();
         let record = if let Some(name) = expected {
             let Some(record) = records.iter().copied().find(|r| r.name == name) else {
