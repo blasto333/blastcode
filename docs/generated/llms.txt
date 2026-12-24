@@ -64,6 +64,7 @@
 - [repair](../../language/repair.md)
 - [rust-interop](../../language/rust-interop.md)
 - [sdk](../../language/sdk.md)
+- [spec-ask](../../language/spec-ask.md)
 - [spec-describe](../../language/spec-describe.md)
 - [sql](../../language/sql.md)
 - [stdlib](../../language/stdlib.md)

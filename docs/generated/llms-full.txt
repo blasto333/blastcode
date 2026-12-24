@@ -349,6 +349,8 @@ Hash, lock, sign and encode text, and make random values.
 - `blasto serve [file] [--port 3000]`: Serve @GET routes on 127.0.0.1.
 - `blasto map [directory] [--find name] [--json]`: Look up functions and interfaces offline.
 - `blasto spec check <spec> [--json]`: Validate rules offline.
+- `blasto spec describe [folder | file...] [--language name] [--out file]`: Ask the signed-in AI to describe the app from its specs.
+- `blasto spec ask [folder | file...] question [--question text] [--language name] [--json]`: Answer a question from the specs offline. Never calls a model.
 - `blasto new <directory>`: Create a project with src/main.blasto.
 - `blasto doctor`: Check the native compiler and linker.
 - `blasto --help`: Show compiler commands.
