@@ -27,10 +27,16 @@ fn blasto_parse_float(text: &str) -> Option<f64> {
     value.is_finite().then_some(value + 0.0)
 }
 
-impl BlastoScalar for f64 {
+impl BlastoItem for f64 {
+    // Inferred Rust results must normalize negative zero just like rust(float).
+    #[track_caller]
+    fn checked_rust_value(self) -> Self {
+        blasto_finite(self)
+    }
+
     // A Rust block can supply any f64. This runs before Blasto reads its value.
     #[track_caller]
-    fn text_bytes(&self) -> usize {
+    fn blasto_bytes(&self) -> usize {
         blasto_finite(*self);
         0
     }
@@ -175,7 +181,8 @@ macro_rules! blasto_float_sources {
         impl BlastoToFloat for $ty {
             fn blasto_float(self) -> Option<f64> {
                 let value = self as f64;
-                (value as i128 == self as i128).then_some(value)
+                // Casting back stops at i128::MAX, which would hide a round up.
+                (value < i128::MAX as f64 && value as i128 == self as i128).then_some(value)
             }
         }
     )+};
