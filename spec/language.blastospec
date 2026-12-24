@@ -541,7 +541,7 @@
     },
     {
       "id": "rust.blocks",
-      "rule": "After 0.6.0, main lets a program mix in safe Rust, which is not in a published release yet. rust { ... } on its own line inside a function is a step, and rust { ... } outside a function adds Rust functions, types and use lines. rust(type) { ... } is a value anywhere a value can go, and the type can be string, boolean, an integer type, float, bytes, an enum or an interface, or be left out. The last line of a block is its answer. A block can use the Blasto values around it by name. Blasto rejects the word unsafe in a block.",
+      "rule": "After 0.6.0, main lets a program mix in safe Rust, which is not in a published release yet. rust { ... } on its own line inside a function is a step, and rust { ... } outside a function adds Rust functions, types and use lines. rust(type) { ... } is a value anywhere a value can go, and the type can be string, boolean, an integer type, float, bytes, an enum or an interface, or be left out. The last line of a block is its answer. A float result follows type.float even when Rust infers the type. A block can use the Blasto values around it by name. Blasto rejects the word unsafe in a block.",
       "severity": "must"
     },
     {

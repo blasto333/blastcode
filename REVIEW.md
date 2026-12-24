@@ -1,5 +1,11 @@
 # Blasto development review
 
+## Instructions after the website move
+
+The website source left this repository in PR #277. `AGENTS.md`, `CLAUDE.md` and the pull request template still told contributors to edit `website/home.blasto` and run `node website/build-docs.mjs`. They now point to `blastoinc/website` and to `python3 scripts/generate-docs.py`, which builds `docs/generated/`. `ai/job_016.mjs` reads the growth build spec from `spec/website/` again and passes. The tour comparison in the [assistant guide](ai/README.md#which-tour-build-missed-a-seat) copies the `.blastospec` reports the checker expects. The [Homebrew guide](packaging/homebrew/README.md) names 0.7.0, the version the formula pins.
+
+Remaining work. The Cargo, npm, Windows and SDK guides and `docs/language/` still show 0.5.0 commands. Check each registry before changing them, then rebuild `docs/generated/`. Older entries here and in `docs/handoffs/` still link to removed `website/` files. No compiler was built for this change, so the Rust suites and the generated docs check await GitHub Actions. Nothing was published.
+
 ## Complete CLI and library reference dumps
 
 `blasto doc --cli --json` and the `commands` list in `blasto doc --reference --json` now export every help command, including spec, d1, map, serve, repair tools, `--licenses`, `--help` and `--version`. Each command keeps `command` and `summary` and adds `category`, `flags` and runnable `examples`. Stdlib modules, builtins and error codes include a non-empty summary or description and an example. Unit and catalog tests fail if a help command, stdlib function or example is missing. This checkout has no `website/` directory. Generated docs are rebuilt from the compiler. No live site or package was published.
@@ -113,13 +119,15 @@ A Worker build now inspects inline `rust { ... }` blocks. It rejects `std::fs`, 
 
 The source preview adds [`float`, `bytes`, `Map`, `Set`, `enum` with `match`, and type parameters](docs/language/types.md). `blasto:crypto` gains [`base64UrlEncode` and `base64UrlDecode`](docs/language/crypto.md#function-reference). No package was added to the compiler.
 
-- A `float` is a plain Rust `f64`. Every operation is checked, so infinity and `NaN` stop the program instead of spreading. Negative zero becomes zero.
+- A `float` is a plain Rust `f64`. Every operation is checked, so infinity and `NaN` stop the program instead of spreading. Inferred Rust float results now use the same finite check as `rust(float)`, so negative zero becomes zero before printing or JSON encoding. `float(n)` fails when a whole number has no exact float, including the largest 128-bit literal.
 - The parser checks that a `match` handles every case, so the message names the missing one. Rust checks the types as before.
 - Maps and sets use sorted Rust trees and the limits of growable lists. The order differs from JavaScript, but it is the same on every target.
-- A `Map` or a `Set` cannot go inside another value, and `JSON.parse` cannot read one. Interfaces still cannot hold lists or other interfaces.
+- The [nested tests](tests/nested_types.rs) check canonical JSON keys and the 1,024-entry limit for maps and sets inside other values.
 - `float`, `bytes`, `enum`, `match` and `new` are not reserved, so programs that use them as names keep working. `Bytes` is now reserved before a dot, like `Math`.
 - A program that uses none of this keeps its generated code. Repair and generation refuse files that use it.
 - `@GET` routes and browser calls still take and return only the old types. They can use the new ones inside.
+
+The types and modules audit passed the binary tests, six integration suites, BlastoSpec checks and native and WASI syntax cases. Both targets printed `0 [0] true` for inferred negative zero, its JSON list and its comparison with zero. Cross-repository checks need sibling checkouts.
 
 [Integration tests](tests/phase0_types.rs) build and run each feature and check the rejected programs. The [syntax cases](verification/syntax/v2.json) also run on WASI. The Worker version of the new crypto calls ran in Node, not in Cloudflare. A standalone server that uses these types was not built, since that needs a download. Nothing was published.
 

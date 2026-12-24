@@ -776,14 +776,13 @@ fn generate_with_text(
     output.interop.block_at = parser.rust_at;
     output.interop.blocks = parser.rust_blocks.clone();
     if parser.rust_at.is_some() {
-        // Counting the size of a float also checks that it is finite.
-        let check = if parser.uses.float {
-            "value.blasto_bytes(); "
+        let result = if parser.uses.float {
+            "value.checked_rust_value()"
         } else {
-            ""
+            "value"
         };
         output.runtime(&format!(
-            "fn blasto_rust_value<T: BlastoItem>(value: T) -> T {{ {check}value }}"
+            "fn blasto_rust_value<T: BlastoItem>(value: T) -> T {{ {result} }}"
         ));
     }
     // Keep tests in their own scope. In ordinary builds rustc checks the

@@ -179,6 +179,7 @@ fn float_conversions_are_exact_or_fail() {
         if (const n = float("1e3")) { console.log(n); } else { console.log("no"); }
         const large: i64 = 9007199254740993;
         console.log(float(large) ?? -1.0);
+        console.log(float(170141183460469231731687303715884105727) ?? -1.0);
         console.log(u32(4.0), " ", u8(Math.round(2.5)), " ", i32(Math.floor(-2.5)));
         if (const n = u8(2.5)) { console.log(n); } else { console.log("not whole"); }
         console.log(Math.ceil(2.1), Math.trunc(-2.9), Math.sqrt(6.25), Math.abs(-1.5));
@@ -187,6 +188,7 @@ fn float_conversions_are_exact_or_fail() {
             "1.5 2.25 1",
             "0.5 0.5",
             "1000",
+            "-1",
             "-1",
             "4 3 -3",
             "not whole",
@@ -884,6 +886,12 @@ function main(): void { console.log(rust(float) { f64::NAN }); }"#;
     let output = work.command(&["run", "main.blasto"]);
     assert!(!output.status.success());
     assert!(text(output.stderr).contains("float result out of range"));
+    main_prints(
+        "",
+        r#"const zero = rust { -0.0f64 };
+        console.log(zero, " ", JSON.stringify([zero, Math.abs(-0.0)]));"#,
+        &["0 [0,0]"],
+    );
 }
 
 #[test]

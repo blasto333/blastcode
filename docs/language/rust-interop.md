@@ -93,7 +93,7 @@ A block gets a copy of each Blasto value it names. Changing the copy does not ch
 - Give a plain number a type before you use it in Rust, as in `const count: u32 = 3;`.
 - For an interface, save the field first. Write `const price = drink.price;` and use `price` in the block.
 - A block returns one value and cannot return an array, a map or a set.
-- A `rust(float)` block stops the program if the answer is infinite or not a number.
+- When a block returns a float, negative zero becomes zero. Infinity and NaN stop the program. These rules also apply when Rust infers the type.
 - Other Rust values, such as a `HashMap`, must stay inside one block.
 - Braces in Rust text and comments are safe. Blasto knows they do not end the block.
 

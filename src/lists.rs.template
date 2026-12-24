@@ -1,6 +1,11 @@
 // Check inferred types so aliases obey the same restrictions as literals.
 #[diagnostic::on_unimplemented(message = "list items must be integers, boolean, string or objects")]
 trait BlastoItem: Clone {
+    fn checked_rust_value(self) -> Self {
+        self.blasto_bytes();
+        self
+    }
+
     fn blasto_bytes(&self) -> usize {
         0
     }
