@@ -93,7 +93,7 @@ jobs:
           }
           test "$(run_blasto --version)" = "blasto $VERSION"
           cp spec/room.blastospec "$RUNNER_TEMP/example/room.json"
-          run_blasto spec check room.blastospec
+          run_blasto spec check room.json
           docker run --rm --network none --entrypoint cat "$IMAGE:$VERSION-$ARCH" /usr/local/share/doc/blasto/LICENSE | cmp LICENSE -
           run_blasto doctor
           cp examples/migration/add.php "$RUNNER_TEMP/example/add.php"

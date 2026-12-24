@@ -1020,6 +1020,12 @@ Query Salesforce and read, create or update a record.
 - `createRecord(sobject: string, bodyJson: string): string`: Create a Salesforce record from a JSON body. Example: `createRecord("Account", "{\"Name\":\"Tea\"}")`
 - `updateRecord(sobject: string, id: string, bodyJson: string): string`: Update a Salesforce record from a JSON body. Example: `updateRecord("Account", "001", "{\"Name\":\"Tea\"}")`
 
+### blasto:cgi
+
+Read a URL-encoded POST form in a native CGI program.
+
+- `formField(name: string): string`: Read one field from a POST body of up to 8192 bytes. Reject missing or duplicate fields. Example: `formField("name")`
+
 ### blasto:fs
 
 Read and save files on the computer that runs the program.

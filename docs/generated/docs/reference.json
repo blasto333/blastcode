@@ -10644,6 +10644,36 @@
     {
       "functions": [
         {
+          "description": "Read one field from a POST body of up to 8192 bytes. Reject missing or duplicate fields.",
+          "example": "formField(\"name\")",
+          "inputs": [
+            "name: string"
+          ],
+          "name": "formField",
+          "result": "string",
+          "signature": "formField(name: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        }
+      ],
+      "guide": "docs/language/web.md",
+      "name": "blasto:cgi",
+      "options": [],
+      "summary": "Read a URL-encoded POST form in a native CGI program.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "functions": [
+        {
           "description": "Read a UTF-8 file. Fail if it is missing, too large or not text.",
           "example": "readText(\"menu.txt\")",
           "inputs": [

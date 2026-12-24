@@ -21,6 +21,7 @@ mod azure;
 mod bunny;
 mod calendly;
 mod catalog;
+mod cgi;
 mod clerk;
 mod clickup;
 mod cloudflare;
@@ -218,6 +219,7 @@ static MODULES: &[&Module] = &[
     &notion::MODULE,
     &hubspot::MODULE,
     &salesforce::MODULE,
+    &cgi::MODULE,
     &fs::MODULE,
     &path::MODULE,
     &env::MODULE,
@@ -459,6 +461,14 @@ pub(crate) fn unknown_function(module: &Module, name: &str) -> String {
     format!("`{module:?}` does not export `{name}`. Choose from {known}")
 }
 
+pub(crate) fn cgi_program(code: &Translation) -> bool {
+    code.routes.is_empty()
+        && code
+            .stdlib
+            .as_ref()
+            .is_some_and(|usage| usage.modules.iter().any(|module| module.name == "cgi"))
+}
+
 /// Stop before rustc or Cargo when a target has no transport for a module.
 pub(crate) fn check_target(code: &Translation, opt: &Options) -> Result<(), Failure> {
     use backend::Emit;
@@ -473,11 +483,13 @@ pub(crate) fn check_target(code: &Translation, opt: &Options) -> Result<(), Fail
         _ if opt.target.is_some() => "builds with --target",
         Emit::Bin | Emit::Rust | Emit::Server => return Ok(()),
     };
+    let form = matches!(opt.emit, Emit::Cgi) && cgi_program(code);
     let unsupported = usage
         .modules
         .iter()
         .zip(&usage.at)
         .filter(|(module, _)| !module.portable())
+        .filter(|(module, _)| !form || !matches!(module.name, "cgi" | "env" | "fs"))
         .find(|(module, _)| !matches!(opt.emit, Emit::Worker) || module.worker.is_none());
     let Some((module, &(line, column))) = unsupported else {
         return Ok(());
