@@ -730,6 +730,14 @@
       "summary": "Validate rules offline."
     },
     {
+      "command": "blasto spec describe [folder | file...] [--language name] [--out file]",
+      "summary": "Ask the signed-in AI to describe the app from its specs."
+    },
+    {
+      "command": "blasto spec ask [folder | file...] question [--question text] [--language name] [--json]",
+      "summary": "Answer a question from the specs offline. Never calls a model."
+    },
+    {
       "command": "blasto new <directory>",
       "summary": "Create a project with src/main.blasto."
     },
