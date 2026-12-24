@@ -1,0 +1,63 @@
+fn blasto_cgi_decode(text: &str) -> Option<String> {
+    let mut bytes = text.bytes();
+    let mut out = Vec::new();
+    while let Some(byte) = bytes.next() {
+        out.push(match byte {
+            b'+' => b' ',
+            b'%' => {
+                let hi = (bytes.next()? as char).to_digit(16)?;
+                let lo = (bytes.next()? as char).to_digit(16)?;
+                (hi * 16 + lo) as u8
+            }
+            _ => byte,
+        });
+    }
+    String::from_utf8(out).ok().filter(|s| !s.contains('\0'))
+}
+
+fn blasto_cgi_form() -> Option<std::collections::HashMap<String, String>> {
+    use std::io::Read;
+    let var = |key| std::env::var(key).ok();
+    let mime = var("CONTENT_TYPE")?;
+    if var("REQUEST_METHOD")? != "POST"
+        || !mime
+            .split(';')
+            .next()?
+            .trim()
+            .eq_ignore_ascii_case("application/x-www-form-urlencoded")
+        || ["HTTP_TRANSFER_ENCODING", "TRANSFER_ENCODING"]
+            .iter()
+            .any(|key| var(key).is_some_and(|v| !v.is_empty()))
+    {
+        return None;
+    }
+    let length = var("CONTENT_LENGTH")?;
+    let size = length.parse::<usize>().ok()?;
+    if size > 8192 || !length.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    let mut bytes = vec![0; size];
+    std::io::stdin().read_exact(&mut bytes).ok()?;
+    let mut fields = std::collections::HashMap::new();
+    for pair in std::str::from_utf8(&bytes).ok()?.split('&') {
+        let (key, value) = pair.split_once('=')?;
+        if fields
+            .insert(blasto_cgi_decode(key)?, blasto_cgi_decode(value)?)
+            .is_some()
+        {
+            return None;
+        }
+    }
+    Some(fields)
+}
+
+fn blasto_cgi_read(name: &str) -> Result<String, String> {
+    // One request per process. Never read stdin a second time for another field.
+    static FORM: std::sync::OnceLock<Option<std::collections::HashMap<String, String>>> =
+        std::sync::OnceLock::new();
+    FORM.get_or_init(blasto_cgi_form)
+        .as_ref()
+        .and_then(|fields| fields.get(name))
+        .cloned()
+        .ok_or_else(|| "invalid CGI form or missing field".into())
+}

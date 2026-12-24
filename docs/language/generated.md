@@ -19,7 +19,7 @@ target/release/blasto doc --errors --json
 target/release/blasto doc --reference --json
 ```
 
-`--stdlib` lists every `blasto:*` module, each function signature, a short description and whether the module runs on a native program or a Cloudflare Worker. See [where modules work](stdlib.md#where-modules-work) for target limits. `--reference` prints builtins, the standard library, CLI commands and error codes together.
+`--stdlib` lists every `blasto:*` module, each function signature, a short description and whether the module runs on a native program or a Cloudflare Worker. See [target support](stdlib.md#where-modules-work) for CGI forms and portable modules. `--reference` prints builtins, the standard library, CLI commands and error codes together.
 
 The generator also runs the examples in [examples/docs](../../examples/docs/README.md). A broken example or a stale committed file fails CI.
 
