@@ -189,6 +189,30 @@ fn errors_keep_the_imported_file_and_its_own_lines() {
 }
 
 #[test]
+fn unreadable_modules_point_to_the_import_in_the_parent_file() {
+    let project = shop();
+    project.write("prices.blasto", &format!("// café\r\n  {PRICES}"));
+    let leaf = project.0.join("app/cost.blasto");
+    fs::remove_file(&leaf).unwrap();
+    let check = |reason: &str| {
+        let error = project.error(&["check", ENTRY, "--json"]);
+        assert_eq!(error["code"], "import", "{error}");
+        assert!(Path::new(error["file"].as_str().unwrap()).ends_with("app/prices.blasto"));
+        assert_eq!(error["line"], 2, "{error}");
+        assert_eq!(error["column"], 3, "{error}");
+        let message = error["message"].as_str().unwrap();
+        assert!(message.contains("cost.blasto"), "{error}");
+        assert!(message.contains(reason), "{error}");
+    };
+    check("cannot load");
+    fs::create_dir(&leaf).unwrap();
+    check("regular file");
+    fs::remove_dir(&leaf).unwrap();
+    fs::write(&leaf, [0xff]).unwrap();
+    check("UTF-8");
+}
+
+#[test]
 fn cycles_and_paths_outside_the_entry_directory_are_rejected() {
     let project = shop();
     project.write(

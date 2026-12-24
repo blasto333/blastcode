@@ -262,3 +262,54 @@ fn a_nested_list_has_the_same_limit_as_any_list() {
         prints(source, &[&many(count)], &[expected]);
     }
 }
+
+#[test]
+fn nested_maps_require_unique_canonical_json_keys() {
+    let read = r#"function read(json: string): string {
+    if (const groups: Map<boolean, Map<i8, Set<u8>>> = JSON.parse(json)) {
+        return JSON.stringify(groups);
+    } else (const full) { return full ? "full" : "bad"; }
+}"#;
+    let body = [
+        r#"{"true":{"10":[3,1,3],"2":[],"-128":[]},"false":{}}"#,
+        r#"{"True":{}}"#,
+        r#"{"true":{"-0":[]}}"#,
+        r#"{"true":{"128":[]}}"#,
+        r#"{"true":{"1":[],"\u0031":[]}}"#,
+    ]
+    .map(|json| format!("console.log(read({json:?}));"))
+    .join("\n");
+    main_prints(
+        read,
+        &body,
+        &[
+            r#"{"false":{},"true":{"-128":[],"2":[],"10":[1,3]}}"#,
+            "bad",
+            "bad",
+            "bad",
+            "bad",
+        ],
+    );
+}
+
+#[test]
+fn nested_map_and_set_limits_count_distinct_entries() {
+    let source = r#"function main(json: string): void {
+    if (const groups: Map<u32, Set<u32>> = JSON.parse(json)) {
+        groups.set(0, new Set<u32>([7]));
+        console.log(groups.size, " ", JSON.stringify(groups.get(0) ?? new Set<u32>()));
+    } else (const full) { console.log(full ? "full" : "bad"); }
+}"#;
+    let keys = (0..1024)
+        .map(|i| format!(r#""{i}":[]"#))
+        .collect::<Vec<_>>()
+        .join(",");
+    let values = (0..1024)
+        .map(|i| i.to_string())
+        .collect::<Vec<_>>()
+        .join(",");
+    prints(source, &[&format!("{{{keys}}}")], &["1024 [7]"]);
+    prints(source, &[&format!(r#"{{{keys},"1024":[]}}"#)], &["full"]);
+    prints(source, &[&format!(r#"{{"0":[{values},0]}}"#)], &["1 [7]"]);
+    prints(source, &[&format!(r#"{{"0":[{values},1024]}}"#)], &["full"]);
+}

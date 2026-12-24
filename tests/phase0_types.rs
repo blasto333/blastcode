@@ -893,3 +893,65 @@ function main(): void { console.log(rust(float) { f64::NAN }); }"#;
         &["0 [0,0]"],
     );
 }
+
+#[test]
+fn floats_normalize_zero_and_check_integer_boundaries() {
+    main_prints(
+        "",
+        r#"console.log(JSON.stringify([Math.ceil(-0.1), Math.round(-0.1), Math.trunc(-0.1)]));
+        console.log(Math.round(-2.5), " ", i64(-9223372036854775808.0));
+        if (const n = i64(9223372036854775808.0)) { console.log(n); } else { console.log("signed overflow"); }
+        if (const n = u64(18446744073709551616.0)) { console.log(n); } else { console.log("unsigned overflow"); }
+        const values: float[] = JSON.parse("[-0,0.25,1E+2]");
+        console.log(JSON.stringify(values));
+        for (const json of ["[-01]", "[1e+]", "[+1]"]) {
+            if (const bad: float[] = JSON.parse(json)) { console.log(bad.length); } else { console.log("bad"); }
+        }"#,
+        &[
+            "[0,0,0]",
+            "-3 -9223372036854775808",
+            "signed overflow",
+            "unsigned overflow",
+            "[0,0.25,100]",
+            "bad",
+            "bad",
+            "bad",
+        ],
+    );
+}
+
+#[test]
+fn bytes_slices_and_json_preserve_only_canonical_base64() {
+    main_prints(
+        "",
+        r#"const raw = Bytes.fromString("é");
+        console.log(raw.slice(2, 1).length, " ", raw.slice(3, 4).length);
+        console.log(Bytes.toString(raw.slice(0, 1)) ?? "split");
+        const data: bytes[] = JSON.parse('["","/w=="]');
+        console.log(JSON.stringify(data), " ", Bytes.toBase64Url(data[1]));
+        for (const json of ['["/x=="]', '["_w=="]', '["A==="]', '["/w"]']) {
+            if (const bad: bytes[] = JSON.parse(json)) { console.log(bad.length); } else { console.log("bad"); }
+        }"#,
+        &[
+            "0 0",
+            "split",
+            r#"["","\/w=="] _w"#,
+            "bad",
+            "bad",
+            "bad",
+            "bad",
+        ],
+    );
+}
+
+#[test]
+fn bytes_limits_apply_to_the_result() {
+    stops(
+        "const half = Bytes.fromString(\"x\".repeat(524288));\nconst full = half + half;\nconst extra = full + Bytes.from([1]);",
+        "bytes result exceeds 1 MiB in main at line 4, column 20",
+    );
+    stops(
+        "const raw = Bytes.fromString(\"x\".repeat(786433));\nconsole.log(Bytes.toBase64(raw).length);",
+        "text result exceeds 1 MiB in main at line 3, column 13",
+    );
+}
