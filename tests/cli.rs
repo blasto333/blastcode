@@ -2187,7 +2187,7 @@ fn worker_doctor_reports_source_and_toolchain_problems_without_a_build() {
     check(
         "import curl\nfunction main(): void {}",
         "parse",
-        "no package imports",
+        "pkg:owner/repo@v1",
     );
     check(
         r#"@POST("/") function hello(): string { return "hi"; } function main(): void {}"#,

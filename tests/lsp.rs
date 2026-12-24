@@ -1,9 +1,14 @@
 //! Exercise the editor protocol over the same pipes an editor uses.
 use serde_json::{json, Value};
 use std::{
+    fs,
     io::{BufRead, BufReader, Read, Write},
+    path::{Path, PathBuf},
     process::{Child, Command, Stdio},
-    sync::mpsc::{channel, Receiver},
+    sync::{
+        atomic::{AtomicUsize, Ordering},
+        mpsc::{channel, Receiver},
+    },
     time::Duration,
 };
 
@@ -14,12 +19,19 @@ struct Server {
 
 impl Server {
     fn start() -> Self {
-        let mut child = Command::new(env!("CARGO_BIN_EXE_blasto"))
+        Self::start_with(&[])
+    }
+
+    fn start_with(env: &[(&str, &std::path::Path)]) -> Self {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_blasto"));
+        command
             .arg("lsp")
             .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .spawn()
-            .unwrap();
+            .stdout(Stdio::piped());
+        for (key, value) in env {
+            command.env(key, value);
+        }
+        let mut child = command.spawn().unwrap();
         let mut stdout = BufReader::new(child.stdout.take().unwrap());
         let (sender, messages) = channel();
         std::thread::spawn(move || loop {
@@ -265,4 +277,139 @@ function main(): void {
         server.diagnostics("textDocument/didClose", json!({"textDocument":{"uri":uri}})),
         json!([])
     );
+}
+
+fn file_uri(path: &Path) -> String {
+    let mut uri = String::from("file://");
+    if !path.to_string_lossy().starts_with('/') {
+        uri.push('/');
+    }
+    for c in path.to_string_lossy().bytes() {
+        match c {
+            b'\\' => uri.push('/'),
+            b'/' | b'-' | b'.' | b'_' | b'~' | b':' => uri.push(c as char),
+            _ if c.is_ascii_alphanumeric() => uri.push(c as char),
+            _ => uri.push_str(&format!("%{c:02X}")),
+        }
+    }
+    uri
+}
+
+struct PackageApp {
+    root: PathBuf,
+}
+
+impl PackageApp {
+    fn new() -> Self {
+        static NEXT: AtomicUsize = AtomicUsize::new(0);
+        let root = std::env::temp_dir().join(format!(
+            "blasto-lsp-pkg-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        fs::create_dir_all(root.join("app")).unwrap();
+        fs::create_dir_all(root.join("cache")).unwrap();
+        fs::create_dir_all(root.join("mirror")).unwrap();
+        let src = root.join("src");
+        fs::create_dir_all(src.join("src")).unwrap();
+        fs::write(
+            src.join("src/lib.blasto"),
+            "export function price(): u32 { return 6; }\n",
+        )
+        .unwrap();
+        let git = |args: &[&str]| {
+            let output = Command::new("git")
+                .current_dir(&src)
+                .args(args)
+                .env("GIT_AUTHOR_NAME", "Test")
+                .env("GIT_AUTHOR_EMAIL", "test@example.test")
+                .env("GIT_COMMITTER_NAME", "Test")
+                .env("GIT_COMMITTER_EMAIL", "test@example.test")
+                .output()
+                .unwrap();
+            assert!(output.status.success(), "{args:?}: {output:?}");
+        };
+        git(&["init"]);
+        git(&["add", "."]);
+        git(&["commit", "-m", "package"]);
+        git(&["tag", "v1"]);
+        let bare = root.join("mirror/acme/prices.git");
+        fs::create_dir_all(bare.parent().unwrap()).unwrap();
+        let cloned = Command::new("git")
+            .args(["clone", "--bare", "--"])
+            .arg(&src)
+            .arg(&bare)
+            .output()
+            .unwrap();
+        assert!(cloned.status.success(), "{cloned:?}");
+        Self { root }
+    }
+
+    fn server(&self) -> Server {
+        Server::start_with(&[
+            ("BLASTO_PKG_CACHE", &self.root.join("cache")),
+            ("BLASTO_PKG_MIRROR", &self.root.join("mirror")),
+        ])
+    }
+}
+
+impl Drop for PackageApp {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.root);
+    }
+}
+
+#[test]
+fn editor_loads_a_package_imported_by_a_local_dependency() {
+    let app = PackageApp::new();
+    let main = app.root.join("app/main.blasto");
+    let prices = app.root.join("app/prices.blasto");
+    fs::write(
+        &prices,
+        "import { price } from \"pkg:acme/prices@v1\";\nexport function total(): u32 { return price(); }\n",
+    )
+    .unwrap();
+    let text = "import { total } from \"./prices.blasto\";\nfunction main(): void { console.log(total()); }\n";
+    fs::write(&main, text).unwrap();
+    let mut server = app.server();
+    server.request(1, "initialize", json!({}));
+    let open = |path: &Path, text: &str| json!({"textDocument":{"uri":file_uri(path),"text":text,"version":1,"languageId":"blasto"}});
+    assert_eq!(
+        server.diagnostics(
+            "textDocument/didOpen",
+            open(&prices, &fs::read_to_string(&prices).unwrap())
+        ),
+        json!([])
+    );
+    let errors = server.diagnostics("textDocument/didOpen", open(&main, text));
+    assert_eq!(errors, json!([]), "{errors}");
+}
+
+#[test]
+fn editor_keeps_an_unsaved_local_dependency_beside_a_package() {
+    let app = PackageApp::new();
+    let main = app.root.join("app/main.blasto");
+    let prices = app.root.join("app/prices.blasto");
+    fs::write(
+        &prices,
+        "export function total(): u32 { return \"old\"; }\n",
+    )
+    .unwrap();
+    let main_text = "import { price } from \"pkg:acme/prices@v1\";\nimport { total } from \"./prices.blasto\";\nfunction main(): void { console.log(price() + total()); }\n";
+    fs::write(&main, main_text).unwrap();
+    let mut server = app.server();
+    server.request(1, "initialize", json!({}));
+    let unsaved = "export function total(): u32 { return 1; }\n";
+    assert_eq!(
+        server.diagnostics(
+            "textDocument/didOpen",
+            json!({"textDocument":{"uri":file_uri(&prices),"text":unsaved,"version":1,"languageId":"blasto"}})
+        ),
+        json!([])
+    );
+    let errors = server.diagnostics(
+        "textDocument/didOpen",
+        json!({"textDocument":{"uri":file_uri(&main),"text":main_text,"version":1,"languageId":"blasto"}}),
+    );
+    assert_eq!(errors, json!([]), "{errors}");
 }

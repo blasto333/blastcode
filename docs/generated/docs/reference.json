@@ -918,6 +918,14 @@
         {
           "description": "Require a public @GET path. Repeat for each path.",
           "name": "--expect-get"
+        },
+        {
+          "description": "Store downloaded packages in this folder.",
+          "name": "--pkg-cache"
+        },
+        {
+          "description": "Use only packages already in the cache and lockfile.",
+          "name": "--pkg-offline"
         }
       ],
       "summary": "Parse and type-check without running."

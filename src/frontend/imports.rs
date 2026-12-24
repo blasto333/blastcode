@@ -8,7 +8,7 @@ use crate::stdlib;
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
-const NO_PACKAGES: &str = "Blasto has no package imports. Name a local export, as in `import { total } from \"./prices.blasto\";`, or a Rust crate, as in `import { slugify } from \"rust:slug@0.1\";`";
+const NO_PACKAGES: &str = "Name a local export, as in `import { total } from \"./prices.blasto\";`, a package, as in `import { total } from \"pkg:owner/repo@v1\";`, or a Rust crate, as in `import { slugify } from \"rust:slug@0.1\";`";
 
 #[derive(Debug)]
 pub(crate) struct Import {
@@ -100,6 +100,12 @@ pub(crate) fn imports(source: &str) -> Parsed<Vec<Import>> {
             parser.rest = bindings;
             return parser.error("only blasto: imports support renaming individual functions");
         }
+        if path.starts_with(crate::packages::PREFIX) {
+            if let Err(problem) = crate::packages::Spec::parse(path) {
+                parser.rest = path_start;
+                return parser.error_with_hint(problem, Hint::Package);
+            }
+        }
         let rust = if path.starts_with(interop::PREFIX) {
             let item = Crate::parse(path).or_else(|problem| {
                 parser.rest = path_start;
@@ -117,7 +123,9 @@ pub(crate) fn imports(source: &str) -> Parsed<Vec<Import>> {
             Some(item)
         } else if namespace {
             parser.rest = bindings;
-            return parser.error(NO_PACKAGES);
+            return parser.error(
+                "only a rust: path accepts import * as name. Import named exports from a local file or a pkg: package",
+            );
         } else {
             None
         };

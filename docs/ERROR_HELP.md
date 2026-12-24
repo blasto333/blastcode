@@ -16,6 +16,10 @@ Save the program as plain text with the lowercase extension `.blasto`. If your e
 
 Use the [market example](../examples/market/) to see how to import an interface too. A helper used by another file stays out of scope until you import it directly. Keep private code private. The compiler gives a hint and leaves your files unchanged, even with `--suggest`.
 
+## Package import
+
+**Source preview after 0.7.0.** Use `import { price } from "pkg:acme/prices@v1";` to load a reusable `.blasto` library. Check the owner, repo and version. `blasto:http` still means the compiler module. See [Import a package](language/packages.md).
+
 ## Import conflict
 
 Import each name once per file. If two modules both provide `get`, move one call to a separate file and export a helper with a distinct name, such as `readCart`. If your own helper shares a name with an import, rename the helper and its calls.

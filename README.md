@@ -63,6 +63,8 @@ Write TypeScript-style code. Blasto checks it and compiles it through safe Rust 
 
 **We use it here.** Read [the first spec for blasto.dev](spec/website/). It covers tour seats, cart totals and the requests our greeting service should accept. [Explore the website](https://blasto.dev/) or [see how the three projects fit together](GOALS.md#how-the-three-projects-fit-together).
 
+**Source preview.** A program can [import a reusable `.blasto` package](docs/language/packages.md) with `pkg:owner/repo@v1`. The compiler saves the exact commit in `blasto.lock`. `blasto:stripe` still means the compiler module.
+
 **Source preview after 0.5.0.** [Blasto Spec](spec/) is built into the native command. From a source checkout, run `cargo build --release --locked` and then `target/release/blasto spec check spec/website/cart.blastospec` to validate the four cart examples. Add `--also spec/website/greeting.blastospec` to [check both files together](spec/README.md#check-both-website-rules-together). The checker lists all eight examples as skipped until you supply reports from your app. It works offline with any language. To explain an app to someone new, [`blasto spec describe`](spec/README.md#describe-an-app-in-plain-words) now gives an offline overview in the source build. Add `--ai` to send the specs to an AI. To ask one question, such as how many seats are left, [`blasto spec ask`](spec/README.md#ask-a-question-about-the-specs) reads the same files on your computer and never calls a model.
 
 **Breaking change.** Blasto 0.6.0 accepts only TypeScript-style `.blasto` files. Check `blasto --version` before running these examples. If you have 0.4.0, keep your existing compiler for older projects until you rewrite them.

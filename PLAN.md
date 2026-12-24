@@ -39,6 +39,8 @@
 
 **Source preview.** A program can read a Gmail, Outlook or Fastmail inbox, save a draft and send a reply. The same REST style covers Docs, Sheets, Calendar, shops, social apps and office tools. IMAP and SMTP stay native. See the [standard library](docs/language/stdlib.md).
 
+**Source preview.** A program can import a reusable `.blasto` library with `pkg:owner/repo@v1`. The compiler pins the commit in `blasto.lock`. `blasto:` stays reserved for modules that ship with the compiler. The same package source builds for a native program and a Cloudflare Worker. See [Import a package](docs/language/packages.md).
+
 ## Phase 2 SDKs
 
 The source preview adds dedicated modules for PostgreSQL, MySQL, MongoDB on Workers, Kafka, RabbitMQ, SQS, Supabase, Firebase, Auth0, Clerk, S3, R2, Datadog, Sentry and PagerDuty. Native programs use the matching Rust package. Workers use REST or a binding, so native crates stay out of the Worker build. Redis was already complete. Remaining work is live checks against real PostgreSQL, MySQL, Kafka, RabbitMQ and cloud accounts. Mock servers and Worker tests cover the REST path. Nothing is published.

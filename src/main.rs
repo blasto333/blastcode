@@ -23,6 +23,7 @@ mod isolate;
 mod json;
 mod lsp;
 mod modules;
+mod packages;
 mod project_map;
 mod propose;
 mod replay;
@@ -60,8 +61,10 @@ Blasto compiler
 Usage:
   blasto <file.blasto> [--release] [-- args...]   Compile and run an entry file
     Source preview: import named exports from local .blasto files.
+    Source preview: import a package with \"pkg:owner/repo@version\".
     Source preview: import a Rust crate with \"rust:name@version\" or write rust { ... }.
     Add --link-rust-dylib <file> to link a prebuilt Rust library.
+    Add --pkg-cache <dir> to store packages, or --pkg-offline to use only the cache.
   blasto diff <before.blasto> <after.blasto> [--only-body name] [--json]
   blasto new <directory> [--template <name>]  Create a project with src/main.blasto
   blasto new --list-templates              List starter names
@@ -232,6 +235,8 @@ struct Options {
     isolate: bool,
     live_hotfix: bool,
     rust_dylibs: Vec<PathBuf>,
+    pkg_cache: Option<PathBuf>,
+    pkg_offline: bool,
 }
 
 fn is_test_file(path: &str) -> bool {
@@ -282,6 +287,22 @@ impl Options {
                 ("doc", "--reference") if !opt.reference => opt.reference = true,
                 ("doc", "--openapi") if !opt.openapi => opt.openapi = true,
                 ("build" | "run" | "test" | "serve", "--release") => opt.release = true,
+                (
+                    "build" | "check" | "doc" | "run" | "serve" | "test" | "doctor" | "replay",
+                    "--pkg-cache",
+                ) if opt.pkg_cache.is_none() => {
+                    let path = args
+                        .next()
+                        .filter(|v| !v.is_empty() && !v.starts_with('-'))
+                        .ok_or("missing folder after --pkg-cache")?;
+                    opt.pkg_cache = Some(path.into());
+                }
+                (
+                    "build" | "check" | "doc" | "run" | "serve" | "test" | "doctor" | "replay",
+                    "--pkg-offline",
+                ) if !opt.pkg_offline => {
+                    opt.pkg_offline = true;
+                }
                 ("build" | "check" | "doc" | "run" | "serve" | "test", "--link-rust-dylib") => {
                     let path = args
                         .next()
@@ -922,6 +943,7 @@ fn cli() -> Result<ExitCode, String> {
 }
 
 fn execute(command: &str, opt: &Options) -> Result<ExitCode, String> {
+    packages::configure(opt.pkg_cache.clone(), opt.pkg_offline);
     let mut edits = None;
     let mut saved_copy = None;
     let mut save_failure = None;

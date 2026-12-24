@@ -28,6 +28,8 @@ pub(crate) struct Unit {
     pub std_imports: Vec<Import>,
     /// Imports from Rust crates and libraries. These never load a file either.
     pub rust_imports: Vec<Import>,
+    /// Folder that `./` imports in this file must stay inside.
+    pub root: PathBuf,
     /// Byte offset in this file just after its last import of any kind.
     pub import_end: usize,
     /// One index into Project::files per import, in source order.
@@ -38,7 +40,7 @@ impl Project {
     pub fn load(path: &Path, source: String) -> Result<Self, Failure> {
         let base = path.parent().unwrap_or(Path::new(""));
         let mut root = None;
-        Self::load_with(path, source, |candidate| {
+        Self::load_open(path, source, |candidate| {
             // Resolve the entry directory only for a program that has imports.
             let root = match &root {
                 Some(root) => root,
@@ -65,6 +67,36 @@ impl Project {
         })
     }
 
+    /// Load packages for the whole graph, and read local files through `read`.
+    /// The editor uses this so unsaved buffers stay visible beside `pkg:` imports.
+    pub fn load_open(
+        path: &Path,
+        source: String,
+        mut read: impl FnMut(&Path) -> Result<String, Failure>,
+    ) -> Result<Self, Failure> {
+        let base = path.parent().unwrap_or(Path::new(""));
+        let mut packages = crate::packages::Session::open(path)?;
+        let mut project = Project {
+            source: String::new(),
+            files: Vec::new(),
+        };
+        project.visit(
+            path.into(),
+            source,
+            base.to_owned(),
+            &mut Vec::new(),
+            &mut |unit_root, candidate| {
+                if unit_root == base {
+                    return read(candidate);
+                }
+                crate::packages::read_package_module(unit_root, candidate)
+            },
+            Some(&mut packages),
+        )?;
+        packages.finish()?;
+        Ok(project)
+    }
+
     /// Map supplies its own reader over approved files. Do not probe the
     /// filesystem here, even for a path that the reader cannot find.
     pub fn load_with(
@@ -76,7 +108,15 @@ impl Project {
             source: String::new(),
             files: Vec::new(),
         };
-        project.visit(path.into(), source, &mut Vec::new(), &mut read)?;
+        let root = path.parent().unwrap_or(Path::new("")).to_owned();
+        project.visit(
+            path.into(),
+            source,
+            root,
+            &mut Vec::new(),
+            &mut |_, candidate| read(candidate),
+            None,
+        )?;
         Ok(project)
     }
 
@@ -84,8 +124,10 @@ impl Project {
         &mut self,
         path: PathBuf,
         source: String,
+        root: PathBuf,
         active: &mut Vec<usize>,
-        read: &mut impl FnMut(&Path) -> Result<String, Failure>,
+        read: &mut impl FnMut(&Path, &Path) -> Result<String, Failure>,
+        mut packages: Option<&mut crate::packages::Session>,
     ) -> Result<usize, Failure> {
         let imports = frontend::imports(&source).map_err(|e| Failure::from(e).at_file(&path))?;
         let import_end = imports.last().map_or(0, |import| import.end);
@@ -95,6 +137,17 @@ impl Project {
         let (std_imports, imports): (Vec<_>, Vec<_>) = imports
             .into_iter()
             .partition(|import| import.path.starts_with(crate::stdlib::PREFIX));
+        if packages.is_none()
+            && imports
+                .iter()
+                .any(|import| import.path.starts_with(crate::packages::PREFIX))
+        {
+            return Err(Failure::new(
+                "import",
+                "package imports need a project folder. Use check, build or run on the entry file",
+            )
+            .at_file(&path));
+        }
         let index = self.files.len();
         let (start, line) = if let Some(last) = self.files.last() {
             let lines = self.source[last.start..last.end]
@@ -121,6 +174,7 @@ impl Project {
             imports,
             std_imports,
             rust_imports,
+            root,
             import_end,
             targets: Vec::new(),
         });
@@ -135,7 +189,27 @@ impl Project {
                     .at_line(import.line)
                     .at_column(import.column)
             };
-            let path = resolve(&unit.path, &import.path).map_err(here)?;
+            let (path, next_root) = if import.path.starts_with(crate::packages::PREFIX) {
+                let session = packages.as_deref_mut().ok_or_else(|| {
+                    here(Failure::new(
+                        "import",
+                        "package imports need a project folder. Use check, build or run on the entry file",
+                    ))
+                })?;
+                let resolved = session.resolve(&import.path).map_err(here)?;
+                (resolved.entry, resolved.root)
+            } else {
+                let path = resolve(&unit.path, &import.path).map_err(here)?;
+                if !inside(&unit.root, &path) {
+                    let message = if unit.start == 0 {
+                        "import outside the entry directory"
+                    } else {
+                        "import outside the package folder"
+                    };
+                    return Err(here(Failure::new("import", message)));
+                }
+                (path, unit.root.clone())
+            };
             // A shared dependency is parsed just once, but a back edge is a cycle.
             let target = if let Some(id) = self
                 .files
@@ -162,17 +236,26 @@ impl Project {
                         "a program can use at most 32 files",
                     )));
                 }
-                let text = read(&path).map_err(here)?;
+                let text = read(&next_root, &path).map_err(here)?;
                 if self.source.len() + 1 + text.len() > MAX_FILE as usize {
                     return Err(here(too_large()));
                 }
-                self.visit(path, text, active, read)?
+                self.visit(path, text, next_root, active, read, packages.as_deref_mut())?
             };
             self.files[index].targets.push(target);
         }
         active.pop();
         Ok(index)
     }
+}
+
+fn inside(root: &Path, path: &Path) -> bool {
+    let mut parts = path.iter();
+    root.iter().all(|part| {
+        parts
+            .next()
+            .is_some_and(|other| part.eq_ignore_ascii_case(other))
+    })
 }
 
 // Compare components so Windows accepts either separator in the entry path.

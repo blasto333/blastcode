@@ -1400,7 +1400,7 @@ impl<'a> Parser<'a> {
                 Some("import" | "use" | "extern")
             )
         {
-            return self.error("Blasto has no package imports yet. Keep native libraries in the host application and use a local helper.");
+            return self.error("Use import { name } from \"./file.blasto\"; or import { name } from \"pkg:owner/repo@v1\"; to share a calculation. Keep native libraries in the host application.");
         }
         let documentation = matches!(self.mode, Mode::Documentation | Mode::Browser).then(|| {
             let comments = self.doc_lines(self.offset(), self.line());

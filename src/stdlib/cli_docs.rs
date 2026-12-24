@@ -55,6 +55,8 @@ pub(super) const CLI: &[CliDoc] = &[
             flag("--suggest", "Show possible edits for a type mistake."),
             flag("--save-as", "Save a type-checked copy of a suggested edit."),
             flag("--expect-get", "Require a public @GET path. Repeat for each path."),
+            flag("--pkg-cache", "Store downloaded packages in this folder."),
+            flag("--pkg-offline", "Use only packages already in the cache and lockfile."),
         ],
         examples: &[
             "blasto check examples/hello.blasto --json",
