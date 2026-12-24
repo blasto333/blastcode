@@ -85,6 +85,24 @@ fn arguments<'a>(args: &'a [String], json: &mut bool) -> Result<Options<'a>> {
     Ok(opt)
 }
 
+/// Check an editor buffer using the same strict JSON reader as spec check.
+/// JSON errors carry one-based line and byte column numbers.
+pub(crate) fn check_buffer(source: &str) -> std::result::Result<(), (usize, usize, String)> {
+    if source.len() as u64 > data::LIMIT {
+        return Err((1, 1, "Use a spec up to 64 KiB.".into()));
+    }
+    let text = source.trim_start_matches('\u{feff}');
+    let data::Input(spec) = serde_json::from_str(text).map_err(|e| {
+        let bom = if e.line() == 1 {
+            source.len() - text.len()
+        } else {
+            0
+        };
+        (e.line(), e.column() + bom, e.to_string())
+    })?;
+    validate(&spec).map_err(|message| (1, 1, message))
+}
+
 fn validate(spec: &Value) -> Result<()> {
     if spec["version"] == 4 {
         workflows::validate(spec)

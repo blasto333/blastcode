@@ -3,6 +3,10 @@
   "schema": "blasto.cli.v1",
   "commands": [
     {
+      "command": "blasto lsp",
+      "summary": "Start the editor language server on standard input and output."
+    },
+    {
       "command": "blasto <file.blasto> [--release] [-- args...]",
       "summary": "Compile and run an entry file."
     },

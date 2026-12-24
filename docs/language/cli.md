@@ -14,6 +14,12 @@ The check prints `{"ok":true}`. The program prints `Hello, Blasto!`. Use a new d
 
 **Source preview.** Give the entry file to `check`, `test`, `run`, `doc`, `build` or `serve` when you [share a calculation between files](syntax.md#import-a-local-calculation). Blasto checks the local files together. In JSON, use the reported `file` to interpret a line number. Repair, change comparison and reading prompts still work on one file at a time.
 
+## See errors as you type
+
+**Source preview.** The [VS Code and Cursor extension](https://github.com/blastoinc/blasto/tree/main/editors/vscode) starts `blasto lsp` for you. It checks open Blasto programs and BlastoSpec files locally. In a Blasto file, hover over a function for help or jump to its definition. No program runs and no model is involved.
+
+Other editors can start the same command over standard input and output. Send full document changes. Positions use UTF-16.
+
 ## Check a spec offline
 
 **Source preview after 0.5.0.** A shop expects three $5 items to cost $15 and an empty cart to cost $0. A spec records rules like these as examples with the answers you expect. From the repository root, check the four examples in the [website cart spec](https://github.com/blastoinc/blasto/blob/main/spec/website/cart.blastospec).

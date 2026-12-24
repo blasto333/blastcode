@@ -54,6 +54,11 @@ fn stdlib_cli_errors_and_reference_dumps_are_complete() {
     let cli: Value = serde_json::from_str(&doc(&["--cli", "--json"])).unwrap();
     assert_eq!(cli["schema"], "blasto.cli.v1");
     assert!(cli["commands"].as_array().unwrap().len() >= 10);
+    assert!(cli["commands"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|c| c["command"] == "blasto lsp"));
 
     let errors: Value = serde_json::from_str(&doc(&["--errors", "--json"])).unwrap();
     assert_eq!(errors["schema"], "blasto.errors.v1");

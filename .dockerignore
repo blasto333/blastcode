@@ -4,6 +4,7 @@
 !src/*.rs
 !src/fix/*.rs
 !src/frontend/*.rs
+!src/lsp/*.rs
 !src/project_map/*.rs
 !src/spec/*.rs
 !src/agent/*.txt
@@ -13,3 +14,6 @@
 !examples/hello.blasto
 !LICENSE
 !THIRD_PARTY_NOTICES.txt
+!src/stdlib/*.rs
+!src/stdlib/*.template
+!src/types/*.template
