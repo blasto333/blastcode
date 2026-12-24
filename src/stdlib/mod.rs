@@ -8,6 +8,7 @@ use crate::frontend::Translation;
 use crate::{interop, Options};
 use std::path::PathBuf;
 
+mod anthropic;
 mod aws;
 mod azure;
 mod bunny;
@@ -15,23 +16,36 @@ mod cloudflare;
 mod compress;
 mod crypto;
 mod digitalocean;
+mod discord;
 mod dropbox;
 mod env;
 mod fs;
 mod gcp;
 mod gdrive;
+mod github;
 mod http;
+mod hubspot;
 mod json;
+mod linear;
 mod memcached;
 mod mongodb;
+mod notion;
+mod openai;
 mod path;
 mod process;
 mod redis;
 mod regex;
+mod resend;
+mod salesforce;
+mod sendgrid;
+mod slack;
 mod sql;
+mod stripe;
 mod sync;
 mod time;
+mod twilio;
 mod url;
+mod xai;
 
 pub(crate) const PREFIX: &str = "blasto:";
 static MODULES: &[&Module] = &[
@@ -48,6 +62,20 @@ static MODULES: &[&Module] = &[
     &bunny::MODULE,
     &dropbox::MODULE,
     &gdrive::MODULE,
+    &stripe::MODULE,
+    &slack::MODULE,
+    &twilio::MODULE,
+    &sendgrid::MODULE,
+    &resend::MODULE,
+    &discord::MODULE,
+    &openai::MODULE,
+    &anthropic::MODULE,
+    &xai::MODULE,
+    &github::MODULE,
+    &linear::MODULE,
+    &notion::MODULE,
+    &hubspot::MODULE,
+    &salesforce::MODULE,
     &fs::MODULE,
     &path::MODULE,
     &env::MODULE,
@@ -63,8 +91,35 @@ static MODULES: &[&Module] = &[
 
 /// Shared by every module: stop at the source line of an unhandled failure.
 pub(crate) const RUNTIME: &str = include_str!("runtime.rs.template");
+pub(crate) const REST_RUNTIME: &str = include_str!("rest.rs.template");
+pub(crate) const REST_OFFLINE: &str = include_str!("rest_offline.rs.template");
+const REST_NATIVE: &str = include_str!("rest_native.rs.template");
+const REST_WORKER: &str = include_str!("rest_worker.rs.template");
+const REST_WORKER_JS: &str = include_str!("rest_worker.mjs.template");
 const WORKER_BRIDGE: &str = include_str!("worker.rs.template");
 const WORKER_HOST: &str = include_str!("worker.mjs.template");
+const REST_MODULES: &[&str] = &[
+    "stripe",
+    "slack",
+    "twilio",
+    "sendgrid",
+    "resend",
+    "discord",
+    "openai",
+    "anthropic",
+    "xai",
+    "github",
+    "linear",
+    "notion",
+    "hubspot",
+    "salesforce",
+];
+
+pub(crate) fn uses_rest(modules: &[&Module]) -> bool {
+    modules
+        .iter()
+        .any(|module| REST_MODULES.contains(&module.name))
+}
 const PROGRAM: &str = "program";
 pub(crate) const MANIFEST: &str = include_str!("program.toml.template");
 
@@ -291,6 +346,12 @@ pub(crate) fn link(code: &mut Translation, host: Host) -> Vec<&'static Module> {
     }
     // A server handler shares its thread and has five seconds to reply.
     let seconds = if host == Host::Server { "4" } else { "30" };
+    if uses_rest(&modules) {
+        transport.push_str(match host {
+            Host::Worker => REST_WORKER,
+            Host::Cli | Host::Server => REST_NATIVE,
+        });
+    }
     for module in &modules {
         transport.push_str(match (host, &module.worker) {
             (Host::Worker, Some(worker)) => worker.rust,
@@ -336,6 +397,10 @@ pub(crate) fn manifest(base: &str, modules: &[&Module]) -> String {
 pub(crate) fn worker_hosts(modules: &[&Module]) -> String {
     let mut functions = String::new();
     let mut names = Vec::new();
+    if uses_rest(modules) {
+        functions.push_str(REST_WORKER_JS);
+        functions.push('\n');
+    }
     for module in modules {
         if let Some(worker) = &module.worker {
             functions.push_str(worker.javascript);
@@ -777,6 +842,35 @@ function main(): void { exit(3); }"#;
             assert_eq!(code.rust.matches(&guard).count(), 1);
             let limit = format!("from_secs({seconds})");
             assert_eq!(code.rust.matches(&limit).count(), 1);
+            assert_eq!(code.lines.len(), code.rust.lines().count());
+        }
+    }
+
+    #[test]
+    fn rest_services_share_one_http_client() {
+        let source = r#"import { getCustomer } from "blasto:stripe";
+import { postMessage } from "blasto:slack";
+@GET("/menu") function menu(): string {
+    const customer = getCustomer("cus_tea") ?? "Tea";
+    return postMessage("cafe", customer) ?? customer;
+}
+function main(): void {}"#;
+        for host in [Host::Cli, Host::Server, Host::Worker] {
+            let mut code = translate(source, Mode::Server);
+            let modules = link(&mut code, host);
+            assert_eq!(modules.len(), 2);
+            assert_eq!(code.rust.matches("fn blasto_rest_transport(").count(), 1);
+            assert!(!code.rust.contains("network is off"), "{host:?}");
+            assert!(!code.rust.contains("__BLASTO"), "{host:?}");
+            if host == Host::Worker {
+                let script = worker_hosts(&modules);
+                assert_eq!(script.matches("async function host_rest(").count(), 1);
+                assert_eq!(script.matches("await fetch(").count(), 1);
+                assert!(script.contains("stripe: host_stripe"));
+                assert!(script.contains("slack: host_slack"));
+            } else {
+                assert!(code.rust.contains("reqwest::blocking::Client"));
+            }
             assert_eq!(code.lines.len(), code.rust.lines().count());
         }
     }

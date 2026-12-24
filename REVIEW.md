@@ -1,5 +1,11 @@
 # Blasto development review
 
+## Service modules for payments, messages and AI
+
+The source preview adds REST modules for Stripe, Slack, Twilio, SendGrid, Resend, Discord, OpenAI, Anthropic, xAI, GitHub, Linear, Notion, HubSpot and Salesforce. They share one HTTP transport, so a native program uses `reqwest` and a Worker uses `fetch`. Keys stay in environment variables. `baseUrlEnv` points a call at a local test server. See [payments, messages and other services](docs/language/services.md) and [language.blastospec](spec/language.blastospec).
+
+[Mock server tests](tests/stdlib_rest.rs) compile programs with the `reqwest` stand-in and call each module on `127.0.0.1`. A [Worker test](tests/stdlib_rest_worker.mjs) does the same through a Worker build. Nothing was published.
+
 ## Documentation links and Worker Rust checks
 
 The README now opens the [language guide](docs/language/) and the live [Blasto page](https://blasto.dev/blasto/) anchors. Broken `https://blasto.dev/docs/` links in the README and `docs/language/` now point at the matching local chapters. The [SDK guide](docs/language/sdk.md) still names the verified 0.5.0 artifact and does not invent a 0.6.0 download.

@@ -1,0 +1,69 @@
+// Notion request checks. Shared REST helpers live in rest.rs.template.
+#[derive(Default)]
+struct BlastoNotionOptions {
+    token_env: Option<&'static str>,
+    base_url_env: Option<&'static str>,
+    max_retries: Option<u32>,
+}
+
+fn blasto_notion_options(
+    options: &BlastoNotionOptions,
+) -> Result<(&'static str, &'static str, &'static str, u32), String> {
+    let token = options.token_env.unwrap_or("NOTION_TOKEN");
+    let base = options.base_url_env.unwrap_or("NOTION_API_BASE");
+    let user = "";
+    let retries = blasto_rest_retries(options.max_retries)?;
+    Ok((token, base, user, retries))
+}
+
+fn blasto_notion_call(
+    action: &'static str,
+    method: &'static str,
+    path: String,
+    body: String,
+    content_type: &'static str,
+    options: BlastoNotionOptions,
+) -> Result<String, String> {
+    let (token_env, base_env, user_env, retries) = blasto_notion_options(&options)?;
+    blasto_notion_transport(BlastoRestRequest {
+        module: "notion",
+        action,
+        method,
+        path,
+        body,
+        content_type,
+        default_base: "https://api.notion.com",
+        base_env,
+        token_env,
+        auth: "bearer",
+        auth_header: "Authorization",
+        extra: vec![("Notion-Version", "2022-06-28")],
+        user_env,
+        retries,
+    })
+}
+
+fn blasto_notion_get_page(id: String, options: BlastoNotionOptions) -> Result<String, String> {
+    let e0 = blasto_rest_id(&id)?;
+    let path = format!("/v1/pages/{e0}");
+    blasto_notion_call("getPage", "GET", path, String::new(), "", options)
+}
+
+fn blasto_notion_query_database(id: String, body_json: String, options: BlastoNotionOptions) -> Result<String, String> {
+    let e0 = blasto_rest_id(&id)?;
+    let body = blasto_rest_json(&body_json)?;
+    let path = format!("/v1/databases/{e0}/query");
+    blasto_notion_call("queryDatabase", "POST", path, body, "application/json", options)
+}
+
+fn blasto_notion_create_page(body_json: String, options: BlastoNotionOptions) -> Result<String, String> {
+    let body = blasto_rest_json(&body_json)?;
+    let path = "/v1/pages".to_owned();
+    blasto_notion_call("createPage", "POST", path, body, "application/json", options)
+}
+
+fn blasto_notion_search(body_json: String, options: BlastoNotionOptions) -> Result<String, String> {
+    let body = blasto_rest_json(&body_json)?;
+    let path = "/v1/search".to_owned();
+    blasto_notion_call("search", "POST", path, body, "application/json", options)
+}

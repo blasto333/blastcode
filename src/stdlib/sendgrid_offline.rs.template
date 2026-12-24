@@ -1,0 +1,3 @@
+fn blasto_sendgrid_transport(request: BlastoRestRequest) -> Result<String, String> {
+    blasto_rest_transport(request)
+}
