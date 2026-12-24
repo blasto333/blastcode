@@ -853,37 +853,122 @@ function main(): void {}"#;
 
     #[test]
     fn phase2_worker_builds_keep_native_crates_out() {
-        let source = r#"import { query } from "blasto:postgres";
-import { select } from "blasto:supabase";
-import { get } from "blasto:s3";
-@GET("/menu") function menu(): string {
-    const rows = query("SELECT 1") ?? "[]";
-    const items = select("menu", "select=name") ?? rows;
-    return get("cafe-menu", "today.txt") ?? items;
-}
-function main(): void {}"#;
-        let mut code = translate(source, Mode::Server);
-        let worker = std::iter::once("--emit=worker".to_string());
-        let opt = Options::parse("build", worker).unwrap();
-        assert!(check_target(&code, &opt).is_ok());
-        let modules = link(&mut code, Host::Worker);
-        assert_eq!(modules.len(), 3);
-        for native in [
-            "sqlx::",
-            "reqwest::",
-            "aws_sdk_s3::",
-            "tokio::",
-            "mongodb::",
-        ] {
-            assert!(!code.rust.contains(native), "{native}");
-        }
-        let script = worker_hosts(&modules);
-        for name in ["postgres", "supabase", "s3"] {
+        let cases = [
+            (
+                "postgres",
+                r#"import { query } from "blasto:postgres";
+@GET("/menu") function menu(): string { return query("SELECT 1") ?? "[]"; }
+function main(): void {}"#,
+            ),
+            (
+                "mysql",
+                r#"import { query } from "blasto:mysql";
+@GET("/menu") function menu(): string { return query("SELECT 1") ?? "[]"; }
+function main(): void {}"#,
+            ),
+            (
+                "mongodb",
+                r#"import { find } from "blasto:mongodb";
+@GET("/menu") function menu(): string { return find("orders") ?? "[]"; }
+function main(): void {}"#,
+            ),
+            (
+                "kafka",
+                r#"import { produce } from "blasto:kafka";
+@GET("/menu") function menu(): string { return produce("orders", "Tea") ?? "none"; }
+function main(): void {}"#,
+            ),
+            (
+                "rabbitmq",
+                r#"import { publish } from "blasto:rabbitmq";
+@GET("/menu") function menu(): string { return publish("orders", "Tea") ?? "none"; }
+function main(): void {}"#,
+            ),
+            (
+                "sqs",
+                r#"import { send } from "blasto:sqs";
+@GET("/menu") function menu(): string { return send("https://sqs.example/orders", "Tea") ?? "none"; }
+function main(): void {}"#,
+            ),
+            (
+                "supabase",
+                r#"import { select } from "blasto:supabase";
+@GET("/menu") function menu(): string { return select("menu", "select=name") ?? "[]"; }
+function main(): void {}"#,
+            ),
+            (
+                "firebase",
+                r#"import { get } from "blasto:firebase";
+@GET("/menu") function menu(): string { return get("menus/today") ?? "none"; }
+function main(): void {}"#,
+            ),
+            (
+                "auth0",
+                r#"import { getUser } from "blasto:auth0";
+@GET("/menu") function menu(): string { return getUser("auth0|1") ?? "none"; }
+function main(): void {}"#,
+            ),
+            (
+                "clerk",
+                r#"import { getUser } from "blasto:clerk";
+@GET("/menu") function menu(): string { return getUser("user_1") ?? "none"; }
+function main(): void {}"#,
+            ),
+            (
+                "s3",
+                r#"import { get } from "blasto:s3";
+@GET("/menu") function menu(): string { return get("cafe-menu", "today.txt") ?? "none"; }
+function main(): void {}"#,
+            ),
+            (
+                "r2",
+                r#"import { get } from "blasto:r2";
+@GET("/menu") function menu(): string { return get("today.txt") ?? "none"; }
+function main(): void {}"#,
+            ),
+            (
+                "datadog",
+                r#"import { metric } from "blasto:datadog";
+@GET("/menu") function menu(): string { return metric("cafe.cups", "3") ?? "none"; }
+function main(): void {}"#,
+            ),
+            (
+                "sentry",
+                r#"import { capture } from "blasto:sentry";
+@GET("/menu") function menu(): string { return capture("menu missing") ?? "none"; }
+function main(): void {}"#,
+            ),
+            (
+                "pagerduty",
+                r#"import { trigger } from "blasto:pagerduty";
+@GET("/menu") function menu(): string { return trigger("oven down") ?? "none"; }
+function main(): void {}"#,
+            ),
+        ];
+        for (name, source) in cases {
+            let mut code = translate(source, Mode::Server);
+            let worker = std::iter::once("--emit=worker".to_string());
+            let opt = Options::parse("build", worker).unwrap();
+            assert!(check_target(&code, &opt).is_ok(), "{name}");
+            let modules = link(&mut code, Host::Worker);
+            assert_eq!(modules.len(), 1, "{name}");
+            for native in [
+                "sqlx::",
+                "reqwest::",
+                "aws_sdk_",
+                "tokio::",
+                "mongodb::",
+                "rskafka::",
+                "lapin::",
+            ] {
+                assert!(!code.rust.contains(native), "{name} {native}");
+            }
+            let script = worker_hosts(&modules);
             let start = format!("async function host_{name}(request, env) {{");
             assert_eq!(script.matches(&start).count(), 1, "{name}");
+            assert!(!script.contains("sqlx"), "{name}");
+            assert_eq!(code.lines.len(), code.rust.lines().count(), "{name}");
         }
-        assert!(!script.contains("sqlx"));
-        assert_eq!(code.lines.len(), code.rust.lines().count());
     }
 
     #[test]
