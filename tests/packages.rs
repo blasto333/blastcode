@@ -224,8 +224,19 @@ fn invalid_pkg_paths_never_repeat_the_rejected_text() {
     }
 }
 
-#[test]
-fn a_package_can_build_a_worker() {
+fn wasi_target_installed() -> bool {
+    Command::new("rustup")
+        .args(["target", "list", "--installed"])
+        .output()
+        .ok()
+        .is_some_and(|output| {
+            String::from_utf8_lossy(&output.stdout)
+                .lines()
+                .any(|line| line.trim() == "wasm32-wasip1")
+        })
+}
+
+fn worker_app() -> Work {
     let work = Work::new();
     work.publish(
         "acme",
@@ -242,11 +253,34 @@ fn a_package_can_build_a_worker() {
 export function route(): u32 { return price(); }
 function main(): void { console.log(price()); }"#,
     );
+    work
+}
+
+#[test]
+fn a_package_can_build_a_worker() {
+    let work = worker_app();
+    work.run(&["check", "main.blasto"], 0);
+    // cargo test runs before CI installs wasm32-wasip1. Build the Worker when
+    // the target is already present, and again from the ignored WASI step.
+    if wasi_target_installed() {
+        work.run(
+            &["build", "main.blasto", "--emit=worker", "-o", "worker"],
+            0,
+        );
+        assert!(work.0.join("app/worker").is_dir());
+    }
+}
+
+#[test]
+#[ignore = "requires the wasm32-wasip1 Rust target"]
+fn a_package_builds_a_worker_when_the_wasi_target_is_installed() {
+    let work = worker_app();
     work.run(
         &["build", "main.blasto", "--emit=worker", "-o", "worker"],
         0,
     );
     assert!(work.0.join("app/worker").is_dir());
+    assert!(work.0.join("app/worker/worker.mjs").is_file());
 }
 
 #[test]

@@ -2,7 +2,7 @@
 
 ## External package imports
 
-A source build can import a reusable `.blasto` library with `pkg:owner/repo@v1`. `blasto:` stays reserved for compiler modules, and `rust:` stays reserved for crates. The compiler checks every part of a `pkg:` path before it touches a cache folder, git or a URL. It pins the commit and a content hash in `blasto.lock`. Later builds can reuse the cache offline. The same package source is compiled for native programs and Cloudflare Workers. Tests use a local git mirror and do not call GitHub. This checkout has no `website/` directory. No live site or package was published.
+A source build can import a reusable `.blasto` library with `pkg:owner/repo@v1`. `blasto:` stays reserved for compiler modules, and `rust:` stays reserved for crates. The compiler checks every part of a `pkg:` path before it touches a cache folder, git or a URL. It pins the commit and a content hash in `blasto.lock`. Later builds can reuse the cache offline. The same package source is compiled for native programs and Cloudflare Workers. `cargo test` checks the Worker program and builds the Worker when `wasm32-wasip1` is already installed. Linux CI builds that Worker after it adds the target. Tests use a local git mirror and do not call GitHub. This checkout has no `website/` directory. No live site or package was published.
 
 ## Instructions after the website move
 
