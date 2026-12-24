@@ -2,11 +2,40 @@
 // rules. Reasons are fixed text. They never repeat an address or a secret.
 const BLASTO_HTTP_LIMIT: usize = 1024 * 1024;
 
+// Whole replies, files and multipart forms may be larger than plain text.
+const BLASTO_HTTP_LARGE: usize = 16 * 1024 * 1024;
+const BLASTO_HTTP_FIELDS: &str =
+    "write the form fields as a JSON object of text, numbers, true or false";
+const BLASTO_HTTP_PARTS: &str =
+    "write the parts as a JSON array of objects with a name and a value or base64";
+
 #[derive(Default)]
 struct BlastoHttpOptions {
     headers: Vec<(&'static str, String)>,
     headers_env: Vec<(&'static str, &'static str)>,
     bearer_env: Option<&'static str>,
+    idempotency_key: Option<String>,
+    follow_redirects: Option<bool>,
+    max_redirects: Option<u32>,
+    max_retries: Option<u32>,
+    retry_delay_ms: Option<u32>,
+    timeout_ms: Option<u32>,
+}
+
+// What a call returns. Only the full shapes accept a status such as 404.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum BlastoHttpShape {
+    Text,
+    Base64,
+    Full,
+    FullBase64,
+}
+
+struct BlastoHttpBody {
+    bytes: Vec<u8>,
+    // The usual Content-Type. A header in the options replaces it.
+    kind: String,
+    limit: usize,
 }
 
 struct BlastoHttpRequest {
@@ -15,7 +44,51 @@ struct BlastoHttpRequest {
     headers: Vec<(&'static str, String)>,
     // Header, text before the secret, environment variable.
     secrets: Vec<(&'static str, &'static str, &'static str)>,
-    body: String,
+    body: Vec<u8>,
+    shape: BlastoHttpShape,
+    redirects: u32,
+    retries: u32,
+    retry_delay_ms: u64,
+    timeout_ms: Option<u64>,
+}
+
+struct BlastoHttpReply {
+    status: u16,
+    headers: Vec<(String, String)>,
+    body: Vec<u8>,
+    url: String,
+}
+
+impl BlastoHttpShape {
+    fn full(self) -> bool {
+        matches!(self, Self::Full | Self::FullBase64)
+    }
+
+    fn limit(self) -> usize {
+        if self == Self::Text {
+            BLASTO_HTTP_LIMIT
+        } else {
+            BLASTO_HTTP_LARGE
+        }
+    }
+}
+
+impl BlastoHttpBody {
+    fn text(text: String, limit: usize) -> Self {
+        Self {
+            bytes: text.into_bytes(),
+            kind: "application/json".into(),
+            limit,
+        }
+    }
+
+    fn base64(text: &str) -> Result<Self, String> {
+        Ok(Self {
+            bytes: blasto_http_decode(text).ok_or("write the body as base64 text")?,
+            kind: "application/octet-stream".into(),
+            limit: BLASTO_HTTP_LARGE,
+        })
+    }
 }
 
 fn blasto_http_get(url: String, options: BlastoHttpOptions) -> Result<String, String> {
@@ -56,13 +129,133 @@ fn blasto_http_request(
     body: String,
     options: BlastoHttpOptions,
 ) -> Result<String, String> {
-    blasto_http_transport(blasto_http_prepare(method, url, body, options)?)
+    let body = BlastoHttpBody::text(body, BLASTO_HTTP_LIMIT);
+    blasto_http_send(method, url, body, BlastoHttpShape::Text, options)
+}
+
+fn blasto_http_get_full(url: String, options: BlastoHttpOptions) -> Result<String, String> {
+    blasto_http_request_full("GET", url, String::new(), options)
+}
+
+fn blasto_http_post_full(
+    url: String,
+    body: String,
+    options: BlastoHttpOptions,
+) -> Result<String, String> {
+    blasto_http_request_full("POST", url, body, options)
+}
+
+fn blasto_http_request_full(
+    method: &'static str,
+    url: String,
+    body: String,
+    options: BlastoHttpOptions,
+) -> Result<String, String> {
+    let body = BlastoHttpBody::text(body, BLASTO_HTTP_LARGE);
+    blasto_http_send(method, url, body, BlastoHttpShape::Full, options)
+}
+
+fn blasto_http_get_bytes(url: String, options: BlastoHttpOptions) -> Result<String, String> {
+    let body = BlastoHttpBody::base64("")?;
+    blasto_http_send("GET", url, body, BlastoHttpShape::Base64, options)
+}
+
+fn blasto_http_post_bytes(
+    url: String,
+    body: String,
+    options: BlastoHttpOptions,
+) -> Result<String, String> {
+    let body = BlastoHttpBody::base64(&body)?;
+    blasto_http_send("POST", url, body, BlastoHttpShape::Text, options)
+}
+
+fn blasto_http_request_bytes(
+    method: &'static str,
+    url: String,
+    body: String,
+    options: BlastoHttpOptions,
+) -> Result<String, String> {
+    let body = BlastoHttpBody::base64(&body)?;
+    blasto_http_send(method, url, body, BlastoHttpShape::FullBase64, options)
+}
+
+fn blasto_http_post_json(
+    url: String,
+    json: String,
+    options: BlastoHttpOptions,
+) -> Result<String, String> {
+    blasto_http_request_json("POST", url, json, options)
+}
+
+// Check the JSON on both sides, so a page of HTML never passes for data.
+fn blasto_http_request_json(
+    method: &'static str,
+    url: String,
+    json: String,
+    mut options: BlastoHttpOptions,
+) -> Result<String, String> {
+    if !json.is_empty() && blasto_http_json(&json).is_none() {
+        return Err("write the body as JSON text".into());
+    }
+    let mut names = options.headers.iter().map(|(name, _)| *name);
+    let mut secret = options.headers_env.iter().map(|(name, _)| *name);
+    let accept = |name: &str| name.eq_ignore_ascii_case("Accept");
+    if !names.any(accept) && !secret.any(accept) {
+        options.headers.push(("Accept", "application/json".into()));
+    }
+    let reply = blasto_http_request(method, url, json, options)?;
+    if !reply.is_empty() && blasto_http_json(&reply).is_none() {
+        return Err("the reply is not JSON".into());
+    }
+    Ok(reply)
+}
+
+fn blasto_http_post_form(
+    url: String,
+    fields: String,
+    options: BlastoHttpOptions,
+) -> Result<String, String> {
+    let body = BlastoHttpBody {
+        bytes: blasto_http_form(&fields)?.into_bytes(),
+        kind: "application/x-www-form-urlencoded".into(),
+        limit: BLASTO_HTTP_LIMIT,
+    };
+    blasto_http_send("POST", url, body, BlastoHttpShape::Text, options)
+}
+
+fn blasto_http_post_multipart(
+    url: String,
+    parts: String,
+    options: BlastoHttpOptions,
+) -> Result<String, String> {
+    let mut names = options.headers.iter().map(|(name, _)| name);
+    if names.any(|name| name.eq_ignore_ascii_case("Content-Type")) {
+        return Err("postMultipart sets the Content-Type header. Remove it here".into());
+    }
+    let (kind, bytes) = blasto_http_multipart(&parts)?;
+    let body = BlastoHttpBody {
+        bytes,
+        kind,
+        limit: BLASTO_HTTP_LARGE,
+    };
+    blasto_http_send("POST", url, body, BlastoHttpShape::Text, options)
+}
+
+fn blasto_http_send(
+    method: &'static str,
+    url: String,
+    body: BlastoHttpBody,
+    shape: BlastoHttpShape,
+    options: BlastoHttpOptions,
+) -> Result<String, String> {
+    blasto_http_transport(blasto_http_prepare(method, url, body, shape, options)?)
 }
 
 fn blasto_http_prepare(
     method: &'static str,
     url: String,
-    body: String,
+    body: BlastoHttpBody,
+    shape: BlastoHttpShape,
     options: BlastoHttpOptions,
 ) -> Result<BlastoHttpRequest, String> {
     let mut headers = options.headers;
@@ -77,24 +270,54 @@ fn blasto_http_prepare(
             .map(|key| ("Authorization", "Bearer ", key)),
     );
     blasto_http_check_url(&url, !secrets.is_empty())?;
-    if !body.is_empty() && matches!(method, "GET" | "HEAD") {
+    if !body.bytes.is_empty() && matches!(method, "GET" | "HEAD") {
         return Err("a GET or HEAD request cannot have a body".into());
     }
-    if body.len() > BLASTO_HTTP_LIMIT {
-        return Err("the request exceeds 1 MiB".into());
+    if body.bytes.len() > body.limit {
+        let limit = blasto_http_mib(body.limit);
+        return Err(format!("the request exceeds {limit}"));
+    }
+    if let Some(key) = options.idempotency_key {
+        if key.trim().is_empty() || key.len() > 255 {
+            return Err("use an idempotency key of 1 to 255 characters".into());
+        }
+        headers.push(("Idempotency-Key", key));
     }
     if headers.iter().any(|(_, value)| !blasto_http_header(value)) {
         return Err("a header value must be one line of plain ASCII text".into());
+    }
+    let retries = options.max_retries.unwrap_or(0);
+    if retries > 10 {
+        return Err("use 0 to 10 for maxRetries".into());
+    }
+    let retry_delay_ms = options.retry_delay_ms.unwrap_or(500);
+    if retry_delay_ms > 30_000 {
+        return Err("use 0 to 30000 milliseconds for retryDelayMs".into());
+    }
+    if options.max_redirects.is_some_and(|count| count > 20) {
+        return Err("use 0 to 20 for maxRedirects".into());
+    }
+    // A number alone also turns redirects on. `false` always wins.
+    let redirects = match options.follow_redirects {
+        Some(false) => 0,
+        Some(true) => options.max_redirects.unwrap_or(10),
+        None => options.max_redirects.unwrap_or(0),
+    };
+    if options
+        .timeout_ms
+        .is_some_and(|time| !(1..=300_000).contains(&time))
+    {
+        return Err("use 1 to 300000 milliseconds for timeoutMs".into());
     }
     let named = |name: &str| {
         let sent = headers.iter().map(|(other, _)| *other);
         sent.chain(secrets.iter().map(|(other, _, _)| *other))
             .any(|other| other.eq_ignore_ascii_case(name))
     };
-    let json = !body.is_empty() && !named("Content-Type");
+    let kind = !body.bytes.is_empty() && !named("Content-Type");
     let agent = !named("User-Agent");
-    if json {
-        headers.push(("Content-Type", "application/json".into()));
+    if kind {
+        headers.push(("Content-Type", body.kind));
     }
     if agent {
         headers.push(("User-Agent", "blasto".into()));
@@ -104,7 +327,12 @@ fn blasto_http_prepare(
         url,
         headers,
         secrets,
-        body,
+        body: body.bytes,
+        shape,
+        redirects,
+        retries,
+        retry_delay_ms: retry_delay_ms.into(),
+        timeout_ms: options.timeout_ms.map(Into::into),
     })
 }
 
@@ -138,6 +366,10 @@ fn blasto_http_check_url(url: &str, secret: bool) -> Result<(), String> {
     Ok(())
 }
 
+fn blasto_http_mib(bytes: usize) -> String {
+    format!("{} MiB", bytes / (1024 * 1024))
+}
+
 fn blasto_http_text(bytes: Vec<u8>) -> Result<String, String> {
     if bytes.len() > BLASTO_HTTP_LIMIT {
         return Err("the reply exceeds 1 MiB".into());
@@ -146,4 +378,438 @@ fn blasto_http_text(bytes: Vec<u8>) -> Result<String, String> {
         .ok()
         .filter(|text| !text.contains('\0'))
         .ok_or_else(|| "the reply is not UTF-8 text".into())
+}
+
+// Turn a reply into the text a call returns. The Worker follows this too.
+fn blasto_http_finish(shape: BlastoHttpShape, reply: BlastoHttpReply) -> Result<String, String> {
+    if !shape.full() && !(200..300).contains(&reply.status) {
+        return Err(format!("HTTP {}", reply.status));
+    }
+    if reply.body.len() > shape.limit() {
+        let limit = blasto_http_mib(shape.limit());
+        return Err(format!("the reply exceeds {limit}"));
+    }
+    match shape {
+        BlastoHttpShape::Text => return blasto_http_text(reply.body),
+        BlastoHttpShape::Base64 => return Ok(blasto_http_encode(&reply.body)),
+        BlastoHttpShape::Full | BlastoHttpShape::FullBase64 => {}
+    }
+    let text = std::str::from_utf8(&reply.body)
+        .ok()
+        .filter(|text| shape == BlastoHttpShape::Full && !text.contains('\0'));
+    let bytes = match text {
+        Some(_) => String::new(),
+        None => blasto_http_encode(&reply.body),
+    };
+    // A header can arrive more than once. Join the values, as `fetch` does.
+    let mut headers: Vec<(String, String)> = Vec::new();
+    for (name, value) in reply.headers {
+        match headers.iter_mut().find(|(other, _)| *other == name) {
+            Some((_, all)) => {
+                all.push_str(", ");
+                all.push_str(&value);
+            }
+            None => headers.push((name, value)),
+        }
+    }
+    let headers: Vec<_> = headers
+        .iter()
+        .map(|(name, value)| format!("{}:{}", blasto_http_quote(name), blasto_http_quote(value)))
+        .collect();
+    Ok(format!(
+        r#"{{"status":{},"headers":{{{}}},"body":{},"bodyBase64":{},"url":{}}}"#,
+        reply.status,
+        headers.join(","),
+        blasto_http_quote(text.unwrap_or_default()),
+        blasto_http_quote(&bytes),
+        blasto_http_quote(&reply.url)
+    ))
+}
+
+fn blasto_http_quote(text: &str) -> String {
+    let mut out = String::with_capacity(text.len() + 2);
+    out.push('"');
+    for c in text.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            '\0'..='\u{1f}' => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+// Too many requests, or a problem on the service's side. Both can pass.
+fn blasto_http_transient(status: u16) -> bool {
+    status == 429 || (500..600).contains(&status)
+}
+
+// Double the wait each time, up to 30 seconds.
+fn blasto_http_backoff(delay_ms: u64, attempt: u32) -> u64 {
+    delay_ms.saturating_mul(1 << attempt.min(16)).min(30_000)
+}
+
+// Read Retry-After as seconds or as a date, and return milliseconds.
+fn blasto_http_retry_after(value: &str, now: u64) -> Option<u64> {
+    let value = value.trim();
+    if !value.is_empty() && value.bytes().all(|b| b.is_ascii_digit()) {
+        return Some(value.parse().unwrap_or(u64::MAX).saturating_mul(1000));
+    }
+    // Such as `Wed, 21 Oct 2015 07:28:00 GMT`.
+    let (_, date) = value.strip_suffix(" GMT")?.split_once(", ")?;
+    let mut parts = date.split([' ', ':']);
+    let mut number = |max: u64| -> Option<u64> {
+        let part = parts.next()?;
+        let digits = !part.is_empty() && part.bytes().all(|b| b.is_ascii_digit());
+        part.parse().ok().filter(|n| digits && *n <= max)
+    };
+    let day = number(31)?;
+    let month = parts.next()?;
+    let months = "JanFebMarAprMayJunJulAugSepOctNovDec";
+    let month = (month.len() == 3).then(|| months.find(month))?? as u64 / 3 + 1;
+    let mut number = |max: u64| parts.next()?.parse().ok().filter(|n: &u64| *n <= max);
+    let (year, hour) = (number(9999)?, number(23)?);
+    let (minute, second) = (number(59)?, number(60)?);
+    if day == 0 || year < 1970 {
+        return None;
+    }
+    // Count days from 1970 with years that start in March.
+    let (year, month) = if month > 2 {
+        (year, month - 3)
+    } else {
+        (year - 1, month + 9)
+    };
+    let days = year * 365 + year / 4 - year / 100 + year / 400 + (month * 153 + 2) / 5 + day - 1;
+    let seconds = (days.checked_sub(719_468)?) * 86_400 + hour * 3600 + minute * 60 + second;
+    Some(seconds.saturating_sub(now).saturating_mul(1000))
+}
+
+const BLASTO_HTTP_DIGITS: &[u8; 64] =
+    b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+fn blasto_http_encode(bytes: &[u8]) -> String {
+    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
+    for part in bytes.chunks(3) {
+        let at = |index: usize| part.get(index).copied().map_or(0, u32::from);
+        let bits = at(0) << 16 | at(1) << 8 | at(2);
+        for index in 0..4 {
+            let digit = BLASTO_HTTP_DIGITS[(bits >> (18 - 6 * index)) as usize & 63];
+            out.push(if index > part.len() { '=' } else { digit.into() });
+        }
+    }
+    out
+}
+
+// Accept one spelling for each value: standard letters with padding.
+fn blasto_http_decode(text: &str) -> Option<Vec<u8>> {
+    let text = text.as_bytes();
+    if text.len() % 4 != 0 {
+        return None;
+    }
+    let mut out = Vec::with_capacity(text.len() / 4 * 3);
+    let last = (text.len() / 4).saturating_sub(1);
+    for (index, part) in text.chunks(4).enumerate() {
+        let end = part.iter().position(|b| *b == b'=').unwrap_or(4);
+        let padded = part[end..].iter().all(|b| *b == b'=');
+        if end < 2 || !padded || (end < 4 && index != last) {
+            return None;
+        }
+        let mut bits = 0u32;
+        for b in &part[..end] {
+            let digit = match b {
+                b'A'..=b'Z' => b - b'A',
+                b'a'..=b'z' => b - b'a' + 26,
+                b'0'..=b'9' => b - b'0' + 52,
+                b'+' => 62,
+                b'/' => 63,
+                _ => return None,
+            };
+            bits = bits << 6 | u32::from(digit);
+        }
+        bits <<= 6 * (4 - end);
+        let bytes = [(bits >> 16) as u8, (bits >> 8) as u8, bits as u8];
+        if bytes[end - 1..].iter().any(|b| *b != 0) {
+            return None;
+        }
+        out.extend(&bytes[..end - 1]);
+    }
+    Some(out)
+}
+
+fn blasto_http_form(fields: &str) -> Result<String, String> {
+    let Some(BlastoHttpJson::Object(fields)) = blasto_http_json(fields) else {
+        return Err(BLASTO_HTTP_FIELDS.into());
+    };
+    let mut out = Vec::new();
+    for (name, value) in &fields {
+        let value = value.plain().ok_or(BLASTO_HTTP_FIELDS)?;
+        out.push(format!(
+            "{}={}",
+            blasto_http_percent(name),
+            blasto_http_percent(value)
+        ));
+    }
+    Ok(out.join("&"))
+}
+
+fn blasto_http_percent(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for b in text.bytes() {
+        match b {
+            b' ' => out.push('+'),
+            b'*' | b'-' | b'.' | b'_' => out.push(b.into()),
+            b if b.is_ascii_alphanumeric() => out.push(b.into()),
+            b => out.push_str(&format!("%{b:02X}")),
+        }
+    }
+    out
+}
+
+// Return the Content-Type and the body.
+fn blasto_http_multipart(parts: &str) -> Result<(String, Vec<u8>), String> {
+    let Some(BlastoHttpJson::List(parts)) = blasto_http_json(parts) else {
+        return Err(BLASTO_HTTP_PARTS.into());
+    };
+    if parts.is_empty() {
+        return Err(BLASTO_HTTP_PARTS.into());
+    }
+    let mut files = Vec::new();
+    for part in parts {
+        let BlastoHttpJson::Object(fields) = part else {
+            return Err(BLASTO_HTTP_PARTS.into());
+        };
+        let (mut name, mut filename, mut kind, mut data) = (None, None, None, None);
+        for (field, value) in fields {
+            let value = value.plain().ok_or(BLASTO_HTTP_PARTS)?.to_owned();
+            let old = match field.as_str() {
+                "name" => name.replace(value).is_some(),
+                "filename" => filename.replace(value).is_some(),
+                "contentType" => kind.replace(value).is_some(),
+                "value" => data.replace(value.into_bytes()).is_some(),
+                "base64" => {
+                    let bytes = blasto_http_decode(&value);
+                    data.replace(bytes.ok_or("write each file as base64 text")?)
+                        .is_some()
+                }
+                _ => return Err(BLASTO_HTTP_PARTS.into()),
+            };
+            if old {
+                return Err(BLASTO_HTTP_PARTS.into());
+            }
+        }
+        let name = name.filter(|name: &String| !name.is_empty());
+        let (Some(name), Some(data)) = (name, data) else {
+            return Err(BLASTO_HTTP_PARTS.into());
+        };
+        // Browsers escape these three the same way inside the quotes.
+        let quote = |text: &str| {
+            text.replace('\r', "%0D")
+                .replace('\n', "%0A")
+                .replace('"', "%22")
+        };
+        let mut head = format!("Content-Disposition: form-data; name=\"{}\"", quote(&name));
+        if let Some(filename) = &filename {
+            head.push_str(&format!("; filename=\"{}\"", quote(filename)));
+        }
+        let kind = kind.or(filename.map(|_| "application/octet-stream".into()));
+        if let Some(kind) = kind {
+            if kind.is_empty() || !blasto_http_header(&kind) {
+                return Err("a content type must be one line of plain ASCII text".into());
+            }
+            head.push_str(&format!("\r\nContent-Type: {kind}"));
+        }
+        files.push((head, data));
+    }
+    // The line between parts must not appear in any of them. Pick it from the
+    // content, so a Worker that starts again sends the same body.
+    let mut number = 0u32;
+    let mut line = String::from("blasto-0");
+    let used = |line: &str| {
+        let line = line.as_bytes();
+        let has = |data: &[u8]| data.windows(line.len()).any(|part| part == line);
+        files
+            .iter()
+            .any(|(head, data)| has(head.as_bytes()) || has(data))
+    };
+    while used(&line) {
+        number += 1;
+        line = format!("blasto-{number}");
+    }
+    let mut out = Vec::new();
+    for (head, data) in &files {
+        out.extend(format!("--{line}\r\n{head}\r\n\r\n").as_bytes());
+        out.extend(data);
+        out.extend(b"\r\n");
+    }
+    out.extend(format!("--{line}--\r\n").as_bytes());
+    Ok((format!("multipart/form-data; boundary={line}"), out))
+}
+
+// A small JSON reader. A WASI program has no crates, so it is written here.
+enum BlastoHttpJson {
+    Null,
+    // Numbers, true and false keep their own spelling.
+    Plain(String),
+    Text(String),
+    List(Vec<BlastoHttpJson>),
+    Object(Vec<(String, BlastoHttpJson)>),
+}
+
+impl BlastoHttpJson {
+    fn plain(&self) -> Option<&str> {
+        match self {
+            Self::Plain(text) | Self::Text(text) => Some(text),
+            Self::Null | Self::List(_) | Self::Object(_) => None,
+        }
+    }
+}
+
+fn blasto_http_json(text: &str) -> Option<BlastoHttpJson> {
+    let mut rest = text;
+    let value = blasto_http_json_value(&mut rest, 0)?;
+    blasto_http_json_space(&mut rest);
+    rest.is_empty().then_some(value)
+}
+
+fn blasto_http_json_space(rest: &mut &str) {
+    *rest = rest.trim_start_matches([' ', '\t', '\r', '\n']);
+}
+
+fn blasto_http_json_take(rest: &mut &str, mark: &str) -> bool {
+    blasto_http_json_space(rest);
+    let next = rest.strip_prefix(mark);
+    *rest = next.unwrap_or(rest);
+    next.is_some()
+}
+
+fn blasto_http_json_value(rest: &mut &str, depth: usize) -> Option<BlastoHttpJson> {
+    if depth > 100 {
+        return None;
+    }
+    if blasto_http_json_take(rest, "null") {
+        return Some(BlastoHttpJson::Null);
+    }
+    for word in ["true", "false"] {
+        if blasto_http_json_take(rest, word) {
+            return Some(BlastoHttpJson::Plain(word.into()));
+        }
+    }
+    if rest.starts_with('"') {
+        return blasto_http_json_text(rest).map(BlastoHttpJson::Text);
+    }
+    if blasto_http_json_take(rest, "[") {
+        let mut items = Vec::new();
+        if blasto_http_json_take(rest, "]") {
+            return Some(BlastoHttpJson::List(items));
+        }
+        loop {
+            items.push(blasto_http_json_value(rest, depth + 1)?);
+            if blasto_http_json_take(rest, "]") {
+                return Some(BlastoHttpJson::List(items));
+            }
+            if !blasto_http_json_take(rest, ",") {
+                return None;
+            }
+        }
+    }
+    if blasto_http_json_take(rest, "{") {
+        let mut fields = Vec::new();
+        if blasto_http_json_take(rest, "}") {
+            return Some(BlastoHttpJson::Object(fields));
+        }
+        loop {
+            blasto_http_json_space(rest);
+            let name = blasto_http_json_text(rest)?;
+            if !blasto_http_json_take(rest, ":") {
+                return None;
+            }
+            fields.push((name, blasto_http_json_value(rest, depth + 1)?));
+            if blasto_http_json_take(rest, "}") {
+                return Some(BlastoHttpJson::Object(fields));
+            }
+            if !blasto_http_json_take(rest, ",") {
+                return None;
+            }
+        }
+    }
+    blasto_http_json_number(rest).map(BlastoHttpJson::Plain)
+}
+
+fn blasto_http_json_number(rest: &mut &str) -> Option<String> {
+    let text = *rest;
+    let digits = |text: &str| text.bytes().take_while(u8::is_ascii_digit).count();
+    let mut end = usize::from(text.starts_with('-'));
+    let whole = digits(&text[end..]);
+    if whole == 0 || (whole > 1 && text[end..].starts_with('0')) {
+        return None;
+    }
+    end += whole;
+    if text[end..].starts_with('.') {
+        let count = digits(&text[end + 1..]);
+        if count == 0 {
+            return None;
+        }
+        end += 1 + count;
+    }
+    if text[end..].starts_with(['e', 'E']) {
+        let sign = usize::from(text[end + 1..].starts_with(['+', '-']));
+        let count = digits(&text[end + 1 + sign..]);
+        if count == 0 {
+            return None;
+        }
+        end += 1 + sign + count;
+    }
+    *rest = &text[end..];
+    Some(text[..end].into())
+}
+
+fn blasto_http_json_text(rest: &mut &str) -> Option<String> {
+    let text = rest.strip_prefix('"')?;
+    let mut chars = text.chars();
+    let mut out = String::new();
+    let hex = |chars: &mut std::str::Chars<'_>| -> Option<u32> {
+        let mut code = 0;
+        for _ in 0..4 {
+            code = code * 16 + chars.next()?.to_digit(16)?;
+        }
+        Some(code)
+    };
+    loop {
+        out.push(match chars.next()? {
+            '"' => break,
+            '\0'..='\u{1f}' => return None,
+            '\\' => match chars.next()? {
+                c @ ('"' | '\\' | '/') => c,
+                'b' => '\u{8}',
+                'f' => '\u{c}',
+                'n' => '\n',
+                'r' => '\r',
+                't' => '\t',
+                'u' => {
+                    let mut code = hex(&mut chars)?;
+                    // Two escapes together can stand for one character.
+                    if (0xd800..0xdc00).contains(&code) {
+                        if chars.next()? != '\\' || chars.next()? != 'u' {
+                            return None;
+                        }
+                        let low = hex(&mut chars)?;
+                        if !(0xdc00..0xe000).contains(&low) {
+                            return None;
+                        }
+                        code = 0x10000 + ((code - 0xd800) << 10) + low - 0xdc00;
+                    }
+                    char::from_u32(code)?
+                }
+                _ => return None,
+            },
+            c => c,
+        });
+    }
+    *rest = chars.as_str();
+    Some(out)
 }

@@ -21,6 +21,11 @@ pub(super) static MODULE: Module = Module {
             rust: "blasto_sql_execute",
             inputs: INPUTS,
         },
+        Function {
+            name: "transaction",
+            rust: "blasto_sql_transaction",
+            inputs: &[Input::Text("statements")],
+        },
     ],
     options: &[
         OptionField {
@@ -40,6 +45,10 @@ pub(super) static MODULE: Module = Module {
         ("run", "execute"),
         ("all", "query"),
         ("first", "queryOne"),
+        ("batch", "transaction"),
+        ("begin", "transaction"),
+        ("commit", "transaction"),
+        ("rollback", "transaction"),
     ],
     runtime: include_str!("sql.rs.template"),
     offline: include_str!("sql_offline.rs.template"),
@@ -91,6 +100,70 @@ mod runtime {
         let none = BlastoSqlOptions::default();
         let data = message(blasto_sql_execute(sql.into(), " [1] ".into(), none));
         assert_eq!(data["action"], "execute");
+    }
+
+    #[test]
+    fn a_transaction_travels_as_one_call() {
+        let none = BlastoSqlOptions::default;
+        let list = r#"[{"sql":"DELETE FROM menu"},{"sql":"SELECT ?","params":[1]}]"#;
+        let data = message(blasto_sql_transaction(list.into(), none()));
+        assert_eq!(data["action"], "transaction");
+        assert_eq!(data["values"], list);
+        assert_eq!(data["binding"], "DB");
+        let error = blasto_sql_transaction("DELETE FROM menu".into(), none());
+        assert_eq!(error.unwrap_err(), BLASTO_SQL_STATEMENTS);
+        let large = format!("[{}]", " ".repeat(BLASTO_SQL_LIMIT));
+        assert!(blasto_sql_transaction(large, none()).is_err());
+    }
+
+    #[test]
+    fn a_list_cannot_end_its_own_transaction() {
+        for (sql, control) in [
+            ("COMMIT", true),
+            (" begin;", true),
+            ("-- note\n/* a */ Rollback", true),
+            ("START TRANSACTION", true),
+            ("END", true),
+            ("savepoint a", true),
+            ("INSERT INTO menu VALUES ('COMMIT')", false),
+            ("endless", false),
+            ("-- COMMIT", false),
+            ("/* COMMIT", false),
+            ("", false),
+        ] {
+            assert_eq!(blasto_sql_control(sql), control, "{sql:?}");
+        }
+    }
+
+    #[test]
+    fn exact_numbers_and_ids_keep_every_digit() {
+        let numeric = |weight: i16, sign: u16, scale: u16, digits: &[u16]| {
+            let head = [digits.len() as u16, weight as u16, sign, scale];
+            let parts = head.iter().chain(digits);
+            let bytes: Vec<u8> = parts.flat_map(|part| part.to_be_bytes()).collect();
+            blasto_sql_numeric(&bytes)
+        };
+        for (weight, sign, scale, digits, text) in [
+            (0, 0, 2, &[12, 5000][..], "12.50"),
+            (0, 0x4000, 2, &[3], "-3.00"),
+            (0, 0, 0, &[], "0"),
+            (-1, 0, 4, &[5], "0.0005"),
+            (-2, 0, 6, &[1200], "0.000012"),
+            (1, 0, 0, &[1], "10000"),
+            (2, 0, 1, &[1, 2, 3, 4000], "100020003.4"),
+            (0, 0xC000, 0, &[], "NaN"),
+            (0, 0xD000, 0, &[], "Infinity"),
+            (0, 0xF000, 0, &[], "-Infinity"),
+        ] {
+            assert_eq!(numeric(weight, sign, scale, digits).as_deref(), Some(text));
+        }
+        assert_eq!(numeric(0, 1, 0, &[]), None);
+        assert_eq!(blasto_sql_numeric(&[0, 1, 0, 0, 0, 0, 0, 0]), None);
+        assert_eq!(blasto_sql_numeric(&[]), None);
+        let id: Vec<u8> = (0..16).collect();
+        let text = "00010203-0405-0607-0809-0a0b0c0d0e0f";
+        assert_eq!(blasto_sql_uuid(&id).as_deref(), Some(text));
+        assert_eq!(blasto_sql_uuid(&id[1..]), None);
     }
 
     #[test]

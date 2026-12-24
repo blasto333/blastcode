@@ -417,7 +417,32 @@
     },
     {
       "id": "stdlib.functions",
-      "rule": "blasto:http has get, post, put, patch, del, request and headers. blasto:sql has query, queryOne and execute for PostgreSQL, MySQL or SQLite, and D1 on Workers. blasto:mongodb has find, findOne, insertOne, updateOne and deleteOne. blasto:redis has get, set, del, exists and incr, and blasto:memcached has get, set, del and incr. blasto:crypto has sha256, sha512, hmacSha256, verifyHmacSha256, encrypt, decrypt, hashPassword, verifyPassword, randomBytes, randomUuid, base64Encode, base64Decode, hexEncode and hexDecode. After 0.6.0, it also has base64UrlEncode and base64UrlDecode, which use the web-safe alphabet without padding.",
+      "rule": "blasto:http has get, post, put, patch, del, request, getFull, postFull, requestFull, getBytes, postBytes, requestBytes, postJson, requestJson, postForm and postMultipart. blasto:sql has query, queryOne, execute and transaction for PostgreSQL, MySQL or SQLite, and D1 on Workers. blasto:mongodb has find, findOne, insertOne, updateOne and deleteOne. blasto:redis has get, set, del, exists and incr, and blasto:memcached has get, set, del and incr. blasto:crypto has sha256, sha512, hmacSha256, verifyHmacSha256, encrypt, decrypt, hashPassword, verifyPassword, randomBytes, randomUuid, base64Encode, base64Decode, hexEncode and hexDecode. After 0.6.0, it also has base64UrlEncode and base64UrlDecode, which use the web-safe alphabet without padding.",
+      "severity": "must"
+    },
+    {
+      "id": "stdlib.http-replies",
+      "rule": "The Full functions and requestBytes in blasto:http return JSON text with status, headers, body, bodyBase64 and url for any status. The others return the body and fail on a status outside 200 to 299. Header names are lowercase. body is empty and bodyBase64 is set when the reply is not UTF-8 text, and always for requestBytes. getBytes returns base64. Text is limited to 1 MiB. Whole replies, bytes and multipart forms are limited to 16 MiB, or 4 MiB in a Worker.",
+      "severity": "must"
+    },
+    {
+      "id": "stdlib.http-redirects",
+      "rule": "blasto:http follows a redirect only with followRedirects or maxRedirects, up to 10 by default and 20 at most. Values from bearerEnv and headersEnv are never sent to another origin, even if it redirects back. A redirect from https to http fails.",
+      "severity": "must"
+    },
+    {
+      "id": "stdlib.http-retries",
+      "rule": "blasto:http tries again only with maxRetries, from 0 to 10. It retries on 429, 500 to 599 and connection failures. The wait starts at retryDelayMs, 500 by default, and doubles up to 30 seconds. Retry-After replaces it. idempotencyKey sends the same Idempotency-Key header on every try. timeoutMs limits the whole call, up to 300000. The default is 30 seconds, and a server never waits longer than 4.",
+      "severity": "must"
+    },
+    {
+      "id": "stdlib.sql-transaction",
+      "rule": "transaction takes a JSON list of objects with sql and optional params, and returns a JSON list of changed row counts. Every statement takes effect or none does. The list is checked before the first statement runs. It cannot contain BEGIN, COMMIT, ROLLBACK or a savepoint. Native programs use one connection and D1 uses a batch.",
+      "severity": "must"
+    },
+    {
+      "id": "stdlib.sql-columns",
+      "rule": "blasto:sql returns NULL as null, whole numbers and floats as numbers, BLOB and other bytes as base64, and dates, times, UUID, JSON and enum columns as text. NUMERIC and DECIMAL are text in PostgreSQL and MySQL, and numbers in SQLite and D1. BOOLEAN is true or false, or 1 or 0 in D1. Any other type fails and asks for a cast to text.",
       "severity": "must"
     },
     {

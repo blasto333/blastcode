@@ -113,11 +113,11 @@ With a source build after 0.5.0, [read one ticket from JSON](syntax.md#read-one-
 
 ## Ask a web service
 
-**Source preview.** Your menu may live on another server. With a source build, `get(url)` from `blasto:http` fetches it as text. [Read a menu from your own computer](http.md) first, then see what else is in the [standard library](stdlib.md).
+**Source preview.** Your menu may live on another server. With a source build, `get(url)` from `blasto:http` fetches it as text. It can also send [forms and photos](http.md#send-a-photo) and [try again](http.md#try-again) when a service is busy. [Read a menu from your own computer](http.md) first, then see what else is in the [standard library](stdlib.md).
 
 ## Save data in a database
 
-**Source preview.** Keep the menu in a database so you can change it without editing the program. With a source build, [`blasto:sql`](sql.md) works with PostgreSQL, MySQL and SQLite. On Cloudflare Workers it uses D1. [`blasto:mongodb`](mongodb.md) saves and finds documents in MongoDB from a native program or server.
+**Source preview.** Keep the menu in a database so you can change it without editing the program. With a source build, [`blasto:sql`](sql.md) works with PostgreSQL, MySQL and SQLite. On Cloudflare Workers it uses D1. Save [two changes together](sql.md#change-two-things-together) so neither happens alone. [`blasto:mongodb`](mongodb.md) saves and finds documents in MongoDB from a native program or server.
 
 ## Remember an answer for later
 

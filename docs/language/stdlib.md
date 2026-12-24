@@ -20,8 +20,8 @@ Need something that is not in the list below? You can also [use a Rust crate or 
 
 | Module | What it does | Native programs and servers | Cloudflare Workers |
 | --- | --- | --- | --- |
-| [`blasto:http`](http.md) | Sends requests to web services and returns the reply as text. | `reqwest` | Cloudflare's `fetch` |
-| [`blasto:sql`](sql.md) | Reads and changes rows in a SQL database. | `sqlx` with PostgreSQL, MySQL or SQLite | A Cloudflare D1 binding |
+| [`blasto:http`](http.md) | Sends text, forms and files to web services and returns the reply. | `reqwest` | Cloudflare's `fetch` |
+| [`blasto:sql`](sql.md) | Reads and changes rows in a SQL database, alone or several at once. | `sqlx` with PostgreSQL, MySQL or SQLite | A Cloudflare D1 binding |
 | [`blasto:mongodb`](mongodb.md) | Reads and changes documents in MongoDB. | `mongodb`, the official driver | Not supported |
 | [`blasto:redis`](redis.md) | Saves small pieces of text under a name and counts things. | `redis` | A Cloudflare Workers KV binding, without counting |
 | [`blasto:memcached`](memcached.md) | Keeps text for a short time so you can reuse it. | `memcache` | Not supported |
@@ -45,7 +45,7 @@ Need something that is not in the list below? You can also [use a Rust crate or 
 | [`blasto:sync`](core-modules.md#shared-values) | Keeps values that every part of a running program can use. | Rust's own `std::sync` | Not supported |
 | [`blasto:crypto`](crypto.md) | Locks private text, protects passwords, signs messages and makes random values. | `aes-gcm`, `argon2`, `hmac` and `sha2` | Cloudflare's Web Crypto, without password hashing |
 
-The native column names the main Rust package each module uses. `blasto:fs`, `blasto:path`, `blasto:env`, `blasto:process` and `blasto:sync` need no package, since Rust already includes that code. The two database modules also use `tokio` and `serde_json`. The five cloud modules also use `tokio`. The three modules for online files also use `serde_json`, and `blasto:gdrive` uses `tokio` too. `blasto:redis`, `blasto:gcp`, `blasto:azure` and `blasto:gdrive` also use `rustls` for secure connections. Spaces and R2 accept the same requests as Amazon S3, so those modules use the S3 package from AWS. `blasto:crypto` also uses `rand`, `uuid`, `base64` and `hex`. An unknown name stops the check and lists the choices.
+The native column names the main Rust package each module uses. `blasto:fs`, `blasto:path`, `blasto:env`, `blasto:process` and `blasto:sync` need no package, since Rust already includes that code. The two database modules also use `tokio` and `serde_json`, and `blasto:sql` uses `base64` too. The five cloud modules also use `tokio`. The three modules for online files also use `serde_json`, and `blasto:gdrive` uses `tokio` too. `blasto:redis`, `blasto:gcp`, `blasto:azure` and `blasto:gdrive` also use `rustls` for secure connections. Spaces and R2 accept the same requests as Amazon S3, so those modules use the S3 package from AWS. `blasto:crypto` also uses `rand`, `uuid`, `base64` and `hex`. An unknown name stops the check and lists the choices.
 
 ```text
 unknown standard library module `blasto:web`. Choose from `blasto:http`, `blasto:sql`, `blasto:mongodb`, `blasto:redis`, `blasto:memcached`, `blasto:aws`, `blasto:gcp`, `blasto:azure`, `blasto:digitalocean`, `blasto:cloudflare`, `blasto:bunny`, `blasto:dropbox`, `blasto:gdrive`, `blasto:fs`, `blasto:path`, `blasto:env`, `blasto:time`, `blasto:json`, `blasto:regex`, `blasto:url`, `blasto:compress`, `blasto:process`, `blasto:sync`, `blasto:crypto`
@@ -113,3 +113,7 @@ A native program that calls a module with a Rust package uses [Cargo](https://do
 ## Add a module
 
 This part is for people who work on the compiler. Each module is one table in `src/stdlib/`. It lists the functions, their inputs, the options and the code for each kind of build. Copy the shape of `src/stdlib/http.rs`, or of `src/stdlib/path.rs` for a module without options or packages. Then add the table to `MODULES` in `src/stdlib/mod.rs`. Imports, error messages, target checks, Cargo files and Workers read that list.
+
+A module for one web service can start as an ordinary `.blasto` file. Import `requestJson`, `postForm`, `postMultipart` or `requestFull` from [`blasto:http`](http.md#function-reference). They already handle keys, retries, time limits and idempotency keys on every kind of build.
+
+Test a module against a real local server. `cargo test --locked --offline --test stdlib_mock_server` starts one on `127.0.0.1` and runs compiled programs against it. That test uses a small stand-in for the `reqwest` package, since Cargo cannot download anything offline. Add `-- --ignored` to build with the real packages, which also covers SQLite and AWS. `node tests/stdlib_worker.mjs target/release/blasto` does the same for a Worker. It needs Node 22.13 or newer and the `wasm32-wasip1` target.
