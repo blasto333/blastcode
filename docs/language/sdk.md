@@ -1,10 +1,10 @@
 # Offline SDK for Linux x64
 
-Want to build and run Blasto without an internet connection? The optional Blasto 0.5.0 SDK includes the tools and examples for a Linux x64 computer with glibc.
+Want to build and run Blasto without an internet connection? The optional offline SDK includes the tools and examples for a Linux x64 computer with glibc. Blasto 0.6.0 is the current compiler release. The last verified SDK artifact on `main` was built from the 0.5.0 source, so that kit reports 0.5.0. A kit built from this checkout uses the version in `Cargo.toml`.
 
 ## Get the artifact
 
-Use a kit built from the Blasto 0.5.0 source. The 0.4.0 release uses earlier syntax. While online, open the [verified 0.5.0 build](https://github.com/blastoinc/blasto/actions/runs/50584124975). GitHub requires sign-in and keeps artifacts for a limited time. If the artifact is available, download and unzip `blasto-sdk-linux-x64`. Otherwise, [build the kit from source](https://github.com/blastoinc/blasto/tree/main/packaging/sdk#build-the-kit-from-source).
+Use a kit built from the Blasto 0.5.0 source if you download the last verified artifact. The 0.4.0 release uses earlier syntax. While online, open the [verified 0.5.0 build](https://github.com/blastoinc/blasto/actions/runs/50584124975). GitHub requires sign-in and keeps artifacts for a limited time. If the artifact is available, download and unzip `blasto-sdk-linux-x64`. Otherwise, [build the kit from source](https://github.com/blastoinc/blasto/tree/main/packaging/sdk#build-the-kit-from-source). The commands below use the 0.5.0 archive names from that verified build.
 
 In the folder with `SHA256SUMS`, verify the archive before extracting it.
 
@@ -33,11 +33,11 @@ Hello, Blasto!
 
 ## Check a rule offline
 
-If `./bin/blasto --help` lists `test.each`, run `./bin/blasto test examples/empty-cart.blasto`. One example plus [a range of 16 prices](https://blasto.dev/docs/#test-a-rule-across-several-prices) gives 17 passes. The native tests need no model, Node.js or internet connection.
+If `./bin/blasto --help` lists `test.each`, run `./bin/blasto test examples/empty-cart.blasto`. One example plus [a range of 16 prices](syntax.md#test-a-rule-across-several-prices) gives 17 passes. The native tests need no model, Node.js or internet connection.
 
 ## Edit a list offline
 
-[Try to remove a missing item](https://blasto.dev/docs/#keep-the-list-after-a-failed-edit). Then build a small program that adds bread to a list you give it.
+[Try to remove a missing item](syntax.md#keep-the-list-after-a-failed-edit). Then build a small program that adds bread to a list you give it.
 
 ```sh
 ./bin/blasto run examples/remove-item.blasto
@@ -45,11 +45,11 @@ If `./bin/blasto --help` lists `test.each`, run `./bin/blasto test examples/empt
 printf '%s\n' '["Milk"]' | ./pantry Bread
 ```
 
-The first example leaves the milk in place. The last command prints `["Milk","Bread"]`. Try [a number instead of a name](https://blasto.dev/docs/#find-the-bad-item) to see where the list needs a correction. [Save the result to a new file](https://blasto.dev/docs/#read-a-grocery-list-from-a-file) with `./bin/blasto run` and `--save-as`.
+The first example leaves the milk in place. The last command prints `["Milk","Bread"]`. Try [a number instead of a name](cli.md#find-the-bad-item) to see where the list needs a correction. [Save the result to a new file](cli.md#read-a-grocery-list-from-a-file) with `./bin/blasto run` and `--save-as`.
 
 ## Choose the output
 
-Build a WebAssembly command and a [local web server](https://blasto.dev/docs/web.md) from the same file.
+Build a WebAssembly command and a [local web server](web.md) from the same file.
 
 ```sh
 ./bin/blasto build examples/web.blasto --target wasm32-wasip1 --release -o ./web.wasm
@@ -59,7 +59,7 @@ Build a WebAssembly command and a [local web server](https://blasto.dev/docs/web
 
 The WebAssembly command runs `main` in a WASI runtime. The native server listens at `http://127.0.0.1:3000/`. Stop it with Ctrl+C.
 
-Build a [Worker](https://blasto.dev/docs/worker.md) into a new folder with `./bin/blasto build examples/migration/cart.blasto --emit=worker --release -o cart-worker`. Creating these files works offline. Running the local web preview requires Wrangler.
+Build a [Worker](worker.md) into a new folder with `./bin/blasto build examples/migration/cart.blasto --emit=worker --release -o cart-worker`. Creating these files works offline. Running the local web preview requires Wrangler.
 
 ## Check a fix in Docker
 
@@ -94,7 +94,7 @@ First, ask what went wrong with the cart.
 ./bin/blasto replay examples/cart.blasto --function total --isolate --json
 ```
 
-The test expected $15 for three $5 items and got $8. Look for `"got":"8"` and `"want":"15"`. Exit status 0 here means the failure was reproduced. The report includes the faulty formula and a revision that identifies this copy of the source. It has no `ok` field yet. Review the [report](https://blasto.dev/docs/repair.md) for private data before sharing it.
+The test expected $15 for three $5 items and got $8. Look for `"got":"8"` and `"want":"15"`. Exit status 0 here means the failure was reproduced. The report includes the faulty formula and a revision that identifies this copy of the source. It has no `ok` field yet. Review the [report](repair.md) for private data before sharing it.
 
 Next, check a saved suggestion in a fresh container.
 
@@ -104,7 +104,7 @@ Next, check a saved suggestion in a fresh container.
 
 Look for `"ok":true`, `"tests":3` and `"applied":false`. The new formula passed three tests on native and WASI builds. The file stays unchanged. If Blasto reports `stale`, the answer belongs to a different revision. Reproduce the failure again and get a new answer.
 
-Neither command contacts a model. The container supplies Node.js. To ask a local model between those checks, [review the report and use `propose`](https://blasto.dev/docs/repair.md) with Node.js 22+ on the host. For extra tests that stay out of the report, use `fix --reply` with `--hidden-tests` and `--isolate`.
+Neither command contacts a model. The container supplies Node.js. To ask a local model between those checks, [review the report and use `propose`](repair.md) with Node.js 22+ on the host. For extra tests that stay out of the report, use `fix --reply` with `--hidden-tests` and `--isolate`.
 
 ## Isolation limits
 

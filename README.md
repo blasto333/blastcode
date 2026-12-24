@@ -1,9 +1,9 @@
 # <img src="https://blasto.dev/mark.svg" alt="" width="34"> Blasto
 
 <p align="center">
-  <strong><a href="https://blasto.dev/#examples">Try it in your browser</a></strong> ·
+  <strong><a href="https://blasto.dev/blasto/#examples">Try it in your browser</a></strong> ·
   <a href="#get-blasto">Install Blasto</a> ·
-  <a href="https://blasto.dev/docs/">Read the docs</a> ·
+  <a href="docs/language/">Read the docs</a> ·
   <a href="https://blasto.dev/llms.txt">For coding agents</a> ·
   <a href="GOALS.md">Our vision</a> ·
   <a href="https://blasto.dev/blasto-vision.pdf">One-page PDF</a> ·
@@ -25,7 +25,7 @@ Here’s how we want the three tools to work together.
 2. **Blasto Spec** keeps [examples of that rule](spec/website/tour.blastospec) with the project. Three guests and one guide need four seats. Four guests need six seats if both guides ride.
 3. **Blasto** runs the [seat calculation](spec/website/tour.blasto). If a rewrite drops the guide, the test shows the missing seat before anyone books the trip.
 
-**[Try all three groups](https://blasto.dev/#projects)** or [test the rule locally](spec/README.md#check-tour-seats-with-the-cart-and-greeting). The group without a guide passes even with the bug. That’s why the business detail matters.
+**[Try all three groups](https://blasto.dev/blasto/#projects)** or [test the rule locally](spec/README.md#check-tour-seats-with-the-cart-and-greeting). The group without a guide passes even with the bug. That’s why the business detail matters.
 
 **What about the ride back?** One of two guides rides to the museum with four guests. That’s five seats. If both guides ride back, they need six. In the [offline exercise](ai/README.md#the-ride-back), the assistant asks only about the ride you still need to plan. If both counts are open, [choose which ride to discuss first](ai/README.md#choose-which-ride-to-discuss-first). It uses handwritten suggestions. No model runs.
 
@@ -47,7 +47,7 @@ You can also [try a saved AI fix on a copy](docs/CHANGE_REVIEW.md) and check the
 <p align="center">
   <strong><a href="https://blasto.dev/blasto.mp4">▶ Watch with sound · 32 seconds</a></strong> ·
   <a href="GOALS.md#the-film-in-words">Read the film</a> ·
-  <a href="https://blasto.dev/#walkthrough">See a repair step by step</a>
+  <a href="https://blasto.dev/blasto/#walkthrough">See a repair step by step</a>
 </p>
 
 **Available today** · [Blasto 0.6.0](#get-blasto) · [Run your first file](#run-a-single-file) · [Language guide](docs/language/) · [Six small models tested](benchmarks/open-model/typescript/)
@@ -170,7 +170,7 @@ target/release/blasto examples/prices.blasto
 
 [Print seat numbers](examples/seat-numbers.blasto) with `for (let seat = 1; seat <= 3; seat++)`. The [last seat](docs/language/syntax.md#include-the-last-number) is 3.
 
-Look up a function with `target/release/blasto doc --builtins`. Use `--json` for coding agents. [Library catalog](https://blasto.dev/docs/builtins.json) · [Syntax guide](docs/language/syntax.md) · [What stays stable](verification/syntax/)
+Look up a function with `target/release/blasto doc --builtins`. Use `--json` for coding agents. [Library catalog](docs/language/cli.md#look-up-library-functions) · [Syntax guide](docs/language/syntax.md) · [What stays stable](verification/syntax/)
 
 ## Add up a lunch order
 
@@ -356,7 +356,7 @@ target/release/blasto run examples/migration/cart.blasto -- 5 3
 target/release/blasto build examples/migration/cart.blasto --emit=worker --release -o target/cart-worker
 ```
 
-The first command prints `15`. The second needs `rustup target add wasm32-wasip1` and creates a new Worker folder. Follow the [local setup](docs/language/worker.md#use-a-shopping-cart-instead) or try `cart.blasto` in the [browser](https://blasto.dev/#examples). The [offline repair check](examples/migration/#repair-an-imported-cart) compares the corrected total with PHP across five carts. [Try the fix in Chromium](docs/language/migration.md#check-the-repaired-cart-in-a-browser) or [edit a local cart](docs/language/migration.md#keep-the-cart-open-while-you-edit) that keeps working when a change fails its tests.
+The first command prints `15`. The second needs `rustup target add wasm32-wasip1` and creates a new Worker folder. Follow the [local setup](docs/language/worker.md#use-a-shopping-cart-instead) or try `cart.blasto` in the [browser](https://blasto.dev/blasto/#examples). The [offline repair check](examples/migration/#repair-an-imported-cart) compares the corrected total with PHP across five carts. [Try the fix in Chromium](docs/language/migration.md#check-the-repaired-cart-in-a-browser) or [edit a local cart](docs/language/migration.md#keep-the-cart-open-while-you-edit) that keeps working when a change fails its tests.
 
 ## Generate docs from code
 

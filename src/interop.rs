@@ -83,6 +83,15 @@ pub(crate) struct Crate {
     pub dylib: bool,
 }
 
+/// One inline `rust { ... }` block, kept so a target can inspect the body.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct InlineRust {
+    /// Combined-source line and column of the first body character.
+    pub line: usize,
+    pub column: usize,
+    pub text: String,
+}
+
 /// What a program needs beyond the Rust that Blasto generates.
 #[derive(Debug, Default)]
 pub(crate) struct Usage {
@@ -91,6 +100,8 @@ pub(crate) struct Usage {
     crate_at: Option<(usize, usize)>,
     /// Where the first `rust { ... }` block starts.
     pub block_at: Option<(usize, usize)>,
+    /// Every inline Rust block, in source order.
+    pub blocks: Vec<InlineRust>,
     /// The program has Rust items of its own at the top level.
     pub items: bool,
 }
@@ -347,10 +358,242 @@ pub(crate) fn check_target(code: &Translation, opt: &Options) -> Result<(), Fail
         let message = "a Rust block does not support browser builds. \
                        Use a native program, a native server or a Cloudflare Worker";
         (message.to_owned(), usage.block_at)
+    } else if matches!(opt.emit, Emit::Worker) {
+        if let Some((api, at)) = worker_rust_problem(&usage.blocks) {
+            let message = format!("`{api}` in a Rust block does not support {place}. {native}");
+            (message, Some(at))
+        } else {
+            return Ok(());
+        }
     } else {
         return Ok(());
     };
     Err(located(code, Failure::new("target", message), at))
+}
+
+/// Modules a Cloudflare Worker cannot use from an inline Rust block.
+const WORKER_MODULES: &[&str] = &["fs", "net", "process", "thread", "os"];
+
+/// Types that open files, sockets or processes when used as a path.
+const WORKER_TYPES: &[(&str, &str)] = &[
+    ("File", "std::fs"),
+    ("OpenOptions", "std::fs"),
+    ("TcpStream", "std::net"),
+    ("TcpListener", "std::net"),
+    ("UdpSocket", "std::net"),
+    ("Command", "std::process"),
+];
+
+fn worker_rust_problem(blocks: &[InlineRust]) -> Option<(String, (usize, usize))> {
+    for block in blocks {
+        if let Some(found) = scan_worker_rust(block) {
+            return Some(found);
+        }
+    }
+    None
+}
+
+fn scan_worker_rust(block: &InlineRust) -> Option<(String, (usize, usize))> {
+    let text = block.text.as_str();
+    let mut at = 0;
+    while let Some(&byte) = text.as_bytes().get(at) {
+        let rest = &text[at..];
+        if let Some(len) = skip_rust_noise(rest) {
+            at += len.max(1);
+            continue;
+        }
+        if ident_start(byte) {
+            if let Some(raw) = raw_string_len(rest) {
+                at += raw.max(1);
+                continue;
+            }
+            if let Some(api) = worker_api(rest) {
+                return Some((api, locate_in_block(block, at)));
+            }
+            at += ident_len(rest);
+            continue;
+        }
+        if let Some(path) = rest.strip_prefix("::") {
+            if let Some(api) = worker_api(path) {
+                return Some((api, locate_in_block(block, at)));
+            }
+            at += 2;
+            continue;
+        }
+        at += rest.chars().next().map_or(1, char::len_utf8);
+    }
+    None
+}
+
+fn worker_api(rest: &str) -> Option<String> {
+    let (first, after_first) = take_ident(rest)?;
+    let mut path = first.to_owned();
+    let mut cursor = after_first;
+    loop {
+        let trimmed = cursor.trim_start();
+        let Some(next) = trimmed.strip_prefix("::") else {
+            break;
+        };
+        let next = next.trim_start();
+        if next.starts_with('{') {
+            if path == "std" {
+                return group_worker_import(next);
+            }
+            break;
+        }
+        let Some((name, after)) = take_ident(next) else {
+            break;
+        };
+        path.push_str("::");
+        path.push_str(name);
+        cursor = after;
+        if path == "std" {
+            continue;
+        }
+        if let Some(module) = path.strip_prefix("std::") {
+            let module = module.split("::").next().unwrap_or(module);
+            if WORKER_MODULES.contains(&module) {
+                return Some(format!("std::{module}"));
+            }
+        }
+    }
+    if rest[first.len()..].trim_start().starts_with("::") {
+        if let Some((_, api)) = WORKER_TYPES.iter().find(|(name, _)| *name == first) {
+            return Some((*api).to_owned());
+        }
+    }
+    None
+}
+
+fn group_worker_import(group: &str) -> Option<String> {
+    let body = group.strip_prefix('{')?;
+    let end = body.find('}')?;
+    for part in body[..end].split(',') {
+        let name = part
+            .trim()
+            .split("::")
+            .next()
+            .unwrap_or("")
+            .split_whitespace()
+            .next()
+            .unwrap_or("");
+        if WORKER_MODULES.contains(&name) {
+            return Some(format!("std::{name}"));
+        }
+    }
+    None
+}
+
+fn locate_in_block(block: &InlineRust, offset: usize) -> (usize, usize) {
+    let before = &block.text[..offset];
+    let extra = before.bytes().filter(|&b| b == b'\n').count();
+    if extra == 0 {
+        (block.line, block.column + before.chars().count())
+    } else {
+        let last = before.rsplit('\n').next().unwrap_or("");
+        let last = last.strip_suffix('\r').unwrap_or(last);
+        (block.line + extra, last.chars().count() + 1)
+    }
+}
+
+fn ident_start(byte: u8) -> bool {
+    byte.is_ascii_alphabetic() || byte == b'_'
+}
+
+fn ident_continue(byte: u8) -> bool {
+    byte.is_ascii_alphanumeric() || byte == b'_'
+}
+
+fn ident_len(text: &str) -> usize {
+    text.bytes()
+        .take_while(|b| ident_continue(*b))
+        .count()
+        .max(1)
+}
+
+fn take_ident(text: &str) -> Option<(&str, &str)> {
+    let bytes = text.as_bytes();
+    if bytes.is_empty() || !ident_start(bytes[0]) {
+        return None;
+    }
+    let len = bytes.iter().take_while(|b| ident_continue(**b)).count();
+    Some((&text[..len], &text[len..]))
+}
+
+fn skip_rust_noise(text: &str) -> Option<usize> {
+    if text.starts_with("//") {
+        return Some(text.find('\n').unwrap_or(text.len()));
+    }
+    if text.starts_with("/*") {
+        return Some(skip_comment(text).unwrap_or(text.len()));
+    }
+    if text.starts_with('"') {
+        return Some(skip_string(text).unwrap_or(text.len()));
+    }
+    if text.starts_with('\'') {
+        return Some(skip_quote(text));
+    }
+    None
+}
+
+fn raw_string_len(text: &str) -> Option<usize> {
+    let (prefix, rest) = ["br", "cr", "r"]
+        .into_iter()
+        .find_map(|prefix| text.strip_prefix(prefix).map(|rest| (prefix, rest)))?;
+    if !rest.starts_with(['"', '#']) {
+        return None;
+    }
+    let hashes = rest.bytes().take_while(|b| *b == b'#').count();
+    let body = rest.get(hashes..)?.strip_prefix('"')?;
+    let close = format!("\"{}", "#".repeat(hashes));
+    let end = body.find(&close)?;
+    Some(prefix.len() + hashes + 1 + end + close.len())
+}
+
+fn skip_comment(text: &str) -> Option<usize> {
+    let mut at = 0;
+    let mut depth = 0;
+    while let Some(pair) = text.as_bytes().get(at..at + 2) {
+        match pair {
+            b"/*" => depth += 1,
+            b"*/" => depth -= 1,
+            _ => {
+                at += 1;
+                continue;
+            }
+        }
+        at += 2;
+        if depth == 0 {
+            return Some(at);
+        }
+    }
+    None
+}
+
+fn skip_string(text: &str) -> Option<usize> {
+    let mut at = 1;
+    while let Some(byte) = text.as_bytes().get(at) {
+        match byte {
+            b'"' => return Some(at + 1),
+            b'\\' => at += 2,
+            _ => at += 1,
+        }
+    }
+    None
+}
+
+fn skip_quote(text: &str) -> usize {
+    let mut chars = text[1..].chars();
+    match chars.next() {
+        Some('\\') => {
+            chars.next();
+            let tail = chars.as_str();
+            tail.find('\'')
+                .map_or(1, |end| text.len() - tail.len() + end + 1)
+        }
+        Some(c) if c != '\'' && chars.as_str().starts_with('\'') => c.len_utf8() + 2,
+        _ => 1,
+    }
 }
 
 fn located(code: &Translation, error: Failure, at: Option<(usize, usize)>) -> Failure {
@@ -737,6 +980,72 @@ mod tests {
         }
         let opt = options(&["--emit=asm", "--link-rust-dylib", "libprices.so"]);
         assert!(check_target(&plain, &opt).is_err());
+    }
+
+    #[test]
+    fn worker_builds_reject_host_apis_in_rust_blocks() {
+        let options = |args: &[&str]| {
+            let args = args.iter().map(|arg| arg.to_string());
+            Options::parse("build", args).unwrap()
+        };
+        let worker = options(&["--emit=worker"]);
+        for (source, api, line) in [
+            (
+                "function main(): void {\n    rust {\n        let _ = std::fs::read(\"menu.txt\");\n    }\n}",
+                "std::fs",
+                3,
+            ),
+            (
+                "function main(): void {\n    rust {\n        let _ = std::net::TcpStream::connect(\"127.0.0.1:80\");\n    }\n}",
+                "std::net",
+                3,
+            ),
+            (
+                "function main(): void {\n    rust {\n        let _ = std::process::Command::new(\"ls\");\n    }\n}",
+                "std::process",
+                3,
+            ),
+            (
+                "function main(): void {\n    rust {\n        std::thread::spawn(|| {});\n    }\n}",
+                "std::thread",
+                3,
+            ),
+            (
+                "function main(): void {\n    rust {\n        let _ = std::os::unix::fs::symlink(\"a\", \"b\");\n    }\n}",
+                "std::os",
+                3,
+            ),
+            (
+                "function main(): void {\n    rust {\n        use std::{fs, io};\n        let _ = fs::read(\"menu.txt\");\n    }\n}",
+                "std::fs",
+                3,
+            ),
+            (
+                "function main(): void {\n    rust {\n        let _ = File::open(\"menu.txt\");\n    }\n}",
+                "std::fs",
+                3,
+            ),
+        ] {
+            let code = translate(source);
+            let error = check_target(&code, &worker).unwrap_err();
+            assert_eq!(error.line(), Some(line), "{source}");
+            assert!(
+                error.message().contains(&format!("`{api}`")),
+                "{}",
+                error.message()
+            );
+            assert!(error.message().contains("Cloudflare Workers"));
+        }
+
+        let pure = translate(
+            "function main(): void {\n    rust {\n        let total: u32 = [2, 3].iter().sum();\n        let label = \"std::fs\".to_uppercase();\n        // std::process::Command::new(\"ls\")\n        let _ = (total, label);\n    }\n}",
+        );
+        assert!(check_target(&pure, &worker).is_ok());
+        let native = options(&["--emit=bin"]);
+        let files = translate(
+            "function main(): void {\n    rust {\n        let _ = std::fs::read(\"menu.txt\");\n    }\n}",
+        );
+        assert!(check_target(&files, &native).is_ok());
     }
 
     #[test]

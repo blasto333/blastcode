@@ -177,6 +177,57 @@ fn a_crate_appears_in_the_generated_rust_without_a_download() {
     }
 }
 
+const WORKER_PURE: &str = r#"@GET("/")
+function hello(): string {
+    return rust(string) {
+        let drinks = ["tea", "cake"];
+        drinks.join(" and ")
+    };
+}
+
+function main(): void { console.log(hello()); }
+"#;
+
+#[test]
+fn worker_builds_keep_pure_rust_blocks_and_reject_host_apis() {
+    let allowed = Work::new(WORKER_PURE);
+    let output = allowed.run(&["build", "cafe.blasto", "--emit=worker", "-o", "pure-worker"]);
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        !stderr.contains("Rust block") && !stderr.contains("`std::"),
+        "{stderr}"
+    );
+
+    for (body, api) in [
+        ("let _ = std::fs::read(\"menu.txt\");", "std::fs"),
+        (
+            "let _ = std::net::TcpListener::bind(\"127.0.0.1:0\");",
+            "std::net",
+        ),
+        (
+            "let _ = std::process::Command::new(\"ls\");",
+            "std::process",
+        ),
+        ("std::thread::spawn(|| {});", "std::thread"),
+        (
+            "let _ = std::os::unix::fs::symlink(\"a\", \"b\");",
+            "std::os",
+        ),
+    ] {
+        let source = format!(
+            "@GET(\"/\")\nfunction hello(): string {{ return \"hi\"; }}\n\
+             function main(): void {{\n    rust {{\n        {body}\n    }}\n}}\n"
+        );
+        let work = Work::new(&source);
+        let output = work.run(&["build", "cafe.blasto", "--emit=worker", "-o", "cafe-worker"]);
+        assert_eq!(output.status.code(), Some(1), "{body}");
+        let stderr = String::from_utf8(output.stderr).unwrap();
+        assert!(stderr.contains(api), "{stderr}");
+        assert!(stderr.contains("Cloudflare Workers"), "{stderr}");
+        assert!(!work.0.join("cafe-worker").exists());
+    }
+}
+
 #[test]
 fn unsupported_builds_explain_where_crates_work() {
     let work = Work::new(SLUG);

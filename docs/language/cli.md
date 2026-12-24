@@ -1,6 +1,6 @@
 # Compiler commands
 
-Use [Blasto 0.5.0](https://blasto.dev/docs/quickstart.md) unless a section calls for a source preview. Make a project called `hello`. Check the tools, check the code, then run it.
+Use [Blasto 0.5.0](README.md) unless a section calls for a source preview. Make a project called `hello`. Check the tools, check the code, then run it.
 
 ```sh
 blasto --version
@@ -12,7 +12,7 @@ blasto run hello/src/main.blasto
 
 The check prints `{"ok":true}`. The program prints `Hello, Blasto!`. Use a new directory name each time. Inside the project, `blasto run` defaults to `src/main.blasto`.
 
-**Source preview.** Give the entry file to `check`, `test`, `run`, `doc`, `build` or `serve` when you [share a calculation between files](https://blasto.dev/docs/#import-a-local-calculation). Blasto checks the local files together. In JSON, use the reported `file` to interpret a line number. Repair, change comparison and reading prompts still work on one file at a time.
+**Source preview.** Give the entry file to `check`, `test`, `run`, `doc`, `build` or `serve` when you [share a calculation between files](syntax.md#import-a-local-calculation). Blasto checks the local files together. In JSON, use the reported `file` to interpret a line number. Repair, change comparison and reading prompts still work on one file at a time.
 
 ## Check a spec offline
 
@@ -49,7 +49,7 @@ blasto spec describe spec --language es --out description.txt
 
 The first command reads every `.blastospec` file directly inside the `spec` folder. Files ending in `.json` still work. If the same spec has both endings, only the `.blastospec` file is read. The second reads two files. The third writes in Spanish and saves a new file. Specs can be in any language, and the default output is English.
 
-It uses your saved [`blasto connect ai`](https://blasto.dev/docs/connect.md) choice. Without one, it uses Claude Code or Codex, whichever you have installed and signed in, in that order. Add `--ai claude`, `--ai codex` or `--ai saved` to choose. Never pass a key. A hosted AI may cost money or count toward your plan. Check the text against your specs before you share it. Read [the Spec guide](https://github.com/blastoinc/blasto/tree/main/spec#describe-an-app-in-plain-words) for limits and errors. See [how the command works](spec-describe.md) for the file format and a full example description.
+It uses your saved [`blasto connect ai`](connect.md) choice. Without one, it uses Claude Code or Codex, whichever you have installed and signed in, in that order. Add `--ai claude`, `--ai codex` or `--ai saved` to choose. Never pass a key. A hosted AI may cost money or count toward your plan. Check the text against your specs before you share it. Read [the Spec guide](https://github.com/blastoinc/blasto/tree/main/spec#describe-an-app-in-plain-words) for limits and errors. See [how the command works](spec-describe.md) for the file format and a full example description.
 
 ## Try the guest list
 
@@ -70,19 +70,19 @@ The inputs are a name, available seats and group size. Alex’s group of three f
 
 Try these commands separately from the same folder. Use `target/release/blasto.exe` on Windows.
 
-- [Generate docs](https://blasto.dev/docs/documentation.md) with `target/release/blasto doc examples/tickets.blasto --json`.
-- [Run tests](https://blasto.dev/docs/repair.md) with `target/release/blasto test examples/tickets.blasto`. Tests skip `main`.
-- [Import PHP](https://blasto.dev/docs/migration.md) with `target/release/blasto import php examples/migration/add.php`. It prints Blasto source without running PHP.
-- [Serve a page](https://blasto.dev/docs/web.md) with `target/release/blasto serve examples/web.blasto --port 3000`. Open `http://127.0.0.1:3000/`. Stop with Ctrl+C.
-- **Source preview after 0.5.0.** Run `target/release/blasto check examples/menu.blasto --expect-get /menu --json` to [check which paths are public](https://blasto.dev/docs/#check-what-is-public). Apply the same check when building the server, CGI program or Worker.
-- **Source preview after 0.5.0.** Add `--threads 4` to `serve` or start a compiled [local server](https://blasto.dev/docs/web.md) with `--threads 4` to run separate handlers on four workers. Use 1 to 64. The default is 1 and live hotfix trials require 1.
+- [Generate docs](documentation.md) with `target/release/blasto doc examples/tickets.blasto --json`.
+- [Run tests](repair.md) with `target/release/blasto test examples/tickets.blasto`. Tests skip `main`.
+- [Import PHP](migration.md) with `target/release/blasto import php examples/migration/add.php`. It prints Blasto source without running PHP.
+- [Serve a page](web.md) with `target/release/blasto serve examples/web.blasto --port 3000`. Open `http://127.0.0.1:3000/`. Stop with Ctrl+C.
+- **Source preview after 0.5.0.** Run `target/release/blasto check examples/menu.blasto --expect-get /menu --json` to [check which paths are public](web.md#check-what-is-public). Apply the same check when building the server, CGI program or Worker.
+- **Source preview after 0.5.0.** Add `--threads 4` to `serve` or start a compiled [local server](web.md) with `--threads 4` to run separate handlers on four workers. Use 1 to 64. The default is 1 and live hotfix trials require 1.
 - Add `--watch-ms 500` to `serve` to report server errors and slow replies. Use [alert intake](https://github.com/blastoinc/blasto/tree/main/examples/alerts) separately to save incidents with `blasto alerts`. It needs Linux or macOS and Node.js 22+.
-- [Try a saved fix locally](https://blasto.dev/docs/web.md) with `serve --live-hotfix`. This experiment needs an interactive terminal, `--function`, `--reply` and `--hidden-tests`. Ordinary servers have no trial controls.
-- [Build a local Worker](https://blasto.dev/docs/worker.md) with `target/release/blasto build examples/web.blasto --emit=worker --release -o target/hello-worker`. Use a new output directory.
-- [Request a missing expression](https://blasto.dev/docs/generation.md) with `target/release/blasto generate examples/generation/quote.blasto --function quote --json`.
-- [Check a saved fix](https://blasto.dev/docs/fix.md) with `target/release/blasto fix examples/cart.blasto --reply examples/repair/cart-reply.json`. With a local Ollama model, substitute `--model qwen2.5-coder:7b` for the reply option. Review the proposal first. Only `fix --apply` changes the file.
-- [Connect AI and GitHub](https://blasto.dev/docs/connect.md) to save a model choice or open a draft. A hosted choice with `--configured` can incur charges before GitHub confirmation.
-- For [hosted AI](https://blasto.dev/docs/fix.md) use `--remote openai`, `--remote anthropic` or `--remote gemini` with `--model MODEL_ID`. This sends selected code and examples to the provider and may incur charges. Local model options and saved replies are separate.
+- [Try a saved fix locally](web.md) with `serve --live-hotfix`. This experiment needs an interactive terminal, `--function`, `--reply` and `--hidden-tests`. Ordinary servers have no trial controls.
+- [Build a local Worker](worker.md) with `target/release/blasto build examples/web.blasto --emit=worker --release -o target/hello-worker`. Use a new output directory.
+- [Request a missing expression](generation.md) with `target/release/blasto generate examples/generation/quote.blasto --function quote --json`.
+- [Check a saved fix](fix.md) with `target/release/blasto fix examples/cart.blasto --reply examples/repair/cart-reply.json`. With a local Ollama model, substitute `--model qwen2.5-coder:7b` for the reply option. Review the proposal first. Only `fix --apply` changes the file.
+- [Connect AI and GitHub](connect.md) to save a model choice or open a draft. A hosted choice with `--configured` can incur charges before GitHub confirmation.
+- For [hosted AI](fix.md) use `--remote openai`, `--remote anthropic` or `--remote gemini` with `--model MODEL_ID`. This sends selected code and examples to the provider and may incur charges. Local model options and saved replies are separate.
 - Add `--hidden-tests examples/repair/cart.tests` to the cart check for one more test that stays local.
 
 ## Read a grocery list from a file
@@ -130,7 +130,7 @@ The first command saves `["Milk","Bread"]` in `today.json`. Check that it succee
 
 - `blasto run --save-as` collects what the program prints, including line breaks, up to 1 MiB. It creates a new file only after success. Errors still appear in the terminal.
 - Pick an unused file name in an existing folder you control. An existing file, a symbolic link, a failed run or too much output stops the save. The file system must support hard links so two saves cannot replace each other.
-- Avoid `>` for a file you want to keep. A shell can clear the old file before your program runs. See [input limits](https://blasto.dev/docs/syntax.md).
+- Avoid `>` for a file you want to keep. A shell can clear the old file before your program runs. See [input limits](syntax.md).
 
 ### Stop a save if the file is damaged
 
@@ -144,9 +144,9 @@ printf '%s' '[' | target/release/blasto run examples/check-list.blasto --save-as
 Check your list.
 ```
 
-The command exits with an error. No `checked.json` is created. If the file contains 1,025 names, the program [checks the list size](https://blasto.dev/docs/#check-the-list-size) and says `Try a smaller list.` Change `'['` to `'[]'` and run it again. This time Blasto saves an empty list.
+The command exits with an error. No `checked.json` is created. If the file contains 1,025 names, the program [checks the list size](syntax.md#check-the-list-size) and says `Try a smaller list.` Change `'['` to `'[]'` and run it again. This time Blasto saves an empty list.
 
-In `main`, end the block with `fail("Check your list.");` to print a fixed, single-line message to standard error and exit with status 1. `--save-as` discards any output from that run. Ordinary terminal output already printed stays visible. For a helper that can continue, see `if (const …)` in the [syntax guide](https://blasto.dev/docs/syntax.md).
+In `main`, end the block with `fail("Check your list.");` to print a fixed, single-line message to standard error and exit with status 1. `--save-as` discards any output from that run. Ordinary terminal output already printed stays visible. For a helper that can continue, see `if (const …)` in the [syntax guide](syntax.md).
 
 ## Save a menu in local D1
 
@@ -215,11 +215,11 @@ target/release/blasto doc --agent=read
 
 When you need an exact word, put it in quotes. Try “Take a count. Print `"full"` for eight or more seats and `"open"` for fewer.” Check seven and eight. See [what the model got right and wrong](https://github.com/blastoinc/blasto/blob/main/benchmarks/open-model/LABELS.md).
 
-[Try a ferry sign](https://github.com/blastoinc/blasto/blob/main/benchmarks/open-model/COMPOSE.md). Given `"  Sandy Bay "` and `"9 AM"`, the program should print `SANDY BAY at 9 AM`. A text guide helped the model put the pieces on one line. For two lines, [use two console.log calls](https://blasto.dev/docs/#missing-semicolon).
+[Try a ferry sign](https://github.com/blastoinc/blasto/blob/main/benchmarks/open-model/COMPOSE.md). Given `"  Sandy Bay "` and `"9 AM"`, the program should print `SANDY BAY at 9 AM`. A text guide helped the model put the pieces on one line. For two lines, [use two console.log calls](../ERROR_HELP.md#missing-semicolon).
 
 Want `Seat 7`? Ask for `"Seat "` followed by the seat number. Put the space inside the quotes. In [16 short requests](https://github.com/blastoinc/blasto/blob/main/benchmarks/open-model/SPACING.md), that helped a small model keep the spaces in its answers. Check punctuation too. One program printed five dashes where we asked for three.
 
-The current text guide uses [template strings](https://blasto.dev/docs/#build-a-label-with-a-template-string). Use the guide that comes with your compiler.
+The current text guide uses [template strings](syntax.md#build-a-label-with-a-template-string). Use the guide that comes with your compiler.
 
 Use the second command for the [reading guide](https://blasto.dev/llms-read.txt). Paste the guide, then your program. After the code, write each input on its own line, such as `name = "Jo"` and `count = 2`. End with `Output:`. The model predicts what will print. Check its answer by running trusted code.
 
@@ -277,11 +277,11 @@ For a tool, `start` is the first byte to replace and `end` is the first byte to 
 
 A valid file returns `{"ok":true}`. For a mistake, look for `edits`. The compiler omits them when it cannot recognize the mistake or the proposed copy fails to type-check. A type check cannot tell you whether the program does what you meant.
 
-For example, use `name.trim()` to remove surrounding spaces, `name.toLowerCase()` to change letters to lowercase and `name.includes("Jo")` to look for a piece of text. Check the behavior you need. Case changes apply to ASCII letters. See [how to finish a helper](https://blasto.dev/docs/#finish-a-helper) and [counting letters and bytes](https://blasto.dev/docs/#text-functions).
+For example, use `name.trim()` to remove surrounding spaces, `name.toLowerCase()` to change letters to lowercase and `name.includes("Jo")` to look for a piece of text. Check the behavior you need. Case changes apply to ASCII letters. See [how to finish a helper](../ERROR_HELP.md#finish-a-helper) and [counting letters and bytes](../ERROR_HELP.md#text-functions).
 
 ### Save a suggested fix
 
-Try this with the [guest name example](https://blasto.dev/docs/#preview-a-compiler-suggestion) saved as `guests.blasto`. Choose a new `.blasto` filename in an existing folder you control. The file system must support hard links.
+Try this with the [guest name example](#preview-a-compiler-suggestion) saved as `guests.blasto`. Choose a new `.blasto` filename in an existing folder you control. The file system must support hard links.
 
 ```sh
 target/release/blasto check guests.blasto --json --suggest --save-as fixed.blasto
@@ -302,9 +302,9 @@ target/release/blasto doc --builtins
 target/release/blasto doc --builtins --json
 ```
 
-The [online catalog](https://blasto.dev/docs/builtins.json) lists the available functions. Use the local command to see exactly what your build supports. It works offline without a project, source file or AI model.
+The [online catalog](#look-up-library-functions) lists the available functions. Use the local command to see exactly what your build supports. It works offline without a project, source file or AI model.
 
-For the source preview after 0.5.0, look for `array.some`, `array.every`, `array.find` and `scalar.toString`. The [snack example](https://blasto.dev/docs/#find-a-snack-within-budget) shows how to handle a missing match.
+For the source preview after 0.5.0, look for `array.some`, `array.every`, `array.find` and `scalar.toString`. The [snack example](syntax.md#find-a-snack-within-budget) shows how to handle a missing match.
 
 For agents, check `ok` and the schema `blasto.builtins.v1`. Look up a `name` in `functions` and read `inputs`, `result`, `description` and `example`. The examples for `JSON.parse` and `.split()` include the required list declaration. `T[]` means a list whose items share a type. `value` stands for any input supported by `JSON.stringify`.
 
@@ -312,16 +312,16 @@ For agents, check `ok` and the schema `blasto.builtins.v1`. Look up a `name` in 
 
 Run these commands from the repository root after building the compiler. They work locally without an AI model.
 
-- List the functions in a PHP file with `target/release/blasto import php examples/migration/tickets.php --list`. [Select just one](https://blasto.dev/docs/migration.md) with `--function admission`.
-- Render the [shop list](https://github.com/blastoinc/blasto/blob/main/examples/shops.blasto) with `target/release/blasto examples/shops.blasto`. See [the syntax guide](https://blasto.dev/docs/syntax.md) for HTML, JSON and string functions. Use `target/release/blasto --licenses` to see the compiler and dependency notices.
-- To [find a function across files](https://blasto.dev/docs/#find-a-function-in-a-project), run `target/release/blasto map examples/shopping --find grocery --json`. Add `--source` for its code or `--notes` for its project rules.
-- Before editing, [find callers, web routes and tests](https://blasto.dev/docs/documentation.md) with `target/release/blasto doc examples/tickets.blasto --affected seats`. This lists possible uses without running them.
-- [Check examples in comments](https://blasto.dev/docs/example-tests.md) with `target/release/blasto test tickets.blasto --doc` after saving the linked example. Run ordinary tests separately.
-- [Find a small counterexample](https://blasto.dev/docs/explore.md) with `blasto explore`. Supply `--against` to find where two answers differ. This runs trusted tests locally on two targets and leaves expected answers to you.
-- [Keep the example as a test](https://blasto.dev/docs/#keep-the-example-as-a-test) with `explore` by adding `--expect 'seats(0, 1) === 1' --save-as adult.tests` to the comparison. A difference still exits with code 1. Run `target/release/blasto test first.blasto --extra-tests adult.tests` to check your answer alongside the original tests.
-- [Compare two files](https://blasto.dev/docs/change-review.md) with `target/release/blasto diff before.blasto after.blasto --only-body seats`. The check fails unless the only edit replaces the final expression of the value-returning helper `seats`. Run the tests to check the answer.
-- [Describe a web API](https://blasto.dev/docs/documentation.md) with `target/release/blasto doc examples/web.blasto --openapi`. It prints OpenAPI 3.1 JSON without starting a server.
-- [Check Worker build tools](https://blasto.dev/docs/worker.md) with `target/release/blasto doctor --target=cloudflare-workers examples/web.blasto`. This checks routes and the Rust WebAssembly target without deploying anything.
+- List the functions in a PHP file with `target/release/blasto import php examples/migration/tickets.php --list`. [Select just one](migration.md) with `--function admission`.
+- Render the [shop list](https://github.com/blastoinc/blasto/blob/main/examples/shops.blasto) with `target/release/blasto examples/shops.blasto`. See [the syntax guide](syntax.md) for HTML, JSON and string functions. Use `target/release/blasto --licenses` to see the compiler and dependency notices.
+- To [find a function across files](documentation.md#find-a-function-in-a-project), run `target/release/blasto map examples/shopping --find grocery --json`. Add `--source` for its code or `--notes` for its project rules.
+- Before editing, [find callers, web routes and tests](documentation.md) with `target/release/blasto doc examples/tickets.blasto --affected seats`. This lists possible uses without running them.
+- [Check examples in comments](../EXAMPLE_TESTS.md) with `target/release/blasto test tickets.blasto --doc` after saving the linked example. Run ordinary tests separately.
+- [Find a small counterexample](../EXPLORE.md) with `blasto explore`. Supply `--against` to find where two answers differ. This runs trusted tests locally on two targets and leaves expected answers to you.
+- [Keep the example as a test](../EXPLORE.md#keep-the-example-as-a-test) with `explore` by adding `--expect 'seats(0, 1) === 1' --save-as adult.tests` to the comparison. A difference still exits with code 1. Run `target/release/blasto test first.blasto --extra-tests adult.tests` to check your answer alongside the original tests.
+- [Compare two files](../CHANGE_REVIEW.md) with `target/release/blasto diff before.blasto after.blasto --only-body seats`. The check fails unless the only edit replaces the final expression of the value-returning helper `seats`. Run the tests to check the answer.
+- [Describe a web API](documentation.md) with `target/release/blasto doc examples/web.blasto --openapi`. It prints OpenAPI 3.1 JSON without starting a server.
+- [Check Worker build tools](worker.md) with `target/release/blasto doctor --target=cloudflare-workers examples/web.blasto`. This checks routes and the Rust WebAssembly target without deploying anything.
 
 ## See which helpers ran
 
@@ -337,7 +337,7 @@ target/release/blasto test examples/tickets.blasto --coverage
 Coverage: 1 of 1 helpers called
 ```
 
-Both tests called `seats`. Both groups had staff. You could still [try a group without staff](https://blasto.dev/docs/fix.md). A helper counts as covered after one call, even if a different input would take a different path.
+Both tests called `seats`. Both groups had staff. You could still [try a group without staff](fix.md). A helper counts as covered after one call, even if a different input would take a different path.
 
 Add `--json` to see how many times each helper ran.
 
@@ -349,16 +349,16 @@ The counts include calls through other helpers and calls on either side of a tes
 
 ## What needs to be installed?
 
-- Install Rust 1.88+, Cargo and a native linker, or use the [offline Linux x64 SDK](https://blasto.dev/docs/sdk.md). A standard server build downloads missing HTTP libraries on first use.
+- Install Rust 1.88+, Cargo and a native linker, or use the [offline Linux x64 SDK](sdk.md). A standard server build downloads missing HTTP libraries on first use.
 - Use Node.js 22+ for the npm launcher, WASI tests, replay, generation, fixes and test suggestions. For WebAssembly builds and repair verification, install the target with `rustup target add wasm32-wasip1`. The SDK bundles the target.
-- The [Linux SDK isolation option](https://blasto.dev/docs/sdk.md) runs `test`, `replay`, `fix --reply` or `generate --reply` in a local Docker container. The container uses the pinned Node.js image and needs no host Node installation.
+- The [Linux SDK isolation option](sdk.md) runs `test`, `replay`, `fix --reply` or `generate --reply` in a local Docker container. The container uses the pinned Node.js image and needs no host Node installation.
 - A native executable runs on a matching OS and processor with compatible system libraries. It needs no Blasto or Rust installation.
 
 ## What does --release do?
 
 `blasto run main.blasto` is useful for quick edits. Add `--release` to optimize the program and strip debug data. Compilation takes longer. Both modes check integer overflow.
 
-To time a program, build once and run the saved executable repeatedly. On Linux or macOS, try the [quick start](https://blasto.dev/docs/quickstart.md) file. Windows adds `.exe`.
+To time a program, build once and run the saved executable repeatedly. On Linux or macOS, try the [quick start](README.md) file. Windows adds `.exe`.
 
 ```sh
 blasto build main.blasto --release
@@ -471,11 +471,11 @@ target/release/blasto build examples/check-in/room.blasto --emit=worker --releas
 
 Load `target/room-page/blasto.mjs` as above. The page calls `room.remaining(2)` and gets `3`. The Worker answers `GET /seats?guests=2` with `{"left":3}`. Both check the declared maximum of five before calling the selected handler. An ordinary call inside Blasto uses the parameter type alone. Check any extra limits in `main` yourself.
 
-For a [range of item numbers](https://blasto.dev/docs/#limit-a-get-input), the browser checks both ends. Rebuild the adapter and WebAssembly together when changing either limit.
+For a [range of item numbers](web.md#limit-a-get-input), the browser checks both ends. Rebuild the adapter and WebAssembly together when changing either limit.
 
 With `--public-get`, the selected function must have an `@GET` route. For a file without exports or interfaces, this flag alone can share a self-contained handler. It can use built-ins but cannot call other helpers or itself. Review its whole body, including strings.
 
-In a file with any `export`, select only an [exported function](https://blasto.dev/docs/#share-a-public-calculation). The flag cannot expose a private handler. An exported helper also works without the flag. With local imports, choose an exported function declared in the entry file. Blasto checks every file, then builds the page module from that function, the public helpers and interfaces it uses, and the runtime. Private helpers, other exports, tests and HTTP routes stay out. JavaScript gets one method. In a file with neither routes nor exports you can still select any eligible helper. Treat that whole file as public.
+In a file with any `export`, select only an [exported function](syntax.md#share-a-public-calculation). The flag cannot expose a private handler. An exported helper also works without the flag. With local imports, choose an exported function declared in the entry file. Blasto checks every file, then builds the page module from that function, the public helpers and interfaces it uses, and the runtime. Private helpers, other exports, tests and HTTP routes stay out. JavaScript gets one method. In a file with neither routes nor exports you can still select any eligible helper. Treat that whole file as public.
 
 ### Pass values between JavaScript and Blasto
 
@@ -496,6 +496,6 @@ Save `function main(): void { console.log(?); }` as `bad.blasto`. The compiler n
 
 Replace `?` with `"Hello"` and check again.
 
-For [common mistakes](https://blasto.dev/docs/error-help.md) such as a missing `function main` or semicolon, Blasto adds a short hint and a documentation link. The compiler picks the hint locally. In JSON, `hint` and `docs` are optional. A hint never runs a command or edits a file.
+For [common mistakes](../ERROR_HELP.md) such as a missing `function main` or semicolon, Blasto adds a short hint and a documentation link. The compiler picks the hint locally. In JSON, `hint` and `docs` are optional. A hint never runs a command or edits a file.
 
 For agents, read one JSON object from stdout and check the exit status. Handle `parse` or `compile` by inspecting the source. For `usage` check flags, for `io` check paths, and for `toolchain` check installed tools. Location fields may be missing or null. Use `code` for decisions. Treat `message` as a hint. Run `blasto --help` for the installed command list.

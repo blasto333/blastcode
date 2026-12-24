@@ -1,6 +1,6 @@
 # Blasto syntax
 
-Three bags hold two apples each. Save the example as `main.blasto`. Use [Blasto 0.5.0](https://blasto.dev/docs/quickstart.md) from the repository root and run `target/release/blasto main.blasto`.
+Three bags hold two apples each. Save the example as `main.blasto`. Use [Blasto 0.5.0](README.md) from the repository root and run `target/release/blasto main.blasto`.
 
 ```blasto
 function apples(bags: u32, per_bag: u32): u32 {
@@ -48,10 +48,10 @@ function main(): void { console.log(remaining(2)); }
 ```
 
 - Put `export` before `function` and after any `@GET` annotation. A route alone makes an HTTP endpoint. Add `export` only when people may inspect the calculation on their device.
-- To [limit a GET input](https://blasto.dev/docs/#limit-a-get-input), use `@GET("/price", "price", item >= 1 && item <= 3)`. The route and browser entry accept 1 through 3. Calls within Blasto still use the parameter type alone.
+- To [limit a GET input](web.md#limit-a-get-input), use `@GET("/price", "price", item >= 1 && item <= 3)`. The route and browser entry accept 1 through 3. Calls within Blasto still use the parameter type alone.
 - A public helper can use built-ins and other public helpers. Mark each one, including `capacity` above. If it uses a record, mark the type with `export interface` too. This includes objects whose type Blasto infers. The compiler checks these rules even on the command line.
 - Keep `main`, printing and other `void` functions private. Keep permission checks and sensitive data on the server. Review all public code and strings before sharing.
-- [Choose one browser entry](https://blasto.dev/docs/#choose-a-browser-function) with a plain name and simple inputs and result. A helper it calls can have a dotted name or work with records.
+- [Choose one browser entry](cli.md#choose-a-browser-function) with a plain name and simple inputs and result. A helper it calls can have a dotted name or work with records.
 
 ## Import a local calculation
 
@@ -98,7 +98,7 @@ function main(): void {
 Total $8
 ```
 
-Start with `const`. Add `: type` to check a particular type. Use `let tickets: u32 = 2;` if the count can change. Use `string` for text and `boolean` for true or false. To turn text such as `"2"` into a number, use [a checked conversion](https://blasto.dev/docs/#read-a-number-from-text).
+Start with `const`. Add `: type` to check a particular type. Use `let tickets: u32 = 2;` if the count can change. Use `string` for text and `boolean` for true or false. To turn text such as `"2"` into a number, use [a checked conversion](#read-a-number-from-text).
 
 ## Print a label and a number
 
@@ -134,7 +134,7 @@ function main(): void {
 Welcome, Sam!
 ```
 
-Use this for ordinary text. To include data in HTML, use [HTML templates](https://blasto.dev/docs/#html-templates) so special characters are escaped.
+Use this for ordinary text. To include data in HTML, use [HTML templates](#html-templates) so special characters are escaped.
 
 ## Add up a list of prices
 
@@ -302,7 +302,7 @@ Both forms of `find` also work on a list you write directly or get from another 
 
 You can also guard a position or a character at the end of a chain, as in `if (const initial = name.trim().charAt(0))`. The `else` handles only the last lookup. In `names[0].charAt(0)`, a missing name still stops the program. If the list can be empty, check `names[0]` separately first.
 
-`some`, `every` and `find` work on lists of integers, strings, booleans or records. As with `filter`, use an arrow or a [named helper](https://blasto.dev/docs/#reuse-a-helper-on-a-list) that takes one item and returns a boolean.
+`some`, `every` and `find` work on lists of integers, strings, booleans or records. As with `filter`, use an arrow or a [named helper](#reuse-a-helper-on-a-list) that takes one item and returns a boolean.
 
 ### Fixed lists
 
@@ -416,7 +416,7 @@ function main(): void {
 
 **Source preview after 0.5.0.** Try `countNames("")`. Native and WASI command-line programs report `split needs a nonempty separator in countNames at line 2, column 25`. That points to the `s` in `split`.
 
-A list can hold 1,024 parts, including empty ones. If the text has too many parts, `list limit exceeded (1024 items)` also points to `split`. [Use a fallback](https://blasto.dev/docs/#split-text-into-a-list) to ask for a shorter list or a different separator.
+A list can hold 1,024 parts, including empty ones. If the text has too many parts, `list limit exceeded (1024 items)` also points to `split`. [Use a fallback](#split-text-into-a-list) to ask for a shorter list or a different separator.
 
 ### Add a fruit name
 
@@ -440,7 +440,7 @@ function main(): void {
 
 **Source preview after 0.5.0.** If the list already has 1,024 names, native and WASI command-line programs report `list limit exceeded (1024 items) in addPlum at line 3, column 11`. The column points to the `p` in `push`. Adding too much text also points there.
 
-When the list might be full, use [`if (names.tryPush("Plum"))`](https://blasto.dev/docs/#keep-the-list-after-a-failed-edit) with an `else` block. If the new name won't fit, the list stays unchanged.
+When the list might be full, use [`if (names.tryPush("Plum"))`](#keep-the-list-after-a-failed-edit) with an `else` block. If the new name won't fit, the list stays unchanged.
 
 ### Replace a fruit name
 
@@ -464,7 +464,7 @@ Apple, Plum
 
 **Source preview after 0.5.0.** Try `replaceFruit(2)`. There is no third name. Native and WASI command-line programs report `list index out of bounds in replaceFruit at line 3, column 11`. The column points to the `s` in `set`. A replacement that takes the list over its 1 MiB text limit also points there.
 
-If the slot might be missing or the name too long, use [`if (names.trySet(slot, "Plum"))`](https://blasto.dev/docs/#keep-the-list-after-a-failed-edit) with an `else` block. If the replacement fails, the list keeps both original names.
+If the slot might be missing or the name too long, use [`if (names.trySet(slot, "Plum"))`](#keep-the-list-after-a-failed-edit) with an `else` block. If the replacement fails, the list keeps both original names.
 
 ### Change a fruit name by slot
 
@@ -486,7 +486,7 @@ function main(): void {
 Apple, Plum
 ```
 
-**Source preview after 0.5.0.** Try `renameFruit(2)`. There is no third name. Native and WASI command-line programs report `list index out of bounds in renameFruit at line 3, column 10`. The column points to the opening `[`. A replacement that takes the list over its 1 MiB text limit also points there. If the change might fail, use [`trySet`](https://blasto.dev/docs/#keep-the-list-after-a-failed-edit) to keep the original list.
+**Source preview after 0.5.0.** Try `renameFruit(2)`. There is no third name. Native and WASI command-line programs report `list index out of bounds in renameFruit at line 3, column 10`. The column points to the opening `[`. A replacement that takes the list over its 1 MiB text limit also points there. If the change might fail, use [`trySet`](#keep-the-list-after-a-failed-edit) to keep the original list.
 
 ### Remove a fruit name
 
@@ -510,7 +510,7 @@ Apple
 
 **Source preview after 0.5.0.** Try `removeFruit(2)`. There is no third name. Native and WASI command-line programs report `list index out of bounds in removeFruit at line 3, column 11`. The column points to the `r` in `remove`.
 
-When a name might already be gone, use [`if (names.tryRemove(slot))`](https://blasto.dev/docs/#keep-the-list-after-a-failed-edit) with an `else` block. If the slot is missing, the list stays unchanged.
+When a name might already be gone, use [`if (names.tryRemove(slot))`](#keep-the-list-after-a-failed-edit) with an `else` block. If the slot is missing, the list stays unchanged.
 
 ### Join fruit names
 
@@ -615,9 +615,9 @@ Milk, Bread
 
 - `names.slice(start, end)` copies items in order. Count from zero and stop before `end`. Use two `u32` positions. To skip Milk and show Bread, write `names.slice(1, 2)`.
 - A position past the end stops at the list length. An empty list, equal positions or an end before the start gives an empty list. Check for a missing item when you read a position, as in `names.slice(0, 2)[0] ?? "Empty"`.
-- You can copy numbers, strings, booleans or records. Changing the original list leaves the copy alone. Each copied item counts toward the loop limit. The usual [list limits](https://blasto.dev/docs/#growable-list-limits) apply to the copy.
+- You can copy numbers, strings, booleans or records. Changing the original list leaves the copy alone. Each copied item counts toward the loop limit. The usual [list limits](#growable-list-limits) apply to the copy.
 - When one choice is a slice, you can write the other list directly, as in `const picked = ready ? names.slice(0, 1) : ["Tea"];`. You can also use a list from `.map()`. Only the selected side runs.
-- On a string, `.slice()` takes two `i64` positions. A negative position counts back from the end of the text. To [read the last item of a list](https://blasto.dev/docs/#read-the-last-shopping-item), use `names.at(-1) ?? "Empty"`.
+- On a string, `.slice()` takes two `i64` positions. A negative position counts back from the end of the text. To [read the last item of a list](#read-the-last-shopping-item), use `names.at(-1) ?? "Empty"`.
 
 ### Reuse a helper on a list
 
@@ -650,9 +650,9 @@ Jo, Lee
 
 Write `.map(cleanName)` without calling `cleanName` yourself. Blasto calls it once per item. Then `.filter(hasName)` keeps each name for which `hasName` returns `true`. You can test each helper on its own.
 
-For a total, use a [namespaced helper](https://blasto.dev/docs/#group-helpers-with-namespaces) such as `function cart.add(total: u32, price: u32): u32 { return total + price; }`. With `prices.reduce(cart.add, 0)`, Blasto starts at zero and passes the running total first, then the next price. The helper returns the same type as the starting value.
+For a total, use a [namespaced helper](#group-helpers-with-namespaces) such as `function cart.add(total: u32, price: u32): u32 { return total + price; }`. With `prices.reduce(cart.add, 0)`, Blasto starts at zero and passes the running total first, then the next price. The helper returns the same type as the starting value.
 
-Blasto looks up the helper at compile time. Use a function defined in this file or [import a public function by name](https://blasto.dev/docs/#import-a-local-calculation). Keep local names distinct from the function and its namespace. For a built-in like `Math.abs`, use an arrow such as `numbers.map(n => Math.abs(n))` on a list of `i64` values.
+Blasto looks up the helper at compile time. Use a function defined in this file or [import a public function by name](#import-a-local-calculation). Keep local names distinct from the function and its namespace. For a built-in like `Math.abs`, use an arrow such as `numbers.map(n => Math.abs(n))` on a list of `i64` values.
 
 ### Process list items in parallel
 
@@ -660,7 +660,7 @@ Blasto looks up the helper at compile time. Use a function defined in this file 
 
 Use an arrow or a named helper that returns a value. A call such as `list.parallelMap(2, 3)` still calls a helper in the `list` namespace because a number cannot be a callback. The second argument must be a number written directly from 2 to 8. Blasto starts at most that many workers, one per item for shorter lists and none for an empty list. The caller waits for them. If a calculation fails, the whole call fails.
 
-Use a native command-line build without `--target`. For WebAssembly, CGI and HTTP servers, use `.map()`. For concurrent requests see [server threads](https://blasto.dev/docs/#run-requests-in-parallel). Parallel calls cannot run inside another parallel callback. All workers share the usual loop budget. Each program run or individual test can start up to 1,024 workers in total.
+Use a native command-line build without `--target`. For WebAssembly, CGI and HTTP servers, use `.map()`. For concurrent requests see [server threads](web.md#run-requests-in-parallel). Parallel calls cannot run inside another parallel callback. All workers share the usual loop budget. Each program run or individual test can start up to 1,024 workers in total.
 
 ### Include the last number
 
@@ -765,7 +765,7 @@ function main(): void {
 No price
 ```
 
-- `findLast` starts at the end of the list. Use an arrow or a [named helper](https://blasto.dev/docs/#reuse-a-helper-on-a-list) that takes one item and returns a boolean. The search stops as soon as the check returns `true`.
+- `findLast` starts at the end of the list. Use an arrow or a [named helper](#reuse-a-helper-on-a-list) that takes one item and returns a boolean. The search stops as soon as the check returns `true`.
 - Use an `if` binding with `else` to handle an empty list or a search with no match. Zero, `false` and empty text all count as values.
 - After `find` or `findLast`, Blasto points to `?.` if you try optional chaining. Read `price.cents` inside the `if` block as shown above. Using zero for a missing price would make coffee look free.
 - To read the first entry by position, use `if (const price = prices[0])`. Read `price.cents` inside the block and handle an empty list in `else`. The source build points to `?.` in `prices[0]?.cents`. A plain `prices[0].cents` stops the calculation if the list is empty.
@@ -852,7 +852,7 @@ true
 ### Growable list limits
 
 - `const values = [1, 2];` makes a fixed list. `let values = [1, 2];` makes a growable one. An explicit type such as `const values: u32[] = [];` allows changes to the list while keeping the variable bound to that list.
-- Use one item type per list. Choose an integer type, `string`, `boolean` or a record. A [helper can read a list](https://blasto.dev/docs/#pass-a-list-to-a-function). You cannot nest lists, store them in record fields or return them from functions.
+- Use one item type per list. Choose an integer type, `string`, `boolean` or a record. A [helper can read a list](#pass-a-list-to-a-function). You cannot nest lists, store them in record fields or return them from functions.
 - Each growable list holds up to 1,024 items and 1 MiB of UTF-8 text in total, including text in record fields. Removing an item frees its place and its share of the text limit. A plain update stops the calculation when it exceeds either limit.
 - Read `cart.length` for the current count. Use `cart.includes("Milk")` to check whether a list of strings contains that exact item. Use `if (const item = cart[i])` when an item might be missing. It also works on a read-only view. Reading, assigning or removing at a missing position stops the calculation. To handle a missing value in one line, use `const first = names[0] ?? "No guests";`. Blasto only evaluates the fallback when the position is missing.
 - Use `for...of` or `JSON.stringify` with either kind of list. A list of strings also works with `.join("")` and template loops.
@@ -953,15 +953,15 @@ function main(): void {
 
 Use `JSON.parse` with a list type to start a growable list. For a list of records, each object must have every declared field exactly once, in any order. Extra fields, wrong types, out-of-range integers, decimals, `null` and nested lists are rejected. Strings can contain Unicode and JSON escapes.
 
-The input limit is 1 MiB of UTF-8 text including spaces and punctuation. The [list limits](https://blasto.dev/docs/#growable-list-limits) still apply. A browser function accepts up to 4,096 bytes per string input. A plain `let` declaration stops the call on invalid data. Use `if (const …)` to decide how to respond. Keep the original until the call succeeds. This [example](https://github.com/blastoinc/blasto/blob/main/examples/reload.blasto) reads text you pass in and never opens a file.
+The input limit is 1 MiB of UTF-8 text including spaces and punctuation. The [list limits](#growable-list-limits) still apply. A browser function accepts up to 4,096 bytes per string input. A plain `let` declaration stops the call on invalid data. Use `if (const …)` to decide how to respond. Keep the original until the call succeeds. This [example](https://github.com/blastoinc/blasto/blob/main/examples/reload.blasto) reads text you pass in and never opens a file.
 
 ### Find a mistake in a saved list
 
-In a native or WASI command, a plain `JSON.parse` stops at the first problem. For example, [try a number instead of a name](https://blasto.dev/docs/#find-the-bad-item). The message counts items from 1. List access in your code still starts at 0.
+In a native or WASI command, a plain `JSON.parse` stops at the first problem. For example, [try a number instead of a name](cli.md#find-the-bad-item). The message counts items from 1. List access in your code still starts at 0.
 
 For records, Blasto can name a missing or repeated field and say which field needs a different value. It uses names from your program. It leaves out values and unknown names from the file. A problem with the whole list, such as a missing opening bracket, has no item number.
 
-Use `if (const …)` for your own response. The failure branch runs quietly. It can [check whether the list was too big](https://blasto.dev/docs/#check-the-list-size). A browser call without that check can throw a generic error.
+Use `if (const …)` for your own response. The failure branch runs quietly. It can [check whether the list was too big](#check-the-list-size). A browser call without that check can throw a generic error.
 
 ## Handle a damaged list
 
@@ -998,7 +998,7 @@ Check your list.
 - The inner `if (const …)` looks for the first item. It returns `Milk` when the list starts with milk. An empty list takes the inner `else`.
 - Each name exists only in its success block. Give the failure case its own `else`. To update a newly parsed list, use `if (let items: string[] = JSON.parse(saved))`.
 - Each `if (const …)` handles just one operation. Errors while calculating the position or preparing the text still stop the call. A browser or `@stdin` can reject input before your code runs.
-- In `main`, `fail("Check your list.");` ends a command with an error. See [how to stop a save](https://blasto.dev/docs/cli.md). Programs using guarded reads, checked updates or `fail` stay outside automatic expression repair.
+- In `main`, `fail("Check your list.");` ends a command with an error. See [how to stop a save](cli.md). Programs using guarded reads, checked updates or `fail` stay outside automatic expression repair.
 
 ### Check the list size
 
@@ -1056,7 +1056,7 @@ Use single or double quotes for short strings. Write Unicode directly. Use backt
 
 Names are case-sensitive. Start with an ASCII letter or underscore, then use letters, digits or underscores. Avoid built-in types and keywords such as `function`, `const`, `let`, `return`, `if` and `else` when choosing names.
 
-Whitespace separates tokens. Newlines do not end statements. Outside strings, `//` starts a comment through the end of the line. A `///` comment above a function adds [documentation](https://blasto.dev/docs/documentation.md).
+Whitespace separates tokens. Newlines do not end statements. Outside strings, `//` starts a comment through the end of the line. A `///` comment above a function adds [documentation](documentation.md).
 
 ## Typed arguments
 
@@ -1076,7 +1076,7 @@ Use UTF-8 text for `string`, lowercase `true` or `false` for `boolean` and decim
 
 ### Read text from a pipe or file
 
-A command can pass text to your program through standard input. In `function main(@stdin saved: string, item: string): void`, the first parameter gets the incoming text. The second gets the item you type after the program name. See [add bread to a saved list](https://blasto.dev/docs/cli.md).
+A command can pass text to your program through standard input. In `function main(@stdin saved: string, item: string): void`, the first parameter gets the incoming text. The second gets the item you type after the program name. See [add bread to a saved list](cli.md).
 
 - Mark a single `string` parameter of `main` with `@stdin`. Place it anywhere in the argument list. Helpers, tests and web handlers cannot read standard input.
 - Blasto checks the other arguments first. It reads until the sender closes the stream and keeps spaces and line breaks. Empty input gives an empty string.
@@ -1523,7 +1523,7 @@ All eight integer types accept strings of decimal digits from `0` to `9`. Leadin
 
 Use `if (const …)` for input that might be wrong. A direct call such as `u32("12")` stops the program if conversion fails. The error leaves out the input text. AI replacement expressions keep their existing numeric conversions only.
 
-Try [adding expenses from a file](https://github.com/blastoinc/blasto/blob/main/examples/expenses.blasto). Each line holds one whole-dollar amount. The program skips blank lines and prints the total only when all entries are valid. It uses a larger type for the total. The example uses [the list limit](https://blasto.dev/docs/#growable-list-limits) of 1,024 parts including blank lines and the empty part after a final newline.
+Try [adding expenses from a file](https://github.com/blastoinc/blasto/blob/main/examples/expenses.blasto). Each line holds one whole-dollar amount. The program skips blank lines and prints the total only when all entries are valid. It uses a larger type for the total. The example uses [the list limit](#growable-list-limits) of 1,024 parts including blank lines and the empty part after a final newline.
 
 ```sh
 printf '4\n5\n' | target/release/blasto examples/expenses.blasto
@@ -1584,7 +1584,7 @@ Waitlist
 
 Use `===`, `!==`, `<`, `<=`, `>` or `>=` to compare values of the same type. Arithmetic comes first. Compare two values at a time. Strings compare in dictionary order by their UTF-8 bytes. For booleans, `false` comes before `true`. Printing a boolean uses lowercase text.
 
-Use `if (n !== 0)` to test a number. Boolean arithmetic is unavailable. `u8(fits)` gives 1 for true or 0 for false. A [web handler](https://blasto.dev/docs/web.md) can use booleans internally while keeping its route inputs and result within the supported types.
+Use `if (n !== 0)` to test a number. Boolean arithmetic is unavailable. `u8(fits)` gives 1 for true or 0 for false. A [web handler](web.md) can use booleans internally while keeping its route inputs and result within the supported types.
 
 ## Combine conditions
 
@@ -1661,7 +1661,7 @@ function main(): void {
 
 Run `target/release/blasto test examples/empty-cart.blasto`. Expect `17 passed, 0 failed`. The first test checks two $2 items. The rule checks the empty cart once for each whole-dollar price from $0 through $15. The upper bound, 16, is excluded.
 
-In a copy, change `price * quantity` to `price + quantity`. Two plus two still gives four. The first empty cart that fails is `total(1, 0)`. Blasto shows which calls failed and points back to the rule. A [suggested fix](https://blasto.dev/docs/#keep-a-rule-during-a-fix) must pass every case. The checks cover the prices you chose. They say nothing about $16 or higher.
+In a copy, change `price * quantity` to `price + quantity`. Two plus two still gives four. The first empty cart that fails is `total(1, 0)`. Blasto shows which calls failed and points back to the rule. A [suggested fix](fix.md#keep-a-rule-during-a-fix) must pass every case. The checks cover the prices you chose. They say nothing about $16 or higher.
 
 For a helper that returns an uppercase label for each box, `test.each(1, 3, n => label("tea", n) === "TEA");` checks boxes 1 and 2. You can use double-quoted text both as an input and as the expected answer.
 
@@ -1724,7 +1724,7 @@ function main(): void {
 [4,3,2]
 ```
 
-`JSON.stringify` accepts strings, integers and booleans. It can also encode fixed and growable lists of those values. It writes compact JSON. Slashes and non-ASCII letters use escapes, matching the default PHP encoder on the [supported inputs](https://blasto.dev/docs/migration.md). In the source preview it can also write [floats, bytes, enums, maps and sets](types.md). Custom encoding options are unavailable.
+`JSON.stringify` accepts strings, integers and booleans. It can also encode fixed and growable lists of those values. It writes compact JSON. Slashes and non-ASCII letters use escapes, matching the default PHP encoder on the [supported inputs](migration.md). In the source preview it can also write [floats, bytes, enums, maps and sets](types.md). Custom encoding options are unavailable.
 
 You can also send a record or a list of records. The fields appear in the order you declared them. Here, `name` still comes first in the JSON even though we filled in the price first.
 
@@ -1881,7 +1881,7 @@ Sam
 
 Use a nonempty separator. Each match ends one part. Two commas in a row leave an empty part. Splitting an empty string gives one empty part. The [guest list program](https://github.com/blastoinc/blasto/blob/main/examples/guests.blasto) trims spaces and skips blank names.
 
-Use `if (const …)` if the separator comes from a person. You can clean the text first with `saved.trim().split(separator)`. Only the final split uses the fallback. An empty separator or a result over the [list limits](https://blasto.dev/docs/#growable-list-limits) takes the `else` branch. The plain declaration above stops the calculation in either case.
+Use `if (const …)` if the separator comes from a person. You can clean the text first with `saved.trim().split(separator)`. Only the final split uses the fallback. An empty separator or a result over the [list limits](#growable-list-limits) takes the `else` branch. The plain declaration above stops the calculation in either case.
 
 ```blasto
 function main(): void {
@@ -1920,7 +1920,7 @@ Apple, Pear, Plum
 
 ### Other small functions
 
-[Look up library functions](https://blasto.dev/docs/#look-up-library-functions) in your copy of the compiler for examples and types.
+[Look up library functions](cli.md#look-up-library-functions) in your copy of the compiler for examples and types.
 
 - `"Tea".bytes()` returns `3` as an `i64`. A letter can take several UTF-8 bytes. PHP’s `strlen` counts the same bytes.
 - `"Café".length` returns `4` as a `u32`. Blasto counts Unicode scalar values, so a single emoji such as `"🍎"` has length 1. JavaScript counts UTF-16 units and gives 2 here.
@@ -1935,7 +1935,7 @@ Apple, Pear, Plum
 - `"Café au lait".stripPrefix("Café ")` returns `"au lait"`. It removes one exact match at the start.
 - `"menu.txt.txt".stripSuffix(".txt")` returns `"menu.txt"`. It removes one exact match at the end. Both functions keep the original text if the match is missing or the second string is empty.
 - `Math.clamp(12, 0, 10)` returns `10`. It keeps the value between the two limits, inclusive. All three numbers are `i64`. Putting the higher limit first stops the calculation.
-- `Math.min` and `Math.max` compare two `i64` numbers. `Math.abs` takes one `i64`. The most negative number has no positive `i64` counterpart and causes an overflow. Use the [PHP importer](https://blasto.dev/docs/migration.md) only when these limits fit your data.
+- `Math.min` and `Math.max` compare two `i64` numbers. `Math.abs` takes one `i64`. The most negative number has no positive `i64` counterpart and causes an overflow. Use the [PHP importer](migration.md) only when these limits fit your data.
 
 The result of string `+`, `JSON.stringify`, `.join()`, `.slice()`, `.repeat()`, `.replaceAll()`, `html.escape` or `html.template` may contain up to 1 MiB of UTF-8 text per call. Exceeding that limit stops the calculation. This does not limit total program memory.
 
@@ -1943,7 +1943,7 @@ A dotted call like `cart.total(2)` selects a built-in function or a helper in th
 
 ## Compact grammar
 
-[Core syntax v2](https://github.com/blastoinc/blasto/tree/main/verification/syntax) checks working programs and expected errors. The [downloadable grammar](https://blasto.dev/docs/blasto.ebnf) uses EBNF. Quoted tokens are literal. Brackets mark optional parts and braces mark repetition. Use `break` and `continue` only inside a loop.
+[Core syntax v2](https://github.com/blastoinc/blasto/tree/main/verification/syntax) checks working programs and expected errors. The [downloadable grammar](#compact-grammar) uses EBNF. Quoted tokens are literal. Brackets mark optional parts and braces mark repetition. Use `break` and `continue` only inside a loop.
 
 ```text
 file    = { import } (entry | library)
@@ -2070,6 +2070,6 @@ The compiler also checks types, scope and limits. A name in a test range must be
 
 ## Diagnostics and limits
 
-Read the exit status and JSON from `check`. Success returns `{"ok":true}`. For errors, `line` and `column` start at one. An unknown location is `null`. The [compiler error guide](https://blasto.dev/docs/#reading-json) explains how to read locations and suggested edits.
+Read the exit status and JSON from `check`. Success returns `{"ok":true}`. For errors, `line` and `column` start at one. An unknown location is `null`. The [compiler error guide](../ERROR_HELP.md#reading-json) explains how to read locations and suggested edits.
 
-The parser limits each expression to 256 atoms and 64 nesting levels. Split complex expressions with `const`. Use checked conversions for numbers and `console.log` for output. The argument to `html.template` must be a string literal. Only this function fills in placeholders. Only the [generation command](https://blasto.dev/docs/generation.md) accepts a missing `?body` expression. Floats need a [source build after 0.6.0](types.md#use-numbers-with-a-fraction).
+The parser limits each expression to 256 atoms and 64 nesting levels. Split complex expressions with `const`. Use checked conversions for numbers and `console.log` for output. The argument to `html.template` must be a string literal. Only this function fills in placeholders. Only the [generation command](generation.md) accepts a missing `?body` expression. Floats need a [source build after 0.6.0](types.md#use-numbers-with-a-fraction).

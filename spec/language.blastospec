@@ -3,7 +3,7 @@
   "kind": "service",
   "service": "blasto-language",
   "repo": "blastoinc/blasto",
-  "revision": 5,
+  "revision": 6,
   "purpose": "Describe the Blasto programming language as released in 0.6.0. Blasto is a small, strict language with TypeScript-style syntax for calculations, command-line tools and simple web routes. It checks types and arithmetic and makes missing values explicit. This file covers its syntax, types, behavior, limits, commands and spec format.",
   "runtime": [
     "Native command-line program, the default output, built through Rust for the current machine or a --target",
@@ -477,7 +477,7 @@
     },
     {
       "id": "rust.targets",
-      "rule": "Rust blocks, crates and prebuilt libraries work in run, build, build --emit=rust, check, doc, test, serve and build --emit=server. Rust blocks also work in build --emit=worker, --emit=cgi, --emit=asm and --target, but crates and prebuilt libraries do not. Nothing Rust works in --emit=browser. The offline SDK cannot download crates or link prebuilt libraries. Unlike standard library modules, a crate is not switched off in test. fix, generate and propose do not edit a file that has Rust blocks or crates.",
+      "rule": "Rust blocks, crates and prebuilt libraries work in run, build, build --emit=rust, check, doc, test, serve and build --emit=server. Rust blocks also work in build --emit=worker, --emit=cgi, --emit=asm and --target, but crates and prebuilt libraries do not. A Worker build still allows a calculation in a Rust block and rejects std::fs, std::net, std::process, std::thread, std::os and the matching file, socket and process types. Nothing Rust works in --emit=browser. The offline SDK cannot download crates or link prebuilt libraries. Unlike standard library modules, a crate is not switched off in test. fix, generate and propose do not edit a file that has Rust blocks or crates.",
       "severity": "must"
     },
     {

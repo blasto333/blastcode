@@ -24,7 +24,7 @@ function main(): void {
 4
 ```
 
-From the repository root, print the [Markdown](https://blasto.dev/docs/tickets.md), inspect the [JSON](https://blasto.dev/docs/tickets.json) and run both tests.
+From the repository root, print the Markdown, inspect the JSON and run both tests.
 
 ```sh
 target/release/blasto doc examples/tickets.blasto
@@ -49,7 +49,7 @@ The first command shows `interface Product { name: string; price: u32; }` from l
 
 ## Run an example from a comment
 
-In your own copy, add `/// test(seats(3, 1) === 4);` immediately above `function seats`. Run `target/release/blasto test tickets.blasto --doc` to check just the examples in comments. Use [the complete example](https://blasto.dev/docs/example-tests.md) to try a failing answer. Ordinary tests and AI repairs ignore these comments.
+In your own copy, add `/// test(seats(3, 1) === 4);` immediately above `function seats`. Run `target/release/blasto test tickets.blasto --doc` to check just the examples in comments. Use [the complete example](../EXAMPLE_TESTS.md) to try a failing answer. Ordinary tests and AI repairs ignore these comments.
 
 ## Find a function in a project
 
@@ -122,7 +122,7 @@ In this source exercise, looking up the seat counter in the project or in a chec
 
 Suppose you need the shopping list. Give your assistant a few filenames from the map and show each function’s name and inputs. Ask it to choose one of those files. Check that its answer is in the list before opening anything. Then read the code to make sure it does what you need.
 
-The [file lookup experiment](https://github.com/blastoinc/blasto/tree/main/benchmarks/open-model/lines) tries this with four choices. It checks the live map and the saved copy agree. When the assistant has the right file, [ask what the program prints](https://blasto.dev/docs/#ask-what-a-program-prints). If you expect several lines, show a short example with each line in order.
+The [file lookup experiment](https://github.com/blastoinc/blasto/tree/main/benchmarks/open-model/lines) tries this with four choices. It checks the live map and the saved copy agree. When the assistant has the right file, [ask what the program prints](cli.md#ask-what-a-program-prints). If you expect several lines, show a short example with each line in order.
 
 ## Add a project rule
 

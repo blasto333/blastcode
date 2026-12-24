@@ -23,7 +23,7 @@ The last command uses a saved AI suggestion. It runs offline. Look for this chan
 
 Blasto checks the new calculation with three carts, including an empty one. All three pass on your computer and in WebAssembly. The original file still contains the bug so you can try the next step.
 
-Want to read the failed test before calling AI? Use [a separate proposal step](https://blasto.dev/docs/repair.md) for a trusted local model. Only `propose` asks for an idea. Use `replay` to check it.
+Want to read the failed test before calling AI? Use [a separate proposal step](repair.md) for a trusted local model. Only `propose` asks for an idea. Use `replay` to check it.
 
 ## Use a hosted model
 
@@ -67,11 +67,11 @@ Look for `"tests":3` and `"hidden_tests":1`. You can add the same `--hidden-test
 
 Use a UTF-8 file up to 16 KiB with direct tests of the selected helper. Each input and expected answer must be a literal. A malformed file returns `hidden_tests`. A failed extra check returns `hidden_regression` without revealing its values. If only the extra tests fail, Blasto leaves the program unchanged and makes no model call.
 
-You can [save a test from two programs that disagree](https://blasto.dev/docs/#keep-the-example-as-a-test). Use `test --extra-tests` to see a failure with the file, line and answers. Keep that output private if needed. Reuse the same file with `fix --hidden-tests` to check a proposed change without showing the extra example to the model.
+You can [save a test from two programs that disagree](../EXPLORE.md#keep-the-example-as-a-test). Use `test --extra-tests` to see a failure with the file, line and answers. Keep that output private if needed. Reuse the same file with `fix --hidden-tests` to check a proposed change without showing the extra example to the model.
 
 ## Keep a rule during a fix
 
-An empty cart should always cost $0. Add `test.each(0, 16, price => total(price, 0) === 0);` to a program with a `total` helper. See the [complete example](https://blasto.dev/docs/#test-a-rule-across-several-prices). The range checks prices from $0 through $15.
+An empty cart should always cost $0. Add `test.each(0, 16, price => total(price, 0) === 0);` to a program with a `total` helper. See the [complete example](syntax.md#test-a-rule-across-several-prices). The range checks prices from $0 through $15.
 
 - Blasto runs each case on native and WebAssembly when checking a fix. If a case fails, the suggestion cannot be saved or turned into a draft PR. A passing suggestion still needs your review.
 - A model can see a failing public example. To keep a rule local, put it in your `--hidden-tests` file. The public and private ranges together can create up to 256 cases. Only a failure in the program’s public tests can start a model request.
@@ -104,7 +104,7 @@ target/release/blasto fix examples/cart.blasto --model qwen2.5-coder:7b
 ```
 
 - **Blasto** runs the tests first. If they all pass, it stops here.
-- **The model** gets the function signature, its final calculation and the first failing test with the actual and expected answers. It gets one chance to suggest a replacement calculation. If it returns the same function signature and one `return` statement, Blasto can extract just the calculation. Changing the signature or adding statements is rejected. [Saved replies](https://blasto.dev/docs/repair.md) still use a bare expression.
+- **The model** gets the function signature, its final calculation and the first failing test with the actual and expected answers. It gets one chance to suggest a replacement calculation. If it returns the same function signature and one `return` statement, Blasto can extract just the calculation. Changing the signature or adding statements is rejected. [Saved replies](repair.md) still use a bare expression.
 - **Blasto** checks that the change fits the function and runs every original test again on both targets. It rejects edits to tests, unrelated code and suggestions that fail a check.
 
 ### Use an open model with llama.cpp
@@ -156,11 +156,11 @@ To ask a local Ollama model for ideas instead, use `--model` with a model you ha
 target/release/blasto suggest-tests examples/tickets.blasto --function seats --model qwen2.5-coder:7b
 ```
 
-The same local and hosted provider options as `fix` are available. Only the function signature goes to the model, including parameter names and types. Comments, function bodies and tests stay local. A hosted call uses `--remote` or [a saved hosted model](https://blasto.dev/docs/connect.md) with `--configured`. Either may cost money.
+The same local and hosted provider options as `fix` are available. Only the function signature goes to the model, including parameter names and types. Comments, function bodies and tests stay local. A hosted call uses `--remote` or [a saved hosted model](connect.md) with `--configured`. Either may cost money.
 
 ## Open a draft from your computer
 
-The [connection guide](https://blasto.dev/docs/connect.md) shows when to use `--pr` or `--auto-pr OWNER/REPO`. The first asks before opening a draft. The second needs a reproducible math crash and permission to try once. In both cases, the model request comes before any prompt to open a draft.
+The [connection guide](connect.md) shows when to use `--pr` or `--auto-pr OWNER/REPO`. The first asks before opening a draft. The second needs a reproducible math crash and permission to try once. In both cases, the model request comes before any prompt to open a draft.
 
 ## Test suggestions for agents
 
@@ -179,11 +179,11 @@ Both native and WebAssembly builds must give the same wrong answer. The example 
 
 ## For agents
 
-When more than one helper returns a value, select one with `--function total`. Add `--json` for machine-readable results. A successful run reports `status`, `model_called` and `applied`. Use [offline replay](https://blasto.dev/docs/repair.md) for the exact reply format or [generation](https://blasto.dev/docs/generation.md) to fill a missing calculation.
+When more than one helper returns a value, select one with `--function total`. Add `--json` for machine-readable results. A successful run reports `status`, `model_called` and `applied`. Use [offline replay](repair.md) for the exact reply format or [generation](generation.md) to fill a missing calculation.
 
-The default server is Ollama on `127.0.0.1:11434`. For a local OpenAI-compatible server use `--provider openai` with `--model`. Its default port is `1234`. Use `--port` to change either port. Both local options connect to loopback. For hosted access use `--remote` or explicitly select your saved hosted choice with `--configured`. Check whether your server forwards prompts before using private code. By default tests run compiled code on your computer. Use trusted programs and tools. The [Linux x64 SDK](https://blasto.dev/docs/sdk.md) adds `--isolate` for saved replies. This checks the proposal in Docker without contacting a model or saving any changes.
+The default server is Ollama on `127.0.0.1:11434`. For a local OpenAI-compatible server use `--provider openai` with `--model`. Its default port is `1234`. Use `--port` to change either port. Both local options connect to loopback. For hosted access use `--remote` or explicitly select your saved hosted choice with `--configured`. Check whether your server forwards prompts before using private code. By default tests run compiled code on your computer. Use trusted programs and tools. The [Linux x64 SDK](sdk.md) adds `--isolate` for saved replies. This checks the proposal in Docker without contacting a model or saving any changes.
 
-When a model returns a whole function in `replace`, Blasto can keep just the expression from `return expression;`. The signature must match exactly. Extra statements, a changed signature or new tests are rejected. A [saved reply](https://blasto.dev/docs/repair.md) still needs the expression alone. Blasto never runs a reply as JavaScript.
+When a model returns a whole function in `replace`, Blasto can keep just the expression from `return expression;`. The signature must match exactly. Extra statements, a changed signature or new tests are rejected. A [saved reply](repair.md) still needs the expression alone. Blasto never runs a reply as JavaScript.
 
 ## Run example tests on GitHub
 
