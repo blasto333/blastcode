@@ -7,7 +7,7 @@ details update every five seconds. Refresh reloads both panels.
 
 Blasto reads the workspace and clock, makes note IDs and handles the main
 loop. Rust blocks use `tiny_http` for local requests, `serde_json` for JSON,
-and the host's tools for uptime and browser launch. No AI or remote service
+and `sysinfo` for uptime. The host opens the browser. No AI or remote service
 is involved. The first build needs Cargo and access to the Rust packages.
 Use Rust 1.88 or later and this source checkout for the compiler changes.
 Run the commands below from the repository root with Cargo's default target folder.
@@ -25,6 +25,7 @@ target/release/blasto build examples/apps/desktop-app/main.blasto -o desktop-app
 
 On a headless machine run `./desktop-app --port 9000 --no-open`. Visit
 `http://127.0.0.1:9000/` on that machine or forward the port over SSH.
+`--port 0` asks the system for a free port and prints the address it opened.
 
 ## Windows
 
@@ -86,7 +87,6 @@ POST returns the saved note. Replace ID in
 `curl -X DELETE http://127.0.0.1:8765/api/notes/ID` with its `id`.
 Metrics include Unix time and uptime in seconds, the computer and account
 names, OS, top-level file count, workspace path and number of saved notes.
-Uptime may be unavailable if the host blocks its system tools.
 
 Run one copy per workspace. Terminal launches use the current directory.
 Notes live in `.blasto-notes.json` there, up to 2,000 characters each and

@@ -7,6 +7,7 @@ import { join } from "blasto:path";
 import { randomUuid } from "blasto:crypto";
 import * as http from "rust:tiny_http@0.12";
 import * as json from "rust:serde_json@1";
+import * as sysinfo from "rust:sysinfo@0.38";
 
 /// Read the clock and count files in the folder where the app started.
 function metrics(workspace: string): string {
@@ -21,7 +22,7 @@ function metrics(workspace: string): string {
         json::json!({
             "os": std::env::consts::OS, "hostname": hostname(),
             "user": account, "workspace": workspace, "files": files,
-            "time": time, "uptime": uptime(time)
+            "time": time, "uptime": uptime()
         }).to_string()
     };
 }
@@ -88,28 +89,8 @@ rust {
             .unwrap_or_else(|| "unknown".into())).clone()
     }
 
-    fn uptime(now: u64) -> Option<u64> {
-        #[cfg(target_os = "linux")]
-        {
-            let raw = std::fs::read_to_string("/proc/uptime").ok()?;
-            return raw.split('.').next()?.parse().ok();
-        }
-        #[cfg(target_os = "macos")]
-        {
-            let raw = output("/usr/sbin/sysctl", &["-n", "kern.boottime"])?;
-            let start = raw.split_once('=')?.1.split(',').next()?.trim();
-            return now.checked_sub(start.parse().ok()?);
-        }
-        #[cfg(windows)]
-        {
-            static BOOT: OnceLock<Option<u64>> = OnceLock::new();
-            let boot = BOOT.get_or_init(|| {
-                let raw = output(system_tool("WindowsPowerShell/v1.0/powershell.exe"), &["-NoProfile", "-NonInteractive", "-Command",
-                    "[long]((Get-Date) - (Get-CimInstance Win32_OperatingSystem).LastBootUpTime).TotalSeconds"])?;
-                now.checked_sub(raw.parse().ok()?)
-            });
-            return now.checked_sub((*boot)?);
-        }
+    fn uptime() -> Option<u64> {
+        Some(sysinfo::System::uptime())
     }
 
     struct App {
@@ -121,7 +102,7 @@ rust {
     static CURRENT: Mutex<Option<http::Request>> = Mutex::new(None);
 
     fn usage() -> ! {
-        eprintln!("Usage: desktop-app [--port 1..65535] [--no-open]");
+        eprintln!("Usage: desktop-app [--port 0..65535] [--no-open]");
         std::process::exit(2)
     }
 
@@ -132,19 +113,23 @@ rust {
         while let Some(arg) = args.next() {
             match arg.as_str() {
                 "--port" => port = args.next().and_then(|n| n.parse().ok())
-                    .filter(|n| *n > 0).unwrap_or_else(|| usage()),
+                    .unwrap_or_else(|| usage()),
                 "--no-open" => open = false,
                 _ => usage(),
             }
         }
-        let host = format!("127.0.0.1:{port}");
-        let url = format!("http://{host}");
-        let server = http::Server::http(&host).unwrap_or_else(|err| {
-            eprintln!("Cannot listen on {host} ({err}). Try another --port.");
+        let bind = format!("127.0.0.1:{port}");
+        let server = http::Server::http(&bind).unwrap_or_else(|err| {
+            eprintln!("Cannot listen on {bind} ({err}). Try another --port.");
             std::process::exit(1)
         });
+        let host = server.server_addr().to_ip()
+            .map(|addr| addr.to_string())
+            .unwrap_or(bind);
+        let url = format!("http://{host}");
         APP.get_or_init(|| App { server, host, page: page.to_owned() });
         println!("Open {url} in your browser. Press Ctrl+C to stop.");
+        let _ = std::io::Write::flush(&mut std::io::stdout());
         if open {
             let mut cmd = match std::env::consts::OS {
                 "windows" => {
