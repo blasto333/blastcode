@@ -25,7 +25,7 @@ Open the [live example](https://blasto.dev/cloudflare/) and select **Run on Clou
 
 **`home.blasto` → `index.html` → Cloudflare → your browser**
 
-Suppose you want a heading that says **Tea & Cake**. Blasto 0.5.0 can fill in the name and escape the ampersand.
+Suppose you want a heading that says **Tea & Cake**. Blasto 0.7.0 can fill in the name and escape the ampersand.
 
 ```blasto
 function main(): void {
@@ -40,7 +40,7 @@ function main(): void {
 
 That output is HTML. The browser reads `&amp;` and displays **&**. The real homepage uses the same idea for package names and other repeated text.
 
-1. **Build.** The private website repository builds the Blasto program that prints the homepage.
+1. **Build.** The website build runs the Blasto program that prints the homepage.
 2. **Check.** The site tests compare the HTML from native and WebAssembly builds.
 3. **Publish.** The site deploys the finished files to Cloudflare separately from compiler releases.
 4. **Visit.** Cloudflare sends the finished page to the browser. A visit needs no Blasto compiler, Rust installation or running copy of `home.blasto`.

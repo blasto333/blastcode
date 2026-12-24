@@ -29,4 +29,4 @@ To check that the committed bundle matches the compiler:
 python3 scripts/generate-docs.py --blasto target/release/blasto --check
 ```
 
-On `main`, GitHub Actions uploads `docs/generated` as the `blasto-docs` artifact. If `WEBSITE_DISPATCH_TOKEN` is set, the same job asks `blastoinc/website` to refresh [https://blasto.dev/docs/](https://blasto.dev/docs/). If the secret is missing, the job skips that step.
+On `main`, GitHub Actions uploads `docs/generated` as the `blasto-docs` artifact. If `WEBSITE_DISPATCH_TOKEN` is set, the same job asks the website build to refresh [https://blasto.dev/blasto/guide/](https://blasto.dev/blasto/guide/). If the secret is missing, the job skips that step.

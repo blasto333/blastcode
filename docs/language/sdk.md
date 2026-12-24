@@ -1,6 +1,6 @@
 # Offline SDK for Linux x64
 
-Want to build and run Blasto without an internet connection? The optional offline SDK includes the tools and examples for a Linux x64 computer with glibc. Blasto 0.6.0 is the current compiler release. The last verified SDK artifact on `main` was built from the 0.5.0 source, so that kit reports 0.5.0. A kit built from this checkout uses the version in `Cargo.toml`.
+Want to build and run Blasto without an internet connection? The optional offline SDK includes the tools and examples for a Linux x64 computer with glibc. Blasto 0.7.0 is the current compiler release. The last verified SDK artifact on `main` was built from the 0.5.0 source, so that kit reports 0.5.0. A kit built from this checkout uses the version in `Cargo.toml`.
 
 ## Get the artifact
 

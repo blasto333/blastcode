@@ -22,7 +22,7 @@ function main(price: u32, quantity: u32): void {
 
 ## Run your first file
 
-Install [Rust](https://rustup.rs/) 1.88+, C build tools and a native linker. Use [a Blasto 0.5.0 package](https://github.com/blastoinc/blasto#get-blasto) or [build from source](https://github.com/blastoinc/blasto#install-from-source). Open a terminal in the folder containing `main.blasto`. Check the version first. Blasto 0.4.0 uses earlier syntax and cannot run these examples.
+Install [Rust](https://rustup.rs/) 1.88+, C build tools and a native linker. Use [a Blasto 0.7.0 package](https://github.com/blastoinc/blasto#get-blasto) or [build from source](https://github.com/blastoinc/blasto#install-from-source). Open a terminal in the folder containing `main.blasto`. Check the version first. Blasto 0.4.0 uses earlier syntax and cannot run these examples.
 
 ```sh
 blasto --version
@@ -165,9 +165,9 @@ Take the first program in this guide. Adding the price and quantity would still 
 
 ## Before generating code
 
-For a small local model, try [the short writing guide](https://blasto.dev/llms-short.txt) and [the offline command](cli.md#give-a-small-model-a-writing-guide). For text or reading tasks, [pick a focused guide](cli.md#pick-a-guide-for-a-specific-task). Always run tests on trusted code to check the result.
+For a small local model, try [the language guide](https://blasto.dev/llms.txt) and [the offline command](cli.md#give-a-small-model-a-writing-guide). For text or reading tasks, [pick a focused guide](cli.md#pick-a-guide-for-a-specific-task). Always run tests on trusted code to check the result.
 
-- Use Blasto 0.5.0 for these examples. Check the version with `blasto --version`.
+- Use Blasto 0.7.0 for these examples. Check the version with `blasto --version`.
 - For AI assistance, see [model setup and draft PRs](connect.md), [helper coverage](cli.md) and [test suggestions](fix.md). Check `target/release/blasto --help` for `suggest-tests`. Treat a suggested input as a question. Determine the answer from the requirements.
 - Start with a UTF-8 `.blasto` file with one `main`. Use `console.log` in `main`. Give helpers typed inputs and a result type. Use `return` and a semicolon to give back the answer.
 - Blasto supports [fixed and growable lists, counted loops and combined conditions](syntax.md). Run `target/release/blasto check examples/affordable.blasto` to check for direct list loops and `if` blocks. You can also use `while`, `break` and `continue`. Use `test --doc` to run [examples in comments](../EXAMPLE_TESTS.md).
@@ -175,4 +175,4 @@ For a small local model, try [the short writing guide](https://blasto.dev/llms-s
 - Use integers, strings and booleans. With a source build you can [import a local calculation](syntax.md#import-a-local-calculation) or [import a package](packages.md). With a source build you can also [call a web service](http.md), [use a SQL database](sql.md), [use MongoDB](mongodb.md), [PostgreSQL](postgres.md) or [MySQL](mysql.md), save text in [Redis](redis.md) or [Memcached](memcached.md), send a message with [Kafka](kafka.md), [RabbitMQ](rabbitmq.md) or [SQS](sqs.md), [encrypt text](crypto.md), use [AWS](aws.md), [Google Cloud](gcp.md), [Azure](azure.md), [DigitalOcean](digitalocean.md), [Cloudflare](cloudflare.md), [S3](s3.md), [R2](r2.md), [Bunny](bunny.md), [Dropbox](dropbox.md), [Google Drive](gdrive.md), [Gmail](gmail.md) or [Outlook](outlook.md), sign in with [Supabase](supabase.md), [Firebase](firebase.md), [Auth0](auth0.md) or [Clerk](clerk.md), report a problem with [Datadog](datadog.md), [Sentry](sentry.md) or [PagerDuty](pagerduty.md), call a [web service module](sdks.md) such as OpenWeather, or use a [payment, message or AI service](services.md), or work with [files, dates, text, CSV, YAML and TOML](core-modules.md) through the [standard library](stdlib.md). You can also [use Rust crates and Rust code](rust-interop.md). User-defined async functions remain unavailable.
 
 - Prefer saved replies for offline verification. Use `--remote` or a hosted `--configured` choice only with permission to share the selected code and incur API charges. Keep extra examples local with `--hidden-tests`.
-- Run `blasto check main.blasto --json`, fix the first error and check again. Blasto can [suggest an edit](cli.md#preview-a-compiler-suggestion) without calling AI. Add `--save-as fixed.blasto` to `check --json --suggest` to [save a checked copy](cli.md#save-a-suggested-fix). Run trusted code and compare its output with the expected result. The [complete guide](https://blasto.dev/llms-full.txt) is available in one request.
+- Run `blasto check main.blasto --json`, fix the first error and check again. Blasto can [suggest an edit](cli.md#preview-a-compiler-suggestion) without calling AI. Add `--save-as fixed.blasto` to `check --json --suggest` to [save a checked copy](cli.md#save-a-suggested-fix). Run trusted code and compare its output with the expected result. The [complete guide](https://blasto.dev/blasto/guide.md) is available in one request.

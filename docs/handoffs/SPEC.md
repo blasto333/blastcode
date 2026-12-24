@@ -1,5 +1,7 @@
 # Blasto Spec handoff
 
+The website source left this repository. Specs that remain here live under `spec/website/`. Public pages are on https://blasto.dev/. Older notes below may still mention `website/` paths from before the move.
+
 > Work in blastoinc/blasto on the Blasto Spec workstream. Read AGENTS.md and docs/handoffs/SPEC.md on the latest codex/stream-spec PR or main after it lands. Check all three handoffs and existing PRs first. Use a separate worktree. Own spec/** and its own fixtures and validation tests and your handoff. Advance the language-independent rules and examples in spec/. Make mismatched inputs or stale results visible and keep human decisions independent of observed behavior. Use the five-seat pottery class first. Run node --test spec/test.mjs and check example reports, baseline changes and pending proposals offline. Continue one useful milestone. Record results, limits, dependencies and next steps in your handoff. Open or update a focused PR toward main, address reviews and check CI. Do not merge, deploy, publish, use secrets, make paid calls or create schedules.
 
 ## The decision belongs to the teacher
@@ -16,7 +18,7 @@ Linux, Node 24.22.3, Python 3.13.5 and the base release build. The coordinator v
 
 A separate replay covered 26 individual website checks and 252 groups, including all 24 orders of nine report combinations. Eight invalid draft IDs and eight invalid report IDs left both carts visible. Group summaries omitted paths, private IDs, inputs and answers. Synthetic reports cannot prove which program ran.
 
-**For Blasto.** How should the runner keep the example ID and request number in sync? **For AI.** Can it explain why the old results were skipped without assuming the owner intended a rename? **Next for Spec.** Swap only the `visit` and `override` IDs in a copy. Check whether the old reports count when all IDs are present but identify different requests. Keep [video playback](../../website/spec/README.md#what-still-needs-review) open.
+**For Blasto.** How should the runner keep the example ID and request number in sync? **For AI.** Can it explain why the old results were skipped without assuming the owner intended a rename? **Next for Spec.** Swap only the `visit` and `override` IDs in a copy. Check whether the old reports count when all IDs are present but identify different requests. Keep video playback open.
 
 ### What if only the visit rule is reworded?
 
@@ -28,7 +30,7 @@ Linux, Node 24.22.3, Python 3.13.5 and the base release build. The coordinator v
 
 A separate replay covered 30 individual checks and 284 groups. Ten invalid rule values left both carts visible. Group summaries omitted paths, rule text, private IDs, inputs and answers. Synthetic reports cannot prove which program ran.
 
-**For Blasto.** Does the website runner still measure the same requests after a wording edit? **For AI.** Can it flag a wording change without quoting either sentence? **Next for Spec.** Rename only the `visit` ID in a copy. Check which reports count and how `--against` describes the change. Keep [video playback](../../website/spec/README.md#what-still-needs-review) open.
+**For Blasto.** Does the website runner still measure the same requests after a wording edit? **For AI.** Can it flag a wording change without quoting either sentence? **Next for Spec.** Rename only the `visit` ID in a copy. Check which reports count and how `--against` describes the change. Keep video playback open.
 
 ### What if only the expected visit status changes?
 
@@ -40,7 +42,7 @@ Linux, Node 24.22.3, Python 3.13.5 and the base release build. The coordinator v
 
 A separate replay compared 39 individual checks and 212 groups, including all 24 orders of six report combinations. Six invalid draft limits left both carts visible. Group summaries omitted paths, private IDs, inputs and answers. Synthetic reports cannot prove which program ran.
 
-**For Blasto.** Can the website runner measure the same status when only the expected answer changes? **For AI.** Can a comparison tell a change in the expected answer from a fix to the greeting? **Next for Spec.** Change only the wording of the `visit` rule in a copy. Check whether the results stay the same and `--against` flags the edit without quoting the text. Leave [video playback](../../website/spec/README.md#what-still-needs-review) open.
+**For Blasto.** Can the website runner measure the same status when only the expected answer changes? **For AI.** Can a comparison tell a change in the expected answer from a fix to the greeting? **Next for Spec.** Change only the wording of the `visit` rule in a copy. Check whether the results stay the same and `--against` flags the edit without quoting the text. Leave video playback open.
 
 ### Does a wider request limit change which results count?
 
@@ -52,7 +54,7 @@ Linux, Node 24.22.3, Python 3.13.5 and the base release build. The coordinator v
 
 A separate replay compared 25 individual outcomes and 155 groups, including all 24 orders of five report combinations. Six invalid draft limits left both carts visible. Group summaries omitted paths, private IDs, inputs and answers. Synthetic reports cannot prove which program ran.
 
-**For Blasto.** Can the website runner reject a draft with a wider limit before saving a report? **For AI.** Can a comparison distinguish a changed request limit from a failed visit? **Next for Spec.** Change only the expected status for `visit` in a copy. Check whether both reports still count and whether `--against` keeps the changed answer open. Leave [video playback](../../website/spec/README.md#what-still-needs-review) open.
+**For Blasto.** Can the website runner reject a draft with a wider limit before saving a report? **For AI.** Can a comparison distinguish a changed request limit from a failed visit? **Next for Spec.** Change only the expected status for `visit` in a copy. Check whether both reports still count and whether `--against` keeps the changed answer open. Leave video playback open.
 
 ### Which results count after a greeting revision?
 
@@ -76,7 +78,7 @@ Linux, Node 24.22.3, Python 3.13.5 and the base release build. The coordinator v
 
 A separate replay covered 36 individual checks and 400 groups, including all 24 command orders with a stale first greeting. It covered reversed rows, omitted reports, missing files, malformed inputs and wrong targets. Group summaries omitted paths, private IDs, inputs and answers. Synthetic reports cannot establish which programs ran.
 
-**For Blasto** — can two [fresh runs](../../website/spec/README.md#save-and-replay-eight-results) replay together without renaming files? **For AI** — can the explanation identify the cart correction while the first visit remains unchecked? **Next for Spec** — try a different greeting revision in a temporary copy. Check that old greeting reports are skipped, cart results stay visible and the draft still needs a separate `--against` review. Keep video playback open.
+**For Blasto** — can two fresh runs replay together without renaming files? **For AI** — can the explanation identify the cart correction while the first visit remains unchecked? **Next for Spec** — try a different greeting revision in a temporary copy. Check that old greeting reports are skipped, cart results stay visible and the draft still needs a separate `--against` review. Keep video playback open.
 
 ### Which greeting report failed?
 
@@ -270,7 +272,7 @@ Linux, Rust 1.88.0, Node 24.22.3 and Python 3.13.5. Passed `cargo build --releas
 
 ### Check the return trip
 
-With all three streams starting at `cfc156bfa4b20b2d085fbbe6ea94246e1405163d`, [one guide rides out and both ride back](../../spec/README.md#check-the-return-trip). The same four guests and two assigned guides need five seats out and six back. Python and fresh native and WASI measurements of [the website calculation](../../website/tour-riders.blasto) matched all three examples, including four seats when neither guide rides. The [offline helper](../../spec/check-riders.mjs) takes native and WASI report text in that order. It checks both against the same draft as Python and returns only the grouped summary and exit code.
+With all three streams starting at `cfc156bfa4b20b2d085fbbe6ea94246e1405163d`, [one guide rides out and both ride back](../../spec/README.md#check-the-return-trip). The same four guests and two assigned guides need five seats out and six back. Python and fresh native and WASI measurements of [the website calculation](../../spec/website/tour-riders.blasto) matched all three examples, including four seats when neither guide rides. The [offline helper](../../spec/check-riders.mjs) takes native and WASI report text in that order. It checks both against the same draft as Python and returns only the grouped summary and exit code.
 
 Copying the outward total failed only `both-guides-riding` (4). Swapping the totals failed both legs. A stale final input or a 65,537-byte report skipped all three cases on that target (1) and left a separate wrong count visible. The same valid JSON padded to 65,536 bytes passed. A local sweep checked 49 pairs of reordered, wrong, stale and invalid reports. The reference and native checkers agreed on individual and grouped outcomes. Paths, inputs and answers stayed out of the grouped summaries. The class revision and three proposals still need review (3).
 
@@ -290,7 +292,7 @@ Version 2 checks ranges separately. If more guides ride than were assigned, the 
 
 ### Replay tour seats with the cart and greeting
 
-With all three projects at `a16b5e4b396bc54c3eb7555cba57c3458b648471`, the [tour replay](../../spec/README.md#check-tour-seats-with-the-cart-and-greeting) adds three seat counts to the eight cart and greeting examples. Run `node spec/check-website.mjs --reports spec/website --tour blasto-native`, then repeat with `blasto-wasi`. Both matched all 11. The sample tour reports came from local builds of [the seat calculation](../../website/tour.blasto). The two checks share the same cart and greeting reports. A saved report cannot prove who ran a program.
+With all three projects at `a16b5e4b396bc54c3eb7555cba57c3458b648471`, the [tour replay](../../spec/README.md#check-tour-seats-with-the-cart-and-greeting) adds three seat counts to the eight cart and greeting examples. Run `node spec/check-website.mjs --reports spec/website --tour blasto-native`, then repeat with `blasto-wasi`. Both matched all 11. The sample tour reports came from local builds of [the seat calculation](../../spec/website/tour.blasto). The two checks share the same cart and greeting reports. A saved report cannot prove who ran a program.
 
 Counting just the guests failed `one-guide` and `two-guides` (exit 4). A stale last input skipped all three tour examples (exit 1). A separate offline sweep compared the grouped summary with individual checks for every combination of matching, wrong, stale and missing reports on both targets. All 128 agreed. Paths, inputs and answers stayed out of the summaries. The default and restaurant commands still check five rules.
 
@@ -340,7 +342,7 @@ Linux, Rust 1.88.0, Node 24.22.3 and Python 3.13.5. Passed `cargo build --releas
 
 ### Check the two website drafts together
 
-This [source preview](../../spec/README.md#check-both-website-rules-together) builds on main `5ceb9b40576c9482b4b1e91e5be30158f6566347` with Blasto and AI at that commit. Rebuild this branch with `cargo build --release --locked` to use `--also` for two single-call specs. Run `target/release/blasto spec check website/spec/cart.blastospec --also website/spec/greeting.blastospec` from the repository root. Both drafts validate and eight examples stay skipped. Supply a measured report and an explicit target after each path to check all eight. No spec, report or decision format changed.
+This [source preview](../../spec/README.md#check-both-website-rules-together) builds on main `5ceb9b40576c9482b4b1e91e5be30158f6566347` with Blasto and AI at that commit. Rebuild this branch with `cargo build --release --locked` to use `--also` for two single-call specs. Run `target/release/blasto spec check spec/website/cart.blastospec --also spec/website/greeting.blastospec` from the repository root. Both drafts validate and eight examples stay skipped. Supply a measured report and an explicit target after each path to check all eight. No spec, report or decision format changed.
 
 The version 1 summary lists each check in argument order. A missing report skips its examples. An invalid report skips all its examples even if the error occurs in the last observation. The other check still runs. Invalid data takes precedence (exit 1), then mismatches (4), then one matching report with the other omitted (2). Two valid files alone or two matching reports return 0. Keep the files trusted. Review baselines, proposals and ordered actions separately.
 

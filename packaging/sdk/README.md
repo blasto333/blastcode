@@ -1,6 +1,6 @@
 # Blasto offline SDK for Linux x64
 
-**Blasto 0.5.0** uses TypeScript-style syntax. The 0.4.0 compiler cannot run these examples. Check the commit before downloading a kit or [build one from this checkout](#build-the-kit-from-source). Keep the bundled examples with the compiler.
+**Blasto 0.7.0** uses TypeScript-style syntax. The 0.4.0 compiler cannot run these examples. Check the commit before downloading a kit or [build one from this checkout](#build-the-kit-from-source). Keep the bundled examples with the compiler.
 
 This optional SDK runs on x86-64 GNU/Linux with glibc. The manual GitHub Actions workflow packages the SDK as a build artifact. The standard package registries distribute the thin CLI, which uses the host's Rust compiler.
 
@@ -12,12 +12,12 @@ The SDK bundles Blasto, a pinned Rust 1.88 compiler for the GNU/Linux x64 host, 
 
 Open [Build offline SDK](https://github.com/blastoinc/blasto/actions/workflows/sdk.yml) in GitHub Actions. Choose a successful run on `main` for the commit you want. Maintainers can start a build manually with **Run workflow** on `main`. This workflow does not publish a registry release.
 
-Download the `blasto-sdk-linux-x64` artifact. Unzip the GitHub Actions download first. In the directory containing the archive and `SHA256SUMS`, check the checksum before extracting. These example filenames assume a build from a 0.5.0 checkout. Use the version in your archive.
+Download the `blasto-sdk-linux-x64` artifact. Unzip the GitHub Actions download first. In the directory containing the archive and `SHA256SUMS`, check the checksum before extracting. These example filenames assume a build from a 0.7.0 checkout. Use the version in your archive.
 
 ```sh
 sha256sum -c SHA256SUMS
-tar -xJf blasto-sdk-0.5.0-linux-x64.tar.xz
-cd blasto-sdk-0.5.0-linux-x64
+tar -xJf blasto-sdk-0.7.0-linux-x64.tar.xz
+cd blasto-sdk-0.7.0-linux-x64
 ./bin/blasto --version
 ./bin/blasto doctor
 ```

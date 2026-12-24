@@ -1,5 +1,7 @@
 # Three projects, one app
 
+The website source left this repository. Specs that remain here live under `spec/website/`. Public pages are on https://blasto.dev/. Older notes in these handoffs may still mention `website/` paths from before the move.
+
 **[Set goals and check progress](PRIORITIES.md)** · [Language](BLASTO.md) · [Spec](SPEC.md) · [AI](AI.md) · [Pull requests](https://github.com/blastoinc/blasto/pulls)
 
 For a real project, start with the [draft spec for blasto.dev](../../spec/website/). It checks the cart in the browser and requests to the greeting service. [See the whole project](../../README.md) or [read the vision](../../GOALS.md). The class below is a small shared exercise.

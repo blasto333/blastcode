@@ -13,7 +13,7 @@ function main(): void { console.log(twice(6)); }
 12
 ```
 
-Save this as `twice.blasto`. With [Blasto 0.5.0](README.md), run `target/release/blasto test twice.blasto` to check both answers. The test runner skips `main`. Use `run` to print the result instead. Both commands check that the values being compared have the same type.
+Save this as `twice.blasto`. With [Blasto 0.7.0](README.md), run `target/release/blasto test twice.blasto` to check both answers. The test runner skips `main`. Use `run` to print the result instead. Both commands check that the values being compared have the same type.
 
 A program can [read a number from text](syntax.md#read-a-number-from-text). A suggested replacement can only convert numbers. Keep text parsing outside the expression you ask the model to fix.
 

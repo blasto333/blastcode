@@ -1,15 +1,15 @@
 # Windows x64 installer
 
-Download the [signed Blasto 0.5.0 MSI](https://github.com/blastoinc/blasto/releases/download/v0.5.0/Blasto-0.5.0-x64.msi) or the [ZIP with the signed compiler](https://github.com/blastoinc/blasto/releases/download/v0.5.0/blasto-0.5.0-win32-x64.zip). Compare the file with [SHA256SUMS](https://github.com/blastoinc/blasto/releases/download/v0.5.0/SHA256SUMS).
+Download the [signed Blasto 0.7.0 MSI](https://github.com/blastoinc/blasto/releases/download/v0.7.0/Blasto-0.7.0-x64.msi) or the [ZIP with the signed compiler](https://github.com/blastoinc/blasto/releases/download/v0.7.0/blasto-0.7.0-win32-x64.zip). Compare the file with [SHA256SUMS](https://github.com/blastoinc/blasto/releases/download/v0.7.0/SHA256SUMS).
 
-**The 0.4.0 compiler cannot run the 0.5.0 examples.** For older projects, use the [signed 0.4.0 MSI](https://github.com/blastoinc/blasto/releases/download/v0.4.0/Blasto-0.4.0-x64.msi) or [the ZIP with the signed compiler](https://github.com/blastoinc/blasto/releases/download/v0.4.0/blasto-0.4.0-win32-x64.zip). Compare the download with [SHA256SUMS](https://github.com/blastoinc/blasto/releases/download/v0.4.0/SHA256SUMS).
+**The 0.4.0 compiler cannot run the 0.7.0 examples.** For older projects, use the [signed 0.4.0 MSI](https://github.com/blastoinc/blasto/releases/download/v0.4.0/Blasto-0.4.0-x64.msi) or [the ZIP with the signed compiler](https://github.com/blastoinc/blasto/releases/download/v0.4.0/blasto-0.4.0-win32-x64.zip). Compare the download with [SHA256SUMS](https://github.com/blastoinc/blasto/releases/download/v0.4.0/SHA256SUMS).
 
 WinGet updates separately. To check the catalog, open PowerShell and run `winget show --id BlastoInc.Blasto --exact --source winget`.
 
-**Once the catalog lists 0.5.0**, you can install it with WinGet.
+**Once the catalog lists 0.7.0**, you can install it with WinGet.
 
 ```powershell
-winget install --id BlastoInc.Blasto --exact --source winget --version 0.5.0
+winget install --id BlastoInc.Blasto --exact --source winget --version 0.7.0
 ```
 
 The WiX package installs `blasto.exe` under Program Files for all users and adds its directory to the machine PATH. Open a fresh terminal after installing and run `blasto --version` and `blasto doctor`. Native builds need Rust 1.88 or newer, MSVC C++ build tools and the Windows SDK. The MSI leaves those dependencies alone.
@@ -27,7 +27,7 @@ dotnet tool install wix --version 5.0.2 --tool-path .wix
 ./packaging/windows/build.ps1
 ```
 
-The version comes from Cargo. A local 0.5.0 build produces `target/windows/Blasto-0.5.0-x64.msi`. Run `./packaging/windows/smoke.ps1` **only on a disposable, elevated Windows runner**. It installs this MSI, checks the machine PATH and version, repairs the installation, runs the hello example and uninstalls it. CI stages unsigned test installers separately from release downloads.
+The version comes from Cargo. A local 0.7.0 build produces `target/windows/Blasto-0.7.0-x64.msi`. Run `./packaging/windows/smoke.ps1` **only on a disposable, elevated Windows runner**. It installs this MSI, checks the machine PATH and version, repairs the installation, runs the hello example and uninstalls it. CI stages unsigned test installers separately from release downloads.
 
 ## Release and WinGet
 
