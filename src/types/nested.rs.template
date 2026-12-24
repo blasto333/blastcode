@@ -1,0 +1,72 @@
+// A list inside another value. Each copy owns its items. An item also counts
+// as one byte, so many short lists cannot get around the text limit.
+impl<T: BlastoItem> BlastoItem for BlastoList<T> {
+    fn blasto_bytes(&self) -> usize {
+        self.text_bytes.saturating_add(self.items.len())
+    }
+}
+
+impl<T: BlastoItem> Clone for BlastoList<T> {
+    fn clone(&self) -> Self {
+        Self {
+            items: self.items.clone(),
+            text_bytes: self.text_bytes,
+        }
+    }
+}
+
+impl<T: BlastoItem + std::fmt::Debug> std::fmt::Debug for BlastoList<T> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.items.fmt(f)
+    }
+}
+
+// Compare contents, whichever side is a borrowed view.
+impl<T: BlastoItem + PartialEq> PartialEq for BlastoList<T> {
+    fn eq(&self, other: &Self) -> bool {
+        self.items == other.items
+    }
+}
+
+impl<T: BlastoItem + PartialEq> PartialEq<&[T]> for BlastoList<T> {
+    fn eq(&self, other: &&[T]) -> bool {
+        self.items == *other
+    }
+}
+
+impl<T: BlastoItem + PartialEq> PartialEq<BlastoList<T>> for &[T] {
+    fn eq(&self, other: &BlastoList<T>) -> bool {
+        *self == other.items
+    }
+}
+
+impl<T: BlastoItem + PartialEq, const N: usize> PartialEq<&[T; N]> for BlastoList<T> {
+    fn eq(&self, other: &&[T; N]) -> bool {
+        self.items == *other
+    }
+}
+
+impl<T: BlastoItem + PartialEq, const N: usize> PartialEq<BlastoList<T>> for &[T; N] {
+    fn eq(&self, other: &BlastoList<T>) -> bool {
+        *self == &other.items[..]
+    }
+}
+
+fn blasto_flat_map<T, U: BlastoItem>(
+    items: impl Iterator<Item = T>,
+    callback: impl Fn(T) -> BlastoList<U>,
+) -> BlastoList<U> {
+    blasto_collect(items.flat_map(|item| callback(item).items))
+}
+
+#[track_caller]
+fn blasto_chunk<T: BlastoItem>(items: &[T], size: u32) -> BlastoList<BlastoList<T>> {
+    assert!(size > 0, "chunk needs a positive size");
+    let size = usize::try_from(size).unwrap_or(usize::MAX);
+    blasto_collect(items.chunks(size).map(BlastoList::from_items))
+}
+
+fn blasto_pairs<T: BlastoItem>(first: &[T], second: &[T]) -> BlastoList<BlastoList<T>> {
+    let pairs = first.iter().zip(second);
+    blasto_collect(pairs.map(|(a, b)| BlastoList::from_items(&[a.clone(), b.clone()])))
+}

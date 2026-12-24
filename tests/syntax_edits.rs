@@ -237,19 +237,19 @@ fn valid_text_and_integer_addition_never_need_a_rewrite() {
 #[test]
 fn text_calls_preserve_escaped_literals_and_declared_helpers() {
     let source = r#"function main(line: string, word: string): void {
-    console.log(menu.contains("Tea"));
+    console.log(menu.startswith("Tea"));
     console.log(line.contains(word));
     console.log(line.starts_with("A, B"));
     console.log(line.ends_with("\""));
     console.log(line.replaceAll("(", word));
     console.log(line.replaceAll(word, "é"));
 }
-function menu.contains(item: string): boolean { return item === "Tea"; }"#;
+function menu.startswith(item: string): boolean { return item === "Tea"; }"#;
     let expected = source
-        .replace("line.contains(word)", "line.includes(word)")
         .replace(r#"line.starts_with("A, B")"#, r#"line.startsWith("A, B")"#)
         .replace(r#"line.ends_with("\"")"#, r#"line.endsWith("\"")"#);
-    assert_rewrite(source, &expected, 3);
+    // `contains` is a working name for `includes`, so it stays as written.
+    assert_rewrite(source, &expected, 2);
 }
 
 #[test]
@@ -261,19 +261,21 @@ fn single_quoted_strings_are_checked_without_rewriting_values() {
 }"#;
     let expected = source.replace("box.starts_with('é')", "box.startsWith('é')");
     assert_rewrite(source, &expected, 1);
-    // A JavaScript replace call changes just the first match. Do not
-    // guess that a caller wanted replaceAll instead.
+    // A replace call changes just the first match, so it is already correct.
+    // Do not guess that a caller wanted replaceAll instead.
+    for call in [
+        "box.replace('ab', ' ')",
+        r"box.replace('\n', ' ')",
+        r#"box.replace('"', ' ')"#,
+        "box.replace('é', ' ')",
+        r#"box.replace('_', " ")"#,
+        "box.replace('_', // keep\n ' ')",
+    ] {
+        let source = format!("function main(box: string): void {{ console.log({call}); }}");
+        assert_eq!(check(&source, true, 0), json!({"ok": true}), "{source}");
+    }
     for source in [
-        r#"function main(box: string): void { console.log(box.replace('ab', ' ')); }"#,
-        r#"function main(box: string): void { console.log(box.replace('\n', ' ')); }"#,
-        r#"function main(box: string): void { console.log(box.replace('"', ' ')); }"#,
-        r#"function main(box: string): void { console.log(box.replace('é', ' ')); }"#,
-        r#"function main(box: string): void { console.log(box.replace('_', " ")); }"#,
         r#"function main(box: string): void { console.log(box.replace('_', ' ', 'x')); }"#,
-        r#"function main(box: string): void { console.log(box.replace('_', // keep
-            ' ')); }"#,
-        r#"function main(box: string): void { console.log(box.replace(// keep
-            '_', ' ')); }"#,
         r#"function main(box: u32): void { console.log(box.replace('_', ' ')); }"#,
         r#"test(box.replace('_', ' ') === " "); function main(): void {}"#,
     ] {
@@ -299,14 +301,14 @@ fn accept_text_addition_in_tests_and_across_comments() {
 fn skip_mixed_addition_and_calls_that_could_drop_comments_or_change_tests() {
     for source in [
         r#"function main(a: string): void { console.log("hi" + a - "x"); }"#,
-        r#"function main(a: string): void { console.log(a.replace("x", // keep this
+        r#"function main(a: string): void { console.log(a.startswith( // keep this
             "y")); }"#,
-        r#"function main(a: string): void { console.log(a.contains(a.toLowerCase())); }"#,
-        r#"function main(a: string): void { console.log(a.contains("x", "y")); }"#,
+        r#"function main(a: string): void { console.log(a.startswith(a.toLowerCase())); }"#,
+        r#"function main(a: string): void { console.log(a.startswith("x", "y")); }"#,
         r#"function main(n: u32): void { console.log("Gate " + n); }"#,
         r#"function main(n: u32): void { console.log(n + " dollars"); }"#,
         r#"function main(b: boolean): void { console.log("Ready? " + b); }"#,
-        r#"function main(n: u32): void { console.log(n.contains("Tea")); }"#,
+        r#"function main(n: u32): void { console.log(n.startswith("Tea")); }"#,
         r#"function main(a: string): void { console.log("hi" + a); console.log(missing); }"#,
     ] {
         assert!(suggestions(source).is_empty(), "{source}");
@@ -606,7 +608,6 @@ fn familiar_text_calls_use_one_blasto_spelling() {
         ("startswith", "startsWith", "\"A\""),
         ("ends_with", "endsWith", "\"Z\""),
         ("endswith", "endsWith", "\"Z\""),
-        ("contains", "includes", "\"i\""),
     ] {
         let call = format!("city.{method}({arg})");
         let code = format!("function main(city: string): void {{ console.log({call}); }}");
@@ -614,13 +615,9 @@ fn familiar_text_calls_use_one_blasto_spelling() {
         assert_rewrite(&code, &code.replace(&call, &correct), 1);
     }
     // Preserve later namespace declarations even beside another error.
-    let code = r#"function main(city: string): void { console.log(city.strip(), city.contains("a")); }
+    let code = r#"function main(city: string): void { console.log(city.strip(), city.startswith("a")); }
 function city.strip(): string { return "Town"; }"#;
-    assert_rewrite(
-        code,
-        &code.replace("city.contains(\"a\")", "city.includes(\"a\")"),
-        1,
-    );
+    assert_rewrite(code, &code.replace("city.startswith", "city.startsWith"), 1);
     for program in [
         "function main(city: string): void { console.log(city.strip(\"!\")); }",
         "function main(city: string): void { console.log(city.startsWith(\"A\", 1)); }",

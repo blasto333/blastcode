@@ -203,7 +203,7 @@ The [lunch menu](examples/products.blasto) keeps each item’s name and price to
 
 **Source preview after 0.5.0.** [Clean up a guest list](examples/guest-names.blasto) with `guests.map(cleanName).filter(hasName)`. Run `target/release/blasto examples/guest-names.blasto` to see `Jo, Lee`. [Test each helper on its own](docs/language/syntax.md#reuse-a-helper-on-a-list).
 
-**Source preview after 0.6.0.** [Count votes, use fractions and handle every kind of order](docs/language/types.md) with maps, floats and enums. If you forget one kind of order, Blasto names it before the program runs. Use a [fresh source build](#install-from-source).
+**Source preview after 0.6.0.** [Count votes, use fractions and handle every kind of order](docs/language/types.md) with maps, floats and enums. If you forget one kind of order, Blasto names it before the program runs. [Keep an order with its customer and items](docs/language/types.md#put-records-and-lists-inside-each-other), and [read CSV, YAML and TOML files](docs/language/core-modules.md#spreadsheets). Use a [fresh source build](#install-from-source).
 
 ## Keep two totals separate
 

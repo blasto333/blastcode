@@ -380,6 +380,9 @@ impl<'a> Parser<'a> {
         if self.std_modules.iter().any(|module| module.uses_http) {
             output.runtime(stdlib::SDKREST);
         }
+        if self.std_modules.iter().any(|module| module.portable()) {
+            output.runtime(stdlib::VALUES);
+        }
         if stdlib::uses_rest(&self.std_modules) {
             output.runtime(stdlib::REST_RUNTIME);
         }
@@ -1256,6 +1259,8 @@ mod tests {
             "url" => "parse, encode, decode, join",
             "process" => "args, run, exit",
             "sync" => "set, get, has, remove, add, swap",
+            "csv" => "parse, parseRecords, stringify, stringifyRecords",
+            "yaml" | "toml" => "parse, stringify",
             _ => "gzip, gunzip",
         };
         let source = format!(
@@ -1310,6 +1315,14 @@ mod tests {
             ("sync", "remove(text)", "remove"),
             ("sync", "add(text, -1)", "add"),
             ("sync", "swap(text, \"Tea\")", "swap"),
+            ("csv", "parse(text)", "parse"),
+            ("csv", "parseRecords(text,)", "parse_records"),
+            ("csv", "stringify(text)", "stringify"),
+            ("csv", "stringifyRecords(text)", "stringify_records"),
+            ("yaml", "parse(text)", "parse"),
+            ("yaml", "stringify(text)", "stringify"),
+            ("toml", "parse(text)", "parse"),
+            ("toml", "stringify(text)", "stringify"),
         ] {
             let code = core(module, call).unwrap();
             let start = format!("\"blasto:{module}\", blasto_{module}_{rust}(");
@@ -1361,6 +1374,21 @@ mod tests {
                 "add(text)",
                 "use `add(name, amount)` from `blasto:sync`",
             ),
+            (
+                "csv",
+                "parseRecords(text, text)",
+                "use `parseRecords(csvText)` from `blasto:csv`",
+            ),
+            (
+                "yaml",
+                "stringify()",
+                "use `stringify(jsonText)` from `blasto:yaml`",
+            ),
+            (
+                "toml",
+                "parse(text, { strict: true })",
+                "use `parse(tomlText)` from `blasto:toml`",
+            ),
         ] {
             let error = core(module, call).unwrap_err();
             assert_eq!(error.line(), Some(2), "{call}");
@@ -1377,6 +1405,9 @@ mod tests {
             ("compress", "decompress", "gunzip"),
             ("process", "exec", "run"),
             ("sync", "increment", "add"),
+            ("csv", "parseWithHeader", "parseRecords"),
+            ("yaml", "load", "parse"),
+            ("toml", "encode", "stringify"),
         ] {
             let source = format!(
                 "import {{ {name} }} from \"blasto:{module}\";\nfunction main(): void {{}}"

@@ -202,13 +202,6 @@ macro_rules! blasto_collection {
             }
         }
 
-        impl<$($param: $bound),+> BlastoMutable for $name<$($param),+> {
-            type Owned = Self;
-            fn into_mutable(self) -> Self {
-                self
-            }
-        }
-
         impl<$($param: $bound),+> BlastoMutable for &$name<$($param),+> {
             type Owned = $name<$($param),+>;
             fn into_mutable(self) -> Self::Owned {

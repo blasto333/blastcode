@@ -18,17 +18,6 @@ impl BlastoAdd for Vec<u8> {
     }
 }
 
-// Read an array or bytes by position through the same shared view.
-trait BlastoView<T> {
-    fn blasto_view(&self) -> &[T];
-}
-
-impl<T> BlastoView<T> for [T] {
-    fn blasto_view(&self) -> &[T] {
-        self
-    }
-}
-
 #[track_caller]
 fn blasto_bytes_require<T>(result: Result<T, String>) -> T {
     match result {

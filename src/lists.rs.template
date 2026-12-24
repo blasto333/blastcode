@@ -156,17 +156,29 @@ impl<T> BlastoLength for [T] {
 
 trait BlastoIncludes<T> {
     fn blasto_includes(&self, value: T) -> bool;
+    fn blasto_index_of(&self, value: T) -> Option<u32>;
 }
 
 impl BlastoIncludes<String> for String {
     fn blasto_includes(&self, value: String) -> bool {
         self.contains(&value)
     }
+
+    // Count characters, like charAt and slice.
+    fn blasto_index_of(&self, value: String) -> Option<u32> {
+        let start = self.find(&value)?;
+        u32::try_from(self[..start].chars().count()).ok()
+    }
 }
 
 impl<T: PartialEq> BlastoIncludes<T> for [T] {
     fn blasto_includes(&self, value: T) -> bool {
         self.contains(&value)
+    }
+
+    fn blasto_index_of(&self, value: T) -> Option<u32> {
+        let index = self.iter().position(|item| *item == value)?;
+        u32::try_from(index).ok()
     }
 }
 
@@ -201,6 +213,67 @@ fn blasto_filter<T: BlastoItem>(
         }
     }
     result
+}
+
+// These methods copy their items. The original list keeps its order.
+#[diagnostic::on_unimplemented(
+    message = "sort numbers, strings or booleans. For objects use `.sortBy(item => item.price)` with one of those values"
+)]
+trait BlastoOrder {
+    fn blasto_order(&self, other: &Self) -> std::cmp::Ordering;
+}
+
+macro_rules! blasto_orders {
+    ($($ty:ty),+) => {$(
+        impl BlastoOrder for $ty {
+            fn blasto_order(&self, other: &Self) -> std::cmp::Ordering {
+                self.cmp(other)
+            }
+        }
+    )+};
+}
+blasto_orders!(u8, u16, u32, u64, i8, i16, i32, i64, bool, String);
+
+fn blasto_collect<T: BlastoItem>(items: impl IntoIterator<Item = T>) -> BlastoList<T> {
+    let mut result = BlastoList::new();
+    for item in items {
+        result.blasto_push(item);
+    }
+    result
+}
+
+fn blasto_sort<T: BlastoItem + BlastoOrder>(items: impl Iterator<Item = T>) -> BlastoList<T> {
+    let mut items: Vec<T> = items.collect();
+    items.sort_by(T::blasto_order);
+    blasto_collect(items)
+}
+
+// Call the callback once for each item. Equal keys keep their order.
+fn blasto_sort_by<T: BlastoItem, K: BlastoOrder>(
+    items: impl Iterator<Item = T>,
+    key: impl Fn(T) -> K,
+) -> BlastoList<T> {
+    let mut items: Vec<(K, T)> = items.map(|item| (key(item.clone()), item)).collect();
+    items.sort_by(|(a, _), (b, _)| a.blasto_order(b));
+    blasto_collect(items.into_iter().map(|(_, item)| item))
+}
+
+fn blasto_unique<T: BlastoItem + PartialEq>(items: impl Iterator<Item = T>) -> BlastoList<T> {
+    let mut result = BlastoList::new();
+    for item in items {
+        if !result.items.contains(&item) {
+            result.blasto_push(item);
+        }
+    }
+    result
+}
+
+fn blasto_zip<T, U, V: BlastoItem>(
+    first: impl Iterator<Item = T>,
+    second: impl Iterator<Item = U>,
+    callback: impl Fn(T, U) -> V,
+) -> BlastoList<V> {
+    blasto_collect(first.zip(second).map(|(a, b)| callback(a, b)))
 }
 
 fn blasto_list<T: BlastoItem, const N: usize>(items: [T; N]) -> [T; N] {

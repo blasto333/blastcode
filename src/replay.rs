@@ -223,7 +223,7 @@ pub(crate) fn require_expression_scope(code: &Translation) -> Result<(), Failure
     if code.extended {
         return Err(Failure::new(
             "scope",
-            "expression edits do not support files with floats, bytes, maps, sets, enums, match or type parameters",
+            "expression edits do not support files with floats, bytes, maps, sets, enums, match, type parameters or nested values",
         ));
     }
     if code.handles_failure {

@@ -303,6 +303,26 @@
       "result": "T[]"
     },
     {
+      "description": "The same check as every.",
+      "example": "[1, 2, 3].all(n => n > 0)",
+      "inputs": [
+        "T[]",
+        "(item: T) => boolean"
+      ],
+      "name": "array.all",
+      "result": "boolean"
+    },
+    {
+      "description": "The same check as some.",
+      "example": "[1, 2, 3].any(n => n > 2)",
+      "inputs": [
+        "T[]",
+        "(item: T) => boolean"
+      ],
+      "name": "array.any",
+      "result": "boolean"
+    },
+    {
       "description": "Read one item. Count from zero or use -1 for the last item. Handle a missing position with ?? or an if binding with else.",
       "example": "[\"Milk\", \"Tea\"].at(-1) ?? \"Empty\"",
       "inputs": [
@@ -311,6 +331,26 @@
       ],
       "name": "array.at",
       "result": "T"
+    },
+    {
+      "description": "Split a list into lists of this many items. The last one can be shorter.",
+      "example": "JSON.stringify([1, 2, 3].chunk(2))",
+      "inputs": [
+        "T[]",
+        "u32"
+      ],
+      "name": "array.chunk",
+      "result": "T[][]"
+    },
+    {
+      "description": "The same check as includes.",
+      "example": "[1, 2, 3].contains(2)",
+      "inputs": [
+        "T[]",
+        "T"
+      ],
+      "name": "array.contains",
+      "result": "boolean"
     },
     {
       "description": "Use an arrow or a named helper taking one item. Stop at the first item that fails the check. An empty array gives true.",
@@ -353,6 +393,16 @@
       "result": "T"
     },
     {
+      "description": "Use an arrow that gives an array for each item. Join the results into one array.",
+      "example": "[\"a b\", \"c\"].flatMap(line => line.split(\" \")).join(\",\")",
+      "inputs": [
+        "T[]",
+        "(item: T) => U[]"
+      ],
+      "name": "array.flatMap",
+      "result": "U[]"
+    },
+    {
       "description": "Check for an item of the same type in an array.",
       "example": "[1, 2, 3].includes(2)",
       "inputs": [
@@ -361,6 +411,16 @@
       ],
       "name": "array.includes",
       "result": "boolean"
+    },
+    {
+      "description": "Find the position of the first equal item. Handle a missing item with ?? or an if binding with else.",
+      "example": "[\"Milk\", \"Tea\"].indexOf(\"Tea\") ?? 0",
+      "inputs": [
+        "T[]",
+        "T"
+      ],
+      "name": "array.indexOf",
+      "result": "u32"
     },
     {
       "description": "Join strings with a separator. Omit the separator for a comma.",
@@ -414,6 +474,15 @@
       "result": "U"
     },
     {
+      "description": "Copy the items in the opposite order. The original list stays the same.",
+      "example": "JSON.stringify([1, 2, 3].reverse())",
+      "inputs": [
+        "T[]"
+      ],
+      "name": "array.reverse",
+      "result": "T[]"
+    },
+    {
       "description": "Copy items from start up to, but excluding, end. Positions past the list stop at its length.",
       "example": "[\"Milk\", \"Bread\", \"Tea\"].slice(0, 2).join(\", \")",
       "inputs": [
@@ -433,6 +502,45 @@
       ],
       "name": "array.some",
       "result": "boolean"
+    },
+    {
+      "description": "Copy numbers, strings or booleans from smallest to largest. The original list stays the same.",
+      "example": "JSON.stringify([10, 9, 1].sort())",
+      "inputs": [
+        "T[]"
+      ],
+      "name": "array.sort",
+      "result": "T[]"
+    },
+    {
+      "description": "Copy the items in the order of the value the callback gives. Equal ones keep their order.",
+      "example": "JSON.stringify([1, 2, 3].sortBy(n => 3 - n))",
+      "inputs": [
+        "T[]",
+        "(item: T) => number | string | boolean"
+      ],
+      "name": "array.sortBy",
+      "result": "T[]"
+    },
+    {
+      "description": "Copy each different item once, in the order it first appears.",
+      "example": "JSON.stringify([1, 2, 1].unique())",
+      "inputs": [
+        "T[]"
+      ],
+      "name": "array.unique",
+      "result": "T[]"
+    },
+    {
+      "description": "Combine items at the same position. Without the callback, two arrays of one type give pairs as T[][]. Stop at the end of the shorter array.",
+      "example": "[\"Tea\", \"Milk\"].zip([4, 3], (name, price) => `${name} $${price}`).join(\", \")",
+      "inputs": [
+        "T[]",
+        "U[]",
+        "(first: T, second: U) => V"
+      ],
+      "name": "array.zip",
+      "result": "V[]"
     },
     {
       "description": "Count the bytes.",
@@ -519,6 +627,16 @@
       "result": "i64"
     },
     {
+      "description": "The same check as includes.",
+      "example": "\"Iced tea\".contains(\"tea\")",
+      "inputs": [
+        "string",
+        "string"
+      ],
+      "name": "string.contains",
+      "result": "boolean"
+    },
+    {
       "description": "Check the end of the text.",
       "example": "\"Iced tea\".endsWith(\"tea\")",
       "inputs": [
@@ -539,6 +657,16 @@
       "result": "boolean"
     },
     {
+      "description": "Find the position of the first match, counting characters from zero. Handle a missing match with ?? or an if binding with else.",
+      "example": "\"Café tea\".indexOf(\"tea\") ?? 0",
+      "inputs": [
+        "string",
+        "string"
+      ],
+      "name": "string.indexOf",
+      "result": "u32"
+    },
+    {
       "description": "Count Unicode scalar values, including each emoji once per scalar.",
       "example": "\"Café\".length",
       "inputs": [
@@ -548,6 +676,28 @@
       "result": "u32"
     },
     {
+      "description": "Add text after the end until the result has this many characters. Omit the text for spaces.",
+      "example": "\"Tea\".padEnd(6, \".\")",
+      "inputs": [
+        "string",
+        "i64",
+        "string"
+      ],
+      "name": "string.padEnd",
+      "result": "string"
+    },
+    {
+      "description": "Add text before the start until the result has this many characters. Omit the text for spaces.",
+      "example": "\"7\".padStart(3, \"0\")",
+      "inputs": [
+        "string",
+        "i64",
+        "string"
+      ],
+      "name": "string.padStart",
+      "result": "string"
+    },
+    {
       "description": "Repeat text a nonnegative number of times.",
       "example": "\"Hi\".repeat(2)",
       "inputs": [
@@ -555,6 +705,17 @@
         "i64"
       ],
       "name": "string.repeat",
+      "result": "string"
+    },
+    {
+      "description": "Replace only the first match. An empty search leaves the text unchanged.",
+      "example": "\"Tea, Tea\".replace(\"Tea\", \"Milk\")",
+      "inputs": [
+        "string",
+        "string",
+        "string"
+      ],
+      "name": "string.replace",
       "result": "string"
     },
     {
@@ -631,12 +792,30 @@
       "result": "string"
     },
     {
+      "description": "Short for toLowerCase.",
+      "example": "\"TEA\".toLower()",
+      "inputs": [
+        "string"
+      ],
+      "name": "string.toLower",
+      "result": "string"
+    },
+    {
       "description": "Change ASCII letters to lowercase.",
       "example": "\"TEA\".toLowerCase()",
       "inputs": [
         "string"
       ],
       "name": "string.toLowerCase",
+      "result": "string"
+    },
+    {
+      "description": "Short for toUpperCase.",
+      "example": "\"tea\".toUpper()",
+      "inputs": [
+        "string"
+      ],
+      "name": "string.toUpper",
       "result": "string"
     },
     {
@@ -655,6 +834,24 @@
         "string"
       ],
       "name": "string.trim",
+      "result": "string"
+    },
+    {
+      "description": "Remove the same characters as trim, only from the end.",
+      "example": "\"Tea  \".trimEnd()",
+      "inputs": [
+        "string"
+      ],
+      "name": "string.trimEnd",
+      "result": "string"
+    },
+    {
+      "description": "Remove the same characters as trim, only from the start.",
+      "example": "\"  Tea\".trimStart()",
+      "inputs": [
+        "string"
+      ],
+      "name": "string.trimStart",
       "result": "string"
     }
   ]

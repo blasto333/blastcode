@@ -118,6 +118,9 @@
 - [blasto:process](docs/modules/process.json): Read arguments, run another program and set the exit code.
 - [blasto:sync](docs/modules/sync.json): Keep values that every part of a running program can share.
 - [blasto:crypto](docs/modules/crypto.json): Hash, lock, sign and encode text, and make random values.
+- [blasto:csv](docs/modules/csv.json): Read and write rows for a spreadsheet.
+- [blasto:yaml](docs/modules/yaml.json): Read and write YAML settings as JSON text.
+- [blasto:toml](docs/modules/toml.json): Read and write TOML settings as JSON text.
 
 ## Guides
 

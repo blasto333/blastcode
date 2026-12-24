@@ -1,0 +1,10 @@
+// Read an array or bytes by position through the same shared view.
+trait BlastoView<T> {
+    fn blasto_view(&self) -> &[T];
+}
+
+impl<T> BlastoView<T> for [T] {
+    fn blasto_view(&self) -> &[T] {
+        self
+    }
+}

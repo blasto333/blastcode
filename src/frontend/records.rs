@@ -1,4 +1,7 @@
-//! Small, immutable records of scalar fields declared in the program.
+//! Small, immutable records declared in the program. A field can hold another
+//! record, an array, a map or a set.
+use super::enums::{after_brackets, after_space};
+use super::types::{is_open, map_names, type_arguments};
 use super::{
     doc_directive, ident_start, rust_type, scalar_type, Hint, Parsed, Parser, Place, Translation,
 };
@@ -34,6 +37,16 @@ fn close_spelling(a: &str, b: &str) -> bool {
         return a == &b[1..];
     }
     a[1..] == b[1..] || (a.len() >= 2 && a[0] == b[1] && a[1] == b[0] && a[2..] == b[2..])
+}
+
+// Rust expects other names for type parameters. Only a program with some
+// needs to say that these are fine.
+fn start_impl(parameters: &str) -> &'static str {
+    if parameters.is_empty() {
+        "impl"
+    } else {
+        "#[allow(non_camel_case_types)] impl"
+    }
 }
 
 impl Record {
@@ -99,6 +112,9 @@ impl Record {
                 "boolean" => "false",
                 "float" => "0.0",
                 "bytes" => "Bytes.fromString(\"\")",
+                _ if ty.ends_with("[]") => "[]",
+                _ if ty.starts_with("Map<") => "new Map()",
+                _ if ty.starts_with("Set<") => "new Set()",
                 _ if !scalar_type(ty) => "value",
                 _ => "0",
             };
@@ -116,7 +132,8 @@ impl Record {
         let mut emit = |code: &str| output.emit(self.line, code);
         let (parameters, arguments) = self.generics(": BlastoValue + BlastoDecode");
         emit(&format!(
-            "impl{parameters} BlastoDecode for Record_{}{arguments} {{",
+            "{}{parameters} BlastoDecode for Record_{}{arguments} {{",
+            start_impl(&parameters),
             self.name
         ));
         emit("    fn decode(r: &mut BlastoReader<'_>) -> BlastoDecoded<Self> {");
@@ -156,7 +173,8 @@ impl Record {
         output.emit(
             line,
             &format!(
-                "impl{parameters} BlastoJson for Record_{}{arguments} {{",
+                "{}{parameters} BlastoJson for Record_{}{arguments} {{",
+                start_impl(&parameters),
                 self.name
             ),
         );
@@ -176,7 +194,35 @@ impl Record {
     }
 }
 
-impl Parser<'_> {
+/// Keys of an object, after its opening brace. An unfinished one has fewer.
+fn object_keys(text: &str) -> Vec<&str> {
+    let mut keys = Vec::new();
+    let mut rest = after_space(text);
+    while rest.starts_with(ident_start) {
+        let after = rest.trim_start_matches(super::ident_char);
+        keys.push(&rest[..rest.len() - after.len()]);
+        // Skip the value up to the comma that belongs to this object.
+        rest = after;
+        loop {
+            match rest.chars().next() {
+                None | Some('}') => return keys,
+                Some(',') => {
+                    rest = after_space(&rest[1..]);
+                    break;
+                }
+                Some('(' | '[' | '{' | '"' | '\'' | '`') => match after_brackets(rest) {
+                    Some(after) => rest = after,
+                    None => return keys,
+                },
+                Some(_) if rest.starts_with("//") => rest = after_space(rest),
+                Some(c) => rest = &rest[c.len_utf8()..],
+            }
+        }
+    }
+    keys
+}
+
+impl<'a> Parser<'a> {
     pub(super) fn starts_exported_interface(&self) -> bool {
         if !self.at_word("export") {
             return false;
@@ -237,7 +283,13 @@ impl Parser<'_> {
         output.emit(line, &format!("#[derive(Clone, Debug, {equality})]"));
         let parameters = self.rust_parameters(true);
         let arguments = self.rust_parameters(false);
-        output.emit(line, &format!("struct Record_{name}{arguments} {{"));
+        // A list inside the record needs to know what it can hold.
+        let declared = if self.uses.nested {
+            &parameters
+        } else {
+            &arguments
+        };
+        output.emit(line, &format!("struct Record_{name}{declared} {{"));
         let mut length_type = None;
         let mut size_type = None;
         let mut fields: Vec<(String, String)> = Vec::new();
@@ -251,7 +303,9 @@ impl Parser<'_> {
                 return self.error(format!("duplicate field `{field}` in `{name}`"));
             }
             self.expect(":")?;
+            self.in_interface = true;
             let ty = self.ty(Place::Field)?;
+            self.in_interface = false;
             if field == "length" {
                 length_type = Some(ty.clone());
             }
@@ -280,7 +334,10 @@ impl Parser<'_> {
             let Some(ty) = ty else { continue };
             output.emit(
                 line,
-                &format!("impl{parameters} Record_{name}{arguments} {{"),
+                &format!(
+                    "{}{parameters} Record_{name}{arguments} {{",
+                    start_impl(&parameters)
+                ),
             );
             output.emit(
                 line,
@@ -293,7 +350,10 @@ impl Parser<'_> {
         }
         output.emit(
             line,
-            &format!("impl{parameters} BlastoItem for Record_{name}{arguments} {{"),
+            &format!(
+                "{}{parameters} BlastoItem for Record_{name}{arguments} {{",
+                start_impl(&parameters)
+            ),
         );
         let mut size = "0usize".to_string();
         for (field, ty) in &fields {
@@ -369,6 +429,42 @@ impl Parser<'_> {
         }
     }
 
+    // The declared types of the fields, so a value inside this object knows its
+    // own interface. The checks below still report any mistake.
+    fn literal_fields(&self, expected: Option<&str>) -> Vec<(&'a str, String)> {
+        let records = self.visible_records.as_slice();
+        let record = if let Some(ty) = expected {
+            let name = ty.split('<').next().unwrap_or(ty);
+            records.iter().copied().find(|r| r.name == name)
+        } else if let [only] = records {
+            Some(*only)
+        } else {
+            let keys = object_keys(self.rest);
+            let mut matches = records.iter().copied().filter(|r| {
+                r.fields.len() == keys.len()
+                    && r.fields.iter().all(|(key, _)| keys.contains(&key.as_str()))
+            });
+            matches.next().filter(|_| matches.next().is_none())
+        };
+        let Some(record) = record else {
+            return Vec::new();
+        };
+        // `Box<string>` says what `T` is. Without that, leave the field open.
+        let arguments = expected.map(type_arguments).unwrap_or_default();
+        let known = |ty: &str| {
+            let fill = |word: &str| {
+                let index = record.params.iter().position(|name| name == word)?;
+                Some(arguments.get(index).copied().unwrap_or("$"))
+            };
+            let ty = map_names(ty, |word| fill(word).unwrap_or(word).to_owned());
+            (!is_open(&ty)).then_some(ty)
+        };
+        let fields = record.fields.iter();
+        fields
+            .filter_map(|(name, ty)| Some((name.as_str(), known(ty)?)))
+            .collect()
+    }
+
     // The first pass discovers all interfaces, including later declarations.
     // The second resolves context-free literals by their exact set of keys.
     pub(super) fn object_literal(
@@ -380,10 +476,11 @@ impl Parser<'_> {
             return self.error("object literals are not allowed in a replacement");
         }
         self.needs_text = true;
-        let mut seen = Vec::new();
+        let mut seen: Vec<&str> = Vec::new();
         let mut values = Vec::new();
         let mut starts = Vec::new();
         let start = self.rest;
+        let fields = self.literal_fields(expected);
         while !self.rest.starts_with('}') {
             if seen.len() == MAX_FIELDS {
                 return self.error("an interface supports at most 16 fields");
@@ -399,9 +496,13 @@ impl Parser<'_> {
             starts.push(field_start);
             seen.push(field);
             let value = if self.take(":") {
-                self.expression(depth + 1)?
+                let ty = fields.iter().find(|(key, _)| *key == field);
+                self.item(depth + 1, ty.map(|(_, ty)| ty.as_str()))?
             } else if !super::reserved(field) {
-                self.variable(field)
+                if self.list_names.contains(field) {
+                    self.nest();
+                }
+                self.stored(self.variable(field))
             } else {
                 return self.error("give this field an explicit value after `:`");
             };

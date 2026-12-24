@@ -119,3 +119,6 @@ Generated from `blasto 0.6.0`. Humans can open the HTML pages. Coding agents can
 - [blasto:process](markdown/process.md)
 - [blasto:sync](markdown/sync.md)
 - [blasto:crypto](markdown/crypto.md)
+- [blasto:csv](markdown/csv.md)
+- [blasto:yaml](markdown/yaml.md)
+- [blasto:toml](markdown/toml.md)

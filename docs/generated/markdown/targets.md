@@ -109,3 +109,6 @@
 | `blasto:process` | yes | no | no | no |
 | `blasto:sync` | yes | no | no | no |
 | `blasto:crypto` | yes | yes | no | no |
+| `blasto:csv` | yes | yes | no | no |
+| `blasto:yaml` | yes | yes | no | no |
+| `blasto:toml` | yes | yes | no | no |

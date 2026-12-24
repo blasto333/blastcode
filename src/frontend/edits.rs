@@ -134,14 +134,13 @@ impl Parser<'_> {
             "strip" if arg.is_empty() => format!("{receiver}.trim()"),
             "lower" | "to_ascii_lowercase" if arg.is_empty() => format!("{receiver}.toLowerCase()"),
             "upper" | "to_ascii_uppercase" if arg.is_empty() => format!("{receiver}.toUpperCase()"),
-            "endswith" | "ends_with" | "startswith" | "starts_with" | "contains" => {
+            "endswith" | "ends_with" | "startswith" | "starts_with" => {
                 if !safe_line(arg) || !simple_arg(arg) {
                     return;
                 }
                 let target = match method {
                     "endswith" | "ends_with" => "endsWith",
-                    "startswith" | "starts_with" => "startsWith",
-                    _ => "includes",
+                    _ => "startsWith",
                 };
                 format!("{receiver}.{target}({arg})")
             }
@@ -182,7 +181,7 @@ mod tests {
         for (bad, correct) in [
             ("strip()", "trim()"),
             ("upper()", "toUpperCase()"),
-            ("contains('x')", "includes(s: string)"),
+            ("startswith('x')", "startsWith(s: string)"),
         ] {
             let program = format!(
                 "function main(city: string): void {{ console.log(city.{bad}); }}\nfunction city.{correct}: string {{ return 'unrelated'; }}"

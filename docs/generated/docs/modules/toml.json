@@ -1,0 +1,46 @@
+{
+  "functions": [
+    {
+      "description": "Read TOML text and return it as JSON text.",
+      "example": "parse(\"name = \\\"Tea\\\"\")",
+      "inputs": [
+        "tomlText: string"
+      ],
+      "name": "parse",
+      "result": "string",
+      "signature": "parse(tomlText: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Turn JSON text into TOML text.",
+      "example": "stringify(\"{\\\"name\\\":\\\"Tea\\\"}\")",
+      "inputs": [
+        "jsonText: string"
+      ],
+      "name": "stringify",
+      "result": "string",
+      "signature": "stringify(jsonText: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/core-modules.md",
+  "name": "blasto:toml",
+  "options": [],
+  "summary": "Read and write TOML settings as JSON text.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

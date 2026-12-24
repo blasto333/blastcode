@@ -296,6 +296,9 @@ const MODULES: &[(&str, &str)] = &[
         "crypto",
         "Hash, lock, sign and encode text, and make random values.",
     ),
+    ("csv", "Read and write rows for a spreadsheet."),
+    ("toml", "Read and write TOML settings as JSON text."),
+    ("yaml", "Read and write YAML settings as JSON text."),
 ];
 
 const OPTIONS: &[(&str, &str, &str)] = &[
@@ -1610,6 +1613,15 @@ const NOTES: &[Note] = &[
     n("zendesk", "createTicket", "string", "Create ticket on Zendesk and return the reply as text.", "createTicket(\"{}\")", None),
     n("zendesk", "listTickets", "string", "List tickets on Zendesk and return the reply as text.", "listTickets()", None),
     n("zendesk", "updateTicket", "string", "Change ticket on Zendesk and return the reply as text.", "updateTicket(\"123\", \"{}\")", None),
+
+    n("csv", "parse", "string", "Read CSV text and return a JSON list of rows, where every cell is text.", "parse(\"name,price\nTea,3\")", None),
+    n("csv", "parseRecords", "string", "Read CSV text whose first row names the columns and return a JSON list of objects.", "parseRecords(\"name,price\nTea,3\")", None),
+    n("csv", "stringify", "string", "Turn a JSON list of rows into CSV text.", "stringify(\"[[\\\"name\\\",\\\"price\\\"],[\\\"Tea\\\",\\\"3\\\"]]\")", None),
+    n("csv", "stringifyRecords", "string", "Turn a JSON list of objects into CSV text, with their names in the first row.", "stringifyRecords(\"[{\\\"name\\\":\\\"Tea\\\"}]\")", None),
+    n("yaml", "parse", "string", "Read YAML text and return it as JSON text.", "parse(\"name: Tea\")", None),
+    n("yaml", "stringify", "string", "Turn JSON text into YAML text.", "stringify(\"{\\\"name\\\":\\\"Tea\\\"}\")", None),
+    n("toml", "parse", "string", "Read TOML text and return it as JSON text.", "parse(\"name = \\\"Tea\\\"\")", None),
+    n("toml", "stringify", "string", "Turn JSON text into TOML text.", "stringify(\"{\\\"name\\\":\\\"Tea\\\"}\")", None),
 ];
 
 const CLI: &[CliDoc] = &[
@@ -1906,6 +1918,9 @@ fn guide_for(name: &str) -> String {
         | "anthropic" | "xai" | "github" | "linear" | "notion" | "hubspot" | "salesforce" => {
             "docs/language/services.md".into()
         }
+        "csv" => "docs/language/core-modules.md".into(),
+        "toml" => "docs/language/core-modules.md".into(),
+        "yaml" => "docs/language/core-modules.md".into(),
         other => format!("docs/language/{other}.md"),
     }
 }

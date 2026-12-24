@@ -15,6 +15,7 @@ fn blasto_operator_hook() {
             Some(problem @ ("list index out of bounds" | "string index out of bounds"
                 | "substr needs a nonnegative start and count"
                 | "repeat needs a nonnegative count"
+                | "padding needs a nonnegative length"
                 | "text result exceeds 1 MiB"
                 | "split needs a nonempty separator"
                 | "list limit exceeded (1024 items)"

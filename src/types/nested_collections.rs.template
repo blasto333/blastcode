@@ -1,0 +1,12 @@
+// Maps and sets can go inside another value too.
+impl<K: BlastoKey, V: BlastoItem> BlastoItem for BlastoMap<K, V> {
+    fn blasto_bytes(&self) -> usize {
+        self.text_bytes.saturating_add(self.items.len())
+    }
+}
+
+impl<T: BlastoKey> BlastoItem for BlastoSet<T> {
+    fn blasto_bytes(&self) -> usize {
+        self.text_bytes.saturating_add(self.items.len())
+    }
+}

@@ -1,5 +1,5 @@
 // Read one typed object or array. Only the compiler can
-// supply a decoder. Record fields are always scalar, so nesting is bounded.
+// supply a decoder. A type cannot contain itself, so nesting is bounded.
 trait BlastoDecode: Sized {
     fn decode(r: &mut BlastoReader<'_>) -> BlastoDecoded<Self>;
 }
@@ -18,7 +18,11 @@ enum BlastoJsonError {
 struct BlastoReader<'a> {
     rest: &'a str,
     item: usize, // One-based. Zero outside an item, e.g. after the closing bracket.
-    field: Option<&'static str>,
+    // Where the current value is, as in items[2].price. Only field names
+    // from the program and positions go in here.
+    path: String,
+    // A list, a map or a set inside the value is full.
+    limit: bool,
 }
 
 impl<'a> BlastoReader<'a> {
@@ -26,7 +30,8 @@ impl<'a> BlastoReader<'a> {
         Self {
             rest,
             item: 0,
-            field: None,
+            path: String::new(),
+            limit: false,
         }
     }
 
@@ -70,10 +75,54 @@ impl<'a> BlastoReader<'a> {
     }
 
     fn field<T: BlastoDecode>(&mut self, name: &'static str) -> BlastoDecoded<T> {
-        self.field = Some(name);
+        let outer = self.path.len();
+        if outer > 0 {
+            self.path.push('.');
+        }
+        self.path.push_str(name);
         let value = T::decode(self)?;
-        self.field = None;
+        self.path.truncate(outer);
         Ok(value)
+    }
+
+    // An array inside another value.
+    fn array(&mut self, mut item: impl FnMut(&mut Self) -> BlastoDecoded<()>) -> BlastoDecoded<()> {
+        if !self.take(b'[') {
+            return Err("expected an array");
+        }
+        if self.take(b']') {
+            return Ok(());
+        }
+        let outer = self.path.len();
+        for index in 0usize.. {
+            self.path.push_str(&format!("[{index}]"));
+            item(self)?;
+            self.path.truncate(outer);
+            if self.take(b']') {
+                break;
+            }
+            if !self.take(b',') {
+                return Err("expected ',' or ']'");
+            }
+        }
+        Ok(())
+    }
+
+    fn failure(&self, reason: &'static str) -> BlastoJsonError {
+        if self.limit {
+            BlastoJsonError::Limit(reason)
+        } else {
+            BlastoJsonError::Invalid(reason)
+        }
+    }
+
+    // Name the value that failed, or nothing for the outer one.
+    fn place(&self) -> String {
+        match self.path.as_str() {
+            "" => String::new(),
+            path if path.starts_with('[') => format!("position {path} "),
+            path => format!("field '{path}' "),
+        }
     }
 
     fn integer(&mut self) -> Option<&'a str> {
@@ -148,7 +197,7 @@ impl<'a> BlastoReader<'a> {
     // The compiler selects the same interface decoder used for list items.
     fn record<T: BlastoDecode>(&mut self) -> Result<T, BlastoJsonError> {
         self.check_size()?;
-        let value = T::decode(self).map_err(BlastoJsonError::Invalid)?;
+        let value = T::decode(self).map_err(|reason| self.failure(reason))?;
         self.space();
         self.rest
             .is_empty()
@@ -166,7 +215,7 @@ impl<'a> BlastoReader<'a> {
         if !self.take(b']') {
             loop {
                 self.item = result.len() + 1;
-                let value = T::decode(self).map_err(Invalid)?;
+                let value = T::decode(self).map_err(|reason| self.failure(reason))?;
                 result.try_push(value).map_err(Limit)?;
                 if self.take(b']') {
                     break;
@@ -229,10 +278,9 @@ fn blasto_json_decode<T: BlastoItem + BlastoDecode>(input: String) -> BlastoList
     match reader.list() {
         Ok(list) => list,
         Err(BlastoJsonError::Invalid(reason) | BlastoJsonError::Limit(reason)) => {
-            match (reader.item, reader.field) {
-                (0, _) => panic!("invalid JSON list: {reason}"),
-                (i, None) => panic!("invalid JSON list at item {i}: {reason}"),
-                (i, Some(name)) => panic!("invalid JSON list at item {i}: field '{name}' {reason}"),
+            match reader.item {
+                0 => panic!("invalid JSON list: {reason}"),
+                i => panic!("invalid JSON list at item {i}: {}{reason}", reader.place()),
             }
         }
     }
@@ -250,10 +298,7 @@ fn blasto_json_record<T: BlastoDecode>(input: String) -> T {
     match reader.record() {
         Ok(value) => value,
         Err(BlastoJsonError::Invalid(reason) | BlastoJsonError::Limit(reason)) => {
-            match reader.field {
-                None => panic!("invalid JSON object: {reason}"),
-                Some(name) => panic!("invalid JSON object: field '{name}' {reason}"),
-            }
+            panic!("invalid JSON object: {}{reason}", reader.place());
         }
     }
 }

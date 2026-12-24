@@ -2,6 +2,7 @@
                 | "map text limit exceeded (1 MiB)"
                 | "set limit exceeded (1024 values)"
                 | "set text limit exceeded (1 MiB)"
+                | "chunk needs a positive size"
                 | "bytes result exceeds 1 MiB"
                 | "the bytes are not UTF-8 text"
                 | "the text is not valid hex"

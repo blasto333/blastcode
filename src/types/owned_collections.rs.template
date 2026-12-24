@@ -1,0 +1,15 @@
+impl<K: BlastoKey, V: BlastoItem> BlastoMutable for BlastoMap<K, V> {
+    type Owned = Self;
+
+    fn into_mutable(self) -> Self {
+        self
+    }
+}
+
+impl<T: BlastoKey> BlastoMutable for BlastoSet<T> {
+    type Owned = Self;
+
+    fn into_mutable(self) -> Self {
+        self
+    }
+}

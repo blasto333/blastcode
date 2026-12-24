@@ -1,0 +1,64 @@
+// JSON writes every key as text. Accept only the text that a key writes.
+trait BlastoKeyText: BlastoKey {
+    fn blasto_from_key(text: String) -> BlastoDecoded<Self>;
+}
+
+impl BlastoKeyText for String {
+    fn blasto_from_key(text: String) -> BlastoDecoded<Self> {
+        Ok(text)
+    }
+}
+
+macro_rules! blasto_key_text {
+    ($($ty:ty),+) => {$(
+        impl BlastoKeyText for $ty {
+            fn blasto_from_key(text: String) -> BlastoDecoded<Self> {
+                text.parse()
+                    .ok()
+                    .filter(|key: &$ty| key.blasto_key() == text)
+                    .ok_or(concat!("expected a ", stringify!($ty), " key"))
+            }
+        }
+    )+};
+}
+blasto_key_text!(u8, u16, u32, u64, i8, i16, i32, i64);
+
+impl BlastoKeyText for bool {
+    fn blasto_from_key(text: String) -> BlastoDecoded<Self> {
+        match text.as_str() {
+            "true" => Ok(true),
+            "false" => Ok(false),
+            _ => Err("expected a boolean key"),
+        }
+    }
+}
+
+impl<K: BlastoKeyText, V: BlastoItem + BlastoDecode> BlastoDecode for BlastoMap<K, V> {
+    fn decode(r: &mut BlastoReader<'_>) -> BlastoDecoded<Self> {
+        let mut result = Self::new();
+        r.object(|key, r| {
+            let key = K::blasto_from_key(key.to_owned())?;
+            if result.items.contains_key(&key) {
+                return Err("duplicate key");
+            }
+            let value = V::decode(r)?;
+            let added = result.try_set(key, value);
+            r.limit |= added.is_err();
+            added
+        })?;
+        Ok(result)
+    }
+}
+
+impl<T: BlastoKey + BlastoDecode> BlastoDecode for BlastoSet<T> {
+    fn decode(r: &mut BlastoReader<'_>) -> BlastoDecoded<Self> {
+        let mut result = Self::new();
+        r.array(|r| {
+            let value = T::decode(r)?;
+            let added = result.try_add(value);
+            r.limit |= added.is_err();
+            added
+        })?;
+        Ok(result)
+    }
+}

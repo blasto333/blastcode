@@ -34,19 +34,30 @@ Generated from `blasto 0.6.0` with `blasto doc --builtins`.
 - `Set.has`: Check for a value. Example: `new Set(["Tea", "Milk"]).has("Tea")`
 - `Set.size`: Count the values. `.length` gives the same number. Example: `new Set(["Tea", "Milk"]).size`
 - `Set.values`: Copy the values into an array in sorted order. Example: `new Set(["Tea", "Milk"]).values().join(", ")`
+- `array.all`: The same check as every. Example: `[1, 2, 3].all(n => n > 0)`
+- `array.any`: The same check as some. Example: `[1, 2, 3].any(n => n > 2)`
 - `array.at`: Read one item. Count from zero or use -1 for the last item. Handle a missing position with ?? or an if binding with else. Example: `["Milk", "Tea"].at(-1) ?? "Empty"`
+- `array.chunk`: Split a list into lists of this many items. The last one can be shorter. Example: `JSON.stringify([1, 2, 3].chunk(2))`
+- `array.contains`: The same check as includes. Example: `[1, 2, 3].contains(2)`
 - `array.every`: Use an arrow or a named helper taking one item. Stop at the first item that fails the check. An empty array gives true. Example: `[1, 2, 3].every(n => n > 1)`
 - `array.filter`: Use an arrow or a named helper taking one item. Keep only the items that pass the callback. Example: `JSON.stringify([1, 2, 3].filter(n => n > 1))`
 - `array.find`: Use an arrow or a named helper taking one item. Get the first match. Handle a missing match with ?? or if (const item = items.find(...)). Example: `[1, 2, 3].find(n => n > 1) ?? 0`
 - `array.findLast`: Use an arrow or a named helper taking one item. Search from the end and stop at the first match. Handle a miss with ?? or an if binding with else. Example: `[4, 0, 6].findLast(price => price <= 5) ?? 5`
+- `array.flatMap`: Use an arrow that gives an array for each item. Join the results into one array. Example: `["a b", "c"].flatMap(line => line.split(" ")).join(",")`
 - `array.includes`: Check for an item of the same type in an array. Example: `[1, 2, 3].includes(2)`
+- `array.indexOf`: Find the position of the first equal item. Handle a missing item with ?? or an if binding with else. Example: `["Milk", "Tea"].indexOf("Tea") ?? 0`
 - `array.join`: Join strings with a separator. Omit the separator for a comma. Example: `["Tea", " time"].join("")`
 - `array.length`: Count the items in an array. Example: `[4, 3, 2].length`
 - `array.map`: Use an arrow or a named helper taking one item. Build an array by applying the callback to each item. Example: `JSON.stringify([1, 2, 3].map(n => n * 2))`
 - `array.parallelMap`: Native host CLI only. Map independent items with 2 to 8 workers in input order. Use .map() for portable code. Example: `JSON.stringify([1, 2, 3].parallelMap(n => n * 2, 2))`
 - `array.reduce`: Use an arrow or a named helper taking the total and item. Combine items from left to right, starting with an explicit initial value. Example: `[1, 2, 3].reduce((total, n) => total + n, 0)`
+- `array.reverse`: Copy the items in the opposite order. The original list stays the same. Example: `JSON.stringify([1, 2, 3].reverse())`
 - `array.slice`: Copy items from start up to, but excluding, end. Positions past the list stop at its length. Example: `["Milk", "Bread", "Tea"].slice(0, 2).join(", ")`
 - `array.some`: Use an arrow or a named helper taking one item. Stop at the first match. An empty array gives false. Example: `[1, 2, 3].some(n => n > 1)`
+- `array.sort`: Copy numbers, strings or booleans from smallest to largest. The original list stays the same. Example: `JSON.stringify([10, 9, 1].sort())`
+- `array.sortBy`: Copy the items in the order of the value the callback gives. Equal ones keep their order. Example: `JSON.stringify([1, 2, 3].sortBy(n => 3 - n))`
+- `array.unique`: Copy each different item once, in the order it first appears. Example: `JSON.stringify([1, 2, 1].unique())`
+- `array.zip`: Combine items at the same position. Without the callback, two arrays of one type give pairs as T[][]. Stop at the end of the shorter array. Example: `["Tea", "Milk"].zip([4, 3], (name, price) => `${name} $${price}`).join(", ")`
 - `bytes.length`: Count the bytes. Example: `Bytes.fromString("Tea").length`
 - `bytes.slice`: Copy bytes from start up to, but excluding, end. Example: `Bytes.toHex(Bytes.fromString("Tea").slice(0, 2))`
 - `float`: Convert to a float without rounding. Text needs a plain decimal number. Handle a failure with ?? or an if binding. Example: `float("2.5") ?? 0.0`
@@ -56,10 +67,15 @@ Generated from `blasto 0.6.0` with `blasto doc --builtins`.
 - `string.bytes`: Count UTF-8 bytes. Example: `"Café".bytes()`
 - `string.charAt`: Read one Unicode scalar at a zero-based index. Choose a fallback with ?? or stop on a missing position. Example: `"Café".charAt(3) ?? "?"`
 - `string.chars`: Count Unicode scalar values. Example: `"Café".chars()`
+- `string.contains`: The same check as includes. Example: `"Iced tea".contains("tea")`
 - `string.endsWith`: Check the end of the text. Example: `"Iced tea".endsWith("tea")`
 - `string.includes`: Check for an exact match anywhere in the text. Example: `"Iced tea".includes("tea")`
+- `string.indexOf`: Find the position of the first match, counting characters from zero. Handle a missing match with ?? or an if binding with else. Example: `"Café tea".indexOf("tea") ?? 0`
 - `string.length`: Count Unicode scalar values, including each emoji once per scalar. Example: `"Café".length`
+- `string.padEnd`: Add text after the end until the result has this many characters. Omit the text for spaces. Example: `"Tea".padEnd(6, ".")`
+- `string.padStart`: Add text before the start until the result has this many characters. Omit the text for spaces. Example: `"7".padStart(3, "0")`
 - `string.repeat`: Repeat text a nonnegative number of times. Example: `"Hi".repeat(2)`
+- `string.replace`: Replace only the first match. An empty search leaves the text unchanged. Example: `"Tea, Tea".replace("Tea", "Milk")`
 - `string.replaceAll`: Replace each non-overlapping match. An empty search leaves the text unchanged. Example: `"Tea".replaceAll("Tea", "Coffee")`
 - `string.slice`: Read from start up to, but excluding, end. Negative offsets count from the end. Example: `"Café".slice(2, 4)`
 - `string.split`: Split on a nonempty separator into up to 1,024 strings, including empty parts. Example: `const items: string[] = "Tea,Milk".split(",");`
@@ -67,6 +83,10 @@ Generated from `blasto 0.6.0` with `blasto doc --builtins`.
 - `string.stripPrefix`: Remove one exact match from the start. Otherwise return the original text. Example: `"Iced tea".stripPrefix("Iced ")`
 - `string.stripSuffix`: Remove one exact match from the end. Otherwise return the original text. Example: `"Iced tea".stripSuffix(" tea")`
 - `string.substr`: Read up to count characters from a zero-based start. Both numbers must be nonnegative. Example: `"Café".substr(2, 2)`
+- `string.toLower`: Short for toLowerCase. Example: `"TEA".toLower()`
 - `string.toLowerCase`: Change ASCII letters to lowercase. Example: `"TEA".toLowerCase()`
+- `string.toUpper`: Short for toUpperCase. Example: `"tea".toUpper()`
 - `string.toUpperCase`: Change ASCII letters to uppercase. Example: `"tea".toUpperCase()`
 - `string.trim`: Remove spaces, tabs, line breaks, vertical tabs and NUL from both ends. Example: `"  Tea  ".trim()`
+- `string.trimEnd`: Remove the same characters as trim, only from the end. Example: `"Tea  ".trimEnd()`
+- `string.trimStart`: Remove the same characters as trim, only from the start. Example: `"  Tea".trimStart()`
