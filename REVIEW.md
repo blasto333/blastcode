@@ -2,6 +2,10 @@
 
 The website source left this repository. Specs that remain here live under `spec/website/`. Public pages are on https://blasto.dev/. Older notes below may still mention `website/` paths from before the move. Clickable links that pointed at removed files now use the remaining spec paths, a public page, or plain text.
 
+## Windows desktop test timeout
+
+The Windows `desktop` test failed with socket error 10060 because the first `/api/metrics` request waited on PowerShell `Get-CimInstance` for uptime. Passing Windows runs spent about 4 seconds in that first server session, and the test only waits 5 seconds for a reply. Linux and macOS finished the same session in under 100 ms. The desktop app now reads uptime with `sysinfo`, accepts `--port 0`, and prints the bound address. The offline test waits for that line instead of opening a silent TCP probe. This checkout has no website folder. No live site or package was published.
+
 ## Public docs cleanup
 
 Dead `https://blasto.dev/docs/` links now point at the live [language guide](https://blasto.dev/blasto/guide/). Coding-agent pages use [llms.txt](https://blasto.dev/llms.txt) or [guide.md](https://blasto.dev/blasto/guide.md). The extra `llms-*.txt` files on blasto.dev return 404. Install notes name 0.7.0 after checking GitHub, npm, crates.io, Docker and Homebrew. WinGet still does not list Blasto, so Windows installs keep the signed MSI. Public pages no longer name private repositories or internal Node setup. Frozen study files under `benchmarks/open-model/` were left unchanged. No live site or package was published.

@@ -1,11 +1,12 @@
 //! Native application tests. Cargo uses its local crate cache, HTTP stays on loopback.
 use serde_json::{json, Value};
 use std::fs;
-use std::io::{Read, Write};
-use std::net::{TcpListener, TcpStream};
+use std::io::{BufRead, BufReader, Read, Write};
+use std::net::TcpStream;
 use std::path::PathBuf;
-use std::process::{Child, Command};
-use std::time::{Duration, Instant};
+use std::process::{Child, Command, Stdio};
+use std::sync::mpsc;
+use std::time::Duration;
 
 struct App(PathBuf);
 
@@ -109,25 +110,30 @@ impl Drop for Server {
 
 impl Server {
     fn start(app: &App) -> Self {
-        let port = TcpListener::bind(("127.0.0.1", 0))
-            .unwrap()
-            .local_addr()
-            .unwrap()
-            .port();
-        let child = app
+        let mut child = app
             .command()
-            .args(["--no-open", "--port", &port.to_string()])
+            .args(["--no-open", "--port", "0"])
+            .stdout(Stdio::piped())
             .spawn()
             .unwrap();
-        let mut server = Server(child, port);
-        let start = Instant::now();
-        while TcpStream::connect(("127.0.0.1", port)).is_err() {
-            assert!(
-                server.0.try_wait().unwrap().is_none() && start.elapsed() < Duration::from_secs(10)
-            );
-            std::thread::sleep(Duration::from_millis(25));
-        }
-        server
+        let stdout = child.stdout.take().unwrap();
+        let (tx, rx) = mpsc::channel();
+        std::thread::spawn(move || {
+            let mut line = String::new();
+            let result = BufReader::new(stdout).read_line(&mut line).map(|_| line);
+            let _ = tx.send(result);
+        });
+        let line = rx
+            .recv_timeout(Duration::from_secs(10))
+            .unwrap_or_else(|_| panic!("desktop app did not print its address"))
+            .unwrap();
+        let port = line
+            .trim()
+            .strip_prefix("Open http://127.0.0.1:")
+            .and_then(|rest| rest.split_whitespace().next())
+            .and_then(|port| port.parse().ok())
+            .unwrap_or_else(|| panic!("{line}"));
+        Server(child, port)
     }
 
     fn request(&self, route: &str, body: &str, status: u16) -> String {
