@@ -3,6 +3,7 @@ use super::{Function, Input, Module, OptionField, OptionKind, WorkerHost};
 
 pub(super) static MODULE: Module = Module {
     name: "paypal",
+    uses_http: false,
     functions: &[
         Function {
             name: "createOrder",

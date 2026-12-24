@@ -3,6 +3,7 @@ use super::{Function, Input, Module, OptionField, OptionKind, WorkerHost};
 
 pub(super) static MODULE: Module = Module {
     name: "sendgrid",
+    uses_http: false,
     functions: &[Function {
         name: "sendEmail",
         rust: "blasto_sendgrid_send_email",

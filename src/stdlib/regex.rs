@@ -5,6 +5,7 @@ const SEARCH: &[Input] = &[Input::Text("pattern"), Input::Text("text")];
 
 pub(super) static MODULE: Module = Module {
     name: "regex",
+    uses_http: false,
     functions: &[
         Function {
             name: "isMatch",

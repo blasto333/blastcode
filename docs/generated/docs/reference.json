@@ -7439,6 +7439,1884 @@
     {
       "functions": [
         {
+          "description": "Read transaction on the App Store and return the reply as text.",
+          "example": "getTransaction(\"123\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getTransaction",
+          "result": "string",
+          "signature": "getTransaction(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read transaction history on the App Store and return the reply as text.",
+          "example": "getTransactionHistory(\"123\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getTransactionHistory",
+          "result": "string",
+          "signature": "getTransactionHistory(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read subscription statuses on the App Store and return the reply as text.",
+          "example": "getSubscriptionStatuses(\"123\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getSubscriptionStatuses",
+          "result": "string",
+          "signature": "getSubscriptionStatuses(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Look up order on the App Store and return the reply as text.",
+          "example": "lookupOrder(\"123\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "lookupOrder",
+          "result": "string",
+          "signature": "lookupOrder(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/sdks.md",
+      "name": "blasto:appstore",
+      "options": [
+        {
+          "description": "The variable with the the App Store token or key.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with another the App Store address, such as a local test server.",
+          "name": "baseUrlEnv"
+        }
+      ],
+      "summary": "Call the App Store from a Blasto program.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Send items on Apple Push Notification service and return the reply as text.",
+          "example": "send(\"123\", \"{}\")",
+          "inputs": [
+            "id: string",
+            "json: string"
+          ],
+          "name": "send",
+          "result": "string",
+          "signature": "send(id: string, json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/sdks.md",
+      "name": "blasto:apns",
+      "options": [
+        {
+          "description": "The variable with the Apple Push Notification service token or key.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with another Apple Push Notification service address, such as a local test server.",
+          "name": "baseUrlEnv"
+        },
+        {
+          "description": "The variable with the app bundle ID sent as the push topic.",
+          "name": "topicEnv"
+        }
+      ],
+      "summary": "Call Apple Push Notification service from a Blasto program.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Start session on Apple Pay and return the reply as text.",
+          "example": "startSession(\"{}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "startSession",
+          "result": "string",
+          "signature": "startSession(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/sdks.md",
+      "name": "blasto:applepay",
+      "options": [
+        {
+          "description": "The variable with the Apple Pay token or key.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with another Apple Pay address, such as a local test server.",
+          "name": "baseUrlEnv"
+        }
+      ],
+      "summary": "Call Apple Pay from a Blasto program.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Call queryRecords on CloudKit and return the reply as text.",
+          "example": "queryRecords(\"123\", \"{}\")",
+          "inputs": [
+            "id: string",
+            "json: string"
+          ],
+          "name": "queryRecords",
+          "result": "string",
+          "signature": "queryRecords(id: string, json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Look up records on CloudKit and return the reply as text.",
+          "example": "lookupRecords(\"123\", \"{}\")",
+          "inputs": [
+            "id: string",
+            "json: string"
+          ],
+          "name": "lookupRecords",
+          "result": "string",
+          "signature": "lookupRecords(id: string, json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Change records on CloudKit and return the reply as text.",
+          "example": "modifyRecords(\"123\", \"{}\")",
+          "inputs": [
+            "id: string",
+            "json: string"
+          ],
+          "name": "modifyRecords",
+          "result": "string",
+          "signature": "modifyRecords(id: string, json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/sdks.md",
+      "name": "blasto:cloudkit",
+      "options": [
+        {
+          "description": "The variable with the CloudKit token or key.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with another CloudKit address, such as a local test server.",
+          "name": "baseUrlEnv"
+        }
+      ],
+      "summary": "Call CloudKit from a Blasto program.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read company on QuickBooks and return the reply as text.",
+          "example": "getCompany(\"123\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getCompany",
+          "result": "string",
+          "signature": "getCompany(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read invoice on QuickBooks and return the reply as text.",
+          "example": "getInvoice(\"c1\", \"123\")",
+          "inputs": [
+            "companyId: string",
+            "id: string"
+          ],
+          "name": "getInvoice",
+          "result": "string",
+          "signature": "getInvoice(companyId: string, id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Create invoice on QuickBooks and return the reply as text.",
+          "example": "createInvoice(\"123\", \"{}\")",
+          "inputs": [
+            "id: string",
+            "json: string"
+          ],
+          "name": "createInvoice",
+          "result": "string",
+          "signature": "createInvoice(id: string, json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Run a query on QuickBooks and return the reply as text.",
+          "example": "query(\"123\", \"tea\")",
+          "inputs": [
+            "id: string",
+            "query: string"
+          ],
+          "name": "query",
+          "result": "string",
+          "signature": "query(id: string, query: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/sdks.md",
+      "name": "blasto:quickbooks",
+      "options": [
+        {
+          "description": "The variable with the QuickBooks token or key.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with another QuickBooks address, such as a local test server.",
+          "name": "baseUrlEnv"
+        }
+      ],
+      "summary": "Call QuickBooks from a Blasto program.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read organisation on Xero and return the reply as text.",
+          "example": "getOrganisation()",
+          "inputs": [],
+          "name": "getOrganisation",
+          "result": "string",
+          "signature": "getOrganisation(): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read invoices on Xero and return the reply as text.",
+          "example": "getInvoices()",
+          "inputs": [],
+          "name": "getInvoices",
+          "result": "string",
+          "signature": "getInvoices(): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Create invoice on Xero and return the reply as text.",
+          "example": "createInvoice(\"{}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "createInvoice",
+          "result": "string",
+          "signature": "createInvoice(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read contacts on Xero and return the reply as text.",
+          "example": "getContacts()",
+          "inputs": [],
+          "name": "getContacts",
+          "result": "string",
+          "signature": "getContacts(): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/sdks.md",
+      "name": "blasto:xero",
+      "options": [
+        {
+          "description": "The variable with the Xero token or key.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with another Xero address, such as a local test server.",
+          "name": "baseUrlEnv"
+        },
+        {
+          "description": "The variable with the Xero tenant ID.",
+          "name": "tenantEnv"
+        }
+      ],
+      "summary": "Call Xero from a Blasto program.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Create link token on Plaid and return the reply as text.",
+          "example": "createLinkToken(\"{}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "createLinkToken",
+          "result": "string",
+          "signature": "createLinkToken(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Exchange public token on Plaid and return the reply as text.",
+          "example": "exchangePublicToken(\"{}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "exchangePublicToken",
+          "result": "string",
+          "signature": "exchangePublicToken(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read accounts on Plaid and return the reply as text.",
+          "example": "getAccounts(\"{}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "getAccounts",
+          "result": "string",
+          "signature": "getAccounts(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read transactions on Plaid and return the reply as text.",
+          "example": "getTransactions(\"{}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "getTransactions",
+          "result": "string",
+          "signature": "getTransactions(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/sdks.md",
+      "name": "blasto:plaid",
+      "options": [
+        {
+          "description": "The variable with the Plaid token or key.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with another Plaid address, such as a local test server.",
+          "name": "baseUrlEnv"
+        },
+        {
+          "description": "The variable with the Plaid client ID.",
+          "name": "clientIdEnv"
+        }
+      ],
+      "summary": "Call Plaid from a Blasto program.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read accounts on Coinbase and return the reply as text.",
+          "example": "getAccounts()",
+          "inputs": [],
+          "name": "getAccounts",
+          "result": "string",
+          "signature": "getAccounts(): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read account on Coinbase and return the reply as text.",
+          "example": "getAccount(\"123\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getAccount",
+          "result": "string",
+          "signature": "getAccount(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Send money on Coinbase and return the reply as text.",
+          "example": "sendMoney(\"123\", \"{}\")",
+          "inputs": [
+            "id: string",
+            "json: string"
+          ],
+          "name": "sendMoney",
+          "result": "string",
+          "signature": "sendMoney(id: string, json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read exchange rates on Coinbase and return the reply as text.",
+          "example": "getExchangeRates()",
+          "inputs": [],
+          "name": "getExchangeRates",
+          "result": "string",
+          "signature": "getExchangeRates(): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/sdks.md",
+      "name": "blasto:coinbase",
+      "options": [
+        {
+          "description": "The variable with the Coinbase token or key.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with another Coinbase address, such as a local test server.",
+          "name": "baseUrlEnv"
+        }
+      ],
+      "summary": "Call Coinbase from a Blasto program.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read ticket on Zendesk and return the reply as text.",
+          "example": "getTicket(\"123\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getTicket",
+          "result": "string",
+          "signature": "getTicket(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Create ticket on Zendesk and return the reply as text.",
+          "example": "createTicket(\"{}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "createTicket",
+          "result": "string",
+          "signature": "createTicket(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "List tickets on Zendesk and return the reply as text.",
+          "example": "listTickets()",
+          "inputs": [],
+          "name": "listTickets",
+          "result": "string",
+          "signature": "listTickets(): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Change ticket on Zendesk and return the reply as text.",
+          "example": "updateTicket(\"123\", \"{}\")",
+          "inputs": [
+            "id: string",
+            "json: string"
+          ],
+          "name": "updateTicket",
+          "result": "string",
+          "signature": "updateTicket(id: string, json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/sdks.md",
+      "name": "blasto:zendesk",
+      "options": [
+        {
+          "description": "The variable with the Zendesk token or key.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with another Zendesk address, such as a local test server.",
+          "name": "baseUrlEnv"
+        }
+      ],
+      "summary": "Call Zendesk from a Blasto program.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read contact on Intercom and return the reply as text.",
+          "example": "getContact(\"123\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getContact",
+          "result": "string",
+          "signature": "getContact(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Create contact on Intercom and return the reply as text.",
+          "example": "createContact(\"{}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "createContact",
+          "result": "string",
+          "signature": "createContact(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "List conversations on Intercom and return the reply as text.",
+          "example": "listConversations()",
+          "inputs": [],
+          "name": "listConversations",
+          "result": "string",
+          "signature": "listConversations(): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Reply with items on Intercom and return the reply as text.",
+          "example": "reply(\"123\", \"{}\")",
+          "inputs": [
+            "id: string",
+            "json: string"
+          ],
+          "name": "reply",
+          "result": "string",
+          "signature": "reply(id: string, json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/sdks.md",
+      "name": "blasto:intercom",
+      "options": [
+        {
+          "description": "The variable with the Intercom token or key.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with another Intercom address, such as a local test server.",
+          "name": "baseUrlEnv"
+        }
+      ],
+      "summary": "Call Intercom from a Blasto program.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read ticket on Freshdesk and return the reply as text.",
+          "example": "getTicket(\"123\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getTicket",
+          "result": "string",
+          "signature": "getTicket(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Create ticket on Freshdesk and return the reply as text.",
+          "example": "createTicket(\"{}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "createTicket",
+          "result": "string",
+          "signature": "createTicket(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "List tickets on Freshdesk and return the reply as text.",
+          "example": "listTickets()",
+          "inputs": [],
+          "name": "listTickets",
+          "result": "string",
+          "signature": "listTickets(): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Change ticket on Freshdesk and return the reply as text.",
+          "example": "updateTicket(\"123\", \"{}\")",
+          "inputs": [
+            "id: string",
+            "json: string"
+          ],
+          "name": "updateTicket",
+          "result": "string",
+          "signature": "updateTicket(id: string, json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/sdks.md",
+      "name": "blasto:freshdesk",
+      "options": [
+        {
+          "description": "The variable with the Freshdesk token or key.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with another Freshdesk address, such as a local test server.",
+          "name": "baseUrlEnv"
+        }
+      ],
+      "summary": "Call Freshdesk from a Blasto program.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Create shipment on Shippo and return the reply as text.",
+          "example": "createShipment(\"{}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "createShipment",
+          "result": "string",
+          "signature": "createShipment(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read rates on Shippo and return the reply as text.",
+          "example": "getRates(\"123\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getRates",
+          "result": "string",
+          "signature": "getRates(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Create transaction on Shippo and return the reply as text.",
+          "example": "createTransaction(\"{}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "createTransaction",
+          "result": "string",
+          "signature": "createTransaction(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read tracking on Shippo and return the reply as text.",
+          "example": "getTracking(\"123\", \"abc\")",
+          "inputs": [
+            "id: string",
+            "id2: string"
+          ],
+          "name": "getTracking",
+          "result": "string",
+          "signature": "getTracking(id: string, id2: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/sdks.md",
+      "name": "blasto:shippo",
+      "options": [
+        {
+          "description": "The variable with the Shippo token or key.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with another Shippo address, such as a local test server.",
+          "name": "baseUrlEnv"
+        }
+      ],
+      "summary": "Call Shippo from a Blasto program.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Create shipment on EasyPost and return the reply as text.",
+          "example": "createShipment(\"{}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "createShipment",
+          "result": "string",
+          "signature": "createShipment(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Buy shipment on EasyPost and return the reply as text.",
+          "example": "buyShipment(\"123\", \"{}\")",
+          "inputs": [
+            "id: string",
+            "json: string"
+          ],
+          "name": "buyShipment",
+          "result": "string",
+          "signature": "buyShipment(id: string, json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read tracker on EasyPost and return the reply as text.",
+          "example": "getTracker(\"123\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getTracker",
+          "result": "string",
+          "signature": "getTracker(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Create tracker on EasyPost and return the reply as text.",
+          "example": "createTracker(\"{}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "createTracker",
+          "result": "string",
+          "signature": "createTracker(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/sdks.md",
+      "name": "blasto:easypost",
+      "options": [
+        {
+          "description": "The variable with the EasyPost token or key.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with another EasyPost address, such as a local test server.",
+          "name": "baseUrlEnv"
+        }
+      ],
+      "summary": "Call EasyPost from a Blasto program.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Track items on UPS and return the reply as text.",
+          "example": "track(\"123\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "track",
+          "result": "string",
+          "signature": "track(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Get rates for items on UPS and return the reply as text.",
+          "example": "rate(\"{}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "rate",
+          "result": "string",
+          "signature": "rate(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Ship items on UPS and return the reply as text.",
+          "example": "ship(\"{}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "ship",
+          "result": "string",
+          "signature": "ship(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/sdks.md",
+      "name": "blasto:ups",
+      "options": [
+        {
+          "description": "The variable with the UPS token or key.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with another UPS address, such as a local test server.",
+          "name": "baseUrlEnv"
+        }
+      ],
+      "summary": "Call UPS from a Blasto program.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Track items on FedEx and return the reply as text.",
+          "example": "track(\"{}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "track",
+          "result": "string",
+          "signature": "track(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Get rates for items on FedEx and return the reply as text.",
+          "example": "rate(\"{}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "rate",
+          "result": "string",
+          "signature": "rate(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Ship items on FedEx and return the reply as text.",
+          "example": "ship(\"{}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "ship",
+          "result": "string",
+          "signature": "ship(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/sdks.md",
+      "name": "blasto:fedex",
+      "options": [
+        {
+          "description": "The variable with the FedEx token or key.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with another FedEx address, such as a local test server.",
+          "name": "baseUrlEnv"
+        }
+      ],
+      "summary": "Call FedEx from a Blasto program.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Track items on USPS and return the reply as text.",
+          "example": "track(\"123\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "track",
+          "result": "string",
+          "signature": "track(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Get rates for items on USPS and return the reply as text.",
+          "example": "rate(\"{}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "rate",
+          "result": "string",
+          "signature": "rate(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Create label on USPS and return the reply as text.",
+          "example": "createLabel(\"{}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "createLabel",
+          "result": "string",
+          "signature": "createLabel(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/sdks.md",
+      "name": "blasto:usps",
+      "options": [
+        {
+          "description": "The variable with the USPS token or key.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with another USPS address, such as a local test server.",
+          "name": "baseUrlEnv"
+        }
+      ],
+      "summary": "Call USPS from a Blasto program.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Create asset on Mux and return the reply as text.",
+          "example": "createAsset(\"{}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "createAsset",
+          "result": "string",
+          "signature": "createAsset(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read asset on Mux and return the reply as text.",
+          "example": "getAsset(\"123\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getAsset",
+          "result": "string",
+          "signature": "getAsset(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Create live stream on Mux and return the reply as text.",
+          "example": "createLiveStream(\"{}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "createLiveStream",
+          "result": "string",
+          "signature": "createLiveStream(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read live stream on Mux and return the reply as text.",
+          "example": "getLiveStream(\"123\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getLiveStream",
+          "result": "string",
+          "signature": "getLiveStream(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/sdks.md",
+      "name": "blasto:mux",
+      "options": [
+        {
+          "description": "The variable with the Mux token or key.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with another Mux address, such as a local test server.",
+          "name": "baseUrlEnv"
+        }
+      ],
+      "summary": "Call Mux from a Blasto program.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Upload items on Cloudinary and return the reply as text.",
+          "example": "upload(\"123\", \"{}\")",
+          "inputs": [
+            "id: string",
+            "json: string"
+          ],
+          "name": "upload",
+          "result": "string",
+          "signature": "upload(id: string, json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read resource on Cloudinary and return the reply as text.",
+          "example": "getResource(\"123\", \"abc\")",
+          "inputs": [
+            "id: string",
+            "id2: string"
+          ],
+          "name": "getResource",
+          "result": "string",
+          "signature": "getResource(id: string, id2: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Delete resource on Cloudinary and return the reply as text.",
+          "example": "deleteResource(\"123\", \"abc\", \"{}\")",
+          "inputs": [
+            "id: string",
+            "id2: string",
+            "json: string"
+          ],
+          "name": "deleteResource",
+          "result": "string",
+          "signature": "deleteResource(id: string, id2: string, json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/sdks.md",
+      "name": "blasto:cloudinary",
+      "options": [
+        {
+          "description": "The variable with the Cloudinary token or key.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with another Cloudinary address, such as a local test server.",
+          "name": "baseUrlEnv"
+        }
+      ],
+      "summary": "Call Cloudinary from a Blasto program.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Turn text into speech with ElevenLabs and return the audio as base64.",
+          "example": "textToSpeech(\"123\", \"{}\")",
+          "inputs": [
+            "id: string",
+            "json: string"
+          ],
+          "name": "textToSpeech",
+          "result": "string",
+          "signature": "textToSpeech(id: string, json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "List voices on ElevenLabs and return the reply as text.",
+          "example": "listVoices()",
+          "inputs": [],
+          "name": "listVoices",
+          "result": "string",
+          "signature": "listVoices(): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read voice on ElevenLabs and return the reply as text.",
+          "example": "getVoice(\"123\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getVoice",
+          "result": "string",
+          "signature": "getVoice(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/sdks.md",
+      "name": "blasto:elevenlabs",
+      "options": [
+        {
+          "description": "The variable with the ElevenLabs token or key.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with another ElevenLabs address, such as a local test server.",
+          "name": "baseUrlEnv"
+        }
+      ],
+      "summary": "Call ElevenLabs from a Blasto program.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read track on Spotify and return the reply as text.",
+          "example": "getTrack(\"123\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getTrack",
+          "result": "string",
+          "signature": "getTrack(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Search Spotify and return the reply as text.",
+          "example": "search(\"tea\")",
+          "inputs": [
+            "q: string"
+          ],
+          "name": "search",
+          "result": "string",
+          "signature": "search(q: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read playlist on Spotify and return the reply as text.",
+          "example": "getPlaylist(\"123\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getPlaylist",
+          "result": "string",
+          "signature": "getPlaylist(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read the signed-in Spotify account.",
+          "example": "getMe()",
+          "inputs": [],
+          "name": "getMe",
+          "result": "string",
+          "signature": "getMe(): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/sdks.md",
+      "name": "blasto:spotify",
+      "options": [
+        {
+          "description": "The variable with the Spotify token or key.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with another Spotify address, such as a local test server.",
+          "name": "baseUrlEnv"
+        }
+      ],
+      "summary": "Call Spotify from a Blasto program.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read file on Figma and return the reply as text.",
+          "example": "getFile(\"123\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getFile",
+          "result": "string",
+          "signature": "getFile(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read file nodes on Figma and return the reply as text.",
+          "example": "getFileNodes(\"123\", \"1,2\")",
+          "inputs": [
+            "id: string",
+            "ids: string"
+          ],
+          "name": "getFileNodes",
+          "result": "string",
+          "signature": "getFileNodes(id: string, ids: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read comments on Figma and return the reply as text.",
+          "example": "getComments(\"123\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getComments",
+          "result": "string",
+          "signature": "getComments(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Post comment on Figma and return the reply as text.",
+          "example": "postComment(\"123\", \"{}\")",
+          "inputs": [
+            "id: string",
+            "json: string"
+          ],
+          "name": "postComment",
+          "result": "string",
+          "signature": "postComment(id: string, json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/sdks.md",
+      "name": "blasto:figma",
+      "options": [
+        {
+          "description": "The variable with the Figma token or key.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with another Figma address, such as a local test server.",
+          "name": "baseUrlEnv"
+        }
+      ],
+      "summary": "Call Figma from a Blasto program.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Look up items on Google Maps and return the reply as text.",
+          "example": "geocode(\"1 Main St\")",
+          "inputs": [
+            "address: string"
+          ],
+          "name": "geocode",
+          "result": "string",
+          "signature": "geocode(address: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Look up the address of a map point with Google Maps and return the reply as text.",
+          "example": "reverseGeocode(\"43.1,-77.4\")",
+          "inputs": [
+            "latlng: string"
+          ],
+          "name": "reverseGeocode",
+          "result": "string",
+          "signature": "reverseGeocode(latlng: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Call directions on Google Maps and return the reply as text.",
+          "example": "directions(\"Rochester\", \"Buffalo\")",
+          "inputs": [
+            "origin: string",
+            "destination: string"
+          ],
+          "name": "directions",
+          "result": "string",
+          "signature": "directions(origin: string, destination: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Call distanceMatrix on Google Maps and return the reply as text.",
+          "example": "distanceMatrix(\"Rochester\", \"Buffalo\")",
+          "inputs": [
+            "origins: string",
+            "destinations: string"
+          ],
+          "name": "distanceMatrix",
+          "result": "string",
+          "signature": "distanceMatrix(origins: string, destinations: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/sdks.md",
+      "name": "blasto:gmaps",
+      "options": [
+        {
+          "description": "The variable with the Google Maps token or key.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with another Google Maps address, such as a local test server.",
+          "name": "baseUrlEnv"
+        }
+      ],
+      "summary": "Call Google Maps from a Blasto program.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Look up items on Mapbox and return the reply as text.",
+          "example": "geocode(\"123\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "geocode",
+          "result": "string",
+          "signature": "geocode(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Look up the address of a map point with Mapbox and return the reply as text.",
+          "example": "reverseGeocode(\"123\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "reverseGeocode",
+          "result": "string",
+          "signature": "reverseGeocode(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Call directions on Mapbox and return the reply as text.",
+          "example": "directions(\"123\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "directions",
+          "result": "string",
+          "signature": "directions(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/sdks.md",
+      "name": "blasto:mapbox",
+      "options": [
+        {
+          "description": "The variable with the Mapbox token or key.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with another Mapbox address, such as a local test server.",
+          "name": "baseUrlEnv"
+        }
+      ],
+      "summary": "Call Mapbox from a Blasto program.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read the current weather from OpenWeather and return the reply as text.",
+          "example": "current(\"tea\")",
+          "inputs": [
+            "q: string"
+          ],
+          "name": "current",
+          "result": "string",
+          "signature": "current(q: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read the weather forecast from OpenWeather and return the reply as text.",
+          "example": "forecast(\"tea\")",
+          "inputs": [
+            "q: string"
+          ],
+          "name": "forecast",
+          "result": "string",
+          "signature": "forecast(q: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Look up items on OpenWeather and return the reply as text.",
+          "example": "geocode(\"tea\")",
+          "inputs": [
+            "q: string"
+          ],
+          "name": "geocode",
+          "result": "string",
+          "signature": "geocode(q: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/sdks.md",
+      "name": "blasto:openweather",
+      "options": [
+        {
+          "description": "The variable with the OpenWeather token or key.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with another OpenWeather address, such as a local test server.",
+          "name": "baseUrlEnv"
+        }
+      ],
+      "summary": "Call OpenWeather from a Blasto program.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
           "description": "Create a Stripe customer from a JSON object of fields.",
           "example": "createCustomer(\"{\\\"name\\\":\\\"Tea\\\"}\")",
           "inputs": [

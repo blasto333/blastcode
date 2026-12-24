@@ -1,0 +1,71 @@
+{
+  "functions": [
+    {
+      "description": "Look up items on Mapbox and return the reply as text.",
+      "example": "geocode(\"123\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "geocode",
+      "result": "string",
+      "signature": "geocode(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Look up the address of a map point with Mapbox and return the reply as text.",
+      "example": "reverseGeocode(\"123\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "reverseGeocode",
+      "result": "string",
+      "signature": "reverseGeocode(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Call directions on Mapbox and return the reply as text.",
+      "example": "directions(\"123\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "directions",
+      "result": "string",
+      "signature": "directions(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/sdks.md",
+  "name": "blasto:mapbox",
+  "options": [
+    {
+      "description": "The variable with the Mapbox token or key.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with another Mapbox address, such as a local test server.",
+      "name": "baseUrlEnv"
+    }
+  ],
+  "summary": "Call Mapbox from a Blasto program.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

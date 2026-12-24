@@ -1,0 +1,87 @@
+{
+  "functions": [
+    {
+      "description": "Create asset on Mux and return the reply as text.",
+      "example": "createAsset(\"{}\")",
+      "inputs": [
+        "json: string"
+      ],
+      "name": "createAsset",
+      "result": "string",
+      "signature": "createAsset(json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read asset on Mux and return the reply as text.",
+      "example": "getAsset(\"123\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getAsset",
+      "result": "string",
+      "signature": "getAsset(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Create live stream on Mux and return the reply as text.",
+      "example": "createLiveStream(\"{}\")",
+      "inputs": [
+        "json: string"
+      ],
+      "name": "createLiveStream",
+      "result": "string",
+      "signature": "createLiveStream(json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read live stream on Mux and return the reply as text.",
+      "example": "getLiveStream(\"123\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getLiveStream",
+      "result": "string",
+      "signature": "getLiveStream(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/sdks.md",
+  "name": "blasto:mux",
+  "options": [
+    {
+      "description": "The variable with the Mux token or key.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with another Mux address, such as a local test server.",
+      "name": "baseUrlEnv"
+    }
+  ],
+  "summary": "Call Mux from a Blasto program.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

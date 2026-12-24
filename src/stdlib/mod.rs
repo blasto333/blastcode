@@ -11,6 +11,9 @@ use std::path::PathBuf;
 mod airtable;
 mod amazon;
 mod anthropic;
+mod apns;
+mod applepay;
+mod appstore;
 mod asana;
 mod auth0;
 mod aws;
@@ -21,6 +24,9 @@ mod catalog;
 mod clerk;
 mod clickup;
 mod cloudflare;
+mod cloudinary;
+mod cloudkit;
+mod coinbase;
 mod compress;
 mod crypto;
 mod datadog;
@@ -28,9 +34,14 @@ mod digitalocean;
 mod discord;
 mod docusign;
 mod dropbox;
+mod easypost;
+mod elevenlabs;
 mod env;
 mod fastmail;
+mod fedex;
+mod figma;
 mod firebase;
+mod freshdesk;
 mod fs;
 mod gcalendar;
 mod gcontacts;
@@ -39,30 +50,37 @@ mod gdocs;
 mod gdrive;
 mod github;
 mod gmail;
+mod gmaps;
 mod gsheets;
 mod gslides;
 mod http;
 mod hubspot;
 mod imap;
+mod intercom;
 mod jira;
 mod json;
 mod kafka;
 mod linear;
 mod linkedin;
+mod mapbox;
 mod memcached;
 mod meta;
 mod mongodb;
 mod mscalendar;
+mod mux;
 mod mysql;
 mod notion;
 mod onedrive;
 mod openai;
+mod openweather;
 mod outlook;
 mod pagerduty;
 mod path;
 mod paypal;
+mod plaid;
 mod postgres;
 mod process;
+mod quickbooks;
 mod r2;
 mod rabbitmq;
 mod reddit;
@@ -73,9 +91,11 @@ mod s3;
 mod salesforce;
 mod sendgrid;
 mod sentry;
+mod shippo;
 mod shopify;
 mod slack;
 mod smtp;
+mod spotify;
 mod sql;
 mod sqs;
 mod square;
@@ -87,11 +107,15 @@ mod tiktok;
 mod time;
 mod trello;
 mod twilio;
+mod ups;
 mod url;
+mod usps;
 mod woocommerce;
 mod x;
 mod xai;
+mod xero;
 mod youtube;
+mod zendesk;
 
 pub(crate) const PREFIX: &str = "blasto:";
 static MODULES: &[&Module] = &[
@@ -153,6 +177,30 @@ static MODULES: &[&Module] = &[
     &datadog::MODULE,
     &sentry::MODULE,
     &pagerduty::MODULE,
+    &appstore::MODULE,
+    &apns::MODULE,
+    &applepay::MODULE,
+    &cloudkit::MODULE,
+    &quickbooks::MODULE,
+    &xero::MODULE,
+    &plaid::MODULE,
+    &coinbase::MODULE,
+    &zendesk::MODULE,
+    &intercom::MODULE,
+    &freshdesk::MODULE,
+    &shippo::MODULE,
+    &easypost::MODULE,
+    &ups::MODULE,
+    &fedex::MODULE,
+    &usps::MODULE,
+    &mux::MODULE,
+    &cloudinary::MODULE,
+    &elevenlabs::MODULE,
+    &spotify::MODULE,
+    &figma::MODULE,
+    &gmaps::MODULE,
+    &mapbox::MODULE,
+    &openweather::MODULE,
     &stripe::MODULE,
     &slack::MODULE,
     &twilio::MODULE,
@@ -182,6 +230,10 @@ static MODULES: &[&Module] = &[
 
 /// Shared by every module: stop at the source line of an unhandled failure.
 pub(crate) const RUNTIME: &str = include_str!("runtime.rs.template");
+/// Shared REST helpers. Loaded once when a program calls a Hybrid SDK.
+pub(crate) const SDKREST: &str = include_str!("sdkrest.rs.template");
+const SDKREST_NATIVE: &str = include_str!("sdkrest_native.rs.template");
+const SDKREST_WORKER: &str = include_str!("sdkrest_worker.rs.template");
 pub(crate) const REST_RUNTIME: &str = include_str!("rest.rs.template");
 pub(crate) const REST_OFFLINE: &str = include_str!("rest_offline.rs.template");
 const REST_NATIVE: &str = include_str!("rest_native.rs.template");
@@ -217,6 +269,9 @@ pub(crate) const MANIFEST: &str = include_str!("program.toml.template");
 pub(crate) struct Module {
     /// The part of the import path after `blasto:`.
     pub name: &'static str,
+    /// REST SDKs send every call through `blasto:http`, so native programs
+    /// and Workers share one client. Importing the SDK also loads HTTP.
+    pub uses_http: bool,
     pub functions: &'static [Function],
     /// Checked options in the final object argument.
     pub options: &'static [OptionField],
@@ -441,6 +496,12 @@ pub(crate) fn link(code: &mut Translation, host: Host) -> Vec<&'static Module> {
         transport.push_str(include_str!("../json.rs"));
         transport.push_str(WORKER_BRIDGE);
     }
+    if modules.iter().any(|module| module.uses_http) {
+        transport.push_str(match host {
+            Host::Worker => SDKREST_WORKER,
+            Host::Cli | Host::Server => SDKREST_NATIVE,
+        });
+    }
     // A server handler shares its thread and has five seconds to reply.
     let seconds = if host == Host::Server { "4" } else { "30" };
     if uses_rest(&modules) {
@@ -500,6 +561,9 @@ pub(crate) fn worker_hosts(modules: &[&Module]) -> String {
     }
     for module in modules {
         if let Some(worker) = &module.worker {
+            if worker.javascript.is_empty() {
+                continue;
+            }
             functions.push_str(worker.javascript);
             functions.push('\n');
             names.push(format!("{0}: host_{0}", module.name));
@@ -941,6 +1005,36 @@ function main(): void { exit(3); }"#;
             assert_eq!(code.rust.matches(&limit).count(), 1);
             assert_eq!(code.lines.len(), code.rust.lines().count());
         }
+    }
+
+    #[test]
+    fn a_hybrid_sdk_fits_in_one_worker() {
+        let source = r#"import { getCompany } from "blasto:quickbooks";
+@GET("/company") function company(): string {
+    return getCompany("abc123") ?? "none";
+}
+function main(): void {}"#;
+        let mut code = translate(source, Mode::Server);
+        let worker = std::iter::once("--emit=worker".to_string());
+        let opt = Options::parse("build", worker).unwrap();
+        assert!(check_target(&code, &opt).is_ok());
+        let modules = link(&mut code, Host::Worker);
+        let names: Vec<_> = modules.iter().map(|module| module.name).collect();
+        assert!(names.contains(&"quickbooks"), "{names:?}");
+        assert!(names.contains(&"http"), "{names:?}");
+        assert!(names.contains(&"env"), "{names:?}");
+        assert!(code.rust.contains("fn blasto_http_transport("));
+        assert!(code.rust.contains("fn blasto_sdkrest_send("));
+        assert!(code.rust.contains("fn blasto_std_host("));
+        assert!(!code.rust.contains("reqwest::"));
+        assert!(!code.rust.contains("network is off"));
+        let script = worker_hosts(&modules);
+        assert!(script.contains("host_http"), "{script}");
+        assert!(
+            script.contains("queryEnv") || script.contains("fetch"),
+            "{script}"
+        );
+        assert_eq!(code.lines.len(), code.rust.lines().count());
     }
 
     #[test]

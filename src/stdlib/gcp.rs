@@ -6,6 +6,7 @@ const OBJECT: &[Input] = &[Input::Text("bucket"), Input::Text("object")];
 
 pub(super) static MODULE: Module = Module {
     name: "gcp",
+    uses_http: false,
     functions: &[
         Function {
             name: "storageGet",

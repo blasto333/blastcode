@@ -1,0 +1,75 @@
+{
+  "functions": [
+    {
+      "description": "Upload items on Cloudinary and return the reply as text.",
+      "example": "upload(\"123\", \"{}\")",
+      "inputs": [
+        "id: string",
+        "json: string"
+      ],
+      "name": "upload",
+      "result": "string",
+      "signature": "upload(id: string, json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read resource on Cloudinary and return the reply as text.",
+      "example": "getResource(\"123\", \"abc\")",
+      "inputs": [
+        "id: string",
+        "id2: string"
+      ],
+      "name": "getResource",
+      "result": "string",
+      "signature": "getResource(id: string, id2: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Delete resource on Cloudinary and return the reply as text.",
+      "example": "deleteResource(\"123\", \"abc\", \"{}\")",
+      "inputs": [
+        "id: string",
+        "id2: string",
+        "json: string"
+      ],
+      "name": "deleteResource",
+      "result": "string",
+      "signature": "deleteResource(id: string, id2: string, json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/sdks.md",
+  "name": "blasto:cloudinary",
+  "options": [
+    {
+      "description": "The variable with the Cloudinary token or key.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with another Cloudinary address, such as a local test server.",
+      "name": "baseUrlEnv"
+    }
+  ],
+  "summary": "Call Cloudinary from a Blasto program.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

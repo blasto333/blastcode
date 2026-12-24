@@ -10,6 +10,7 @@ const TOKEN: &[&str] = &["kvGet", "kvPut", "kvDelete", "apiGet", "apiPost"];
 
 pub(super) static MODULE: Module = Module {
     name: "cloudflare",
+    uses_http: false,
     functions: &[
         Function {
             name: "r2Get",

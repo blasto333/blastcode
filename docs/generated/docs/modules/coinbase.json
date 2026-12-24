@@ -1,0 +1,84 @@
+{
+  "functions": [
+    {
+      "description": "Read accounts on Coinbase and return the reply as text.",
+      "example": "getAccounts()",
+      "inputs": [],
+      "name": "getAccounts",
+      "result": "string",
+      "signature": "getAccounts(): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read account on Coinbase and return the reply as text.",
+      "example": "getAccount(\"123\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getAccount",
+      "result": "string",
+      "signature": "getAccount(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Send money on Coinbase and return the reply as text.",
+      "example": "sendMoney(\"123\", \"{}\")",
+      "inputs": [
+        "id: string",
+        "json: string"
+      ],
+      "name": "sendMoney",
+      "result": "string",
+      "signature": "sendMoney(id: string, json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read exchange rates on Coinbase and return the reply as text.",
+      "example": "getExchangeRates()",
+      "inputs": [],
+      "name": "getExchangeRates",
+      "result": "string",
+      "signature": "getExchangeRates(): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/sdks.md",
+  "name": "blasto:coinbase",
+  "options": [
+    {
+      "description": "The variable with the Coinbase token or key.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with another Coinbase address, such as a local test server.",
+      "name": "baseUrlEnv"
+    }
+  ],
+  "summary": "Call Coinbase from a Blasto program.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

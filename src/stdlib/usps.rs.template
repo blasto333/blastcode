@@ -1,0 +1,51 @@
+#[derive(Default)]
+struct BlastoUspsOptions {
+    token_env: Option<&'static str>,
+    base_url_env: Option<&'static str>,
+}
+
+fn blasto_usps_track(id: String, options: BlastoUspsOptions) -> Result<String, String> {
+    let mut path = "/tracking/v3/tracking/{id}".to_owned();
+    path = path.replace("{id}", &blasto_sdkrest_id(&id)?);
+    blasto_usps_transport(BlastoSdkRestRequest {
+        method: "GET",
+        path,
+        body: String::new(),
+        default_base: "https://apis.usps.com",
+        base_env: options.base_url_env.unwrap_or("USPS_BASE_URL"),
+        auth: BlastoSdkRestAuth::Bearer(options.token_env.unwrap_or("USPS_TOKEN")),
+        headers: Vec::new(),
+        headers_env: vec![],
+    })
+}
+
+fn blasto_usps_rate(json: String, options: BlastoUspsOptions) -> Result<String, String> {
+    blasto_sdkrest_json(&json)?;
+    let path = "/prices/v3/base-rates/search".to_owned();
+    blasto_usps_transport(BlastoSdkRestRequest {
+        method: "POST",
+        path,
+        body: json,
+        default_base: "https://apis.usps.com",
+        base_env: options.base_url_env.unwrap_or("USPS_BASE_URL"),
+        auth: BlastoSdkRestAuth::Bearer(options.token_env.unwrap_or("USPS_TOKEN")),
+        headers: Vec::new(),
+        headers_env: vec![],
+    })
+}
+
+fn blasto_usps_create_label(json: String, options: BlastoUspsOptions) -> Result<String, String> {
+    blasto_sdkrest_json(&json)?;
+    let path = "/labels/v3/label".to_owned();
+    blasto_usps_transport(BlastoSdkRestRequest {
+        method: "POST",
+        path,
+        body: json,
+        default_base: "https://apis.usps.com",
+        base_env: options.base_url_env.unwrap_or("USPS_BASE_URL"),
+        auth: BlastoSdkRestAuth::Bearer(options.token_env.unwrap_or("USPS_TOKEN")),
+        headers: Vec::new(),
+        headers_env: vec![],
+    })
+}
+

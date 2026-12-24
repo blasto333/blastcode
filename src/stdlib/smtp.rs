@@ -3,6 +3,7 @@ use super::{Function, Input, Module, OptionField, OptionKind};
 
 pub(super) static MODULE: Module = Module {
     name: "smtp",
+    uses_http: false,
     functions: &[
         Function {
             name: "send",

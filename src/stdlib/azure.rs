@@ -7,6 +7,7 @@ const STORAGE: &[&str] = &["blobGet", "blobPut", "blobDelete", "queueSend"];
 
 pub(super) static MODULE: Module = Module {
     name: "azure",
+    uses_http: false,
     functions: &[
         Function {
             name: "blobGet",

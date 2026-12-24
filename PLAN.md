@@ -31,6 +31,8 @@
 
 **[Rebuild and test from Spec](#rebuild-and-test-from-spec).** Start with one rule. Work toward rebuilding a whole app without its old code. Use independent tests to catch a rewrite that makes the same mistake. Require a separate review before changing a rule or shipping new code.
 
+**Web service modules.** The source preview adds REST modules for Apple, finance, support, shipping, media, maps and weather. Each call goes through `blasto:http`, so a native program and a Cloudflare Worker send the same request. Keys stay in environment variables. A base URL variable can point a module at a mock server. See [web service modules](docs/language/sdks.md). Next, add more operations only when a sample program needs them.
+
 **Language decision.** One Rust parser accepts one language in `.blasto` files. The earlier grammar is gone. There is no fallback parser, compatibility flag or optional TypeScript frontend. When adding a feature, start with how a TypeScript developer would write it. Keep Blasto’s precise integers, checked operations and explicit handling of missing values. The parser generates safe Rust and Rust builds native code or WebAssembly. Compiling a Blasto program requires no Node.js installation. We never execute model-generated JavaScript.
 
 [The syntax guide](docs/language/syntax.md) describes what the development compiler accepts. The rest of this plan includes proposals and performance targets. The compiler and examples in this checkout must be used together.

@@ -1,0 +1,55 @@
+#[derive(Default)]
+struct BlastoCloudinaryOptions {
+    token_env: Option<&'static str>,
+    base_url_env: Option<&'static str>,
+}
+
+fn blasto_cloudinary_upload(id: String, json: String, options: BlastoCloudinaryOptions) -> Result<String, String> {
+    blasto_sdkrest_json(&json)?;
+    let mut path = "/v1_1/{id}/image/upload".to_owned();
+    path = path.replace("{id}", &blasto_sdkrest_id(&id)?);
+    blasto_cloudinary_transport(BlastoSdkRestRequest {
+        method: "POST",
+        path,
+        body: json,
+        default_base: "https://api.cloudinary.com",
+        base_env: options.base_url_env.unwrap_or("CLOUDINARY_BASE_URL"),
+        auth: BlastoSdkRestAuth::Basic(options.token_env.unwrap_or("CLOUDINARY_BASIC")),
+        headers: Vec::new(),
+        headers_env: vec![],
+    })
+}
+
+fn blasto_cloudinary_get_resource(id: String, id2: String, options: BlastoCloudinaryOptions) -> Result<String, String> {
+    let mut path = "/v1_1/{id}/resources/image/upload/{id2}".to_owned();
+    path = path.replace("{id}", &blasto_sdkrest_id(&id)?);
+    path = path.replace("{id2}", &blasto_sdkrest_resource(&id2)?);
+    blasto_cloudinary_transport(BlastoSdkRestRequest {
+        method: "GET",
+        path,
+        body: String::new(),
+        default_base: "https://api.cloudinary.com",
+        base_env: options.base_url_env.unwrap_or("CLOUDINARY_BASE_URL"),
+        auth: BlastoSdkRestAuth::Basic(options.token_env.unwrap_or("CLOUDINARY_BASIC")),
+        headers: Vec::new(),
+        headers_env: vec![],
+    })
+}
+
+fn blasto_cloudinary_delete_resource(id: String, id2: String, json: String, options: BlastoCloudinaryOptions) -> Result<String, String> {
+    blasto_sdkrest_json(&json)?;
+    let mut path = "/v1_1/{id}/resources/image/upload/{id2}".to_owned();
+    path = path.replace("{id}", &blasto_sdkrest_id(&id)?);
+    path = path.replace("{id2}", &blasto_sdkrest_resource(&id2)?);
+    blasto_cloudinary_transport(BlastoSdkRestRequest {
+        method: "POST",
+        path,
+        body: json,
+        default_base: "https://api.cloudinary.com",
+        base_env: options.base_url_env.unwrap_or("CLOUDINARY_BASE_URL"),
+        auth: BlastoSdkRestAuth::Basic(options.token_env.unwrap_or("CLOUDINARY_BASIC")),
+        headers: Vec::new(),
+        headers_env: vec![],
+    })
+}
+
