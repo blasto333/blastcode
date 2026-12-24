@@ -4,6 +4,10 @@
 
 The source preview adds dedicated modules for PostgreSQL, MySQL, Kafka, RabbitMQ, SQS, Supabase, Firebase, Auth0, Clerk, S3, R2, Datadog, Sentry and PagerDuty. Native programs use sqlx, rskafka, lapin, the AWS SDK or reqwest. Workers use REST or an R2 binding, so those native crates stay out of the Worker build. [`blasto:mongodb`](docs/language/mongodb.md) now works in a Worker through `MONGODB_REST_URL`. [`blasto:redis`](docs/language/redis.md) was already complete and was left as it is. Keys and addresses come from environment variables. Local tests may use `http://127.0.0.1`. Nothing was published.
 
+## Generated language reference
+
+The source preview adds `blasto doc --stdlib`, `--cli`, `--errors` and `--reference`. Those dumps read the builtin table, the `blasto:*` registry, CLI help and JSON error codes. `python3 scripts/generate-docs.py` writes `docs/generated/` with Markdown, HTML, `llms.txt`, `llms-full.txt` and per-module JSON. CI rebuilds the bundle, runs [examples/docs](examples/docs/) and fails if the committed files drift. The website still publishes from `blastoinc/website`. A merge to `main` uploads the `blasto-docs` artifact and skips the website dispatch when `WEBSITE_DISPATCH_TOKEN` is unset. Nothing was published.
+
 ## Documentation links and Worker Rust checks
 
 The README now opens the [language guide](docs/language/) and the live [Blasto page](https://blasto.dev/blasto/) anchors. Broken `https://blasto.dev/docs/` links in the README and `docs/language/` now point at the matching local chapters. The [SDK guide](docs/language/sdk.md) still names the verified 0.5.0 artifact and does not invent a 0.6.0 download.
@@ -301,6 +305,10 @@ The browser and Worker tests require the native checker for all eight [draft web
 - Otherwise it runs `claude -p` or `codex exec` from an empty private folder, without API keys from the environment. Claude gets no built-in tools. Codex runs without its shell tool in a read-only sandbox.
 - [CLI tests](tests/spec_describe.rs) use fake programs on Linux and macOS. [Adapter tests](tests/model.mjs) use fake replies. They check what is sent, including which file wins when a spec has both endings and the request for formal Spanish. They cannot judge how well a real model writes. No real model was called.
 - Remaining work: try real models, check the Windows launchers and add the command to the separate website.
+
+## Ask a question from the specs
+
+[`blasto spec ask`](spec/README.md#ask-a-question-about-the-specs) is a source preview. It reads the same `.blastospec` and `.json` files as describe, then answers from matching items without a model, network or key. `--json` prints the matches and any count. `--language es` writes Spanish with formal usted. The switchable `spec_ask_check` in [BlastoSpec enforcement](docs/blastospec-enforcement.md) reports a spec that does not describe this command.
 
 ## Check that two apps agree
 

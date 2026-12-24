@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>blasto:crypto</title>
+  <style>
+    body { font-family: sans-serif; line-height: 1.5; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; color: #1b1b1b; }
+    code, pre { font-family: ui-monospace, monospace; }
+    pre { background: #f4f4f4; padding: 0.75rem; overflow: auto; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #ccc; padding: 0.35rem 0.5rem; text-align: left; vertical-align: top; }
+    nav a { margin-right: 0.75rem; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html">Docs</a>
+    <a href="stdlib.html">Library</a>
+    <a href="builtins.html">Builtins</a>
+    <a href="cli.html">CLI</a>
+    <a href="errors.html">Errors</a>
+    <a href="examples.html">Examples</a>
+    <a href="../llms.txt">llms.txt</a>
+  </nav>
+  <h1>blasto:crypto</h1><p>Hash, lock, sign and encode text, and make random values.</p><table><thead><tr><th>Function</th><th>What it does</th></tr></thead><tbody><tr><td><code>sha256(text: string): string</code></td><td>Return a SHA-256 fingerprint as 64 lowercase hex digits.</td></tr><tr><td><code>sha512(text: string): string</code></td><td>Return a SHA-512 fingerprint as 128 lowercase hex digits.</td></tr><tr><td><code>hmacSha256(text: string): string</code></td><td>Return an HMAC-SHA256 code as 64 lowercase hex digits.</td></tr><tr><td><code>verifyHmacSha256(text: string, macHex: string): boolean</code></td><td>Return true if the HMAC matches and false if not.</td></tr><tr><td><code>encrypt(plaintext: string): string</code></td><td>Lock text with AES-GCM and return base64.</td></tr><tr><td><code>decrypt(encrypted: string): string</code></td><td>Open text locked by encrypt. Fail if the text or key is wrong.</td></tr><tr><td><code>hashPassword(password: string): string</code></td><td>Return an Argon2id password hash. Native programs and servers only.</td></tr><tr><td><code>verifyPassword(password: string, hash: string): boolean</code></td><td>Return true if the password matches the saved hash. Native programs and servers only.</td></tr><tr><td><code>randomBytes(count: u32): string</code></td><td>Return random bytes as lowercase hex, two digits for each byte.</td></tr><tr><td><code>randomUuid(): string</code></td><td>Return a random version 4 ID.</td></tr><tr><td><code>base64Encode(text: string): string</code></td><td>Encode text as base64.</td></tr><tr><td><code>base64Decode(encoded: string): string</code></td><td>Decode base64 text.</td></tr><tr><td><code>base64UrlEncode(text: string): string</code></td><td>Encode text as web-safe base64.</td></tr><tr><td><code>base64UrlDecode(encoded: string): string</code></td><td>Decode web-safe base64 text.</td></tr><tr><td><code>hexEncode(text: string): string</code></td><td>Encode text as lowercase hex.</td></tr><tr><td><code>hexDecode(encoded: string): string</code></td><td>Decode hex text.</td></tr></tbody></table>
+</body>
+</html>

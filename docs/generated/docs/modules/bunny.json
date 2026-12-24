@@ -1,0 +1,112 @@
+{
+  "functions": [
+    {
+      "description": "Read a text file from Bunny Storage. Fail if there is none.",
+      "example": "getFile(\"menu.txt\")",
+      "inputs": [
+        "path: string"
+      ],
+      "name": "getFile",
+      "result": "string",
+      "signature": "getFile(path: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Save a text file. Replace an older file and create missing folders.",
+      "example": "putFile(\"menu.txt\", \"Tea\")",
+      "inputs": [
+        "path: string",
+        "body: string"
+      ],
+      "name": "putFile",
+      "result": "string",
+      "signature": "putFile(path: string, body: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Delete a file. If the path is a folder, delete everything in it.",
+      "example": "deleteFile(\"menu.txt\")",
+      "inputs": [
+        "path: string"
+      ],
+      "name": "deleteFile",
+      "result": "string",
+      "signature": "deleteFile(path: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "List a folder as JSON with the name and type of each entry.",
+      "example": "listFiles(\"/\")",
+      "inputs": [
+        "folderPath: string"
+      ],
+      "name": "listFiles",
+      "result": "string",
+      "signature": "listFiles(folderPath: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Drop saved copies of one web address from the CDN.",
+      "example": "purgeCache(\"https://example.com/menu.txt\")",
+      "inputs": [
+        "url: string"
+      ],
+      "name": "purgeCache",
+      "result": "string",
+      "signature": "purgeCache(url: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/bunny.md",
+  "name": "blasto:bunny",
+  "options": [
+    {
+      "description": "The variable with the Bunny Storage password.",
+      "name": "accessKeyEnv"
+    },
+    {
+      "description": "The variable with the bunny.net API key.",
+      "name": "apiKeyEnv"
+    },
+    {
+      "description": "The variable with the storage zone name.",
+      "name": "zoneEnv"
+    },
+    {
+      "description": "The variable with the storage region.",
+      "name": "regionEnv"
+    }
+  ],
+  "summary": "Save text files in Bunny Storage and clear the delivery cache.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

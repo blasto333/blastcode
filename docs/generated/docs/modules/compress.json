@@ -1,0 +1,46 @@
+{
+  "functions": [
+    {
+      "description": "Pack text with gzip and return base64.",
+      "example": "gzip(\"Mint tea\")",
+      "inputs": [
+        "text: string"
+      ],
+      "name": "gzip",
+      "result": "string",
+      "signature": "gzip(text: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Unpack gzip data from base64.",
+      "example": "gunzip(gzip(\"Mint tea\"))",
+      "inputs": [
+        "base64Data: string"
+      ],
+      "name": "gunzip",
+      "result": "string",
+      "signature": "gunzip(base64Data: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/core-modules.md",
+  "name": "blasto:compress",
+  "options": [],
+  "summary": "Make long text smaller with gzip.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

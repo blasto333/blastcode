@@ -1,0 +1,76 @@
+{
+  "functions": [
+    {
+      "description": "Read the JSON saved at a path.",
+      "example": "get(\"menus/today\")",
+      "inputs": [
+        "path: string"
+      ],
+      "name": "get",
+      "result": "string",
+      "signature": "get(path: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Save JSON at a path. Replace any older value.",
+      "example": "set(\"menus/today\", \"{\\\"item\\\":\\\"Tea\\\"}\")",
+      "inputs": [
+        "path: string",
+        "document: string"
+      ],
+      "name": "set",
+      "result": "string",
+      "signature": "set(path: string, document: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Delete the value at a path.",
+      "example": "remove(\"menus/today\")",
+      "inputs": [
+        "path: string"
+      ],
+      "name": "remove",
+      "result": "string",
+      "signature": "remove(path: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/firebase.md",
+  "name": "blasto:firebase",
+  "options": [
+    {
+      "description": "The variable with the Firebase database address.",
+      "name": "endpointEnv"
+    },
+    {
+      "description": "The variable with the Firebase access token.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with the Firebase project ID.",
+      "name": "extraEnv"
+    }
+  ],
+  "summary": "Read and change documents through the Firebase REST API.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

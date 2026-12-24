@@ -1,0 +1,113 @@
+{
+  "functions": [
+    {
+      "description": "Save a shared value. Replace an older value. Return OK.",
+      "example": "set(\"drink\", \"Mint tea\")",
+      "inputs": [
+        "name: string",
+        "value: string"
+      ],
+      "name": "set",
+      "result": "string",
+      "signature": "set(name: string, value: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "description": "Read a shared value. Fail if there is none.",
+      "example": "get(\"drink\")",
+      "inputs": [
+        "name: string"
+      ],
+      "name": "get",
+      "result": "string",
+      "signature": "get(name: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "description": "Return true if a shared value has this name.",
+      "example": "has(\"drink\")",
+      "inputs": [
+        "name: string"
+      ],
+      "name": "has",
+      "result": "boolean",
+      "signature": "has(name: string): boolean",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "description": "Remove a shared value. Succeed even if it was already gone.",
+      "example": "remove(\"drink\")",
+      "inputs": [
+        "name: string"
+      ],
+      "name": "remove",
+      "result": "string",
+      "signature": "remove(name: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "description": "Add an i64 amount to a stored number and return the new total.",
+      "example": "add(\"visits\", \"1\")",
+      "inputs": [
+        "name: string",
+        "amount: string"
+      ],
+      "name": "add",
+      "result": "string",
+      "signature": "add(name: string, amount: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "description": "Replace a shared value and return the previous text, or empty text.",
+      "example": "swap(\"drink\", \"Chai\")",
+      "inputs": [
+        "name: string",
+        "value: string"
+      ],
+      "name": "swap",
+      "result": "string",
+      "signature": "swap(name: string, value: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    }
+  ],
+  "guide": "docs/language/core-modules.md",
+  "name": "blasto:sync",
+  "options": [],
+  "summary": "Keep values that every part of a running program can share.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": false
+  }
+}

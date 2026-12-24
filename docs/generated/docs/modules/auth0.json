@@ -1,0 +1,75 @@
+{
+  "functions": [
+    {
+      "description": "Read one user by ID.",
+      "example": "getUser(\"auth0|1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getUser",
+      "result": "string",
+      "signature": "getUser(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Create a user from JSON.",
+      "example": "createUser(\"{\\\"email\\\":\\\"sam@example.com\\\"}\")",
+      "inputs": [
+        "body: string"
+      ],
+      "name": "createUser",
+      "result": "string",
+      "signature": "createUser(body: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "List users with a query string.",
+      "example": "listUsers(\"q=email:sam@example.com\")",
+      "inputs": [
+        "query: string"
+      ],
+      "name": "listUsers",
+      "result": "string",
+      "signature": "listUsers(query: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/auth0.md",
+  "name": "blasto:auth0",
+  "options": [
+    {
+      "description": "The variable with the Auth0 domain.",
+      "name": "endpointEnv"
+    },
+    {
+      "description": "The variable with the Auth0 management token.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with the Auth0 API audience.",
+      "name": "extraEnv"
+    }
+  ],
+  "summary": "Look up and create users through the Auth0 API.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

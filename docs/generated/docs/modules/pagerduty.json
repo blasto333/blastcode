@@ -1,0 +1,75 @@
+{
+  "functions": [
+    {
+      "description": "Open an alert with a short summary.",
+      "example": "trigger(\"oven down\")",
+      "inputs": [
+        "summary: string"
+      ],
+      "name": "trigger",
+      "result": "string",
+      "signature": "trigger(summary: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Resolve an alert with its dedup key.",
+      "example": "resolve(\"oven-1\")",
+      "inputs": [
+        "dedupKey: string"
+      ],
+      "name": "resolve",
+      "result": "string",
+      "signature": "resolve(dedupKey: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Acknowledge an alert with its dedup key.",
+      "example": "acknowledge(\"oven-1\")",
+      "inputs": [
+        "dedupKey: string"
+      ],
+      "name": "acknowledge",
+      "result": "string",
+      "signature": "acknowledge(dedupKey: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/pagerduty.md",
+  "name": "blasto:pagerduty",
+  "options": [
+    {
+      "description": "The variable with the PagerDuty API address.",
+      "name": "endpointEnv"
+    },
+    {
+      "description": "The variable with the PagerDuty API token.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with the PagerDuty routing key.",
+      "name": "extraEnv"
+    }
+  ],
+  "summary": "Open, acknowledge and resolve PagerDuty alerts.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

@@ -10,7 +10,7 @@ import re
 import sys
 from pathlib import Path
 
-CHECKS = ["coverage_check", "require_spec", "cross_repo", "scheduled_review", "pr_reminder"]
+CHECKS = ["coverage_check", "require_spec", "cross_repo", "scheduled_review", "pr_reminder", "spec_ask_check"]
 LEVELS = ["off", "warn", "required"]
 SETTINGS_FILE = "blastospec.enforcement.json"
 SKIP_DIRS = {".git", "node_modules", "vendor", "target", "build", "dist", "out", "coverage", ".dart_tool", ".build", "Pods", "spec", "docs", "test", "tests", "__pycache__", ".wrangler", "examples", "verification", ".github", "benchmarks"}
@@ -133,6 +133,23 @@ def cli_commands(root):
     return commands
 
 
+def spec_ask_in_code(root):
+    return "blasto spec ask" in cli_commands(root)
+
+
+def spec_ask_gaps(text):
+    lower = text.lower()
+    gaps = []
+    if "blasto spec ask" not in lower:
+        gaps.append("CLI command 'blasto spec ask' is not described in the BlastoSpec.")
+        return gaps
+    if "question" not in lower:
+        gaps.append("The BlastoSpec mentions blasto spec ask but does not say that it answers a question.")
+    if "offline" not in lower and "never calls a model" not in lower:
+        gaps.append("The BlastoSpec mentions blasto spec ask but does not say that it works offline.")
+    return gaps
+
+
 def screens(root):
     found = {}
     lib = root / "lib"
@@ -241,6 +258,12 @@ def run(root, repos_dir):
             findings["pr_reminder"].append("No pull request template asks whether the BlastoSpec was updated.")
         elif not re.search("blastospec", hit, re.I):
             findings["pr_reminder"].append("The pull request template does not ask whether the BlastoSpec was updated.")
+
+    if level["spec_ask_check"] != "off" and spec_ask_in_code(root):
+        if not specs:
+            findings["spec_ask_check"].append("blasto spec ask is in the code but no BlastoSpec describes it.")
+        else:
+            findings["spec_ask_check"] += spec_ask_gaps(text)
     return level, findings, notes
 
 
@@ -266,9 +289,14 @@ def main():
     if report:
         Path(report).write_text("# BlastoSpec drift report\n\n\x60\x60\x60\n" + output + "\n\x60\x60\x60\n", encoding="utf-8")
     if os.environ.get("GITHUB_ACTIONS"):
+        # Keep --json stdout as one JSON object. GitHub still reads annotations from stderr.
+        annotate = sys.stderr if "--json" in sys.argv else sys.stdout
         for key in CHECKS:
             for item in findings[key]:
-                print(f"::{'error' if level[key] == 'required' else 'warning'} title=BlastoSpec {key}::{item}")
+                print(
+                    f"::{'error' if level[key] == 'required' else 'warning'} title=BlastoSpec {key}::{item}",
+                    file=annotate,
+                )
     return 1 if fail else 0
 
 

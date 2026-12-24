@@ -1,0 +1,661 @@
+{
+  "ok": true,
+  "schema": "blasto.builtins.v1",
+  "functions": [
+    {
+      "description": "Make bytes from a list of u8 numbers.",
+      "example": "Bytes.from([72, 105]).length",
+      "inputs": [
+        "u8[]"
+      ],
+      "name": "Bytes.from",
+      "result": "bytes"
+    },
+    {
+      "description": "Read standard base64. Handle invalid text with ?? or an if binding.",
+      "example": "Bytes.fromBase64(\"SGk=\").length",
+      "inputs": [
+        "string"
+      ],
+      "name": "Bytes.fromBase64",
+      "result": "bytes"
+    },
+    {
+      "description": "Read base64url without padding. Handle invalid text with ?? or an if binding.",
+      "example": "Bytes.fromBase64Url(\"SGk\").length",
+      "inputs": [
+        "string"
+      ],
+      "name": "Bytes.fromBase64Url",
+      "result": "bytes"
+    },
+    {
+      "description": "Read hex text. Handle invalid text with ?? or an if binding.",
+      "example": "Bytes.fromHex(\"4869\").length",
+      "inputs": [
+        "string"
+      ],
+      "name": "Bytes.fromHex",
+      "result": "bytes"
+    },
+    {
+      "description": "Get the UTF-8 bytes of text.",
+      "example": "Bytes.fromString(\"Café\").length",
+      "inputs": [
+        "string"
+      ],
+      "name": "Bytes.fromString",
+      "result": "bytes"
+    },
+    {
+      "description": "Write bytes as standard base64 with padding.",
+      "example": "Bytes.toBase64(Bytes.fromString(\"Hi\"))",
+      "inputs": [
+        "bytes"
+      ],
+      "name": "Bytes.toBase64",
+      "result": "string"
+    },
+    {
+      "description": "Write bytes as base64url without padding, safe in links.",
+      "example": "Bytes.toBase64Url(Bytes.fromString(\"Hi\"))",
+      "inputs": [
+        "bytes"
+      ],
+      "name": "Bytes.toBase64Url",
+      "result": "string"
+    },
+    {
+      "description": "Write bytes as lowercase hex.",
+      "example": "Bytes.toHex(Bytes.fromString(\"Hi\"))",
+      "inputs": [
+        "bytes"
+      ],
+      "name": "Bytes.toHex",
+      "result": "string"
+    },
+    {
+      "description": "Read bytes as UTF-8 text. Handle bytes that are not text with ?? or an if binding.",
+      "example": "Bytes.toString(Bytes.fromString(\"Tea\")) ?? \"Not text\"",
+      "inputs": [
+        "bytes"
+      ],
+      "name": "Bytes.toString",
+      "result": "string"
+    },
+    {
+      "description": "Read one object with a declared interface or a typed array of up to 1,024 items. In a guarded read, else (const tooBig) gives true for a size limit and false for invalid data.",
+      "example": "const prices: u32[] = JSON.parse(\"[4,3,2]\");",
+      "inputs": [
+        "string"
+      ],
+      "name": "JSON.parse",
+      "result": "interface | T[]"
+    },
+    {
+      "description": "Encode an integer, boolean, string, record or list as JSON.",
+      "example": "JSON.stringify([4, 3, 2])",
+      "inputs": [
+        "value"
+      ],
+      "name": "JSON.stringify",
+      "result": "string"
+    },
+    {
+      "description": "Remove one entry. The result says whether it was there.",
+      "example": "const counts = new Map<string, u32>(); counts.delete(\"Tea\");",
+      "inputs": [
+        "Map<K, V>",
+        "K"
+      ],
+      "name": "Map.delete",
+      "result": "boolean"
+    },
+    {
+      "description": "Read the value for a key. Handle a missing key with ?? or an if binding with else.",
+      "example": "new Map<string, u32>().get(\"Tea\") ?? 0",
+      "inputs": [
+        "Map<K, V>",
+        "K"
+      ],
+      "name": "Map.get",
+      "result": "V"
+    },
+    {
+      "description": "Check for a key.",
+      "example": "new Map<string, u32>().has(\"Tea\")",
+      "inputs": [
+        "Map<K, V>",
+        "K"
+      ],
+      "name": "Map.has",
+      "result": "boolean"
+    },
+    {
+      "description": "Copy the keys into an array in sorted order.",
+      "example": "new Map<string, u32>().keys().join(\", \")",
+      "inputs": [
+        "Map<K, V>"
+      ],
+      "name": "Map.keys",
+      "result": "K[]"
+    },
+    {
+      "description": "Add an entry or replace the value of a key.",
+      "example": "const counts = new Map<string, u32>(); counts.set(\"Tea\", 2);",
+      "inputs": [
+        "Map<K, V>",
+        "K",
+        "V"
+      ],
+      "name": "Map.set",
+      "result": "void"
+    },
+    {
+      "description": "Count the entries. `.length` gives the same number.",
+      "example": "new Map<string, u32>().size",
+      "inputs": [
+        "Map<K, V>"
+      ],
+      "name": "Map.size",
+      "result": "u32"
+    },
+    {
+      "description": "Copy the values into an array, sorted by key.",
+      "example": "JSON.stringify(new Map<string, u32>().values())",
+      "inputs": [
+        "Map<K, V>"
+      ],
+      "name": "Map.values",
+      "result": "V[]"
+    },
+    {
+      "description": "Return the absolute value. The smallest i64 causes overflow.",
+      "example": "Math.abs(-3)",
+      "inputs": [
+        "i64"
+      ],
+      "name": "Math.abs",
+      "result": "i64"
+    },
+    {
+      "description": "Round a float up to a whole number.",
+      "example": "Math.ceil(2.25)",
+      "inputs": [
+        "float"
+      ],
+      "name": "Math.ceil",
+      "result": "float"
+    },
+    {
+      "description": "Keep a number between two limits. The lower limit must come first.",
+      "example": "Math.clamp(12, 0, 10)",
+      "inputs": [
+        "i64",
+        "i64",
+        "i64"
+      ],
+      "name": "Math.clamp",
+      "result": "i64"
+    },
+    {
+      "description": "Round a float down to a whole number.",
+      "example": "Math.floor(2.75)",
+      "inputs": [
+        "float"
+      ],
+      "name": "Math.floor",
+      "result": "float"
+    },
+    {
+      "description": "Return the larger number.",
+      "example": "Math.max(4, 7)",
+      "inputs": [
+        "i64",
+        "i64"
+      ],
+      "name": "Math.max",
+      "result": "i64"
+    },
+    {
+      "description": "Return the smaller number.",
+      "example": "Math.min(4, 7)",
+      "inputs": [
+        "i64",
+        "i64"
+      ],
+      "name": "Math.min",
+      "result": "i64"
+    },
+    {
+      "description": "Round a float to the nearest whole number. Halves move away from zero.",
+      "example": "Math.round(2.5)",
+      "inputs": [
+        "float"
+      ],
+      "name": "Math.round",
+      "result": "float"
+    },
+    {
+      "description": "Return the square root of a float. A negative number stops the program.",
+      "example": "Math.sqrt(6.25)",
+      "inputs": [
+        "float"
+      ],
+      "name": "Math.sqrt",
+      "result": "float"
+    },
+    {
+      "description": "Drop the fraction of a float.",
+      "example": "Math.trunc(-2.75)",
+      "inputs": [
+        "float"
+      ],
+      "name": "Math.trunc",
+      "result": "float"
+    },
+    {
+      "description": "Add a value. A value already there changes nothing.",
+      "example": "const seen = new Set<string>(); seen.add(\"Tea\");",
+      "inputs": [
+        "Set<T>",
+        "T"
+      ],
+      "name": "Set.add",
+      "result": "void"
+    },
+    {
+      "description": "Remove a value. The result says whether it was there.",
+      "example": "const seen = new Set([\"Tea\", \"Milk\"]); seen.delete(\"Tea\");",
+      "inputs": [
+        "Set<T>",
+        "T"
+      ],
+      "name": "Set.delete",
+      "result": "boolean"
+    },
+    {
+      "description": "Check for a value.",
+      "example": "new Set([\"Tea\", \"Milk\"]).has(\"Tea\")",
+      "inputs": [
+        "Set<T>",
+        "T"
+      ],
+      "name": "Set.has",
+      "result": "boolean"
+    },
+    {
+      "description": "Count the values. `.length` gives the same number.",
+      "example": "new Set([\"Tea\", \"Milk\"]).size",
+      "inputs": [
+        "Set<T>"
+      ],
+      "name": "Set.size",
+      "result": "u32"
+    },
+    {
+      "description": "Copy the values into an array in sorted order.",
+      "example": "new Set([\"Tea\", \"Milk\"]).values().join(\", \")",
+      "inputs": [
+        "Set<T>"
+      ],
+      "name": "Set.values",
+      "result": "T[]"
+    },
+    {
+      "description": "Read one item. Count from zero or use -1 for the last item. Handle a missing position with ?? or an if binding with else.",
+      "example": "[\"Milk\", \"Tea\"].at(-1) ?? \"Empty\"",
+      "inputs": [
+        "T[]",
+        "i64"
+      ],
+      "name": "array.at",
+      "result": "T"
+    },
+    {
+      "description": "Use an arrow or a named helper taking one item. Stop at the first item that fails the check. An empty array gives true.",
+      "example": "[1, 2, 3].every(n => n > 1)",
+      "inputs": [
+        "T[]",
+        "(item: T) => boolean"
+      ],
+      "name": "array.every",
+      "result": "boolean"
+    },
+    {
+      "description": "Use an arrow or a named helper taking one item. Keep only the items that pass the callback.",
+      "example": "JSON.stringify([1, 2, 3].filter(n => n > 1))",
+      "inputs": [
+        "T[]",
+        "(item: T) => boolean"
+      ],
+      "name": "array.filter",
+      "result": "T[]"
+    },
+    {
+      "description": "Use an arrow or a named helper taking one item. Get the first match. Handle a missing match with ?? or if (const item = items.find(...)).",
+      "example": "[1, 2, 3].find(n => n > 1) ?? 0",
+      "inputs": [
+        "T[]",
+        "(item: T) => boolean"
+      ],
+      "name": "array.find",
+      "result": "T"
+    },
+    {
+      "description": "Use an arrow or a named helper taking one item. Search from the end and stop at the first match. Handle a miss with ?? or an if binding with else.",
+      "example": "[4, 0, 6].findLast(price => price <= 5) ?? 5",
+      "inputs": [
+        "T[]",
+        "(item: T) => boolean"
+      ],
+      "name": "array.findLast",
+      "result": "T"
+    },
+    {
+      "description": "Check for an item of the same type in an array.",
+      "example": "[1, 2, 3].includes(2)",
+      "inputs": [
+        "T[]",
+        "T"
+      ],
+      "name": "array.includes",
+      "result": "boolean"
+    },
+    {
+      "description": "Join strings with a separator. Omit the separator for a comma.",
+      "example": "[\"Tea\", \" time\"].join(\"\")",
+      "inputs": [
+        "string[]",
+        "string"
+      ],
+      "name": "array.join",
+      "result": "string"
+    },
+    {
+      "description": "Count the items in an array.",
+      "example": "[4, 3, 2].length",
+      "inputs": [
+        "T[]"
+      ],
+      "name": "array.length",
+      "result": "u32"
+    },
+    {
+      "description": "Use an arrow or a named helper taking one item. Build an array by applying the callback to each item.",
+      "example": "JSON.stringify([1, 2, 3].map(n => n * 2))",
+      "inputs": [
+        "T[]",
+        "(item: T) => U"
+      ],
+      "name": "array.map",
+      "result": "U[]"
+    },
+    {
+      "description": "Native host CLI only. Map independent items with 2 to 8 workers in input order. Use .map() for portable code.",
+      "example": "JSON.stringify([1, 2, 3].parallelMap(n => n * 2, 2))",
+      "inputs": [
+        "T[]",
+        "(item: T) => U",
+        "2..8"
+      ],
+      "name": "array.parallelMap",
+      "result": "U[]"
+    },
+    {
+      "description": "Use an arrow or a named helper taking the total and item. Combine items from left to right, starting with an explicit initial value.",
+      "example": "[1, 2, 3].reduce((total, n) => total + n, 0)",
+      "inputs": [
+        "T[]",
+        "(total: U, item: T) => U",
+        "U"
+      ],
+      "name": "array.reduce",
+      "result": "U"
+    },
+    {
+      "description": "Copy items from start up to, but excluding, end. Positions past the list stop at its length.",
+      "example": "[\"Milk\", \"Bread\", \"Tea\"].slice(0, 2).join(\", \")",
+      "inputs": [
+        "T[]",
+        "u32",
+        "u32"
+      ],
+      "name": "array.slice",
+      "result": "T[]"
+    },
+    {
+      "description": "Use an arrow or a named helper taking one item. Stop at the first match. An empty array gives false.",
+      "example": "[1, 2, 3].some(n => n > 1)",
+      "inputs": [
+        "T[]",
+        "(item: T) => boolean"
+      ],
+      "name": "array.some",
+      "result": "boolean"
+    },
+    {
+      "description": "Count the bytes.",
+      "example": "Bytes.fromString(\"Tea\").length",
+      "inputs": [
+        "bytes"
+      ],
+      "name": "bytes.length",
+      "result": "u32"
+    },
+    {
+      "description": "Copy bytes from start up to, but excluding, end.",
+      "example": "Bytes.toHex(Bytes.fromString(\"Tea\").slice(0, 2))",
+      "inputs": [
+        "bytes",
+        "u32",
+        "u32"
+      ],
+      "name": "bytes.slice",
+      "result": "bytes"
+    },
+    {
+      "description": "Convert to a float without rounding. Text needs a plain decimal number. Handle a failure with ?? or an if binding.",
+      "example": "float(\"2.5\") ?? 0.0",
+      "inputs": [
+        "number | boolean | string"
+      ],
+      "name": "float",
+      "result": "float"
+    },
+    {
+      "description": "Escape special characters for HTML text.",
+      "example": "html.escape(\"Tea & milk\")",
+      "inputs": [
+        "string"
+      ],
+      "name": "html.escape",
+      "result": "string"
+    },
+    {
+      "description": "Build HTML from a string literal. Insert plain text with {{ name }}.",
+      "example": "html.template(\"<p>Tea</p>\")",
+      "inputs": [
+        "string"
+      ],
+      "name": "html.template",
+      "result": "string"
+    },
+    {
+      "description": "Write an integer in decimal, a boolean as true or false, or keep a string unchanged.",
+      "example": "(42).toString()",
+      "inputs": [
+        "integer | boolean | string"
+      ],
+      "name": "scalar.toString",
+      "result": "string"
+    },
+    {
+      "description": "Count UTF-8 bytes.",
+      "example": "\"Café\".bytes()",
+      "inputs": [
+        "string"
+      ],
+      "name": "string.bytes",
+      "result": "i64"
+    },
+    {
+      "description": "Read one Unicode scalar at a zero-based index. Choose a fallback with ?? or stop on a missing position.",
+      "example": "\"Café\".charAt(3) ?? \"?\"",
+      "inputs": [
+        "string",
+        "u32"
+      ],
+      "name": "string.charAt",
+      "result": "string"
+    },
+    {
+      "description": "Count Unicode scalar values.",
+      "example": "\"Café\".chars()",
+      "inputs": [
+        "string"
+      ],
+      "name": "string.chars",
+      "result": "i64"
+    },
+    {
+      "description": "Check the end of the text.",
+      "example": "\"Iced tea\".endsWith(\"tea\")",
+      "inputs": [
+        "string",
+        "string"
+      ],
+      "name": "string.endsWith",
+      "result": "boolean"
+    },
+    {
+      "description": "Check for an exact match anywhere in the text.",
+      "example": "\"Iced tea\".includes(\"tea\")",
+      "inputs": [
+        "string",
+        "string"
+      ],
+      "name": "string.includes",
+      "result": "boolean"
+    },
+    {
+      "description": "Count Unicode scalar values, including each emoji once per scalar.",
+      "example": "\"Café\".length",
+      "inputs": [
+        "string"
+      ],
+      "name": "string.length",
+      "result": "u32"
+    },
+    {
+      "description": "Repeat text a nonnegative number of times.",
+      "example": "\"Hi\".repeat(2)",
+      "inputs": [
+        "string",
+        "i64"
+      ],
+      "name": "string.repeat",
+      "result": "string"
+    },
+    {
+      "description": "Replace each non-overlapping match. An empty search leaves the text unchanged.",
+      "example": "\"Tea\".replaceAll(\"Tea\", \"Coffee\")",
+      "inputs": [
+        "string",
+        "string",
+        "string"
+      ],
+      "name": "string.replaceAll",
+      "result": "string"
+    },
+    {
+      "description": "Read from start up to, but excluding, end. Negative offsets count from the end.",
+      "example": "\"Café\".slice(2, 4)",
+      "inputs": [
+        "string",
+        "i64",
+        "i64"
+      ],
+      "name": "string.slice",
+      "result": "string"
+    },
+    {
+      "description": "Split on a nonempty separator into up to 1,024 strings, including empty parts.",
+      "example": "const items: string[] = \"Tea,Milk\".split(\",\");",
+      "inputs": [
+        "string",
+        "string"
+      ],
+      "name": "string.split",
+      "result": "string[]"
+    },
+    {
+      "description": "Check the beginning of the text.",
+      "example": "\"Iced tea\".startsWith(\"Iced\")",
+      "inputs": [
+        "string",
+        "string"
+      ],
+      "name": "string.startsWith",
+      "result": "boolean"
+    },
+    {
+      "description": "Remove one exact match from the start. Otherwise return the original text.",
+      "example": "\"Iced tea\".stripPrefix(\"Iced \")",
+      "inputs": [
+        "string",
+        "string"
+      ],
+      "name": "string.stripPrefix",
+      "result": "string"
+    },
+    {
+      "description": "Remove one exact match from the end. Otherwise return the original text.",
+      "example": "\"Iced tea\".stripSuffix(\" tea\")",
+      "inputs": [
+        "string",
+        "string"
+      ],
+      "name": "string.stripSuffix",
+      "result": "string"
+    },
+    {
+      "description": "Read up to count characters from a zero-based start. Both numbers must be nonnegative.",
+      "example": "\"Café\".substr(2, 2)",
+      "inputs": [
+        "string",
+        "i64",
+        "i64"
+      ],
+      "name": "string.substr",
+      "result": "string"
+    },
+    {
+      "description": "Change ASCII letters to lowercase.",
+      "example": "\"TEA\".toLowerCase()",
+      "inputs": [
+        "string"
+      ],
+      "name": "string.toLowerCase",
+      "result": "string"
+    },
+    {
+      "description": "Change ASCII letters to uppercase.",
+      "example": "\"tea\".toUpperCase()",
+      "inputs": [
+        "string"
+      ],
+      "name": "string.toUpperCase",
+      "result": "string"
+    },
+    {
+      "description": "Remove spaces, tabs, line breaks, vertical tabs and NUL from both ends.",
+      "example": "\"  Tea  \".trim()",
+      "inputs": [
+        "string"
+      ],
+      "name": "string.trim",
+      "result": "string"
+    }
+  ]
+}

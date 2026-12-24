@@ -1,0 +1,108 @@
+{
+  "functions": [
+    {
+      "description": "Read a text blob. Fail if there is none.",
+      "example": "blobGet(\"cafe\", \"menu.txt\")",
+      "inputs": [
+        "container: string",
+        "blob: string"
+      ],
+      "name": "blobGet",
+      "result": "string",
+      "signature": "blobGet(container: string, blob: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "description": "Save a text blob. Replace an older file with the same name.",
+      "example": "blobPut(\"cafe\", \"menu.txt\", \"Tea\")",
+      "inputs": [
+        "container: string",
+        "blob: string",
+        "body: string"
+      ],
+      "name": "blobPut",
+      "result": "string",
+      "signature": "blobPut(container: string, blob: string, body: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "description": "Delete a blob. Fail if there is none.",
+      "example": "blobDelete(\"cafe\", \"menu.txt\")",
+      "inputs": [
+        "container: string",
+        "blob: string"
+      ],
+      "name": "blobDelete",
+      "result": "string",
+      "signature": "blobDelete(container: string, blob: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "description": "Send a queue message and return its ID.",
+      "example": "queueSend(\"orders\", \"Tea\")",
+      "inputs": [
+        "queue: string",
+        "message: string"
+      ],
+      "name": "queueSend",
+      "result": "string",
+      "signature": "queueSend(queue: string, message: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "description": "Read the current value of a Key Vault secret.",
+      "example": "getSecret(\"menu-token\")",
+      "inputs": [
+        "secretName: string"
+      ],
+      "name": "getSecret",
+      "result": "string",
+      "signature": "getSecret(secretName: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    }
+  ],
+  "guide": "docs/language/azure.md",
+  "name": "blasto:azure",
+  "options": [
+    {
+      "description": "The variable with the storage account name.",
+      "name": "accountEnv"
+    },
+    {
+      "description": "The variable with the Key Vault address.",
+      "name": "vaultUrlEnv"
+    }
+  ],
+  "summary": "Save files, send messages and read secrets on Azure.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": false
+  }
+}

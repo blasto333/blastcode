@@ -1,0 +1,66 @@
+{
+  "functions": [
+    {
+      "description": "Return true if any part of the text matches the pattern.",
+      "example": "isMatch(\"[0-9]+\", \"Table 12\")",
+      "inputs": [
+        "pattern: string",
+        "text: string"
+      ],
+      "name": "isMatch",
+      "result": "boolean",
+      "signature": "isMatch(pattern: string, text: string): boolean",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Return the first match. Fail if there is none.",
+      "example": "find(\"[0-9]+\", \"Table 12\")",
+      "inputs": [
+        "pattern: string",
+        "text: string"
+      ],
+      "name": "find",
+      "result": "string",
+      "signature": "find(pattern: string, text: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Replace every match. $1 to $9 stand for groups.",
+      "example": "replaceAll(\"Table ([0-9]+)\", \"Table 12\", \"Seat $1\")",
+      "inputs": [
+        "pattern: string",
+        "text: string",
+        "replacement: string"
+      ],
+      "name": "replaceAll",
+      "result": "string",
+      "signature": "replaceAll(pattern: string, text: string, replacement: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/core-modules.md",
+  "name": "blasto:regex",
+  "options": [],
+  "summary": "Find and replace text with a pattern.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

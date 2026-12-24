@@ -3,5 +3,6 @@
   "require_spec": "warn",
   "cross_repo": "warn",
   "scheduled_review": "warn",
-  "pr_reminder": "warn"
+  "pr_reminder": "warn",
+  "spec_ask_check": "warn"
 }

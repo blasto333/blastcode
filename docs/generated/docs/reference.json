@@ -1,0 +1,4565 @@
+{
+  "builtins": [
+    {
+      "description": "Make bytes from a list of u8 numbers.",
+      "example": "Bytes.from([72, 105]).length",
+      "inputs": [
+        "u8[]"
+      ],
+      "name": "Bytes.from",
+      "result": "bytes"
+    },
+    {
+      "description": "Read standard base64. Handle invalid text with ?? or an if binding.",
+      "example": "Bytes.fromBase64(\"SGk=\").length",
+      "inputs": [
+        "string"
+      ],
+      "name": "Bytes.fromBase64",
+      "result": "bytes"
+    },
+    {
+      "description": "Read base64url without padding. Handle invalid text with ?? or an if binding.",
+      "example": "Bytes.fromBase64Url(\"SGk\").length",
+      "inputs": [
+        "string"
+      ],
+      "name": "Bytes.fromBase64Url",
+      "result": "bytes"
+    },
+    {
+      "description": "Read hex text. Handle invalid text with ?? or an if binding.",
+      "example": "Bytes.fromHex(\"4869\").length",
+      "inputs": [
+        "string"
+      ],
+      "name": "Bytes.fromHex",
+      "result": "bytes"
+    },
+    {
+      "description": "Get the UTF-8 bytes of text.",
+      "example": "Bytes.fromString(\"Café\").length",
+      "inputs": [
+        "string"
+      ],
+      "name": "Bytes.fromString",
+      "result": "bytes"
+    },
+    {
+      "description": "Write bytes as standard base64 with padding.",
+      "example": "Bytes.toBase64(Bytes.fromString(\"Hi\"))",
+      "inputs": [
+        "bytes"
+      ],
+      "name": "Bytes.toBase64",
+      "result": "string"
+    },
+    {
+      "description": "Write bytes as base64url without padding, safe in links.",
+      "example": "Bytes.toBase64Url(Bytes.fromString(\"Hi\"))",
+      "inputs": [
+        "bytes"
+      ],
+      "name": "Bytes.toBase64Url",
+      "result": "string"
+    },
+    {
+      "description": "Write bytes as lowercase hex.",
+      "example": "Bytes.toHex(Bytes.fromString(\"Hi\"))",
+      "inputs": [
+        "bytes"
+      ],
+      "name": "Bytes.toHex",
+      "result": "string"
+    },
+    {
+      "description": "Read bytes as UTF-8 text. Handle bytes that are not text with ?? or an if binding.",
+      "example": "Bytes.toString(Bytes.fromString(\"Tea\")) ?? \"Not text\"",
+      "inputs": [
+        "bytes"
+      ],
+      "name": "Bytes.toString",
+      "result": "string"
+    },
+    {
+      "description": "Read one object with a declared interface or a typed array of up to 1,024 items. In a guarded read, else (const tooBig) gives true for a size limit and false for invalid data.",
+      "example": "const prices: u32[] = JSON.parse(\"[4,3,2]\");",
+      "inputs": [
+        "string"
+      ],
+      "name": "JSON.parse",
+      "result": "interface | T[]"
+    },
+    {
+      "description": "Encode an integer, boolean, string, record or list as JSON.",
+      "example": "JSON.stringify([4, 3, 2])",
+      "inputs": [
+        "value"
+      ],
+      "name": "JSON.stringify",
+      "result": "string"
+    },
+    {
+      "description": "Remove one entry. The result says whether it was there.",
+      "example": "const counts = new Map<string, u32>(); counts.delete(\"Tea\");",
+      "inputs": [
+        "Map<K, V>",
+        "K"
+      ],
+      "name": "Map.delete",
+      "result": "boolean"
+    },
+    {
+      "description": "Read the value for a key. Handle a missing key with ?? or an if binding with else.",
+      "example": "new Map<string, u32>().get(\"Tea\") ?? 0",
+      "inputs": [
+        "Map<K, V>",
+        "K"
+      ],
+      "name": "Map.get",
+      "result": "V"
+    },
+    {
+      "description": "Check for a key.",
+      "example": "new Map<string, u32>().has(\"Tea\")",
+      "inputs": [
+        "Map<K, V>",
+        "K"
+      ],
+      "name": "Map.has",
+      "result": "boolean"
+    },
+    {
+      "description": "Copy the keys into an array in sorted order.",
+      "example": "new Map<string, u32>().keys().join(\", \")",
+      "inputs": [
+        "Map<K, V>"
+      ],
+      "name": "Map.keys",
+      "result": "K[]"
+    },
+    {
+      "description": "Add an entry or replace the value of a key.",
+      "example": "const counts = new Map<string, u32>(); counts.set(\"Tea\", 2);",
+      "inputs": [
+        "Map<K, V>",
+        "K",
+        "V"
+      ],
+      "name": "Map.set",
+      "result": "void"
+    },
+    {
+      "description": "Count the entries. `.length` gives the same number.",
+      "example": "new Map<string, u32>().size",
+      "inputs": [
+        "Map<K, V>"
+      ],
+      "name": "Map.size",
+      "result": "u32"
+    },
+    {
+      "description": "Copy the values into an array, sorted by key.",
+      "example": "JSON.stringify(new Map<string, u32>().values())",
+      "inputs": [
+        "Map<K, V>"
+      ],
+      "name": "Map.values",
+      "result": "V[]"
+    },
+    {
+      "description": "Return the absolute value. The smallest i64 causes overflow.",
+      "example": "Math.abs(-3)",
+      "inputs": [
+        "i64"
+      ],
+      "name": "Math.abs",
+      "result": "i64"
+    },
+    {
+      "description": "Round a float up to a whole number.",
+      "example": "Math.ceil(2.25)",
+      "inputs": [
+        "float"
+      ],
+      "name": "Math.ceil",
+      "result": "float"
+    },
+    {
+      "description": "Keep a number between two limits. The lower limit must come first.",
+      "example": "Math.clamp(12, 0, 10)",
+      "inputs": [
+        "i64",
+        "i64",
+        "i64"
+      ],
+      "name": "Math.clamp",
+      "result": "i64"
+    },
+    {
+      "description": "Round a float down to a whole number.",
+      "example": "Math.floor(2.75)",
+      "inputs": [
+        "float"
+      ],
+      "name": "Math.floor",
+      "result": "float"
+    },
+    {
+      "description": "Return the larger number.",
+      "example": "Math.max(4, 7)",
+      "inputs": [
+        "i64",
+        "i64"
+      ],
+      "name": "Math.max",
+      "result": "i64"
+    },
+    {
+      "description": "Return the smaller number.",
+      "example": "Math.min(4, 7)",
+      "inputs": [
+        "i64",
+        "i64"
+      ],
+      "name": "Math.min",
+      "result": "i64"
+    },
+    {
+      "description": "Round a float to the nearest whole number. Halves move away from zero.",
+      "example": "Math.round(2.5)",
+      "inputs": [
+        "float"
+      ],
+      "name": "Math.round",
+      "result": "float"
+    },
+    {
+      "description": "Return the square root of a float. A negative number stops the program.",
+      "example": "Math.sqrt(6.25)",
+      "inputs": [
+        "float"
+      ],
+      "name": "Math.sqrt",
+      "result": "float"
+    },
+    {
+      "description": "Drop the fraction of a float.",
+      "example": "Math.trunc(-2.75)",
+      "inputs": [
+        "float"
+      ],
+      "name": "Math.trunc",
+      "result": "float"
+    },
+    {
+      "description": "Add a value. A value already there changes nothing.",
+      "example": "const seen = new Set<string>(); seen.add(\"Tea\");",
+      "inputs": [
+        "Set<T>",
+        "T"
+      ],
+      "name": "Set.add",
+      "result": "void"
+    },
+    {
+      "description": "Remove a value. The result says whether it was there.",
+      "example": "const seen = new Set([\"Tea\", \"Milk\"]); seen.delete(\"Tea\");",
+      "inputs": [
+        "Set<T>",
+        "T"
+      ],
+      "name": "Set.delete",
+      "result": "boolean"
+    },
+    {
+      "description": "Check for a value.",
+      "example": "new Set([\"Tea\", \"Milk\"]).has(\"Tea\")",
+      "inputs": [
+        "Set<T>",
+        "T"
+      ],
+      "name": "Set.has",
+      "result": "boolean"
+    },
+    {
+      "description": "Count the values. `.length` gives the same number.",
+      "example": "new Set([\"Tea\", \"Milk\"]).size",
+      "inputs": [
+        "Set<T>"
+      ],
+      "name": "Set.size",
+      "result": "u32"
+    },
+    {
+      "description": "Copy the values into an array in sorted order.",
+      "example": "new Set([\"Tea\", \"Milk\"]).values().join(\", \")",
+      "inputs": [
+        "Set<T>"
+      ],
+      "name": "Set.values",
+      "result": "T[]"
+    },
+    {
+      "description": "Read one item. Count from zero or use -1 for the last item. Handle a missing position with ?? or an if binding with else.",
+      "example": "[\"Milk\", \"Tea\"].at(-1) ?? \"Empty\"",
+      "inputs": [
+        "T[]",
+        "i64"
+      ],
+      "name": "array.at",
+      "result": "T"
+    },
+    {
+      "description": "Use an arrow or a named helper taking one item. Stop at the first item that fails the check. An empty array gives true.",
+      "example": "[1, 2, 3].every(n => n > 1)",
+      "inputs": [
+        "T[]",
+        "(item: T) => boolean"
+      ],
+      "name": "array.every",
+      "result": "boolean"
+    },
+    {
+      "description": "Use an arrow or a named helper taking one item. Keep only the items that pass the callback.",
+      "example": "JSON.stringify([1, 2, 3].filter(n => n > 1))",
+      "inputs": [
+        "T[]",
+        "(item: T) => boolean"
+      ],
+      "name": "array.filter",
+      "result": "T[]"
+    },
+    {
+      "description": "Use an arrow or a named helper taking one item. Get the first match. Handle a missing match with ?? or if (const item = items.find(...)).",
+      "example": "[1, 2, 3].find(n => n > 1) ?? 0",
+      "inputs": [
+        "T[]",
+        "(item: T) => boolean"
+      ],
+      "name": "array.find",
+      "result": "T"
+    },
+    {
+      "description": "Use an arrow or a named helper taking one item. Search from the end and stop at the first match. Handle a miss with ?? or an if binding with else.",
+      "example": "[4, 0, 6].findLast(price => price <= 5) ?? 5",
+      "inputs": [
+        "T[]",
+        "(item: T) => boolean"
+      ],
+      "name": "array.findLast",
+      "result": "T"
+    },
+    {
+      "description": "Check for an item of the same type in an array.",
+      "example": "[1, 2, 3].includes(2)",
+      "inputs": [
+        "T[]",
+        "T"
+      ],
+      "name": "array.includes",
+      "result": "boolean"
+    },
+    {
+      "description": "Join strings with a separator. Omit the separator for a comma.",
+      "example": "[\"Tea\", \" time\"].join(\"\")",
+      "inputs": [
+        "string[]",
+        "string"
+      ],
+      "name": "array.join",
+      "result": "string"
+    },
+    {
+      "description": "Count the items in an array.",
+      "example": "[4, 3, 2].length",
+      "inputs": [
+        "T[]"
+      ],
+      "name": "array.length",
+      "result": "u32"
+    },
+    {
+      "description": "Use an arrow or a named helper taking one item. Build an array by applying the callback to each item.",
+      "example": "JSON.stringify([1, 2, 3].map(n => n * 2))",
+      "inputs": [
+        "T[]",
+        "(item: T) => U"
+      ],
+      "name": "array.map",
+      "result": "U[]"
+    },
+    {
+      "description": "Native host CLI only. Map independent items with 2 to 8 workers in input order. Use .map() for portable code.",
+      "example": "JSON.stringify([1, 2, 3].parallelMap(n => n * 2, 2))",
+      "inputs": [
+        "T[]",
+        "(item: T) => U",
+        "2..8"
+      ],
+      "name": "array.parallelMap",
+      "result": "U[]"
+    },
+    {
+      "description": "Use an arrow or a named helper taking the total and item. Combine items from left to right, starting with an explicit initial value.",
+      "example": "[1, 2, 3].reduce((total, n) => total + n, 0)",
+      "inputs": [
+        "T[]",
+        "(total: U, item: T) => U",
+        "U"
+      ],
+      "name": "array.reduce",
+      "result": "U"
+    },
+    {
+      "description": "Copy items from start up to, but excluding, end. Positions past the list stop at its length.",
+      "example": "[\"Milk\", \"Bread\", \"Tea\"].slice(0, 2).join(\", \")",
+      "inputs": [
+        "T[]",
+        "u32",
+        "u32"
+      ],
+      "name": "array.slice",
+      "result": "T[]"
+    },
+    {
+      "description": "Use an arrow or a named helper taking one item. Stop at the first match. An empty array gives false.",
+      "example": "[1, 2, 3].some(n => n > 1)",
+      "inputs": [
+        "T[]",
+        "(item: T) => boolean"
+      ],
+      "name": "array.some",
+      "result": "boolean"
+    },
+    {
+      "description": "Count the bytes.",
+      "example": "Bytes.fromString(\"Tea\").length",
+      "inputs": [
+        "bytes"
+      ],
+      "name": "bytes.length",
+      "result": "u32"
+    },
+    {
+      "description": "Copy bytes from start up to, but excluding, end.",
+      "example": "Bytes.toHex(Bytes.fromString(\"Tea\").slice(0, 2))",
+      "inputs": [
+        "bytes",
+        "u32",
+        "u32"
+      ],
+      "name": "bytes.slice",
+      "result": "bytes"
+    },
+    {
+      "description": "Convert to a float without rounding. Text needs a plain decimal number. Handle a failure with ?? or an if binding.",
+      "example": "float(\"2.5\") ?? 0.0",
+      "inputs": [
+        "number | boolean | string"
+      ],
+      "name": "float",
+      "result": "float"
+    },
+    {
+      "description": "Escape special characters for HTML text.",
+      "example": "html.escape(\"Tea & milk\")",
+      "inputs": [
+        "string"
+      ],
+      "name": "html.escape",
+      "result": "string"
+    },
+    {
+      "description": "Build HTML from a string literal. Insert plain text with {{ name }}.",
+      "example": "html.template(\"<p>Tea</p>\")",
+      "inputs": [
+        "string"
+      ],
+      "name": "html.template",
+      "result": "string"
+    },
+    {
+      "description": "Write an integer in decimal, a boolean as true or false, or keep a string unchanged.",
+      "example": "(42).toString()",
+      "inputs": [
+        "integer | boolean | string"
+      ],
+      "name": "scalar.toString",
+      "result": "string"
+    },
+    {
+      "description": "Count UTF-8 bytes.",
+      "example": "\"Café\".bytes()",
+      "inputs": [
+        "string"
+      ],
+      "name": "string.bytes",
+      "result": "i64"
+    },
+    {
+      "description": "Read one Unicode scalar at a zero-based index. Choose a fallback with ?? or stop on a missing position.",
+      "example": "\"Café\".charAt(3) ?? \"?\"",
+      "inputs": [
+        "string",
+        "u32"
+      ],
+      "name": "string.charAt",
+      "result": "string"
+    },
+    {
+      "description": "Count Unicode scalar values.",
+      "example": "\"Café\".chars()",
+      "inputs": [
+        "string"
+      ],
+      "name": "string.chars",
+      "result": "i64"
+    },
+    {
+      "description": "Check the end of the text.",
+      "example": "\"Iced tea\".endsWith(\"tea\")",
+      "inputs": [
+        "string",
+        "string"
+      ],
+      "name": "string.endsWith",
+      "result": "boolean"
+    },
+    {
+      "description": "Check for an exact match anywhere in the text.",
+      "example": "\"Iced tea\".includes(\"tea\")",
+      "inputs": [
+        "string",
+        "string"
+      ],
+      "name": "string.includes",
+      "result": "boolean"
+    },
+    {
+      "description": "Count Unicode scalar values, including each emoji once per scalar.",
+      "example": "\"Café\".length",
+      "inputs": [
+        "string"
+      ],
+      "name": "string.length",
+      "result": "u32"
+    },
+    {
+      "description": "Repeat text a nonnegative number of times.",
+      "example": "\"Hi\".repeat(2)",
+      "inputs": [
+        "string",
+        "i64"
+      ],
+      "name": "string.repeat",
+      "result": "string"
+    },
+    {
+      "description": "Replace each non-overlapping match. An empty search leaves the text unchanged.",
+      "example": "\"Tea\".replaceAll(\"Tea\", \"Coffee\")",
+      "inputs": [
+        "string",
+        "string",
+        "string"
+      ],
+      "name": "string.replaceAll",
+      "result": "string"
+    },
+    {
+      "description": "Read from start up to, but excluding, end. Negative offsets count from the end.",
+      "example": "\"Café\".slice(2, 4)",
+      "inputs": [
+        "string",
+        "i64",
+        "i64"
+      ],
+      "name": "string.slice",
+      "result": "string"
+    },
+    {
+      "description": "Split on a nonempty separator into up to 1,024 strings, including empty parts.",
+      "example": "const items: string[] = \"Tea,Milk\".split(\",\");",
+      "inputs": [
+        "string",
+        "string"
+      ],
+      "name": "string.split",
+      "result": "string[]"
+    },
+    {
+      "description": "Check the beginning of the text.",
+      "example": "\"Iced tea\".startsWith(\"Iced\")",
+      "inputs": [
+        "string",
+        "string"
+      ],
+      "name": "string.startsWith",
+      "result": "boolean"
+    },
+    {
+      "description": "Remove one exact match from the start. Otherwise return the original text.",
+      "example": "\"Iced tea\".stripPrefix(\"Iced \")",
+      "inputs": [
+        "string",
+        "string"
+      ],
+      "name": "string.stripPrefix",
+      "result": "string"
+    },
+    {
+      "description": "Remove one exact match from the end. Otherwise return the original text.",
+      "example": "\"Iced tea\".stripSuffix(\" tea\")",
+      "inputs": [
+        "string",
+        "string"
+      ],
+      "name": "string.stripSuffix",
+      "result": "string"
+    },
+    {
+      "description": "Read up to count characters from a zero-based start. Both numbers must be nonnegative.",
+      "example": "\"Café\".substr(2, 2)",
+      "inputs": [
+        "string",
+        "i64",
+        "i64"
+      ],
+      "name": "string.substr",
+      "result": "string"
+    },
+    {
+      "description": "Change ASCII letters to lowercase.",
+      "example": "\"TEA\".toLowerCase()",
+      "inputs": [
+        "string"
+      ],
+      "name": "string.toLowerCase",
+      "result": "string"
+    },
+    {
+      "description": "Change ASCII letters to uppercase.",
+      "example": "\"tea\".toUpperCase()",
+      "inputs": [
+        "string"
+      ],
+      "name": "string.toUpperCase",
+      "result": "string"
+    },
+    {
+      "description": "Remove spaces, tabs, line breaks, vertical tabs and NUL from both ends.",
+      "example": "\"  Tea  \".trim()",
+      "inputs": [
+        "string"
+      ],
+      "name": "string.trim",
+      "result": "string"
+    }
+  ],
+  "commands": [
+    {
+      "command": "blasto <file.blasto> [--release] [-- args...]",
+      "summary": "Compile and run an entry file."
+    },
+    {
+      "command": "blasto run [file] [--release] [--save-as new-file] [-- args...]",
+      "summary": "Compile and run a program."
+    },
+    {
+      "command": "blasto check [file] [--json]",
+      "summary": "Parse and type-check without running."
+    },
+    {
+      "command": "blasto test [file] [--coverage] [--json] [--release] [--target wasm32-wasip1] [--doc]",
+      "summary": "Run tests. --doc runs examples in comments."
+    },
+    {
+      "command": "blasto doc [file] [--json]",
+      "summary": "Show interfaces, signatures and /// comments."
+    },
+    {
+      "command": "blasto doc --builtins [--json]",
+      "summary": "List library functions and examples offline."
+    },
+    {
+      "command": "blasto doc --stdlib [--json]",
+      "summary": "List blasto:* modules, signatures and targets."
+    },
+    {
+      "command": "blasto doc --cli [--json]",
+      "summary": "List compiler commands and flags."
+    },
+    {
+      "command": "blasto doc --errors [--json]",
+      "summary": "List JSON error codes."
+    },
+    {
+      "command": "blasto doc --reference [--json]",
+      "summary": "Print builtins, stdlib, CLI and errors together."
+    },
+    {
+      "command": "blasto doc --agent [--json]",
+      "summary": "Print the short Blasto guide for coding agents."
+    },
+    {
+      "command": "blasto doc [file] --affected name [--json]",
+      "summary": "Find callers, routes and tests that may use a function."
+    },
+    {
+      "command": "blasto doc [file] --openapi",
+      "summary": "Describe @GET routes in OpenAPI 3.1 JSON."
+    },
+    {
+      "command": "blasto build [file] [--release] [-o path] [--emit=bin|asm|rust|server|cgi|worker]",
+      "summary": "Build a native program, listing, server, CGI or Worker."
+    },
+    {
+      "command": "blasto build [file] --emit=browser --function name",
+      "summary": "Call one pure helper from JavaScript."
+    },
+    {
+      "command": "blasto serve [file] [--port 3000]",
+      "summary": "Serve @GET routes on 127.0.0.1."
+    },
+    {
+      "command": "blasto map [directory] [--find name] [--json]",
+      "summary": "Look up functions and interfaces offline."
+    },
+    {
+      "command": "blasto spec check <spec> [--json]",
+      "summary": "Validate rules offline."
+    },
+    {
+      "command": "blasto new <directory>",
+      "summary": "Create a project with src/main.blasto."
+    },
+    {
+      "command": "blasto doctor",
+      "summary": "Check the native compiler and linker."
+    },
+    {
+      "command": "blasto --help",
+      "summary": "Show compiler commands."
+    },
+    {
+      "command": "blasto --version",
+      "summary": "Show the compiler version."
+    }
+  ],
+  "errors": [
+    {
+      "code": "parse",
+      "description": "The file has a syntax or type mistake."
+    },
+    {
+      "code": "usage",
+      "description": "The command line is incomplete or mixes flags that cannot go together."
+    },
+    {
+      "code": "io",
+      "description": "A file could not be read or written."
+    },
+    {
+      "code": "target",
+      "description": "This build target cannot run the requested module or feature."
+    },
+    {
+      "code": "toolchain",
+      "description": "A required tool such as Cargo, a linker or Node.js is missing."
+    },
+    {
+      "code": "compile",
+      "description": "The generated Rust program failed to compile."
+    },
+    {
+      "code": "runtime",
+      "description": "A test or program stopped while running."
+    },
+    {
+      "code": "no_tests",
+      "description": "The file has no test cases for this command."
+    },
+    {
+      "code": "import",
+      "description": "A PHP import or file import could not be read."
+    },
+    {
+      "code": "browser",
+      "description": "A browser build needs a pure helper and supported types."
+    },
+    {
+      "code": "route",
+      "description": "A Worker or public route check failed."
+    },
+    {
+      "code": "function",
+      "description": "The named function is missing."
+    },
+    {
+      "code": "inputs",
+      "description": "Command-line or reading-prompt inputs do not match main."
+    },
+    {
+      "code": "scope",
+      "description": "The selected helper cannot be used for this repair or generation step."
+    },
+    {
+      "code": "expression",
+      "description": "A replacement expression is not allowed."
+    },
+    {
+      "code": "stale",
+      "description": "The source changed after the saved reply or report was made."
+    },
+    {
+      "code": "reply",
+      "description": "A saved model reply is missing or invalid."
+    },
+    {
+      "code": "model",
+      "description": "A model request failed or was not configured."
+    },
+    {
+      "code": "isolation",
+      "description": "The isolated Docker test environment is not ready."
+    },
+    {
+      "code": "map",
+      "description": "A project map lookup failed."
+    },
+    {
+      "code": "save",
+      "description": "A new output file could not be saved."
+    },
+    {
+      "code": "hidden_tests",
+      "description": "Hidden tests are missing or invalid."
+    },
+    {
+      "code": "extra_tests",
+      "description": "An extra tests file is missing or invalid."
+    }
+  ],
+  "modules": [
+    {
+      "functions": [
+        {
+          "description": "Fetch a URL with GET and return the reply as text.",
+          "example": "get(\"https://example.com/menu.txt\")",
+          "inputs": [
+            "url: string"
+          ],
+          "name": "get",
+          "result": "string",
+          "signature": "get(url: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Send a POST body and return the reply as text.",
+          "example": "post(\"https://example.com/orders\", \"Tea\")",
+          "inputs": [
+            "url: string",
+            "body: string"
+          ],
+          "name": "post",
+          "result": "string",
+          "signature": "post(url: string, body: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Send a PUT body and return the reply as text.",
+          "example": "put(\"https://example.com/menu\", \"Tea\")",
+          "inputs": [
+            "url: string",
+            "body: string"
+          ],
+          "name": "put",
+          "result": "string",
+          "signature": "put(url: string, body: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Send a PATCH body and return the reply as text.",
+          "example": "patch(\"https://example.com/menu\", \"Tea\")",
+          "inputs": [
+            "url: string",
+            "body: string"
+          ],
+          "name": "patch",
+          "result": "string",
+          "signature": "patch(url: string, body: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Send DELETE. JavaScript reserves the word delete.",
+          "example": "del(\"https://example.com/orders/1\")",
+          "inputs": [
+            "url: string"
+          ],
+          "name": "del",
+          "result": "string",
+          "signature": "del(url: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Send a named method. Choose GET, POST, PUT, PATCH, DELETE, HEAD or OPTIONS.",
+          "example": "request(\"HEAD\", \"https://example.com/menu\", \"\")",
+          "inputs": [
+            "method: GET | POST | PUT | PATCH | DELETE | HEAD | OPTIONS",
+            "url: string",
+            "body: string"
+          ],
+          "name": "request",
+          "result": "string",
+          "signature": "request(method: GET | POST | PUT | PATCH | DELETE | HEAD | OPTIONS, url: string, body: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Fetch a URL with GET and return the whole reply as JSON, whatever the status is.",
+          "example": "getFull(\"https://example.com/menu.txt\")",
+          "inputs": [
+            "url: string"
+          ],
+          "name": "getFull",
+          "result": "string",
+          "signature": "getFull(url: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Send a POST body and return the whole reply as JSON, whatever the status is.",
+          "example": "postFull(\"https://example.com/orders\", \"Tea\")",
+          "inputs": [
+            "url: string",
+            "body: string"
+          ],
+          "name": "postFull",
+          "result": "string",
+          "signature": "postFull(url: string, body: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Send a named method and return the whole reply as JSON, whatever the status is.",
+          "example": "requestFull(\"PUT\", \"https://example.com/menu\", \"Tea\")",
+          "inputs": [
+            "method: GET | POST | PUT | PATCH | DELETE | HEAD | OPTIONS",
+            "url: string",
+            "body: string"
+          ],
+          "name": "requestFull",
+          "result": "string",
+          "signature": "requestFull(method: GET | POST | PUT | PATCH | DELETE | HEAD | OPTIONS, url: string, body: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Fetch a URL with GET and return the body as base64.",
+          "example": "getBytes(\"https://example.com/tea.png\")",
+          "inputs": [
+            "url: string"
+          ],
+          "name": "getBytes",
+          "result": "string",
+          "signature": "getBytes(url: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Send POST bytes written as base64 and return the reply as text.",
+          "example": "postBytes(\"https://example.com/photos\", \"VGVh\")",
+          "inputs": [
+            "url: string",
+            "bodyBase64: string"
+          ],
+          "name": "postBytes",
+          "result": "string",
+          "signature": "postBytes(url: string, bodyBase64: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Send bytes with a named method and return the whole reply as JSON.",
+          "example": "requestBytes(\"PUT\", \"https://example.com/photos\", \"VGVh\")",
+          "inputs": [
+            "method: GET | POST | PUT | PATCH | DELETE | HEAD | OPTIONS",
+            "url: string",
+            "bodyBase64: string"
+          ],
+          "name": "requestBytes",
+          "result": "string",
+          "signature": "requestBytes(method: GET | POST | PUT | PATCH | DELETE | HEAD | OPTIONS, url: string, bodyBase64: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "POST JSON text. Check that the body and the reply are JSON.",
+          "example": "postJson(\"https://example.com/orders\", \"{\\\"item\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "url: string",
+            "json: string"
+          ],
+          "name": "postJson",
+          "result": "string",
+          "signature": "postJson(url: string, json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Send JSON with a named method. Leave json empty for GET.",
+          "example": "requestJson(\"PUT\", \"https://example.com/menu\", \"{\\\"item\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "method: GET | POST | PUT | PATCH | DELETE | HEAD | OPTIONS",
+            "url: string",
+            "json: string"
+          ],
+          "name": "requestJson",
+          "result": "string",
+          "signature": "requestJson(method: GET | POST | PUT | PATCH | DELETE | HEAD | OPTIONS, url: string, json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "POST a JSON object of form fields. Spaces and accents are encoded.",
+          "example": "postForm(\"https://example.com/orders\", \"{\\\"item\\\":\\\"Mint tea\\\"}\")",
+          "inputs": [
+            "url: string",
+            "fields: string"
+          ],
+          "name": "postForm",
+          "result": "string",
+          "signature": "postForm(url: string, fields: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "POST a JSON list of text or file parts.",
+          "example": "postMultipart(\"https://example.com/photos\", \"[{\\\"name\\\":\\\"note\\\",\\\"text\\\":\\\"Tea\\\"}]\")",
+          "inputs": [
+            "url: string",
+            "parts: string"
+          ],
+          "name": "postMultipart",
+          "result": "string",
+          "signature": "postMultipart(url: string, parts: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/http.md",
+      "name": "blasto:http",
+      "options": [
+        {
+          "description": "Plain request headers. Put a name with a dash in quotes.",
+          "name": "headers"
+        },
+        {
+          "description": "The environment variable that holds a bearer token.",
+          "name": "bearerEnv"
+        },
+        {
+          "description": "Headers whose values come from environment variables.",
+          "name": "headersEnv"
+        },
+        {
+          "description": "Text for the Idempotency-Key header. Every try sends the same text.",
+          "name": "idempotencyKey"
+        },
+        {
+          "description": "Go to the new address when a page has moved.",
+          "name": "followRedirects"
+        },
+        {
+          "description": "How many redirects to follow. Setting this also turns redirects on.",
+          "name": "maxRedirects"
+        },
+        {
+          "description": "How many more times to try after a failed request.",
+          "name": "maxRetries"
+        },
+        {
+          "description": "The first wait in milliseconds. It doubles on each retry.",
+          "name": "retryDelayMs"
+        },
+        {
+          "description": "The time limit in milliseconds. It covers every try and wait.",
+          "name": "timeoutMs"
+        }
+      ],
+      "summary": "Send requests to web services and return the reply as text.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Run a statement and return every row as a JSON list of objects.",
+          "example": "query(\"SELECT name FROM drinks\", \"[]\")",
+          "inputs": [
+            "sql: string",
+            "params?: string"
+          ],
+          "name": "query",
+          "result": "string",
+          "signature": "query(sql: string, params?: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Return the first row as a JSON object. Fail if there is none.",
+          "example": "queryOne(\"SELECT name FROM drinks WHERE id = ?\", \"[1]\")",
+          "inputs": [
+            "sql: string",
+            "params?: string"
+          ],
+          "name": "queryOne",
+          "result": "string",
+          "signature": "queryOne(sql: string, params?: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Run a change and return how many rows changed, as text.",
+          "example": "execute(\"UPDATE drinks SET price = ?\", \"[3]\")",
+          "inputs": [
+            "sql: string",
+            "params?: string"
+          ],
+          "name": "execute",
+          "result": "string",
+          "signature": "execute(sql: string, params?: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Run a list of statements together. Return how many rows each one changed.",
+          "example": "transaction(\"[\\\"UPDATE drinks SET stock = stock - 1\\\",\\\"INSERT INTO sales (name) VALUES ('Tea')\\\"]\")",
+          "inputs": [
+            "statements: string"
+          ],
+          "name": "transaction",
+          "result": "string",
+          "signature": "transaction(statements: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/sql.md",
+      "name": "blasto:sql",
+      "options": [
+        {
+          "description": "The variable with the database address. Native programs only.",
+          "name": "urlEnv"
+        },
+        {
+          "description": "The D1 binding name. Workers only.",
+          "name": "binding"
+        }
+      ],
+      "summary": "Read and change rows in PostgreSQL, MySQL, SQLite or Cloudflare D1.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Run a statement and return every row as a JSON list of objects.",
+          "example": "query(\"SELECT name FROM drinks\")",
+          "inputs": [
+            "sql: string",
+            "params?: string"
+          ],
+          "name": "query",
+          "result": "string",
+          "signature": "query(sql: string, params?: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Return the first row as a JSON object. Fail if there is none.",
+          "example": "queryOne(\"SELECT name FROM drinks WHERE id = $1\", \"[1]\")",
+          "inputs": [
+            "sql: string",
+            "params?: string"
+          ],
+          "name": "queryOne",
+          "result": "string",
+          "signature": "queryOne(sql: string, params?: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Run a change and return how many rows changed, as text.",
+          "example": "execute(\"UPDATE drinks SET price = $1\", \"[3]\")",
+          "inputs": [
+            "sql: string",
+            "params?: string"
+          ],
+          "name": "execute",
+          "result": "string",
+          "signature": "execute(sql: string, params?: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/postgres.md",
+      "name": "blasto:postgres",
+      "options": [
+        {
+          "description": "The variable with the PostgreSQL address. Native programs only.",
+          "name": "urlEnv"
+        },
+        {
+          "description": "The variable with the REST gateway address.",
+          "name": "restEnv"
+        }
+      ],
+      "summary": "Read and change rows in PostgreSQL, or through a REST gateway.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Run a statement and return every row as a JSON list of objects.",
+          "example": "query(\"SELECT name FROM drinks\")",
+          "inputs": [
+            "sql: string",
+            "params?: string"
+          ],
+          "name": "query",
+          "result": "string",
+          "signature": "query(sql: string, params?: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Return the first row as a JSON object. Fail if there is none.",
+          "example": "queryOne(\"SELECT name FROM drinks WHERE id = ?\", \"[1]\")",
+          "inputs": [
+            "sql: string",
+            "params?: string"
+          ],
+          "name": "queryOne",
+          "result": "string",
+          "signature": "queryOne(sql: string, params?: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Run a change and return how many rows changed, as text.",
+          "example": "execute(\"UPDATE drinks SET price = ?\", \"[3]\")",
+          "inputs": [
+            "sql: string",
+            "params?: string"
+          ],
+          "name": "execute",
+          "result": "string",
+          "signature": "execute(sql: string, params?: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/mysql.md",
+      "name": "blasto:mysql",
+      "options": [
+        {
+          "description": "The variable with the MySQL address. Native programs only.",
+          "name": "urlEnv"
+        },
+        {
+          "description": "The variable with the REST gateway address.",
+          "name": "restEnv"
+        }
+      ],
+      "summary": "Read and change rows in MySQL, or through a REST gateway.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Return every matching document as a JSON list.",
+          "example": "find(\"drinks\")",
+          "inputs": [
+            "collection: string",
+            "filter?: string"
+          ],
+          "name": "find",
+          "result": "string",
+          "signature": "find(collection: string, filter?: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Return the first matching document as JSON. Fail if there is none.",
+          "example": "findOne(\"drinks\", \"{\\\"name\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "collection: string",
+            "filter?: string"
+          ],
+          "name": "findOne",
+          "result": "string",
+          "signature": "findOne(collection: string, filter?: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Insert one document and return its ID.",
+          "example": "insertOne(\"drinks\", \"{\\\"name\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "collection: string",
+            "document: string"
+          ],
+          "name": "insertOne",
+          "result": "string",
+          "signature": "insertOne(collection: string, document: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Update the first match and return how many documents changed.",
+          "example": "updateOne(\"drinks\", \"{\\\"name\\\":\\\"Tea\\\"}\", \"{\\\"$set\\\":{\\\"price\\\":3}}\")",
+          "inputs": [
+            "collection: string",
+            "filter: string",
+            "update: string"
+          ],
+          "name": "updateOne",
+          "result": "string",
+          "signature": "updateOne(collection: string, filter: string, update: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Delete the first match and return how many documents were removed.",
+          "example": "deleteOne(\"drinks\", \"{\\\"name\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "collection: string",
+            "filter: string"
+          ],
+          "name": "deleteOne",
+          "result": "string",
+          "signature": "deleteOne(collection: string, filter: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/mongodb.md",
+      "name": "blasto:mongodb",
+      "options": [
+        {
+          "description": "The variable with the MongoDB address.",
+          "name": "uriEnv"
+        },
+        {
+          "description": "The variable with the database name.",
+          "name": "databaseEnv"
+        },
+        {
+          "description": "The database name itself. Use it instead of databaseEnv.",
+          "name": "database"
+        },
+        {
+          "description": "The variable with the REST gateway address. Workers use this.",
+          "name": "restEnv"
+        }
+      ],
+      "summary": "Read and change documents in MongoDB.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read the text saved under a key. Fail if there is none.",
+          "example": "get(\"drink\")",
+          "inputs": [
+            "key: string"
+          ],
+          "name": "get",
+          "result": "string",
+          "signature": "get(key: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Save text under a key. Replace any older value.",
+          "example": "set(\"drink\", \"Mint tea\")",
+          "inputs": [
+            "key: string",
+            "value: string"
+          ],
+          "name": "set",
+          "result": "string",
+          "signature": "set(key: string, value: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Remove a key and return how many keys were removed.",
+          "example": "del(\"drink\")",
+          "inputs": [
+            "key: string"
+          ],
+          "name": "del",
+          "result": "string",
+          "signature": "del(key: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Return 1 if the key has a value and 0 if not.",
+          "example": "exists(\"drink\")",
+          "inputs": [
+            "key: string"
+          ],
+          "name": "exists",
+          "result": "string",
+          "signature": "exists(key: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Add one to a stored number and return the new value. Native programs and servers only.",
+          "example": "incr(\"visits\")",
+          "inputs": [
+            "key: string"
+          ],
+          "name": "incr",
+          "result": "string",
+          "signature": "incr(key: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        }
+      ],
+      "guide": "docs/language/redis.md",
+      "name": "blasto:redis",
+      "options": [
+        {
+          "description": "The variable with the Redis address. Native programs only.",
+          "name": "urlEnv"
+        },
+        {
+          "description": "The KV binding name. Workers only.",
+          "name": "binding"
+        },
+        {
+          "description": "How many seconds to keep a value. For set only.",
+          "name": "ttlSeconds"
+        }
+      ],
+      "summary": "Save small pieces of text under a name, or use Workers KV.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read the text saved under a key. Fail if there is none.",
+          "example": "get(\"drink\")",
+          "inputs": [
+            "key: string"
+          ],
+          "name": "get",
+          "result": "string",
+          "signature": "get(key: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Save text under a key. Replace any older value.",
+          "example": "set(\"drink\", \"Mint tea\")",
+          "inputs": [
+            "key: string",
+            "value: string"
+          ],
+          "name": "set",
+          "result": "string",
+          "signature": "set(key: string, value: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Remove a key and return how many keys were removed.",
+          "example": "del(\"drink\")",
+          "inputs": [
+            "key: string"
+          ],
+          "name": "del",
+          "result": "string",
+          "signature": "del(key: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Add one to a stored number and return the new value.",
+          "example": "incr(\"visits\")",
+          "inputs": [
+            "key: string"
+          ],
+          "name": "incr",
+          "result": "string",
+          "signature": "incr(key: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        }
+      ],
+      "guide": "docs/language/memcached.md",
+      "name": "blasto:memcached",
+      "options": [
+        {
+          "description": "The variable with the Memcached address.",
+          "name": "urlEnv"
+        },
+        {
+          "description": "How many seconds to keep a value. For set only.",
+          "name": "ttlSeconds"
+        }
+      ],
+      "summary": "Keep text for a short time so a program can reuse it.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Send a message to a topic and return OK.",
+          "example": "produce(\"orders\", \"Tea\")",
+          "inputs": [
+            "topic: string",
+            "message: string"
+          ],
+          "name": "produce",
+          "result": "string",
+          "signature": "produce(topic: string, message: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read waiting messages from a topic as a JSON list.",
+          "example": "consume(\"orders\")",
+          "inputs": [
+            "topic: string"
+          ],
+          "name": "consume",
+          "result": "string",
+          "signature": "consume(topic: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/kafka.md",
+      "name": "blasto:kafka",
+      "options": [
+        {
+          "description": "The variable with the Kafka address. Native programs only.",
+          "name": "urlEnv"
+        },
+        {
+          "description": "The variable with the REST gateway address.",
+          "name": "restEnv"
+        }
+      ],
+      "summary": "Send and read messages on a Kafka topic.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Send a message to a queue and return OK.",
+          "example": "publish(\"orders\", \"Tea\")",
+          "inputs": [
+            "queue: string",
+            "message: string"
+          ],
+          "name": "publish",
+          "result": "string",
+          "signature": "publish(queue: string, message: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read one waiting message from a queue.",
+          "example": "get(\"orders\")",
+          "inputs": [
+            "queue: string"
+          ],
+          "name": "get",
+          "result": "string",
+          "signature": "get(queue: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/rabbitmq.md",
+      "name": "blasto:rabbitmq",
+      "options": [
+        {
+          "description": "The variable with the RabbitMQ address. Native programs only.",
+          "name": "urlEnv"
+        },
+        {
+          "description": "The variable with the REST gateway address.",
+          "name": "restEnv"
+        }
+      ],
+      "summary": "Publish and read messages on a RabbitMQ queue.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Send a message to SQS and return the reply.",
+          "example": "send(\"https://sqs.example/queue\", \"Tea\")",
+          "inputs": [
+            "queueUrl: string",
+            "message: string"
+          ],
+          "name": "send",
+          "result": "string",
+          "signature": "send(queueUrl: string, message: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read waiting messages from a queue.",
+          "example": "receive(\"https://sqs.example/queue\")",
+          "inputs": [
+            "queueUrl: string"
+          ],
+          "name": "receive",
+          "result": "string",
+          "signature": "receive(queueUrl: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Delete a received message with its receipt handle.",
+          "example": "delete(\"https://sqs.example/queue\", \"receipt\")",
+          "inputs": [
+            "queueUrl: string",
+            "receipt: string"
+          ],
+          "name": "delete",
+          "result": "string",
+          "signature": "delete(queueUrl: string, receipt: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/sqs.md",
+      "name": "blasto:sqs",
+      "options": [
+        {
+          "description": "The variable with the AWS region. Native programs only.",
+          "name": "urlEnv"
+        },
+        {
+          "description": "The variable with a local SQS address for tests.",
+          "name": "restEnv"
+        }
+      ],
+      "summary": "Send, receive and delete messages on Amazon SQS.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read a text file from S3. Fail if there is none.",
+          "example": "s3Get(\"cafe\", \"menu.txt\")",
+          "inputs": [
+            "bucket: string",
+            "key: string"
+          ],
+          "name": "s3Get",
+          "result": "string",
+          "signature": "s3Get(bucket: string, key: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Save text in S3. Replace an older file with the same key.",
+          "example": "s3Put(\"cafe\", \"menu.txt\", \"Tea\")",
+          "inputs": [
+            "bucket: string",
+            "key: string",
+            "body: string"
+          ],
+          "name": "s3Put",
+          "result": "string",
+          "signature": "s3Put(bucket: string, key: string, body: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Delete an S3 object. Succeed even if it was already gone.",
+          "example": "s3Delete(\"cafe\", \"menu.txt\")",
+          "inputs": [
+            "bucket: string",
+            "key: string"
+          ],
+          "name": "s3Delete",
+          "result": "string",
+          "signature": "s3Delete(bucket: string, key: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Send a message to SQS and return the message ID.",
+          "example": "sqsSend(\"https://sqs.example/queue\", \"Tea\")",
+          "inputs": [
+            "queueUrl: string",
+            "message: string"
+          ],
+          "name": "sqsSend",
+          "result": "string",
+          "signature": "sqsSend(queueUrl: string, message: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Read the current value of an AWS secret.",
+          "example": "getSecret(\"cafe/menu-token\")",
+          "inputs": [
+            "secretId: string"
+          ],
+          "name": "getSecret",
+          "result": "string",
+          "signature": "getSecret(secretId: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        }
+      ],
+      "guide": "docs/language/aws.md",
+      "name": "blasto:aws",
+      "options": [
+        {
+          "description": "The variable with the AWS region.",
+          "name": "regionEnv"
+        }
+      ],
+      "summary": "Save files in S3, send messages with SQS and read secrets on AWS.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read a text object from Cloud Storage. Fail if there is none.",
+          "example": "storageGet(\"cafe\", \"menu.txt\")",
+          "inputs": [
+            "bucket: string",
+            "object: string"
+          ],
+          "name": "storageGet",
+          "result": "string",
+          "signature": "storageGet(bucket: string, object: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Save text in Cloud Storage. Replace an older object with the same name.",
+          "example": "storagePut(\"cafe\", \"menu.txt\", \"Tea\")",
+          "inputs": [
+            "bucket: string",
+            "object: string",
+            "body: string"
+          ],
+          "name": "storagePut",
+          "result": "string",
+          "signature": "storagePut(bucket: string, object: string, body: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Delete a Cloud Storage object. Fail if there is none.",
+          "example": "storageDelete(\"cafe\", \"menu.txt\")",
+          "inputs": [
+            "bucket: string",
+            "object: string"
+          ],
+          "name": "storageDelete",
+          "result": "string",
+          "signature": "storageDelete(bucket: string, object: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Publish a message and return its ID.",
+          "example": "pubsubPublish(\"orders\", \"Tea\")",
+          "inputs": [
+            "topic: string",
+            "message: string"
+          ],
+          "name": "pubsubPublish",
+          "result": "string",
+          "signature": "pubsubPublish(topic: string, message: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Read the latest value of a Google Cloud secret.",
+          "example": "getSecret(\"menu-token\")",
+          "inputs": [
+            "name: string"
+          ],
+          "name": "getSecret",
+          "result": "string",
+          "signature": "getSecret(name: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        }
+      ],
+      "guide": "docs/language/gcp.md",
+      "name": "blasto:gcp",
+      "options": [
+        {
+          "description": "The variable with the Google Cloud project ID.",
+          "name": "projectEnv"
+        }
+      ],
+      "summary": "Save files, send messages and read secrets on Google Cloud.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read a text blob. Fail if there is none.",
+          "example": "blobGet(\"cafe\", \"menu.txt\")",
+          "inputs": [
+            "container: string",
+            "blob: string"
+          ],
+          "name": "blobGet",
+          "result": "string",
+          "signature": "blobGet(container: string, blob: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Save a text blob. Replace an older file with the same name.",
+          "example": "blobPut(\"cafe\", \"menu.txt\", \"Tea\")",
+          "inputs": [
+            "container: string",
+            "blob: string",
+            "body: string"
+          ],
+          "name": "blobPut",
+          "result": "string",
+          "signature": "blobPut(container: string, blob: string, body: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Delete a blob. Fail if there is none.",
+          "example": "blobDelete(\"cafe\", \"menu.txt\")",
+          "inputs": [
+            "container: string",
+            "blob: string"
+          ],
+          "name": "blobDelete",
+          "result": "string",
+          "signature": "blobDelete(container: string, blob: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Send a queue message and return its ID.",
+          "example": "queueSend(\"orders\", \"Tea\")",
+          "inputs": [
+            "queue: string",
+            "message: string"
+          ],
+          "name": "queueSend",
+          "result": "string",
+          "signature": "queueSend(queue: string, message: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Read the current value of a Key Vault secret.",
+          "example": "getSecret(\"menu-token\")",
+          "inputs": [
+            "secretName: string"
+          ],
+          "name": "getSecret",
+          "result": "string",
+          "signature": "getSecret(secretName: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        }
+      ],
+      "guide": "docs/language/azure.md",
+      "name": "blasto:azure",
+      "options": [
+        {
+          "description": "The variable with the storage account name.",
+          "name": "accountEnv"
+        },
+        {
+          "description": "The variable with the Key Vault address.",
+          "name": "vaultUrlEnv"
+        }
+      ],
+      "summary": "Save files, send messages and read secrets on Azure.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read a text file from Spaces. Fail if there is none.",
+          "example": "spacesGet(\"cafe\", \"menu.txt\")",
+          "inputs": [
+            "bucket: string",
+            "key: string"
+          ],
+          "name": "spacesGet",
+          "result": "string",
+          "signature": "spacesGet(bucket: string, key: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Save text in Spaces. Replace an older file with the same key.",
+          "example": "spacesPut(\"cafe\", \"menu.txt\", \"Tea\")",
+          "inputs": [
+            "bucket: string",
+            "key: string",
+            "body: string"
+          ],
+          "name": "spacesPut",
+          "result": "string",
+          "signature": "spacesPut(bucket: string, key: string, body: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Delete a Spaces object. Succeed even if it was already gone.",
+          "example": "spacesDelete(\"cafe\", \"menu.txt\")",
+          "inputs": [
+            "bucket: string",
+            "key: string"
+          ],
+          "name": "spacesDelete",
+          "result": "string",
+          "signature": "spacesDelete(bucket: string, key: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Call the DigitalOcean API with GET and return the reply as text.",
+          "example": "apiGet(\"/v2/account\")",
+          "inputs": [
+            "path: string"
+          ],
+          "name": "apiGet",
+          "result": "string",
+          "signature": "apiGet(path: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Call the DigitalOcean API with POST. Return OK if the reply is empty.",
+          "example": "apiPost(\"/v2/tags\", \"{\\\"name\\\":\\\"cafe\\\"}\")",
+          "inputs": [
+            "path: string",
+            "bodyJson: string"
+          ],
+          "name": "apiPost",
+          "result": "string",
+          "signature": "apiPost(path: string, bodyJson: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Call the DigitalOcean API with DELETE. Return OK if the reply is empty.",
+          "example": "apiDelete(\"/v2/tags/cafe\")",
+          "inputs": [
+            "path: string"
+          ],
+          "name": "apiDelete",
+          "result": "string",
+          "signature": "apiDelete(path: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        }
+      ],
+      "guide": "docs/language/digitalocean.md",
+      "name": "blasto:digitalocean",
+      "options": [
+        {
+          "description": "The variable with the DigitalOcean API token.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the Spaces region.",
+          "name": "regionEnv"
+        }
+      ],
+      "summary": "Save files in Spaces and call the DigitalOcean API.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read a text file from R2. Fail if there is none.",
+          "example": "r2Get(\"menu.txt\")",
+          "inputs": [
+            "key: string"
+          ],
+          "name": "r2Get",
+          "result": "string",
+          "signature": "r2Get(key: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Save text in R2. Replace an older file with the same key.",
+          "example": "r2Put(\"menu.txt\", \"Tea\")",
+          "inputs": [
+            "key: string",
+            "body: string"
+          ],
+          "name": "r2Put",
+          "result": "string",
+          "signature": "r2Put(key: string, body: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Delete an R2 object. Succeed even if it was already gone.",
+          "example": "r2Delete(\"menu.txt\")",
+          "inputs": [
+            "key: string"
+          ],
+          "name": "r2Delete",
+          "result": "string",
+          "signature": "r2Delete(key: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read text from Workers KV. Fail if there is none.",
+          "example": "kvGet(\"drink\")",
+          "inputs": [
+            "key: string"
+          ],
+          "name": "kvGet",
+          "result": "string",
+          "signature": "kvGet(key: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Save text in Workers KV. Replace any older value.",
+          "example": "kvPut(\"drink\", \"Mint tea\")",
+          "inputs": [
+            "key: string",
+            "value: string"
+          ],
+          "name": "kvPut",
+          "result": "string",
+          "signature": "kvPut(key: string, value: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Delete a KV key. Succeed even if nothing was saved.",
+          "example": "kvDelete(\"drink\")",
+          "inputs": [
+            "key: string"
+          ],
+          "name": "kvDelete",
+          "result": "string",
+          "signature": "kvDelete(key: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Call the Cloudflare API with GET and return the reply as text.",
+          "example": "apiGet(\"/client/v4/user\")",
+          "inputs": [
+            "path: string"
+          ],
+          "name": "apiGet",
+          "result": "string",
+          "signature": "apiGet(path: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Call the Cloudflare API with POST. Return OK if the reply is empty.",
+          "example": "apiPost(\"/client/v4/accounts\", \"{}\")",
+          "inputs": [
+            "path: string",
+            "bodyJson: string"
+          ],
+          "name": "apiPost",
+          "result": "string",
+          "signature": "apiPost(path: string, bodyJson: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/cloudflare.md",
+      "name": "blasto:cloudflare",
+      "options": [
+        {
+          "description": "The variable with the Cloudflare API token.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the Cloudflare account ID.",
+          "name": "accountIdEnv"
+        },
+        {
+          "description": "The variable with the R2 bucket name.",
+          "name": "bucketEnv"
+        },
+        {
+          "description": "The variable with the KV namespace ID.",
+          "name": "namespaceEnv"
+        },
+        {
+          "description": "The R2 or KV binding name. Workers only.",
+          "name": "binding"
+        }
+      ],
+      "summary": "Save files in R2, save text in Workers KV and call the Cloudflare API.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read a text file from Bunny Storage. Fail if there is none.",
+          "example": "getFile(\"menu.txt\")",
+          "inputs": [
+            "path: string"
+          ],
+          "name": "getFile",
+          "result": "string",
+          "signature": "getFile(path: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Save a text file. Replace an older file and create missing folders.",
+          "example": "putFile(\"menu.txt\", \"Tea\")",
+          "inputs": [
+            "path: string",
+            "body: string"
+          ],
+          "name": "putFile",
+          "result": "string",
+          "signature": "putFile(path: string, body: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Delete a file. If the path is a folder, delete everything in it.",
+          "example": "deleteFile(\"menu.txt\")",
+          "inputs": [
+            "path: string"
+          ],
+          "name": "deleteFile",
+          "result": "string",
+          "signature": "deleteFile(path: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "List a folder as JSON with the name and type of each entry.",
+          "example": "listFiles(\"/\")",
+          "inputs": [
+            "folderPath: string"
+          ],
+          "name": "listFiles",
+          "result": "string",
+          "signature": "listFiles(folderPath: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Drop saved copies of one web address from the CDN.",
+          "example": "purgeCache(\"https://example.com/menu.txt\")",
+          "inputs": [
+            "url: string"
+          ],
+          "name": "purgeCache",
+          "result": "string",
+          "signature": "purgeCache(url: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/bunny.md",
+      "name": "blasto:bunny",
+      "options": [
+        {
+          "description": "The variable with the Bunny Storage password.",
+          "name": "accessKeyEnv"
+        },
+        {
+          "description": "The variable with the bunny.net API key.",
+          "name": "apiKeyEnv"
+        },
+        {
+          "description": "The variable with the storage zone name.",
+          "name": "zoneEnv"
+        },
+        {
+          "description": "The variable with the storage region.",
+          "name": "regionEnv"
+        }
+      ],
+      "summary": "Save text files in Bunny Storage and clear the delivery cache.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read a text file from Dropbox. Fail if there is none.",
+          "example": "download(\"/menu.txt\")",
+          "inputs": [
+            "path: string"
+          ],
+          "name": "download",
+          "result": "string",
+          "signature": "download(path: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Save a text file. Replace an older file and create missing folders.",
+          "example": "upload(\"/menu.txt\", \"Tea\")",
+          "inputs": [
+            "path: string",
+            "body: string"
+          ],
+          "name": "upload",
+          "result": "string",
+          "signature": "upload(path: string, body: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Delete a file. If the path is a folder, delete everything in it.",
+          "example": "deleteFile(\"/menu.txt\")",
+          "inputs": [
+            "path: string"
+          ],
+          "name": "deleteFile",
+          "result": "string",
+          "signature": "deleteFile(path: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "List a folder as JSON with the name, path and type of each entry.",
+          "example": "listFolder(\"/\")",
+          "inputs": [
+            "path: string"
+          ],
+          "name": "listFolder",
+          "result": "string",
+          "signature": "listFolder(path: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/dropbox.md",
+      "name": "blasto:dropbox",
+      "options": [
+        {
+          "description": "The variable with the Dropbox access token.",
+          "name": "tokenEnv"
+        }
+      ],
+      "summary": "Save, read and list text files in Dropbox.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read a text file from Google Drive by ID.",
+          "example": "download(\"file-id\")",
+          "inputs": [
+            "fileId: string"
+          ],
+          "name": "download",
+          "result": "string",
+          "signature": "download(fileId: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Create a text file in the top folder and return its ID.",
+          "example": "upload(\"menu.txt\", \"Tea\")",
+          "inputs": [
+            "name: string",
+            "body: string"
+          ],
+          "name": "upload",
+          "result": "string",
+          "signature": "upload(name: string, body: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Delete a file permanently. A folder ID deletes the files in it too.",
+          "example": "deleteFile(\"file-id\")",
+          "inputs": [
+            "fileId: string"
+          ],
+          "name": "deleteFile",
+          "result": "string",
+          "signature": "deleteFile(fileId: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Find files and return JSON with the id, name and mimeType of each.",
+          "example": "listFiles(\"name = 'menu.txt'\")",
+          "inputs": [
+            "query: string"
+          ],
+          "name": "listFiles",
+          "result": "string",
+          "signature": "listFiles(query: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/gdrive.md",
+      "name": "blasto:gdrive",
+      "options": [
+        {
+          "description": "The variable with the Google Drive access token.",
+          "name": "tokenEnv"
+        }
+      ],
+      "summary": "Save, read and find text files in Google Drive.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read rows from a table with a PostgREST query.",
+          "example": "select(\"menu\", \"select=name\")",
+          "inputs": [
+            "table: string",
+            "query: string"
+          ],
+          "name": "select",
+          "result": "string",
+          "signature": "select(table: string, query: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Insert one JSON row into a table.",
+          "example": "insert(\"menu\", \"{\\\"name\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "table: string",
+            "row: string"
+          ],
+          "name": "insert",
+          "result": "string",
+          "signature": "insert(table: string, row: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Change matching rows with a JSON object.",
+          "example": "update(\"menu\", \"name=eq.Tea\", \"{\\\"price\\\":3}\")",
+          "inputs": [
+            "table: string",
+            "query: string",
+            "row: string"
+          ],
+          "name": "update",
+          "result": "string",
+          "signature": "update(table: string, query: string, row: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Delete matching rows from a table.",
+          "example": "remove(\"menu\", \"name=eq.Tea\")",
+          "inputs": [
+            "table: string",
+            "query: string"
+          ],
+          "name": "remove",
+          "result": "string",
+          "signature": "remove(table: string, query: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/supabase.md",
+      "name": "blasto:supabase",
+      "options": [
+        {
+          "description": "The variable with the Supabase project address.",
+          "name": "endpointEnv"
+        },
+        {
+          "description": "The variable with the Supabase API key.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the database schema name.",
+          "name": "extraEnv"
+        }
+      ],
+      "summary": "Read and change tables through the Supabase REST API.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read the JSON saved at a path.",
+          "example": "get(\"menus/today\")",
+          "inputs": [
+            "path: string"
+          ],
+          "name": "get",
+          "result": "string",
+          "signature": "get(path: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Save JSON at a path. Replace any older value.",
+          "example": "set(\"menus/today\", \"{\\\"item\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "path: string",
+            "document: string"
+          ],
+          "name": "set",
+          "result": "string",
+          "signature": "set(path: string, document: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Delete the value at a path.",
+          "example": "remove(\"menus/today\")",
+          "inputs": [
+            "path: string"
+          ],
+          "name": "remove",
+          "result": "string",
+          "signature": "remove(path: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/firebase.md",
+      "name": "blasto:firebase",
+      "options": [
+        {
+          "description": "The variable with the Firebase database address.",
+          "name": "endpointEnv"
+        },
+        {
+          "description": "The variable with the Firebase access token.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the Firebase project ID.",
+          "name": "extraEnv"
+        }
+      ],
+      "summary": "Read and change documents through the Firebase REST API.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read one user by ID.",
+          "example": "getUser(\"auth0|1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getUser",
+          "result": "string",
+          "signature": "getUser(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Create a user from JSON.",
+          "example": "createUser(\"{\\\"email\\\":\\\"sam@example.com\\\"}\")",
+          "inputs": [
+            "body: string"
+          ],
+          "name": "createUser",
+          "result": "string",
+          "signature": "createUser(body: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "List users with a query string.",
+          "example": "listUsers(\"q=email:sam@example.com\")",
+          "inputs": [
+            "query: string"
+          ],
+          "name": "listUsers",
+          "result": "string",
+          "signature": "listUsers(query: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/auth0.md",
+      "name": "blasto:auth0",
+      "options": [
+        {
+          "description": "The variable with the Auth0 domain.",
+          "name": "endpointEnv"
+        },
+        {
+          "description": "The variable with the Auth0 management token.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the Auth0 API audience.",
+          "name": "extraEnv"
+        }
+      ],
+      "summary": "Look up and create users through the Auth0 API.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read one user by ID.",
+          "example": "getUser(\"user_1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getUser",
+          "result": "string",
+          "signature": "getUser(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "List users with a query string.",
+          "example": "listUsers(\"limit=10\")",
+          "inputs": [
+            "query: string"
+          ],
+          "name": "listUsers",
+          "result": "string",
+          "signature": "listUsers(query: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Create a user from JSON.",
+          "example": "createUser(\"{\\\"email_address\\\":[\\\"sam@example.com\\\"]}\")",
+          "inputs": [
+            "body: string"
+          ],
+          "name": "createUser",
+          "result": "string",
+          "signature": "createUser(body: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/clerk.md",
+      "name": "blasto:clerk",
+      "options": [
+        {
+          "description": "The variable with the Clerk API address.",
+          "name": "endpointEnv"
+        },
+        {
+          "description": "The variable with the Clerk secret key.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the Clerk frontend API address.",
+          "name": "extraEnv"
+        }
+      ],
+      "summary": "Look up and create users through the Clerk API.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read a text file from S3. Fail if there is none.",
+          "example": "get(\"cafe\", \"menu.txt\")",
+          "inputs": [
+            "bucket: string",
+            "key: string"
+          ],
+          "name": "get",
+          "result": "string",
+          "signature": "get(bucket: string, key: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Save text in S3. Replace an older file with the same key.",
+          "example": "put(\"cafe\", \"menu.txt\", \"Tea\")",
+          "inputs": [
+            "bucket: string",
+            "key: string",
+            "body: string"
+          ],
+          "name": "put",
+          "result": "string",
+          "signature": "put(bucket: string, key: string, body: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Delete an S3 object. Succeed even if it was already gone.",
+          "example": "delete(\"cafe\", \"menu.txt\")",
+          "inputs": [
+            "bucket: string",
+            "key: string"
+          ],
+          "name": "delete",
+          "result": "string",
+          "signature": "delete(bucket: string, key: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/s3.md",
+      "name": "blasto:s3",
+      "options": [
+        {
+          "description": "The variable with the AWS region. Native programs only.",
+          "name": "urlEnv"
+        },
+        {
+          "description": "The variable with a local S3 address for tests.",
+          "name": "restEnv"
+        }
+      ],
+      "summary": "Save, read and delete files in Amazon S3.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read a text file from R2. Fail if there is none.",
+          "example": "get(\"menu.txt\")",
+          "inputs": [
+            "key: string"
+          ],
+          "name": "get",
+          "result": "string",
+          "signature": "get(key: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Save text in R2. Replace an older file with the same key.",
+          "example": "put(\"menu.txt\", \"Tea\")",
+          "inputs": [
+            "key: string",
+            "body: string"
+          ],
+          "name": "put",
+          "result": "string",
+          "signature": "put(key: string, body: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Delete an R2 object.",
+          "example": "delete(\"menu.txt\")",
+          "inputs": [
+            "key: string"
+          ],
+          "name": "delete",
+          "result": "string",
+          "signature": "delete(key: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/r2.md",
+      "name": "blasto:r2",
+      "options": [
+        {
+          "description": "The variable with the AWS region. Native programs only.",
+          "name": "urlEnv"
+        },
+        {
+          "description": "The variable with the R2 address.",
+          "name": "restEnv"
+        }
+      ],
+      "summary": "Save, read and delete files in Cloudflare R2.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Send one metric value.",
+          "example": "metric(\"cafe.cups\", \"3\")",
+          "inputs": [
+            "name: string",
+            "value: string"
+          ],
+          "name": "metric",
+          "result": "string",
+          "signature": "metric(name: string, value: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Send one log message.",
+          "example": "log(\"menu missing\")",
+          "inputs": [
+            "message: string"
+          ],
+          "name": "log",
+          "result": "string",
+          "signature": "log(message: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Send one event with a title and text.",
+          "example": "event(\"Oven\", \"The oven is down\")",
+          "inputs": [
+            "title: string",
+            "text: string"
+          ],
+          "name": "event",
+          "result": "string",
+          "signature": "event(title: string, text: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/datadog.md",
+      "name": "blasto:datadog",
+      "options": [
+        {
+          "description": "The variable with the Datadog API address.",
+          "name": "endpointEnv"
+        },
+        {
+          "description": "The variable with the Datadog API key.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the Datadog application key.",
+          "name": "extraEnv"
+        }
+      ],
+      "summary": "Send metrics, logs and events to Datadog.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Send one error message.",
+          "example": "capture(\"menu missing\")",
+          "inputs": [
+            "message: string"
+          ],
+          "name": "capture",
+          "result": "string",
+          "signature": "capture(message: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Send one JSON event.",
+          "example": "event(\"{\\\"message\\\":\\\"menu missing\\\"}\")",
+          "inputs": [
+            "body: string"
+          ],
+          "name": "event",
+          "result": "string",
+          "signature": "event(body: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/sentry.md",
+      "name": "blasto:sentry",
+      "options": [
+        {
+          "description": "The variable with the Sentry API address.",
+          "name": "endpointEnv"
+        },
+        {
+          "description": "The variable with the Sentry auth token.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the Sentry DSN.",
+          "name": "extraEnv"
+        }
+      ],
+      "summary": "Send error reports to Sentry.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Open an alert with a short summary.",
+          "example": "trigger(\"oven down\")",
+          "inputs": [
+            "summary: string"
+          ],
+          "name": "trigger",
+          "result": "string",
+          "signature": "trigger(summary: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Resolve an alert with its dedup key.",
+          "example": "resolve(\"oven-1\")",
+          "inputs": [
+            "dedupKey: string"
+          ],
+          "name": "resolve",
+          "result": "string",
+          "signature": "resolve(dedupKey: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Acknowledge an alert with its dedup key.",
+          "example": "acknowledge(\"oven-1\")",
+          "inputs": [
+            "dedupKey: string"
+          ],
+          "name": "acknowledge",
+          "result": "string",
+          "signature": "acknowledge(dedupKey: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/pagerduty.md",
+      "name": "blasto:pagerduty",
+      "options": [
+        {
+          "description": "The variable with the PagerDuty API address.",
+          "name": "endpointEnv"
+        },
+        {
+          "description": "The variable with the PagerDuty API token.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the PagerDuty routing key.",
+          "name": "extraEnv"
+        }
+      ],
+      "summary": "Open, acknowledge and resolve PagerDuty alerts.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read a UTF-8 file. Fail if it is missing, too large or not text.",
+          "example": "readText(\"menu.txt\")",
+          "inputs": [
+            "path: string"
+          ],
+          "name": "readText",
+          "result": "string",
+          "signature": "readText(path: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Replace a file or create a new one. Return OK.",
+          "example": "writeText(\"menu.txt\", \"Tea\")",
+          "inputs": [
+            "path: string",
+            "content: string"
+          ],
+          "name": "writeText",
+          "result": "string",
+          "signature": "writeText(path: string, content: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Add text to the end of a file or create a new one. Return OK.",
+          "example": "appendText(\"orders.txt\", \"Tea\\n\")",
+          "inputs": [
+            "path: string",
+            "content: string"
+          ],
+          "name": "appendText",
+          "result": "string",
+          "signature": "appendText(path: string, content: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Return true if a file or folder has this path.",
+          "example": "exists(\"menu.txt\")",
+          "inputs": [
+            "path: string"
+          ],
+          "name": "exists",
+          "result": "boolean",
+          "signature": "exists(path: string): boolean",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Delete a file. Folders stay. Return OK.",
+          "example": "removeFile(\"menu.txt\")",
+          "inputs": [
+            "path: string"
+          ],
+          "name": "removeFile",
+          "result": "string",
+          "signature": "removeFile(path: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Create a folder and any missing parents. An existing folder is fine.",
+          "example": "createDir(\"orders\")",
+          "inputs": [
+            "path: string"
+          ],
+          "name": "createDir",
+          "result": "string",
+          "signature": "createDir(path: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Return a JSON array of names in a folder, in order.",
+          "example": "listDir(\"orders\")",
+          "inputs": [
+            "path: string"
+          ],
+          "name": "listDir",
+          "result": "string",
+          "signature": "listDir(path: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        }
+      ],
+      "guide": "docs/language/core-modules.md",
+      "name": "blasto:fs",
+      "options": [],
+      "summary": "Read and save files on the computer that runs the program.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Join a folder and a child path.",
+          "example": "join(\"cafe\", \"menu.txt\")",
+          "inputs": [
+            "base: string",
+            "child: string"
+          ],
+          "name": "join",
+          "result": "string",
+          "signature": "join(base: string, child: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Return the folder part of a path.",
+          "example": "dirname(\"cafe/menu.txt\")",
+          "inputs": [
+            "path: string"
+          ],
+          "name": "dirname",
+          "result": "string",
+          "signature": "dirname(path: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Return the last name in a path.",
+          "example": "basename(\"cafe/menu.txt\")",
+          "inputs": [
+            "path: string"
+          ],
+          "name": "basename",
+          "result": "string",
+          "signature": "basename(path: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Return the file extension without the dot.",
+          "example": "extension(\"cafe/menu.txt\")",
+          "inputs": [
+            "path: string"
+          ],
+          "name": "extension",
+          "result": "string",
+          "signature": "extension(path: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Remove . and .. from a path.",
+          "example": "normalize(\"cafe/../menu.txt\")",
+          "inputs": [
+            "path: string"
+          ],
+          "name": "normalize",
+          "result": "string",
+          "signature": "normalize(path: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/core-modules.md",
+      "name": "blasto:path",
+      "options": [],
+      "summary": "Join, split and tidy file paths as text.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read an environment variable. Fail if it is not set.",
+          "example": "get(\"CAFE_NAME\")",
+          "inputs": [
+            "name: string"
+          ],
+          "name": "get",
+          "result": "string",
+          "signature": "get(name: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Return true if the variable is set.",
+          "example": "has(\"CAFE_NAME\")",
+          "inputs": [
+            "name: string"
+          ],
+          "name": "has",
+          "result": "boolean",
+          "signature": "has(name: string): boolean",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Return the folder where the program runs. Native programs and servers only.",
+          "example": "currentDir()",
+          "inputs": [],
+          "name": "currentDir",
+          "result": "string",
+          "signature": "currentDir(): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        }
+      ],
+      "guide": "docs/language/core-modules.md",
+      "name": "blasto:env",
+      "options": [],
+      "summary": "Read settings from the environment or a Worker's variables.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Return the current UTC time as ISO text.",
+          "example": "nowIso()",
+          "inputs": [],
+          "name": "nowIso",
+          "result": "string",
+          "signature": "nowIso(): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Return the current time in milliseconds since 1970, as text.",
+          "example": "nowUnixMs()",
+          "inputs": [],
+          "name": "nowUnixMs",
+          "result": "string",
+          "signature": "nowUnixMs(): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Write a Unix millisecond time with a UTC pattern.",
+          "example": "formatUtc(\"1798018200000\", \"%Y-%m-%d\")",
+          "inputs": [
+            "unixMs: string",
+            "pattern: string"
+          ],
+          "name": "formatUtc",
+          "result": "string",
+          "signature": "formatUtc(unixMs: string, pattern: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Turn an ISO date or time into milliseconds, as text.",
+          "example": "parseIso(\"2026-12-25\")",
+          "inputs": [
+            "isoText: string"
+          ],
+          "name": "parseIso",
+          "result": "string",
+          "signature": "parseIso(isoText: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Pause, then return OK. ms is a u32.",
+          "example": "sleepMs(500)",
+          "inputs": [
+            "ms: string"
+          ],
+          "name": "sleepMs",
+          "result": "string",
+          "signature": "sleepMs(ms: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/core-modules.md",
+      "name": "blasto:time",
+      "options": [],
+      "summary": "Read the clock, write dates and pause for a short time.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read one value from JSON with a pointer such as /items/0/name.",
+          "example": "get(\"{\\\"name\\\":\\\"Tea\\\"}\", \"/name\")",
+          "inputs": [
+            "jsonText: string",
+            "pointer: string"
+          ],
+          "name": "get",
+          "result": "string",
+          "signature": "get(jsonText: string, pointer: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Write JSON on many lines so it is easy to read.",
+          "example": "pretty(\"{\\\"name\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "jsonText: string"
+          ],
+          "name": "pretty",
+          "result": "string",
+          "signature": "pretty(jsonText: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Write JSON without extra spaces.",
+          "example": "minify(\"{ \\\"name\\\": \\\"Tea\\\" }\")",
+          "inputs": [
+            "jsonText: string"
+          ],
+          "name": "minify",
+          "result": "string",
+          "signature": "minify(jsonText: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Return true if the text is valid JSON.",
+          "example": "validate(\"{\\\"name\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "jsonText: string"
+          ],
+          "name": "validate",
+          "result": "boolean",
+          "signature": "validate(jsonText: string): boolean",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/core-modules.md",
+      "name": "blasto:json",
+      "options": [],
+      "summary": "Find a value in JSON text and tidy the text.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Return true if any part of the text matches the pattern.",
+          "example": "isMatch(\"[0-9]+\", \"Table 12\")",
+          "inputs": [
+            "pattern: string",
+            "text: string"
+          ],
+          "name": "isMatch",
+          "result": "boolean",
+          "signature": "isMatch(pattern: string, text: string): boolean",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Return the first match. Fail if there is none.",
+          "example": "find(\"[0-9]+\", \"Table 12\")",
+          "inputs": [
+            "pattern: string",
+            "text: string"
+          ],
+          "name": "find",
+          "result": "string",
+          "signature": "find(pattern: string, text: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Replace every match. $1 to $9 stand for groups.",
+          "example": "replaceAll(\"Table ([0-9]+)\", \"Table 12\", \"Seat $1\")",
+          "inputs": [
+            "pattern: string",
+            "text: string",
+            "replacement: string"
+          ],
+          "name": "replaceAll",
+          "result": "string",
+          "signature": "replaceAll(pattern: string, text: string, replacement: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/core-modules.md",
+      "name": "blasto:regex",
+      "options": [],
+      "summary": "Find and replace text with a pattern.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Split a web address into a JSON object of parts.",
+          "example": "parse(\"https://example.com/menu?day=fri\")",
+          "inputs": [
+            "urlText: string"
+          ],
+          "name": "parse",
+          "result": "string",
+          "signature": "parse(urlText: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Encode text for use in a URL.",
+          "example": "encode(\"tea & cake\")",
+          "inputs": [
+            "text: string"
+          ],
+          "name": "encode",
+          "result": "string",
+          "signature": "encode(text: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Decode URL text.",
+          "example": "decode(\"tea%20%26%20cake\")",
+          "inputs": [
+            "text: string"
+          ],
+          "name": "decode",
+          "result": "string",
+          "signature": "decode(text: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Resolve a relative address against a base URL.",
+          "example": "join(\"https://example.com/menu/\", \"tea\")",
+          "inputs": [
+            "base: string",
+            "relative: string"
+          ],
+          "name": "join",
+          "result": "string",
+          "signature": "join(base: string, relative: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/core-modules.md",
+      "name": "blasto:url",
+      "options": [],
+      "summary": "Take a web address apart or build one.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Pack text with gzip and return base64.",
+          "example": "gzip(\"Mint tea\")",
+          "inputs": [
+            "text: string"
+          ],
+          "name": "gzip",
+          "result": "string",
+          "signature": "gzip(text: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Unpack gzip data from base64.",
+          "example": "gunzip(gzip(\"Mint tea\"))",
+          "inputs": [
+            "base64Data: string"
+          ],
+          "name": "gunzip",
+          "result": "string",
+          "signature": "gunzip(base64Data: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/core-modules.md",
+      "name": "blasto:compress",
+      "options": [],
+      "summary": "Make long text smaller with gzip.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Return the program arguments as a JSON array. The program name is omitted.",
+          "example": "args()",
+          "inputs": [],
+          "name": "args",
+          "result": "string",
+          "signature": "args(): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Run another program and return JSON with code, stdout and stderr.",
+          "example": "run(\"echo\", \"[\\\"Tea\\\"]\")",
+          "inputs": [
+            "program: string",
+            "argsJson: string"
+          ],
+          "name": "run",
+          "result": "string",
+          "signature": "run(program: string, argsJson: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "End a command-line program with a u32 code from 0 to 255.",
+          "example": "exit(0)",
+          "inputs": [
+            "code: string"
+          ],
+          "name": "exit",
+          "result": "void",
+          "signature": "exit(code: string): void",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        }
+      ],
+      "guide": "docs/language/core-modules.md",
+      "name": "blasto:process",
+      "options": [],
+      "summary": "Read arguments, run another program and set the exit code.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Save a shared value. Replace an older value. Return OK.",
+          "example": "set(\"drink\", \"Mint tea\")",
+          "inputs": [
+            "name: string",
+            "value: string"
+          ],
+          "name": "set",
+          "result": "string",
+          "signature": "set(name: string, value: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Read a shared value. Fail if there is none.",
+          "example": "get(\"drink\")",
+          "inputs": [
+            "name: string"
+          ],
+          "name": "get",
+          "result": "string",
+          "signature": "get(name: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Return true if a shared value has this name.",
+          "example": "has(\"drink\")",
+          "inputs": [
+            "name: string"
+          ],
+          "name": "has",
+          "result": "boolean",
+          "signature": "has(name: string): boolean",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Remove a shared value. Succeed even if it was already gone.",
+          "example": "remove(\"drink\")",
+          "inputs": [
+            "name: string"
+          ],
+          "name": "remove",
+          "result": "string",
+          "signature": "remove(name: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Add an i64 amount to a stored number and return the new total.",
+          "example": "add(\"visits\", \"1\")",
+          "inputs": [
+            "name: string",
+            "amount: string"
+          ],
+          "name": "add",
+          "result": "string",
+          "signature": "add(name: string, amount: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Replace a shared value and return the previous text, or empty text.",
+          "example": "swap(\"drink\", \"Chai\")",
+          "inputs": [
+            "name: string",
+            "value: string"
+          ],
+          "name": "swap",
+          "result": "string",
+          "signature": "swap(name: string, value: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        }
+      ],
+      "guide": "docs/language/core-modules.md",
+      "name": "blasto:sync",
+      "options": [],
+      "summary": "Keep values that every part of a running program can share.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Return a SHA-256 fingerprint as 64 lowercase hex digits.",
+          "example": "sha256(\"Tea\")",
+          "inputs": [
+            "text: string"
+          ],
+          "name": "sha256",
+          "result": "string",
+          "signature": "sha256(text: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Return a SHA-512 fingerprint as 128 lowercase hex digits.",
+          "example": "sha512(\"Tea\")",
+          "inputs": [
+            "text: string"
+          ],
+          "name": "sha512",
+          "result": "string",
+          "signature": "sha512(text: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Return an HMAC-SHA256 code as 64 lowercase hex digits.",
+          "example": "hmacSha256(\"Tea\", { keyEnv: \"NOTE_KEY\" })",
+          "inputs": [
+            "text: string"
+          ],
+          "name": "hmacSha256",
+          "result": "string",
+          "signature": "hmacSha256(text: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Return true if the HMAC matches and false if not.",
+          "example": "verifyHmacSha256(\"Tea\", hmacSha256(\"Tea\", { keyEnv: \"NOTE_KEY\" }), { keyEnv: \"NOTE_KEY\" })",
+          "inputs": [
+            "text: string",
+            "macHex: string"
+          ],
+          "name": "verifyHmacSha256",
+          "result": "boolean",
+          "signature": "verifyHmacSha256(text: string, macHex: string): boolean",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Lock text with AES-GCM and return base64.",
+          "example": "encrypt(\"No nuts, please\", { keyEnv: \"NOTE_KEY\" })",
+          "inputs": [
+            "plaintext: string"
+          ],
+          "name": "encrypt",
+          "result": "string",
+          "signature": "encrypt(plaintext: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Open text locked by encrypt. Fail if the text or key is wrong.",
+          "example": "decrypt(encrypt(\"Tea\", { keyEnv: \"NOTE_KEY\" }), { keyEnv: \"NOTE_KEY\" })",
+          "inputs": [
+            "encrypted: string"
+          ],
+          "name": "decrypt",
+          "result": "string",
+          "signature": "decrypt(encrypted: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Return an Argon2id password hash. Native programs and servers only.",
+          "example": "hashPassword(\"mint tea at noon\")",
+          "inputs": [
+            "password: string"
+          ],
+          "name": "hashPassword",
+          "result": "string",
+          "signature": "hashPassword(password: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Return true if the password matches the saved hash. Native programs and servers only.",
+          "example": "verifyPassword(\"mint tea at noon\", hashPassword(\"mint tea at noon\"))",
+          "inputs": [
+            "password: string",
+            "hash: string"
+          ],
+          "name": "verifyPassword",
+          "result": "boolean",
+          "signature": "verifyPassword(password: string, hash: string): boolean",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Return random bytes as lowercase hex, two digits for each byte.",
+          "example": "randomBytes(8)",
+          "inputs": [
+            "count: u32"
+          ],
+          "name": "randomBytes",
+          "result": "string",
+          "signature": "randomBytes(count: u32): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Return a random version 4 ID.",
+          "example": "randomUuid()",
+          "inputs": [],
+          "name": "randomUuid",
+          "result": "string",
+          "signature": "randomUuid(): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Encode text as base64.",
+          "example": "base64Encode(\"Tea\")",
+          "inputs": [
+            "text: string"
+          ],
+          "name": "base64Encode",
+          "result": "string",
+          "signature": "base64Encode(text: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Decode base64 text.",
+          "example": "base64Decode(\"VGVh\")",
+          "inputs": [
+            "encoded: string"
+          ],
+          "name": "base64Decode",
+          "result": "string",
+          "signature": "base64Decode(encoded: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Encode text as web-safe base64.",
+          "example": "base64UrlEncode(\"Tea\")",
+          "inputs": [
+            "text: string"
+          ],
+          "name": "base64UrlEncode",
+          "result": "string",
+          "signature": "base64UrlEncode(text: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Decode web-safe base64 text.",
+          "example": "base64UrlDecode(\"VGVh\")",
+          "inputs": [
+            "encoded: string"
+          ],
+          "name": "base64UrlDecode",
+          "result": "string",
+          "signature": "base64UrlDecode(encoded: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Encode text as lowercase hex.",
+          "example": "hexEncode(\"Tea\")",
+          "inputs": [
+            "text: string"
+          ],
+          "name": "hexEncode",
+          "result": "string",
+          "signature": "hexEncode(text: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Decode hex text.",
+          "example": "hexDecode(\"546561\")",
+          "inputs": [
+            "encoded: string"
+          ],
+          "name": "hexDecode",
+          "result": "string",
+          "signature": "hexDecode(encoded: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/crypto.md",
+      "name": "blasto:crypto",
+      "options": [
+        {
+          "description": "The variable with a 32-byte key in base64 or hex.",
+          "name": "keyEnv"
+        }
+      ],
+      "summary": "Hash, lock, sign and encode text, and make random values.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "ok": true,
+  "schema": "blasto.reference.v1"
+}
