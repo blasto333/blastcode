@@ -490,6 +490,7 @@ pub(crate) fn check_target(code: &Translation, opt: &Options) -> Result<(), Fail
     let (path, line) = code.source_location(line);
     let message = format!("`{module:?}` does not support {place}. Use {choices}");
     let error = Failure::new("target", message)
+        .with_hint(crate::error_help::Hint::UnsupportedModule)
         .at_line(line)
         .at_column(column);
     Err(match path {

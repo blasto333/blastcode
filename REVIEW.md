@@ -1,5 +1,13 @@
 # Blasto development review
 
+## Compiler hardening and sandbox checks
+
+The seeded [compiler suite](tests/compiler_fuzz.rs) checks 1,000 distinct mutations of five examples, the five originals, 24 integer boundaries and 31 malformed or deeply nested inputs. Each runs through `check --json` in a separate process. No input caused a compiler panic, stack overflow or internal error. [Diagnostic tests](tests/error_messages.rs) check source positions and local hints for imports, function signatures, calls, templates, punctuation and unsupported targets.
+
+All 129 tests in the CLI, documentation catalog, compiler fuzz, error message and sandbox suites passed. The syntax suite passed 41 native and WASI programs and 88 expected rejections. Generated docs were current. BlastoSpec coverage passed in warning mode with sibling repositories unavailable.
+
+The [sandbox guide](docs/live-sandbox-testing.md) explains how to verify six read-only calls. All programs passed offline checks. A synthetic non-test Stripe key was rejected. Live responses still need verification with sandbox credentials. Nothing was published.
+
 ## Mail, shops and office modules
 
 The source preview adds REST modules for Gmail, Google Docs, Sheets, Slides, Calendar and Contacts, Outlook, OneDrive, Teams, Microsoft Calendar, Fastmail, Shopify, WooCommerce, Square, PayPal, Amazon, X, Meta, LinkedIn, YouTube, TikTok, Reddit, Airtable, Asana, Jira, ClickUp, Trello, Calendly and DocuSign. Native programs and Workers send the same HTTPS calls. `urlEnv` can point at `http://127.0.0.1` for tests.
