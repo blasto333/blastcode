@@ -1,0 +1,43 @@
+async function host_rabbitmq(request, env) {
+  const maxBytes = 1024 * 1024
+  const read = (name) => (typeof env?.[name] === 'string' ? env[name] : '')
+  const endpoint = read(request.endpoint)
+  if (!endpoint) return `!missing environment variable ${request.endpoint}`
+  const token = request.token ? read(request.token) : ''
+  if (request.token && !token) return `!missing environment variable ${request.token}`
+  const extra = request.extra ? read(request.extra) : ''
+  const base = endpoint.replace(/\/+$/, '')
+  const local = /^http:\/\/(127\.0\.0\.1|localhost|\[::1\])(?::\d+)?(\/|$)/.test(base)
+  if (!(base.startsWith('https://') || local)) {
+    return '!use an https address, or http on this computer for tests'
+  }
+  const headers = { 'User-Agent': 'blasto', Accept: 'application/json' }
+  if (token) headers.Authorization = token.startsWith('Bearer ') ? token : `Bearer ${token}`
+  
+  request.method = request.action === 'publish' ? 'POST' : 'GET'
+  request.path = '/queues/' + request.target + '/' + request.action
+  request.body = request.body
+
+  const url = request.path.startsWith('http://') || request.path.startsWith('https://')
+    ? request.path
+    : base + request.path
+  const sends = request.method === 'POST' || request.method === 'PUT' || request.method === 'PATCH'
+  try {
+    const response = await fetch(url, {
+      method: request.method,
+      headers: { ...headers, ...(sends ? { 'Content-Type': 'application/json' } : {}) },
+      body: sends ? request.body : undefined,
+      redirect: 'manual',
+      signal: AbortSignal.timeout(30000),
+    })
+    if (!response.ok) {
+      await response.body?.cancel()
+      return `!HTTP ${response.status}`
+    }
+    const text = await response.text()
+    if (text.length > maxBytes) return '!the reply exceeds 1 MiB'
+    return text.includes('\0') ? '!the reply is not UTF-8 text' : '=' + (text || 'OK')
+  } catch (error) {
+    return error?.name === 'TimeoutError' ? '!RabbitMQ took too long to answer' : '!the RabbitMQ call failed'
+  }
+}

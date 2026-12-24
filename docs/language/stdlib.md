@@ -22,9 +22,14 @@ Need something that is not in the list below? You can also [use a Rust crate or 
 | --- | --- | --- | --- |
 | [`blasto:http`](http.md) | Sends text, forms and files to web services and returns the reply. | `reqwest` | Cloudflare's `fetch` |
 | [`blasto:sql`](sql.md) | Reads and changes rows in a SQL database, alone or several at once. | `sqlx` with PostgreSQL, MySQL or SQLite | A Cloudflare D1 binding |
-| [`blasto:mongodb`](mongodb.md) | Reads and changes documents in MongoDB. | `mongodb`, the official driver | Not supported |
+| [`blasto:postgres`](postgres.md) | Reads and changes rows in PostgreSQL. | `sqlx` | A REST gateway named by `POSTGRES_REST_URL` |
+| [`blasto:mysql`](mysql.md) | Reads and changes rows in MySQL. | `sqlx` | A REST gateway named by `MYSQL_REST_URL` |
+| [`blasto:mongodb`](mongodb.md) | Reads and changes documents in MongoDB. | `mongodb`, the official driver | A REST gateway named by `MONGODB_REST_URL` |
 | [`blasto:redis`](redis.md) | Saves small pieces of text under a name and counts things. | `redis` | A Cloudflare Workers KV binding, without counting |
 | [`blasto:memcached`](memcached.md) | Keeps text for a short time so you can reuse it. | `memcache` | Not supported |
+| [`blasto:kafka`](kafka.md) | Sends and reads messages on a Kafka topic. | `rskafka` | A REST gateway named by `KAFKA_REST_URL` |
+| [`blasto:rabbitmq`](rabbitmq.md) | Sends and reads messages on a RabbitMQ queue. | `lapin` | A REST gateway named by `RABBITMQ_REST_URL` |
+| [`blasto:sqs`](sqs.md) | Sends, reads and deletes messages on Amazon SQS. | The official AWS SDK for Rust | Signed REST calls to `SQS_ENDPOINT_URL` |
 | [`blasto:aws`](aws.md) | Saves files in S3, sends messages with SQS and reads secrets on AWS. | The official AWS SDK for Rust | Not supported |
 | [`blasto:gcp`](gcp.md) | Saves files, sends messages and reads secrets on Google Cloud. | The official Google Cloud libraries for Rust | Not supported |
 | [`blasto:azure`](azure.md) | Saves files, sends messages and reads secrets on Azure. | The official Azure SDK for Rust | Not supported |
@@ -33,6 +38,15 @@ Need something that is not in the list below? You can also [use a Rust crate or 
 | [`blasto:bunny`](bunny.md) | Saves files in Bunny Storage and clears old copies from its delivery network. | `reqwest` | Cloudflare's `fetch` |
 | [`blasto:dropbox`](dropbox.md) | Saves, reads and lists files in Dropbox. | `dropbox-sdk`, the official package, with `reqwest` | Cloudflare's `fetch` |
 | [`blasto:gdrive`](gdrive.md) | Saves, reads and finds files in Google Drive. | `reqwest`, with Google's `google-cloud-auth` for the sign-in | Cloudflare's `fetch` |
+| [`blasto:supabase`](supabase.md) | Reads and changes tables through the Supabase REST API. | `reqwest` | Cloudflare's `fetch` |
+| [`blasto:firebase`](firebase.md) | Reads and changes documents in Firebase Realtime Database. | `reqwest` | Cloudflare's `fetch` |
+| [`blasto:auth0`](auth0.md) | Reads and creates Auth0 users. | `reqwest` | Cloudflare's `fetch` |
+| [`blasto:clerk`](clerk.md) | Reads and creates Clerk users. | `reqwest` | Cloudflare's `fetch` |
+| [`blasto:s3`](s3.md) | Saves, reads and deletes files in Amazon S3. | The official AWS SDK for Rust | Signed REST calls to `S3_ENDPOINT_URL` |
+| [`blasto:r2`](r2.md) | Saves, reads and deletes files in Cloudflare R2. | `aws-sdk-s3` | An R2 binding, or signed REST calls |
+| [`blasto:datadog`](datadog.md) | Sends metrics, logs and events to Datadog. | `reqwest` | Cloudflare's `fetch` |
+| [`blasto:sentry`](sentry.md) | Sends errors and events to Sentry. | `reqwest` | Cloudflare's `fetch` |
+| [`blasto:pagerduty`](pagerduty.md) | Opens, acknowledges and resolves PagerDuty incidents. | `reqwest` | Cloudflare's `fetch` |
 | [`blasto:fs`](core-modules.md#files-and-folders) | Reads and saves files. | Rust's own `std::fs` | Not supported |
 | [`blasto:path`](core-modules.md#file-paths) | Works with the names of files and folders. | Rust's own `std::path` | JavaScript with the same rules |
 | [`blasto:env`](core-modules.md#settings-from-the-environment) | Reads settings from outside the program. | Rust's own `std::env` | Variables and secrets of the Worker |
@@ -45,10 +59,10 @@ Need something that is not in the list below? You can also [use a Rust crate or 
 | [`blasto:sync`](core-modules.md#shared-values) | Keeps values that every part of a running program can use. | Rust's own `std::sync` | Not supported |
 | [`blasto:crypto`](crypto.md) | Locks private text, protects passwords, signs messages and makes random values. | `aes-gcm`, `argon2`, `hmac` and `sha2` | Cloudflare's Web Crypto, without password hashing |
 
-The native column names the main Rust package each module uses. `blasto:fs`, `blasto:path`, `blasto:env`, `blasto:process` and `blasto:sync` need no package, since Rust already includes that code. The two database modules also use `tokio` and `serde_json`, and `blasto:sql` uses `base64` too. The five cloud modules also use `tokio`. The three modules for online files also use `serde_json`, and `blasto:gdrive` uses `tokio` too. `blasto:redis`, `blasto:gcp`, `blasto:azure` and `blasto:gdrive` also use `rustls` for secure connections. Spaces and R2 accept the same requests as Amazon S3, so those modules use the S3 package from AWS. `blasto:crypto` also uses `rand`, `uuid`, `base64` and `hex`. An unknown name stops the check and lists the choices.
+The native column names the main Rust package each module uses. `blasto:fs`, `blasto:path`, `blasto:env`, `blasto:process` and `blasto:sync` need no package, since Rust already includes that code. The database and queue modules also use `tokio` and `serde_json`, and `blasto:sql` uses `base64` too. Native database, queue and S3 modules use a Rust package. Workers use REST or a binding, so those native packages stay out of the Worker build. The five cloud modules also use `tokio`. The three modules for online files also use `serde_json`, and `blasto:gdrive` uses `tokio` too. `blasto:redis`, `blasto:gcp`, `blasto:azure` and `blasto:gdrive` also use `rustls` for secure connections. Spaces and R2 accept the same requests as Amazon S3, so those modules use the S3 package from AWS. `blasto:crypto` also uses `rand`, `uuid`, `base64` and `hex`. An unknown name stops the check and lists the choices.
 
 ```text
-unknown standard library module `blasto:web`. Choose from `blasto:http`, `blasto:sql`, `blasto:mongodb`, `blasto:redis`, `blasto:memcached`, `blasto:aws`, `blasto:gcp`, `blasto:azure`, `blasto:digitalocean`, `blasto:cloudflare`, `blasto:bunny`, `blasto:dropbox`, `blasto:gdrive`, `blasto:fs`, `blasto:path`, `blasto:env`, `blasto:time`, `blasto:json`, `blasto:regex`, `blasto:url`, `blasto:compress`, `blasto:process`, `blasto:sync`, `blasto:crypto`
+unknown standard library module `blasto:web`. Choose from `blasto:http`, `blasto:sql`, `blasto:postgres`, `blasto:mysql`, `blasto:mongodb`, `blasto:redis`, `blasto:memcached`, `blasto:kafka`, `blasto:rabbitmq`, `blasto:sqs`, `blasto:aws`, `blasto:gcp`, `blasto:azure`, `blasto:digitalocean`, `blasto:cloudflare`, `blasto:bunny`, `blasto:dropbox`, `blasto:gdrive`, `blasto:supabase`, `blasto:firebase`, `blasto:auth0`, `blasto:clerk`, `blasto:s3`, `blasto:r2`, `blasto:datadog`, `blasto:sentry`, `blasto:pagerduty`, `blasto:fs`, `blasto:path`, `blasto:env`, `blasto:time`, `blasto:json`, `blasto:regex`, `blasto:url`, `blasto:compress`, `blasto:process`, `blasto:sync`, `blasto:crypto`
 ```
 
 ## Handle a failure
@@ -72,9 +86,20 @@ A database or cache address works the same way, since it often holds a password.
 | Module | Variable |
 | --- | --- |
 | `blasto:sql` | `DATABASE_URL` |
+| `blasto:postgres` | `POSTGRES_URL` |
+| `blasto:mysql` | `MYSQL_URL` |
 | `blasto:mongodb` | `MONGODB_URI` |
 | `blasto:redis` | `REDIS_URL` |
 | `blasto:memcached` | `MEMCACHED_URL` |
+| `blasto:kafka` | `KAFKA_BROKERS` |
+| `blasto:rabbitmq` | `RABBITMQ_URL` |
+| `blasto:supabase` | `SUPABASE_URL` and `SUPABASE_KEY` |
+| `blasto:firebase` | `FIREBASE_URL` and `FIREBASE_TOKEN` |
+| `blasto:auth0` | `AUTH0_DOMAIN` and `AUTH0_TOKEN` |
+| `blasto:clerk` | `CLERK_API_URL` and `CLERK_SECRET_KEY` |
+| `blasto:datadog` | `DATADOG_URL` and `DATADOG_API_KEY` |
+| `blasto:sentry` | `SENTRY_URL` and `SENTRY_TOKEN` |
+| `blasto:pagerduty` | `PAGERDUTY_URL` and `PAGERDUTY_TOKEN` |
 | `blasto:bunny` | `BUNNY_STORAGE_KEY`, `BUNNY_STORAGE_ZONE`, `BUNNY_STORAGE_REGION` and `BUNNY_API_KEY` |
 | `blasto:dropbox` | `DROPBOX_ACCESS_TOKEN` |
 | `blasto:gdrive` | `GOOGLE_DRIVE_ACCESS_TOKEN` |
@@ -87,11 +112,11 @@ The program reads the value of `MENU_TOKEN` when it runs. The compiler rejects t
 
 ## Where modules work
 
-| Build | `blasto:http`, `blasto:sql`, `blasto:redis`, `blasto:crypto`, `blasto:cloudflare`, `blasto:bunny`, `blasto:dropbox`, `blasto:gdrive`, `blasto:path`, `blasto:env`, `blasto:time`, `blasto:json`, `blasto:regex`, `blasto:url` and `blasto:compress` | `blasto:mongodb`, `blasto:memcached`, `blasto:aws`, `blasto:gcp`, `blasto:azure`, `blasto:digitalocean`, `blasto:fs`, `blasto:process` and `blasto:sync` |
+| Build | `blasto:http`, `blasto:sql`, `blasto:postgres`, `blasto:mysql`, `blasto:mongodb`, `blasto:redis`, `blasto:kafka`, `blasto:rabbitmq`, `blasto:sqs`, `blasto:crypto`, `blasto:cloudflare`, `blasto:bunny`, `blasto:dropbox`, `blasto:gdrive`, `blasto:supabase`, `blasto:firebase`, `blasto:auth0`, `blasto:clerk`, `blasto:s3`, `blasto:r2`, `blasto:datadog`, `blasto:sentry`, `blasto:pagerduty`, `blasto:path`, `blasto:env`, `blasto:time`, `blasto:json`, `blasto:regex`, `blasto:url` and `blasto:compress` | `blasto:memcached`, `blasto:aws`, `blasto:gcp`, `blasto:azure`, `blasto:digitalocean`, `blasto:fs`, `blasto:process` and `blasto:sync` |
 | --- | --- | --- |
 | `run`, `build` and `build --emit=rust` | Yes | Yes |
 | `serve` and `build --emit=server` | Yes | Yes, except [`exit`](core-modules.md#in-a-server) |
-| `build --emit=worker` | Yes. SQL calls use D1, Redis calls use Workers KV and Cloudflare calls use bindings. Crypto calls use Web Crypto. | No |
+| `build --emit=worker` | Yes. SQL calls use D1, Redis calls use Workers KV and Cloudflare calls use bindings. Crypto calls use Web Crypto. Database, queue, S3 and R2 calls use REST or a binding. | No |
 | `check` and `doc` | Yes | Yes |
 | `test` | Offline | Offline |
 | `--emit=browser`, `--emit=cgi`, `--emit=asm` and `--target` | No | No |

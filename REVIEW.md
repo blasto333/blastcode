@@ -1,5 +1,9 @@
 # Blasto development review
 
+## Phase 2 SDKs
+
+The source preview adds dedicated modules for PostgreSQL, MySQL, Kafka, RabbitMQ, SQS, Supabase, Firebase, Auth0, Clerk, S3, R2, Datadog, Sentry and PagerDuty. Native programs use sqlx, rskafka, lapin, the AWS SDK or reqwest. Workers use REST or an R2 binding, so those native crates stay out of the Worker build. [`blasto:mongodb`](docs/language/mongodb.md) now works in a Worker through `MONGODB_REST_URL`. [`blasto:redis`](docs/language/redis.md) was already complete and was left as it is. Keys and addresses come from environment variables. Local tests may use `http://127.0.0.1`. Nothing was published.
+
 ## Documentation links and Worker Rust checks
 
 The README now opens the [language guide](docs/language/) and the live [Blasto page](https://blasto.dev/blasto/) anchors. Broken `https://blasto.dev/docs/` links in the README and `docs/language/` now point at the matching local chapters. The [SDK guide](docs/language/sdk.md) still names the verified 0.5.0 artifact and does not invent a 0.6.0 download.

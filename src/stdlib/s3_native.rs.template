@@ -1,0 +1,191 @@
+fn blasto_s3_transport(request: BlastoS3Request) -> Result<String, String> {
+    std::thread::spawn(move || blasto_s3_exchange(request))
+        .join()
+        .unwrap_or_else(|_| Err("the S3 call failed".to_string()))
+}
+
+fn blasto_s3_runtime() -> Option<&'static tokio::runtime::Runtime> {
+    static RUNTIME: std::sync::OnceLock<Option<tokio::runtime::Runtime>> =
+        std::sync::OnceLock::new();
+    RUNTIME
+        .get_or_init(|| {
+            tokio::runtime::Builder::new_multi_thread()
+                .worker_threads(1)
+                .enable_all()
+                .build()
+                .ok()
+        })
+        .as_ref()
+}
+
+
+fn blasto_s3_client() -> Option<&'static reqwest::blocking::Client> {
+    static CLIENT: std::sync::OnceLock<Option<reqwest::blocking::Client>> =
+        std::sync::OnceLock::new();
+    CLIENT
+        .get_or_init(|| {
+            reqwest::blocking::Client::builder()
+                .timeout(std::time::Duration::from_secs(__BLASTO_SECONDS__))
+                .redirect(reqwest::redirect::Policy::none())
+                .build()
+                .ok()
+        })
+        .as_ref()
+}
+
+fn blasto_s3_env(key: &str) -> Result<String, String> {
+    std::env::var(key)
+        .ok()
+        .filter(|value| !value.is_empty())
+        .ok_or_else(|| format!("missing environment variable {key}"))
+}
+
+fn blasto_s3_optional(key: &str) -> Option<String> {
+    std::env::var(key).ok().filter(|value| !value.is_empty())
+}
+
+fn blasto_s3_address(base: &str, path: &str) -> Result<String, String> {
+    let base = base.trim_end_matches('/');
+    let local = base.starts_with("http://127.0.0.1")
+        || base.starts_with("http://localhost")
+        || base.starts_with("http://[::1]");
+    if !(base.starts_with("https://") || local) {
+        return Err("use an https address, or http on this computer for tests".to_string());
+    }
+    if path.starts_with("http://") || path.starts_with("https://") {
+        return Ok(path.to_owned());
+    }
+    Ok(format!("{base}{path}"))
+}
+
+fn blasto_s3_send(
+    method: &str,
+    url: &str,
+    headers: &[(&str, String)],
+    body: &str,
+) -> Result<(u16, String), String> {
+    use std::io::Read;
+    let client = blasto_s3_client().ok_or("could not start the HTTP client")?;
+    let parsed =
+        reqwest::Method::from_bytes(method.as_bytes()).map_err(|_| "unsupported HTTP method")?;
+    let address = reqwest::Url::parse(url).map_err(|_| "invalid request")?;
+    let mut call = client.request(parsed, address).header("User-Agent", reqwest::header::HeaderValue::from_str("blasto").map_err(|_| "invalid request")?);
+    for (name, value) in headers {
+        let mut header = reqwest::header::HeaderValue::from_str(value)
+            .map_err(|_| "a header value is not valid text")?;
+        header.set_sensitive(true);
+        call = call.header(*name, header);
+    }
+    if !body.is_empty() || matches!(method, "POST" | "PUT" | "PATCH") {
+        call = call
+            .header("Content-Type", reqwest::header::HeaderValue::from_str("application/json").map_err(|_| "invalid request")?)
+            .body(body.as_bytes().to_vec());
+    }
+    let reply = call.send().map_err(|error| {
+        if error.is_timeout() {
+            "S3 took too long to answer".to_string()
+        } else if error.is_connect() {
+            "could not connect to S3".to_string()
+        } else {
+            "the S3 call failed".to_string()
+        }
+    })?;
+    let status = reply.status().as_u16();
+    let mut bytes = Vec::new();
+    reply
+        .take(BLASTO_S3_LIMIT as u64 + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|_| "could not read the reply")?;
+    Ok((status, blasto_s3_text(bytes)?))
+}
+
+
+fn blasto_s3_exchange(request: BlastoS3Request) -> Result<String, String> {
+    if let Some(rest) = blasto_s3_optional(request.rest_env) {
+        return blasto_s3_rest(&request, &rest);
+    }
+    let runtime = blasto_s3_runtime().ok_or("could not start the S3 client")?;
+    let limit = std::time::Duration::from_secs(__BLASTO_SECONDS__);
+    runtime
+        .block_on(async { tokio::time::timeout(limit, blasto_s3_run(request)).await })
+        .unwrap_or_else(|_| Err("S3 took too long to answer".to_string()))
+}
+
+
+fn blasto_s3_rest(request: &BlastoS3Request, rest: &str) -> Result<String, String> {
+    let path = format!("/{}/{}", request.target, request.key);
+    let url = blasto_s3_address(rest, &path)?;
+    let method = match request.action {
+        "put" => "PUT",
+        "delete" => "DELETE",
+        _ => "GET",
+    };
+    let (status, text) = blasto_s3_send(method, &url, &[], &request.body)?;
+    if !(200..300).contains(&status) {
+        return Err(blasto_s3_rejected(request.action, status));
+    }
+    Ok(if text.is_empty() { "OK".to_string() } else { text })
+}
+
+async fn blasto_s3_config() -> Result<aws_config::SdkConfig, String> {
+    use aws_smithy_http_client::tls::{rustls_provider::CryptoMode, Provider};
+    let client = aws_smithy_http_client::Builder::new()
+        .tls_provider(Provider::Rustls(CryptoMode::Ring))
+        .build_https();
+    let config = aws_config::defaults(aws_config::BehaviorVersion::latest())
+        .http_client(client)
+        .load()
+        .await;
+    if config.region().is_none() {
+        return Err("missing environment variable AWS_REGION".to_string());
+    }
+    Ok(config)
+}
+
+async fn blasto_s3_run(request: BlastoS3Request) -> Result<String, String> {
+    let config = blasto_s3_config().await?;
+    let client = aws_sdk_s3::Client::new(&config);
+    match request.action {
+        "put" => {
+            client
+                .put_object()
+                .bucket(request.target)
+                .key(request.key)
+                .content_type("text/plain; charset=utf-8")
+                .body(request.body.into_bytes().into())
+                .send()
+                .await
+                .map_err(|_| "S3 rejected the request")?;
+            Ok("OK".to_string())
+        }
+        "delete" => {
+            client
+                .delete_object()
+                .bucket(request.target)
+                .key(request.key)
+                .send()
+                .await
+                .map_err(|_| "S3 rejected the request")?;
+            Ok("OK".to_string())
+        }
+        _ => {
+            let mut object = client
+                .get_object()
+                .bucket(request.target)
+                .key(request.key)
+                .send()
+                .await
+                .map_err(|_| "nothing was found for this get call")?;
+            let mut bytes = Vec::new();
+            while let Some(part) = object.body.next().await {
+                let part = part.map_err(|_| "could not read the whole object")?;
+                bytes.extend_from_slice(&part);
+                if bytes.len() > BLASTO_S3_LIMIT {
+                    break;
+                }
+            }
+            blasto_s3_text(bytes)
+        }
+    }
+}
+

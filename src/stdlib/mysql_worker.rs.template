@@ -1,0 +1,20 @@
+fn blasto_mysql_transport(request: BlastoMysqlRequest) -> Result<String, String> {
+    blasto_std_host(&blasto_mysql_message(&request)).map_err(|reason| {
+        match reason.strip_prefix("HTTP ").map(str::parse::<u16>) {
+            Some(Ok(status)) => blasto_mysql_rejected(request.action, status),
+            _ => reason,
+        }
+    })
+}
+
+fn blasto_mysql_message(request: &BlastoMysqlRequest) -> String {
+    format!(
+        r#"{{"module":"mysql","action":{},"sql":{}, "values":{}, "endpoint":{}, "token":{}, "extra":{}}}"#,
+        quoted(request.action),
+        quoted(&request.sql),
+        quoted(&request.values),
+        quoted(request.rest_env),
+        quoted(""),
+        quoted(request.url_env)
+    )
+}

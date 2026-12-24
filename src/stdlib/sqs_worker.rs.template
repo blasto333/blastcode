@@ -1,0 +1,18 @@
+fn blasto_sqs_transport(request: BlastoSqsRequest) -> Result<String, String> {
+    blasto_std_host(&blasto_sqs_message(&request)).map_err(|reason| {
+        match reason.strip_prefix("HTTP ").map(str::parse::<u16>) {
+            Some(Ok(status)) => blasto_sqs_rejected(request.action, status),
+            _ => reason,
+        }
+    })
+}
+
+fn blasto_sqs_message(request: &BlastoSqsRequest) -> String {
+    format!(
+        r#"{{"module":"sqs","action":{},"target":{}, "body":{}, "endpoint":{}}}"#,
+        quoted(request.action),
+        quoted(&request.target),
+        quoted(&request.body),
+        quoted(request.rest_env)
+    )
+}

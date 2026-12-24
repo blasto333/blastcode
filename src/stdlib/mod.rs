@@ -8,27 +8,41 @@ use crate::frontend::Translation;
 use crate::{interop, Options};
 use std::path::PathBuf;
 
+mod auth0;
 mod aws;
 mod azure;
 mod bunny;
+mod clerk;
 mod cloudflare;
 mod compress;
 mod crypto;
+mod datadog;
 mod digitalocean;
 mod dropbox;
 mod env;
+mod firebase;
 mod fs;
 mod gcp;
 mod gdrive;
 mod http;
 mod json;
+mod kafka;
 mod memcached;
 mod mongodb;
+mod mysql;
+mod pagerduty;
 mod path;
+mod postgres;
 mod process;
+mod r2;
+mod rabbitmq;
 mod redis;
 mod regex;
+mod s3;
+mod sentry;
 mod sql;
+mod sqs;
+mod supabase;
 mod sync;
 mod time;
 mod url;
@@ -37,9 +51,14 @@ pub(crate) const PREFIX: &str = "blasto:";
 static MODULES: &[&Module] = &[
     &http::MODULE,
     &sql::MODULE,
+    &postgres::MODULE,
+    &mysql::MODULE,
     &mongodb::MODULE,
     &redis::MODULE,
     &memcached::MODULE,
+    &kafka::MODULE,
+    &rabbitmq::MODULE,
+    &sqs::MODULE,
     &aws::MODULE,
     &gcp::MODULE,
     &azure::MODULE,
@@ -48,6 +67,15 @@ static MODULES: &[&Module] = &[
     &bunny::MODULE,
     &dropbox::MODULE,
     &gdrive::MODULE,
+    &supabase::MODULE,
+    &firebase::MODULE,
+    &auth0::MODULE,
+    &clerk::MODULE,
+    &s3::MODULE,
+    &r2::MODULE,
+    &datadog::MODULE,
+    &sentry::MODULE,
+    &pagerduty::MODULE,
     &fs::MODULE,
     &path::MODULE,
     &env::MODULE,
@@ -525,10 +553,10 @@ function main(): void { console.log(page()); }"#;
     #[test]
     fn a_target_error_points_to_the_module_that_cannot_run_there() {
         let source = r#"import { query } from "blasto:sql";
-import { find } from "blasto:mongodb";
+import { get } from "blasto:memcached";
 @GET("/menu") function menu(): string {
     const rows = query("SELECT 1") ?? "";
-    return find("menu") ?? rows;
+    return get("menu") ?? rows;
 }
 function main(): void {}"#;
         let mut code = translate(source, Mode::Server);
@@ -538,7 +566,7 @@ function main(): void {}"#;
         assert_eq!(error.line(), Some(5));
         assert_eq!(
             error.message(),
-            "`blasto:mongodb` does not support Cloudflare Workers. \
+            "`blasto:memcached` does not support Cloudflare Workers. \
              Use a native program or a native server"
         );
         assert_eq!(link(&mut code, Host::Server).len(), 2);
@@ -814,6 +842,41 @@ function main(): void {}"#;
             }
             assert_eq!(code.lines.len(), code.rust.lines().count());
         }
+    }
+
+    #[test]
+    fn phase2_worker_builds_keep_native_crates_out() {
+        let source = r#"import { query } from "blasto:postgres";
+import { select } from "blasto:supabase";
+import { get } from "blasto:s3";
+@GET("/menu") function menu(): string {
+    const rows = query("SELECT 1") ?? "[]";
+    const items = select("menu", "select=name") ?? rows;
+    return get("cafe-menu", "today.txt") ?? items;
+}
+function main(): void {}"#;
+        let mut code = translate(source, Mode::Server);
+        let worker = std::iter::once("--emit=worker".to_string());
+        let opt = Options::parse("build", worker).unwrap();
+        assert!(check_target(&code, &opt).is_ok());
+        let modules = link(&mut code, Host::Worker);
+        assert_eq!(modules.len(), 3);
+        for native in [
+            "sqlx::",
+            "reqwest::",
+            "aws_sdk_s3::",
+            "tokio::",
+            "mongodb::",
+        ] {
+            assert!(!code.rust.contains(native), "{native}");
+        }
+        let script = worker_hosts(&modules);
+        for name in ["postgres", "supabase", "s3"] {
+            let start = format!("async function host_{name}(request, env) {{");
+            assert_eq!(script.matches(&start).count(), 1, "{name}");
+        }
+        assert!(!script.contains("sqlx"));
+        assert_eq!(code.lines.len(), code.rust.lines().count());
     }
 
     #[test]

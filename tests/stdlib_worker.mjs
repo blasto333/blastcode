@@ -29,6 +29,25 @@ function answer(request, body, response, port) {
   if (request.url.startsWith('/busy') && earlier < 2) return send(503, { 'Retry-After': '0' })
   if (request.url === '/slow') return setTimeout(() => send(200), 3000).unref()
   if (request.url === '/broken' && !earlier) return response.destroy()
+  if (request.url.startsWith('/rest/v1/menu')) return send(200, {}, '[{"name":"Tea"}]')
+  if (request.url.startsWith('/menus/today.json')) return send(200, {}, '{"item":"Tea"}')
+  if (request.url.startsWith('/api/v2/users')) return send(200, {}, '{"user_id":"auth0|1"}')
+  if (request.url.startsWith('/v1/users')) return send(200, {}, '{"id":"user_1"}')
+  if (request.url === '/api/v2/series') return send(202, {}, '{"status":"ok"}')
+  if (request.url === '/api/0/envelope/') return send(200, {}, '{"id":"evt-1"}')
+  if (request.url === '/v2/enqueue') return send(202, {}, '{"status":"success"}')
+  if (request.url === '/sql') return send(200, {}, '[{"name":"Tea"}]')
+  if (request.url === '/produce') return send(200, {}, 'OK')
+  if (request.url === '/consume') return send(200, {}, '["Tea"]')
+  if (request.url.startsWith('/queues/orders/publish')) return send(200, {}, 'OK')
+  if (request.url.startsWith('/queues/orders/get')) return send(200, {}, 'Tea')
+  if (request.url === '/cafe-menu/today.txt' && request.method === 'GET') return send(200, {}, 'Tea')
+  if (request.url === '/today.txt' && request.method === 'GET') return send(200, {}, 'Tea')
+  if ((request.url === '/cafe-menu/today.txt' || request.url === '/today.txt') && (request.method === 'PUT' || request.method === 'DELETE')) {
+    return send(200, {}, '')
+  }
+  if (request.url === '/' && request.method === 'POST') return send(200, {}, '{"MessageId":"message-1"}')
+  if (request.url.startsWith('/action/find')) return send(200, {}, '[{"item":"Tea"}]')
   send(200, {}, 'here')
 }
 
@@ -207,6 +226,158 @@ const program = new WebAssembly.Module(readFileSync(${JSON.stringify(wasm)}))`,
     'failed write the statements as a JSON array of objects with sql and params')
   assert.equal(await call('stock'), stock)
   console.log('Worker HTTP and SQL calls passed')
+
+  const phase2 = mkdtempSync(join(tmpdir(), 'blasto worker phase2-'))
+  try {
+    const files = {
+      'supabase.blasto': `import { select } from "blasto:supabase";
+export function menu(): string { return select("menu", "select=name") ?? "[]"; }
+`,
+      'firebase.blasto': `import { get } from "blasto:firebase";
+export function today(): string { return get("menus/today") ?? "none"; }
+`,
+      'auth0.blasto': `import { getUser } from "blasto:auth0";
+export function person(): string { return getUser("auth0|1") ?? "none"; }
+`,
+      'clerk.blasto': `import { getUser } from "blasto:clerk";
+export function member(): string { return getUser("user_1") ?? "none"; }
+`,
+      'datadog.blasto': `import { metric } from "blasto:datadog";
+export function cups(): string { return metric("cafe.cups", "3") ?? "none"; }
+`,
+      'sentry.blasto': `import { capture } from "blasto:sentry";
+export function note(): string { return capture("menu missing") ?? "none"; }
+`,
+      'pagerduty.blasto': `import { trigger } from "blasto:pagerduty";
+export function alert(): string { return trigger("oven down") ?? "none"; }
+`,
+      'postgres.blasto': `import { query } from "blasto:postgres";
+export function rows(): string { return query("SELECT name FROM menu") ?? "[]"; }
+`,
+      'mysql.blasto': `import { query } from "blasto:mysql";
+export function items(): string { return query("SELECT name FROM menu") ?? "[]"; }
+`,
+      'kafka.blasto': `import { produce } from "blasto:kafka";
+export function send(): string { return produce("orders", "Tea") ?? "none"; }
+`,
+      'rabbitmq.blasto': `import { publish } from "blasto:rabbitmq";
+export function post(): string { return publish("orders", "Tea") ?? "none"; }
+`,
+      's3.blasto': `import { get } from "blasto:s3";
+export function file(): string { return get("cafe-menu", "today.txt") ?? "none"; }
+`,
+      'r2.blasto': `import { get } from "blasto:r2";
+export function object(): string { return get("today.txt") ?? "none"; }
+`,
+      'sqs.blasto': `import { send } from "blasto:sqs";
+export function queue(): string { return send("https://sqs.us-east-1.amazonaws.com/1/orders", "Tea") ?? "none"; }
+`,
+      'mongodb.blasto': `import { find } from "blasto:mongodb";
+export function orders(): string { return find("orders") ?? "[]"; }
+`,
+    }
+    for (const [name, text] of Object.entries(files)) writeFileSync(join(phase2, name), text)
+    writeFileSync(join(phase2, 'main.blasto'), `import { menu } from "./supabase.blasto";
+import { today } from "./firebase.blasto";
+import { person } from "./auth0.blasto";
+import { member } from "./clerk.blasto";
+import { cups } from "./datadog.blasto";
+import { note } from "./sentry.blasto";
+import { alert } from "./pagerduty.blasto";
+import { rows } from "./postgres.blasto";
+import { items } from "./mysql.blasto";
+import { send } from "./kafka.blasto";
+import { post } from "./rabbitmq.blasto";
+import { file } from "./s3.blasto";
+import { object } from "./r2.blasto";
+import { queue } from "./sqs.blasto";
+import { orders } from "./mongodb.blasto";
+@GET("/supabase", "reply") function supabaseReply(): string { return menu(); }
+@GET("/firebase", "reply") function firebaseReply(): string { return today(); }
+@GET("/auth0", "reply") function auth0Reply(): string { return person(); }
+@GET("/clerk", "reply") function clerkReply(): string { return member(); }
+@GET("/datadog", "reply") function datadogReply(): string { return cups(); }
+@GET("/sentry", "reply") function sentryReply(): string { return note(); }
+@GET("/pagerduty", "reply") function pagerdutyReply(): string { return alert(); }
+@GET("/postgres", "reply") function postgresReply(): string { return rows(); }
+@GET("/mysql", "reply") function mysqlReply(): string { return items(); }
+@GET("/kafka", "reply") function kafkaReply(): string { return send(); }
+@GET("/rabbitmq", "reply") function rabbitmqReply(): string { return post(); }
+@GET("/s3", "reply") function s3Reply(): string { return file(); }
+@GET("/r2", "reply") function r2Reply(): string { return object(); }
+@GET("/sqs", "reply") function sqsReply(): string { return queue(); }
+@GET("/mongodb", "reply") function mongodbReply(): string { return orders(); }
+function main(): void {}
+`)
+    execFileSync(cli, ['build', 'main.blasto', '--emit=worker', '--release', '-o', 'worker'], { cwd: phase2 })
+    const wasm2 = join(phase2, 'worker', 'program.wasm')
+    const script2 = readFileSync(join(phase2, 'worker', 'worker.mjs'), 'utf8').replace(
+      "import program from './program.wasm'",
+      `import { readFileSync } from 'node:fs'
+const program = new WebAssembly.Module(readFileSync(${JSON.stringify(wasm2)}))`,
+    )
+    writeFileSync(join(phase2, 'local.mjs'), script2)
+    const worker2 = await import(pathToFileURL(join(phase2, 'local.mjs')))
+    const saved = new Map()
+    const env2 = {
+      SUPABASE_URL: `http://127.0.0.1:${port}`,
+      SUPABASE_KEY: 'sample-key',
+      FIREBASE_URL: `http://127.0.0.1:${port}`,
+      FIREBASE_TOKEN: 'sample-token',
+      AUTH0_DOMAIN: `http://127.0.0.1:${port}`,
+      AUTH0_TOKEN: 'sample-token',
+      CLERK_API_URL: `http://127.0.0.1:${port}`,
+      CLERK_SECRET_KEY: 'sample-key',
+      DATADOG_URL: `http://127.0.0.1:${port}`,
+      DATADOG_API_KEY: 'sample-key',
+      SENTRY_URL: `http://127.0.0.1:${port}`,
+      SENTRY_TOKEN: 'sample-token',
+      PAGERDUTY_URL: `http://127.0.0.1:${port}`,
+      PAGERDUTY_TOKEN: 'sample-token',
+      POSTGRES_REST_URL: `http://127.0.0.1:${port}`,
+      MYSQL_REST_URL: `http://127.0.0.1:${port}`,
+      KAFKA_REST_URL: `http://127.0.0.1:${port}`,
+      RABBITMQ_REST_URL: `http://127.0.0.1:${port}`,
+      S3_ENDPOINT_URL: `http://127.0.0.1:${port}`,
+      SQS_ENDPOINT_URL: `http://127.0.0.1:${port}`,
+      AWS_ACCESS_KEY_ID: 'sample',
+      AWS_SECRET_ACCESS_KEY: 'sample',
+      AWS_REGION: 'us-east-1',
+      MONGODB_REST_URL: `http://127.0.0.1:${port}`,
+      MONGODB_API_KEY: 'sample-key',
+      MONGODB_DATABASE: 'cafe',
+      R2: {
+        get: async key => saved.has(key) ? { text: async () => saved.get(key) } : null,
+        put: async (key, body) => { saved.set(key, body) },
+        delete: async key => { saved.delete(key) },
+      },
+    }
+    saved.set('today.txt', 'Tea')
+    const call2 = async name => {
+      const response = await worker2.default.fetch(new Request(`http://worker.test/${name}`), env2)
+      const { reply } = await response.json()
+      assert.equal(response.status, 200, name)
+      return reply
+    }
+    assert.equal(await call2('supabase'), '[{"name":"Tea"}]')
+    assert.equal(await call2('firebase'), '{"item":"Tea"}')
+    assert.equal(await call2('auth0'), '{"user_id":"auth0|1"}')
+    assert.equal(await call2('clerk'), '{"id":"user_1"}')
+    assert.equal(await call2('datadog'), '{"status":"ok"}')
+    assert.equal(await call2('sentry'), '{"id":"evt-1"}')
+    assert.equal(await call2('pagerduty'), '{"status":"success"}')
+    assert.equal(await call2('postgres'), '[{"name":"Tea"}]')
+    assert.equal(await call2('mysql'), '[{"name":"Tea"}]')
+    assert.equal(await call2('kafka'), 'OK')
+    assert.equal(await call2('rabbitmq'), 'OK')
+    assert.equal(await call2('s3'), 'Tea')
+    assert.equal(await call2('r2'), 'Tea')
+    assert.equal(await call2('sqs'), '{"MessageId":"message-1"}')
+    assert.equal(await call2('mongodb'), '[{"item":"Tea"}]')
+    console.log('Worker Phase 2 calls passed')
+  } finally {
+    rmSync(phase2, { recursive: true, force: true })
+  }
 } finally {
   server.closeAllConnections()
   server.close()

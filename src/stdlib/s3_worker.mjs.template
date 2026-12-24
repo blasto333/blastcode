@@ -1,0 +1,88 @@
+async function host_s3(request, env) {
+  const read = (name) => (typeof env?.[name] === 'string' ? env[name] : '')
+  const endpoint = read(request.endpoint)
+  if (!endpoint) return `!missing environment variable ${request.endpoint}`
+  const access = read('AWS_ACCESS_KEY_ID')
+  const secret = read('AWS_SECRET_ACCESS_KEY')
+  const region = read('AWS_REGION') || 'us-east-1'
+  if (!access) return '!missing environment variable AWS_ACCESS_KEY_ID'
+  if (!secret) return '!missing environment variable AWS_SECRET_ACCESS_KEY'
+  const base = endpoint.replace(/\/+$/, '')
+  const local = /^http:\/\/(127\.0\.0\.1|localhost|\[::1\])(?::\d+)?(\/|$)/.test(base)
+  if (!(base.startsWith('https://') || local)) {
+    return '!use an https address, or http on this computer for tests'
+  }
+  
+  async function hmac(key, data) {
+    const bytes = typeof data === 'string' ? new TextEncoder().encode(data) : data
+    const cryptoKey = await crypto.subtle.importKey('raw', key, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+    return new Uint8Array(await crypto.subtle.sign('HMAC', cryptoKey, bytes))
+  }
+  async function sha256(text) {
+    const bytes = typeof text === 'string' ? new TextEncoder().encode(text) : text
+    return [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(b => b.toString(16).padStart(2, '0')).join('')
+  }
+  function hex(bytes) {
+    return [...bytes].map(b => b.toString(16).padStart(2, '0')).join('')
+  }
+
+  let method = 'GET'
+  let path = '/'
+  let body = ''
+  let contentType = 'application/json'
+  if (request.module === 's3' || request.module === 'r2') {
+    method = request.action === 'put' ? 'PUT' : request.action === 'delete' ? 'DELETE' : 'GET'
+    path = request.module === 's3' ? `/${request.target}/${request.key}` : `/${request.target}`
+    body = request.body || ''
+    contentType = 'text/plain; charset=utf-8'
+  } else {
+    method = 'POST'
+    path = '/'
+    if (request.action === 'send') body = JSON.stringify({ QueueUrl: request.target, MessageBody: request.body })
+    else if (request.action === 'delete') body = JSON.stringify({ QueueUrl: request.target, ReceiptHandle: request.body })
+    else body = JSON.stringify({ QueueUrl: request.target })
+  }
+  const url = base + path
+  const now = new Date()
+  const amz = now.toISOString().replace(/[:-]|\.\d{3}/g, '')
+  const day = amz.slice(0, 8)
+  const payload = await sha256(body)
+  const host = new URL(url).host
+  const canonical = `${method}\n${path}\n\nhost:${host}\nx-amz-content-sha256:${payload}\nx-amz-date:${amz}\n\nhost;x-amz-content-sha256;x-amz-date\n${payload}`
+  const scope = `${day}/${region}/s3/aws4_request`
+  const toSign = `AWS4-HMAC-SHA256\n${amz}\n${scope}\n${await sha256(canonical)}`
+  const kDate = await hmac(new TextEncoder().encode('AWS4' + secret), day)
+  const kRegion = await hmac(kDate, region)
+  const kService = await hmac(kRegion, 's3')
+  const kSigning = await hmac(kService, 'aws4_request')
+  const signature = hex(await hmac(kSigning, toSign))
+  const headers = {
+    Authorization: `AWS4-HMAC-SHA256 Credential=${access}/${scope}, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=${signature}`,
+    'X-Amz-Date': amz,
+    'X-Amz-Content-Sha256': payload,
+    'User-Agent': 'blasto',
+  }
+  if (request.module === 'sqs') {
+    headers['Content-Type'] = 'application/x-amz-json-1.0'
+    headers['X-Amz-Target'] = request.action === 'send' ? 'AmazonSQS.SendMessage' : request.action === 'delete' ? 'AmazonSQS.DeleteMessage' : 'AmazonSQS.ReceiveMessage'
+  } else if (method === 'PUT') {
+    headers['Content-Type'] = contentType
+  }
+  try {
+    const response = await fetch(url, {
+      method,
+      headers,
+      body: method === 'GET' || method === 'DELETE' ? undefined : body,
+      redirect: 'manual',
+      signal: AbortSignal.timeout(30000),
+    })
+    if (!response.ok) {
+      await response.body?.cancel()
+      return `!HTTP ${response.status}`
+    }
+    const text = await response.text()
+    return '=' + (text || 'OK')
+  } catch (error) {
+    return error?.name === 'TimeoutError' ? '!S3 took too long to answer' : '!the S3 call failed'
+  }
+}

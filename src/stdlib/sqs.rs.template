@@ -1,0 +1,100 @@
+// Check every request here so native programs and Workers follow one set of
+// rules. Reasons are fixed text. They never repeat a key, a name or a value.
+const BLASTO_SQS_LIMIT: usize = 1024 * 1024;
+
+fn blasto_sqs_plain(text: &str, what: &str) -> Result<(), String> {
+    if text.is_empty() || text.len() > 2048 || text.contains(['\0', '\r', '\n']) {
+        return Err(format!("use a {what} of 1 to 2048 bytes, without line breaks"));
+    }
+    Ok(())
+}
+
+fn blasto_sqs_text(bytes: Vec<u8>) -> Result<String, String> {
+    if bytes.len() > BLASTO_SQS_LIMIT {
+        return Err("the reply exceeds 1 MiB".into());
+    }
+    String::from_utf8(bytes)
+        .ok()
+        .filter(|text| !text.contains('\0'))
+        .ok_or_else(|| "the reply is not UTF-8 text".into())
+}
+
+fn blasto_sqs_rejected(action: &str, status: u16) -> String {
+    match status {
+        401 | 403 => "the service refused the key or token".into(),
+        404 => format!("nothing was found for this {action} call"),
+        409 => "the change conflicts with a value that already exists".into(),
+        429 => "too many requests. Try again later".into(),
+        _ => format!("the service rejected the request with HTTP {status}"),
+    }
+}
+
+fn blasto_sqs_quote(text: &str) -> String {
+    let mut out = String::from("\"");
+    for c in text.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if (c as u32) < 32 => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+#[derive(Default)]
+struct BlastoSqsOptions {
+    url_env: Option<&'static str>,
+    rest_env: Option<&'static str>,
+}
+
+struct BlastoSqsRequest {
+    action: &'static str,
+    target: String,
+    body: String,
+    url_env: &'static str,
+    rest_env: &'static str,
+}
+
+
+fn blasto_sqs_send_message(queue_url: String, message: String, options: BlastoSqsOptions) -> Result<String, String> {
+    blasto_sqs_plain(&queue_url, "queue")?;
+    if message.len() > BLASTO_SQS_LIMIT {
+        return Err("the request exceeds 1 MiB".into());
+    }
+    blasto_sqs_transport(BlastoSqsRequest {
+        action: "send",
+        target: queue_url,
+        body: message,
+        url_env: options.url_env.unwrap_or("AWS_REGION"),
+        rest_env: options.rest_env.unwrap_or("SQS_ENDPOINT_URL"),
+    })
+}
+
+fn blasto_sqs_receive(queue_url: String, options: BlastoSqsOptions) -> Result<String, String> {
+    blasto_sqs_plain(&queue_url, "queue")?;
+    blasto_sqs_transport(BlastoSqsRequest {
+        action: "receive",
+        target: queue_url,
+        body: String::new(),
+        url_env: options.url_env.unwrap_or("AWS_REGION"),
+        rest_env: options.rest_env.unwrap_or("SQS_ENDPOINT_URL"),
+    })
+}
+
+fn blasto_sqs_delete(queue_url: String, receipt: String, options: BlastoSqsOptions) -> Result<String, String> {
+    blasto_sqs_plain(&queue_url, "queue")?;
+    blasto_sqs_plain(&receipt, "receipt")?;
+    blasto_sqs_transport(BlastoSqsRequest {
+        action: "delete",
+        target: queue_url,
+        body: receipt,
+        url_env: options.url_env.unwrap_or("AWS_REGION"),
+        rest_env: options.rest_env.unwrap_or("SQS_ENDPOINT_URL"),
+    })
+}
+

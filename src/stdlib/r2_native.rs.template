@@ -1,0 +1,199 @@
+fn blasto_r2_transport(request: BlastoR2Request) -> Result<String, String> {
+    std::thread::spawn(move || blasto_r2_exchange(request))
+        .join()
+        .unwrap_or_else(|_| Err("the R2 call failed".to_string()))
+}
+
+fn blasto_r2_runtime() -> Option<&'static tokio::runtime::Runtime> {
+    static RUNTIME: std::sync::OnceLock<Option<tokio::runtime::Runtime>> =
+        std::sync::OnceLock::new();
+    RUNTIME
+        .get_or_init(|| {
+            tokio::runtime::Builder::new_multi_thread()
+                .worker_threads(1)
+                .enable_all()
+                .build()
+                .ok()
+        })
+        .as_ref()
+}
+
+
+fn blasto_r2_client() -> Option<&'static reqwest::blocking::Client> {
+    static CLIENT: std::sync::OnceLock<Option<reqwest::blocking::Client>> =
+        std::sync::OnceLock::new();
+    CLIENT
+        .get_or_init(|| {
+            reqwest::blocking::Client::builder()
+                .timeout(std::time::Duration::from_secs(__BLASTO_SECONDS__))
+                .redirect(reqwest::redirect::Policy::none())
+                .build()
+                .ok()
+        })
+        .as_ref()
+}
+
+fn blasto_r2_env(key: &str) -> Result<String, String> {
+    std::env::var(key)
+        .ok()
+        .filter(|value| !value.is_empty())
+        .ok_or_else(|| format!("missing environment variable {key}"))
+}
+
+fn blasto_r2_optional(key: &str) -> Option<String> {
+    std::env::var(key).ok().filter(|value| !value.is_empty())
+}
+
+fn blasto_r2_address(base: &str, path: &str) -> Result<String, String> {
+    let base = base.trim_end_matches('/');
+    let local = base.starts_with("http://127.0.0.1")
+        || base.starts_with("http://localhost")
+        || base.starts_with("http://[::1]");
+    if !(base.starts_with("https://") || local) {
+        return Err("use an https address, or http on this computer for tests".to_string());
+    }
+    if path.starts_with("http://") || path.starts_with("https://") {
+        return Ok(path.to_owned());
+    }
+    Ok(format!("{base}{path}"))
+}
+
+fn blasto_r2_send(
+    method: &str,
+    url: &str,
+    headers: &[(&str, String)],
+    body: &str,
+) -> Result<(u16, String), String> {
+    use std::io::Read;
+    let client = blasto_r2_client().ok_or("could not start the HTTP client")?;
+    let parsed =
+        reqwest::Method::from_bytes(method.as_bytes()).map_err(|_| "unsupported HTTP method")?;
+    let address = reqwest::Url::parse(url).map_err(|_| "invalid request")?;
+    let mut call = client.request(parsed, address).header("User-Agent", reqwest::header::HeaderValue::from_str("blasto").map_err(|_| "invalid request")?);
+    for (name, value) in headers {
+        let mut header = reqwest::header::HeaderValue::from_str(value)
+            .map_err(|_| "a header value is not valid text")?;
+        header.set_sensitive(true);
+        call = call.header(*name, header);
+    }
+    if !body.is_empty() || matches!(method, "POST" | "PUT" | "PATCH") {
+        call = call
+            .header("Content-Type", reqwest::header::HeaderValue::from_str("application/json").map_err(|_| "invalid request")?)
+            .body(body.as_bytes().to_vec());
+    }
+    let reply = call.send().map_err(|error| {
+        if error.is_timeout() {
+            "R2 took too long to answer".to_string()
+        } else if error.is_connect() {
+            "could not connect to R2".to_string()
+        } else {
+            "the R2 call failed".to_string()
+        }
+    })?;
+    let status = reply.status().as_u16();
+    let mut bytes = Vec::new();
+    reply
+        .take(BLASTO_R2_LIMIT as u64 + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|_| "could not read the reply")?;
+    Ok((status, blasto_r2_text(bytes)?))
+}
+
+
+fn blasto_r2_exchange(request: BlastoR2Request) -> Result<String, String> {
+    if let Some(rest) = blasto_r2_optional(request.rest_env) {
+        return blasto_r2_rest(&request, &rest);
+    }
+    let runtime = blasto_r2_runtime().ok_or("could not start the R2 client")?;
+    let limit = std::time::Duration::from_secs(__BLASTO_SECONDS__);
+    runtime
+        .block_on(async { tokio::time::timeout(limit, blasto_r2_run(request)).await })
+        .unwrap_or_else(|_| Err("R2 took too long to answer".to_string()))
+}
+
+
+fn blasto_r2_rest(request: &BlastoR2Request, rest: &str) -> Result<String, String> {
+    let path = format!("/{}", request.target);
+    let url = blasto_r2_address(rest, &path)?;
+    let method = match request.action {
+        "put" => "PUT",
+        "delete" => "DELETE",
+        _ => "GET",
+    };
+    let (status, text) = blasto_r2_send(method, &url, &[], &request.body)?;
+    if !(200..300).contains(&status) {
+        return Err(blasto_r2_rejected(request.action, status));
+    }
+    Ok(if text.is_empty() { "OK".to_string() } else { text })
+}
+
+async fn blasto_r2_run(request: BlastoR2Request) -> Result<String, String> {
+    use aws_sdk_s3::config::{
+        BehaviorVersion, Credentials, Region, RequestChecksumCalculation,
+        ResponseChecksumValidation,
+    };
+    use aws_smithy_http_client::tls::{rustls_provider::CryptoMode, Provider};
+
+    let account = blasto_r2_env("CLOUDFLARE_ACCOUNT_ID")?;
+    let bucket = blasto_r2_env(request.url_env)?;
+    let id = blasto_r2_env("R2_ACCESS_KEY_ID")?;
+    let secret = blasto_r2_env("R2_SECRET_ACCESS_KEY")?;
+    let endpoint = blasto_r2_optional(request.rest_env)
+        .unwrap_or_else(|| format!("https://{account}.r2.cloudflarestorage.com"));
+    let http = aws_smithy_http_client::Builder::new()
+        .tls_provider(Provider::Rustls(CryptoMode::Ring))
+        .build_https();
+    let config = aws_sdk_s3::Config::builder()
+        .behavior_version(BehaviorVersion::latest())
+        .http_client(http)
+        .endpoint_url(endpoint)
+        .force_path_style(true)
+        .region(Region::new("auto"))
+        .credentials_provider(Credentials::new(id, secret, None, None, "blasto"))
+        .request_checksum_calculation(RequestChecksumCalculation::WhenRequired)
+        .response_checksum_validation(ResponseChecksumValidation::WhenRequired)
+        .build();
+    let client = aws_sdk_s3::Client::from_conf(config);
+    match request.action {
+        "put" => {
+            client
+                .put_object()
+                .bucket(bucket)
+                .key(request.target)
+                .body(request.body.into_bytes().into())
+                .send()
+                .await
+                .map_err(|_| "R2 rejected the request")?;
+            Ok("OK".to_string())
+        }
+        "delete" => {
+            client
+                .delete_object()
+                .bucket(bucket)
+                .key(request.target)
+                .send()
+                .await
+                .map_err(|_| "R2 rejected the request")?;
+            Ok("OK".to_string())
+        }
+        _ => {
+            let mut object = client
+                .get_object()
+                .bucket(bucket)
+                .key(request.target)
+                .send()
+                .await
+                .map_err(|_| "no object is saved under this key")?;
+            let mut bytes = Vec::new();
+            while let Some(part) = object.body.next().await {
+                let part = part.map_err(|_| "could not read the whole object")?;
+                bytes.extend_from_slice(&part);
+                if bytes.len() > BLASTO_R2_LIMIT {
+                    break;
+                }
+            }
+            blasto_r2_text(bytes)
+        }
+    }
+}
+
