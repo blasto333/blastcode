@@ -769,7 +769,7 @@ Both builds can miss the same guide. One can also get a second booking wrong. In
 
 ```sh
 work=$(mktemp -d)
-cp spec/website/tour-blasto-*.json "$work/"
+cp spec/website/tour-blasto-*.blastospec "$work/"
 node ai/explain.mjs --compare-tour "$work"
 ```
 

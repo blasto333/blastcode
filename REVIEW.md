@@ -1,5 +1,11 @@
 # Blasto development review
 
+## Instructions after the website move
+
+The website source left this repository in PR #277. `AGENTS.md`, `CLAUDE.md` and the pull request template still told contributors to edit `website/home.blasto` and run `node website/build-docs.mjs`. They now point to `blastoinc/website` and to `python3 scripts/generate-docs.py`, which builds `docs/generated/`. `ai/job_016.mjs` reads the growth build spec from `spec/website/` again and passes. The tour comparison in the [assistant guide](ai/README.md#which-tour-build-missed-a-seat) copies the `.blastospec` reports the checker expects. The [Homebrew guide](packaging/homebrew/README.md) names 0.7.0, the version the formula pins.
+
+Remaining work. The Cargo, npm, Windows and SDK guides and `docs/language/` still show 0.5.0 commands. Check each registry before changing them, then rebuild `docs/generated/`. Older entries here and in `docs/handoffs/` still link to removed `website/` files. No compiler was built for this change, so the Rust suites and the generated docs check await GitHub Actions. Nothing was published.
+
 ## Complete CLI and library reference dumps
 
 `blasto doc --cli --json` and the `commands` list in `blasto doc --reference --json` now export every help command, including spec, d1, map, serve, repair tools, `--licenses`, `--help` and `--version`. Each command keeps `command` and `summary` and adds `category`, `flags` and runnable `examples`. Stdlib modules, builtins and error codes include a non-empty summary or description and an example. Unit and catalog tests fail if a help command, stdlib function or example is missing. This checkout has no `website/` directory. Generated docs are rebuilt from the compiler. No live site or package was published.

@@ -6,7 +6,7 @@ import restaurant from "./vibe-steakhouse.json" with { type: "json" };
 import shop from "./vibe-shop.json" with { type: "json" };
 import restaurantA from "./vibe-steakhouse-replies.json" with { type: "json" };
 import shopA from "./vibe-shop-replies.json" with { type: "json" };
-const builds = JSON.parse(readFileSync(new URL("../website/spec/growth-build.blastospec", import.meta.url)));
+const builds = JSON.parse(readFileSync(new URL("../spec/website/growth-build.blastospec", import.meta.url)));
 const prices = JSON.parse(readFileSync(new URL("../spec/shop.blastospec", import.meta.url)));
 import buildReport from "./restaurant/blasto-native-build.json" with { type: "json" };
 import priceReport from "../spec/results.json" with { type: "json" };

@@ -42,7 +42,7 @@ Prioritize reading and writing Blasto with small, open models. In a source build
 
 ## Protect existing programs
 
-Support one language in `.blasto` files. Write TypeScript-style declarations, expressions, loops and methods. Use explicit types for function inputs and results, checked integers and clear handling of missing values. Never introduce a second frontend, a compatibility switch or a JavaScript execution step. Build the current compiler from source when testing changes. Use Blasto 0.5.0 for this syntax. Version 0.4.0 cannot run these fixtures.
+Support one language in `.blasto` files. Write TypeScript-style declarations, expressions, loops and methods. Use explicit types for function inputs and results, checked integers and clear handling of missing values. Never introduce a second frontend, a compatibility switch or a JavaScript execution step. Build the current compiler from source when testing changes. Use Blasto 0.5.0 or newer for this syntax. The full fixture suite needs a current source build. Version 0.4.0 cannot run these fixtures.
 
 Keep the [grammar and executable cases](verification/syntax/), `doc --builtins`, the short agent guides and `llms.txt` consistent with the compiler. Run `python3 -I tests/syntax.py --blasto target/release/blasto` after parser or compiler changes. Check successful programs and rejected inputs. Keep the [matched model comparison](benchmarks/open-model/typescript/) separate from training. Record static checks and measured behavior separately. Never run unreviewed generated programs or contact a model from public CI.
 
@@ -60,13 +60,13 @@ Keep tricky arithmetic, stress cases and unusually large inputs in tests. Put de
 
 ## Keep the documentation and website current
 
-Record implementation choices, verification and remaining work in [REVIEW.md](REVIEW.md). For every change, review `README.md`, `GOALS.md`, `PLAN.md`, the [language reference](docs/language/), relevant examples and packaging guides, and `website/`. Update all affected content in the same change. Check the website even for a documentation-only change.
+Record implementation choices, verification and remaining work in [REVIEW.md](REVIEW.md). For every change, review `README.md`, `GOALS.md`, `PLAN.md`, the [language reference](docs/language/), relevant examples and packaging guides. Update all affected content in the same change. The website source moved to the private `blastoinc/website` repository, so site changes go through that repository. A merge to `main` here sends it the regenerated docs.
 
 - Keep the goals short and accessible. Put technical decisions, remaining work and acceptance tests in the plan.
 - Distinguish released features from source-only previews and proposals. Check each registry separately before changing installation commands or version labels. Label performance goals separately from measurements.
-- Edit `website/home.blasto` for homepage changes. Run `node website/build-docs.mjs` to regenerate `website/public/index.html`. Apply the template rules above to every Blasto page.
-- Keep CLI help, examples, website copy buttons and generated demos consistent. Run the documented examples, check links, and test changed pages on mobile and desktop. Follow `website/README.md` to regenerate and verify the WebAssembly demos.
-- Edit `docs/language/` for new syntax, flags, diagnostics or agent behavior. Keep `///` descriptions and tests with the functions they describe. Pair every fenced Blasto program with exact output. Rebuild and test the reference and the agent files with `node website/build-docs.mjs` and `node website/test-docs.mjs` after building the release CLI and installing the WASI target. Never hand-edit generated docs.
+- Make homepage changes in `blastoinc/website`. Its pages, copy buttons and WebAssembly demos are built and tested there. Apply the template rules above to every Blasto page.
+- Keep CLI help, examples and generated docs consistent. Run the documented examples and check links.
+- Edit `docs/language/` for new syntax, flags, diagnostics or agent behavior. Keep `///` descriptions and tests with the functions they describe. Pair every fenced Blasto program with exact output. After building the release CLI, rebuild the reference and the agent files with `python3 scripts/generate-docs.py --blasto target/release/blasto`. Run it again with `--check` to confirm the committed files match. Never hand-edit `docs/generated/`.
 - When changing `@GET` routes, run `node tests/serve.mjs target/release/blasto`. When changing the SDK, run the [SDK build and extraction checks](.github/workflows/sdk.yml). Keep the host CLI and the optional offline kit distinct.
 - Keep private data and credentials out of the repository and examples. Use synthetic test data.
 - Report what changed, which checks passed and whether the live website or packages were updated. Respect the user's publication scope. A source change alone does not authorize a package release.
