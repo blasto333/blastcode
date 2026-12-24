@@ -4,6 +4,7 @@
 !src/*.rs
 !src/fix/*.rs
 !src/frontend/*.rs
+!src/lsp/*.rs
 !src/project_map/*.rs
 !src/spec/*.rs
 !src/agent/*.txt

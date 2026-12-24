@@ -1,0 +1,40 @@
+{
+  "name": "Blasto",
+  "scopeName": "source.blasto",
+  "patterns": [
+    { "name": "comment.line.documentation.blasto", "match": "///.*$" },
+    { "name": "comment.line.double-slash.blasto", "match": "//.*$" },
+    {
+      "name": "string.quoted.double.blasto",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        { "name": "constant.character.escape.blasto", "match": "\\\\." },
+        { "name": "support.module.blasto", "match": "blasto:[a-zA-Z0-9_-]+" },
+        { "include": "#tags" }
+      ]
+    },
+    {
+      "name": "string.quoted.other.blasto",
+      "begin": "`",
+      "end": "`",
+      "patterns": [{ "include": "#tags" }]
+    },
+    { "name": "storage.type.annotation.blasto", "match": "@GET\\b" },
+    { "name": "keyword.control.import.blasto", "match": "\\b(import|from|as|export)\\b" },
+    { "name": "storage.type.blasto", "match": "\\b(function|interface|type|enum|const|let|rust)\\b" },
+    { "name": "keyword.control.blasto", "match": "\\b(if|else|match|for|of|while|break|continue|return|new|fail|test)\\b" },
+    { "name": "support.type.blasto", "match": "\\b([iu](8|16|32|64)|float|f64|boolean|string|bytes|void|Map|Set)\\b" },
+    { "name": "constant.language.blasto", "match": "\\b(true|false)\\b" },
+    { "name": "constant.numeric.blasto", "match": "\\b[0-9]+(\\.[0-9]+)?\\b" },
+    { "name": "entity.name.function.blasto", "match": "\\b[A-Za-z_][A-Za-z_0-9]*(?=\\s*\\()" }
+  ],
+  "repository": {
+    "tags": {
+      "patterns": [
+        { "name": "variable.other.blasto", "match": "\\{\\{[^}]*\\}\\}" },
+        { "name": "keyword.control.blasto", "match": "\\{%[^%]*%\\}" }
+      ]
+    }
+  }
+}

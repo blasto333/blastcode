@@ -192,7 +192,7 @@ fn too_large() -> Failure {
     )
 }
 
-fn resolve(owner: &Path, literal: &str) -> Result<PathBuf, Failure> {
+pub(crate) fn resolve(owner: &Path, literal: &str) -> Result<PathBuf, Failure> {
     let invalid = || {
         Failure::new("import", "use a relative path like ./shop/prices.blasto with letters, digits, _ or - in each name")
     };
@@ -266,7 +266,7 @@ pub(crate) fn read_source(path: &Path) -> io::Result<Vec<u8>> {
     Ok(bytes)
 }
 
-fn read_module(root: &Path, relative: &Path) -> io::Result<String> {
+pub(crate) fn read_module(root: &Path, relative: &Path) -> io::Result<String> {
     let mut path = root.to_owned();
     for part in relative {
         path.push(part);
