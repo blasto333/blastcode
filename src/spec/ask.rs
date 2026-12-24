@@ -31,7 +31,7 @@ and never needs a network or an API key. Review the answer against the specs.
 Exit 0 means an answer was written, including when nothing matched. Exit 1
 means the question could not be read.";
 
-const LIMIT: usize = 512 * 1024;
+pub(super) const LIMIT: usize = 512 * 1024;
 const KEEP: usize = 12;
 
 #[derive(Default)]
@@ -108,7 +108,7 @@ fn arguments(args: &[String]) -> Result<Request<'_>> {
     Ok(request)
 }
 
-fn looks_like_path(arg: &str) -> bool {
+pub(super) fn looks_like_path(arg: &str) -> bool {
     let path = Path::new(arg);
     path.exists()
         || arg.ends_with(".blastospec")
@@ -131,13 +131,13 @@ fn has_extension(path: &Path, extension: &str) -> bool {
         .is_some_and(|ext| ext.eq_ignore_ascii_case(extension))
 }
 
-fn spec_files(paths: &[&str]) -> Result<Vec<PathBuf>> {
+pub(super) fn spec_files(paths: &[&str], example: &str) -> Result<Vec<PathBuf>> {
     if paths.is_empty() {
         require(
             Path::new("spec").is_dir(),
-            "There is no spec folder here. Name a folder or files, such as blasto spec ask my-specs What does this app do?",
+            format!("There is no spec folder here. Name a folder or files, such as blasto spec {example}"),
         )?;
-        return spec_files(&["spec"]);
+        return spec_files(&["spec"], example);
     }
     let mut files = Vec::new();
     for path in paths {
@@ -175,14 +175,14 @@ fn spec_files(paths: &[&str]) -> Result<Vec<PathBuf>> {
     Ok(files)
 }
 
-fn name(path: &Path) -> String {
+pub(super) fn name(path: &Path) -> String {
     path.file_name()
         .unwrap_or_default()
         .to_string_lossy()
         .into_owned()
 }
 
-fn read_specs(files: &[PathBuf]) -> Result<Vec<(String, Value)>> {
+pub(super) fn read_specs(files: &[PathBuf]) -> Result<Vec<(String, Value)>> {
     let mut total = 0usize;
     let mut specs = Vec::new();
     for path in files {
@@ -246,7 +246,7 @@ fn kind_for(path: &str) -> &'static str {
     }
 }
 
-fn flatten(value: &Value, out: &mut String) {
+pub(super) fn flatten(value: &Value, out: &mut String) {
     match value {
         Value::String(text) => {
             if !out.is_empty() {
@@ -667,7 +667,7 @@ fn method_hits(items: &[Item], hits: &[Hit], signup: bool) -> Vec<(String, Strin
         .collect()
 }
 
-fn spanish(language: Option<&str>) -> bool {
+pub(super) fn spanish(language: Option<&str>) -> bool {
     matches!(
         language.map(fold).as_deref(),
         Some("es" | "spa" | "spanish" | "español" | "espanol")
@@ -692,7 +692,7 @@ fn answer(
         let text = if spanish {
             "Las especificaciones no mencionan eso. Pruebe una pregunta más corta o use blasto spec describe para un resumen.".to_owned()
         } else {
-            "The specs do not mention that. Try a shorter question, or use blasto spec describe for a full write-up.".to_owned()
+            "The specs do not mention that. Try a shorter question, or use blasto spec describe for an overview.".to_owned()
         };
         return (text, None, "no-match");
     }
@@ -830,7 +830,7 @@ fn report(
 fn run(args: &[String]) -> Result<()> {
     let request = arguments(args)?;
     let question = question_text(&request);
-    let files = spec_files(&request.paths)?;
+    let files = spec_files(&request.paths, "ask my-specs What does this app do?")?;
     let specs = read_specs(&files)?;
     let items = collect(&specs);
     let hits = rank(&items, &question);

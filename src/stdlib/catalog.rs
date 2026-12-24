@@ -1711,8 +1711,8 @@ const CLI: &[CliDoc] = &[
         summary: "Validate rules offline.",
     },
     CliDoc {
-        command: "blasto spec describe [folder | file...] [--language name] [--out file]",
-        summary: "Ask the signed-in AI to describe the app from its specs.",
+        command: "blasto spec describe [folder | file...] [--language name] [--out file] [--ai [claude|codex|saved]]",
+        summary: "Describe the app offline by default. Add --ai to send the specs to an AI.",
     },
     CliDoc {
         command: "blasto spec ask [folder | file...] question [--question text] [--language name] [--json]",

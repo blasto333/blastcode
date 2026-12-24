@@ -1,9 +1,10 @@
-//! Ask an AI model to turn spec files into a written description of the app.
+//! Describe spec files offline unless the reader explicitly requests AI.
+use super::ask::{flatten, looks_like_path, name, read_specs, spanish, spec_files, LIMIT};
 use super::data::{require, Result};
 use crate::backend::{remove_credentials, Scratch};
 use crate::{connect, fix, save, testing};
 use serde::de::IgnoredAny;
-use serde_json::json;
+use serde_json::{json, Value};
 use std::env;
 use std::fs::{self, File};
 use std::io::Read;
@@ -11,36 +12,42 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 
 pub(super) const USAGE: &str =
-    "blasto spec describe [FOLDER | FILE ...] [--language NAME] [--out FILE] [--ai claude|codex|saved]";
+    "blasto spec describe [FOLDER | FILE ...] [--language NAME] [--out FILE] [--ai [claude|codex|saved]]";
 pub(super) const HELP: &str = "\
-Describe an app in plain words from its specs. This calls an AI model.
+Describe an app in plain words from its specs. This works offline by default.
 
   blasto spec describe
-  blasto spec describe spec
+  blasto spec describe spec --ai
   blasto spec describe spec/cart.blastospec spec/shop.blastospec
   blasto spec describe spec --language es --out description.txt
 
 Without a path it reads the spec folder here. A folder means every .blastospec
 file directly inside it. Files ending in .json still work. If a folder has both
 cart.blastospec and cart.json, only cart.blastospec is used.
-The specs can be written in any language.
---language (or --lang) takes a name or code, such as Spanish or es. The
-default is English. --out saves to a new file and never replaces one.
-It uses your blasto connect ai choice. Without one, it uses Claude Code or
-Codex, whichever is installed and signed in, in that order. Pick one yourself
-with --ai. The spec files are sent to that AI and may count toward your usage
-or cost money. Never pass an API key. Review the text before you share it.
+Offline, --language (or --lang) uses formal Spanish for es, spa, Spanish,
+español or espanol and English otherwise. Spec excerpts stay as written.
+--out saves to a new file in an existing folder and never replaces one.
+Only --ai sends the specs to an AI. It tries your blasto connect ai choice,
+then Claude Code, then Codex. Choose with --ai claude, --ai codex or --ai saved.
+You can request other languages with AI. A hosted model may cost money.
+Never pass an API key. Review the text before you share it.
 Exit 0 means the description was written, 1 means it was not.";
 
-const LIMIT: usize = 512 * 1024;
 const NO_AI: &str = "No AI is set up. Install Claude Code or Codex and sign in, or run blasto connect ai <provider> <model>.";
+
+#[derive(Default)]
+enum Mode<'a> {
+    #[default]
+    Offline,
+    Ai(Option<&'a str>),
+}
 
 #[derive(Default)]
 struct Request<'a> {
     paths: Vec<&'a str>,
     language: Option<&'a str>,
     out: Option<&'a Path>,
-    ai: Option<&'a str>,
+    mode: Mode<'a>,
 }
 
 struct Ai {
@@ -52,7 +59,7 @@ struct Ai {
 fn arguments(args: &[String]) -> Result<Request<'_>> {
     let usage = || format!("Usage: {USAGE}");
     let mut request = Request::default();
-    let mut args = args.iter().map(String::as_str);
+    let mut args = args.iter().map(String::as_str).peekable();
     while let Some(arg) = args.next() {
         let mut value = || {
             args.next()
@@ -69,77 +76,21 @@ fn arguments(args: &[String]) -> Result<Request<'_>> {
                 request.language = Some(name);
             }
             "--out" if request.out.is_none() => request.out = Some(Path::new(value()?)),
-            "--ai" if request.ai.is_none() => {
-                let name = value()?;
-                require(
-                    matches!(name, "claude" | "codex" | "saved"),
-                    "Choose --ai claude, codex or saved.",
-                )?;
-                request.ai = Some(name);
+            "--ai" if matches!(request.mode, Mode::Offline) => {
+                let provider = match args.peek().copied() {
+                    Some("claude" | "codex" | "saved") => args.next(),
+                    Some(arg) if !arg.starts_with('-') && !looks_like_path(arg) => {
+                        return Err("Choose --ai claude, codex or saved.".into());
+                    }
+                    _ => None,
+                };
+                request.mode = Mode::Ai(provider);
             }
             _ if arg.is_empty() || arg.starts_with('-') => return Err(usage()),
             _ => request.paths.push(arg),
         }
     }
     Ok(request)
-}
-
-fn has_extension(path: &Path, extension: &str) -> bool {
-    path.extension()
-        .is_some_and(|ext| ext.eq_ignore_ascii_case(extension))
-}
-
-fn spec_files(paths: &[&str]) -> Result<Vec<PathBuf>> {
-    if paths.is_empty() {
-        require(
-            Path::new("spec").is_dir(),
-            "There is no spec folder here. Name a folder or files, such as blasto spec describe my-specs.",
-        )?;
-        return spec_files(&["spec"]);
-    }
-    let mut files = Vec::new();
-    for path in paths {
-        let info = fs::metadata(path).map_err(|e| format!("Cannot open {path}: {e}"))?;
-        if !info.is_dir() {
-            require(info.is_file(), format!("{path} is not a regular file."))?;
-            files.push(PathBuf::from(path));
-            continue;
-        }
-        let unreadable = |e| format!("Cannot read the folder {path}: {e}");
-        let mut found = Vec::new();
-        for entry in fs::read_dir(path).map_err(unreadable)? {
-            let entry = entry.map_err(unreadable)?;
-            // Skip links so a folder cannot pull in files from somewhere else.
-            let regular = entry.file_type().map_err(unreadable)?.is_file();
-            let file = entry.path();
-            if regular && (has_extension(&file, "blastospec") || has_extension(&file, "json")) {
-                found.push(file);
-            }
-        }
-        require(
-            !found.is_empty(),
-            format!("There are no .blastospec or .json spec files directly inside {path}."),
-        )?;
-        // During a rename both files can exist. Describe that spec only once.
-        let renamed: Vec<_> = found
-            .iter()
-            .filter(|file| has_extension(file, "blastospec"))
-            .map(|file| file.with_extension(""))
-            .collect();
-        found.retain(|file| {
-            has_extension(file, "blastospec") || !renamed.contains(&file.with_extension(""))
-        });
-        found.sort();
-        files.append(&mut found);
-    }
-    Ok(files)
-}
-
-fn name(path: &Path) -> String {
-    path.file_name()
-        .unwrap_or_default()
-        .to_string_lossy()
-        .into_owned()
 }
 
 // Share file names and contents, never the folders on this computer.
@@ -159,6 +110,246 @@ fn read(files: &[PathBuf]) -> Result<String> {
         content.push_str(&format!("=== {} ===\n{}\n\n", name(path), text.trim()));
     }
     Ok(content)
+}
+
+#[derive(Default)]
+struct Section {
+    lines: Vec<String>,
+    more: bool,
+}
+
+impl Section {
+    fn add(&mut self, label: &str, text: &str) {
+        if self.more || text.trim().is_empty() {
+            return;
+        }
+        let clean: String = format!("{label}: {text}")
+            .chars()
+            .map(|c| if c.is_control() { ' ' } else { c })
+            .collect();
+        let mut line = clean.split_whitespace().collect::<Vec<_>>().join(" ");
+        if let Some((end, _)) = line.char_indices().nth(200) {
+            line.truncate(end);
+            line.push('…');
+        }
+        if self.lines.contains(&line) {
+            return;
+        }
+        if self.lines.len() < 8 {
+            self.lines.push(line);
+        } else {
+            self.more = true;
+        }
+    }
+
+    fn field(&mut self, label: &str, value: &Value) {
+        let mut text = String::new();
+        for entry in entries(value) {
+            let mut part = String::new();
+            flatten(entry, &mut part);
+            if !part.is_empty() {
+                if !text.is_empty() {
+                    text.push_str(", ");
+                }
+                text.push_str(&part);
+            }
+        }
+        self.add(label, &text);
+    }
+
+    fn write(&self, output: &mut String, heading: &str, es: bool) {
+        if !output.is_empty() {
+            output.push('\n');
+        }
+        output.push_str(heading);
+        output.push('\n');
+        for line in &self.lines {
+            output.push_str("  ");
+            output.push_str(line);
+            output.push('\n');
+        }
+        if self.lines.is_empty() {
+            output.push_str(if es {
+                "  Las especificaciones no dan detalles al respecto.\n"
+            } else {
+                "  The specs do not give details on this topic.\n"
+            });
+        } else if self.more {
+            output.push_str(if es {
+                "  Consulte las especificaciones para ver más detalles.\n"
+            } else {
+                "  There is more in the specs.\n"
+            });
+        }
+    }
+}
+
+fn entries(value: &Value) -> &[Value] {
+    match value {
+        Value::Null => &[],
+        Value::Array(items) => items,
+        other => std::slice::from_ref(other),
+    }
+}
+
+fn endpoints(value: &Value, label: &str, actions: &mut Section, safety: &mut Section, es: bool) {
+    for item in entries(value) {
+        if item["endpoints"].is_array() || item["required_endpoints"].is_array() {
+            for key in ["endpoints", "required_endpoints"] {
+                endpoints(&item[key], label, actions, safety, es);
+            }
+        } else if let Some(path) = item["path"].as_str() {
+            let method = item["method"].as_str().unwrap_or_default();
+            let route = format!("{method} {path}");
+            actions.add(label, &route);
+            if !item["auth"].is_null() {
+                let auth = if es { "Acceso" } else { "Sign-in" };
+                safety.field(&format!("{auth} ({route})"), &item["auth"]);
+            }
+        } else {
+            actions.field(label, item);
+        }
+    }
+}
+
+fn questions(value: &Value, gaps: &mut Section, es: bool) {
+    let label = if es { "Pendiente" } else { "Open" };
+    match value {
+        Value::Object(fields) => {
+            for (key, item) in fields {
+                let normalized = key.to_ascii_lowercase().replace(['_', '-', ' '], "");
+                match normalized.as_str() {
+                    "openquestions" | "openquestion" | "question" | "undecided" | "todo"
+                    | "todos" | "missing" | "tbd" => {
+                        for entry in entries(item) {
+                            match entry.as_bool() {
+                                Some(true) => gaps.add(label, key),
+                                Some(false) => {}
+                                None => gaps.field(label, entry),
+                            }
+                        }
+                    }
+                    _ if item.as_str().is_some_and(|text| {
+                        matches!(
+                            text.trim().to_ascii_lowercase().as_str(),
+                            "tbd" | "undecided" | "missing"
+                        ) || text.trim() == "TODO"
+                    }) =>
+                    {
+                        gaps.field(key, item)
+                    }
+                    _ => questions(item, gaps, es),
+                }
+            }
+        }
+        Value::Array(items) => {
+            for item in items {
+                questions(item, gaps, es);
+            }
+        }
+        Value::String(text) => {
+            let lower = text.trim().to_ascii_lowercase();
+            if text
+                .split(|c: char| !c.is_alphabetic())
+                .any(|word| word == "TODO")
+                || lower.starts_with("todo:")
+                || lower.starts_with("missing:")
+                || lower == "missing"
+                || lower
+                    .split(|c: char| !c.is_alphabetic())
+                    .any(|word| matches!(word, "tbd" | "undecided"))
+            {
+                gaps.add(label, text);
+            }
+        }
+        _ => {}
+    }
+}
+
+fn overview(specs: &[(String, Value)], es: bool) -> String {
+    let mut purpose = Section::default();
+    let mut actions = Section::default();
+    let mut safety = Section::default();
+    let mut gaps = Section::default();
+    for (_, spec) in specs {
+        for (key, en, spanish) in [
+            ("purpose", "Purpose", "Propósito"),
+            ("users", "Users", "Usuarios"),
+            ("roles", "Roles", "Roles"),
+            ("service", "Service", "Servicio"),
+            ("operation", "Operation", "Operación"),
+            ("kind", "Kind", "Tipo"),
+        ] {
+            purpose.field(if es { spanish } else { en }, &spec[key]);
+        }
+        for (key, en, spanish) in [
+            ("actions", "Actions", "Acciones"),
+            ("workflows", "Workflows", "Flujos de trabajo"),
+            ("workflow", "Workflow", "Flujo de trabajo"),
+            ("state", "State", "Estado"),
+            ("rule", "Rule", "Regla"),
+        ] {
+            actions.field(if es { spanish } else { en }, &spec[key]);
+        }
+        endpoints(
+            &spec["provides"],
+            if es { "Ofrece" } else { "Provides" },
+            &mut actions,
+            &mut safety,
+            es,
+        );
+        endpoints(
+            &spec["consumes"],
+            if es { "Usa" } else { "Uses" },
+            &mut actions,
+            &mut safety,
+            es,
+        );
+        for example in entries(&spec["examples"]) {
+            actions.field(if es { "Ejemplo" } else { "Example" }, &example["rule"]);
+        }
+        for auth in [&spec["auth"], &spec["architecture"]["auth"]] {
+            safety.field(if es { "Acceso" } else { "Sign-in" }, auth);
+        }
+        safety.field(if es { "Ejecución" } else { "Runtime" }, &spec["runtime"]);
+        safety.field(
+            if es {
+                "Compatibilidad"
+            } else {
+                "Compatibility"
+            },
+            &spec["compatibility"],
+        );
+        for rule in entries(&spec["invariants"]) {
+            safety.field(
+                if es { "Regla" } else { "Rule" },
+                rule.get("rule").unwrap_or(rule),
+            );
+        }
+        questions(spec, &mut gaps, es);
+    }
+    let mut output = String::new();
+    for (section, en, spanish) in [
+        (purpose, "Purpose and users", "Propósito y usuarios"),
+        (
+            actions,
+            "Key actions / workflows",
+            "Acciones principales / flujos de trabajo",
+        ),
+        (
+            safety,
+            "Sign-in, safety, and runtime",
+            "Inicio de sesión, seguridad y ejecución",
+        ),
+        (
+            gaps,
+            "What is missing or undecided",
+            "Qué falta o está por decidir",
+        ),
+    ] {
+        section.write(&mut output, if es { spanish } else { en }, es);
+    }
+    output
 }
 
 fn prompt(language: &str) -> String {
@@ -298,12 +489,8 @@ fn ask(mut ai: Ai, prompt: &str, content: &str) -> Result<String> {
     Ok(format!("{text}\n"))
 }
 
-fn run(args: &[String]) -> Result<()> {
-    let request = arguments(args)?;
-    let files = spec_files(&request.paths)?;
-    let content = read(&files)?;
-    // Find problems with the destination before using the model.
-    if let Some(out) = request.out {
+fn check_destination(out: Option<&Path>) -> Result<()> {
+    if let Some(out) = out {
         let folder = out.parent().filter(|p| !p.as_os_str().is_empty());
         require(
             folder.is_none_or(Path::is_dir),
@@ -314,10 +501,27 @@ fn run(args: &[String]) -> Result<()> {
             "Choose a new file for --out. Existing files are never replaced.",
         )?;
     }
-    let ai = choose(request.ai)?;
-    let names: Vec<_> = files.iter().map(|path| name(path)).collect();
-    eprintln!("Sending to {}: {}", ai.label, names.join(", "));
-    let text = ask(ai, &prompt(request.language.unwrap_or("English")), &content)?;
+    Ok(())
+}
+
+fn run(args: &[String]) -> Result<()> {
+    let request = arguments(args)?;
+    let files = spec_files(&request.paths, "describe my-specs.")?;
+    let text = match request.mode {
+        Mode::Offline => {
+            let specs = read_specs(&files)?;
+            check_destination(request.out)?;
+            overview(&specs, spanish(request.language))
+        }
+        Mode::Ai(provider) => {
+            let content = read(&files)?;
+            check_destination(request.out)?;
+            let ai = choose(provider)?;
+            let names: Vec<_> = files.iter().map(|path| name(path)).collect();
+            eprintln!("Sending to {}: {}", ai.label, names.join(", "));
+            ask(ai, &prompt(request.language.unwrap_or("English")), &content)?
+        }
+    };
     let Some(out) = request.out else {
         print!("{text}");
         return Ok(());

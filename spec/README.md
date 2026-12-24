@@ -25,7 +25,7 @@ target/release/blasto spec check spec/room.blastospec --results spec/room-result
 
 Expect `examples-match` for two cases. This checks the saved observations. It cannot tell who ran the app or whether it has changed since then.
 
-With the new executable on your PATH, use `blasto spec --help`. `blasto spec check` reads local data and writes JSON. It never runs the app, calls an AI service, edits files or approves changes. Only [`blasto spec describe`](#describe-an-app-in-plain-words) calls an AI. [`blasto spec ask`](#ask-a-question-about-the-specs) answers from the same files and stays offline. The checker needs neither Rust nor Node at runtime. The npm wrapper still uses Node to start the binary.
+With the new executable on your PATH, use `blasto spec --help`. `blasto spec check` reads local data and writes JSON. It never runs the app, calls an AI service, edits files or approves changes. Only [`blasto spec describe --ai`](#describe-an-app-in-plain-words) calls an AI. [`blasto spec ask`](#ask-a-question-about-the-specs) answers from the same files and stays offline. The checker needs neither Rust nor Node at runtime. The npm wrapper still uses Node to start the binary.
 
 | What you want | Add to `blasto spec check FILE` |
 | --- | --- |
@@ -41,7 +41,7 @@ Exit 0 means valid or matched for the selected check. Exit 1 means invalid input
 
 ## Describe an app in plain words
 
-A new teacher joins the pottery studio and wants to know what the booking app does. They should not have to read JSON. **`blasto spec describe` asks an AI to read your specs and write a description.**
+A new teacher joins the pottery studio and wants to know what the booking app does. They should not have to read JSON. **In the source build, `blasto spec describe` gives an offline overview by default.** No account or key is needed.
 
 **Source preview after 0.5.0.** Build Blasto as above. From a project with a `spec` folder, run one command.
 
@@ -49,7 +49,7 @@ A new teacher joins the pottery studio and wants to know what the booking app do
 blasto spec describe
 ```
 
-Expect a few short paragraphs about what the app is for, what people can do and the rules it follows. The exact words change from run to run. Compare them with your specs before you share them. A description does not check or approve a rule. See [how the command works](../docs/language/spec-describe.md) for the file format and a full example description.
+Expect four sections about the app and its users, key actions, sign-in and runtime rules, and open questions. The same files give the same offline overview. Compare the details with your specs before you share them. A description does not check or approve a rule. See [how the command works](../docs/language/spec-describe.md) for the file format and a full example description.
 
 | What you want | Command |
 | --- | --- |
@@ -58,15 +58,16 @@ Expect a few short paragraphs about what the app is for, what people can do and 
 | Read only some files | `blasto spec describe spec/room.blastospec spec/cart.blastospec` |
 | Write in Spanish | Add `--language es` or `--language Spanish` |
 | Save to a new file | Add `--out description.txt` |
+| Send the files to an AI | Add `--ai` |
 | Choose the AI yourself | Add `--ai claude`, `--ai codex` or `--ai saved` |
 
-A folder means every `.blastospec` file directly inside it. Files ending in `.json` still work. If a folder has both `room.blastospec` and `room.blastospec`, only `room.blastospec` is read. Folders within it and links are skipped, so name them yourself if you need them. Both kinds of file contain JSON. They can use any fields, as long as they are valid JSON and no larger than 512 KiB together.
+A folder means every `.blastospec` file directly inside it. Files ending in `.json` still work. If a folder has both `room.blastospec` and `room.json`, only `room.blastospec` is read. Folders within it and links are skipped, so name them yourself if you need them. Both kinds of file contain JSON. They can use any fields, as long as they are valid JSON and no larger than 512 KiB together.
 
-Your specs can be written in any language. Without `--language` the description is in English. `--lang` is a shorter name for the same option. Spanish descriptions are asked to use the formal "usted".
+Your specs can be written in any language. Without `--language` the description is in English. `--lang` is a shorter name for the same option. Offline, Spanish uses formal usted. Other languages fall back to English. Excerpts stay in their original language.
 
 ### Which AI does it use?
 
-You never give this command a key. It uses the first of these that you have set up.
+Only `--ai` turns on AI. You never give this command a key. With no provider after `--ai`, Blasto uses the first of these that you have set up.
 
 1. Your saved [`blasto connect ai`](../docs/language/connect.md#save-a-model-choice) choice. This needs Node.js 22+. A hosted choice reads its key from your environment.
 2. Claude Code (`claude`), with the account you signed in with.

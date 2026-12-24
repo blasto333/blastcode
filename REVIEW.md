@@ -390,7 +390,7 @@ The browser and Worker tests require the native checker for all eight [draft web
 
 ## Describe an app from its specs
 
-[`blasto spec describe`](spec/README.md#describe-an-app-in-plain-words) is a source preview. It reads `.blastospec` files, or older `.json` ones, from a folder or a list and asks one AI for a plain description. Running it is the opt-in, so it needs no `--configured` flag. It prints the AI and file names before sending. `blasto spec check` stays offline with the same messages and exit codes.
+[`blasto spec describe`](spec/README.md#describe-an-app-in-plain-words) is a source preview. It reads `.blastospec` files, or older `.json` ones, from a folder or a list. By default it works offline and prints four sections: purpose and users, key actions and workflows, sign-in, safety and runtime, and what is missing or undecided. Only `--ai` sends the specs to one AI and prints the AI and file names before sending. `--ai` alone keeps the automatic choice, and `--ai claude`, `--ai codex` or `--ai saved` picks one. `blasto spec check` stays offline with the same messages and exit codes.
 
 - A saved `blasto connect ai` choice goes through the existing [model adapter](src/model.cjs) in a new plain text mode. Code suggestions keep their 64 KiB limit and JSON replies.
 - Otherwise it runs `claude -p` or `codex exec` from an empty private folder, without API keys from the environment. Claude gets no built-in tools. Codex runs without its shell tool in a read-only sandbox.

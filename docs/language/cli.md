@@ -71,7 +71,7 @@ For one file, add `--plan` to get inputs without answers or `--against BASE` to 
 
 ## Describe an app from its specs
 
-**Source preview after 0.5.0.** Someone new wants to know what your app does. This command sends your spec files to an AI and prints a description in plain words.
+**Source preview.** This command describes your app offline by default. It needs no model or key.
 
 ```sh
 blasto spec describe
@@ -81,7 +81,9 @@ blasto spec describe spec --language es --out description.txt
 
 The first command reads every `.blastospec` file directly inside the `spec` folder. Files ending in `.json` still work. If the same spec has both endings, only the `.blastospec` file is read. The second reads two files. The third writes in Spanish and saves a new file. Specs can be in any language, and the default output is English.
 
-It uses your saved [`blasto connect ai`](connect.md) choice. Without one, it uses Claude Code or Codex, whichever you have installed and signed in, in that order. Add `--ai claude`, `--ai codex` or `--ai saved` to choose. Never pass a key. A hosted AI may cost money or count toward your plan. Check the text against your specs before you share it. Read [the Spec guide](https://github.com/blastoinc/blasto/tree/main/spec#describe-an-app-in-plain-words) for limits and errors. See [how the command works](spec-describe.md) for the file format and a full example description.
+Offline, `--lang` and `--language` use formal Spanish for Spanish requests and English for all other languages. Excerpts keep their original wording.
+
+Only `--ai` sends the files to an AI. It uses your saved [`blasto connect ai`](connect.md) choice. Without one, it uses Claude Code or Codex, whichever you have installed and signed in, in that order. Add `--ai claude`, `--ai codex` or `--ai saved` to choose. Never pass a key. A hosted AI may cost money or count toward your plan. Check the text against your specs before you share it. Read [the Spec guide](https://github.com/blastoinc/blasto/tree/main/spec#describe-an-app-in-plain-words) for limits and errors. See [how the command works](spec-describe.md) for the file format and a full example description.
 
 ## Ask a question about the specs
 

@@ -118,7 +118,7 @@ fn a_folder_sends_every_json_spec_and_prints_only_the_description() {
     work.write("outside.json", r#"{"secret":"PRIVATE LINK"}"#);
     std::os::unix::fs::symlink(work.0.join("outside.json"), work.0.join("spec/link.json")).unwrap();
     // The default is the spec folder here.
-    for args in [&[][..], &["spec"]] {
+    for args in [&["--ai"][..], &["--ai", "spec"]] {
         let out = work.describe(args);
         assert!(out.status.success(), "{out:?}");
         assert_eq!(out.stdout, b"A class booking app.\nFive seats.\n");
@@ -150,10 +150,10 @@ fn a_folder_sends_every_json_spec_and_prints_only_the_description() {
 fn files_can_be_named_one_by_one() {
     let work = Work::new();
     work.program("claude", ANSWER);
-    work.ok(&["spec/service.json"]);
+    work.ok(&["--ai", "spec/service.json"]);
     let sent = work.read("bin/claude.request");
     assert!(sent.contains("class-api") && !sent.contains("cerámica"));
-    work.ok(&["spec/service.json", "spec/i18n.json"]);
+    work.ok(&["--ai", "spec/service.json", "spec/i18n.json"]);
     let sent = work.read("bin/claude.request");
     assert!(sent.contains("class-api") && sent.contains("cerámica"));
     assert!(!sent.contains("overbooking"));
@@ -164,7 +164,7 @@ fn a_folder_reads_blastospec_files_and_prefers_them_over_json() {
     let work = Work::new();
     work.program("claude", ANSWER);
     let sent = |args: &[&str], names: &str| {
-        let out = work.describe(args);
+        let out = work.describe(&[args, &["--ai"]].concat());
         assert!(out.status.success(), "{args:?}: {out:?}");
         assert_eq!(
             String::from_utf8(out.stderr).unwrap(),
@@ -198,7 +198,7 @@ fn the_output_language_is_requested_and_spanish_is_formal() {
     let work = Work::new();
     work.program("claude", ANSWER);
     for (flag, language) in [("--language", "es"), ("--lang", "español")] {
-        work.ok(&["spec", flag, language]);
+        work.ok(&["--ai", "spec", flag, language]);
         let sent = work.read("bin/claude.request");
         assert!(
             sent.contains(&format!("given as a name or code: {language}.")),
@@ -215,12 +215,12 @@ fn the_output_language_is_requested_and_spanish_is_formal() {
 fn out_saves_a_new_file_and_never_replaces_one() {
     let work = Work::new();
     work.program("claude", ANSWER);
-    assert_eq!(work.ok(&["--out", "about.txt"]), "");
+    assert_eq!(work.ok(&["--ai", "--out", "about.txt"]), "");
     let saved = work.read("about.txt");
     assert_eq!(saved, "A class booking app.\nFive seats.\n");
     fs::remove_file(work.0.join("bin/claude.request")).unwrap();
-    work.fails(&["--out", "about.txt"], "never replaced");
-    work.fails(&["--out", "missing/about.txt"], "does not exist");
+    work.fails(&["--ai", "--out", "about.txt"], "never replaced");
+    work.fails(&["--ai", "--out", "missing/about.txt"], "does not exist");
     assert!(!work.called("claude"));
     assert_eq!(work.read("about.txt"), saved);
 }
@@ -229,7 +229,7 @@ fn out_saves_a_new_file_and_never_replaces_one() {
 fn codex_is_used_when_chosen_or_when_claude_is_missing() {
     let work = Work::new();
     work.program("codex", ANSWER);
-    work.ok(&[]);
+    work.ok(&["--ai"]);
     let args = work.read("bin/codex.args");
     assert!(args.starts_with("exec\n") && args.ends_with("-\n"));
     assert!(args.contains("--sandbox\nread-only\n"), "{args}");
@@ -250,7 +250,11 @@ fn a_saved_choice_comes_first_and_uses_the_existing_adapter() {
         ("openai", "remote-openai", "fixture-key-openai"),
     ] {
         work.connect(provider);
-        assert_eq!(work.ok(&[]), "A class booking app.\nFive seats.\n");
+        assert_eq!(work.ok(&["--ai"]), "A class booking app.\nFive seats.\n");
+        assert_eq!(
+            work.ok(&["--ai", "saved"]),
+            "A class booking app.\nFive seats.\n"
+        );
         let args = work.read("bin/node.args");
         assert!(
             args.ends_with(&format!("--\n--describe\n{mode}\ndemo\n")),
@@ -266,13 +270,15 @@ fn a_saved_choice_comes_first_and_uses_the_existing_adapter() {
     work.ok(&["--ai", "claude"]);
     assert!(work.called("claude"));
     work.connect("gemini");
-    work.fails(&[], "set GEMINI_API_KEY");
+    work.fails(&["--ai"], "set GEMINI_API_KEY");
 }
 
 #[test]
 fn mistakes_are_explained_before_any_model_call() {
     let work = Work::new();
-    work.fails(&[], "No AI is set up");
+    work.fails(&["--ai", "--ai"], "Usage:");
+    work.fails(&["--ai", "codex", "--ai"], "Usage:");
+    work.fails(&["--ai"], "No AI is set up");
     work.fails(&["--ai", "saved"], "blasto connect ai");
     work.program("claude", ANSWER);
     fs::create_dir(work.0.join("empty")).unwrap();
@@ -297,6 +303,8 @@ fn mistakes_are_explained_before_any_model_call() {
     for (args, message) in cases {
         work.fails(args, message);
     }
+    work.fails(&["--ai", "bad.json"], "bad.json is not valid JSON");
+    work.fails(&["--ai", "large.json"], "512 KiB");
     fs::remove_dir_all(work.0.join("spec")).unwrap();
     work.fails(&[], "There is no spec folder here");
     assert!(!work.called("claude"));
@@ -306,8 +314,120 @@ fn mistakes_are_explained_before_any_model_call() {
 fn a_failed_or_empty_reply_is_an_error_without_provider_output() {
     let work = Work::new();
     work.program("claude", "#!/bin/sh\necho fixture-key-leak\nexit 1\n");
-    work.fails(&[], "Claude Code did not write a description");
+    work.fails(&["--ai"], "Claude Code did not write a description");
     work.program("claude", "#!/bin/sh\necho\n");
-    work.fails(&["--out", "about.txt"], "empty description");
+    work.fails(&["--ai", "--out", "about.txt"], "empty description");
     assert!(!work.0.join("about.txt").exists());
+}
+
+#[test]
+fn offline_needs_no_program_or_key_and_summarizes_the_specs() {
+    let work = Work::new();
+    let spec = r#"{
+        "purpose":"Book classes.", "users":["teachers"],
+        "actions":{"book":{}}, "state":{"seats":5},
+        "examples":[{"rule":"A full class refuses bookings."}],
+        "provides":[{"endpoints":[{"method":"POST","path":"/book","auth":"session"}]}],
+        "consumes":[{"required_endpoints":[{"method":"GET","path":"/calendar"}]}],
+        "invariants":[{"rule":"Only teachers may cancel."}],
+        "runtime":["WASI"], "compatibility":{"policy":"rolling"},
+        "openQuestions":["Who can refund?"], "notes":"TODO: decide dates",
+        "refundPolicy":"undecided"
+    }"#;
+    work.write("spec/service.blastospec", spec);
+    work.write("spec/service.json", "invalid shadowed JSON");
+    std::os::unix::fs::symlink("service.json", work.0.join("spec/link.json")).unwrap();
+    let out = work
+        .command()
+        .env_clear()
+        .env("PATH", "")
+        .args(["spec", "describe"])
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "{out:?}");
+    assert!(out.stderr.is_empty());
+    let text = String::from_utf8(out.stdout).unwrap();
+    assert_eq!(text, work.ok(&["spec", "--lang", "fr"]));
+    assert!(text.ends_with('\n'));
+    for heading in [
+        "Purpose and users",
+        "Key actions / workflows",
+        "Sign-in, safety, and runtime",
+        "What is missing or undecided",
+    ] {
+        assert!(text.lines().any(|line| line == heading), "{text}");
+    }
+    for fact in [
+        "Book classes.",
+        "teachers",
+        "seats",
+        "A full class refuses bookings.",
+        "POST /book",
+        "session",
+        "GET /calendar",
+        "Only teachers may cancel.",
+        "WASI",
+        "rolling",
+        "Who can refund?",
+        "decide dates",
+        "refundPolicy: undecided",
+    ] {
+        assert!(text.contains(fact), "{fact}: {text}");
+    }
+    assert_eq!(work.read("spec/service.blastospec"), spec);
+    assert_eq!(work.read("spec/service.json"), "invalid shadowed JSON");
+}
+
+#[test]
+fn offline_ignores_installed_and_saved_providers() {
+    let work = Work::new();
+    for program in ["claude", "codex", "node"] {
+        work.program(program, ANSWER);
+    }
+    let text = work.ok(&[]);
+    assert!(text.contains("class-api") && text.contains("The specs do not"));
+    work.connect("gemini");
+    let out = work.describe(&[]);
+    assert!(out.status.success() && out.stderr.is_empty(), "{out:?}");
+    assert_eq!(out.stdout, text.as_bytes());
+    for program in ["claude", "codex", "node"] {
+        assert!(!work.called(program));
+    }
+}
+
+#[test]
+fn offline_spanish_saves_only_to_a_new_file() {
+    let work = Work::new();
+    assert_eq!(work.ok(&["--language", "es", "--out", "about.txt"]), "");
+    let saved = work.read("about.txt");
+    for heading in [
+        "Propósito y usuarios",
+        "Acciones principales",
+        "Inicio de sesión",
+        "Qué falta",
+    ] {
+        assert!(saved.contains(heading), "{saved}");
+    }
+    for language in ["spa", "Spanish", "español", "espanol"] {
+        assert_eq!(saved, work.ok(&["--lang", language]));
+    }
+    work.fails(&["--out", "about.txt"], "never replaced");
+    work.fails(&["--out", "missing/about.txt"], "does not exist");
+    assert_eq!(work.read("about.txt"), saved);
+}
+
+#[test]
+fn offline_limits_the_combined_input_and_bounds_each_section() {
+    let work = Work::new();
+    work.write("a.json", &format!("{{}}{}", " ".repeat(256 * 1024 - 2)));
+    work.write("b.json", &work.read("a.json"));
+    work.ok(&["a.json", "b.json"]);
+    work.fails(&["a.json", "b.json", "spec/service.json"], "512 KiB");
+    let rules: Vec<_> = (0..20).map(|i| format!("Rule {i}")).collect();
+    work.write(
+        "rules.json",
+        &serde_json::json!({"invariants": rules}).to_string(),
+    );
+    let text = work.ok(&["rules.json"]);
+    assert!(text.contains("Rule 0") && !text.contains("Rule 19") && text.contains("more"));
 }

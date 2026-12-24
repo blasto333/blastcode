@@ -29,7 +29,7 @@ Prefer [a hosted model](fix.md)? Replace `MODEL_ID` with a model you can use. Pi
 
 Blasto saves only the provider and model in `~/.blasto/ai` on your computer. Run setup again to change them. Never paste keys into commands or files. Setup makes no AI request.
 
-Add `--configured` to `fix`, `suggest-tests` or [generate](generation.md) to use your saved choice. Without that flag, those commands ignore it. The source preview of [`blasto spec describe`](cli.md#describe-an-app-from-its-specs) uses your saved choice without a flag and sends it your spec files. Hosted requests may cost money. Check permission to share code first.
+Add `--configured` to `fix`, `suggest-tests` or [generate](generation.md) to use your saved choice. Without that flag, those commands ignore it. The source preview of [`blasto spec describe`](cli.md#describe-an-app-from-its-specs) works offline by default. Add `--ai` to send your spec files to your saved AI, or to Claude Code then Codex in order of preference if you have no saved choice. Hosted requests may cost money. Check permission to share code first.
 
 ## Ask for a test idea
 

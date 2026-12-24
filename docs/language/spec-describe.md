@@ -1,16 +1,18 @@
 # Describe an app with `blasto spec describe`
 
-This page explains what the command does, what a BlastoSpec file contains and what a finished description looks like.
-
-## What BlastoSpec is
-
-BlastoSpec is Blasto's own specification format. Each product's spec files, now `.blastospec`, record what that product does and the rules it follows.
+**Source preview.** Run `target/release/blasto spec describe` from your project after building from source. It reads the local `spec` folder and prints a short overview offline. It needs no AI setup, key or network. Older releases can send files to an AI by default. Check the command help before sharing private specs.
 
 ## How `blasto spec describe` works
 
-`blasto spec describe` turns a project's BlastoSpec files into a plain-English write-up of what that application is. You point it at a spec folder or at individual spec files. It reads those specs, hands them to an AI model (Claude Code in this run), and saves a written description. It doesn't change the repo. To ask one question without a model, use [`blasto spec ask`](spec-ask.md).
+The same files give the same four sections. For example, try `target/release/blasto spec describe spec/class-flow.blastospec`. The first section tells you the teacher tracks seats as guests arrive. The next lists actions such as check-in and undo. The last two cover sign-in, safety and runtime, then missing or undecided details. A section says when it finds nothing to show. Long excerpts and lists are shortened. For one question, use [`blasto spec ask`](spec-ask.md).
 
-Each description opens with what the product is and who uses it. Then it walks through what people can do, how signing in and safety controls work, and where the app runs. It ends with what the specs leave out or leave undecided.
+Name a folder or list individual files. Blasto reads direct `.blastospec` and `.json` files in a folder, skips links and subfolders and prefers `.blastospec` when both names exist. The files must be UTF-8 JSON and fit within 512 KiB together. Blasto leaves them unchanged. Add `--out overview.txt` to save a new file in an existing folder.
+
+Use `--language` or `--lang`. Offline, `es`, `spa`, `Spanish`, `español` and `espanol` select formal Spanish (usted). All other choices default to English. Excerpts stay in the language of the specs.
+
+## Ask an AI for a description
+
+Only `--ai` sends your files to a model. For example, `target/release/blasto spec describe --ai spec` uses your [saved choice](connect.md) first, then Claude Code, then Codex. Pick one with `--ai saved`, `--ai claude` or `--ai codex`. Use `./codex` for a folder named `codex`. Blasto prints the provider and file names before sending. Hosted requests may cost money. You can request other languages with AI. Review the result before sharing it.
 
 ## The BlastoSpec file format
 
@@ -74,7 +76,7 @@ This is the website's signup and billing spec, `spec/signup-billing.json` in `bl
 }
 ```
 
-## Example output: the Blasto website description
+## Example AI output for the Blasto website
 
 Here is the Blasto website description from the released 0.6.0 CLI.
 
