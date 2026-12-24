@@ -280,12 +280,19 @@ function main(): void {
 }
 
 fn file_uri(path: &Path) -> String {
-    let text = path.to_string_lossy().replace('\\', "/");
-    if text.starts_with('/') {
-        format!("file://{text}")
-    } else {
-        format!("file:///{text}")
+    let mut uri = String::from("file://");
+    if !path.to_string_lossy().starts_with('/') {
+        uri.push('/');
     }
+    for c in path.to_string_lossy().bytes() {
+        match c {
+            b'\\' => uri.push('/'),
+            b'/' | b'-' | b'.' | b'_' | b'~' | b':' => uri.push(c as char),
+            _ if c.is_ascii_alphanumeric() => uri.push(c as char),
+            _ => uri.push_str(&format!("%{c:02X}")),
+        }
+    }
+    uri
 }
 
 struct PackageApp {
@@ -296,7 +303,7 @@ impl PackageApp {
     fn new() -> Self {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
         let root = std::env::temp_dir().join(format!(
-            "blasto lsp pkg {} {}",
+            "blasto-lsp-pkg-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));
@@ -374,10 +381,8 @@ fn editor_loads_a_package_imported_by_a_local_dependency() {
         ),
         json!([])
     );
-    assert_eq!(
-        server.diagnostics("textDocument/didOpen", open(&main, text)),
-        json!([])
-    );
+    let errors = server.diagnostics("textDocument/didOpen", open(&main, text));
+    assert_eq!(errors, json!([]), "{errors}");
 }
 
 #[test]
@@ -402,11 +407,9 @@ fn editor_keeps_an_unsaved_local_dependency_beside_a_package() {
         ),
         json!([])
     );
-    assert_eq!(
-        server.diagnostics(
-            "textDocument/didOpen",
-            json!({"textDocument":{"uri":file_uri(&main),"text":main_text,"version":1,"languageId":"blasto"}})
-        ),
-        json!([])
+    let errors = server.diagnostics(
+        "textDocument/didOpen",
+        json!({"textDocument":{"uri":file_uri(&main),"text":main_text,"version":1,"languageId":"blasto"}}),
     );
+    assert_eq!(errors, json!([]), "{errors}");
 }
