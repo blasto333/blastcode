@@ -1,0 +1,13 @@
+impl BlastoRustArgument for Vec<u8> {
+    type Value<'a> = &'a [u8];
+    fn blasto_argument(&self) -> &[u8] {
+        self
+    }
+}
+
+impl BlastoRustReply for Vec<u8> {
+    type Value = Vec<u8>;
+    fn blasto_reply(self) -> Result<Vec<u8>, String> {
+        Ok(self)
+    }
+}

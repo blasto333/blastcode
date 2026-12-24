@@ -1,0 +1,10 @@
+// A float converts to an integer only when it is a whole number in range.
+// Choose Math.round, floor, ceil or trunc first to drop a fraction.
+impl<T: TryFrom<i128>> BlastoInteger<T> for f64 {
+    fn blasto_integer(self) -> Result<T, ()> {
+        if self.fract() != 0.0 || self.abs() >= 2f64.powi(64) {
+            return Err(());
+        }
+        T::try_from(self as i128).map_err(|_| ())
+    }
+}

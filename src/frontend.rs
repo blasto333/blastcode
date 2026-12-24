@@ -3,8 +3,10 @@
 //! A `rust { ... }` block is the one exception. rustc checks it as safe Rust.
 //! Only void functions may print or call other void functions. Rust checks value types.
 
+mod collections;
 mod edits;
 pub(crate) use edits::{suggest_edits, Edit};
+mod enums;
 mod exports;
 mod expressions;
 mod growable;
@@ -18,11 +20,15 @@ mod rust;
 mod statements;
 mod stdlib;
 mod test_ranges;
+mod types;
 
 use crate::error_help::Hint;
 use crate::web::Route;
+pub use enums::Enum;
 pub use records::Record;
+use std::borrow::Cow;
 use std::collections::HashMap;
+use types::{public_type, rust_type, Features, Place};
 
 #[derive(Debug)]
 pub struct Diagnostic {
@@ -85,7 +91,7 @@ impl Declaration {
         self.parameter_types
             .iter()
             .chain(&self.result_type)
-            .all(|ty| scalar_type(ty))
+            .all(|ty| ty != "float" && scalar_type(ty))
     }
 }
 
@@ -109,6 +115,9 @@ pub struct Translation {
     /// All functions, including main, for documentation and browser bindings.
     pub declarations: Vec<Declaration>,
     pub records: Vec<Record>,
+    pub enums: Vec<Enum>,
+    /// Uses floats, bytes, collections, enums, match or type parameters.
+    pub(crate) extended: bool,
     pub routes: Vec<Route>,
     // Diagnostics only. Moving a token must not change a route contract.
     pub(crate) route_locations: Vec<(usize, usize)>,
@@ -219,6 +228,12 @@ impl Translation {
         }
         self.emit(1, "];");
         let mut hook = include_str!("operator.rs.template").to_owned();
+        if self.extended {
+            // Name the limits of the types in src/types as well.
+            let next = "            Some(problem) if matches!(";
+            let arm = include_str!("types/problems.rs.template");
+            hook = hook.replacen(next, &format!("{arm}{next}"), 1);
+        }
         for (used, prefix) in [(has_stdlib, "blasto:"), (has_rust, "rust:")] {
             if used {
                 let next = "            Some(\"attempt to add with overflow\")";
@@ -448,6 +463,17 @@ struct HelperSignature {
     borrow: Vec<bool>,
     takes_list: bool,
     returns_boolean: bool,
+    type_params: usize,
+    returns_collection: bool,
+}
+
+/// Facts from the first pass that hold for the whole program.
+#[derive(Clone, Copy)]
+struct Known<'a> {
+    records: &'a [Record],
+    enums: &'a [Enum],
+    signatures: &'a Signatures,
+    features: Features,
 }
 
 type Signatures = HashMap<String, HelperSignature>;
@@ -457,18 +483,20 @@ fn generate_with_text(
     mode: Mode,
     probe: Option<FixProbe>,
     doc_tests: bool,
-    known: Option<(&[Record], &Signatures)>,
+    known: Option<Known>,
     replacement: Option<&str>,
     layout: Layout,
 ) -> Parsed<Translation> {
     let owned = known.is_some();
     let mut parser = Parser::new(source, mode);
     parser.owned = owned;
-    if let Some((records, inputs)) = known {
-        parser.record_types = records;
-        parser.signatures = Some(inputs);
+    if let Some(known) = known {
+        parser.record_types = known.records;
+        parser.enum_types = known.enums;
+        parser.signatures = Some(known.signatures);
+        parser.uses = known.features;
         if layout.files.is_empty() {
-            parser.visible_records.extend(records);
+            parser.visible_records.extend(known.records);
         }
     }
     let mut output = Translation {
@@ -503,6 +531,8 @@ fn generate_with_text(
         let line = parser.line();
         if parser.at_word("interface") || parser.starts_exported_interface() {
             parser.record(&mut output, doc_tests)?;
+        } else if parser.starts_enum() {
+            parser.enumeration(&mut output, doc_tests)?;
         } else if parser.take("test") {
             if parser.starts_test_range() {
                 parser.test_range(
@@ -580,7 +610,11 @@ fn generate_with_text(
             || output
                 .records
                 .iter()
-                .any(|r| r.exported && r.line < entry_end))
+                .any(|r| r.exported && r.line < entry_end)
+            || output
+                .enums
+                .iter()
+                .any(|e| e.exported && e.line < entry_end))
         && output.routes.is_empty()
         && output.tests.is_empty()
         && output.declarations.iter().all(|d| d.pure);
@@ -636,6 +670,9 @@ fn generate_with_text(
     }
     // Records and library calls that build text need owned strings throughout
     // the file. Reuse that second pass to check forward record references.
+    parser.uses.json |= parser.encodes_json;
+    output.extended = parser.uses.extended();
+    output.has_mutation |= parser.mutates;
     if !owned
         && (parser.needs_text
             || parser.has_addition && parser.has_strings
@@ -646,7 +683,12 @@ fn generate_with_text(
             mode,
             probe,
             doc_tests,
-            Some((&output.records, &parser.discovered_signatures)),
+            Some(Known {
+                records: &output.records,
+                enums: &output.enums,
+                signatures: &parser.discovered_signatures,
+                features: parser.uses,
+            }),
             replacement,
             layout,
         );
@@ -684,6 +726,13 @@ fn generate_with_text(
                     output.export_part(&record.name, start);
                 }
             }
+            for choice in parser.enum_types {
+                let start = output.lines.len();
+                choice.emit_json(&mut output);
+                if choice.exported {
+                    output.export_part(&choice.name, start);
+                }
+            }
         }
     }
     if output.reads_stdin && matches!(mode, Mode::Program | Mode::Documentation) {
@@ -700,6 +749,13 @@ fn generate_with_text(
                 output.export_part(&record.name, start);
             }
         }
+        for choice in parser.enum_types {
+            let start = output.lines.len();
+            choice.emit_decoder(&mut output);
+            if choice.exported {
+                output.export_part(&choice.name, start);
+            }
+        }
     }
     output.handles_failure = parser.handles_failure;
     output.has_loops |= parser.template_loops;
@@ -712,9 +768,18 @@ fn generate_with_text(
     {
         output.runtime(include_str!("lists.rs.template"));
     }
+    parser.emit_types(&mut output);
     output.interop.block_at = parser.rust_at;
     if parser.rust_at.is_some() {
-        output.runtime("fn blasto_rust_value<T: BlastoItem>(value: T) -> T { value }");
+        // Counting the size of a float also checks that it is finite.
+        let check = if parser.uses.float {
+            "value.blasto_bytes(); "
+        } else {
+            ""
+        };
+        output.runtime(&format!(
+            "fn blasto_rust_value<T: BlastoItem>(value: T) -> T {{ {check}value }}"
+        ));
     }
     // Keep tests in their own scope. In ordinary builds rustc checks the
     // comparisons in an uncalled function, with no reporting code.
@@ -857,51 +922,33 @@ pub(crate) fn integer_fits(value: &str, ty: &str) -> bool {
 
 pub(crate) const INTEGERS: &[&str] = &["u8", "u16", "u32", "u64", "i8", "i16", "i32", "i64"];
 
-fn public_type(ty: &str) -> &str {
-    match ty {
-        "str" => "string",
-        "bool" => "boolean",
-        _ => ty,
-    }
-}
-
 fn scalar_type(ty: &str) -> bool {
-    matches!(ty, "str" | "bool" | "string" | "boolean") || INTEGERS.contains(&ty)
-}
-
-fn rust_type(ty: &str, owned: bool) -> std::borrow::Cow<'_, str> {
-    match ty {
-        "void" => "()".into(),
-        "str" if owned => "String".into(),
-        "str" => "&'s str".into(),
-        _ if scalar_type(ty) => ty.into(),
-        _ => format!("Record_{ty}").into(),
-    }
+    matches!(ty, "str" | "bool" | "string" | "boolean" | "float") || INTEGERS.contains(&ty)
 }
 
 struct Parameter<'a> {
     name: &'a str,
     line: usize,
     // For a list, this is its item type. The parser never accepts nested lists.
-    ty: &'a str,
+    ty: Cow<'a, str>,
     list: bool,
 }
 
 impl Parameter<'_> {
     fn label(&self) -> String {
         if self.list {
-            format!("{}[]", public_type(self.ty))
+            format!("{}[]", public_type(&self.ty))
         } else {
-            public_type(self.ty).to_owned()
+            public_type(&self.ty).into_owned()
         }
     }
 
     fn record(&self) -> bool {
-        !self.list && !scalar_type(self.ty)
+        !self.list && types::is_borrowed(&self.ty)
     }
 
     fn rust(&self, owned: bool) -> String {
-        let ty = rust_type(self.ty, owned);
+        let ty = rust_type(&self.ty, owned);
         let name = self.name;
         if self.list {
             // Each list expression is already a shared view. Array references
@@ -1002,6 +1049,15 @@ struct Parser<'a> {
     // Whether the program calls a function from an imported crate.
     rust_calls: bool,
     record_types: &'a [Record],
+    enum_types: &'a [Enum],
+    uses: Features,
+    // An expression changed a collection, as in `if (seen.delete(name))`.
+    mutates: bool,
+    // Type parameters of the current helper or interface. Those in the second
+    // list also serve as a Map key or a Set value.
+    type_params: Vec<&'a str>,
+    key_params: Vec<&'a str>,
+    in_signature: bool,
     discovered_signatures: Signatures,
     signatures: Option<&'a Signatures>,
     visible_records: Vec<&'a Record>,
@@ -1067,6 +1123,12 @@ impl<'a> Parser<'a> {
             rust_at: None,
             rust_calls: false,
             record_types: &[],
+            enum_types: &[],
+            uses: Features::default(),
+            mutates: false,
+            type_params: Vec::new(),
+            key_params: Vec::new(),
+            in_signature: false,
             discovered_signatures: HashMap::new(),
             signatures: None,
             visible_records: Vec::new(),
@@ -1229,38 +1291,6 @@ impl<'a> Parser<'a> {
             return self.error("use just one namespace, as in `cart.total`");
         }
         Ok(&self.source[start..self.token_end])
-    }
-
-    fn ty(&mut self, allow_record: bool) -> Parsed<&'a str> {
-        let start = self.rest;
-        let name = self.ident()?;
-        match name {
-            "string" => {
-                self.has_strings = true;
-                return Ok("str");
-            }
-            "boolean" => return Ok("bool"),
-            _ if INTEGERS.contains(&name) => return Ok(name),
-            _ => {}
-        }
-        if allow_record && name.as_bytes()[0].is_ascii_uppercase() {
-            // Force a second pass even if a type is mentioned but never declared.
-            self.needs_text = true;
-            if !self.owned || self.record_types.iter().any(|r| r.name == name) {
-                self.use_type(name, self.source.len() - start.len());
-                return Ok(name);
-            }
-            self.rest = start;
-            return self.error(format!("unknown interface `{name}`"));
-        }
-        self.rest = start;
-        let tip = match name {
-            "str" => "use string",
-            "bool" => "use boolean",
-            "number" => "choose an integer type such as u32 or i64",
-            _ => "use string, boolean, an integer type or an interface",
-        };
-        self.error(format!("unsupported type `{name}`. {tip}"))
     }
 
     fn doc_lines(&self, start: usize, line: usize) -> Vec<&'a str> {
@@ -1427,8 +1457,23 @@ impl<'a> Parser<'a> {
         if self.record_types.iter().any(|record| record.name == name) {
             return self.error(format!("`{name}` already names an interface"));
         }
+        let variant = |(prefix, member): (&str, &str)| {
+            let choice = self.known_enum(prefix);
+            choice.is_some_and(|e| e.variants.iter().any(|v| v.name == member))
+        };
+        if self.known_enum(name).is_some() || name.split_once('.').is_some_and(variant) {
+            return self.error(format!("`{name}` already names an enum or its variant"));
+        }
+        let generic = self.rest;
+        self.type_parameters()?;
+        if !self.type_params.is_empty() && (main || route.is_some()) {
+            self.rest = generic;
+            return self.error("only a helper or an interface can have type parameters");
+        }
+        self.in_signature = true;
         self.expect("(")?;
         let internal = !main && route.is_none();
+        let place = if internal { Place::Value } else { Place::Input };
         let mut params = Vec::new();
         let mut stdin = None;
         let mut names = std::collections::HashSet::new();
@@ -1444,13 +1489,16 @@ impl<'a> Parser<'a> {
                     return self.error("duplicate parameter name");
                 }
                 self.expect(":")?;
-                let ty = self.ty(internal)?;
+                let ty = self.ty(place)?;
                 let list = self.take("[");
                 if list {
                     if !internal {
                         return self.error(
                             "only a helper can take an array. Use a single value for main or @GET",
                         );
+                    }
+                    if types::is_collection(&ty) {
+                        return self.error("an array cannot hold a Map or a Set");
                     }
                     self.expect("]")?;
                     self.needs_text |= ty == "str";
@@ -1465,7 +1513,7 @@ impl<'a> Parser<'a> {
                     self.needs_text = true;
                 }
                 if let Some(route) = &mut route {
-                    if let Err(message) = route.add_param(param, ty) {
+                    if let Err(message) = route.add_param(param, &ty) {
                         return self.error(message);
                     }
                 }
@@ -1508,12 +1556,14 @@ impl<'a> Parser<'a> {
                     "    let mut blasto_args = std::env::args_os().skip(1);",
                 );
                 for p in &params {
-                    let (param, ty, origin) = (p.name, p.ty, p.line);
+                    let (param, ty, origin) = (p.name, p.ty.as_ref(), p.line);
                     if stdin == Some((param, origin)) {
                         continue;
                     }
                     let parse = if ty == "str" {
                         String::new()
+                    } else if ty == "float" {
+                        ".and_then(|s| blasto_parse_float(&s))".to_owned()
                     } else {
                         format!(".and_then(|s| s.parse::<{ty}>().ok())")
                     };
@@ -1541,15 +1591,28 @@ impl<'a> Parser<'a> {
         } else {
             let ty = if void {
                 self.void_helpers.insert(name);
-                "void"
+                "void".into()
             } else {
-                self.ty(internal)?
+                self.ty(place)?
             };
             if self.rest.starts_with('[') {
                 return self
                     .error("a helper can take an array as input but cannot return an array");
             }
             let pure = !void;
+            let unused = self.type_params.iter().find(|name| {
+                let used = |ty: &str| {
+                    ty.split(|c| c != '$' && !ident_char(c))
+                        .any(|word| word.strip_prefix('$') == Some(name))
+                };
+                !used(&ty) && !params.iter().any(|p| used(&p.ty))
+            });
+            if let Some(unused) = unused {
+                let message =
+                    format!("use type parameter `{unused}` in a parameter or in the result");
+                self.rest = generic;
+                return self.error(message);
+            }
             // Named callbacks and edit recovery must see forward declarations too.
             if !self.owned {
                 self.discovered_signatures.insert(
@@ -1558,6 +1621,8 @@ impl<'a> Parser<'a> {
                         borrow: params.iter().map(Parameter::record).collect(),
                         takes_list: params.iter().any(|p| p.list),
                         returns_boolean: ty == "bool",
+                        type_params: self.type_params.len(),
+                        returns_collection: types::is_collection(&ty),
                     },
                 );
             }
@@ -1572,12 +1637,18 @@ impl<'a> Parser<'a> {
             } else {
                 ""
             };
+            let parameters = self.rust_parameters(true);
+            let allow = if parameters.is_empty() {
+                ""
+            } else {
+                "#[allow(non_camel_case_types)] "
+            };
             output.emit(
                 line,
                 &format!(
-                    "fn {}{lifetime}({args}) -> {} {{",
+                    "{allow}fn {}{lifetime}{parameters}({args}) -> {} {{",
                     rust_helper(name),
-                    rust_type(ty, self.owned)
+                    rust_type(&ty, self.owned)
                 ),
             );
             if matches!(self.mode, Mode::Tests { coverage: true }) {
@@ -1587,6 +1658,8 @@ impl<'a> Parser<'a> {
             }
             (Some(ty), pure)
         };
+        self.in_signature = false;
+        let result = result.as_deref();
         if let Some(route) = &mut route {
             if !pure {
                 return self.error("@GET needs a function that returns a value");
@@ -1632,6 +1705,7 @@ impl<'a> Parser<'a> {
                     self.numeric_only = false;
                     body = result_start..self.token_end;
                     self.expect(";")?;
+                    let value = self.returned_value(result.unwrap_or("void"), value);
                     output.emit(line, &format!("    {value}"));
                 }
             }
@@ -1672,7 +1746,12 @@ impl<'a> Parser<'a> {
                 .collect::<Vec<_>>()
                 .join(", ");
             let ty = public_type(result.unwrap_or("void"));
-            let signature = format!("function {name}({doc_args}): {ty}");
+            let parameters = if self.type_params.is_empty() {
+                String::new()
+            } else {
+                format!("<{}>", self.type_params.join(", "))
+            };
+            let signature = format!("function {name}{parameters}({doc_args}): {ty}");
             output.declarations.push(Declaration {
                 exported,
                 generated: first_line..output.lines.len(),
@@ -1687,7 +1766,7 @@ impl<'a> Parser<'a> {
                 name: name.to_owned(),
                 signature,
                 parameter_types: params.iter().map(Parameter::label).collect(),
-                result_type: result.map(|ty| public_type(ty).to_owned()),
+                result_type: result.map(|ty| public_type(ty).into_owned()),
                 line,
                 body: body_start..self.token_end,
                 description,

@@ -32,7 +32,7 @@ Blocks work with `run`, `check`, `test` and `build`. They need no download.
 
 ## Choose where the Rust goes
 
-**As a value.** Write `rust(type) { ... }` anywhere you can write a value. The type can be `string`, `boolean`, an integer type such as `u32` or an interface. You can leave the type out, as in `const n = rust { 2u32 + 3 };`, when the Rust code makes it clear.
+**As a value.** Write `rust(type) { ... }` anywhere you can write a value. The type can be `string`, `boolean`, an integer type such as `u32`, `float`, `bytes`, an enum or an interface. You can leave the type out, as in `const n = rust { 2u32 + 3 };`, when the Rust code makes it clear.
 
 **As a step.** Write `rust { ... }` on its own line inside a function. A semicolon after it is optional. This program prints each name on its own line.
 
@@ -85,12 +85,15 @@ A block gets a copy of each Blasto value it names. Changing the copy does not ch
 | `string` | `String` |
 | `boolean` | `bool` |
 | `u8` to `u64` and `i8` to `i64` | The same type |
+| `float` | `f64` |
+| `bytes` | `Vec<u8>` |
 | An array, such as `u32[]` | A slice, such as `&[u32]` |
 
 - A `rust(string)` block must return a `String`. Add `.to_string()` to quoted text.
 - Give a plain number a type before you use it in Rust, as in `const count: u32 = 3;`.
 - For an interface, save the field first. Write `const price = drink.price;` and use `price` in the block.
-- A block returns one value and cannot return an array.
+- A block returns one value and cannot return an array, a map or a set.
+- A `rust(float)` block stops the program if the answer is infinite or not a number.
 - Other Rust values, such as a `HashMap`, must stay inside one block.
 - Braces in Rust text and comments are safe. Blasto knows they do not end the block.
 
@@ -131,7 +134,7 @@ Name a version so a later release cannot surprise you. A crate name can use lett
 
 ### Call it from Blasto
 
-A direct call can pass text, booleans, integers and arrays. Text arrives as `&str`. The function can return those same single values or nothing. It can also return an `Option` or a `Result` that holds one of them.
+A direct call can pass text, booleans, integers, arrays and, in builds after 0.6.0, floats and bytes. Text arrives as `&str`. The function can return those same single values or nothing. It can also return an `Option` or a `Result` that holds one of them.
 
 A call that gives back no value or an error stops the program with the reason. You can handle it as you would with the [standard library](stdlib.md#handle-a-failure).
 

@@ -294,6 +294,9 @@ fn search(query: Query) -> Result<Value, String> {
         for record in data.records.iter().filter(|r| selected(&r.name)) {
             matches.push(record.item(key));
         }
+        for choice in data.enums.iter().filter(|e| selected(&e.name)) {
+            matches.push(choice.item(key));
+        }
         for function in data.functions.iter().filter(|f| selected(&f.name)) {
             let mut item = function.item(key);
             if let Some(graph) = &graph {

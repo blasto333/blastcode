@@ -1,4 +1,5 @@
 //! Typed JSON reads and local lists. Only the owner has access to list updates.
+use super::types::{is_collection, is_open};
 use super::{rust_type, scalar_type, Parsed, Parser, Translation};
 
 impl Parser<'_> {
@@ -10,7 +11,13 @@ impl Parser<'_> {
         depth: usize,
         guarded: bool,
     ) -> Parsed<String> {
-        if scalar_type(item) {
+        if is_collection(item) {
+            return self.error("JSON.parse gives an object or an array. Read a list of objects and add each one to the Map or Set");
+        }
+        if is_open(item) {
+            return self.error("JSON.parse needs a type without type parameters");
+        }
+        if scalar_type(item) || item == "bytes" {
             return self
                 .error("give JSON.parse an interface for one object or an array type for a list");
         }
@@ -33,6 +40,9 @@ impl Parser<'_> {
     pub(super) fn growable_list(&mut self, item: &str) -> Parsed<String> {
         self.needs_text = true;
         let ty = rust_type(item, true);
+        if is_open(item) && self.at_word("JSON.parse") {
+            return self.error("JSON.parse needs a type without type parameters");
+        }
         if self.take("JSON.parse") {
             self.decodes_json = true;
             self.expect("(")?;
@@ -54,6 +64,9 @@ impl Parser<'_> {
     // decodes_json flag also includes earlier reads and unrelated helpers.
     pub(super) fn guarded_list(&mut self, item: &str, depth: usize) -> Parsed<(String, bool)> {
         self.needs_text = true;
+        if is_open(item) && self.at_word("JSON.parse") {
+            return self.error("JSON.parse needs a type without type parameters");
+        }
         if self.take("JSON.parse") {
             self.decodes_json = true;
             self.expect("(")?;
@@ -89,6 +102,9 @@ impl Parser<'_> {
             return Ok(false);
         };
         let method = &path[name.len() + 1..];
+        if matches!(method, "add" | "delete") && probe.rest.starts_with('(') {
+            return self.collection_update(output, indent, name, method);
+        }
         if !matches!(method, "push" | "set" | "remove") || !probe.rest.starts_with('(') {
             return Ok(false);
         }

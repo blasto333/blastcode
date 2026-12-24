@@ -125,6 +125,9 @@ pub(super) fn run(root: &Path, check: bool) -> Result<Value, String> {
         for record in &data.records {
             add(&mut matches, record.item(key))?;
         }
+        for choice in &data.enums {
+            add(&mut matches, choice.item(key))?;
+        }
         for f in &data.functions {
             let mut item = f.item(key);
             item["related"] = graph.related(key, &f.name);

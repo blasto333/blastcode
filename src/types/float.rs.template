@@ -1,0 +1,269 @@
+// Every float is finite. An operation that would give infinity or NaN stops,
+// just like integer overflow, so a bad value can never reach a comparison.
+const BLASTO_FLOAT_RANGE: &str = "float result out of range";
+
+#[track_caller]
+fn blasto_finite(value: f64) -> f64 {
+    assert!(value.is_finite(), "{BLASTO_FLOAT_RANGE}");
+    // Adding zero turns -0 into 0, so equal values always print the same.
+    value + 0.0
+}
+
+// Decimal digits with an optional minus, fraction and exponent. Rust's own
+// parser would also accept words such as inf and NaN.
+fn blasto_parse_float(text: &str) -> Option<f64> {
+    fn digits(text: &str) -> Option<&str> {
+        let rest = text.trim_start_matches(|c: char| c.is_ascii_digit());
+        (rest.len() < text.len()).then_some(rest)
+    }
+    let mut rest = digits(text.strip_prefix('-').unwrap_or(text))?;
+    if let Some(fraction) = rest.strip_prefix('.') {
+        rest = digits(fraction)?;
+    }
+    if let Some(exponent) = rest.strip_prefix(['e', 'E']) {
+        rest = digits(exponent.strip_prefix(['-', '+']).unwrap_or(exponent))?;
+    }
+    let value: f64 = rest.is_empty().then(|| text.parse().ok())??;
+    value.is_finite().then_some(value + 0.0)
+}
+
+impl BlastoScalar for f64 {
+    // A Rust block can supply any f64. This runs before Blasto reads its value.
+    #[track_caller]
+    fn text_bytes(&self) -> usize {
+        blasto_finite(*self);
+        0
+    }
+}
+
+impl BlastoAdd for f64 {
+    #[track_caller]
+    fn blasto_plus_assign(&mut self, rhs: Self) {
+        *self = blasto_finite(*self + rhs);
+    }
+}
+
+// Both operands need the same type. Integers keep Rust's overflow checks.
+#[diagnostic::on_unimplemented(message = "use arithmetic with two numbers of the same type")]
+trait BlastoMath: Sized {
+    #[track_caller]
+    fn blasto_minus_assign(&mut self, rhs: Self);
+    #[track_caller]
+    fn blasto_times_assign(&mut self, rhs: Self);
+    #[track_caller]
+    fn blasto_divide_assign(&mut self, rhs: Self);
+    #[track_caller]
+    fn blasto_remainder_assign(&mut self, rhs: Self);
+}
+
+macro_rules! blasto_integer_math {
+    ($($ty:ty),+) => {$(
+        impl BlastoMath for $ty {
+            #[track_caller]
+            fn blasto_minus_assign(&mut self, rhs: Self) {
+                *self -= rhs;
+            }
+            #[track_caller]
+            fn blasto_times_assign(&mut self, rhs: Self) {
+                *self *= rhs;
+            }
+            #[track_caller]
+            fn blasto_divide_assign(&mut self, rhs: Self) {
+                *self /= rhs;
+            }
+            #[track_caller]
+            fn blasto_remainder_assign(&mut self, rhs: Self) {
+                *self %= rhs;
+            }
+        }
+    )+};
+}
+blasto_integer_math!(u8, u16, u32, u64, i8, i16, i32, i64);
+
+impl BlastoMath for f64 {
+    #[track_caller]
+    fn blasto_minus_assign(&mut self, rhs: Self) {
+        *self = blasto_finite(*self - rhs);
+    }
+    #[track_caller]
+    fn blasto_times_assign(&mut self, rhs: Self) {
+        *self = blasto_finite(*self * rhs);
+    }
+    #[track_caller]
+    fn blasto_divide_assign(&mut self, rhs: Self) {
+        assert!(rhs != 0.0, "attempt to divide by zero");
+        *self = blasto_finite(*self / rhs);
+    }
+    #[track_caller]
+    fn blasto_remainder_assign(&mut self, rhs: Self) {
+        assert!(
+            rhs != 0.0,
+            "attempt to calculate the remainder with a divisor of zero"
+        );
+        *self = blasto_finite(*self % rhs);
+    }
+}
+
+#[track_caller]
+fn blasto_minus<T: BlastoMath>(mut lhs: T, rhs: T) -> T {
+    lhs.blasto_minus_assign(rhs);
+    lhs
+}
+
+#[track_caller]
+fn blasto_times<T: BlastoMath>(mut lhs: T, rhs: T) -> T {
+    lhs.blasto_times_assign(rhs);
+    lhs
+}
+
+#[track_caller]
+fn blasto_divide<T: BlastoMath>(mut lhs: T, rhs: T) -> T {
+    lhs.blasto_divide_assign(rhs);
+    lhs
+}
+
+#[track_caller]
+fn blasto_remainder<T: BlastoMath>(mut lhs: T, rhs: T) -> T {
+    lhs.blasto_remainder_assign(rhs);
+    lhs
+}
+
+#[diagnostic::on_unimplemented(message = "use a minus sign with a signed integer or a float")]
+trait BlastoNegate {
+    #[track_caller]
+    fn blasto_negated(self) -> Self;
+}
+
+macro_rules! blasto_integer_negate {
+    ($($ty:ty),+) => {$(
+        impl BlastoNegate for $ty {
+            #[track_caller]
+            fn blasto_negated(self) -> Self {
+                -self
+            }
+        }
+    )+};
+}
+blasto_integer_negate!(i8, i16, i32, i64);
+
+impl BlastoNegate for f64 {
+    fn blasto_negated(self) -> Self {
+        0.0 - self
+    }
+}
+
+#[track_caller]
+fn blasto_negate<T: BlastoNegate>(value: T) -> T {
+    value.blasto_negated()
+}
+
+// Never round silently. A whole number must have an exact float.
+#[diagnostic::on_unimplemented(message = "expected a number, boolean or decimal string")]
+trait BlastoToFloat {
+    fn blasto_float(self) -> Option<f64>;
+}
+
+macro_rules! blasto_float_sources {
+    ($($ty:ty),+) => {$(
+        impl BlastoToFloat for $ty {
+            fn blasto_float(self) -> Option<f64> {
+                let value = self as f64;
+                (value as i128 == self as i128).then_some(value)
+            }
+        }
+    )+};
+}
+blasto_float_sources!(i8, i16, i32, i64, i128, u8, u16, u32, u64);
+
+impl BlastoToFloat for bool {
+    fn blasto_float(self) -> Option<f64> {
+        Some(f64::from(self))
+    }
+}
+
+impl BlastoToFloat for f64 {
+    fn blasto_float(self) -> Option<f64> {
+        Some(self)
+    }
+}
+
+impl BlastoToFloat for String {
+    fn blasto_float(self) -> Option<f64> {
+        blasto_parse_float(&self)
+    }
+}
+
+fn blasto_float(value: impl BlastoToFloat) -> Option<f64> {
+    value.blasto_float()
+}
+
+// The existing Math names take two i64 values. In a program with floats they
+// also take two floats, never one of each.
+#[diagnostic::on_unimplemented(message = "this Math function takes i64 or float values")]
+trait BlastoOrdered: PartialOrd + Copy {
+    #[track_caller]
+    fn blasto_absolute(self) -> Self;
+}
+
+impl BlastoOrdered for i64 {
+    #[track_caller]
+    fn blasto_absolute(self) -> Self {
+        self.checked_abs().expect("absolute value exceeds i64")
+    }
+}
+
+impl BlastoOrdered for f64 {
+    fn blasto_absolute(self) -> Self {
+        self.abs()
+    }
+}
+
+#[track_caller]
+fn blasto_number_abs<T: BlastoOrdered>(value: T) -> T {
+    value.blasto_absolute()
+}
+
+fn blasto_number_min<T: BlastoOrdered>(a: T, b: T) -> T {
+    if b < a {
+        b
+    } else {
+        a
+    }
+}
+
+fn blasto_number_max<T: BlastoOrdered>(a: T, b: T) -> T {
+    if b > a {
+        b
+    } else {
+        a
+    }
+}
+
+#[track_caller]
+fn blasto_number_clamp<T: BlastoOrdered>(value: T, low: T, high: T) -> T {
+    assert!(low <= high, "Math.clamp needs low <= high");
+    blasto_number_min(blasto_number_max(value, low), high)
+}
+
+fn blasto_math_floor(value: f64) -> f64 {
+    value.floor() + 0.0
+}
+
+fn blasto_math_ceil(value: f64) -> f64 {
+    value.ceil() + 0.0
+}
+
+// Halfway values move away from zero, so 2.5 gives 3 and -2.5 gives -3.
+fn blasto_math_round(value: f64) -> f64 {
+    value.round() + 0.0
+}
+
+fn blasto_math_trunc(value: f64) -> f64 {
+    value.trunc() + 0.0
+}
+
+#[track_caller]
+fn blasto_math_sqrt(value: f64) -> f64 {
+    assert!(value >= 0.0, "square root of a negative number");
+    value.sqrt()
+}

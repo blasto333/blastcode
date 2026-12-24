@@ -28,13 +28,14 @@ impl Parser<'_> {
             self.rest = &self.source[offset..];
             if !self.declared.contains(name.as_str())
                 && !self.record_types.iter().any(|r| &r.name == name)
+                && !self.enum_types.iter().any(|e| &e.name == name)
             {
                 return self.error(format!(
                     "unknown function `{name}` in exported function `{caller}`"
                 ));
             }
             return self.error(format!(
-                "`{caller}` is exported but `{name}` is not. Use only public helpers and interfaces or keep `{caller}` private."
+                "`{caller}` is exported but `{name}` is not. Use only public helpers and types or keep `{caller}` private."
             ));
         }
         Ok(())

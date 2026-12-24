@@ -1,0 +1,12 @@
+            Some(problem @ ("map limit exceeded (1024 entries)"
+                | "map text limit exceeded (1 MiB)"
+                | "set limit exceeded (1024 values)"
+                | "set text limit exceeded (1 MiB)"
+                | "bytes result exceeds 1 MiB"
+                | "the bytes are not UTF-8 text"
+                | "the text is not valid hex"
+                | "the text is not valid base64"
+                | "the text is not valid base64url"
+                | "float result out of range"
+                | "square root of a negative number"
+                | "invalid or inexact float")) => problem,

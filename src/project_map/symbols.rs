@@ -8,6 +8,8 @@ use std::collections::HashSet;
 pub(super) struct Symbols {
     pub(super) functions: Vec<Function>,
     pub(super) records: Vec<Record>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(super) enums: Vec<Enum>,
     pub(super) tests: Vec<Test>,
     pub(super) imports: Vec<Import>,
 }
@@ -37,6 +39,28 @@ pub(super) struct Record {
     exported: bool,
     pub(super) line: usize,
     pub(super) fields: Vec<(String, String)>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    type_parameters: Vec<String>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub(super) struct Enum {
+    pub(super) name: String,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    exported: bool,
+    pub(super) line: usize,
+    variants: Vec<String>,
+}
+
+impl Enum {
+    pub(super) fn item(&self, file: &str) -> Value {
+        let mut item = json!({"kind":"enum","file":file,"line":self.line,
+                              "name":self.name,"variants":self.variants});
+        if self.exported {
+            item["exported"] = Value::Bool(true);
+        }
+        item
+    }
 }
 
 // Live lookups and portable snapshots show the same declaration metadata.
@@ -66,6 +90,9 @@ impl Record {
             .collect();
         let mut item = json!({"kind":"record","file":file,"line":self.line,
                               "name":self.name,"fields":fields});
+        if !self.type_parameters.is_empty() {
+            item["type_parameters"] = json!(self.type_parameters);
+        }
         if self.exported {
             item["exported"] = Value::Bool(true);
         }
@@ -108,6 +135,7 @@ fn declarations(project: &Project) -> Result<(frontend::Translation, HashSet<Str
     }
     docs.declarations.retain(|f| f.line < end);
     docs.records.retain(|r| r.line < end);
+    docs.enums.retain(|e| e.line < end);
     docs.tests.retain(|test| test.line < end);
     Ok((docs, names))
 }
@@ -153,6 +181,17 @@ pub(super) fn parse(project: &Project) -> Result<Symbols, usize> {
                 exported: r.exported,
                 line: r.line,
                 fields: r.fields,
+                type_parameters: r.params,
+            })
+            .collect(),
+        enums: docs
+            .enums
+            .into_iter()
+            .map(|e| Enum {
+                variants: e.variants.iter().map(|v| v.label()).collect(),
+                name: e.name,
+                exported: e.exported,
+                line: e.line,
             })
             .collect(),
         tests: docs
@@ -173,6 +212,9 @@ pub(super) fn snippet(project: &Project, name: &str) -> Option<String> {
         let prefix = if f.exported { "export " } else { "" };
         return Some(format!("{prefix}{} {}", f.signature, source.get(f.body)?));
     }
+    if let Some(choice) = docs.enums.iter().find(|e| e.name == name) {
+        return Some(choice.source());
+    }
     let record = docs.records.into_iter().find(|r| r.name == name)?;
     let fields = record
         .fields
@@ -181,7 +223,8 @@ pub(super) fn snippet(project: &Project, name: &str) -> Option<String> {
         .collect::<Vec<_>>()
         .join("; ");
     let prefix = if record.exported { "export " } else { "" };
-    Some(format!("{prefix}interface {name} {{ {fields}; }}"))
+    let title = record.title();
+    Some(format!("{prefix}interface {title} {{ {fields}; }}"))
 }
 
 #[cfg(test)]

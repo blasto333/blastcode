@@ -70,6 +70,16 @@ pub(super) static MODULE: Module = Module {
             inputs: ENCODED,
         },
         Function {
+            name: "base64UrlEncode",
+            rust: "blasto_crypto_base64_url_encode",
+            inputs: TEXT,
+        },
+        Function {
+            name: "base64UrlDecode",
+            rust: "blasto_crypto_base64_url_decode",
+            inputs: ENCODED,
+        },
+        Function {
             name: "hexEncode",
             rust: "blasto_crypto_hex_encode",
             inputs: TEXT,
@@ -89,6 +99,8 @@ pub(super) static MODULE: Module = Module {
     // MD5 and SHA-1 are broken, so their names lead to a safe choice.
     renamed: &[
         ("atob", "base64Decode"),
+        ("base64urlDecode", "base64UrlDecode"),
+        ("base64urlEncode", "base64UrlEncode"),
         ("btoa", "base64Encode"),
         ("hash", "sha256"),
         ("hmac", "hmacSha256"),
@@ -174,6 +186,16 @@ mod runtime {
             (
                 blasto_crypto_base64_decode(text(), none()),
                 "base64Decode",
+                "",
+            ),
+            (
+                blasto_crypto_base64_url_encode(text(), none()),
+                "base64UrlEncode",
+                "",
+            ),
+            (
+                blasto_crypto_base64_url_decode(text(), none()),
+                "base64UrlDecode",
                 "",
             ),
             (blasto_crypto_hex_encode(text(), none()), "hexEncode", ""),
@@ -281,7 +303,7 @@ mod runtime {
         // A nonce and a tag add 28 bytes. Base64 turns 3 bytes into 4 letters.
         assert!((BLASTO_CRYPTO_LIMIT + 28).div_ceil(3) * 4 <= 2 * BLASTO_CRYPTO_LIMIT);
         let encoded = large.repeat(2);
-        for action in ["decrypt", "base64Decode", "hexDecode"] {
+        for action in ["decrypt", "base64Decode", "base64UrlDecode", "hexDecode"] {
             assert!(check(action, &encoded, "").is_ok());
             assert!(check(action, &format!("{encoded}x"), "").is_err());
         }
@@ -309,6 +331,7 @@ mod runtime {
             "must hold a 32-byte key in base64 or hex",
             "the encrypted text was changed or the key is different",
             "the text is not valid base64",
+            "the text is not valid base64url",
             "the text is not valid hex",
             "the decoded data is not UTF-8 text",
             "the crypto call failed",

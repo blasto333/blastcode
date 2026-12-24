@@ -220,6 +220,12 @@ pub(crate) fn require_expression_scope(code: &Translation) -> Result<(), Failure
             "expression edits do not support files with interfaces",
         ));
     }
+    if code.extended {
+        return Err(Failure::new(
+            "scope",
+            "expression edits do not support files with floats, bytes, maps, sets, enums, match or type parameters",
+        ));
+    }
     if code.handles_failure {
         return Err(Failure::new(
             "scope",

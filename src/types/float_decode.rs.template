@@ -1,0 +1,14 @@
+impl BlastoDecode for f64 {
+    fn decode(r: &mut BlastoReader<'_>) -> BlastoDecoded<Self> {
+        r.space();
+        let number = |c: char| c.is_ascii_digit() || matches!(c, '-' | '+' | '.' | 'e' | 'E');
+        let rest = r.rest.trim_start_matches(number);
+        let text = &r.rest[..r.rest.len() - rest.len()];
+        let digits = text.strip_prefix('-').unwrap_or(text).as_bytes();
+        // JSON allows a leading zero only by itself or before a fraction.
+        let padded = matches!(digits, [b'0', b'0'..=b'9', ..]);
+        let value = blasto_parse_float(text).filter(|_| !padded);
+        r.rest = rest;
+        value.ok_or("expected a number in float range")
+    }
+}

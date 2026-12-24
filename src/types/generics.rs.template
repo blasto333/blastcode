@@ -1,0 +1,7 @@
+// What a helper or an interface may do with a value of any type: copy it,
+// compare it and store it. rustc checks every use against this list.
+#[diagnostic::on_unimplemented(
+    message = "a type parameter stands for one value, such as a number, boolean, string or object"
+)]
+trait BlastoValue: BlastoItem + PartialEq + std::fmt::Debug {}
+impl<T: BlastoItem + PartialEq + std::fmt::Debug> BlastoValue for T {}

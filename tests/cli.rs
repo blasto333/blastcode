@@ -930,7 +930,7 @@ fn unrelated_errors_do_not_get_recovery_hints() {
     for source in [
         "test(1 => 2); function main(): void{}",
         "test 1 function main(): void{}",
-        "function main(): void{const a=3.14;}",
+        "function main(): void{const a=.5;}",
         "function main(): void{console.log(1) printer(2)}",
         "function main(): void{console.log(?body_extra);}",
         "function main(): void{console.log(256);} function f(): u8 {return 256;}",
@@ -4093,7 +4093,7 @@ fn typed_locals_constrain_integer_literals_at_each_width() {
 fn typed_locals_reject_unsupported_types_mismatches_and_out_of_range_values() {
     let work = Work::new();
     for (body, code, line) in [
-        ("const x: f64 = 1;", "parse", 3),
+        ("const x: double = 1;", "parse", 3),
         ("const x: Item = { missing: 1 };", "parse", 3),
         ("let x: Item = {};", "parse", 3),
         ("const x: u8[] = [true];", "compile", 3),

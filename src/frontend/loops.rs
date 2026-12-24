@@ -1,5 +1,7 @@
 //! TypeScript-style array iteration and checked, bounded loops.
-use super::{statements::Block, Hint, Parsed, Parser, Translation, INTEGERS, MAX_BLOCK_DEPTH};
+use super::{
+    statements::Block, Hint, Parsed, Parser, Place, Translation, INTEGERS, MAX_BLOCK_DEPTH,
+};
 
 impl Parser<'_> {
     pub(super) fn loop_statement(
@@ -36,6 +38,34 @@ impl Parser<'_> {
                     "use `for (const price of prices)` or `for (let i = 0; i < count; i++)`",
                 );
             }
+            if self.rest.starts_with('[') {
+                let names = self.entry_names()?;
+                self.expect("of")?;
+                let items = self.expression(0)?;
+                self.expect(")")?;
+                let modifier = if mutable { "mut " } else { "" };
+                output.has_mutation |= mutable;
+                let pattern: Vec<_> = names
+                    .iter()
+                    .map(|name| match *name {
+                        "_" => "_".to_owned(),
+                        _ => format!("{modifier}v_{name}"),
+                    })
+                    .collect();
+                self.bindings.extend(names);
+                output.emit(
+                    line,
+                    &format!("{indent}{{ let blasto_values = blasto_entries(&({items}));"),
+                );
+                output.emit(
+                    line,
+                    &format!(
+                        "{indent}for ({}) in blasto_items(&blasto_values[..]).cloned() {{",
+                        pattern.join(", ")
+                    ),
+                );
+                return self.loop_body(output, block, indent, "} }", outer);
+            }
             let item = self.name()?;
             if self.take("of") {
                 let items = self.initializer(0)?;
@@ -61,8 +91,8 @@ impl Parser<'_> {
                     );
                 }
                 let annotation = if self.take(":") {
-                    let ty = self.ty(false)?;
-                    if !INTEGERS.contains(&ty) {
+                    let ty = self.ty(Place::Input)?;
+                    if !INTEGERS.contains(&ty.as_ref()) {
                         return self.error("use an integer type for the loop counter");
                     }
                     format!(": {ty}")
@@ -87,6 +117,17 @@ impl Parser<'_> {
                 closing = "} }";
             }
         }
+        self.loop_body(output, block, indent, closing, outer)
+    }
+
+    fn loop_body(
+        &mut self,
+        output: &mut Translation,
+        block: Block<'_>,
+        indent: &str,
+        closing: &str,
+        outer: usize,
+    ) -> Parsed<()> {
         output.has_loops = true;
         self.statement_body(
             output,

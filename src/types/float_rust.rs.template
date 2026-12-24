@@ -1,0 +1,17 @@
+impl BlastoRustArgument for f64 {
+    type Value<'a> = f64;
+    fn blasto_argument(&self) -> f64 {
+        *self
+    }
+}
+
+impl BlastoRustReply for f64 {
+    type Value = f64;
+    fn blasto_reply(self) -> Result<f64, String> {
+        if self.is_finite() {
+            Ok(self + 0.0)
+        } else {
+            Err("the result is not a finite number".to_owned())
+        }
+    }
+}

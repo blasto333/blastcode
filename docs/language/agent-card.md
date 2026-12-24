@@ -33,6 +33,7 @@ Sam
 - In the source preview, `names.findLast(n => n.startsWith("J")) ?? "Guest"` picks the last name starting with J. Handle a miss with `??` or an `if` binding with `else`.
 - Declare `interface Book { title: string; pages: u32; }` before `const book: Book = { title: "Sky", pages: 8 };`. Read `book.title`.
 - Call `name.trim()`, `name.toUpperCase()`, `name.includes("Sam")` and `JSON.stringify(values)`. Check a conversion with `if (const n = u32(text.trim())) { console.log(n); } else { console.log("Invalid"); }`.
+- Source preview after 0.6.0 only. Write `2.5` for a `float` and `float(count)` to convert. Use `new Map<string, u32>()` with `.set(key, value)` and `.get(key) ?? 0`, or `new Set<string>()` with `.add(value)` and `.has(value)`. Declare `enum Order { Tea, Cake(slices: u32) }` and handle every case with `match (order) { Order.Tea => 3, Order.Cake(n) => n * 4 }`. Numbers and text need a final `_` arm. See [more kinds of values](types.md).
 - Use `blasto check main.blasto --json` to check the program and `blasto test main.blasto` to check the answers.
 - Source preview after 0.5.0 only. For one JSON object, declare an interface and use `const book: Book = JSON.parse(text);`. For a list use `Book[]`. Use an `if` binding with `else` to handle invalid input.
 - Source preview after 0.5.0 only. Use an arrow or a helper defined or imported in this file, as in `guests.map(cleanName).filter(hasName)`. For `prices.reduce(add, 0)`, define `add(total: u32, price: u32): u32` with the total first.
