@@ -40,7 +40,7 @@ Try the [seat counter experiment](ai/README.md#rebuild-and-test-a-seat-counter).
 
 You choose. Start with one rule, such as how many seats are left. Cover a whole feature by checking what happens when people arrive, cancel or come back. Our goal is to let you connect those features into a spec for the entire app. You can also stop at one rule and keep using it for years.
 
-The [source preview](spec/) includes `blasto spec check` in the same executable as the compiler. You can keep the rules in your project and check results from programs written in any language. The checker works offline without installing another tool. It covers individual operations and short sequences of actions. Even a whole-app spec would only check what you put in it. Our goal is a report for the whole app that tells you what passed, what failed and what you haven’t checked yet. An unanswered question stays open until you decide. When someone new asks what the app does, [`blasto spec describe`](spec/README.md#describe-an-app-in-plain-words) asks your AI to explain the specs in plain words.
+The [source preview](spec/) includes `blasto spec check` in the same executable as the compiler. You can keep the rules in your project and check results from programs written in any language. The checker works offline without installing another tool. It covers individual operations and short sequences of actions. Even a whole-app spec would only check what you put in it. Our goal is a report for the whole app that tells you what passed, what failed and what you haven’t checked yet. An unanswered question stays open until you decide. When someone new asks what the app does, [`blasto spec describe`](spec/README.md#describe-an-app-in-plain-words) asks your AI to explain the specs in plain words. When they have one question, [`blasto spec ask`](spec/README.md#ask-a-question-about-the-specs) answers from the specs on this computer.
 
 We started with [two parts of our own website](spec/website/). A browser should show $15 for three $5 items. A visitor should be able to ask the server for a greeting, but only the server gets to set the clock. In the source preview you can check either rule alone or [check both together](spec/README.md#check-both-website-rules-together). If you only measured the cart, the four greeting examples stay visible as skipped.
 
@@ -210,6 +210,8 @@ We pair TypeScript’s familiar syntax with Rust’s memory checks, Go’s built
 ## How we'll know whether this helps
 
 Give several models the same 50 bugs. Compare replacing a whole function with changing one expression. Count every retry and check each answer against extra tests the model never saw. Our goal is to use 25% fewer tokens per successful fix while passing at least as many of those tests. See the [engineering plan](PLAN.md) for the experiments.
+
+People and coding agents should read the same library list. In a source build, `blasto doc --stdlib` prints each module, and `python3 scripts/generate-docs.py` writes the matching HTML, Markdown and JSON.
 
 ## How Blasto started
 

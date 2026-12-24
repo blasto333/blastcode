@@ -6,7 +6,7 @@ A tour guide rides free but still needs a seat on the bus. Use Blasto to write t
 
 [Watch the Blasto vision in 32 seconds](https://blasto.dev/#film) · [Try Blasto in your browser](https://blasto.dev/#examples) · [Language guide](https://blasto.dev/docs/) · [For coding agents](https://blasto.dev/llms.txt)
 
-**Source preview after 0.5.0.** The same executable includes [Blasto Spec](https://github.com/blastoinc/blasto/tree/main/spec). Check for `blasto spec --help` in a newer build. Once built, the checker validates rules and saved results offline without Rust, Node.js or a model.
+**Source preview after 0.5.0.** The same executable includes [Blasto Spec](https://github.com/blastoinc/blasto/tree/main/spec). Check for `blasto spec --help` in a newer build. Once built, the checker validates rules and saved results offline without Rust, Node.js or a model. A newer source build can also answer `blasto spec ask` from those files offline.
 
 ## Install with Cargo
 

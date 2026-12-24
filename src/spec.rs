@@ -1,5 +1,7 @@
 //! Offline checks of decisions and observations. A spec can never run a program.
 //! Only `describe` calls a model, to put the rules in plain words.
+//! `ask` answers a question from the spec files and stays offline.
+mod ask;
 mod changes;
 mod data;
 mod describe;
@@ -175,14 +177,17 @@ pub(super) fn execute(args: &[String]) -> ExitCode {
     let help = |s: &str| matches!(s, "--help" | "-h");
     match args {
         [flag] if help(flag) => println!(
-            "{USAGE}\n       {}\n\n{HELP}\nA check never {OFFLINE}\n\n{}",
+            "{USAGE}\n       {}\n       {}\n\n{HELP}\nA check never {OFFLINE}\n\n{}\n\n{}",
             describe::USAGE,
-            describe::HELP
+            ask::USAGE,
+            describe::HELP,
+            ask::HELP
         ),
         [cmd, flag] if cmd == "check" && help(flag) => {
             println!("{USAGE}\n\n{HELP}\nNothing here {OFFLINE}");
         }
         [cmd, rest @ ..] if cmd == "describe" => return describe::execute(rest),
+        [cmd, rest @ ..] if cmd == "ask" => return ask::execute(rest),
         _ => {
             let (code, response) = check(args)
                 .unwrap_or_else(|message| (1, json!({"state":"invalid","message":message})));

@@ -25,7 +25,7 @@ target/release/blasto spec check spec/room.blastospec --results spec/room-result
 
 Expect `examples-match` for two cases. This checks the saved observations. It cannot tell who ran the app or whether it has changed since then.
 
-With the new executable on your PATH, use `blasto spec --help`. `blasto spec check` reads local data and writes JSON. It never runs the app, calls an AI service, edits files or approves changes. Only [`blasto spec describe`](#describe-an-app-in-plain-words) calls an AI. The checker needs neither Rust nor Node at runtime. The npm wrapper still uses Node to start the binary.
+With the new executable on your PATH, use `blasto spec --help`. `blasto spec check` reads local data and writes JSON. It never runs the app, calls an AI service, edits files or approves changes. Only [`blasto spec describe`](#describe-an-app-in-plain-words) calls an AI. [`blasto spec ask`](#ask-a-question-about-the-specs) answers from the same files and stays offline. The checker needs neither Rust nor Node at runtime. The npm wrapper still uses Node to start the binary.
 
 | What you want | Add to `blasto spec check FILE` |
 | --- | --- |
@@ -75,6 +75,28 @@ You never give this command a key. It uses the first of these that you have set 
 **The spec files are sent to that AI.** Blasto prints its name and the file names first. A hosted AI may cost money or count toward your plan. Keep passwords and customer data out of specs. A small local model may miss parts of a long spec, so name fewer files.
 
 The description goes to standard output. Progress and errors go to standard error. Exit 0 means the description was written. Exit 1 means it was not, and the message says what to fix. `--out` never replaces a file.
+
+## Ask a question about the specs
+
+The teacher asks how many seats are left before anyone arrives. They should not have to read JSON, and they may not want to call an AI. **`blasto spec ask` reads the specs on this computer and answers from the matching rules.**
+
+**Source preview after 0.6.0.** Build Blasto as above. From the repository root:
+
+```sh
+target/release/blasto spec ask spec/room.blastospec How many seats are left before anyone signs up?
+```
+
+Expect an answer that cites `room.blastospec` and the start example, which says all five seats are available. The exact wording comes from the matching items. A how-many question also prints a count of the distinct items it found.
+
+| What you want | Command |
+| --- | --- |
+| Ask about one file | `blasto spec ask spec/room.blastospec How many seats are left?` |
+| Ask about a folder | `blasto spec ask spec How many seats are left?` |
+| Pass the question as one value | Add `--question "How many seats are left?"` |
+| Get JSON | Add `--json` |
+| Write in Spanish | Add `--language es` or `--language Spanish` |
+
+It finds files the same way as describe. The question can be the remaining words. `--lang` is a shorter name for `--language`. Spanish answers use formal usted. The command never calls a model and never needs a key. If nothing matches, it says the specs do not mention that. Exit 0 means an answer was written. Exit 1 means the question could not be read. Compare the answer with the specs before you share it.
 
 ## Check both website rules together
 

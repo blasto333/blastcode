@@ -1,0 +1,83 @@
+{
+  "functions": [
+    {
+      "description": "Split a web address into a JSON object of parts.",
+      "example": "parse(\"https://example.com/menu?day=fri\")",
+      "inputs": [
+        "urlText: string"
+      ],
+      "name": "parse",
+      "result": "string",
+      "signature": "parse(urlText: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Encode text for use in a URL.",
+      "example": "encode(\"tea & cake\")",
+      "inputs": [
+        "text: string"
+      ],
+      "name": "encode",
+      "result": "string",
+      "signature": "encode(text: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Decode URL text.",
+      "example": "decode(\"tea%20%26%20cake\")",
+      "inputs": [
+        "text: string"
+      ],
+      "name": "decode",
+      "result": "string",
+      "signature": "decode(text: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Resolve a relative address against a base URL.",
+      "example": "join(\"https://example.com/menu/\", \"tea\")",
+      "inputs": [
+        "base: string",
+        "relative: string"
+      ],
+      "name": "join",
+      "result": "string",
+      "signature": "join(base: string, relative: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/core-modules.md",
+  "name": "blasto:url",
+  "options": [],
+  "summary": "Take a web address apart or build one.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  },
+  "example": {
+    "file": "examples/docs/url.blasto",
+    "source": "import { decode, encode } from \"blasto:url\";\n\n/// Encode a drink name for a web address, then decode it.\nfunction main(): void {\n    const encoded = encode(\"tea & cake\");\n    console.log(encoded);\n    console.log(decode(encoded));\n}\n"
+  }
+}
