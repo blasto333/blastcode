@@ -1,0 +1,35 @@
+import { base64UrlEncode } from "blasto:crypto";
+import { get, has } from "blasto:env";
+import { formatUtc, nowUnixMs } from "blasto:time";
+
+interface Label {
+    cafe: string;
+    day: string;
+    order: u32;
+}
+
+/// Show which cafe will prepare the order.
+@GET("/cafe", "name")
+function cafeName(): string {
+    return has("CAFE_NAME") ? get("CAFE_NAME") : "Elm";
+}
+
+/// Write the label as JSON for a cafe, a UTC date and an order number.
+function label(cafe: string, day: string, order: u32): string {
+    const data: Label = { cafe: cafe, day: day, order: order };
+    return JSON.stringify(data);
+}
+
+/// Make today's label for an existing order number.
+@GET("/label", "code", order >= 1 && order <= 999)
+function today(order: u32): string {
+    const day = formatUtc(nowUnixMs(), "%Y-%m-%d");
+    return base64UrlEncode(label(cafeName(), day, order));
+}
+
+test(label("Elm", "2026-06-01", 7) === `{"cafe":"Elm","day":"2026-06-01","order":7}`);
+test(label("Jo's", "2026-06-02", 999) === `{"cafe":"Jo's","day":"2026-06-02","order":999}`);
+
+function main(): void {
+    console.log(label("Elm", "2026-06-01", 7));
+}

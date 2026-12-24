@@ -1,0 +1,83 @@
+import { formField } from "blasto:cgi";
+import { get } from "blasto:env";
+import { readText, appendText } from "blasto:fs";
+
+function valid(text: string, limit: u32): boolean {
+    return text.trim().length > 0 && text.length <= limit && !text.includes("\n") && !text.includes("\r");
+}
+
+function returning(cookies: string): boolean {
+    if (const parts: string[] = cookies.split(";")) {
+        return parts.some(part => part.trim() === "visited=yes");
+    } else {
+        return false;
+    }
+}
+
+function page(saved: string, notice: string, again: boolean): string {
+    const entries: string[] = saved.trim().split("\n");
+    const filled = saved.length > 0;
+    const start = `<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guestbook</title>
+<main>
+<h1>Guestbook</h1>`;
+    const greeting = html.template(`
+{% if again %}<p>Welcome back!</p>{% endif %}
+<p>{{ notice }}</p>`);
+    const form = `
+<form method="post">
+<label>Name <input name="name" maxlength="32" required></label>
+<label>Message <input name="message" maxlength="160" required></label>
+<button>Sign the book</button>
+</form>`;
+    const list = html.template(`
+{% if filled %}<ul>{% for entry in entries %}<li>{{ entry }}</li>{% endfor %}</ul>{% else %}<p>Be the first to sign.</p>{% endif %}
+`);
+    return start + greeting + form + list + `</main></html>`;
+}
+
+function sign(path: string, saved: string): string {
+    const name = formField("name") ?? "";
+    const message = formField("message") ?? "";
+    if (!valid(name, 32) || !valid(message, 160)) {
+        return "Enter a name and a short message on one line.";
+    }
+    if (saved.length >= 4000) {
+        return "The guestbook is full.";
+    }
+    const line = name.trim() + ": " + message.trim() + "\n";
+    const result = appendText(path, line) ?? "";
+    return result === "OK" ? "Thanks for signing!" : "Could not save your message.";
+}
+
+test(valid(" Hi ", 4) === true);
+test(valid("  ", 32) === false);
+test(valid("abc", 2) === false);
+test(valid("a\nb", 5) === false);
+test(returning("other=1; visited=yes") === true);
+test(returning("unvisited=yes") === false);
+test(page("<Jo> & tea", "", true).includes("&lt;Jo&gt; &amp; tea") === true);
+test(page("", "", false).includes("Be the first") === true);
+
+function main(): void {
+    const method = get("REQUEST_METHOD") ?? "";
+    const query = get("QUERY_STRING") ?? "";
+    const size = get("CONTENT_LENGTH") ?? "";
+    const cookies = get("HTTP_COOKIE") ?? "";
+    const path = get("GUESTBOOK_FILE") ?? "";
+    let notice = "";
+    if (method === "POST" && query === "" && size !== "" && size !== "0") {
+        if (const saved = readText(path)) {
+            notice = sign(path, saved);
+        } else {
+            notice = "Could not open the book.";
+        }
+    } else if (method !== "GET" || query !== "" || (size !== "" && size !== "0")) {
+        notice = "Open the guestbook without query parameters.";
+    }
+    const current = readText(path) ?? "Guestbook unavailable.";
+    console.log("Content-Type: text/html; charset=utf-8\r\nCache-Control: no-store\r\nContent-Security-Policy: default-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'\r\nSet-Cookie: visited=yes; SameSite=Lax; HttpOnly\r\n\r");
+    console.log(page(current, notice, returning(cookies)));
+}
