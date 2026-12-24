@@ -18,6 +18,8 @@
   - `--suggest`: Show possible edits for a type mistake.
   - `--save-as`: Save a type-checked copy of a suggested edit.
   - `--expect-get`: Require a public @GET path. Repeat for each path.
+  - `--pkg-cache`: Store downloaded packages in this folder.
+  - `--pkg-offline`: Use only packages already in the cache and lockfile.
   Example: `blasto check examples/hello.blasto --json`
   Example: `blasto check examples/hello.blasto --json --suggest`
 - `blasto check [file] --json --suggest [--save-as new.blasto]` — Show possible edits. Optionally save a type-checked copy without running it.

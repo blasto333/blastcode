@@ -12,7 +12,7 @@ blasto run hello/src/main.blasto
 
 The check prints `{"ok":true}`. The program prints `Hello, Blasto!`. Use a new directory name each time. Inside the project, `blasto run` defaults to `src/main.blasto`.
 
-**Source preview.** Give the entry file to `check`, `test`, `run`, `doc`, `build` or `serve` when you [share a calculation between files](syntax.md#import-a-local-calculation). Blasto checks the local files together. In JSON, use the reported `file` to interpret a line number. Repair, change comparison and reading prompts still work on one file at a time.
+**Source preview.** Give the entry file to `check`, `test`, `run`, `doc`, `build` or `serve` when you [share a calculation between files](syntax.md#import-a-local-calculation) or [import a package](packages.md). Blasto checks the local files together. In JSON, use the reported `file` to interpret a line number. Repair, change comparison and reading prompts still work on one file at a time. Use `--pkg-cache` to choose the package cache, or `--pkg-offline` to reuse `blasto.lock` without a download.
 
 ## Choose a starter
 

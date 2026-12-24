@@ -576,9 +576,9 @@ test(twice(rust(u32) { 2 }) === 4);";
             ("import { a } from \"rust:slug@x\"", 19, "a crate version"),
             ("import { Result } from \"rust:slug\"", 10, "already has"),
             ("import * as Math from \"rust:slug\"", 13, "already has"),
-            ("import * as s from \"./s.blasto\"", 8, "no package"),
-            ("import * from \"rust:slug\"", 8, "no package"),
-            ("import * { a } from \"rust:slug\"", 8, "no package"),
+            ("import * as s from \"./s.blasto\"", 8, "only a rust: path"),
+            ("import * from \"rust:slug\"", 8, "pkg:owner/repo@v1"),
+            ("import * { a } from \"rust:slug\"", 8, "pkg:owner/repo@v1"),
         ] {
             let source = format!("{import};\nfunction main(): void {{}}");
             let error = project(&source, "").unwrap_err();

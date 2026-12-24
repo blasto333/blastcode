@@ -3,7 +3,7 @@
   "kind": "service",
   "service": "blasto-language",
   "repo": "blastoinc/blasto",
-  "revision": 10,
+  "revision": 11,
   "purpose": "Describe the Blasto programming language as released in 0.6.0. Blasto is a small, strict language with TypeScript-style syntax for calculations, command-line tools and simple web routes. It checks types and arithmetic and makes missing values explicit. This file covers its syntax, types, behavior, limits, commands and spec format.",
   "runtime": [
     "Native command-line program, the default output, built through Rust for the current machine or a --target",
@@ -117,7 +117,7 @@
     },
     {
       "id": "decl.excluded",
-      "rule": "The language has no classes, async functions, exceptions, switch, do loops, spread, optional chaining, bitwise operators, exponent operator, type aliases or third-party package imports. The standard library modules that come with the compiler, imported from \"blasto:...\", are the exception. After 0.6.0, main also lets a program import a Rust crate from \"rust:...\" or write inline Rust. After 0.6.0, main also has enums, match and type parameters on helpers and interfaces. Type parameters on enums, limits on a type parameter with extends, and nested or default patterns other than _ are not supported.",
+      "rule": "The language has no classes, async functions, exceptions, switch, do loops, spread, optional chaining, bitwise operators, exponent operator or type aliases. The standard library modules that come with the compiler, imported from \"blasto:...\", are built in. After 0.6.0, main also lets a program import a Rust crate from \"rust:...\" or write inline Rust. After 0.6.0, main also has enums, match and type parameters on helpers and interfaces. After 0.7.0, a source build can import an external .blasto package from \"pkg:owner/repo@ref\". Type parameters on enums, limits on a type parameter with extends, and nested or default patterns other than _ are not supported.",
       "severity": "must"
     },
     {
@@ -412,7 +412,7 @@
     },
     {
       "id": "module.import",
-      "rule": "import { Order, subtotal } from \"./prices.blasto\"; brings in exported names from a local file. Imports come first. Paths are double quoted and start with ./ or blasto:, or with rust: for a Rust crate or a prebuilt Rust library. A ./ path stays in the importing file's folder or below. After 0.7.0, a blasto: import can rename a function with as. Each local name must be unique. Other aliases, wildcards, parent paths, symbolic links, packages and downloads are rejected, except that import * as name from \"rust:...\" names a whole Rust crate.",
+      "rule": "import { Order, subtotal } from \"./prices.blasto\"; brings in exported names from a local file. Imports come first. Paths are double quoted and start with ./ or blasto:, with rust: for a Rust crate or a prebuilt Rust library, or with pkg: for an external .blasto package. A ./ path stays in the importing file's folder or below. A pkg: path is pkg:owner/repo@ref, or pkg:owner/repo/subpath@ref. blasto: stays reserved for compiler modules and a pkg: import never replaces a blasto: module of the same name. After 0.7.0, a blasto: import can rename a function with as. Each local name must be unique. Other aliases, wildcards, parent paths and symbolic links are rejected, except that import * as name from \"rust:...\" names a whole Rust crate.",
       "severity": "must"
     },
     {
@@ -428,6 +428,11 @@
     {
       "id": "module.limits",
       "rule": "A program with imports can have up to 32 files and 1 MiB of source text in total. A program can declare up to 32 interfaces.",
+      "severity": "must"
+    },
+    {
+      "id": "module.package",
+      "rule": "After 0.7.0, import { price } from \"pkg:owner/repo@v1\"; loads an external .blasto package. The compiler checks owner, repo, subpath and ref before it touches a folder, a git command or a URL. It stores the files in a cache, pins the commit and a content hash in blasto.lock, and later builds can reuse that cache offline. The package entry is blasto.toml entry, else src/lib.blasto, else mod.blasto. A subpath loads that .blasto file or folder. Files inside the package can import ./ helpers that stay inside the package, and can import blasto: modules. The same package source builds for a native program and a Cloudflare Worker. A rejected pkg: path is not repeated in the error.",
       "severity": "must"
     },
     {

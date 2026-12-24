@@ -173,6 +173,7 @@
 - [mysql](../../language/mysql.md)
 - [onedrive](../../language/onedrive.md)
 - [outlook](../../language/outlook.md)
+- [packages](../../language/packages.md)
 - [pagerduty](../../language/pagerduty.md)
 - [paypal](../../language/paypal.md)
 - [postgres](../../language/postgres.md)

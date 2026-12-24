@@ -1,5 +1,9 @@
 # Blasto development review
 
+## External package imports
+
+A source build can import a reusable `.blasto` library with `pkg:owner/repo@v1`. `blasto:` stays reserved for compiler modules, and `rust:` stays reserved for crates. The compiler checks every part of a `pkg:` path before it touches a cache folder, git or a URL. It pins the commit and a content hash in `blasto.lock`. Later builds can reuse the cache offline. The same package source is compiled for native programs and Cloudflare Workers. Tests use a local git mirror and do not call GitHub. This checkout has no `website/` directory. No live site or package was published.
+
 ## Instructions after the website move
 
 The website source left this repository in PR #277. `AGENTS.md`, `CLAUDE.md` and the pull request template still told contributors to edit `website/home.blasto` and run `node website/build-docs.mjs`. They now point to `blastoinc/website` and to `python3 scripts/generate-docs.py`, which builds `docs/generated/`. `ai/job_016.mjs` reads the growth build spec from `spec/website/` again and passes. The tour comparison in the [assistant guide](ai/README.md#which-tour-build-missed-a-seat) copies the `.blastospec` reports the checker expects. The [Homebrew guide](packaging/homebrew/README.md) names 0.7.0, the version the formula pins.
