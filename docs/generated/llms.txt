@@ -1,6 +1,6 @@
 # Blasto
 
-> Language and library reference generated from blasto 0.7.0.
+> Language and library reference generated from blasto 0.8.0.
 
 ## Start here
 - [Complete reference](llms-full.txt)

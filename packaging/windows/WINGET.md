@@ -1,11 +1,11 @@
 # Submit a Blasto release to WinGet
 
-The first WinGet submission was closed without a merge on December 22. Check `winget show --id BlastoInc.Blasto --exact --source winget` before submitting another version. The TypeScript-style examples require Blasto 0.7.0. See the [Windows guide](README.md) for signed downloads, Rust and build tools.
+The first WinGet submission was closed without a merge on December 22. Check `winget show --id BlastoInc.Blasto --exact --source winget` before submitting another version. The TypeScript-style examples require Blasto 0.8.0. See the [Windows guide](README.md) for signed downloads, Rust and build tools.
 
-**Use this installation command only after 0.7.0 appears in the catalog.**
+**Use this installation command only after 0.8.0 appears in the catalog.**
 
 ```powershell
-winget install --id BlastoInc.Blasto --exact --source winget --version 0.7.0
+winget install --id BlastoInc.Blasto --exact --source winget --version 0.8.0
 ```
 
 ## Submit a release

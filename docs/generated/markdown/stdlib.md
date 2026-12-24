@@ -1,6 +1,6 @@
 # Standard library
 
-Generated from `blasto 0.7.0` with `blasto doc --stdlib`.
+Generated from `blasto 0.8.0` with `blasto doc --stdlib`.
 
 ## blasto:http
 
