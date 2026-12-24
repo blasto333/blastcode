@@ -809,9 +809,57 @@ Tea
 
 ### Record limits
 
-Start each record type name with `A` through `Z`. Give it a different name from any helper. A program can declare up to 32 record types, each with 1 to 16 read-only fields. Each field holds an integer, a string or a boolean. In the source preview, a field can also hold a float, bytes, an enum or a [type parameter](types.md#write-one-helper-for-many-types). Records cannot contain other records. Use `let` if you need to replace the whole object. A previous copy keeps its original values.
+Start each record type name with `A` through `Z`. Give it a different name from any helper. A program can declare up to 32 record types, each with 1 to 16 read-only fields. Each field holds an integer, a string or a boolean. In the source preview, a field can also hold a float, bytes, an enum, a [type parameter](types.md#write-one-helper-for-many-types), a list, a map, a set or [another record](types.md#put-records-and-lists-inside-each-other). In a release, records cannot contain lists or other records. Use `let` if you need to replace the whole object. A previous copy keeps its original values.
 
 For `suggest-tests`, choose a helper that takes individual values and returns one. You can write tests for record helpers directly, as in `test(price(tea()) === 4);`. Automatic repair is unavailable in files that declare records.
+
+## Sort, group and pair a list
+
+**Source preview after 0.6.0.** Show the cheapest snack first, then split the names into tables of two.
+
+```blasto
+interface Snack { name: string; price: u32; }
+
+function main(): void {
+    const names = ["Cake", "Tea", "Milk"];
+    const prices: u32[] = [6, 4, 3];
+    const snacks: Snack[] = names.zip(prices, (name, price) => ({ name, price }));
+    for (const snack of snacks.sortBy(snack => snack.price)) {
+        console.log(snack.name, " ", snack.price);
+    }
+    for (const table of names.sort().chunk(2)) {
+        console.log(table.join(" and "));
+    }
+}
+```
+
+```output
+Milk 3
+Tea 4
+Cake 6
+Cake and Milk
+Tea
+```
+
+| Call | Result |
+| --- | --- |
+| `items.sort()` | The items from low to high. It works on numbers, text and booleans. |
+| `items.sortBy(item => item.price)` | The items in order of the number, text or boolean you pick. Equal ones keep their order. |
+| `items.reverse()` | The items from last to first. |
+| `items.unique()` | One of each item. The first one stays. |
+| `items.chunk(2)` | Lists of up to two items each. |
+| `items.zip(others)` | Pairs from two lists of the same type. It stops at the shorter list. |
+| `items.zip(others, (a, b) => ...)` | One value for each pair. The two lists can have different types. |
+| `items.flatMap(item => item.tags)` | The lists from each item, joined into one. |
+| `items.contains(item)` | Whether an equal item is there. `includes` does the same. |
+| `items.indexOf(item) ?? 0` | The position of the first equal item. |
+| `items.any(check)` and `items.all(check)` | Other names for `some` and `every`. |
+
+- **Each call gives a new list and leaves the old one alone.** In JavaScript, `sort` and `reverse` change the list. In Blasto, write `const sorted = names.sort();`. Using `names.sort();` by itself is an error.
+- `sort` puts numbers in number order and compares text by its characters, so capital letters come first.
+- There may be no match, so `indexOf` needs a fallback after `??` or an `if` binding with `else`.
+- `chunk(0)` stops the program.
+- A new list has the usual [limits](#growable-list-limits).
 
 ## Grow a shopping list
 
@@ -852,7 +900,7 @@ true
 ### Growable list limits
 
 - `const values = [1, 2];` makes a fixed list. `let values = [1, 2];` makes a growable one. An explicit type such as `const values: u32[] = [];` allows changes to the list while keeping the variable bound to that list.
-- Use one item type per list. Choose an integer type, `string`, `boolean` or a record. A [helper can read a list](#pass-a-list-to-a-function). You cannot nest lists, store them in record fields or return them from functions.
+- Use one item type per list. Choose an integer type, `string`, `boolean` or a record. A [helper can read a list](#pass-a-list-to-a-function). You cannot return a bare list from a function. In a source build after 0.6.0 you can [nest lists and store them in records](types.md#put-records-and-lists-inside-each-other).
 - Each growable list holds up to 1,024 items and 1 MiB of UTF-8 text in total, including text in record fields. Removing an item frees its place and its share of the text limit. A plain update stops the calculation when it exceeds either limit.
 - Read `cart.length` for the current count. Use `cart.includes("Milk")` to check whether a list of strings contains that exact item. Use `if (const item = cart[i])` when an item might be missing. It also works on a read-only view. Reading, assigning or removing at a missing position stops the calculation. To handle a missing value in one line, use `const first = names[0] ?? "No guests";`. Blasto only evaluates the fallback when the position is missing.
 - Use `for...of` or `JSON.stringify` with either kind of list. A list of strings also works with `.join("")` and template loops.
@@ -917,7 +965,7 @@ Seat 7
 Check your ticket.
 ```
 
-- `Ticket` tells Blasto which fields to expect. Use `Ticket` for one object and `Ticket[]` for a list. Each field must be an integer, a string or a boolean, as declared in the interface.
+- `Ticket` tells Blasto which fields to expect. Use `Ticket` for one object and `Ticket[]` for a list. Each field must match the type in the interface. In a source build after 0.6.0 that can be [another object or a list](types.md#put-records-and-lists-inside-each-other).
 - For one ticket, Blasto reads exactly one object. It accepts the fields in any order. Missing, extra or repeated fields, a wrong type, an integer outside its range or a second JSON value all take the `else` branch. The first branch gets a complete ticket.
 - To give a separate message for large files, write `else (const tooBig) { return tooBig ? "Try a smaller file." : "Check your ticket."; }`. For a single object, `tooBig` is true only when the input exceeds 1 MiB of UTF-8 text, including spaces.
 - If invalid data should stop the call, write `const ticket: Ticket = JSON.parse(saved);`. Both forms accept `let` if you want to replace the whole ticket later.
@@ -951,7 +999,7 @@ function main(): void {
 2. `cart.push("Bread");` adds bread at the end.
 3. `JSON.stringify(cart)` turns the updated list back into text. Your app decides where to save it.
 
-Use `JSON.parse` with a list type to start a growable list. For a list of records, each object must have every declared field exactly once, in any order. Extra fields, wrong types, out-of-range integers, decimals, `null` and nested lists are rejected. Strings can contain Unicode and JSON escapes.
+Use `JSON.parse` with a list type to start a growable list. For a list of records, each object must have every declared field exactly once, in any order. Extra fields, wrong types, out-of-range integers, decimals and `null` are rejected. So is a list inside the list, unless a source build after 0.6.0 reads a type such as `string[][]`. Strings can contain Unicode and JSON escapes.
 
 The input limit is 1 MiB of UTF-8 text including spaces and punctuation. The [list limits](#growable-list-limits) still apply. A browser function accepts up to 4,096 bytes per string input. A plain `let` declaration stops the call on invalid data. Use `if (const …)` to decide how to respond. Keep the original until the call succeeds. This [example](https://github.com/blastoinc/blasto/blob/main/examples/reload.blasto) reads text you pass in and never opens a file.
 
@@ -1918,6 +1966,38 @@ Apple, Pear, Plum
 
 **Source preview after 0.5.0.** If the new label exceeds 1 MiB of UTF-8 text, native and WASI command-line programs report `text result exceeds 1 MiB in fruitList at line 2, column 18`. The column points to the `r` in `replaceAll`.
 
+### Tidy, search and line up text
+
+**Source preview after 0.6.0.** Line up a small price list. `padEnd` adds spaces after the name, and `padStart` adds them before the price.
+
+```blasto
+function line(name: string, price: string): string {
+    return name.trimEnd().padEnd(6, ".") + price.padStart(3);
+}
+
+function main(): void {
+    console.log(line("Tea ", "4"));
+    console.log(line("Cake", "12"));
+}
+```
+
+```output
+Tea...  4
+Cake.. 12
+```
+
+| Call | Result |
+| --- | --- |
+| `" Tea ".trimStart()` and `" Tea ".trimEnd()` | `"Tea "` and `" Tea"`. |
+| `"7".padStart(3, "0")` and `"Tea".padEnd(5, ".")` | `"007"` and `"Tea.."`. Without a second text they add spaces. |
+| `"tea tea".replace("tea", "milk")` | `"milk tea"`. Only the first match changes. Use `replaceAll` for all of them. |
+| `"green tea".indexOf("tea") ?? 0` | `6`, the position of the first match. |
+| `"Tea".contains("ea")` | `true`. It is another name for `includes`. |
+| `"Tea".toLower()` and `"Tea".toUpper()` | `"tea"` and `"TEA"`. They are other names for `toLowerCase` and `toUpperCase`. |
+
+- There may be no match, so `indexOf` needs a fallback after `??` or an `if` binding with `else`. JavaScript gives `-1` instead.
+- The length for `padStart` and `padEnd` counts characters like `.length`. Longer text stays as it is. A negative length stops the program.
+
 ### Other small functions
 
 [Look up library functions](cli.md#look-up-library-functions) in your copy of the compiler for examples and types.
@@ -1937,7 +2017,7 @@ Apple, Pear, Plum
 - `Math.clamp(12, 0, 10)` returns `10`. It keeps the value between the two limits, inclusive. All three numbers are `i64`. Putting the higher limit first stops the calculation.
 - `Math.min` and `Math.max` compare two `i64` numbers. `Math.abs` takes one `i64`. The most negative number has no positive `i64` counterpart and causes an overflow. Use the [PHP importer](migration.md) only when these limits fit your data.
 
-The result of string `+`, `JSON.stringify`, `.join()`, `.slice()`, `.repeat()`, `.replaceAll()`, `html.escape` or `html.template` may contain up to 1 MiB of UTF-8 text per call. Exceeding that limit stops the calculation. This does not limit total program memory.
+The result of string `+`, `JSON.stringify`, `.join()`, `.slice()`, `.repeat()`, `.replace()`, `.replaceAll()`, `.padStart()`, `.padEnd()`, `html.escape` or `html.template` may contain up to 1 MiB of UTF-8 text per call. Exceeding that limit stops the calculation. This does not limit total program memory.
 
 A dotted call like `cart.total(2)` selects a built-in function or a helper in the same file. A field like `tea.price` reads a value without calling a function. Neither form fetches software or grants file or network access by itself. Only an import with a `rust:` path adds a Rust crate.
 
@@ -1950,7 +2030,7 @@ file    = { import } (entry | library)
 import  = "import" "{" name { "," name } [ "," ] "}" "from" (local_path | library_path | rust_path) ";"
         | "import" "*" "as" name "from" rust_path ";"
 local_path = ? double-quoted relative path starting with ./ and ending in .blasto ?
-library_path = ? "blasto:http", "blasto:sql", "blasto:postgres", "blasto:mysql", "blasto:mongodb", "blasto:redis", "blasto:memcached", "blasto:kafka", "blasto:rabbitmq", "blasto:sqs", "blasto:aws", "blasto:gcp", "blasto:azure", "blasto:digitalocean", "blasto:cloudflare", "blasto:bunny", "blasto:dropbox", "blasto:gdrive", "blasto:supabase", "blasto:firebase", "blasto:auth0", "blasto:clerk", "blasto:s3", "blasto:r2", "blasto:datadog", "blasto:sentry", "blasto:pagerduty", "blasto:appstore", "blasto:apns", "blasto:applepay", "blasto:cloudkit", "blasto:quickbooks", "blasto:xero", "blasto:plaid", "blasto:coinbase", "blasto:zendesk", "blasto:intercom", "blasto:freshdesk", "blasto:shippo", "blasto:easypost", "blasto:ups", "blasto:fedex", "blasto:usps", "blasto:mux", "blasto:cloudinary", "blasto:elevenlabs", "blasto:spotify", "blasto:figma", "blasto:gmaps", "blasto:mapbox", "blasto:openweather", "blasto:stripe", "blasto:slack", "blasto:twilio", "blasto:sendgrid", "blasto:resend", "blasto:discord", "blasto:openai", "blasto:anthropic", "blasto:xai", "blasto:github", "blasto:linear", "blasto:notion", "blasto:hubspot", "blasto:salesforce", "blasto:fs", "blasto:path", "blasto:env", "blasto:time", "blasto:json", "blasto:regex", "blasto:url", "blasto:compress", "blasto:process", "blasto:sync", "blasto:crypto" ?
+library_path = ? "blasto:http", "blasto:sql", "blasto:postgres", "blasto:mysql", "blasto:mongodb", "blasto:redis", "blasto:memcached", "blasto:kafka", "blasto:rabbitmq", "blasto:sqs", "blasto:aws", "blasto:gcp", "blasto:azure", "blasto:digitalocean", "blasto:cloudflare", "blasto:bunny", "blasto:dropbox", "blasto:gdrive", "blasto:supabase", "blasto:firebase", "blasto:auth0", "blasto:clerk", "blasto:s3", "blasto:r2", "blasto:datadog", "blasto:sentry", "blasto:pagerduty", "blasto:appstore", "blasto:apns", "blasto:applepay", "blasto:cloudkit", "blasto:quickbooks", "blasto:xero", "blasto:plaid", "blasto:coinbase", "blasto:zendesk", "blasto:intercom", "blasto:freshdesk", "blasto:shippo", "blasto:easypost", "blasto:ups", "blasto:fedex", "blasto:usps", "blasto:mux", "blasto:cloudinary", "blasto:elevenlabs", "blasto:spotify", "blasto:figma", "blasto:gmaps", "blasto:mapbox", "blasto:openweather", "blasto:stripe", "blasto:slack", "blasto:twilio", "blasto:sendgrid", "blasto:resend", "blasto:discord", "blasto:openai", "blasto:anthropic", "blasto:xai", "blasto:github", "blasto:linear", "blasto:notion", "blasto:hubspot", "blasto:salesforce", "blasto:fs", "blasto:path", "blasto:env", "blasto:time", "blasto:json", "blasto:regex", "blasto:url", "blasto:compress", "blasto:process", "blasto:sync", "blasto:crypto", "blasto:csv", "blasto:yaml", "blasto:toml" ?
 
 rust_path = ? double-quoted rust:crate, rust:crate@version, either one with ?features=a,b or rust:dylib:library ?
 rust_code = ? safe Rust with balanced braces, not counting braces in Rust strings, characters and comments ?
@@ -1969,14 +2049,14 @@ template = ? backtick string with optional interpolation ?
 interface = [ "export" ] "interface" interface_name [ type_params ] "{" field_type { separator field_type } [ separator ] "}"
 separator = ";" | ","
 interface_name = uppercase { letter | digit | "_" }
-field_type = name ":" (scalar | "bytes" | enum_name | type_param)
+field_type = name ":" type
 enum    = [ "export" ] "enum" enum_name "{" variant { "," variant } [ "," ] "}"
 enum_name = interface_name
 variant = interface_name [ "(" payload { "," payload } [ "," ] ")" ]
-payload = name ":" item
+payload = name ":" type
 type_params = "<" type_param { "," type_param } ">"
 type_param = interface_name
-type_args = "<" item { "," item } ">"
+type_args = "<" type { "," type } ">"
 field   = name [ ":" expr ]
 object  = "{" field { "," field } [ "," ] "}"
 main    = "function" "main" "(" [ input { "," input } ] ")" ":" "void" block
@@ -1989,9 +2069,10 @@ helper  = [ route ] calculation | signature ":" "void" block
 calculation = [ "export" ] signature ":" (item | collection) block
 signature = "function" helper_name [ type_params ] "(" [ param { "," param } ] ")"
 helper_name = name [ "." name ]
-param   = name ":" (item [ "[" "]" ] | collection)
+param   = name ":" type
+type    = (item | collection) { "[" "]" }
 item    = scalar | "bytes" | interface_name [ type_args ] | enum_name | type_param
-collection = "Map" "<" key "," item ">" | "Set" "<" key ">"
+collection = "Map" "<" key "," type ">" | "Set" "<" key ">"
 key     = integer_type | "string" | "boolean" | type_param
 scalar  = integer_type | "string" | "boolean" | "float" | "f64"
 integer_type = "u8" | "u16" | "u32" | "u64" | "i8" | "i16" | "i32" | "i64"
@@ -2002,7 +2083,7 @@ statement = binding ";" | action | rust_block [ ";" ]
 action  = (assign | call | print | fail | "break" | "continue" | "return" [ expr ]) ";"
         | branch | loop | match_steps
 body    = block | action | rust_block [ ";" ]
-binding = declaration name [ ":" (item [ "[" "]" ] | collection) ] "=" expr | json_guard
+binding = declaration name [ ":" type ] "=" expr | json_guard
 declaration = "const" | "let"
 assign  = update | name "[" expr "]" "=" expr
 update  = name ("=" | "+=" | "-=" | "*=" | "/=" | "%=") expr
@@ -2012,7 +2093,7 @@ branch  = "if" "(" expr ")" body [ "else" body ]
         | "if" "(" guard ")" body "else" body
         | "if" "(" json_guard ")" body "else" limit_name block
         | "if" "(" declaration name [ ":" item ] "=" bytes_call ")" body "else" limit_name block
-json_guard = declaration name ":" (interface_name | item "[" "]") "=" "JSON.parse" "(" expr ")"
+json_guard = declaration name ":" type "=" "JSON.parse" "(" expr ")"
 limit_name = "(" "const" name ")"
 guard   = declaration name "=" (lookup | conversion "(" expr ")")
         | declaration name ":" "string" "[" "]" "=" chain "." "split" "(" expr [ "," ] ")"
@@ -2038,7 +2119,7 @@ side_cmp = sum [ other sum ]
 expr    = condition [ "?" expr ":" expr ]
 condition = and { "||" and } | fallback
 fallback = lookup "??" compare
-lookup  = chain ("[" expr "]" | "." "charAt" "(" expr ")" | "." "at" "(" expr [ "," ] ")" | "." ("find" | "findLast") "(" callback [ "," ] ")" | "." "get" "(" expr [ "," ] ")") | ("float" | "f64") "(" expr ")" | bytes_call
+lookup  = chain ("[" expr "]" | "." "charAt" "(" expr ")" | "." "at" "(" expr [ "," ] ")" | "." ("find" | "findLast") "(" callback [ "," ] ")" | "." "indexOf" "(" expr [ "," ] ")" | "." "get" "(" expr [ "," ] ")") | ("float" | "f64") "(" expr ")" | bytes_call
 bytes_call = "Bytes" "." ("toString" | "fromHex" | "fromBase64" | "fromBase64Url") args
 and     = compare { "&&" compare }
 compare = sum [ ("===" | other) sum ]
@@ -2049,7 +2130,8 @@ atom    = ("-" | "!") atom | chain
 chain   = primary { "[" expr "]" | "." member }
 member  = name | ordinary_method args | "toString" "(" ")"
         | "slice" "(" expr "," expr [ "," ] ")"
-        | ("map" | "filter" | "some" | "every") "(" callback [ "," ] ")"
+        | ("map" | "filter" | "some" | "every" | "any" | "all" | "flatMap" | "sortBy") "(" callback [ "," ] ")"
+        | "zip" "(" expr [ "," reducer ] [ "," ] ")"
         | "parallelMap" "(" callback "," ("2" | "3" | "4" | "5" | "6" | "7" | "8") [ "," ] ")"
         | "reduce" "(" reducer "," expr [ "," ] ")"
 ordinary_method = ? method name other than at, slice, toString or an array callback method ?
@@ -2061,13 +2143,13 @@ arrow_item = name [ ":" item ]
 arrow_body = expr | "{" "return" expr [ ";" ] "}"
 list    = "[" [ expr { "," expr } [ "," ] ] "]"
 call    = helper_name [ type_args ] args
-new     = "new" ("Map" [ "<" key "," item ">" ] "(" ")" | "Set" [ "<" key ">" ] "(" [ expr ] ")")
+new     = "new" ("Map" [ "<" key "," type ">" ] "(" ")" | "Set" [ "<" key ">" ] "(" [ expr ] ")")
 primary = decimal | float | string | template | "true" | "false" | name | list | "(" expr ")"
         | object | call | conversion "(" expr ")" | new | match_value | enum_name "." interface_name [ args ]
         | rust_block | "rust" "(" item ")" "{" rust_code "}"
 ```
 
-The compiler also checks types, scope and limits. A name in a test range must be the range variable. Only the entry file has a `main`. Use a typed list binding for `.split()`. Give `JSON.parse` a list type or, in the source preview after 0.5.0, an interface for one object. A guarded read or update needs a final `else`. Use `??` immediately after an index, `.at()`, `.charAt()`, `.find()` or `.findLast()`. The grammar includes the source previews in [more kinds of values](types.md), and `at` and `slice` on lists, `some`, `every`, `find`, `findLast`, `toString`, `import`, `export` and lower limits on GET inputs. A counted loop updates its own counter. Route names and response fields need double quotes.
+The compiler also checks types, scope and limits. A name in a test range must be the range variable. Only the entry file has a `main`. Use a typed list binding for `.split()`. Give `JSON.parse` a list type or, in the source preview after 0.5.0, an interface for one object. A guarded read or update needs a final `else`. Use `??` immediately after an index, `.at()`, `.charAt()`, `.indexOf()`, `.find()` or `.findLast()`. The grammar includes the source previews in [more kinds of values](types.md), and `at` and `slice` on lists, `some`, `every`, `find`, `findLast`, `toString`, `import`, `export` and lower limits on GET inputs. A counted loop updates its own counter. Route names and response fields need double quotes.
 
 ## Diagnostics and limits
 

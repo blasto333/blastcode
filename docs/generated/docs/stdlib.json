@@ -6723,6 +6723,176 @@
         "wasi": false,
         "workers": true
       }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read CSV text and return a JSON list of rows, where every cell is text.",
+          "example": "parse(\"name,price\nTea,3\")",
+          "inputs": [
+            "csvText: string"
+          ],
+          "name": "parse",
+          "result": "string",
+          "signature": "parse(csvText: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read CSV text whose first row names the columns and return a JSON list of objects.",
+          "example": "parseRecords(\"name,price\nTea,3\")",
+          "inputs": [
+            "csvText: string"
+          ],
+          "name": "parseRecords",
+          "result": "string",
+          "signature": "parseRecords(csvText: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Turn a JSON list of rows into CSV text.",
+          "example": "stringify(\"[[\\\"name\\\",\\\"price\\\"],[\\\"Tea\\\",\\\"3\\\"]]\")",
+          "inputs": [
+            "jsonText: string"
+          ],
+          "name": "stringify",
+          "result": "string",
+          "signature": "stringify(jsonText: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Turn a JSON list of objects into CSV text, with their names in the first row.",
+          "example": "stringifyRecords(\"[{\\\"name\\\":\\\"Tea\\\"}]\")",
+          "inputs": [
+            "jsonText: string"
+          ],
+          "name": "stringifyRecords",
+          "result": "string",
+          "signature": "stringifyRecords(jsonText: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/core-modules.md",
+      "name": "blasto:csv",
+      "options": [],
+      "summary": "Read and write rows for a spreadsheet.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read YAML text and return it as JSON text.",
+          "example": "parse(\"name: Tea\")",
+          "inputs": [
+            "yamlText: string"
+          ],
+          "name": "parse",
+          "result": "string",
+          "signature": "parse(yamlText: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Turn JSON text into YAML text.",
+          "example": "stringify(\"{\\\"name\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "jsonText: string"
+          ],
+          "name": "stringify",
+          "result": "string",
+          "signature": "stringify(jsonText: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/core-modules.md",
+      "name": "blasto:yaml",
+      "options": [],
+      "summary": "Read and write YAML settings as JSON text.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read TOML text and return it as JSON text.",
+          "example": "parse(\"name = \\\"Tea\\\"\")",
+          "inputs": [
+            "tomlText: string"
+          ],
+          "name": "parse",
+          "result": "string",
+          "signature": "parse(tomlText: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Turn JSON text into TOML text.",
+          "example": "stringify(\"{\\\"name\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "jsonText: string"
+          ],
+          "name": "stringify",
+          "result": "string",
+          "signature": "stringify(jsonText: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/core-modules.md",
+      "name": "blasto:toml",
+      "options": [],
+      "summary": "Read and write TOML settings as JSON text.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
     }
   ]
 }

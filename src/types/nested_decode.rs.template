@@ -1,0 +1,12 @@
+impl<T: BlastoItem + BlastoDecode> BlastoDecode for BlastoList<T> {
+    fn decode(r: &mut BlastoReader<'_>) -> BlastoDecoded<Self> {
+        let mut result = Self::new();
+        r.array(|r| {
+            let value = T::decode(r)?;
+            let added = result.try_push(value);
+            r.limit |= added.is_err();
+            added
+        })?;
+        Ok(result)
+    }
+}

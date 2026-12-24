@@ -1168,7 +1168,9 @@ fn records_require_complete_typed_fields_and_stay_immutable() {
         "interface Empty { }",
         "interface Item { price: u32; price: u32; }",
         "interface Product { price: u32; }",
-        "interface Cart { item: Product; }",
+        "interface Cart { item: Cart; }",
+        "interface Cart { items: Cart[]; }",
+        "interface Cart { item: Missing; }",
         "function price(item: Product): u32 { return item.missing; }",
         "function tea(): Product { return { price: 4, sale: 1 }; }",
         "function price(item: Product): u32 { item.price = 3; return item.price; }",
@@ -1461,7 +1463,7 @@ fn fixed_lists_require_scalar_elements_and_u32_indices() {
     for statement in [
         "const a = [true, 2];",
         "const a = [u8(1), u32(1)];",
-        "const a = [1]; const b = [a, a];",
+        "const a = [1]; const b = [a, true];",
         "console.log([1, 2][-1]);",
         "console.log([1, 2][u8(1)]);",
         "console.log(1[0]);",
@@ -2006,7 +2008,9 @@ fn growable_lists_reject_invalid_writes_and_live_aliases() {
         "const view = cart; cart.set(0, 2); console.log(view[0]);",
         "for (const item of cart) { cart.push(item); }",
         "const other: u8[] = []; const fixed: u8[] = []; fixed = other;",
-        "let nested: u8[][] = [];",
+        "let nested: u8[][] = [cart]; nested[0].push(1);",
+        "let nested: u8[][] = [cart]; nested[0][0] = 2;",
+        "let nested: u8[][] = [1];",
         "let unknown: Missing[] = [];",
     ] {
         let source =

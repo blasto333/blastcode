@@ -36,19 +36,30 @@ This file is generated. Rebuild it with `python3 scripts/generate-docs.py`.
 - `Set.has` → `boolean`: Check for a value. Example: `new Set(["Tea", "Milk"]).has("Tea")`
 - `Set.size` → `u32`: Count the values. `.length` gives the same number. Example: `new Set(["Tea", "Milk"]).size`
 - `Set.values` → `T[]`: Copy the values into an array in sorted order. Example: `new Set(["Tea", "Milk"]).values().join(", ")`
+- `array.all` → `boolean`: The same check as every. Example: `[1, 2, 3].all(n => n > 0)`
+- `array.any` → `boolean`: The same check as some. Example: `[1, 2, 3].any(n => n > 2)`
 - `array.at` → `T`: Read one item. Count from zero or use -1 for the last item. Handle a missing position with ?? or an if binding with else. Example: `["Milk", "Tea"].at(-1) ?? "Empty"`
+- `array.chunk` → `T[][]`: Split a list into lists of this many items. The last one can be shorter. Example: `JSON.stringify([1, 2, 3].chunk(2))`
+- `array.contains` → `boolean`: The same check as includes. Example: `[1, 2, 3].contains(2)`
 - `array.every` → `boolean`: Use an arrow or a named helper taking one item. Stop at the first item that fails the check. An empty array gives true. Example: `[1, 2, 3].every(n => n > 1)`
 - `array.filter` → `T[]`: Use an arrow or a named helper taking one item. Keep only the items that pass the callback. Example: `JSON.stringify([1, 2, 3].filter(n => n > 1))`
 - `array.find` → `T`: Use an arrow or a named helper taking one item. Get the first match. Handle a missing match with ?? or if (const item = items.find(...)). Example: `[1, 2, 3].find(n => n > 1) ?? 0`
 - `array.findLast` → `T`: Use an arrow or a named helper taking one item. Search from the end and stop at the first match. Handle a miss with ?? or an if binding with else. Example: `[4, 0, 6].findLast(price => price <= 5) ?? 5`
+- `array.flatMap` → `U[]`: Use an arrow that gives an array for each item. Join the results into one array. Example: `["a b", "c"].flatMap(line => line.split(" ")).join(",")`
 - `array.includes` → `boolean`: Check for an item of the same type in an array. Example: `[1, 2, 3].includes(2)`
+- `array.indexOf` → `u32`: Find the position of the first equal item. Handle a missing item with ?? or an if binding with else. Example: `["Milk", "Tea"].indexOf("Tea") ?? 0`
 - `array.join` → `string`: Join strings with a separator. Omit the separator for a comma. Example: `["Tea", " time"].join("")`
 - `array.length` → `u32`: Count the items in an array. Example: `[4, 3, 2].length`
 - `array.map` → `U[]`: Use an arrow or a named helper taking one item. Build an array by applying the callback to each item. Example: `JSON.stringify([1, 2, 3].map(n => n * 2))`
 - `array.parallelMap` → `U[]`: Native host CLI only. Map independent items with 2 to 8 workers in input order. Use .map() for portable code. Example: `JSON.stringify([1, 2, 3].parallelMap(n => n * 2, 2))`
 - `array.reduce` → `U`: Use an arrow or a named helper taking the total and item. Combine items from left to right, starting with an explicit initial value. Example: `[1, 2, 3].reduce((total, n) => total + n, 0)`
+- `array.reverse` → `T[]`: Copy the items in the opposite order. The original list stays the same. Example: `JSON.stringify([1, 2, 3].reverse())`
 - `array.slice` → `T[]`: Copy items from start up to, but excluding, end. Positions past the list stop at its length. Example: `["Milk", "Bread", "Tea"].slice(0, 2).join(", ")`
 - `array.some` → `boolean`: Use an arrow or a named helper taking one item. Stop at the first match. An empty array gives false. Example: `[1, 2, 3].some(n => n > 1)`
+- `array.sort` → `T[]`: Copy numbers, strings or booleans from smallest to largest. The original list stays the same. Example: `JSON.stringify([10, 9, 1].sort())`
+- `array.sortBy` → `T[]`: Copy the items in the order of the value the callback gives. Equal ones keep their order. Example: `JSON.stringify([1, 2, 3].sortBy(n => 3 - n))`
+- `array.unique` → `T[]`: Copy each different item once, in the order it first appears. Example: `JSON.stringify([1, 2, 1].unique())`
+- `array.zip` → `V[]`: Combine items at the same position. Without the callback, two arrays of one type give pairs as T[][]. Stop at the end of the shorter array. Example: `["Tea", "Milk"].zip([4, 3], (name, price) => `${name} $${price}`).join(", ")`
 - `bytes.length` → `u32`: Count the bytes. Example: `Bytes.fromString("Tea").length`
 - `bytes.slice` → `bytes`: Copy bytes from start up to, but excluding, end. Example: `Bytes.toHex(Bytes.fromString("Tea").slice(0, 2))`
 - `float` → `float`: Convert to a float without rounding. Text needs a plain decimal number. Handle a failure with ?? or an if binding. Example: `float("2.5") ?? 0.0`
@@ -58,10 +69,15 @@ This file is generated. Rebuild it with `python3 scripts/generate-docs.py`.
 - `string.bytes` → `i64`: Count UTF-8 bytes. Example: `"Café".bytes()`
 - `string.charAt` → `string`: Read one Unicode scalar at a zero-based index. Choose a fallback with ?? or stop on a missing position. Example: `"Café".charAt(3) ?? "?"`
 - `string.chars` → `i64`: Count Unicode scalar values. Example: `"Café".chars()`
+- `string.contains` → `boolean`: The same check as includes. Example: `"Iced tea".contains("tea")`
 - `string.endsWith` → `boolean`: Check the end of the text. Example: `"Iced tea".endsWith("tea")`
 - `string.includes` → `boolean`: Check for an exact match anywhere in the text. Example: `"Iced tea".includes("tea")`
+- `string.indexOf` → `u32`: Find the position of the first match, counting characters from zero. Handle a missing match with ?? or an if binding with else. Example: `"Café tea".indexOf("tea") ?? 0`
 - `string.length` → `u32`: Count Unicode scalar values, including each emoji once per scalar. Example: `"Café".length`
+- `string.padEnd` → `string`: Add text after the end until the result has this many characters. Omit the text for spaces. Example: `"Tea".padEnd(6, ".")`
+- `string.padStart` → `string`: Add text before the start until the result has this many characters. Omit the text for spaces. Example: `"7".padStart(3, "0")`
 - `string.repeat` → `string`: Repeat text a nonnegative number of times. Example: `"Hi".repeat(2)`
+- `string.replace` → `string`: Replace only the first match. An empty search leaves the text unchanged. Example: `"Tea, Tea".replace("Tea", "Milk")`
 - `string.replaceAll` → `string`: Replace each non-overlapping match. An empty search leaves the text unchanged. Example: `"Tea".replaceAll("Tea", "Coffee")`
 - `string.slice` → `string`: Read from start up to, but excluding, end. Negative offsets count from the end. Example: `"Café".slice(2, 4)`
 - `string.split` → `string[]`: Split on a nonempty separator into up to 1,024 strings, including empty parts. Example: `const items: string[] = "Tea,Milk".split(",");`
@@ -69,9 +85,13 @@ This file is generated. Rebuild it with `python3 scripts/generate-docs.py`.
 - `string.stripPrefix` → `string`: Remove one exact match from the start. Otherwise return the original text. Example: `"Iced tea".stripPrefix("Iced ")`
 - `string.stripSuffix` → `string`: Remove one exact match from the end. Otherwise return the original text. Example: `"Iced tea".stripSuffix(" tea")`
 - `string.substr` → `string`: Read up to count characters from a zero-based start. Both numbers must be nonnegative. Example: `"Café".substr(2, 2)`
+- `string.toLower` → `string`: Short for toLowerCase. Example: `"TEA".toLower()`
 - `string.toLowerCase` → `string`: Change ASCII letters to lowercase. Example: `"TEA".toLowerCase()`
+- `string.toUpper` → `string`: Short for toUpperCase. Example: `"tea".toUpper()`
 - `string.toUpperCase` → `string`: Change ASCII letters to uppercase. Example: `"tea".toUpperCase()`
 - `string.trim` → `string`: Remove spaces, tabs, line breaks, vertical tabs and NUL from both ends. Example: `"  Tea  ".trim()`
+- `string.trimEnd` → `string`: Remove the same characters as trim, only from the end. Example: `"Tea  ".trimEnd()`
+- `string.trimStart` → `string`: Remove the same characters as trim, only from the start. Example: `"  Tea".trimStart()`
 
 ## Standard library
 
@@ -756,6 +776,31 @@ Hash, lock, sign and encode text, and make random values.
 - `base64UrlDecode(encoded: string): string`: Decode web-safe base64 text. Example: `base64UrlDecode("VGVh")`
 - `hexEncode(text: string): string`: Encode text as lowercase hex. Example: `hexEncode("Tea")`
 - `hexDecode(encoded: string): string`: Decode hex text. Example: `hexDecode("546561")`
+
+### blasto:csv
+
+Read and write rows for a spreadsheet.
+
+- `parse(csvText: string): string`: Read CSV text and return a JSON list of rows, where every cell is text. Example: `parse("name,price
+Tea,3")`
+- `parseRecords(csvText: string): string`: Read CSV text whose first row names the columns and return a JSON list of objects. Example: `parseRecords("name,price
+Tea,3")`
+- `stringify(jsonText: string): string`: Turn a JSON list of rows into CSV text. Example: `stringify("[[\"name\",\"price\"],[\"Tea\",\"3\"]]")`
+- `stringifyRecords(jsonText: string): string`: Turn a JSON list of objects into CSV text, with their names in the first row. Example: `stringifyRecords("[{\"name\":\"Tea\"}]")`
+
+### blasto:yaml
+
+Read and write YAML settings as JSON text.
+
+- `parse(yamlText: string): string`: Read YAML text and return it as JSON text. Example: `parse("name: Tea")`
+- `stringify(jsonText: string): string`: Turn JSON text into YAML text. Example: `stringify("{\"name\":\"Tea\"}")`
+
+### blasto:toml
+
+Read and write TOML settings as JSON text.
+
+- `parse(tomlText: string): string`: Read TOML text and return it as JSON text. Example: `parse("name = \"Tea\"")`
+- `stringify(jsonText: string): string`: Turn JSON text into TOML text. Example: `stringify("{\"name\":\"Tea\"}")`
 
 ## Compiler commands
 

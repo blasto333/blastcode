@@ -1,0 +1,46 @@
+{
+  "functions": [
+    {
+      "description": "Read YAML text and return it as JSON text.",
+      "example": "parse(\"name: Tea\")",
+      "inputs": [
+        "yamlText: string"
+      ],
+      "name": "parse",
+      "result": "string",
+      "signature": "parse(yamlText: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Turn JSON text into YAML text.",
+      "example": "stringify(\"{\\\"name\\\":\\\"Tea\\\"}\")",
+      "inputs": [
+        "jsonText: string"
+      ],
+      "name": "stringify",
+      "result": "string",
+      "signature": "stringify(jsonText: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/core-modules.md",
+  "name": "blasto:yaml",
+  "options": [],
+  "summary": "Read and write YAML settings as JSON text.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

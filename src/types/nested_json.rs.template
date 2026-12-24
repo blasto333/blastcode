@@ -1,0 +1,5 @@
+impl<T: BlastoItem + BlastoJson> BlastoJson for BlastoList<T> {
+    fn append_json(&self, out: &mut String) {
+        self.blasto_read().append_json(out);
+    }
+}

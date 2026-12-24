@@ -24,6 +24,8 @@ The [market example](../../examples/market/) uses a local library for an interfa
 
 The cases for [more kinds of values](../../docs/language/types.md) need a source build after 0.6.0. They run floats, bytes, maps, sets, enums, `match` and type parameters. A `match` that forgets a case, a float mixed with a whole number and a map read without a fallback must fail. One case uses the new words as ordinary names.
 
+Three cases need the same source build. One puts [records and lists inside each other](../../docs/language/types.md#put-records-and-lists-inside-each-other) and reads them back from JSON. One uses the newer [list](../../docs/language/syntax.md#sort-group-and-pair-a-list) and [text](../../docs/language/syntax.md#tidy-search-and-line-up-text) methods. One turns a TOML file into [YAML](../../docs/language/core-modules.md#settings-in-yaml). Changing a value inside another one, sorting without keeping the result and using `indexOf` without a fallback must fail.
+
 ## Update existing code
 
 Blasto 0.5.0 rejects the 0.4.0 grammar. Keep the `.blasto` extension. Write `function`, spell out `string` and `boolean`, put the result after a colon, and use `return` for values. Use `const` for fixed bindings and `let` for changing values. Print with `console.log`. Use an interface to describe an object. Read the [syntax guide](../../docs/language/syntax.md) for complete examples. The old forms are rejection cases. A file has no switch to opt into an earlier grammar.

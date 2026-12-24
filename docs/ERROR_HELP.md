@@ -31,6 +31,7 @@ To use files, messages or secrets in the cloud, add an import such as `import { 
 To keep text files online, add `import { getFile } from "blasto:bunny";`, `import { download } from "blasto:dropbox";` or `import { download } from "blasto:gdrive";`. See [Bunny Storage](language/bunny.md), [Dropbox](language/dropbox.md) and [Google Drive](language/gdrive.md).
 
 To call a service such as OpenWeather, Zendesk or Spotify, add an import such as `import { current } from "blasto:openweather";`. Keep the key in an environment variable. See [web service modules](language/sdks.md).
+To open a file on your own computer, add `import { readText } from "blasto:fs";`. For settings, dates, JSON, patterns and web addresses, see the [core modules](language/core-modules.md). They also read [CSV, YAML and TOML files](language/core-modules.md#spreadsheets). To run another program, add `import { run } from "blasto:process";`. See [other programs](language/core-modules.md#other-programs).
 
 To call Stripe, Slack or another listed service, add an import such as `import { getCustomer } from "blasto:stripe";`. See [payments, messages and other services](language/services.md).
 

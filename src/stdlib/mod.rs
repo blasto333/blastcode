@@ -24,6 +24,7 @@ mod cloudkit;
 mod coinbase;
 mod compress;
 mod crypto;
+mod csv;
 mod datadog;
 mod digitalocean;
 mod discord;
@@ -78,12 +79,14 @@ mod stripe;
 mod supabase;
 mod sync;
 mod time;
+mod toml;
 mod twilio;
 mod ups;
 mod url;
 mod usps;
 mod xai;
 mod xero;
+mod yaml;
 mod zendesk;
 
 pub(crate) const PREFIX: &str = "blasto:";
@@ -164,10 +167,15 @@ static MODULES: &[&Module] = &[
     &process::MODULE,
     &sync::MODULE,
     &crypto::MODULE,
+    &csv::MODULE,
+    &yaml::MODULE,
+    &toml::MODULE,
 ];
 
 /// Shared by every module: stop at the source line of an unhandled failure.
 pub(crate) const RUNTIME: &str = include_str!("runtime.rs.template");
+/// Shared by the modules that read and write files as plain Rust code.
+pub(crate) const VALUES: &str = include_str!("value.rs.template");
 /// Shared REST helpers. Loaded once when a program calls a Hybrid SDK.
 pub(crate) const SDKREST: &str = include_str!("sdkrest.rs.template");
 const SDKREST_NATIVE: &str = include_str!("sdkrest_native.rs.template");
@@ -327,6 +335,14 @@ impl Module {
     }
 }
 
+impl Module {
+    /// True for a module that is only Rust code. It needs no host and no
+    /// crate, so it runs in tests and on every target.
+    pub fn portable(&self) -> bool {
+        self.offline.is_empty()
+    }
+}
+
 impl OptionKind {
     /// The functions that accept this option. Empty when all of them do.
     pub fn only(&self) -> &[&'static str] {
@@ -399,6 +415,7 @@ pub(crate) fn check_target(code: &Translation, opt: &Options) -> Result<(), Fail
         .modules
         .iter()
         .zip(&usage.at)
+        .filter(|(module, _)| !module.portable())
         .find(|(module, _)| !matches!(opt.emit, Emit::Worker) || module.worker.is_none());
     let Some((module, &(line, column))) = unsupported else {
         return Ok(());
@@ -499,7 +516,7 @@ pub(crate) fn worker_hosts(modules: &[&Module]) -> String {
     }
     for module in modules {
         if let Some(worker) = &module.worker {
-            if worker.javascript.is_empty() {
+            if worker.javascript.is_empty() || module.portable() {
                 continue;
             }
             functions.push_str(worker.javascript);
@@ -1037,6 +1054,54 @@ function main(): void {}"#;
             }
             assert_eq!(code.lines.len(), code.rust.lines().count());
         }
+    }
+
+    #[test]
+    fn file_formats_are_the_same_code_on_every_target() {
+        let source = r#"import { parse } from "blasto:csv";
+import { stringify } from "blasto:yaml";
+import { encode } from "blasto:url";
+@GET("/menu") function menu(): string {
+    return stringify(parse("Tea,3"));
+}
+function main(): void { console.log(encode("a b")); }"#;
+        let formats = source.replace("encode(\"a b\")", "\"a b\"");
+        for mode in [Mode::Server, Mode::Tests { coverage: false }] {
+            let code = translate(&formats, mode);
+            // Two modules share one copy of the JSON reader.
+            assert_eq!(code.rust.matches("fn blasto_value_read(").count(), 1);
+            assert!(!code.rust.contains("fn blasto_toml_parse("));
+        }
+        for host in [Host::Cli, Host::Server, Host::Worker] {
+            let mut code = translate(&formats, Mode::Server);
+            let modules = link(&mut code, host);
+            assert_eq!(modules.len(), 2);
+            assert!(!needs_crates(&modules));
+            assert_eq!(manifest(MANIFEST, &modules), MANIFEST);
+            // A Worker has no JavaScript to run for them.
+            assert!(!worker_hosts(&modules).contains("host_"));
+            assert!(code.rust.contains("fn blasto_csv_parse("));
+            assert_eq!(code.lines.len(), code.rust.lines().count());
+        }
+        let options = |args: &[&str]| {
+            let args = args.iter().map(|arg| arg.to_string());
+            Options::parse("build", args).unwrap()
+        };
+        for args in [
+            &["--emit=cgi"][..],
+            &["--emit=asm"],
+            &["--emit=worker"],
+            &["--target", "wasm32-wasip1"],
+            &["--emit=browser", "--function", "menu"],
+        ] {
+            let opt = options(args);
+            assert!(check_target(&translate(&formats, Mode::Server), &opt).is_ok());
+        }
+        // Another module in the same program still needs its host.
+        let code = translate(source, Mode::Server);
+        let error = check_target(&code, &options(&["--emit=asm"])).unwrap_err();
+        assert!(error.message().contains("`blasto:url` does not support"));
+        assert_eq!(error.line(), Some(7));
     }
 
     #[test]

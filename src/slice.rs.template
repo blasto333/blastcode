@@ -31,14 +31,6 @@ impl<T: BlastoItem> BlastoSlice for [T] {
     }
 }
 
-impl<T: BlastoItem> BlastoMutable for BlastoList<T> {
-    type Owned = Self;
-
-    fn into_mutable(self) -> Self {
-        self
-    }
-}
-
 // A conditional can choose a copied list or a view into a named list.
 // Only an explicitly mutable binding needs to copy a borrowed branch.
 enum BlastoSelection<'a, T: BlastoItem> {

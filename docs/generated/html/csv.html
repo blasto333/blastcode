@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>blasto:csv</title>
+  <style>
+    body { font-family: sans-serif; line-height: 1.5; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; color: #1b1b1b; }
+    code, pre { font-family: ui-monospace, monospace; }
+    pre { background: #f4f4f4; padding: 0.75rem; overflow: auto; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #ccc; padding: 0.35rem 0.5rem; text-align: left; vertical-align: top; }
+    nav a { margin-right: 0.75rem; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html">Docs</a>
+    <a href="stdlib.html">Library</a>
+    <a href="builtins.html">Builtins</a>
+    <a href="cli.html">CLI</a>
+    <a href="errors.html">Errors</a>
+    <a href="examples.html">Examples</a>
+    <a href="../llms.txt">llms.txt</a>
+  </nav>
+  <h1>blasto:csv</h1><p>Read and write rows for a spreadsheet.</p><table><thead><tr><th>Function</th><th>What it does</th></tr></thead><tbody><tr><td><code>parse(csvText: string): string</code></td><td>Read CSV text and return a JSON list of rows, where every cell is text.</td></tr><tr><td><code>parseRecords(csvText: string): string</code></td><td>Read CSV text whose first row names the columns and return a JSON list of objects.</td></tr><tr><td><code>stringify(jsonText: string): string</code></td><td>Turn a JSON list of rows into CSV text.</td></tr><tr><td><code>stringifyRecords(jsonText: string): string</code></td><td>Turn a JSON list of objects into CSV text, with their names in the first row.</td></tr></tbody></table>
+</body>
+</html>

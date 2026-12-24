@@ -242,6 +242,50 @@ fn blasto_text_trim(value: String) -> String {
         .to_owned()
 }
 
+fn blasto_text_trim_start(value: String) -> String {
+    value
+        .trim_start_matches([' ', '\t', '\n', '\r', '\0', '\x0b'])
+        .to_owned()
+}
+
+fn blasto_text_trim_end(value: String) -> String {
+    value
+        .trim_end_matches([' ', '\t', '\n', '\r', '\0', '\x0b'])
+        .to_owned()
+}
+// __BLASTO_CLI_CALLER__
+fn blasto_text_replace_first(value: String, old: String, new: String) -> String {
+    if old.is_empty() || !value.contains(&old) {
+        blasto_check_text(value.len());
+        return value;
+    }
+    blasto_check_text((value.len() - old.len()).saturating_add(new.len()));
+    value.replacen(&old, &new, 1)
+}
+// __BLASTO_CLI_CALLER__
+fn blasto_text_padding(value: &str, length: i64, fill: &str) -> String {
+    assert!(length >= 0, "padding needs a nonnegative length");
+    let length = usize::try_from(length).unwrap_or(usize::MAX);
+    let missing = length.saturating_sub(value.chars().count());
+    if missing == 0 || fill.is_empty() {
+        return String::new();
+    }
+    // Every character takes at least one byte. Check before building any.
+    blasto_check_text(value.len().saturating_add(missing));
+    let padding: String = fill.chars().cycle().take(missing).collect();
+    blasto_check_text(value.len().saturating_add(padding.len()));
+    padding
+}
+// __BLASTO_CLI_CALLER__
+fn blasto_text_pad_start(value: String, length: i64, fill: String) -> String {
+    blasto_text_padding(&value, length, &fill) + &value
+}
+// __BLASTO_CLI_CALLER__
+fn blasto_text_pad_end(value: String, length: i64, fill: String) -> String {
+    let padding = blasto_text_padding(&value, length, &fill);
+    value + &padding
+}
+
 fn blasto_text_contains(value: String, needle: String) -> bool {
     value.contains(&needle)
 }

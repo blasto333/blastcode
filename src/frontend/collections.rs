@@ -76,7 +76,7 @@ impl<'a> Parser<'a> {
 
     /// Read the items of an array or the numbers in bytes the same way.
     pub(super) fn item_view(&self, value: String) -> String {
-        if self.uses.bytes && self.owned {
+        if (self.uses.bytes || self.uses.nested) && self.owned {
             format!("({value}).blasto_view()")
         } else {
             value
@@ -142,6 +142,7 @@ impl<'a> Parser<'a> {
         let items = self.expression(depth + 1)?;
         self.take(",");
         self.expect(")")?;
+        let items = self.nested_view(items);
         Ok(format!("{ty}::from_items({items})"))
     }
 

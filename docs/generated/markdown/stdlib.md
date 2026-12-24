@@ -988,3 +988,38 @@ Guide: `docs/language/crypto.md`
 | `hexEncode(text: string): string` | `string` | Encode text as lowercase hex. |
 | `hexDecode(encoded: string): string` | `string` | Decode hex text. |
 
+## blasto:csv
+
+Read and write rows for a spreadsheet.
+
+Guide: `docs/language/core-modules.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `parse(csvText: string): string` | `string` | Read CSV text and return a JSON list of rows, where every cell is text. |
+| `parseRecords(csvText: string): string` | `string` | Read CSV text whose first row names the columns and return a JSON list of objects. |
+| `stringify(jsonText: string): string` | `string` | Turn a JSON list of rows into CSV text. |
+| `stringifyRecords(jsonText: string): string` | `string` | Turn a JSON list of objects into CSV text, with their names in the first row. |
+
+## blasto:yaml
+
+Read and write YAML settings as JSON text.
+
+Guide: `docs/language/core-modules.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `parse(yamlText: string): string` | `string` | Read YAML text and return it as JSON text. |
+| `stringify(jsonText: string): string` | `string` | Turn JSON text into YAML text. |
+
+## blasto:toml
+
+Read and write TOML settings as JSON text.
+
+Guide: `docs/language/core-modules.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `parse(tomlText: string): string` | `string` | Read TOML text and return it as JSON text. |
+| `stringify(jsonText: string): string` | `string` | Turn JSON text into TOML text. |
+

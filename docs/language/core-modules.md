@@ -45,10 +45,13 @@ No AI is involved.
 | [`blasto:compress`](#make-text-smaller) | Makes long text smaller. | `flate2` and `base64` | `CompressionStream` and `DecompressionStream` |
 | [`blasto:process`](#other-programs) | Reads arguments, runs another program and sets the exit code. | Rust's own `std::process` | Not supported |
 | [`blasto:sync`](#shared-values) | Keeps values that every part of a running program can use. | Rust's own `std::sync` | Not supported |
+| [`blasto:csv`](#spreadsheets) | Reads and writes rows for a spreadsheet. | Blasto's own code | The same code |
+| [`blasto:yaml`](#settings-in-yaml) | Reads and writes YAML files. | Blasto's own code | The same code |
+| [`blasto:toml`](#settings-in-toml) | Reads and writes TOML files. | Blasto's own code | The same code |
 
-`blasto:fs`, `blasto:path`, `blasto:env`, `blasto:process` and `blasto:sync` need no package, so a program that uses only those builds without a download. For the others, the first build downloads Rust packages and can take a few minutes.
+`blasto:fs`, `blasto:path`, `blasto:env`, `blasto:process`, `blasto:sync`, `blasto:csv`, `blasto:yaml` and `blasto:toml` need no package, so a program that uses only those builds without a download. For the others, the first build downloads Rust packages and can take a few minutes.
 
-Browser, CGI, assembly and `--target` builds do not support these calls. See [where modules work](stdlib.md#where-modules-work).
+Browser, CGI, assembly and `--target` builds support only `blasto:csv`, `blasto:yaml` and `blasto:toml`. See [where modules work](stdlib.md#where-modules-work).
 
 ## Plan for a failure
 
@@ -78,7 +81,7 @@ A backup for one of these is `true` or `false`, as in `exists("menu.txt") ?? fal
 
 ### In your tests
 
-A test should give the same answer on every computer. `blasto test` never opens a file, reads the clock, starts a program, shares a value or loads a package, so these calls fail there. Test your backup instead. Two parts still work in tests: all of `blasto:path`, and `encode` and `decode` from `blasto:url`.
+A test should give the same answer on every computer. `blasto test` never opens a file, reads the clock, starts a program, shares a value or loads a package, so these calls fail there. Test your backup instead. These still work in tests: all of `blasto:path`, `blasto:csv`, `blasto:yaml` and `blasto:toml`, and `encode` and `decode` from `blasto:url`.
 
 ## Files and folders
 
@@ -447,13 +450,124 @@ With `blasto serve`, each visit to `/visits` gets the next number. Two visits at
 - A name can have up to 512 bytes and a value up to 1 MiB. The store holds up to 10,000 names. Do not make a new name for each visitor.
 - Cloudflare runs many copies of a Worker and can stop any of them, so they share no memory. The compiler stops and points to the call.
 
+## Spreadsheets
+
+A spreadsheet can save its rows as a CSV file. Each line is a row, with commas between the cells. Read the prices of two drinks.
+
+```blasto
+import { parseRecords } from "blasto:csv";
+
+interface Drink { name: string; price: string; }
+
+function main(): void {
+    const drinks: Drink[] = JSON.parse(parseRecords("name,price\n\"Tea, hot\",3\nMilk,2"));
+    for (const drink of drinks) {
+        console.log(drink.name, " costs ", drink.price);
+    }
+}
+```
+
+```output
+Tea, hot costs 3
+Milk costs 2
+```
+
+The first row names the columns. `parseRecords` gives JSON text, and `JSON.parse` turns it into your interface. Here the file is a short text. Use `readText("drinks.csv")` from `blasto:fs` to read a real one.
+
+| Function | Result |
+| --- | --- |
+| `parse(csvText)` | A JSON list of rows, for `string[][]`. |
+| `parseRecords(csvText)` | A JSON list of objects with the names from the first row. |
+| `stringify(jsonText)` | CSV text from a list of rows. |
+| `stringifyRecords(jsonText)` | CSV text from a list of objects, with their names in the first row. |
+
+- **Every cell is text**, so `007` keeps its zeros. Convert a number with `u32(drink.price) ?? 0`.
+- A cell with a comma, a quote or a line break goes in quotes. A quote inside it is written twice. `stringify` does this for you.
+- Blank lines are skipped. Each row needs as many cells as the first one in `parseRecords`.
+- Objects for `stringifyRecords` need the same field names. A cell can be text, a number, a boolean or `null`, which becomes an empty cell. A list or an object in a cell is an error.
+- A spreadsheet can run a cell that starts with `=`, `+`, `-` or `@` as a formula. Check text from strangers before you save it for one.
+
+## Settings in YAML
+
+Many tools keep their settings in a YAML file, where spaces at the start of a line show what belongs together.
+
+```blasto
+import { parse, stringify } from "blasto:yaml";
+
+interface Hours { opens: u32; closes: u32; }
+interface Shop { name: string; hours: Hours; menu: string[]; }
+
+function main(): void {
+    const shop: Shop = JSON.parse(parse("name: Corner cafe\nhours:\n  opens: 7\n  closes: 19\nmenu: [Tea, Cake]"));
+    console.log(shop.name, " opens at ", shop.hours.opens);
+    console.log(stringify(JSON.stringify(shop)));
+}
+```
+
+```output
+Corner cafe opens at 7
+name: Corner cafe
+hours:
+  opens: 7
+  closes: 19
+menu:
+  - Tea
+  - Cake
+```
+
+| Function | Result |
+| --- | --- |
+| `parse(yamlText)` | JSON text. An empty file gives `null`. |
+| `stringify(jsonText)` | YAML text. Text that looks like something else gets quotes, such as `"007"` or `"yes"`. |
+
+- Lists, objects, quoted text, `|` and `>` blocks and comments work. Comments are not kept.
+- The rules are those of YAML 1.2, so `yes`, `no` and `on` are text. `007` is the number 7. Put quotes around a code like that.
+- Anchors, aliases, tags, `?` names, directives and files with several documents are errors. So is a name used twice.
+
+## Settings in TOML
+
+A TOML file has one setting on each line. A name in square brackets starts a group.
+
+```blasto
+import { parse, stringify } from "blasto:toml";
+
+interface Hours { opens: u32; closes: u32; }
+interface Shop { name: string; hours: Hours; menu: string[]; }
+
+function main(): void {
+    const shop: Shop = JSON.parse(parse("name = 'Corner cafe'\nmenu = ['Tea', 'Cake']\n[hours]\nopens = 7\ncloses = 19"));
+    console.log(shop.name, " opens at ", shop.hours.opens);
+    console.log(stringify(JSON.stringify(shop)));
+}
+```
+
+```output
+Corner cafe opens at 7
+name = "Corner cafe"
+menu = ["Tea", "Cake"]
+
+[hours]
+opens = 7
+closes = 19
+```
+
+| Function | Result |
+| --- | --- |
+| `parse(tomlText)` | JSON text with one object. |
+| `stringify(jsonText)` | TOML text from one object. Simple settings come before groups. |
+
+- All of TOML 1.0 works except `inf` and `nan`, which JSON cannot hold. A date becomes text.
+- TOML has no `null`. `stringify` leaves out a field that is `null`, and a `null` in a list is an error.
+
+In all three modules, the text and the result can each be up to 1 MiB and 64 levels deep. A reason names the line, as in `line 2: this name already has a value`. It never repeats your text. No text ends with a line break, so add one if a file needs it.
+
 ## Use them in a Cloudflare Worker
 
-`blasto:fs`, `blasto:process` and `blasto:sync` do not work there. For the others, build the same file with `--emit=worker`. One visit can make up to 20 calls to standard modules. Every core call counts except `encode` and `decode`. See [how a Worker makes calls](http.md#use-it-in-a-cloudflare-worker).
+`blasto:fs`, `blasto:process` and `blasto:sync` do not work there. For the others, build the same file with `--emit=worker`. One visit can make up to 20 calls to standard modules. Every core call counts except `encode`, `decode` and the calls in `blasto:csv`, `blasto:yaml` and `blasto:toml`. See [how a Worker makes calls](http.md#use-it-in-a-cloudflare-worker).
 
 ## Use names that look the same
 
-Three modules here have a `get`: `blasto:env`, `blasto:json` and `blasto:sync`. Others share `has` or `join`. `blasto:http` and `blasto:redis` have a `get` too. Import each one in its own file and give your helper a clear name.
+Three modules here have a `get`: `blasto:env`, `blasto:json` and `blasto:sync`. Others share `has`, `join`, `parse` or `stringify`. `blasto:http` and `blasto:redis` have a `get` too. Import each one in its own file and give your helper a clear name.
 
 ```text
 import { get } from "blasto:env";

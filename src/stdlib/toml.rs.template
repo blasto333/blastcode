@@ -1,0 +1,633 @@
+// Read and write TOML 1.0. JSON has no dates, so a date becomes text.
+const BLASTO_TOML_TWICE: &str = "this name already has a value";
+const BLASTO_TOML_QUOTE: &str = "the text has no closing quote";
+const BLASTO_TOML_KEY: &str = "write a name here, as in name = \"Tea\"";
+const BLASTO_TOML_CONTROL: &str = "write a control character as an escape, such as \\u0007";
+
+// How a table or list began. TOML lets a file add to some of them later.
+#[derive(Clone, Copy, PartialEq)]
+enum BlastoTomlKind {
+    // Made on the way to a deeper [header].
+    Implied,
+    Header,
+    Dotted,
+    // One [[name]] for each item.
+    Tables,
+}
+
+#[derive(Default)]
+struct BlastoTomlTables {
+    root: BlastoFields,
+    // A path holds names, plus a position after the name of a list.
+    kinds: std::collections::BTreeMap<Vec<String>, BlastoTomlKind>,
+}
+
+impl BlastoTomlTables {
+    fn table(&mut self, path: &[String]) -> Option<&mut BlastoFields> {
+        let mut table = &mut self.root;
+        let mut path = path.iter();
+        while let Some(name) = path.next() {
+            table = match table.get_mut(name)? {
+                BlastoValue::Object(fields) => fields,
+                BlastoValue::List(items) => {
+                    let index = path.next()?.parse::<usize>().ok()?;
+                    let BlastoValue::Object(fields) = items.get_mut(index)? else {
+                        return None;
+                    };
+                    fields
+                }
+                _ => return None,
+            };
+        }
+        Some(table)
+    }
+
+    // Move into `name`, which can be new. Fail if the file closed it before.
+    fn enter(
+        &mut self,
+        path: &mut Vec<String>,
+        name: String,
+        new: BlastoTomlKind,
+    ) -> Result<(), &'static str> {
+        let table = self.table(path).ok_or(BLASTO_TOML_TWICE)?;
+        let added = table.get(&name).is_none();
+        if added {
+            table.add(name.clone(), BlastoValue::Object(BlastoFields::default()));
+        }
+        path.push(name);
+        if added {
+            self.kinds.insert(path.clone(), new);
+            return Ok(());
+        }
+        let kind = self.kinds.get(path.as_slice()).copied();
+        match (kind, new) {
+            (Some(BlastoTomlKind::Tables), BlastoTomlKind::Implied) => {
+                path.push(self.last(path).to_string());
+                Ok(())
+            }
+            (Some(_), BlastoTomlKind::Implied) => Ok(()),
+            (Some(BlastoTomlKind::Dotted), BlastoTomlKind::Dotted) => Ok(()),
+            (Some(BlastoTomlKind::Implied), BlastoTomlKind::Header) => {
+                self.kinds.insert(path.clone(), new);
+                Ok(())
+            }
+            _ => Err(BLASTO_TOML_TWICE),
+        }
+    }
+
+    // The position of the last item in a list of tables.
+    fn last(&mut self, path: &[String]) -> usize {
+        let Some((name, outer)) = path.split_last() else {
+            return 0;
+        };
+        match self.table(outer).and_then(|table| table.get(name)) {
+            Some(BlastoValue::List(items)) => items.len().saturating_sub(1),
+            _ => 0,
+        }
+    }
+
+    fn header(&mut self, mut names: Vec<String>, list: bool) -> Result<Vec<String>, &'static str> {
+        let mut path = Vec::new();
+        let name = names.pop().ok_or(BLASTO_TOML_KEY)?;
+        for name in names {
+            self.enter(&mut path, name, BlastoTomlKind::Implied)?;
+        }
+        if !list {
+            self.enter(&mut path, name, BlastoTomlKind::Header)?;
+            return Ok(path);
+        }
+        let table = self.table(&path).ok_or(BLASTO_TOML_TWICE)?;
+        let added = table.add(name.clone(), BlastoValue::List(Vec::new()));
+        path.push(name.clone());
+        if added {
+            self.kinds.insert(path.clone(), BlastoTomlKind::Tables);
+        } else if self.kinds.get(&path) != Some(&BlastoTomlKind::Tables) {
+            return Err(BLASTO_TOML_TWICE);
+        }
+        let table = self.table(&path[..path.len() - 1]);
+        if let Some(BlastoValue::List(items)) = table.and_then(|table| table.get_mut(&name)) {
+            items.push(BlastoValue::Object(BlastoFields::default()));
+        }
+        path.push(self.last(&path).to_string());
+        Ok(path)
+    }
+
+    fn set(
+        &mut self,
+        path: &[String],
+        mut names: Vec<String>,
+        value: BlastoValue,
+    ) -> Result<(), &'static str> {
+        let mut path = path.to_vec();
+        let name = names.pop().ok_or(BLASTO_TOML_KEY)?;
+        for name in names {
+            self.enter(&mut path, name, BlastoTomlKind::Dotted)?;
+        }
+        let table = self.table(&path).ok_or(BLASTO_TOML_TWICE)?;
+        if table.add(name, value) {
+            Ok(())
+        } else {
+            Err(BLASTO_TOML_TWICE)
+        }
+    }
+}
+
+struct BlastoToml<'a> {
+    text: &'a str,
+    rest: &'a str,
+}
+
+impl BlastoToml<'_> {
+    fn take(&mut self, token: &str) -> bool {
+        let rest = self.rest.strip_prefix(token);
+        self.rest = rest.unwrap_or(self.rest);
+        rest.is_some()
+    }
+
+    fn space(&mut self) {
+        self.rest = self.rest.trim_start_matches([' ', '\t']);
+    }
+
+    fn comment(&mut self) -> Result<(), &'static str> {
+        self.space();
+        if self.rest.starts_with('#') {
+            let end = self.rest.find('\n').unwrap_or(self.rest.len());
+            let (comment, rest) = self.rest.split_at(end);
+            if comment.chars().any(|c| c.is_ascii_control() && c != '\t') {
+                return Err("a comment has a control character");
+            }
+            self.rest = rest;
+        }
+        Ok(())
+    }
+
+    // Move past spaces, comments and line breaks.
+    fn lines(&mut self) -> Result<(), &'static str> {
+        self.comment()?;
+        while self.take("\n") {
+            self.comment()?;
+        }
+        Ok(())
+    }
+
+    fn document(&mut self) -> Result<BlastoValue, &'static str> {
+        let mut tables = BlastoTomlTables::default();
+        let mut path = Vec::new();
+        loop {
+            self.lines()?;
+            if self.rest.is_empty() {
+                return Ok(BlastoValue::Object(tables.root));
+            }
+            if self.take("[") {
+                let list = self.take("[");
+                let names = self.names()?;
+                if !self.take(if list { "]]" } else { "]" }) {
+                    return Err("close the header, as in [shop] or [[items]]");
+                }
+                path = tables.header(names, list)?;
+            } else {
+                let names = self.names()?;
+                let value = self.assigned(path.len() + names.len())?;
+                tables.set(&path, names, value)?;
+            }
+            self.comment()?;
+            if !self.rest.is_empty() && !self.rest.starts_with('\n') {
+                return Err("start a new line after this value");
+            }
+        }
+    }
+
+    fn assigned(&mut self, depth: usize) -> Result<BlastoValue, &'static str> {
+        if !self.take("=") {
+            return Err("put = between the name and the value");
+        }
+        self.space();
+        self.value(depth)
+    }
+
+    // Read one name, or several with dots between them.
+    fn names(&mut self) -> Result<Vec<String>, &'static str> {
+        let mut names = Vec::new();
+        loop {
+            self.space();
+            names.push(if self.take("\"") {
+                self.basic(false)?
+            } else if self.take("'") {
+                self.literal(false)?
+            } else {
+                let bare = |c: char| c.is_ascii_alphanumeric() || matches!(c, '-' | '_');
+                let end = self.rest.find(|c| !bare(c)).unwrap_or(self.rest.len());
+                let (name, rest) = self.rest.split_at(end);
+                if name.is_empty() {
+                    return Err(BLASTO_TOML_KEY);
+                }
+                self.rest = rest;
+                name.to_owned()
+            });
+            if names.len() > BLASTO_VALUE_DEPTH {
+                return Err(BLASTO_VALUE_DEEP);
+            }
+            self.space();
+            if !self.take(".") {
+                return Ok(names);
+            }
+        }
+    }
+
+    fn value(&mut self, depth: usize) -> Result<BlastoValue, &'static str> {
+        if depth > BLASTO_VALUE_DEPTH {
+            return Err(BLASTO_VALUE_DEEP);
+        }
+        if self.take("\"\"\"") {
+            return self.basic(true).map(BlastoValue::Text);
+        }
+        if self.take("\"") {
+            return self.basic(false).map(BlastoValue::Text);
+        }
+        if self.take("'''") {
+            return self.literal(true).map(BlastoValue::Text);
+        }
+        if self.take("'") {
+            return self.literal(false).map(BlastoValue::Text);
+        }
+        if self.take("[") {
+            let mut items = Vec::new();
+            loop {
+                self.lines()?;
+                if self.take("]") {
+                    return Ok(BlastoValue::List(items));
+                }
+                items.push(self.value(depth + 1)?);
+                self.lines()?;
+                if !self.take(",") && !self.rest.starts_with(']') {
+                    return Err("put a comma or ] after this item");
+                }
+            }
+        }
+        if self.take("{") {
+            // Dotted names work the same way inside braces.
+            let mut tables = BlastoTomlTables::default();
+            self.space();
+            if self.take("}") {
+                return Ok(BlastoValue::Object(tables.root));
+            }
+            loop {
+                let names = self.names()?;
+                let value = self.assigned(depth + names.len())?;
+                tables.set(&[], names, value)?;
+                self.space();
+                if self.take("}") {
+                    return Ok(BlastoValue::Object(tables.root));
+                }
+                if !self.take(",") {
+                    return Err("put a comma or } after this value, on the same line");
+                }
+            }
+        }
+        self.word()
+    }
+
+    // A number, a date or a boolean.
+    fn word(&mut self) -> Result<BlastoValue, &'static str> {
+        let ends = |c: char| matches!(c, ',' | ']' | '}' | '#') || c.is_ascii_whitespace();
+        let find = |text: &str| text.find(ends).unwrap_or(text.len());
+        let mut end = find(self.rest);
+        // A space can stand between a date and a time.
+        if blasto_toml_date(&self.rest[..end]) {
+            if let Some(time) = self.rest[end..].strip_prefix(' ') {
+                if time.starts_with(|c: char| c.is_ascii_digit()) {
+                    end += 1 + find(time);
+                }
+            }
+        }
+        let (word, rest) = self.rest.split_at(end);
+        self.rest = rest;
+        match word {
+            "true" => return Ok(BlastoValue::Bool(true)),
+            "false" => return Ok(BlastoValue::Bool(false)),
+            "inf" | "+inf" | "-inf" | "nan" | "+nan" | "-nan" => {
+                return Err("JSON has no way to write inf or nan");
+            }
+            _ => {}
+        }
+        if blasto_toml_moment(word) {
+            return Ok(BlastoValue::Text(word.into()));
+        }
+        blasto_toml_number(word).map(BlastoValue::Number)
+    }
+
+    // Text in single quotes has no escapes.
+    fn literal(&mut self, long: bool) -> Result<String, &'static str> {
+        if long {
+            self.take("\n");
+        }
+        let mut out = String::new();
+        loop {
+            if self.closes('\'', long, &mut out)? {
+                return Ok(out);
+            }
+            self.character(long, &mut out)?;
+        }
+    }
+
+    // Read text after an opening double quote.
+    fn basic(&mut self, long: bool) -> Result<String, &'static str> {
+        if long {
+            self.take("\n");
+        }
+        let mut out = String::new();
+        loop {
+            if self.closes('"', long, &mut out)? {
+                return Ok(out);
+            }
+            if !self.take("\\") {
+                self.character(long, &mut out)?;
+                continue;
+            }
+            // A backslash at the end of a line joins it to the next text.
+            let after = self.rest.trim_start_matches([' ', '\t']);
+            if long && after.starts_with('\n') {
+                self.rest = after.trim_start_matches([' ', '\t', '\n']);
+                continue;
+            }
+            let mut chars = self.rest.chars();
+            let c = match chars.next().ok_or(BLASTO_TOML_QUOTE)? {
+                c @ ('"' | '\\') => Some(c),
+                'b' => Some('\u{8}'),
+                't' => Some('\t'),
+                'n' => Some('\n'),
+                'f' => Some('\u{c}'),
+                'r' => Some('\r'),
+                'u' => blasto_value_hex(&mut chars, 4).and_then(char::from_u32),
+                'U' => blasto_value_hex(&mut chars, 8).and_then(char::from_u32),
+                _ => None,
+            };
+            out.push(c.ok_or("unknown escape. Use \\n, \\t, \\\", \\\\ or \\u00e9")?);
+            self.rest = chars.as_str();
+        }
+    }
+
+    // Take the closing quotes. Long text can end in one or two of its own.
+    fn closes(&mut self, quote: char, long: bool, out: &mut String) -> Result<bool, &'static str> {
+        let count = self.rest.len() - self.rest.trim_start_matches(quote).len();
+        if !long {
+            self.rest = &self.rest[count.min(1)..];
+            return Ok(count > 0);
+        }
+        if count > 5 {
+            return Err("too many quotes in a row");
+        }
+        self.rest = &self.rest[count..];
+        let inside = if count < 3 { count } else { count - 3 };
+        out.extend(std::iter::repeat_n(quote, inside));
+        Ok(count >= 3)
+    }
+
+    fn character(&mut self, long: bool, out: &mut String) -> Result<(), &'static str> {
+        let mut chars = self.rest.chars();
+        let c = chars.next().ok_or(BLASTO_TOML_QUOTE)?;
+        if c == '\n' && !long {
+            return Err(BLASTO_TOML_QUOTE);
+        }
+        if c.is_ascii_control() && !matches!(c, '\t' | '\n') {
+            return Err(BLASTO_TOML_CONTROL);
+        }
+        out.push(c);
+        self.rest = chars.as_str();
+        Ok(())
+    }
+}
+
+fn blasto_toml_number(word: &str) -> Result<String, &'static str> {
+    const NUMBER: &str = "expected a value. Put text in quotes";
+    const LARGE: &str = "a whole number must fit in 64 bits";
+    // An underscore goes between two digits, as in 1_000.
+    let bytes = word.as_bytes();
+    let hex = word.starts_with("0x");
+    let digit = |i: usize| {
+        let byte = bytes.get(i);
+        byte.is_some_and(|b| b.is_ascii_digit() || (hex && b.is_ascii_hexdigit()))
+    };
+    let valid = |i: usize| bytes[i] != b'_' || (i > 0 && digit(i - 1) && digit(i + 1));
+    if !(0..bytes.len()).all(valid) {
+        return Err(NUMBER);
+    }
+    let plain = word.replace('_', "");
+    for (prefix, radix) in [("0x", 16), ("0o", 8), ("0b", 2)] {
+        if let Some(digits) = plain.strip_prefix(prefix) {
+            let known = |c: char| c.is_digit(radix);
+            if digits.is_empty() || word[2..].starts_with('_') || !digits.chars().all(known) {
+                return Err(NUMBER);
+            }
+            let number = i64::from_str_radix(digits, radix).map_err(|_| LARGE)?;
+            return Ok(number.to_string());
+        }
+    }
+    let number = match plain.strip_prefix('+') {
+        Some(number) if !number.starts_with('-') => number,
+        _ => &plain,
+    };
+    if !blasto_value_number(number) {
+        return Err(NUMBER);
+    }
+    if !number.contains(['.', 'e', 'E']) && number.parse::<i64>().is_err() {
+        return Err(LARGE);
+    }
+    Ok(number.into())
+}
+
+// Match text such as 07:32 against 00:00, then read each group of digits.
+fn blasto_toml_shape(text: &str, shape: &str) -> Option<Vec<u32>> {
+    let same = |(a, b): (u8, u8)| {
+        if b == b'0' {
+            a.is_ascii_digit()
+        } else {
+            a == b
+        }
+    };
+    if text.len() != shape.len() || !text.bytes().zip(shape.bytes()).all(same) {
+        return None;
+    }
+    let parts = text.split(['-', ':']);
+    parts.map(|part| part.parse().ok()).collect()
+}
+
+fn blasto_toml_date(text: &str) -> bool {
+    let Some(parts) = blasto_toml_shape(text, "0000-00-00") else {
+        return false;
+    };
+    let (year, month, day) = (parts[0], parts[1], parts[2]);
+    let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+    let days = match month {
+        2 if leap => 29,
+        2 => 28,
+        4 | 6 | 9 | 11 => 30,
+        1..=12 => 31,
+        _ => 0,
+    };
+    (1..=days).contains(&day)
+}
+
+fn blasto_toml_time(text: &str) -> bool {
+    let (clock, part) = match text.split_once('.') {
+        Some((clock, part)) => (clock, blasto_value_digits(part)),
+        None => (text, true),
+    };
+    let clock = blasto_toml_shape(clock, "00:00:00");
+    part && clock.is_some_and(|c| c[0] < 24 && c[1] < 60 && c[2] <= 60)
+}
+
+// A date, a time, or both with an optional offset.
+fn blasto_toml_moment(text: &str) -> bool {
+    if !text.is_ascii() || text.len() <= 10 {
+        return blasto_toml_date(text) || blasto_toml_time(text);
+    }
+    let (date, time) = text.split_at(10);
+    let Some(time) = time.strip_prefix(['T', 't', ' ']) else {
+        return blasto_toml_time(text);
+    };
+    let zone = time.find(['Z', 'z', '+', '-']).unwrap_or(time.len());
+    let (time, zone) = time.split_at(zone);
+    let offset = || {
+        let zone = blasto_toml_shape(&zone[1..], "00:00");
+        zone.is_some_and(|z| z[0] < 24 && z[1] < 60)
+    };
+    let zone = matches!(zone, "" | "Z" | "z") || offset();
+    blasto_toml_date(date) && blasto_toml_time(time) && zone
+}
+
+fn blasto_toml_parse(text: String) -> Result<String, String> {
+    blasto_value_size(&text)?;
+    let text = text.strip_prefix('\u{feff}').unwrap_or(&text);
+    let text = text.replace("\r\n", "\n");
+    let mut toml = BlastoToml {
+        text: &text,
+        rest: &text,
+    };
+    match toml.document() {
+        Ok(value) => blasto_value_json(&value),
+        Err(reason) => {
+            let read = toml.text.len() - toml.rest.len();
+            let line = text[..read].matches('\n').count() + 1;
+            Err(blasto_value_at(line, reason))
+        }
+    }
+}
+
+fn blasto_toml_name(name: &str, out: &mut String) {
+    let bare = |b: u8| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_');
+    if !name.is_empty() && name.bytes().all(bare) {
+        out.push_str(name);
+    } else {
+        blasto_value_quote(name, out);
+    }
+}
+
+fn blasto_toml_inline(value: &BlastoValue, out: &mut String) -> Result<(), String> {
+    match value {
+        BlastoValue::Null => {
+            return Err("TOML has no null, so a list cannot hold one".into());
+        }
+        BlastoValue::Number(number) => {
+            let whole = !number.contains(['.', 'e', 'E']);
+            if whole && number.parse::<i64>().is_err() {
+                return Err("a whole number is too large for TOML".into());
+            }
+            out.push_str(number);
+        }
+        BlastoValue::List(items) => {
+            out.push('[');
+            for (index, item) in items.iter().enumerate() {
+                if index > 0 {
+                    out.push_str(", ");
+                }
+                blasto_toml_inline(item, out)?;
+            }
+            out.push(']');
+        }
+        BlastoValue::Object(fields) => {
+            let mut start = "{ ";
+            for (name, value) in &fields.list {
+                if !matches!(value, BlastoValue::Null) {
+                    out.push_str(start);
+                    blasto_toml_name(name, out);
+                    out.push_str(" = ");
+                    blasto_toml_inline(value, out)?;
+                    start = ", ";
+                }
+            }
+            out.push_str(if start == "{ " { "{}" } else { " }" });
+        }
+        value => blasto_value_write(value, out),
+    }
+    Ok(())
+}
+
+// Lists of objects get one [[name]] block for each item.
+fn blasto_toml_blocks(value: &BlastoValue) -> Option<&[BlastoValue]> {
+    match value {
+        BlastoValue::List(items) if !items.is_empty() => {
+            let object = |item: &BlastoValue| matches!(item, BlastoValue::Object(_));
+            items.iter().all(object).then_some(items)
+        }
+        _ => None,
+    }
+}
+
+fn blasto_toml_table(fields: &BlastoFields, path: &str, out: &mut String) -> Result<(), String> {
+    // Values after a header belong to that header, so simple ones go first.
+    let block = |value: &BlastoValue| {
+        matches!(value, BlastoValue::Object(_)) || blasto_toml_blocks(value).is_some()
+    };
+    for (name, value) in &fields.list {
+        if block(value) || matches!(value, BlastoValue::Null) {
+            continue;
+        }
+        if !out.is_empty() {
+            out.push('\n');
+        }
+        blasto_toml_name(name, out);
+        out.push_str(" = ");
+        blasto_toml_inline(value, out)?;
+    }
+    for (name, value) in fields.list.iter().filter(|(_, value)| block(value)) {
+        let mut path = path.to_owned();
+        if !path.is_empty() {
+            path.push('.');
+        }
+        blasto_toml_name(name, &mut path);
+        let gap = |out: &mut String| {
+            if !out.is_empty() {
+                out.push_str("\n\n");
+            }
+        };
+        if let BlastoValue::Object(fields) = value {
+            // Skip a header that would only lead to other headers.
+            if fields.list.is_empty() || !fields.list.iter().all(|(_, value)| block(value)) {
+                gap(out);
+                out.push_str(&format!("[{path}]"));
+            }
+            blasto_toml_table(fields, &path, out)?;
+        }
+        for item in blasto_toml_blocks(value).unwrap_or_default() {
+            if let BlastoValue::Object(fields) = item {
+                gap(out);
+                out.push_str(&format!("[[{path}]]"));
+                blasto_toml_table(fields, &path, out)?;
+            }
+        }
+        if out.len() > BLASTO_VALUE_LIMIT {
+            return Err("the result exceeds 1 MiB".into());
+        }
+    }
+    Ok(())
+}
+
+fn blasto_toml_stringify(json_text: String) -> Result<String, String> {
+    let BlastoValue::Object(fields) = blasto_value_read(&json_text)? else {
+        return Err("give an object, as in {\"name\": \"Tea\"}".into());
+    };
+    let mut out = String::new();
+    blasto_toml_table(&fields, "", &mut out)?;
+    blasto_value_result(out)
+}

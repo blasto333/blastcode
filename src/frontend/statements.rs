@@ -2,7 +2,6 @@
 //! expression is eligible for expression-level repairs.
 use super::collections::is_collection_method;
 use super::guards::Condition;
-use super::types::is_collection;
 use super::*;
 use std::collections::HashSet;
 
@@ -173,11 +172,22 @@ impl<'a> Parser<'a> {
             }
             let offset = self.offset();
             let call_start = self.helper_refs.len();
+            if let Some((name, method)) = callee.split_once('.') {
+                if crate::builtins::is_recent(method)
+                    && self.bindings.contains(&name)
+                    && self.signatures.is_some()
+                    && !self.helper_exists(callee)
+                {
+                    return self.error(format!(
+                        "`.{method}()` gives a new value and does not change `{name}`. Save the result, as in `const result = {name}.{method}(...);`"
+                    ));
+                }
+            }
             // A discarded list read still needs a missing-item diagnostic.
             // Let the same parser distinguish it from a dotted void helper.
-            let read = callee
-                .rsplit_once('.')
-                .is_some_and(|(_, method)| method == "at" || is_collection_method(method));
+            let read = callee.rsplit_once('.').is_some_and(|(_, method)| {
+                method == "at" || is_collection_method(method) || crate::builtins::is_recent(method)
+            });
             let call = if read {
                 self.atom(0, None)?
             } else {
@@ -232,17 +242,15 @@ impl<'a> Parser<'a> {
             self.rest = start;
             return self.error(format!("duplicate declaration of `{name}` in this block"));
         }
-        let ty = if self.take(":") {
-            Some(self.ty(Place::Value)?)
+        let (ty, array) = if self.take(":") {
+            let ty = self.ty(Place::Value)?;
+            let (ty, array) = self.array_of(ty)?;
+            (Some(ty), array)
         } else {
-            None
+            (None, false)
         };
-        let array = ty.is_some() && self.take("[");
         if array {
-            if ty.as_deref().is_some_and(is_collection) {
-                return self.error("an array cannot hold a Map or a Set");
-            }
-            self.expect("]")?;
+            self.list_names.insert(name);
         }
         let ty = ty.as_deref();
         self.expect("=")?;
@@ -266,7 +274,12 @@ impl<'a> Parser<'a> {
             } else if self.take("{") {
                 self.object_literal(0, ty)?
             } else {
-                self.initializer(0)?
+                let start = self.offset();
+                let value = self.initializer(0)?;
+                if self.is_list_value(start) {
+                    self.list_names.insert(name);
+                }
+                value
             };
             if owns {
                 // Const fixes the binding. Its contents can still change.
@@ -322,12 +335,29 @@ impl<'a> Parser<'a> {
             let marker = self.operator_marker(bracket).unwrap_or_default();
             let index = self.expression(0)?;
             self.expect("]")?;
+            if self.rest.starts_with(['[', '.']) {
+                return self.error(format!(
+                    "a value inside `{name}` is a copy. Change it in a local value and put it back, as in `{name}[i] = row;`"
+                ));
+            }
             self.expect("=")?;
-            let value = self.expression(0)?;
+            let value = self.item(0, None)?;
             return Ok(format!("v_{name}.{marker}blasto_set({index}, {value});"));
         }
         if self.is_field_assignment() {
             return self.error("interface fields are read-only");
+        }
+        let mut field = self.look_ahead();
+        if field.take(".") && self.bindings.contains(&name) {
+            if let Some(field) = field
+                .ident()
+                .ok()
+                .filter(|_| field.rest.starts_with(['.', '[']))
+            {
+                return self.error(format!(
+                    "interface fields are read-only. Change a copy, as in `let {field} = {name}.{field};`"
+                ));
+            }
         }
         let op = prefix.or_else(|| {
             operator = self.offset();

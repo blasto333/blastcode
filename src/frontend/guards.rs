@@ -1,5 +1,5 @@
 //! Branch-local bindings for a checked operation.
-use super::{expressions::Guard, rust_type, Parsed, Parser, Place};
+use super::{expressions::Guard, rust_type, types::is_collection, Parsed, Parser, Place};
 
 // Match the result of a JSON read or a library call once. The value and the
 // failure reason live in separate arms. Other checks carry no failure value.
@@ -35,10 +35,11 @@ impl Parser<'_> {
         let name = self.name()?;
         let mut array = false;
         let (read, reason) = if self.take(":") {
-            let item = self.ty(Place::Value)?;
-            if self.take("[") {
-                array = true;
-                self.expect("]")?;
+            let ty = self.ty(Place::Value)?;
+            let (item, list) = self.array_of(ty)?;
+            // The binding owns a list, a map or a set, so it can change it.
+            array = list || is_collection(&item);
+            if list {
                 self.expect("=")?;
                 self.guarded_list(&item, depth)?
             } else {
