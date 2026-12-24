@@ -1,5 +1,5 @@
 fn blasto_tiktok_transport(request: BlastoTiktokRequest) -> Result<String, String> {
-    blasto_std_host(&blasto_tiktok_message(&request)).map_err(|reason| blasto_tiktok_reply(reason))
+    blasto_std_host(&blasto_tiktok_message(&request)).map_err(blasto_tiktok_reply)
 }
 
 fn blasto_tiktok_reply(reason: String) -> String {

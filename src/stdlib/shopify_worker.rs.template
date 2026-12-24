@@ -1,5 +1,5 @@
 fn blasto_shopify_transport(request: BlastoShopifyRequest) -> Result<String, String> {
-    blasto_std_host(&blasto_shopify_message(&request)).map_err(|reason| blasto_shopify_reply(reason))
+    blasto_std_host(&blasto_shopify_message(&request)).map_err(blasto_shopify_reply)
 }
 
 fn blasto_shopify_reply(reason: String) -> String {

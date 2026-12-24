@@ -1,5 +1,5 @@
 fn blasto_gsheets_transport(request: BlastoGsheetsRequest) -> Result<String, String> {
-    blasto_std_host(&blasto_gsheets_message(&request)).map_err(|reason| blasto_gsheets_reply(reason))
+    blasto_std_host(&blasto_gsheets_message(&request)).map_err(blasto_gsheets_reply)
 }
 
 fn blasto_gsheets_reply(reason: String) -> String {

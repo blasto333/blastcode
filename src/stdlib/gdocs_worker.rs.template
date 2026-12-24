@@ -1,5 +1,5 @@
 fn blasto_gdocs_transport(request: BlastoGdocsRequest) -> Result<String, String> {
-    blasto_std_host(&blasto_gdocs_message(&request)).map_err(|reason| blasto_gdocs_reply(reason))
+    blasto_std_host(&blasto_gdocs_message(&request)).map_err(blasto_gdocs_reply)
 }
 
 fn blasto_gdocs_reply(reason: String) -> String {

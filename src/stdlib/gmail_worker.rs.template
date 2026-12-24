@@ -1,5 +1,5 @@
 fn blasto_gmail_transport(request: BlastoGmailRequest) -> Result<String, String> {
-    blasto_std_host(&blasto_gmail_message(&request)).map_err(|reason| blasto_gmail_reply(reason))
+    blasto_std_host(&blasto_gmail_message(&request)).map_err(blasto_gmail_reply)
 }
 
 fn blasto_gmail_reply(reason: String) -> String {

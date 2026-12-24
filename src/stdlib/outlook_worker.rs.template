@@ -1,5 +1,5 @@
 fn blasto_outlook_transport(request: BlastoOutlookRequest) -> Result<String, String> {
-    blasto_std_host(&blasto_outlook_message(&request)).map_err(|reason| blasto_outlook_reply(reason))
+    blasto_std_host(&blasto_outlook_message(&request)).map_err(blasto_outlook_reply)
 }
 
 fn blasto_outlook_reply(reason: String) -> String {

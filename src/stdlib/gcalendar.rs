@@ -73,7 +73,7 @@ mod runtime {
     #[test]
     fn a_checked_call_keeps_secrets_out_of_the_request() {
         let result = blasto_gcalendar_list_events("tea".into(), Default::default());
-        assert!(result.is_ok(), "{:?}", result);
+        assert!(result.is_ok(), "{result:?}");
         let data = message(result);
         assert_eq!(data["module"], "gcalendar");
         assert_eq!(data["token"], "GOOGLE_CALENDAR_ACCESS_TOKEN");
@@ -84,6 +84,9 @@ mod runtime {
     fn bad_ids_and_text_are_rejected() {
         let result = blasto_gcalendar_get_event("a/b".into(), Default::default());
         let reason = result.unwrap_err();
-        assert!(reason.contains("ID") || reason.contains("name") || reason.contains("use "), "{reason}");
+        assert!(
+            reason.contains("ID") || reason.contains("name") || reason.contains("use "),
+            "{reason}"
+        );
     }
 }

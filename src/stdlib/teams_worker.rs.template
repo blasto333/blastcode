@@ -1,5 +1,5 @@
 fn blasto_teams_transport(request: BlastoTeamsRequest) -> Result<String, String> {
-    blasto_std_host(&blasto_teams_message(&request)).map_err(|reason| blasto_teams_reply(reason))
+    blasto_std_host(&blasto_teams_message(&request)).map_err(blasto_teams_reply)
 }
 
 fn blasto_teams_reply(reason: String) -> String {

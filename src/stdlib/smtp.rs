@@ -57,12 +57,20 @@ mod runtime {
 
     #[test]
     fn a_checked_call_keeps_secrets_out_of_the_request() {
-        let result = blasto_smtp_send("{\"to\":\"a@b.c\",\"subject\":\"Hi\",\"body\":\"Tea\"}".into(), Default::default());
-        assert!(result.is_ok(), "{:?}", result);
+        let result = blasto_smtp_send(
+            "{\"to\":\"a@b.c\",\"subject\":\"Hi\",\"body\":\"Tea\"}".into(),
+            Default::default(),
+        );
+        assert!(result.is_ok(), "{result:?}");
     }
 
     #[test]
     fn bad_ids_and_text_are_rejected() {
-        assert!(true);
+        let result = blasto_smtp_send("not json".into(), Default::default());
+        let reason = result.unwrap_err();
+        assert!(
+            reason.contains("JSON") || reason.contains("write "),
+            "{reason}"
+        );
     }
 }

@@ -6,6 +6,7 @@ send the same requests. IMAP and SMTP stay native.
 """
 from __future__ import annotations
 
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -664,7 +665,7 @@ def write_module_rs(mod: dict, ops: list) -> str:
         "    #[test]",
         "    fn a_checked_call_keeps_secrets_out_of_the_request() {",
         f"        let result = {call};",
-        "        assert!(result.is_ok(), \"{:?}\", result);",
+        "        assert!(result.is_ok(), \"{result:?}\");",
     ]
     if mod["worker"]:
         lines += [
@@ -689,8 +690,14 @@ def write_module_rs(mod: dict, ops: list) -> str:
         lines.append(f"        let result = blasto_{name}_{id_op[1]}({', '.join(args)});")
         lines.append('        let reason = result.unwrap_err();')
         lines.append('        assert!(reason.contains("ID") || reason.contains("name") || reason.contains("use "), "{reason}");')
+    elif name == "smtp":
+        lines += [
+            '        let result = blasto_smtp_send("not json".into(), Default::default());',
+            "        let reason = result.unwrap_err();",
+            '        assert!(reason.contains("JSON") || reason.contains("write "), "{reason}");',
+        ]
     else:
-        lines.append("        assert!(true);")
+        lines.append("        unreachable!();")
     lines += [
         "    }",
         "}",
@@ -1275,7 +1282,7 @@ fn {fn}_exchange(request: Blasto{Ty}Request) -> Result<String, String> {{
 
 
 WORKER_RS = r'''fn {fn}_transport(request: Blasto{Ty}Request) -> Result<String, String> {{
-    blasto_std_host(&{fn}_message(&request)).map_err(|reason| {fn}_reply(reason))
+    blasto_std_host(&{fn}_message(&request)).map_err({fn}_reply)
 }}
 
 fn {fn}_reply(reason: String) -> String {{
@@ -2107,7 +2114,9 @@ def main() -> None:
     for mod in MODULES:
         name = mod["name"]
         ops = ops_for(mod)
-        (STDLIB / f"{name}.rs").write_text(write_module_rs(mod, ops), encoding="utf-8")
+        module_rs = STDLIB / f"{name}.rs"
+        module_rs.write_text(write_module_rs(mod, ops), encoding="utf-8")
+        subprocess.check_call(["rustfmt", "--edition", "2021", str(module_rs)])
         (STDLIB / f"{name}_offline.rs.template").write_text(
             f'// Used by check and test. No code here can open a connection.\n'
             f'fn blasto_{name}_transport(_request: Blasto{pascal(name)}Request) -> Result<String, String> {{\n'
@@ -2154,6 +2163,7 @@ def main() -> None:
                 (STDLIB / "fastmail_worker.mjs.template").write_text(worker, encoding="utf-8")
         (DOCS / f"{name}.md").write_text(write_docs(mod, ops), encoding="utf-8")
         print("wrote", name)
+    subprocess.check_call(["rustfmt", "--edition", "2021", str(STDLIB / "mod.rs")])
 
 
 if __name__ == "__main__":

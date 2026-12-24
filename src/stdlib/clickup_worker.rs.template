@@ -1,5 +1,5 @@
 fn blasto_clickup_transport(request: BlastoClickupRequest) -> Result<String, String> {
-    blasto_std_host(&blasto_clickup_message(&request)).map_err(|reason| blasto_clickup_reply(reason))
+    blasto_std_host(&blasto_clickup_message(&request)).map_err(blasto_clickup_reply)
 }
 
 fn blasto_clickup_reply(reason: String) -> String {

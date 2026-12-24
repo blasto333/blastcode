@@ -1,5 +1,5 @@
 fn blasto_youtube_transport(request: BlastoYoutubeRequest) -> Result<String, String> {
-    blasto_std_host(&blasto_youtube_message(&request)).map_err(|reason| blasto_youtube_reply(reason))
+    blasto_std_host(&blasto_youtube_message(&request)).map_err(blasto_youtube_reply)
 }
 
 fn blasto_youtube_reply(reason: String) -> String {

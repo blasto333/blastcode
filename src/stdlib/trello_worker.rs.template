@@ -1,5 +1,5 @@
 fn blasto_trello_transport(request: BlastoTrelloRequest) -> Result<String, String> {
-    blasto_std_host(&blasto_trello_message(&request)).map_err(|reason| blasto_trello_reply(reason))
+    blasto_std_host(&blasto_trello_message(&request)).map_err(blasto_trello_reply)
 }
 
 fn blasto_trello_reply(reason: String) -> String {

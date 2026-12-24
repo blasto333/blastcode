@@ -64,7 +64,10 @@ fn blasto(dir: &Path, args: &[&str]) -> std::process::Output {
 
 fn rust_program(dir: &Path, source: &str) -> PathBuf {
     fs::write(dir.join("main.blasto"), source).unwrap();
-    let built = blasto(dir, &["build", "main.blasto", "--emit=rust", "-o", "main.rs"]);
+    let built = blasto(
+        dir,
+        &["build", "main.blasto", "--emit=rust", "-o", "main.rs"],
+    );
     assert!(
         built.status.success(),
         "{}",
@@ -160,9 +163,11 @@ fn serve_http(stream: TcpStream, log: &Mutex<Vec<(String, String, String)>>) -> 
         .unwrap_or(0);
     let mut body = vec![0; size];
     reader.read_exact(&mut body).ok()?;
-    log.lock()
-        .unwrap()
-        .push((method, path.clone(), String::from_utf8_lossy(&body).into_owned()));
+    log.lock().unwrap().push((
+        method,
+        path.clone(),
+        String::from_utf8_lossy(&body).into_owned(),
+    ));
     let reply: &[u8] = if path.contains("/jmap/session") {
         br#"{"ok":true,"apiUrl":"/jmap/","primaryAccounts":{"urn:ietf:params:jmap:mail":"u1"}}"#
     } else if body.windows(11).any(|part| part == b"Mailbox/get") {
@@ -550,10 +555,7 @@ fn workers_reject_imap_and_accept_gmail() {
         &dir,
         &["build", "main.blasto", "--emit=worker", "-o", "imap-worker"],
     );
-    assert!(
-        !built.status.success(),
-        "IMAP should not build for Workers"
-    );
+    assert!(!built.status.success(), "IMAP should not build for Workers");
 
     fs::write(
         dir.join("gmail.blasto"),

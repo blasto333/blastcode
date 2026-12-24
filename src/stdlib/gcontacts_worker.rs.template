@@ -1,5 +1,5 @@
 fn blasto_gcontacts_transport(request: BlastoGcontactsRequest) -> Result<String, String> {
-    blasto_std_host(&blasto_gcontacts_message(&request)).map_err(|reason| blasto_gcontacts_reply(reason))
+    blasto_std_host(&blasto_gcontacts_message(&request)).map_err(blasto_gcontacts_reply)
 }
 
 fn blasto_gcontacts_reply(reason: String) -> String {

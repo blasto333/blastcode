@@ -1,5 +1,5 @@
 fn blasto_fastmail_transport(request: BlastoFastmailRequest) -> Result<String, String> {
-    blasto_std_host(&blasto_fastmail_message(&request)).map_err(|reason| blasto_fastmail_reply(reason))
+    blasto_std_host(&blasto_fastmail_message(&request)).map_err(blasto_fastmail_reply)
 }
 
 fn blasto_fastmail_reply(reason: String) -> String {

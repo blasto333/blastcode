@@ -1,5 +1,5 @@
 fn blasto_calendly_transport(request: BlastoCalendlyRequest) -> Result<String, String> {
-    blasto_std_host(&blasto_calendly_message(&request)).map_err(|reason| blasto_calendly_reply(reason))
+    blasto_std_host(&blasto_calendly_message(&request)).map_err(blasto_calendly_reply)
 }
 
 fn blasto_calendly_reply(reason: String) -> String {

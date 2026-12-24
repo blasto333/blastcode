@@ -1,5 +1,5 @@
 fn blasto_paypal_transport(request: BlastoPaypalRequest) -> Result<String, String> {
-    blasto_std_host(&blasto_paypal_message(&request)).map_err(|reason| blasto_paypal_reply(reason))
+    blasto_std_host(&blasto_paypal_message(&request)).map_err(blasto_paypal_reply)
 }
 
 fn blasto_paypal_reply(reason: String) -> String {

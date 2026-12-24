@@ -17,12 +17,21 @@ pub(super) static MODULE: Module = Module {
         Function {
             name: "createRecord",
             rust: "blasto_airtable_create_record",
-            inputs: &[Input::Text("base"), Input::Text("table"), Input::Text("json")],
+            inputs: &[
+                Input::Text("base"),
+                Input::Text("table"),
+                Input::Text("json"),
+            ],
         },
         Function {
             name: "updateRecord",
             rust: "blasto_airtable_update_record",
-            inputs: &[Input::Text("base"), Input::Text("table"), Input::Text("id"), Input::Text("json")],
+            inputs: &[
+                Input::Text("base"),
+                Input::Text("table"),
+                Input::Text("id"),
+                Input::Text("json"),
+            ],
         },
         Function {
             name: "deleteRecord",
@@ -72,8 +81,9 @@ mod runtime {
 
     #[test]
     fn a_checked_call_keeps_secrets_out_of_the_request() {
-        let result = blasto_airtable_list_records("abc123".into(), "today".into(), Default::default());
-        assert!(result.is_ok(), "{:?}", result);
+        let result =
+            blasto_airtable_list_records("abc123".into(), "today".into(), Default::default());
+        assert!(result.is_ok(), "{result:?}");
         let data = message(result);
         assert_eq!(data["module"], "airtable");
         assert_eq!(data["token"], "AIRTABLE_ACCESS_TOKEN");
@@ -84,6 +94,9 @@ mod runtime {
     fn bad_ids_and_text_are_rejected() {
         let result = blasto_airtable_list_records("a/b".into(), "x".into(), Default::default());
         let reason = result.unwrap_err();
-        assert!(reason.contains("ID") || reason.contains("name") || reason.contains("use "), "{reason}");
+        assert!(
+            reason.contains("ID") || reason.contains("name") || reason.contains("use "),
+            "{reason}"
+        );
     }
 }

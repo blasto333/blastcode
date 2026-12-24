@@ -1,5 +1,5 @@
 fn blasto_woocommerce_transport(request: BlastoWoocommerceRequest) -> Result<String, String> {
-    blasto_std_host(&blasto_woocommerce_message(&request)).map_err(|reason| blasto_woocommerce_reply(reason))
+    blasto_std_host(&blasto_woocommerce_message(&request)).map_err(blasto_woocommerce_reply)
 }
 
 fn blasto_woocommerce_reply(reason: String) -> String {

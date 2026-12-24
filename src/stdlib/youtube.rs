@@ -63,7 +63,7 @@ mod runtime {
     #[test]
     fn a_checked_call_keeps_secrets_out_of_the_request() {
         let result = blasto_youtube_search("tea".into(), Default::default());
-        assert!(result.is_ok(), "{:?}", result);
+        assert!(result.is_ok(), "{result:?}");
         let data = message(result);
         assert_eq!(data["module"], "youtube");
         assert_eq!(data["token"], "YOUTUBE_ACCESS_TOKEN");
@@ -74,6 +74,9 @@ mod runtime {
     fn bad_ids_and_text_are_rejected() {
         let result = blasto_youtube_get_video("a/b".into(), Default::default());
         let reason = result.unwrap_err();
-        assert!(reason.contains("ID") || reason.contains("name") || reason.contains("use "), "{reason}");
+        assert!(
+            reason.contains("ID") || reason.contains("name") || reason.contains("use "),
+            "{reason}"
+        );
     }
 }

@@ -1,5 +1,5 @@
 fn blasto_meta_transport(request: BlastoMetaRequest) -> Result<String, String> {
-    blasto_std_host(&blasto_meta_message(&request)).map_err(|reason| blasto_meta_reply(reason))
+    blasto_std_host(&blasto_meta_message(&request)).map_err(blasto_meta_reply)
 }
 
 fn blasto_meta_reply(reason: String) -> String {

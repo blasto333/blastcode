@@ -1,5 +1,5 @@
 fn blasto_onedrive_transport(request: BlastoOnedriveRequest) -> Result<String, String> {
-    blasto_std_host(&blasto_onedrive_message(&request)).map_err(|reason| blasto_onedrive_reply(reason))
+    blasto_std_host(&blasto_onedrive_message(&request)).map_err(blasto_onedrive_reply)
 }
 
 fn blasto_onedrive_reply(reason: String) -> String {

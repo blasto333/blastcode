@@ -1,5 +1,5 @@
 fn blasto_gslides_transport(request: BlastoGslidesRequest) -> Result<String, String> {
-    blasto_std_host(&blasto_gslides_message(&request)).map_err(|reason| blasto_gslides_reply(reason))
+    blasto_std_host(&blasto_gslides_message(&request)).map_err(blasto_gslides_reply)
 }
 
 fn blasto_gslides_reply(reason: String) -> String {

@@ -1,5 +1,5 @@
 fn blasto_airtable_transport(request: BlastoAirtableRequest) -> Result<String, String> {
-    blasto_std_host(&blasto_airtable_message(&request)).map_err(|reason| blasto_airtable_reply(reason))
+    blasto_std_host(&blasto_airtable_message(&request)).map_err(blasto_airtable_reply)
 }
 
 fn blasto_airtable_reply(reason: String) -> String {

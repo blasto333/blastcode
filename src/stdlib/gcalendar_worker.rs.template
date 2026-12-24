@@ -1,5 +1,5 @@
 fn blasto_gcalendar_transport(request: BlastoGcalendarRequest) -> Result<String, String> {
-    blasto_std_host(&blasto_gcalendar_message(&request)).map_err(|reason| blasto_gcalendar_reply(reason))
+    blasto_std_host(&blasto_gcalendar_message(&request)).map_err(blasto_gcalendar_reply)
 }
 
 fn blasto_gcalendar_reply(reason: String) -> String {

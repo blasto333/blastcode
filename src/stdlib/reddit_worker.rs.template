@@ -1,5 +1,5 @@
 fn blasto_reddit_transport(request: BlastoRedditRequest) -> Result<String, String> {
-    blasto_std_host(&blasto_reddit_message(&request)).map_err(|reason| blasto_reddit_reply(reason))
+    blasto_std_host(&blasto_reddit_message(&request)).map_err(blasto_reddit_reply)
 }
 
 fn blasto_reddit_reply(reason: String) -> String {

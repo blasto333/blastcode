@@ -1,5 +1,5 @@
 fn blasto_x_transport(request: BlastoXRequest) -> Result<String, String> {
-    blasto_std_host(&blasto_x_message(&request)).map_err(|reason| blasto_x_reply(reason))
+    blasto_std_host(&blasto_x_message(&request)).map_err(blasto_x_reply)
 }
 
 fn blasto_x_reply(reason: String) -> String {

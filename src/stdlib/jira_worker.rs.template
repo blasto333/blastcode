@@ -1,5 +1,5 @@
 fn blasto_jira_transport(request: BlastoJiraRequest) -> Result<String, String> {
-    blasto_std_host(&blasto_jira_message(&request)).map_err(|reason| blasto_jira_reply(reason))
+    blasto_std_host(&blasto_jira_message(&request)).map_err(blasto_jira_reply)
 }
 
 fn blasto_jira_reply(reason: String) -> String {
