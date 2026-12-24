@@ -52,7 +52,7 @@ impl dropbox_sdk::client_trait::HttpClient for BlastoDropboxClient {
     type Request = BlastoDropboxCall;
 
     fn new_request(&self, url: &str) -> Self::Request {
-        BlastoDropboxCall(self.http.post(url))
+        BlastoDropboxCall(self.http.post(blasto_dropbox_url(url)))
     }
 
     fn token(&self) -> Option<std::sync::Arc<String>> {
@@ -88,6 +88,40 @@ impl dropbox_sdk::client_trait::HttpClient for BlastoDropboxClient {
 
 impl dropbox_sdk::client_trait::UserAuthClient for BlastoDropboxClient {}
 
+fn blasto_dropbox_loopback(url: &str) -> bool {
+    let url = url.trim_end_matches('/');
+    let Some(rest) = url.strip_prefix("http://") else {
+        return false;
+    };
+    let host = rest.split('/').next().unwrap_or(rest);
+    if host.contains('@') || rest.contains('/') {
+        return false;
+    }
+    host == "127.0.0.1"
+        || host.starts_with("127.0.0.1:")
+        || host == "localhost"
+        || host.starts_with("localhost:")
+        || host == "[::1]"
+        || host.starts_with("[::1]:")
+}
+
+// Production keeps Dropbox's own addresses. A test server on this computer can
+// stand in for both the API host and the content host.
+fn blasto_dropbox_url(url: &str) -> String {
+    let Some(base) = std::env::var("DROPBOX_API_URL")
+        .ok()
+        .filter(|value| !value.is_empty())
+    else {
+        return url.to_owned();
+    };
+    if !blasto_dropbox_loopback(&base) {
+        return url.to_owned();
+    }
+    let base = base.trim_end_matches('/');
+    url.replace("https://api.dropboxapi.com", base)
+        .replace("https://content.dropboxapi.com", base)
+}
+
 fn blasto_dropbox_exchange(request: BlastoDropboxRequest) -> Result<String, String> {
     use dropbox_sdk::sync_routes::files;
     use dropbox_sdk::types::files as types;
@@ -100,6 +134,16 @@ fn blasto_dropbox_exchange(request: BlastoDropboxRequest) -> Result<String, Stri
         .ok_or_else(|| format!("missing environment variable {key}"))?;
     if !blasto_dropbox_token(&token) {
         return Err(format!("environment variable {key} is not a valid token"));
+    }
+    if let Some(base) = std::env::var("DROPBOX_API_URL")
+        .ok()
+        .filter(|value| !value.is_empty())
+    {
+        if !blasto_dropbox_loopback(&base) {
+            return Err(
+                "environment variable DROPBOX_API_URL must be a local http address".into(),
+            );
+        }
     }
     let client = BlastoDropboxClient {
         http: blasto_dropbox_http().ok_or("could not start the HTTP client")?,

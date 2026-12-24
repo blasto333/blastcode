@@ -61,6 +61,8 @@ If there is no such file, the reason is `no object has this name in this bucket`
 
 `blasto test` never opens a connection. Every call fails with `the network is off in tests`, so you can test your backup.
 
+To try a native program against a server on this computer, set `GOOGLE_CLOUD_API_URL` to a local address such as `http://127.0.0.1:8080`. `STORAGE_EMULATOR_HOST` can hold the same kind of address. A local call sends `Authorization: Bearer local-token`. Any other value is refused.
+
 ## Name your project
 
 A topic or a secret belongs to a project. Put the project ID in `GOOGLE_CLOUD_PROJECT` and use short names in the code.

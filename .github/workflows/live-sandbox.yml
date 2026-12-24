@@ -1,0 +1,89 @@
+name: Live sandbox
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  live-sandbox:
+    name: Read-only sandbox probes
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    env:
+      RUSTUP_TOOLCHAIN: 1.88.0
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Install compiler toolchain
+        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update
+      - name: Run live sandbox tests
+        env:
+          BLASTO_LIVE_POSTGRES_URL: ${{ secrets.BLASTO_LIVE_POSTGRES_URL }}
+          BLASTO_LIVE_REDIS_URL: ${{ secrets.BLASTO_LIVE_REDIS_URL }}
+          BLASTO_LIVE_R2_ACCOUNT_ID: ${{ secrets.BLASTO_LIVE_R2_ACCOUNT_ID }}
+          BLASTO_LIVE_R2_BUCKET: ${{ secrets.BLASTO_LIVE_R2_BUCKET }}
+          BLASTO_LIVE_R2_ACCESS_KEY_ID: ${{ secrets.BLASTO_LIVE_R2_ACCESS_KEY_ID }}
+          BLASTO_LIVE_R2_SECRET_ACCESS_KEY: ${{ secrets.BLASTO_LIVE_R2_SECRET_ACCESS_KEY }}
+          BLASTO_LIVE_STRIPE_KEY: ${{ secrets.BLASTO_LIVE_STRIPE_KEY }}
+          BLASTO_LIVE_STRIPE_CUSTOMER_ID: ${{ secrets.BLASTO_LIVE_STRIPE_CUSTOMER_ID }}
+          BLASTO_LIVE_GITHUB_TOKEN: ${{ secrets.BLASTO_LIVE_GITHUB_TOKEN }}
+          BLASTO_LIVE_CF_TOKEN: ${{ secrets.BLASTO_LIVE_CF_TOKEN }}
+          BLASTO_LIVE_AWS_ACCESS_KEY_ID: ${{ secrets.BLASTO_LIVE_AWS_ACCESS_KEY_ID }}
+          BLASTO_LIVE_AWS_SECRET_ACCESS_KEY: ${{ secrets.BLASTO_LIVE_AWS_SECRET_ACCESS_KEY }}
+          BLASTO_LIVE_AWS_REGION: ${{ secrets.BLASTO_LIVE_AWS_REGION }}
+          BLASTO_LIVE_AWS_BUCKET: ${{ secrets.BLASTO_LIVE_AWS_BUCKET }}
+          BLASTO_LIVE_AWS_KEY: ${{ secrets.BLASTO_LIVE_AWS_KEY }}
+          BLASTO_LIVE_S3_ACCESS_KEY_ID: ${{ secrets.BLASTO_LIVE_S3_ACCESS_KEY_ID }}
+          BLASTO_LIVE_S3_SECRET_ACCESS_KEY: ${{ secrets.BLASTO_LIVE_S3_SECRET_ACCESS_KEY }}
+          BLASTO_LIVE_S3_REGION: ${{ secrets.BLASTO_LIVE_S3_REGION }}
+          BLASTO_LIVE_S3_BUCKET: ${{ secrets.BLASTO_LIVE_S3_BUCKET }}
+          BLASTO_LIVE_S3_KEY: ${{ secrets.BLASTO_LIVE_S3_KEY }}
+          BLASTO_LIVE_SQS_ACCESS_KEY_ID: ${{ secrets.BLASTO_LIVE_SQS_ACCESS_KEY_ID }}
+          BLASTO_LIVE_SQS_SECRET_ACCESS_KEY: ${{ secrets.BLASTO_LIVE_SQS_SECRET_ACCESS_KEY }}
+          BLASTO_LIVE_SQS_REGION: ${{ secrets.BLASTO_LIVE_SQS_REGION }}
+          BLASTO_LIVE_SQS_QUEUE_URL: ${{ secrets.BLASTO_LIVE_SQS_QUEUE_URL }}
+          BLASTO_LIVE_OPENAI_KEY: ${{ secrets.BLASTO_LIVE_OPENAI_KEY }}
+          BLASTO_LIVE_ANTHROPIC_KEY: ${{ secrets.BLASTO_LIVE_ANTHROPIC_KEY }}
+          BLASTO_LIVE_XAI_KEY: ${{ secrets.BLASTO_LIVE_XAI_KEY }}
+          BLASTO_LIVE_SLACK_TOKEN: ${{ secrets.BLASTO_LIVE_SLACK_TOKEN }}
+          BLASTO_LIVE_DISCORD_TOKEN: ${{ secrets.BLASTO_LIVE_DISCORD_TOKEN }}
+          BLASTO_LIVE_TWILIO_SID: ${{ secrets.BLASTO_LIVE_TWILIO_SID }}
+          BLASTO_LIVE_TWILIO_TOKEN: ${{ secrets.BLASTO_LIVE_TWILIO_TOKEN }}
+          BLASTO_LIVE_SENDGRID_KEY: ${{ secrets.BLASTO_LIVE_SENDGRID_KEY }}
+          BLASTO_LIVE_GMAIL_TOKEN: ${{ secrets.BLASTO_LIVE_GMAIL_TOKEN }}
+          BLASTO_LIVE_GDRIVE_TOKEN: ${{ secrets.BLASTO_LIVE_GDRIVE_TOKEN }}
+          BLASTO_LIVE_GDOCS_TOKEN: ${{ secrets.BLASTO_LIVE_GDOCS_TOKEN }}
+          BLASTO_LIVE_GDOCS_ID: ${{ secrets.BLASTO_LIVE_GDOCS_ID }}
+          BLASTO_LIVE_GSHEETS_TOKEN: ${{ secrets.BLASTO_LIVE_GSHEETS_TOKEN }}
+          BLASTO_LIVE_GSHEETS_ID: ${{ secrets.BLASTO_LIVE_GSHEETS_ID }}
+          BLASTO_LIVE_GCALENDAR_TOKEN: ${{ secrets.BLASTO_LIVE_GCALENDAR_TOKEN }}
+          BLASTO_LIVE_GCONTACTS_TOKEN: ${{ secrets.BLASTO_LIVE_GCONTACTS_TOKEN }}
+          BLASTO_LIVE_DROPBOX_TOKEN: ${{ secrets.BLASTO_LIVE_DROPBOX_TOKEN }}
+          BLASTO_LIVE_OUTLOOK_TOKEN: ${{ secrets.BLASTO_LIVE_OUTLOOK_TOKEN }}
+          BLASTO_LIVE_ONEDRIVE_TOKEN: ${{ secrets.BLASTO_LIVE_ONEDRIVE_TOKEN }}
+          BLASTO_LIVE_TEAMS_TOKEN: ${{ secrets.BLASTO_LIVE_TEAMS_TOKEN }}
+          BLASTO_LIVE_MSCALENDAR_TOKEN: ${{ secrets.BLASTO_LIVE_MSCALENDAR_TOKEN }}
+          BLASTO_LIVE_CLICKUP_TOKEN: ${{ secrets.BLASTO_LIVE_CLICKUP_TOKEN }}
+          BLASTO_LIVE_CLICKUP_LIST_ID: ${{ secrets.BLASTO_LIVE_CLICKUP_LIST_ID }}
+          BLASTO_LIVE_CALENDLY_TOKEN: ${{ secrets.BLASTO_LIVE_CALENDLY_TOKEN }}
+          BLASTO_LIVE_COINBASE_TOKEN: ${{ secrets.BLASTO_LIVE_COINBASE_TOKEN }}
+          BLASTO_LIVE_X_TOKEN: ${{ secrets.BLASTO_LIVE_X_TOKEN }}
+          BLASTO_LIVE_X_USER_ID: ${{ secrets.BLASTO_LIVE_X_USER_ID }}
+          BLASTO_LIVE_PAGERDUTY_TOKEN: ${{ secrets.BLASTO_LIVE_PAGERDUTY_TOKEN }}
+          BLASTO_LIVE_DATADOG_KEY: ${{ secrets.BLASTO_LIVE_DATADOG_KEY }}
+          BLASTO_LIVE_MYSQL_URL: ${{ secrets.BLASTO_LIVE_MYSQL_URL }}
+          BLASTO_LIVE_SQL_URL: ${{ secrets.BLASTO_LIVE_SQL_URL }}
+        run: |
+          # GitHub turns a missing secret into an empty string. Unset those so
+          # the matching test skips instead of failing.
+          while IFS= read -r name; do
+            if [ -z "${!name}" ]; then
+              unset "$name"
+            fi
+          done < <(env | awk -F= '/^BLASTO_LIVE_/ { print $1 }')
+          cargo test --locked --test live_sandbox -- --nocapture

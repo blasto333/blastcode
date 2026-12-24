@@ -22,9 +22,11 @@ fn blasto_gcp_runtime() -> Option<&'static tokio::runtime::Runtime> {
         .as_ref()
 }
 
+const BLASTO_GCP_WAIT: std::time::Duration = std::time::Duration::from_secs(__BLASTO_SECONDS__);
+
 fn blasto_gcp_exchange(request: BlastoGcpRequest) -> Result<String, String> {
     let runtime = blasto_gcp_runtime().ok_or("could not start the Google Cloud client")?;
-    let limit = std::time::Duration::from_secs(__BLASTO_SECONDS__);
+    let limit = BLASTO_GCP_WAIT;
     runtime
         .block_on(async { tokio::time::timeout(limit, blasto_gcp_run(request)).await })
         .unwrap_or_else(|_| Err("Google Cloud took too long to answer".into()))
@@ -95,7 +97,252 @@ fn blasto_gcp_resource(kind: &str, request: &BlastoGcpRequest) -> Result<String,
     Ok(blasto_gcp_path(kind, &request.target, &project))
 }
 
+fn blasto_gcp_loopback(url: &str) -> Option<String> {
+    let url = url.trim().trim_end_matches('/').to_owned();
+    let url = if url.starts_with("http://") {
+        url
+    } else if url.starts_with("127.0.0.1") || url.starts_with("localhost") || url.starts_with("[::1]")
+    {
+        format!("http://{url}")
+    } else {
+        return None;
+    };
+    let rest = url.strip_prefix("http://")?;
+    let host = rest.split('/').next().unwrap_or(rest);
+    if host.contains('@') || rest.contains('/') {
+        return None;
+    }
+    let local = host == "127.0.0.1"
+        || host.starts_with("127.0.0.1:")
+        || host == "localhost"
+        || host.starts_with("localhost:")
+        || host == "[::1]"
+        || host.starts_with("[::1]:");
+    local.then_some(url)
+}
+
+// Tests can point Google Cloud at a server on this computer. Production still
+// uses Google's libraries and Application Default Credentials.
+fn blasto_gcp_local() -> Result<Option<String>, String> {
+    for key in ["GOOGLE_CLOUD_API_URL", "STORAGE_EMULATOR_HOST"] {
+        let Some(value) = std::env::var(key).ok().filter(|value| !value.is_empty()) else {
+            continue;
+        };
+        return blasto_gcp_loopback(&value)
+            .map(Some)
+            .ok_or_else(|| format!("environment variable {key} must be a local http address"));
+    }
+    Ok(None)
+}
+
+fn blasto_gcp_encode(text: &str) -> String {
+    let mut encoded = String::new();
+    for byte in text.bytes() {
+        if byte.is_ascii_alphanumeric() || b"-_.~".contains(&byte) {
+            encoded.push(char::from(byte));
+        } else {
+            encoded.push_str(&format!("%{byte:02X}"));
+        }
+    }
+    encoded
+}
+
+fn blasto_gcp_b64(bytes: &[u8]) -> String {
+    const TABLE: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::new();
+    for chunk in bytes.chunks(3) {
+        let n = (u32::from(chunk[0]) << 16)
+            | (u32::from(*chunk.get(1).unwrap_or(&0)) << 8)
+            | u32::from(*chunk.get(2).unwrap_or(&0));
+        out.push(TABLE[((n >> 18) & 63) as usize] as char);
+        out.push(TABLE[((n >> 12) & 63) as usize] as char);
+        out.push(if chunk.len() > 1 {
+            TABLE[((n >> 6) & 63) as usize] as char
+        } else {
+            '='
+        });
+        out.push(if chunk.len() > 2 {
+            TABLE[(n & 63) as usize] as char
+        } else {
+            '='
+        });
+    }
+    out
+}
+
+fn blasto_gcp_unb64(text: &str) -> Result<Vec<u8>, String> {
+    fn value(byte: u8) -> Option<u8> {
+        match byte {
+            b'A'..=b'Z' => Some(byte - b'A'),
+            b'a'..=b'z' => Some(byte - b'a' + 26),
+            b'0'..=b'9' => Some(byte - b'0' + 52),
+            b'+' => Some(62),
+            b'/' => Some(63),
+            _ => None,
+        }
+    }
+    let clean: Vec<u8> = text.bytes().filter(|b| !b.is_ascii_whitespace()).collect();
+    if clean.len() % 4 != 0 {
+        return Err("Google Cloud sent an unexpected reply".into());
+    }
+    let mut out = Vec::new();
+    for chunk in clean.chunks(4) {
+        let pad = chunk.iter().filter(|b| **b == b'=').count();
+        let n = (u32::from(value(chunk[0]).ok_or("Google Cloud sent an unexpected reply")?) << 18)
+            | (u32::from(value(chunk[1]).ok_or("Google Cloud sent an unexpected reply")?) << 12)
+            | (u32::from(if chunk[2] == b'=' {
+                0
+            } else {
+                value(chunk[2]).ok_or("Google Cloud sent an unexpected reply")?
+            }) << 6)
+            | u32::from(if chunk[3] == b'=' {
+                0
+            } else {
+                value(chunk[3]).ok_or("Google Cloud sent an unexpected reply")?
+            });
+        out.push((n >> 16) as u8);
+        if pad < 2 {
+            out.push((n >> 8) as u8);
+        }
+        if pad < 1 {
+            out.push(n as u8);
+        }
+    }
+    Ok(out)
+}
+
+async fn blasto_gcp_http(
+    method: &str,
+    url: &str,
+    body: Option<Vec<u8>>,
+    content_type: Option<&str>,
+) -> Result<(u16, Vec<u8>), String> {
+    let client = reqwest::Client::builder()
+        .timeout(BLASTO_GCP_WAIT)
+        .redirect(reqwest::redirect::Policy::none())
+        .build()
+        .map_err(|_| "could not start the Google Cloud client".to_string())?;
+    let method = reqwest::Method::from_bytes(method.as_bytes())
+        .map_err(|_| "unsupported HTTP method".to_string())?;
+    let mut call = client
+        .request(method, url)
+        .header("User-Agent", "blasto")
+        .header("Authorization", "Bearer local-token");
+    if let Some(bytes) = body {
+        if let Some(kind) = content_type {
+            call = call.header("Content-Type", kind);
+        }
+        call = call.body(bytes);
+    }
+    let reply = call.send().await.map_err(|error| {
+        if error.is_timeout() {
+            "Google Cloud took too long to answer".to_string()
+        } else if error.is_connect() {
+            "could not connect to Google Cloud".to_string()
+        } else {
+            "the Google Cloud call failed".to_string()
+        }
+    })?;
+    let status = reply.status().as_u16();
+    let bytes = reply
+        .bytes()
+        .await
+        .map_err(|_| "could not read the reply".to_string())?;
+    if bytes.len() > BLASTO_GCP_LIMIT {
+        return Err("the object exceeds 1 MiB".into());
+    }
+    Ok((status, bytes.to_vec()))
+}
+
+async fn blasto_gcp_local_run(base: &str, request: &BlastoGcpRequest) -> Result<String, String> {
+    match request.action {
+        "storageGet" => {
+            let url = format!(
+                "{base}/storage/v1/b/{}/o/{}?alt=media",
+                blasto_gcp_encode(&request.target),
+                blasto_gcp_encode(&request.object)
+            );
+            let (status, bytes) = blasto_gcp_http("GET", &url, None, None).await?;
+            if !(200..300).contains(&status) {
+                return Err(blasto_gcp_rejected(request.action, Some(status), ""));
+            }
+            blasto_gcp_text(bytes)
+        }
+        "storagePut" => {
+            let url = format!(
+                "{base}/upload/storage/v1/b/{}/o?uploadType=media&name={}",
+                blasto_gcp_encode(&request.target),
+                blasto_gcp_encode(&request.object)
+            );
+            let (status, _) = blasto_gcp_http(
+                "POST",
+                &url,
+                Some(request.body.as_bytes().to_vec()),
+                Some("text/plain; charset=utf-8"),
+            )
+            .await?;
+            if !(200..300).contains(&status) {
+                return Err(blasto_gcp_rejected(request.action, Some(status), ""));
+            }
+            Ok("OK".into())
+        }
+        "storageDelete" => {
+            let url = format!(
+                "{base}/storage/v1/b/{}/o/{}",
+                blasto_gcp_encode(&request.target),
+                blasto_gcp_encode(&request.object)
+            );
+            let (status, _) = blasto_gcp_http("DELETE", &url, None, None).await?;
+            if !(200..300).contains(&status) {
+                return Err(blasto_gcp_rejected(request.action, Some(status), ""));
+            }
+            Ok("OK".into())
+        }
+        "pubsubPublish" => {
+            let topic = blasto_gcp_resource("topics", request)?;
+            let url = format!("{base}/v1/{topic}:publish");
+            let body = serde_json::json!({
+                "messages": [{ "data": blasto_gcp_b64(request.body.as_bytes()) }]
+            })
+            .to_string();
+            let (status, bytes) = blasto_gcp_http(
+                "POST",
+                &url,
+                Some(body.into_bytes()),
+                Some("application/json"),
+            )
+            .await?;
+            if !(200..300).contains(&status) {
+                return Err(blasto_gcp_rejected(request.action, Some(status), ""));
+            }
+            let reply: serde_json::Value = serde_json::from_slice(&bytes)
+                .map_err(|_| "Google Cloud sent an unexpected reply")?;
+            reply["messageIds"][0]
+                .as_str()
+                .map(str::to_owned)
+                .ok_or_else(|| "Google Cloud sent an unexpected reply".into())
+        }
+        _ => {
+            let name = blasto_gcp_resource("secrets", request)?;
+            let url = format!("{base}/v1/{name}:access");
+            let (status, bytes) = blasto_gcp_http("GET", &url, None, None).await?;
+            if !(200..300).contains(&status) {
+                return Err(blasto_gcp_rejected(request.action, Some(status), ""));
+            }
+            let reply: serde_json::Value = serde_json::from_slice(&bytes)
+                .map_err(|_| "Google Cloud sent an unexpected reply")?;
+            let data = reply["payload"]["data"]
+                .as_str()
+                .ok_or("the secret has no value")?;
+            blasto_gcp_text(blasto_gcp_unb64(data)?)
+        }
+    }
+}
+
 async fn blasto_gcp_run(request: BlastoGcpRequest) -> Result<String, String> {
+    if let Some(base) = blasto_gcp_local()? {
+        return blasto_gcp_local_run(&base, &request).await;
+    }
     let reason = |error: google_cloud_storage::Error| blasto_gcp_reason(request.action, &error);
     let bucket = format!("projects/_/buckets/{}", request.target);
     match request.action {

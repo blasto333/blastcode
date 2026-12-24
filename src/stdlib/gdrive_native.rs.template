@@ -139,6 +139,38 @@ fn blasto_gdrive_json(bytes: &[u8]) -> Result<serde_json::Value, String> {
     serde_json::from_slice(bytes).map_err(|_| "Google Drive sent an unexpected reply".into())
 }
 
+fn blasto_gdrive_loopback(url: &str) -> bool {
+    let url = url.trim_end_matches('/');
+    let Some(rest) = url.strip_prefix("http://") else {
+        return false;
+    };
+    let host = rest.split('/').next().unwrap_or(rest);
+    if host.contains('@') || rest.contains('/') {
+        return false;
+    }
+    host == "127.0.0.1"
+        || host.starts_with("127.0.0.1:")
+        || host == "localhost"
+        || host.starts_with("localhost:")
+        || host == "[::1]"
+        || host.starts_with("[::1]:")
+}
+
+// Production keeps Google's addresses. A test server on this computer can stand
+// in when GOOGLE_DRIVE_API_URL names a local http address.
+fn blasto_gdrive_url(url: &str) -> Result<String, String> {
+    let Some(base) = std::env::var("GOOGLE_DRIVE_API_URL")
+        .ok()
+        .filter(|value| !value.is_empty())
+    else {
+        return Ok(url.to_owned());
+    };
+    if !blasto_gdrive_loopback(&base) {
+        return Err("environment variable GOOGLE_DRIVE_API_URL must be a local http address".into());
+    }
+    Ok(url.replace("https://www.googleapis.com", base.trim_end_matches('/')))
+}
+
 fn blasto_gdrive_call(
     request: &BlastoGdriveRequest,
     url: &str,
@@ -150,6 +182,7 @@ fn blasto_gdrive_call(
     let client = blasto_gdrive_client().ok_or("could not start the HTTP client")?;
     let method = reqwest::Method::from_bytes(request.method.as_bytes())
         .map_err(|_| "unsupported HTTP method")?;
+    let url = blasto_gdrive_url(url)?;
     let mut call = client.request(method, url).bearer_auth(token);
     if let Some((content_type, body)) = parts {
         call = call.header("Content-Type", content_type).body(body);

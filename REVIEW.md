@@ -2,6 +2,10 @@
 
 The website source left this repository. Specs that remain here live under `spec/website/`. Public pages are on https://blasto.dev/. Older notes below may still mention `website/` paths from before the move. Clickable links that pointed at removed files now use the remaining spec paths, a public page, or plain text.
 
+## Third-party mock servers and sandbox probes
+
+The remaining REST modules now compile and run against a local mock server in `tests/stdlib_third_party.rs`. The Google Cloud, Azure, DigitalOcean, Bunny, Dropbox, Drive and Memcached modules build with their real packages in `tests/stdlib_sdk_mock.rs` and talk to a local server. A native program can point those modules at `http://127.0.0.1`. Local Google Cloud calls send `Authorization: Bearer local-token`. Production still uses the usual HTTPS addresses. The [sandbox guide](docs/live-sandbox-testing.md) adds read-only live probes. A missing setting skips that service. An empty setting fails. Write-only modules are checked and skip the live write. The live workflow runs by hand or once a night and stays green when only some secrets are set. This checkout has no `website/` directory. No live site or package was published.
+
 ## Windows desktop test timeout
 
 The Windows `desktop` test failed with socket error 10060 because the first `/api/metrics` request waited on PowerShell `Get-CimInstance` for uptime. Passing Windows runs spent about 4 seconds in that first server session, and the test only waits 5 seconds for a reply. Linux and macOS finished the same session in under 100 ms. The desktop app now reads uptime with `sysinfo`, accepts `--port 0`, and prints the bound address. The offline test waits for that line instead of opening a silent TCP probe. This checkout has no website folder. No live site or package was published.

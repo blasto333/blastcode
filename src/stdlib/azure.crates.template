@@ -1,5 +1,6 @@
 azure_core = { version = "=1.1.0", default-features = false, features = ["reqwest", "reqwest_gzip", "tokio", "xml"] }
 azure_identity = { version = "=1.0.0", default-features = false, features = ["tokio"] }
+serde_json = { version = "1", features = ["preserve_order"] }
 azure_storage_blob = { version = "=1.1.0", default-features = false, features = ["tokio"] }
 azure_storage_queue = { version = "=1.1.0", default-features = false }
 azure_security_keyvault_secrets = { version = "=1.0.1", default-features = false }

@@ -64,6 +64,8 @@ blobGet("cafe-menu", "today.txt", { accountEnv: "CAFE_ACCOUNT" })
 
 The compiler rejects anything that does not look like a variable name and does not repeat it in the error. This check cannot spot every secret, so review your code before you share it.
 
+To try a native program against a server on this computer, set `AZURE_STORAGE_BLOB_URL` or `AZURE_STORAGE_QUEUE_URL` to a local address such as `http://127.0.0.1:8080`. Those local storage calls skip credentials, because the Azure SDK requires HTTPS when credentials are present. `AZURE_KEYVAULT_URL` can hold the same kind of address. A local vault call sends `Authorization: Bearer local-token`. Any other local HTTP vault is refused. Production still uses the usual Azure HTTPS addresses.
+
 ## Plan for a failure
 
 A call by itself stops the program when it fails. Add a backup after `??` or read the reason in an `else` block.

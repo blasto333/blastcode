@@ -49,6 +49,8 @@ getFile("menus/today.txt", { accessKeyEnv: "CAFE_KEY", zoneEnv: "CAFE_ZONE" })
 
 The compiler rejects anything that does not look like a variable name and does not repeat it in the error. This check cannot spot every secret, so review your code before you share it.
 
+To try a native program against a server on this computer, set `BUNNY_STORAGE_URL` or `BUNNY_API_URL` to a local address such as `http://127.0.0.1:8080`. Any other value is refused. A Worker still talks to bunny.net.
+
 Bunny uses two kinds of key. The password of a zone works for its files. The API key of your account works for `purgeCache` and for much more, so keep it extra safe.
 
 ## Plan for a failure
