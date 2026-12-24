@@ -1,0 +1,88 @@
+{
+  "functions": [
+    {
+      "description": "List teams the account can see.",
+      "example": "listTeams()",
+      "inputs": [],
+      "name": "listTeams",
+      "result": "string",
+      "signature": "listTeams(): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "List channels in a team.",
+      "example": "listChannels(\"team-1\")",
+      "inputs": [
+        "teamId: string"
+      ],
+      "name": "listChannels",
+      "result": "string",
+      "signature": "listChannels(teamId: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "List messages in a channel.",
+      "example": "listMessages(\"team-1\", \"channel-1\")",
+      "inputs": [
+        "teamId: string",
+        "channelId: string"
+      ],
+      "name": "listMessages",
+      "result": "string",
+      "signature": "listMessages(teamId: string, channelId: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Send a message to a channel.",
+      "example": "sendMessage(\"team-1\", \"channel-1\", \"{\\\"text\\\":\\\"Tea\\\"}\")",
+      "inputs": [
+        "teamId: string",
+        "channelId: string",
+        "json: string"
+      ],
+      "name": "sendMessage",
+      "result": "string",
+      "signature": "sendMessage(teamId: string, channelId: string, json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/teams.md",
+  "name": "blasto:teams",
+  "options": [
+    {
+      "description": "The variable with the access token or password.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with the base address.",
+      "name": "urlEnv"
+    }
+  ],
+  "summary": "List teams and send a short message to a channel.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

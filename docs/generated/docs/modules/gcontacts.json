@@ -1,0 +1,104 @@
+{
+  "functions": [
+    {
+      "description": "List contacts that match a search.",
+      "example": "listContacts(\"Sam\")",
+      "inputs": [
+        "query: string"
+      ],
+      "name": "listContacts",
+      "result": "string",
+      "signature": "listContacts(query: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read one contact by ID.",
+      "example": "getContact(\"contact-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getContact",
+      "result": "string",
+      "signature": "getContact(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Create a contact from JSON.",
+      "example": "createContact(\"{\\\"name\\\":\\\"Sam\\\"}\")",
+      "inputs": [
+        "json: string"
+      ],
+      "name": "createContact",
+      "result": "string",
+      "signature": "createContact(json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Update a contact from JSON.",
+      "example": "updateContact(\"contact-1\", \"{\\\"name\\\":\\\"Sam\\\"}\")",
+      "inputs": [
+        "id: string",
+        "json: string"
+      ],
+      "name": "updateContact",
+      "result": "string",
+      "signature": "updateContact(id: string, json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Delete a contact.",
+      "example": "deleteContact(\"contact-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "deleteContact",
+      "result": "string",
+      "signature": "deleteContact(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/gcontacts.md",
+  "name": "blasto:gcontacts",
+  "options": [
+    {
+      "description": "The variable with the access token or password.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with the base address.",
+      "name": "urlEnv"
+    }
+  ],
+  "summary": "Find a customer and save a new contact.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

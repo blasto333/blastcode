@@ -1,0 +1,103 @@
+{
+  "functions": [
+    {
+      "description": "List payments that match a search.",
+      "example": "listPayments(\"today\")",
+      "inputs": [
+        "query: string"
+      ],
+      "name": "listPayments",
+      "result": "string",
+      "signature": "listPayments(query: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read one payment by ID.",
+      "example": "getPayment(\"pay-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getPayment",
+      "result": "string",
+      "signature": "getPayment(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "List customers that match a search.",
+      "example": "listCustomers(\"Sam\")",
+      "inputs": [
+        "query: string"
+      ],
+      "name": "listCustomers",
+      "result": "string",
+      "signature": "listCustomers(query: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Create a customer from JSON.",
+      "example": "createCustomer(\"{\\\"name\\\":\\\"Sam\\\"}\")",
+      "inputs": [
+        "json: string"
+      ],
+      "name": "createCustomer",
+      "result": "string",
+      "signature": "createCustomer(json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "List catalog items.",
+      "example": "listCatalog(\"\")",
+      "inputs": [
+        "query: string"
+      ],
+      "name": "listCatalog",
+      "result": "string",
+      "signature": "listCatalog(query: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/square.md",
+  "name": "blasto:square",
+  "options": [
+    {
+      "description": "The variable with the access token or password.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with the base address.",
+      "name": "urlEnv"
+    }
+  ],
+  "summary": "List payments and save a customer in Square.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

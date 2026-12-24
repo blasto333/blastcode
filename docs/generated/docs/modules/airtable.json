@@ -1,0 +1,113 @@
+{
+  "functions": [
+    {
+      "description": "List records in a table.",
+      "example": "listRecords(\"base-1\", \"Menu\")",
+      "inputs": [
+        "base: string",
+        "table: string"
+      ],
+      "name": "listRecords",
+      "result": "string",
+      "signature": "listRecords(base: string, table: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read one record by ID.",
+      "example": "getRecord(\"base-1\", \"Menu\", \"rec-1\")",
+      "inputs": [
+        "base: string",
+        "table: string",
+        "id: string"
+      ],
+      "name": "getRecord",
+      "result": "string",
+      "signature": "getRecord(base: string, table: string, id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Create a record from JSON.",
+      "example": "createRecord(\"base-1\", \"Menu\", \"{\\\"name\\\":\\\"Tea\\\"}\")",
+      "inputs": [
+        "base: string",
+        "table: string",
+        "json: string"
+      ],
+      "name": "createRecord",
+      "result": "string",
+      "signature": "createRecord(base: string, table: string, json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Update a record from JSON.",
+      "example": "updateRecord(\"base-1\", \"Menu\", \"rec-1\", \"{\\\"name\\\":\\\"Tea\\\"}\")",
+      "inputs": [
+        "base: string",
+        "table: string",
+        "id: string",
+        "json: string"
+      ],
+      "name": "updateRecord",
+      "result": "string",
+      "signature": "updateRecord(base: string, table: string, id: string, json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Delete a record.",
+      "example": "deleteRecord(\"base-1\", \"Menu\", \"rec-1\")",
+      "inputs": [
+        "base: string",
+        "table: string",
+        "id: string"
+      ],
+      "name": "deleteRecord",
+      "result": "string",
+      "signature": "deleteRecord(base: string, table: string, id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/airtable.md",
+  "name": "blasto:airtable",
+  "options": [
+    {
+      "description": "The variable with the access token or password.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with the base address.",
+      "name": "urlEnv"
+    }
+  ],
+  "summary": "List and update rows in a café base.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "functions": [
+    {
+      "description": "List orders that match a search.",
+      "example": "listOrders(\"open\")",
+      "inputs": [
+        "query: string"
+      ],
+      "name": "listOrders",
+      "result": "string",
+      "signature": "listOrders(query: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read one order by ID.",
+      "example": "getOrder(\"order-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getOrder",
+      "result": "string",
+      "signature": "getOrder(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "List catalog items.",
+      "example": "listCatalog(\"\")",
+      "inputs": [
+        "query: string"
+      ],
+      "name": "listCatalog",
+      "result": "string",
+      "signature": "listCatalog(query: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read one catalog item by ID.",
+      "example": "getCatalogItem(\"item-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getCatalogItem",
+      "result": "string",
+      "signature": "getCatalogItem(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/amazon.md",
+  "name": "blasto:amazon",
+  "options": [
+    {
+      "description": "The variable with the access token or password.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with the base address.",
+      "name": "urlEnv"
+    }
+  ],
+  "summary": "List Amazon orders and look up a catalog item.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "functions": [
+    {
+      "description": "List boards.",
+      "example": "listBoards()",
+      "inputs": [],
+      "name": "listBoards",
+      "result": "string",
+      "signature": "listBoards(): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "List cards on a board.",
+      "example": "listCards(\"board-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "listCards",
+      "result": "string",
+      "signature": "listCards(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read one card by ID.",
+      "example": "getCard(\"card-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getCard",
+      "result": "string",
+      "signature": "getCard(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Create a card from JSON.",
+      "example": "createCard(\"{\\\"name\\\":\\\"Order tea\\\"}\")",
+      "inputs": [
+        "json: string"
+      ],
+      "name": "createCard",
+      "result": "string",
+      "signature": "createCard(json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Update a card from JSON.",
+      "example": "updateCard(\"card-1\", \"{\\\"name\\\":\\\"Order tea\\\"}\")",
+      "inputs": [
+        "id: string",
+        "json: string"
+      ],
+      "name": "updateCard",
+      "result": "string",
+      "signature": "updateCard(id: string, json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Delete a card.",
+      "example": "deleteCard(\"card-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "deleteCard",
+      "result": "string",
+      "signature": "deleteCard(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/trello.md",
+  "name": "blasto:trello",
+  "options": [
+    {
+      "description": "The variable with the access token or password.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with the base address.",
+      "name": "urlEnv"
+    }
+  ],
+  "summary": "List boards and update cards in Trello.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

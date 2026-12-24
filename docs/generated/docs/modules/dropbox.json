@@ -1,0 +1,84 @@
+{
+  "functions": [
+    {
+      "description": "Read a text file from Dropbox. Fail if there is none.",
+      "example": "download(\"/menu.txt\")",
+      "inputs": [
+        "path: string"
+      ],
+      "name": "download",
+      "result": "string",
+      "signature": "download(path: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Save a text file. Replace an older file and create missing folders.",
+      "example": "upload(\"/menu.txt\", \"Tea\")",
+      "inputs": [
+        "path: string",
+        "body: string"
+      ],
+      "name": "upload",
+      "result": "string",
+      "signature": "upload(path: string, body: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Delete a file. If the path is a folder, delete everything in it.",
+      "example": "deleteFile(\"/menu.txt\")",
+      "inputs": [
+        "path: string"
+      ],
+      "name": "deleteFile",
+      "result": "string",
+      "signature": "deleteFile(path: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "List a folder as JSON with the name, path and type of each entry.",
+      "example": "listFolder(\"/\")",
+      "inputs": [
+        "path: string"
+      ],
+      "name": "listFolder",
+      "result": "string",
+      "signature": "listFolder(path: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/dropbox.md",
+  "name": "blasto:dropbox",
+  "options": [
+    {
+      "description": "The variable with the Dropbox access token.",
+      "name": "tokenEnv"
+    }
+  ],
+  "summary": "Save, read and list text files in Dropbox.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

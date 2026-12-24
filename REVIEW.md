@@ -4,7 +4,11 @@
 
 The source preview adds REST modules for Gmail, Google Docs, Sheets, Slides, Calendar and Contacts, Outlook, OneDrive, Teams, Microsoft Calendar, Fastmail, Shopify, WooCommerce, Square, PayPal, Amazon, X, Meta, LinkedIn, YouTube, TikTok, Reddit, Airtable, Asana, Jira, ClickUp, Trello, Calendly and DocuSign. Native programs and Workers send the same HTTPS calls. `urlEnv` can point at `http://127.0.0.1` for tests.
 
-`blasto:gmail`, `blasto:outlook` and `blasto:fastmail` cover inbox search, full messages, attachments, drafts, send, labels, read state, archive, trash and delete. `blasto:imap` does those mailbox jobs on a native server. `blasto:smtp` sends a message, a reply or a forward, including attachments. IMAP and SMTP stay native. Tokens stay in environment variables. See the [standard library](docs/language/stdlib.md) and [language.blastospec](spec/language.blastospec). Nothing was published.
+`blasto:gmail`, `blasto:outlook` and `blasto:fastmail` cover inbox search, full messages, attachments, drafts, send, labels, read state, archive, trash and delete. `blasto:imap` does those mailbox jobs on a native server. `blasto:smtp` sends a message, a reply or a forward, including attachments. IMAP and SMTP stay native. Tokens stay in environment variables. `blasto doc --stdlib` lists these modules with the rest of the library. See the [standard library](docs/language/stdlib.md) and [language.blastospec](spec/language.blastospec). Nothing was published.
+
+## Generated language reference
+
+The source preview adds `blasto doc --stdlib`, `--cli`, `--errors` and `--reference`. Those dumps read the builtin table, the `blasto:*` registry, CLI help and JSON error codes. `python3 scripts/generate-docs.py` writes `docs/generated/` with Markdown, HTML, `llms.txt`, `llms-full.txt` and per-module JSON. CI rebuilds the bundle, runs [examples/docs](examples/docs/) and fails if the committed files drift. The website still publishes from `blastoinc/website`. A merge to `main` uploads the `blasto-docs` artifact and skips the website dispatch when `WEBSITE_DISPATCH_TOKEN` is unset. Nothing was published.
 
 ## Documentation links and Worker Rust checks
 

@@ -1,0 +1,113 @@
+{
+  "functions": [
+    {
+      "description": "Return every matching document as a JSON list.",
+      "example": "find(\"drinks\")",
+      "inputs": [
+        "collection: string",
+        "filter?: string"
+      ],
+      "name": "find",
+      "result": "string",
+      "signature": "find(collection: string, filter?: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "description": "Return the first matching document as JSON. Fail if there is none.",
+      "example": "findOne(\"drinks\", \"{\\\"name\\\":\\\"Tea\\\"}\")",
+      "inputs": [
+        "collection: string",
+        "filter?: string"
+      ],
+      "name": "findOne",
+      "result": "string",
+      "signature": "findOne(collection: string, filter?: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "description": "Insert one document and return its ID.",
+      "example": "insertOne(\"drinks\", \"{\\\"name\\\":\\\"Tea\\\"}\")",
+      "inputs": [
+        "collection: string",
+        "document: string"
+      ],
+      "name": "insertOne",
+      "result": "string",
+      "signature": "insertOne(collection: string, document: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "description": "Update the first match and return how many documents changed.",
+      "example": "updateOne(\"drinks\", \"{\\\"name\\\":\\\"Tea\\\"}\", \"{\\\"$set\\\":{\\\"price\\\":3}}\")",
+      "inputs": [
+        "collection: string",
+        "filter: string",
+        "update: string"
+      ],
+      "name": "updateOne",
+      "result": "string",
+      "signature": "updateOne(collection: string, filter: string, update: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "description": "Delete the first match and return how many documents were removed.",
+      "example": "deleteOne(\"drinks\", \"{\\\"name\\\":\\\"Tea\\\"}\")",
+      "inputs": [
+        "collection: string",
+        "filter: string"
+      ],
+      "name": "deleteOne",
+      "result": "string",
+      "signature": "deleteOne(collection: string, filter: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    }
+  ],
+  "guide": "docs/language/mongodb.md",
+  "name": "blasto:mongodb",
+  "options": [
+    {
+      "description": "The variable with the MongoDB address.",
+      "name": "uriEnv"
+    },
+    {
+      "description": "The variable with the database name.",
+      "name": "databaseEnv"
+    },
+    {
+      "description": "The database name itself. Use it instead of databaseEnv.",
+      "name": "database"
+    }
+  ],
+  "summary": "Read and change documents in MongoDB.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": false
+  }
+}

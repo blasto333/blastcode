@@ -1,0 +1,103 @@
+{
+  "functions": [
+    {
+      "description": "Search posts.",
+      "example": "searchPosts(\"tea\")",
+      "inputs": [
+        "query: string"
+      ],
+      "name": "searchPosts",
+      "result": "string",
+      "signature": "searchPosts(query: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read one post by ID.",
+      "example": "getPost(\"post-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getPost",
+      "result": "string",
+      "signature": "getPost(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Publish a post from JSON.",
+      "example": "createPost(\"{\\\"text\\\":\\\"Tea today\\\"}\")",
+      "inputs": [
+        "json: string"
+      ],
+      "name": "createPost",
+      "result": "string",
+      "signature": "createPost(json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Delete a post.",
+      "example": "deletePost(\"post-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "deletePost",
+      "result": "string",
+      "signature": "deletePost(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read the signed-in user or a named user.",
+      "example": "getUser(\"me\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getUser",
+      "result": "string",
+      "signature": "getUser(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/x.md",
+  "name": "blasto:x",
+  "options": [
+    {
+      "description": "The variable with the access token or password.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with the base address.",
+      "name": "urlEnv"
+    }
+  ],
+  "summary": "Search posts and publish a short update on X.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

@@ -1,0 +1,343 @@
+{
+  "functions": [
+    {
+      "description": "List messages that match a search.",
+      "example": "listMessages(\"tea\")",
+      "inputs": [
+        "query: string"
+      ],
+      "name": "listMessages",
+      "result": "string",
+      "signature": "listMessages(query: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "List threads that match a search.",
+      "example": "listThreads(\"tea\")",
+      "inputs": [
+        "query: string"
+      ],
+      "name": "listThreads",
+      "result": "string",
+      "signature": "listThreads(query: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read one message, including its text.",
+      "example": "getMessage(\"msg-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getMessage",
+      "result": "string",
+      "signature": "getMessage(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read one attachment as JSON with its bytes.",
+      "example": "getAttachment(\"msg-1\", \"att-1\")",
+      "inputs": [
+        "id: string",
+        "attachmentId: string"
+      ],
+      "name": "getAttachment",
+      "result": "string",
+      "signature": "getAttachment(id: string, attachmentId: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "List saved drafts.",
+      "example": "listDrafts()",
+      "inputs": [],
+      "name": "listDrafts",
+      "result": "string",
+      "signature": "listDrafts(): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Save a draft from JSON with to, subject and body.",
+      "example": "createDraft(\"{\\\"to\\\":\\\"a@b.c\\\",\\\"subject\\\":\\\"Hi\\\",\\\"body\\\":\\\"Tea\\\"}\")",
+      "inputs": [
+        "json: string"
+      ],
+      "name": "createDraft",
+      "result": "string",
+      "signature": "createDraft(json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Replace a saved draft.",
+      "example": "updateDraft(\"draft-1\", \"{\\\"to\\\":\\\"a@b.c\\\",\\\"subject\\\":\\\"Hi\\\",\\\"body\\\":\\\"Tea\\\"}\")",
+      "inputs": [
+        "id: string",
+        "json: string"
+      ],
+      "name": "updateDraft",
+      "result": "string",
+      "signature": "updateDraft(id: string, json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Delete a saved draft.",
+      "example": "deleteDraft(\"draft-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "deleteDraft",
+      "result": "string",
+      "signature": "deleteDraft(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Send a message. JSON can include a reply, a forward or attachments.",
+      "example": "send(\"{\\\"to\\\":\\\"a@b.c\\\",\\\"subject\\\":\\\"Hi\\\",\\\"body\\\":\\\"Tea\\\"}\")",
+      "inputs": [
+        "json: string"
+      ],
+      "name": "send",
+      "result": "string",
+      "signature": "send(json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Send a saved draft.",
+      "example": "sendDraft(\"draft-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "sendDraft",
+      "result": "string",
+      "signature": "sendDraft(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "List labels or folders.",
+      "example": "listLabels()",
+      "inputs": [],
+      "name": "listLabels",
+      "result": "string",
+      "signature": "listLabels(): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Create a label or folder.",
+      "example": "createLabel(\"Orders\")",
+      "inputs": [
+        "name: string"
+      ],
+      "name": "createLabel",
+      "result": "string",
+      "signature": "createLabel(name: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Delete a label or folder.",
+      "example": "deleteLabel(\"label-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "deleteLabel",
+      "result": "string",
+      "signature": "deleteLabel(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Add a label or folder to a message.",
+      "example": "addLabel(\"msg-1\", \"label-1\")",
+      "inputs": [
+        "id: string",
+        "labelId: string"
+      ],
+      "name": "addLabel",
+      "result": "string",
+      "signature": "addLabel(id: string, labelId: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Remove a label or folder from a message.",
+      "example": "removeLabel(\"msg-1\", \"label-1\")",
+      "inputs": [
+        "id: string",
+        "labelId: string"
+      ],
+      "name": "removeLabel",
+      "result": "string",
+      "signature": "removeLabel(id: string, labelId: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Mark a message as read.",
+      "example": "markRead(\"msg-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "markRead",
+      "result": "string",
+      "signature": "markRead(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Mark a message as unread.",
+      "example": "markUnread(\"msg-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "markUnread",
+      "result": "string",
+      "signature": "markUnread(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Archive a message.",
+      "example": "archive(\"msg-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "archive",
+      "result": "string",
+      "signature": "archive(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Move a message to trash.",
+      "example": "trash(\"msg-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "trash",
+      "result": "string",
+      "signature": "trash(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Delete a message.",
+      "example": "deleteMessage(\"msg-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "deleteMessage",
+      "result": "string",
+      "signature": "deleteMessage(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/outlook.md",
+  "name": "blasto:outlook",
+  "options": [
+    {
+      "description": "The variable with the access token or password.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with the base address.",
+      "name": "urlEnv"
+    }
+  ],
+  "summary": "Read the café inbox, save a draft and send a reply from Outlook.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

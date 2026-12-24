@@ -211,6 +211,8 @@ We pair TypeScript’s familiar syntax with Rust’s memory checks, Go’s built
 
 Give several models the same 50 bugs. Compare replacing a whole function with changing one expression. Count every retry and check each answer against extra tests the model never saw. Our goal is to use 25% fewer tokens per successful fix while passing at least as many of those tests. See the [engineering plan](PLAN.md) for the experiments.
 
+People and coding agents should read the same library list. In a source build, `blasto doc --stdlib` prints each module, and `python3 scripts/generate-docs.py` writes the matching HTML, Markdown and JSON.
+
 ## How Blasto started
 
 I was having dinner with my friend Charlie when, out of nowhere, he suggested I build my own programming language.

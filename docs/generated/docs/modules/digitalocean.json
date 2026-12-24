@@ -1,0 +1,124 @@
+{
+  "functions": [
+    {
+      "description": "Read a text file from Spaces. Fail if there is none.",
+      "example": "spacesGet(\"cafe\", \"menu.txt\")",
+      "inputs": [
+        "bucket: string",
+        "key: string"
+      ],
+      "name": "spacesGet",
+      "result": "string",
+      "signature": "spacesGet(bucket: string, key: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "description": "Save text in Spaces. Replace an older file with the same key.",
+      "example": "spacesPut(\"cafe\", \"menu.txt\", \"Tea\")",
+      "inputs": [
+        "bucket: string",
+        "key: string",
+        "body: string"
+      ],
+      "name": "spacesPut",
+      "result": "string",
+      "signature": "spacesPut(bucket: string, key: string, body: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "description": "Delete a Spaces object. Succeed even if it was already gone.",
+      "example": "spacesDelete(\"cafe\", \"menu.txt\")",
+      "inputs": [
+        "bucket: string",
+        "key: string"
+      ],
+      "name": "spacesDelete",
+      "result": "string",
+      "signature": "spacesDelete(bucket: string, key: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "description": "Call the DigitalOcean API with GET and return the reply as text.",
+      "example": "apiGet(\"/v2/account\")",
+      "inputs": [
+        "path: string"
+      ],
+      "name": "apiGet",
+      "result": "string",
+      "signature": "apiGet(path: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "description": "Call the DigitalOcean API with POST. Return OK if the reply is empty.",
+      "example": "apiPost(\"/v2/tags\", \"{\\\"name\\\":\\\"cafe\\\"}\")",
+      "inputs": [
+        "path: string",
+        "bodyJson: string"
+      ],
+      "name": "apiPost",
+      "result": "string",
+      "signature": "apiPost(path: string, bodyJson: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "description": "Call the DigitalOcean API with DELETE. Return OK if the reply is empty.",
+      "example": "apiDelete(\"/v2/tags/cafe\")",
+      "inputs": [
+        "path: string"
+      ],
+      "name": "apiDelete",
+      "result": "string",
+      "signature": "apiDelete(path: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    }
+  ],
+  "guide": "docs/language/digitalocean.md",
+  "name": "blasto:digitalocean",
+  "options": [
+    {
+      "description": "The variable with the DigitalOcean API token.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with the Spaces region.",
+      "name": "regionEnv"
+    }
+  ],
+  "summary": "Save files in Spaces and call the DigitalOcean API.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": false
+  }
+}

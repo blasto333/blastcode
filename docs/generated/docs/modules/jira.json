@@ -1,0 +1,121 @@
+{
+  "functions": [
+    {
+      "description": "Search issues.",
+      "example": "searchIssues(\"tea\")",
+      "inputs": [
+        "query: string"
+      ],
+      "name": "searchIssues",
+      "result": "string",
+      "signature": "searchIssues(query: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read one issue by ID.",
+      "example": "getIssue(\"CAFE-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getIssue",
+      "result": "string",
+      "signature": "getIssue(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Create an issue from JSON.",
+      "example": "createIssue(\"{\\\"summary\\\":\\\"Order tea\\\"}\")",
+      "inputs": [
+        "json: string"
+      ],
+      "name": "createIssue",
+      "result": "string",
+      "signature": "createIssue(json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Update an issue from JSON.",
+      "example": "updateIssue(\"CAFE-1\", \"{\\\"summary\\\":\\\"Order tea\\\"}\")",
+      "inputs": [
+        "id: string",
+        "json: string"
+      ],
+      "name": "updateIssue",
+      "result": "string",
+      "signature": "updateIssue(id: string, json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Add a comment to an issue.",
+      "example": "commentIssue(\"CAFE-1\", \"{\\\"body\\\":\\\"Done\\\"}\")",
+      "inputs": [
+        "id: string",
+        "json: string"
+      ],
+      "name": "commentIssue",
+      "result": "string",
+      "signature": "commentIssue(id: string, json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Delete an issue.",
+      "example": "deleteIssue(\"CAFE-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "deleteIssue",
+      "result": "string",
+      "signature": "deleteIssue(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/jira.md",
+  "name": "blasto:jira",
+  "options": [
+    {
+      "description": "The variable with the access token or password.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with the base address.",
+      "name": "urlEnv"
+    }
+  ],
+  "summary": "Search and update issues in Jira.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

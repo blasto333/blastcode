@@ -1,0 +1,55 @@
+{
+  "functions": [
+    {
+      "description": "List videos.",
+      "example": "listVideos(\"tea\")",
+      "inputs": [
+        "query: string"
+      ],
+      "name": "listVideos",
+      "result": "string",
+      "signature": "listVideos(query: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read one video by ID.",
+      "example": "getVideo(\"video-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getVideo",
+      "result": "string",
+      "signature": "getVideo(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/tiktok.md",
+  "name": "blasto:tiktok",
+  "options": [
+    {
+      "description": "The variable with the access token or password.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with the base address.",
+      "name": "urlEnv"
+    }
+  ],
+  "summary": "List videos on a TikTok account.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

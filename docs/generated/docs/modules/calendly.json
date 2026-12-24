@@ -1,0 +1,102 @@
+{
+  "functions": [
+    {
+      "description": "Read the signed-in user.",
+      "example": "getUser()",
+      "inputs": [],
+      "name": "getUser",
+      "result": "string",
+      "signature": "getUser(): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "List events that match a search.",
+      "example": "listEvents(\"today\")",
+      "inputs": [
+        "query: string"
+      ],
+      "name": "listEvents",
+      "result": "string",
+      "signature": "listEvents(query: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read one event by ID.",
+      "example": "getEvent(\"event-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getEvent",
+      "result": "string",
+      "signature": "getEvent(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "List invitees for an event.",
+      "example": "listInvitees(\"event-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "listInvitees",
+      "result": "string",
+      "signature": "listInvitees(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Cancel an event.",
+      "example": "cancelEvent(\"event-1\", \"{\\\"reason\\\":\\\"Closed\\\"}\")",
+      "inputs": [
+        "id: string",
+        "json: string"
+      ],
+      "name": "cancelEvent",
+      "result": "string",
+      "signature": "cancelEvent(id: string, json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/calendly.md",
+  "name": "blasto:calendly",
+  "options": [
+    {
+      "description": "The variable with the access token or password.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with the base address.",
+      "name": "urlEnv"
+    }
+  ],
+  "summary": "List Calendly events and cancel a booking.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "functions": [
+    {
+      "description": "Read a slide deck by ID.",
+      "example": "getPresentation(\"deck-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getPresentation",
+      "result": "string",
+      "signature": "getPresentation(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Create a slide deck from JSON.",
+      "example": "createPresentation(\"{\\\"title\\\":\\\"Specials\\\"}\")",
+      "inputs": [
+        "json: string"
+      ],
+      "name": "createPresentation",
+      "result": "string",
+      "signature": "createPresentation(json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Update a slide deck from JSON.",
+      "example": "updatePresentation(\"deck-1\", \"{\\\"title\\\":\\\"Specials\\\"}\")",
+      "inputs": [
+        "id: string",
+        "json: string"
+      ],
+      "name": "updatePresentation",
+      "result": "string",
+      "signature": "updatePresentation(id: string, json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/gslides.md",
+  "name": "blasto:gslides",
+  "options": [
+    {
+      "description": "The variable with the access token or password.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with the base address.",
+      "name": "urlEnv"
+    }
+  ],
+  "summary": "Create a short slide deck for the daily specials.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

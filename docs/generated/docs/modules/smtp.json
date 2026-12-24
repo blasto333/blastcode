@@ -1,0 +1,75 @@
+{
+  "functions": [
+    {
+      "description": "Send a message. JSON needs to, subject and body.",
+      "example": "send(\"{\\\"to\\\":\\\"a@b.c\\\",\\\"subject\\\":\\\"Hi\\\",\\\"body\\\":\\\"Tea\\\"}\")",
+      "inputs": [
+        "json: string"
+      ],
+      "name": "send",
+      "result": "string",
+      "signature": "send(json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "description": "Send a reply. JSON also needs inReplyTo.",
+      "example": "reply(\"{\\\"to\\\":\\\"a@b.c\\\",\\\"subject\\\":\\\"Hi\\\",\\\"body\\\":\\\"Tea\\\",\\\"inReplyTo\\\":\\\"msg-1\\\"}\")",
+      "inputs": [
+        "json: string"
+      ],
+      "name": "reply",
+      "result": "string",
+      "signature": "reply(json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "description": "Forward a message. JSON needs to, subject and body.",
+      "example": "forward(\"{\\\"to\\\":\\\"a@b.c\\\",\\\"subject\\\":\\\"Hi\\\",\\\"body\\\":\\\"Tea\\\"}\")",
+      "inputs": [
+        "json: string"
+      ],
+      "name": "forward",
+      "result": "string",
+      "signature": "forward(json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    }
+  ],
+  "guide": "docs/language/smtp.md",
+  "name": "blasto:smtp",
+  "options": [
+    {
+      "description": "The variable with the access token or password.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with the base address.",
+      "name": "urlEnv"
+    },
+    {
+      "description": "The variable with the mailbox user name.",
+      "name": "userEnv"
+    }
+  ],
+  "summary": "Send a message, a reply or a forward through an SMTP server.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": false
+  }
+}

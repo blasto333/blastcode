@@ -1,0 +1,104 @@
+{
+  "functions": [
+    {
+      "description": "List tasks that match a search.",
+      "example": "listTasks(\"today\")",
+      "inputs": [
+        "query: string"
+      ],
+      "name": "listTasks",
+      "result": "string",
+      "signature": "listTasks(query: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read one task by ID.",
+      "example": "getTask(\"task-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getTask",
+      "result": "string",
+      "signature": "getTask(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Create a task from JSON.",
+      "example": "createTask(\"{\\\"name\\\":\\\"Order tea\\\"}\")",
+      "inputs": [
+        "json: string"
+      ],
+      "name": "createTask",
+      "result": "string",
+      "signature": "createTask(json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Update a task from JSON.",
+      "example": "updateTask(\"task-1\", \"{\\\"name\\\":\\\"Order tea\\\"}\")",
+      "inputs": [
+        "id: string",
+        "json: string"
+      ],
+      "name": "updateTask",
+      "result": "string",
+      "signature": "updateTask(id: string, json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Delete a task.",
+      "example": "deleteTask(\"task-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "deleteTask",
+      "result": "string",
+      "signature": "deleteTask(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/asana.md",
+  "name": "blasto:asana",
+  "options": [
+    {
+      "description": "The variable with the access token or password.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with the base address.",
+      "name": "urlEnv"
+    }
+  ],
+  "summary": "List and update tasks in an Asana project.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

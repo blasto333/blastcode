@@ -1,0 +1,25 @@
+# Error codes
+
+- `parse` — The file has a syntax or type mistake.
+- `usage` — The command line is incomplete or mixes flags that cannot go together.
+- `io` — A file could not be read or written.
+- `target` — This build target cannot run the requested module or feature.
+- `toolchain` — A required tool such as Cargo, a linker or Node.js is missing.
+- `compile` — The generated Rust program failed to compile.
+- `runtime` — A test or program stopped while running.
+- `no_tests` — The file has no test cases for this command.
+- `import` — A PHP import or file import could not be read.
+- `browser` — A browser build needs a pure helper and supported types.
+- `route` — A Worker or public route check failed.
+- `function` — The named function is missing.
+- `inputs` — Command-line or reading-prompt inputs do not match main.
+- `scope` — The selected helper cannot be used for this repair or generation step.
+- `expression` — A replacement expression is not allowed.
+- `stale` — The source changed after the saved reply or report was made.
+- `reply` — A saved model reply is missing or invalid.
+- `model` — A model request failed or was not configured.
+- `isolation` — The isolated Docker test environment is not ready.
+- `map` — A project map lookup failed.
+- `save` — A new output file could not be saved.
+- `hidden_tests` — Hidden tests are missing or invalid.
+- `extra_tests` — An extra tests file is missing or invalid.
