@@ -7,11 +7,14 @@
   <a href="https://blasto.dev/llms.txt">For coding agents</a> ·
   <a href="GOALS.md">Our vision</a> ·
   <a href="https://blasto.dev/blasto-vision.pdf">One-page PDF</a> ·
+  <strong><a href="docs/presentations/blasto-language.pdf">Slideshow (PDF)</a></strong> ·
   <a href="https://blasto.dev/blog/">Blog</a> ·
   <a href="https://blasto.dev/updates/">Daily updates</a>
 </p>
 
-## Change the code. Keep your rules.
+<p align="center">
+  <strong>📊 <a href="docs/presentations/blasto-language.pdf">Blasto Language — Technical Deep Dive slideshow (PDF, 21 slides)</a></strong>
+</p>
 
 **Blasto is an open-source language for building fast apps.** Our goal is to help you spot missing business rules, turn decisions into tests and catch mistakes when you or an AI change the code.
 
