@@ -21,7 +21,7 @@ For local AI, start [Ollama](https://ollama.com/) and choose a model you install
 blasto connect ai ollama qwen2.5-coder:7b
 ```
 
-Prefer [a hosted model](https://blasto.dev/docs/fix.md)? Replace `MODEL_ID` with a model you can use. Pick one provider and set its key through your environment or secret manager.
+Prefer [a hosted model](fix.md)? Replace `MODEL_ID` with a model you can use. Pick one provider and set its key through your environment or secret manager.
 
 - OpenAI uses `OPENAI_API_KEY` and `blasto connect ai openai MODEL_ID`.
 - Anthropic uses `ANTHROPIC_API_KEY` and `blasto connect ai anthropic MODEL_ID`.
@@ -29,7 +29,7 @@ Prefer [a hosted model](https://blasto.dev/docs/fix.md)? Replace `MODEL_ID` with
 
 Blasto saves only the provider and model in `~/.blasto/ai` on your computer. Run setup again to change them. Never paste keys into commands or files. Setup makes no AI request.
 
-Add `--configured` to `fix`, `suggest-tests` or [generate](https://blasto.dev/docs/generation.md) to use your saved choice. Without that flag, those commands ignore it. The source preview of [`blasto spec describe`](https://blasto.dev/docs/cli.md#describe-an-app-from-its-specs) uses your saved choice without a flag and sends it your spec files. Hosted requests may cost money. Check permission to share code first.
+Add `--configured` to `fix`, `suggest-tests` or [generate](generation.md) to use your saved choice. Without that flag, those commands ignore it. The source preview of [`blasto spec describe`](cli.md#describe-an-app-from-its-specs) uses your saved choice without a flag and sends it your spec files. Hosted requests may cost money. Check permission to share code first.
 
 ## Ask for a test idea
 
@@ -88,7 +88,7 @@ blasto connect github
 blasto fix tickets.blasto --function seats --configured --hidden-tests ../seats.tests --pr
 ```
 
-Inspect the calculation and destination. Press Enter to cancel or type the displayed `OWNER/REPO` to create a branch and draft. By this point the model request has already happened. You can also replace `--configured` with [a saved reply](https://blasto.dev/docs/repair.md) for this exact file.
+Inspect the calculation and destination. Press Enter to cancel or type the displayed `OWNER/REPO` to create a branch and draft. By this point the model request has already happened. You can also replace `--configured` with [a saved reply](repair.md) for this exact file.
 
 ## Let a reproduced crash open a draft
 

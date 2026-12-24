@@ -196,6 +196,11 @@ impl<'a> Parser<'a> {
                 lines.push((first, " ".repeat(column - 1) + line));
             }
         }
+        self.rust_blocks.push(crate::interop::InlineRust {
+            line: first,
+            column,
+            text: text.to_owned(),
+        });
         self.rest = &body[end + 1..];
         self.skip();
         Ok(RustBlock { ty, text, lines })

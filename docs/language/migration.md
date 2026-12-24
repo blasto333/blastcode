@@ -110,7 +110,7 @@ target/release/blasto run tickets.blasto
 
 ## Use an imported function on the web
 
-The [shopping cart](https://github.com/blastoinc/blasto/tree/main/examples/migration) imports a PHP calculation and calls it from a Blasto web route. [Try the same file on your computer and in a local Worker](https://blasto.dev/docs/worker.md).
+The [shopping cart](https://github.com/blastoinc/blasto/tree/main/examples/migration) imports a PHP calculation and calls it from a Blasto web route. [Try the same file on your computer and in a local Worker](worker.md).
 
 ## Check a fix after importing
 
@@ -160,7 +160,7 @@ Open `http://127.0.0.1:3000/cart?price=5&quantity=3` in your browser. Look for `
 
 The [preview](https://github.com/blastoinc/blasto/blob/main/examples/migration/cart_dev.py) runs the tests on native and WASI builds. It checks five orders against PHP and rejects four invalid requests before switching. If you edit the file again during the build, type `reload` once more to check the latest version.
 
-Python keeps the local address open. A compiled Blasto [CGI program](https://blasto.dev/docs/web.md) answers each cart request. This example accepts only the sample cart route. It runs on your computer without calling AI, changing the source file or publishing anything.
+Python keeps the local address open. A compiled Blasto [CGI program](web.md) answers each cart request. This example accepts only the sample cart route. It runs on your computer without calling AI, changing the source file or publishing anything.
 
 ## Import as JSON
 
@@ -195,7 +195,7 @@ Blasto also accepts these features.
 - Assign local values before the first `if`. Use `.` between strings to join them. Integer remainder uses `%`. Reassignments must keep the same type. Use boolean conditions, braces around nested branches and a return value on every path. Supported forms include `if`, `elseif`, `else`, early returns and full ternary expressions.
 - Compare integers with `<`, `<=`, `>` or `>=`. Use `===` or `!==` for same-type equality checks. Combine booleans with `!`, `&&` and `||`.
 - Call helpers in the same file by their exact names. Pass arguments in order. Recursion, loops, classes and dynamic calls are blocked.
-- With one integer, boolean, string or short list literal, `json_encode` maps to `JSON.stringify`. A list needs 1 to 64 values of the same type and no explicit keys. The PHP function `strlen` becomes `.bytes()` and counts UTF-8 bytes. See the [built-in functions](https://blasto.dev/docs/syntax.md). JSON flags, extra arguments, floats, general PHP arrays and objects are unsupported. Avoid the minimum signed integer with `abs` or with `% -1`.
+- With one integer, boolean, string or short list literal, `json_encode` maps to `JSON.stringify`. A list needs 1 to 64 values of the same type and no explicit keys. The PHP function `strlen` becomes `.bytes()` and counts UTF-8 bytes. See the [built-in functions](syntax.md). JSON flags, extra arguments, floats, general PHP arrays and objects are unsupported. Avoid the minimum signed integer with `abs` or with `% -1`.
 - `str_replace("Tea", "Milk", $order)` becomes `order.replaceAll("Tea", "Milk")`. Use three strings. An empty search leaves the text unchanged. Arrays and the optional replacement count are unsupported. If the importer asks for local variables, save the three arguments in their original order before calling `str_replace`. This preserves the order of calculations that could fail.
 - `str_repeat("Hi", 2)` becomes `"Hi".repeat(2)`. Use a string and a nonnegative integer. Both replacements and repeats must fit in 1 MiB of UTF-8 text.
 - Keep files within 256 KiB and 128 functions, with up to 32 parameters per function. Split long or deeply nested calculations into smaller helpers.

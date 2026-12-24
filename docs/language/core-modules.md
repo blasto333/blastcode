@@ -244,7 +244,7 @@ Mint tea
 | `minify(jsonText)` | The same JSON without extra spaces. |
 | `validate(jsonText)` | `true` if the text is valid JSON. |
 
-- To fill an interface with checked types, use the built-in [`JSON.parse`](https://blasto.dev/docs/#read-one-ticket-from-json). Use `get` when you need only one value.
+- To fill an interface with checked types, use the built-in [`JSON.parse`](syntax.md#read-one-ticket-from-json). Use `get` when you need only one value.
 - An empty pointer `""` means the whole text. In a name, write `~1` for `/` and `~0` for `~`.
 - `get` fails instead of rounding a number that is too long. A Worker allows about 15 digits in a whole number and a native program about 19. Keep long IDs in quotes. `pretty` and `minify` never change a number.
 - A Worker can write the same decimal in a shorter way, such as `1` for `1.0`.

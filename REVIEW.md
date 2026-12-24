@@ -1,5 +1,11 @@
 # Blasto development review
 
+## Documentation links and Worker Rust checks
+
+The README now opens the [language guide](docs/language/) and the live [Blasto page](https://blasto.dev/blasto/) anchors. Broken `https://blasto.dev/docs/` links in the README and `docs/language/` now point at the matching local chapters. The [SDK guide](docs/language/sdk.md) still names the verified 0.5.0 artifact and does not invent a 0.6.0 download.
+
+A Worker build now inspects inline `rust { ... }` blocks. It rejects `std::fs`, `std::net`, `std::process`, `std::thread`, `std::os` and the matching file, socket and process types, and it still allows a calculation. Comments and string literals are skipped. See [Where Rust works](docs/language/rust-interop.md#where-rust-works), the [Worker guide](docs/language/worker.md) and [language.blastospec](spec/language.blastospec).
+
 ## Language and type foundations
 
 The source preview adds [`float`, `bytes`, `Map`, `Set`, `enum` with `match`, and type parameters](docs/language/types.md). `blasto:crypto` gains [`base64UrlEncode` and `base64UrlDecode`](docs/language/crypto.md#function-reference). No package was added to the compiler.

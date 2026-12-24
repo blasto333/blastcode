@@ -35,7 +35,7 @@ The check prints `{"ok":true}`. If a change adds a second route, Blasto stops an
 
 Use the same check with `serve`, `doctor --target=cloudflare-workers` or a server, CGI or Worker build. Use it separately from `check --suggest`. It compares public paths only. It cannot spot a change to what an existing route returns. Omitting the option keeps all declared routes available. The generated OpenAPI description marks the API as public with `security: []` on each operation.
 
-Handlers take numbers, calculate and return JSON. They have no shell, login or cookie API. In the source preview, a handler can [call a web service](http.md#use-it-in-a-web-server) with `blasto:http` or read a [SQL](sql.md) or [MongoDB](mongodb.md) database. It can also use a [Redis](redis.md) or [Memcached](memcached.md) cache, [encrypt text](crypto.md) with `blasto:crypto`, call [AWS](aws.md), [Google Cloud](gcp.md), [Azure](azure.md), [DigitalOcean](digitalocean.md) or [Cloudflare](cloudflare.md), or read files from [Bunny Storage](bunny.md), [Dropbox](dropbox.md) or [Google Drive](gdrive.md). The [core modules](core-modules.md) read local files, settings and the clock, [start another program](core-modules.md#other-programs) without a shell and [share values](core-modules.md#shared-values) between visits. A separate host must enforce access rules and protect sessions. For HTML, insert values as text with [HTML templates](https://blasto.dev/docs/#html-templates). Ordinary strings can contain markup.
+Handlers take numbers, calculate and return JSON. They have no shell, login or cookie API. In the source preview, a handler can [call a web service](http.md#use-it-in-a-web-server) with `blasto:http` or read a [SQL](sql.md) or [MongoDB](mongodb.md) database. It can also use a [Redis](redis.md) or [Memcached](memcached.md) cache, [encrypt text](crypto.md) with `blasto:crypto`, call [AWS](aws.md), [Google Cloud](gcp.md), [Azure](azure.md), [DigitalOcean](digitalocean.md) or [Cloudflare](cloudflare.md), or read files from [Bunny Storage](bunny.md), [Dropbox](dropbox.md) or [Google Drive](gdrive.md). The [core modules](core-modules.md) read local files, settings and the clock, [start another program](core-modules.md#other-programs) without a shell and [share values](core-modules.md#shared-values) between visits. A separate host must enforce access rules and protect sessions. For HTML, insert values as text with [HTML templates](syntax.md#html-templates). Ordinary strings can contain markup.
 
 In this preview, JSON replies from Blasto’s HTTP, CGI and Worker adapters ask browsers to block scripts and framing and omit referrers. They also disable caching and content sniffing. These headers cover application replies, including errors. Check the final headers at your host too. A page that displays the JSON needs its own protections.
 
@@ -49,7 +49,7 @@ target/release/blasto run greeting.blasto
 target/release/blasto serve greeting.blasto --port 3000
 ```
 
-With the [offline Linux x64 SDK](https://blasto.dev/docs/sdk.md), skip the Cargo step and use `./bin/blasto` in place of `target/release/blasto`.
+With the [offline Linux x64 SDK](sdk.md), skip the Cargo step and use `./bin/blasto` in place of `target/release/blasto`.
 
 Wait for `Listening on http://127.0.0.1:3000`. Open that address in your browser or run this command in another terminal.
 
@@ -127,7 +127,7 @@ Open these paths at `http://127.0.0.1:3000`.
 | `/price?item=3` | HTTP 200 with `{"price":"missing"}` |
 | `/price?item=0` or `/price?item=4` | HTTP 400 before the lookup runs |
 
-The local server, CGI program and Cloudflare Worker all reject out-of-range inputs with HTTP 400. Calling the [exported browser function](https://blasto.dev/docs/#choose-a-browser-function) with an out-of-range number throws `RangeError`. Calls inside Blasto use the parameter type alone. Check the range in your program too if it matters on the command line.
+The local server, CGI program and Cloudflare Worker all reject out-of-range inputs with HTTP 400. Calling the [exported browser function](cli.md#choose-a-browser-function) with an out-of-range number throws `RangeError`. Calls inside Blasto use the parameter type alone. Check the range in your program too if it matters on the command line.
 
 ## Build a standalone server
 
@@ -245,7 +245,7 @@ Run `target/release/blasto doc greeting.blasto --json`. In `functions`, find `he
 }
 ```
 
-Ordinary functions and `main` omit `route`. The [repository example](https://github.com/blastoinc/blasto/blob/main/examples/web.blasto) includes a second route with inputs. Its [generated JSON](https://blasto.dev/docs/routes.json) lists each parameter's `name` and inclusive `max`.
+Ordinary functions and `main` omit `route`. The [repository example](https://github.com/blastoinc/blasto/blob/main/examples/web.blasto) includes a second route with inputs. Its [generated JSON](#inspect-routes-as-json) lists each parameter's `name` and inclusive `max`.
 
 In the source preview, a positive minimum adds `min`. For example, `target/release/blasto doc examples/catalog/price.blasto --json` shows `{"name":"item","min":1,"max":3}` in `params`. An omitted `min` means zero.
 
@@ -258,10 +258,10 @@ lower = parameter ">=" decimal
 upper = parameter "<=" decimal
 ```
 
-- Put `///` comments above `@GET`. Place the annotation immediately before a helper that returns a value. In the [source preview](https://blasto.dev/docs/#share-a-public-calculation), you can put `export` between the annotation and `function` to share that calculation with a browser. Keep one `main`. Serving skips `main` and the tests.
+- Put `///` comments above `@GET`. Place the annotation immediately before a helper that returns a value. In the [source preview](syntax.md#share-a-public-calculation), you can put `export` between the annotation and `function` to share that calculation with a browser. Keep one `main`. Serving skips `main` and the tests.
 - Use a unique double-quoted path. Start with `/` and separate segments with slashes. Each segment must match `[A-Za-z0-9_-]+`. Only the root path can end in a slash.
 - Accept zero or more `u8`, `u16` or `u32` parameters. Pass each name once in the query string with unsigned decimal digits. Use raw ASCII without percent encoding.
-- Limit one named parameter. In the [source preview](https://blasto.dev/docs/#limit-a-get-input), use a minimum (`item >= 1`), a maximum (`item <= 3`) or both in either order with `&&`. Write each limit at most once and repeat the same parameter name. Both limits are inclusive and must fit the parameter type. The minimum cannot exceed the maximum.
+- Limit one named parameter. In the [source preview](#limit-a-get-input), use a minimum (`item >= 1`), a maximum (`item <= 3`) or both in either order with `&&`. Write each limit at most once and repeat the same parameter name. Both limits are inclusive and must fit the parameter type. The minimum cannot exceed the maximum.
 - Return `u8`, `u16`, `u32` or `string`. Write the return type after `):`. The second argument to `@GET` names the response field. It defaults to `result`. For example, `@GET("/price", "cents", pct <= 100)` puts the answer in `cents` and limits `pct` to 100.
 
 ## Request failures and limits
