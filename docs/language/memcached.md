@@ -89,7 +89,7 @@ Use this module in a native program or a native server. It does not run on Cloud
 
 In a Worker, use [`blasto:redis`](redis.md#use-it-in-a-cloudflare-worker), which saves text in Workers KV.
 
-Browser, CGI, assembly and `--target` builds do not support these calls either. See [where modules work](stdlib.md#where-modules-work).
+Browser, CGI, assembly and non-desktop `--target` builds do not support these calls either. See [where modules work](stdlib.md#where-modules-work).
 
 ## Function reference
 

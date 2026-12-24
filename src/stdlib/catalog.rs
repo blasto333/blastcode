@@ -1478,6 +1478,7 @@ const NOTES: &[Note] = &[
     n("salesforce", "createRecord", "string", "Create a Salesforce record from a JSON body.", "createRecord(\"Account\", \"{\\\"Name\\\":\\\"Tea\\\"}\")", None),
     n("salesforce", "updateRecord", "string", "Update a Salesforce record from a JSON body.", "updateRecord(\"Account\", \"001\", \"{\\\"Name\\\":\\\"Tea\\\"}\")", None),
     n("cgi", "formField", "string", "Read one field from a POST body of up to 8192 bytes. Reject missing or duplicate fields.", "formField(\"name\")", None),
+    n("fs", "readBytes", "bytes", "Read up to 1 MiB, including binary data.", "readBytes(\"photo.png\")", None),
     n("fs", "readText", "string", "Read a UTF-8 file. Fail if it is missing, too large or not text.", "readText(\"menu.txt\")", None),
     n("fs", "writeText", "string", "Replace a file or create a new one. Return OK.", "writeText(\"menu.txt\", \"Tea\")", None),
     n("fs", "appendText", "string", "Add text to the end of a file or create a new one. Return OK.", "appendText(\"orders.txt\", \"Tea\\n\")", None),
@@ -1520,6 +1521,7 @@ const NOTES: &[Note] = &[
     n("sync", "remove", "string", "Remove a shared value. Succeed even if it was already gone.", "remove(\"drink\")", None),
     n("sync", "add", "string", "Add an i64 amount to a stored number and return the new total.", "add(\"visits\", \"1\")", None),
     n("sync", "swap", "string", "Replace a shared value and return the previous text, or empty text.", "swap(\"drink\", \"Chai\")", None),
+    n("crypto", "sha256Bytes", "string", "Return the SHA-256 fingerprint of raw bytes as lowercase hex.", "sha256Bytes(Bytes.fromString(\"Tea\"))", None),
     n("crypto", "sha256", "string", "Return a SHA-256 fingerprint as 64 lowercase hex digits.", "sha256(\"Tea\")", None),
     n("crypto", "sha512", "string", "Return a SHA-512 fingerprint as 128 lowercase hex digits.", "sha512(\"Tea\")", None),
     n("crypto", "hmacSha256", "string", "Return an HMAC-SHA256 code as 64 lowercase hex digits.", "hmacSha256(\"Tea\", { keyEnv: \"NOTE_KEY\" })", None),
@@ -1865,6 +1867,7 @@ fn input_label(input: &Input) -> String {
             };
             format!("{name}: {ty}")
         }
+        Input::Bytes(name) => format!("{name}: bytes"),
         Input::Optional(name, _) => format!("{name}?: string"),
         Input::Choice(name, choices) => format!("{name}: {}", choices.join(" | ")),
     }

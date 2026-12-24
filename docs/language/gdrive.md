@@ -162,4 +162,4 @@ Every input is a string. Every function returns a `string` and accepts options i
 | `use a file ID from Google Drive, not a name or a web address` | In a link to a file, the ID is the long part after `/d/`. |
 | `Google Drive could not read this search` | The quotes and words in the search. |
 
-Reasons never include a name, a file, an ID or a token. Browser, CGI, assembly and `--target` builds do not support these calls. See [where modules work](stdlib.md#where-modules-work).
+Reasons never include a name, a file, an ID or a token. Browser, CGI, assembly and non-desktop `--target` builds do not support these calls. See [where modules work](stdlib.md#where-modules-work).

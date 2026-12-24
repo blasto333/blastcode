@@ -278,4 +278,4 @@ Every input is a `string`. Each function accepts options in braces at the end.
 | `too many redirects` | The address leads back to itself, or `maxRedirects` is too low. |
 | `a redirect leads to an address that is not safe to open` | The new address leaves `https://` or holds a password. |
 
-Browser, CGI, assembly and `--target` builds do not support these calls. See [where modules work](stdlib.md#where-modules-work).
+Browser, CGI, assembly and non-desktop `--target` builds do not support these calls. See [where modules work](stdlib.md#where-modules-work).

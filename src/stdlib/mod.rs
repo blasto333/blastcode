@@ -318,6 +318,7 @@ pub(crate) struct Function {
 
 pub(crate) enum Input {
     Text(&'static str),
+    Bytes(&'static str),
     /// Text that a call can leave out, with the text used instead. List it
     /// after the required inputs.
     Optional(&'static str, &'static str),
@@ -422,7 +423,7 @@ impl OptionKind {
 impl Input {
     pub fn name(&self) -> &'static str {
         match self {
-            Self::Text(name) | Self::Count(name) => name,
+            Self::Text(name) | Self::Bytes(name) | Self::Count(name) => name,
             Self::Optional(name, _) | Self::Choice(name, _) => name,
         }
     }
@@ -480,7 +481,13 @@ pub(crate) fn check_target(code: &Translation, opt: &Options) -> Result<(), Fail
         Emit::Cgi => "CGI builds",
         Emit::Asm => "assembly listings",
         Emit::Worker => "Cloudflare Workers",
-        _ if opt.target.is_some() => "builds with --target",
+        _ if opt
+            .target
+            .as_deref()
+            .is_some_and(|t| !backend::desktop_target(t)) =>
+        {
+            "builds with --target"
+        }
         Emit::Bin | Emit::Rust | Emit::Server => return Ok(()),
     };
     let form = matches!(opt.emit, Emit::Cgi) && cgi_program(code);
@@ -645,7 +652,7 @@ pub(crate) fn compile(
     let text = interop::manifest(&manifest(MANIFEST, &modules), &code.interop.crates);
     std::fs::write(dir.join("Cargo.toml"), text)?;
     let link = interop::link_args(&interop::libraries(code, opt)?);
-    backend::cargo_build(dir, PROGRAM, false, opt.release, &link)
+    backend::cargo_build(dir, PROGRAM, false, opt, &link)
 }
 
 #[cfg(test)]

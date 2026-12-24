@@ -426,3 +426,17 @@ function main(): void {
         assert!(!output.status.success(), "{invalid}");
     }
 }
+
+#[test]
+fn typed_module_guards_check_the_success_value_even_when_offline() {
+    let source = r#"import { readBytes, exists } from "blasto:fs";
+function main(): void {
+    if (const found: boolean = exists("menu")) { console.log(found); } else { console.log("offline"); }
+    if (const data: bytes = readBytes("menu")) { console.log(data.length); } else { console.log("offline"); }
+}"#;
+    let ok = Work::new(source).run(&["check", "cafe.blasto"]);
+    assert!(ok.status.success(), "{ok:?}");
+    let bad = Work::new(&source.replace("found: boolean", "found: string"))
+        .run(&["check", "cafe.blasto"]);
+    assert!(!bad.status.success());
+}

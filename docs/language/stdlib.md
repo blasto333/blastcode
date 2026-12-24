@@ -176,7 +176,8 @@ The program reads the value of `MENU_TOKEN` when it runs. The compiler rejects t
 | `build --emit=worker` | Yes. SQL calls use D1, Redis calls use Workers KV and Cloudflare calls use bindings. Crypto calls use Web Crypto. Database, queue, S3 and R2 calls use REST or a binding. | No |
 | `check` and `doc` | Yes | Yes |
 | `test` | Offline | Offline |
-| `--emit=browser`, `--emit=cgi`, `--emit=asm` and `--target` | No | No |
+| `build --target` for Windows, macOS or Linux (source preview) | Yes, with the target toolchain and libraries | Yes |
+| `--emit=browser`, `--emit=cgi`, `--emit=asm` and other `--target` builds | No | No |
 
 For a [classic CGI form](web.md#use-cgi-on-shared-hosting), call `formField(name: string): string` from `blasto:cgi` without any `@GET` routes. This allows `blasto:env` and `blasto:fs` in the same CGI build. The table describes CGI builds with routes.
 

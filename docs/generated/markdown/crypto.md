@@ -4,6 +4,14 @@ Hash, lock, sign and encode text, and make random values.
 
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
+## sha256Bytes
+
+`sha256Bytes(data: bytes): string`
+
+Return the SHA-256 fingerprint of raw bytes as lowercase hex.
+
+Example: `sha256Bytes(Bytes.fromString("Tea"))`
+
 ## sha256
 
 `sha256(text: string): string`

@@ -109,7 +109,7 @@ Use this module in a native program or a native server. It does not run on Cloud
 
 Blasto does not replace Google's libraries with code of its own. For a Worker, put the Google Cloud call in a small native server and call that server with [`blasto:http`](http.md#use-it-in-a-cloudflare-worker). Check who is asking before the server answers.
 
-Browser, CGI, assembly and `--target` builds do not support these calls either. See [where modules work](stdlib.md#where-modules-work).
+Browser, CGI, assembly and non-desktop `--target` builds do not support these calls either. See [where modules work](stdlib.md#where-modules-work).
 
 ## Function reference
 

@@ -51,7 +51,7 @@ No AI is involved.
 
 `blasto:fs`, `blasto:path`, `blasto:env`, `blasto:process`, `blasto:sync`, `blasto:csv`, `blasto:yaml` and `blasto:toml` need no package, so a program that uses only those builds without a download. For the others, the first build downloads Rust packages and can take a few minutes.
 
-Browser, CGI, assembly and `--target` builds support only `blasto:csv`, `blasto:yaml` and `blasto:toml`. See [where modules work](stdlib.md#where-modules-work).
+Browser, CGI, assembly and non-desktop `--target` builds support only `blasto:csv`, `blasto:yaml` and `blasto:toml`. See [where modules work](stdlib.md#where-modules-work).
 
 ## Plan for a failure
 
@@ -60,7 +60,7 @@ A call by itself stops the program when it fails. Add a backup after `??` or rea
 ```text
 const menu = readText("menu.txt") ?? "Water";
 
-if (const saved = readText("menu.txt")) {
+if (const saved: string = readText("menu.txt")) {
     console.log(saved);
 } else (const reason) {
     console.log(reason);
@@ -103,6 +103,7 @@ function main(): void {
 
 | Function | Result |
 | --- | --- |
+| `readBytes(path)` | Up to 1 MiB of raw bytes, including zeros. Use `Bytes.toBase64` to print them. |
 | `readText(path)` | The text in the file. |
 | `writeText(path, content)` | `OK`. It replaces the whole file or makes a new one. |
 | `appendText(path, content)` | `OK`. It adds to the end of the file or makes a new one. |
