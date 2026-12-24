@@ -1,0 +1,3 @@
+fn blasto_cloudkit_transport(request: BlastoRestRequest) -> Result<String, String> {
+    blasto_rest_send(request)
+}

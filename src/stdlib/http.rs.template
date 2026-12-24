@@ -14,6 +14,11 @@ struct BlastoHttpOptions {
     headers: Vec<(&'static str, String)>,
     headers_env: Vec<(&'static str, &'static str)>,
     bearer_env: Option<&'static str>,
+    // Extra secrets used by Hybrid SDKs. Prefix is empty for a raw header.
+    extra_secrets: Vec<(&'static str, &'static str, &'static str)>,
+    query_env: Vec<(&'static str, &'static str)>,
+    basic_env: Option<&'static str>,
+    json_env: Vec<(&'static str, &'static str)>,
     idempotency_key: Option<String>,
     follow_redirects: Option<bool>,
     max_redirects: Option<u32>,
@@ -44,6 +49,9 @@ struct BlastoHttpRequest {
     headers: Vec<(&'static str, String)>,
     // Header, text before the secret, environment variable.
     secrets: Vec<(&'static str, &'static str, &'static str)>,
+    query_env: Vec<(&'static str, &'static str)>,
+    basic_env: Option<&'static str>,
+    json_env: Vec<(&'static str, &'static str)>,
     body: Vec<u8>,
     shape: BlastoHttpShape,
     redirects: u32,
@@ -269,7 +277,12 @@ fn blasto_http_prepare(
             .bearer_env
             .map(|key| ("Authorization", "Bearer ", key)),
     );
-    blasto_http_check_url(&url, !secrets.is_empty())?;
+    secrets.extend(options.extra_secrets);
+    let secret = !secrets.is_empty()
+        || !options.query_env.is_empty()
+        || options.basic_env.is_some()
+        || !options.json_env.is_empty();
+    blasto_http_check_url(&url, secret)?;
     if !body.bytes.is_empty() && matches!(method, "GET" | "HEAD") {
         return Err("a GET or HEAD request cannot have a body".into());
     }
@@ -327,6 +340,9 @@ fn blasto_http_prepare(
         url,
         headers,
         secrets,
+        query_env: options.query_env,
+        basic_env: options.basic_env,
+        json_env: options.json_env,
         body: body.bytes,
         shape,
         redirects,

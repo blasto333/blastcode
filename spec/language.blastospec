@@ -412,7 +412,7 @@
     },
     {
       "id": "stdlib.modules",
-      "rule": "After 0.6.0, main adds a standard library that is not in a published release yet. Import from \"blasto:http\", \"blasto:sql\", \"blasto:mongodb\", \"blasto:redis\", \"blasto:memcached\", \"blasto:aws\", \"blasto:gcp\", \"blasto:fs\", \"blasto:path\", \"blasto:env\", \"blasto:time\", \"blasto:json\", \"blasto:regex\", \"blasto:url\", \"blasto:compress\", \"blasto:process\", \"blasto:sync\", \"blasto:crypto\", \"blasto:azure\", \"blasto:digitalocean\", \"blasto:cloudflare\", \"blasto:bunny\", \"blasto:dropbox\" or \"blasto:gdrive\". Each file imports the names it uses. An unknown module name stops the check and lists the choices. Two modules can share a function name such as get, so import those in separate files.",
+      "rule": "After 0.6.0, main adds a standard library that is not in a published release yet. Import from \"blasto:http\", \"blasto:sql\", \"blasto:mongodb\", \"blasto:redis\", \"blasto:memcached\", \"blasto:aws\", \"blasto:gcp\", \"blasto:fs\", \"blasto:path\", \"blasto:env\", \"blasto:time\", \"blasto:json\", \"blasto:regex\", \"blasto:url\", \"blasto:compress\", \"blasto:process\", \"blasto:sync\", \"blasto:crypto\", \"blasto:azure\", \"blasto:digitalocean\", \"blasto:cloudflare\", \"blasto:bunny\", \"blasto:dropbox\", \"blasto:gdrive\", \"blasto:appstore\", \"blasto:apns\", \"blasto:applepay\", \"blasto:cloudkit\", \"blasto:quickbooks\", \"blasto:xero\", \"blasto:plaid\", \"blasto:coinbase\", \"blasto:zendesk\", \"blasto:intercom\", \"blasto:freshdesk\", \"blasto:shippo\", \"blasto:easypost\", \"blasto:ups\", \"blasto:fedex\", \"blasto:usps\", \"blasto:mux\", \"blasto:cloudinary\", \"blasto:elevenlabs\", \"blasto:spotify\", \"blasto:figma\", \"blasto:gmaps\", \"blasto:mapbox\" or \"blasto:openweather\". Each file imports the names it uses. An unknown module name stops the check and lists the choices. Two modules can share a function name such as get, so import those in separate files.",
       "severity": "must"
     },
     {
@@ -488,6 +488,11 @@
     {
       "id": "stdlib.storage",
       "rule": "blasto:bunny has getFile, putFile, deleteFile, listFiles and purgeCache. blasto:dropbox has download, upload, deleteFile and listFolder. blasto:gdrive has download, upload, deleteFile and listFiles. Keys and tokens come from environment variables, such as BUNNY_STORAGE_KEY, DROPBOX_ACCESS_TOKEN and GOOGLE_DRIVE_ACCESS_TOKEN, and a native Drive program can also use the Google sign-in already on the computer. All three work in native programs, native servers and Workers. Deleting a folder on Bunny or Dropbox deletes everything in it, and deleteFile on Drive is permanent and skips the trash.",
+      "severity": "must"
+    },
+    {
+      "id": "stdlib.sdks",
+      "rule": "The Hybrid SDK modules call REST APIs through blasto:http, so a native program and a Worker send the same request. They are blasto:appstore, blasto:apns, blasto:applepay, blasto:cloudkit, blasto:quickbooks, blasto:xero, blasto:plaid, blasto:coinbase, blasto:zendesk, blasto:intercom, blasto:freshdesk, blasto:shippo, blasto:easypost, blasto:ups, blasto:fedex, blasto:usps, blasto:mux, blasto:cloudinary, blasto:elevenlabs, blasto:spotify, blasto:figma, blasto:gmaps, blasto:mapbox and blasto:openweather. Keys come from environment variables such as OPENWEATHER_KEY. A *_BASE_URL variable can point a module at a mock server. A status outside 200 to 299 becomes JSON with ok false, the status and a short code. All of these modules work in native programs, native servers and Workers. In test every call fails with the network is off in tests.",
       "severity": "must"
     },
     {

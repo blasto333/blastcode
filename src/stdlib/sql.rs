@@ -5,6 +5,7 @@ const INPUTS: &[Input] = &[Input::Text("sql"), Input::Optional("params", "[]")];
 
 pub(super) static MODULE: Module = Module {
     name: "sql",
+    uses_http: false,
     functions: &[
         Function {
             name: "query",

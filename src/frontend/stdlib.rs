@@ -117,6 +117,16 @@ impl<'a> Parser<'a> {
         probe.rest.starts_with('(') && self.std_function(name).is_some()
     }
 
+    fn need_std_module(&mut self, name: &str, location: (usize, usize)) {
+        if self.std_modules.iter().any(|module| module.name == name) {
+            return;
+        }
+        let module = stdlib::module(&format!("{}{name}", stdlib::PREFIX))
+            .expect("a Hybrid SDK depends on a registered module");
+        self.std_modules.push(module);
+        self.std_at.push(location);
+    }
+
     /// Parse the arguments after `name(`. Keep the unchecked result for a
     /// guard or a fallback, and return a call that stops on failure.
     pub(super) fn std_call(
@@ -128,6 +138,12 @@ impl<'a> Parser<'a> {
         self.needs_text = true;
         if !self.std_modules.iter().any(|m| m.name == module.name) {
             let location = self.location(offset);
+            // Hybrid SDKs reuse the portable HTTP client and read a base URL
+            // from the environment, so those modules load with the SDK.
+            if module.uses_http {
+                self.need_std_module("http", location);
+                self.need_std_module("env", location);
+            }
             self.std_modules.push(module);
             self.std_at.push(location);
         }
@@ -360,6 +376,9 @@ impl<'a> Parser<'a> {
         output.runtime(stdlib::RUNTIME);
         if self.rust_calls {
             output.runtime(interop::RUNTIME);
+        }
+        if self.std_modules.iter().any(|module| module.uses_http) {
+            output.runtime(stdlib::REST);
         }
         for module in &self.std_modules {
             output.runtime(module.runtime);

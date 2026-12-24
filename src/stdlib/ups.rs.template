@@ -1,0 +1,51 @@
+#[derive(Default)]
+struct BlastoUpsOptions {
+    token_env: Option<&'static str>,
+    base_url_env: Option<&'static str>,
+}
+
+fn blasto_ups_track(id: String, options: BlastoUpsOptions) -> Result<String, String> {
+    let mut path = "/api/track/v1/details/{id}".to_owned();
+    path = path.replace("{id}", &blasto_rest_id(&id)?);
+    blasto_ups_transport(BlastoRestRequest {
+        method: "GET",
+        path,
+        body: String::new(),
+        default_base: "https://onlinetools.ups.com",
+        base_env: options.base_url_env.unwrap_or("UPS_BASE_URL"),
+        auth: BlastoRestAuth::Bearer(options.token_env.unwrap_or("UPS_TOKEN")),
+        headers: Vec::new(),
+        headers_env: vec![],
+    })
+}
+
+fn blasto_ups_rate(json: String, options: BlastoUpsOptions) -> Result<String, String> {
+    blasto_rest_json(&json)?;
+    let path = "/api/rating/v1/Rate".to_owned();
+    blasto_ups_transport(BlastoRestRequest {
+        method: "POST",
+        path,
+        body: json,
+        default_base: "https://onlinetools.ups.com",
+        base_env: options.base_url_env.unwrap_or("UPS_BASE_URL"),
+        auth: BlastoRestAuth::Bearer(options.token_env.unwrap_or("UPS_TOKEN")),
+        headers: Vec::new(),
+        headers_env: vec![],
+    })
+}
+
+fn blasto_ups_ship(json: String, options: BlastoUpsOptions) -> Result<String, String> {
+    blasto_rest_json(&json)?;
+    let path = "/api/shipments/v1/ship".to_owned();
+    blasto_ups_transport(BlastoRestRequest {
+        method: "POST",
+        path,
+        body: json,
+        default_base: "https://onlinetools.ups.com",
+        base_env: options.base_url_env.unwrap_or("UPS_BASE_URL"),
+        auth: BlastoRestAuth::Bearer(options.token_env.unwrap_or("UPS_TOKEN")),
+        headers: Vec::new(),
+        headers_env: vec![],
+    })
+}
+

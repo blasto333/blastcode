@@ -1,0 +1,66 @@
+#[derive(Default)]
+struct BlastoFreshdeskOptions {
+    token_env: Option<&'static str>,
+    base_url_env: Option<&'static str>,
+}
+
+fn blasto_freshdesk_get_ticket(id: String, options: BlastoFreshdeskOptions) -> Result<String, String> {
+    let mut path = "/api/v2/tickets/{id}".to_owned();
+    path = path.replace("{id}", &blasto_rest_id(&id)?);
+    blasto_freshdesk_transport(BlastoRestRequest {
+        method: "GET",
+        path,
+        body: String::new(),
+        default_base: "https://example.freshdesk.com",
+        base_env: options.base_url_env.unwrap_or("FRESHDESK_BASE_URL"),
+        auth: BlastoRestAuth::Basic(options.token_env.unwrap_or("FRESHDESK_BASIC")),
+        headers: Vec::new(),
+        headers_env: vec![],
+    })
+}
+
+fn blasto_freshdesk_create_ticket(json: String, options: BlastoFreshdeskOptions) -> Result<String, String> {
+    blasto_rest_json(&json)?;
+    let path = "/api/v2/tickets".to_owned();
+    blasto_freshdesk_transport(BlastoRestRequest {
+        method: "POST",
+        path,
+        body: json,
+        default_base: "https://example.freshdesk.com",
+        base_env: options.base_url_env.unwrap_or("FRESHDESK_BASE_URL"),
+        auth: BlastoRestAuth::Basic(options.token_env.unwrap_or("FRESHDESK_BASIC")),
+        headers: Vec::new(),
+        headers_env: vec![],
+    })
+}
+
+fn blasto_freshdesk_list_tickets(options: BlastoFreshdeskOptions) -> Result<String, String> {
+    let path = "/api/v2/tickets".to_owned();
+    blasto_freshdesk_transport(BlastoRestRequest {
+        method: "GET",
+        path,
+        body: String::new(),
+        default_base: "https://example.freshdesk.com",
+        base_env: options.base_url_env.unwrap_or("FRESHDESK_BASE_URL"),
+        auth: BlastoRestAuth::Basic(options.token_env.unwrap_or("FRESHDESK_BASIC")),
+        headers: Vec::new(),
+        headers_env: vec![],
+    })
+}
+
+fn blasto_freshdesk_update_ticket(id: String, json: String, options: BlastoFreshdeskOptions) -> Result<String, String> {
+    blasto_rest_json(&json)?;
+    let mut path = "/api/v2/tickets/{id}".to_owned();
+    path = path.replace("{id}", &blasto_rest_id(&id)?);
+    blasto_freshdesk_transport(BlastoRestRequest {
+        method: "PUT",
+        path,
+        body: json,
+        default_base: "https://example.freshdesk.com",
+        base_env: options.base_url_env.unwrap_or("FRESHDESK_BASE_URL"),
+        auth: BlastoRestAuth::Basic(options.token_env.unwrap_or("FRESHDESK_BASIC")),
+        headers: Vec::new(),
+        headers_env: vec![],
+    })
+}
+

@@ -6,6 +6,7 @@ const FILE: &[Input] = &[Input::Text("fileId")];
 
 pub(super) static MODULE: Module = Module {
     name: "gdrive",
+    uses_http: false,
     functions: &[
         Function {
             name: "download",

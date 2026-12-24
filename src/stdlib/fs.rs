@@ -6,6 +6,7 @@ const CONTENT: &[Input] = &[Input::Text("path"), Input::Text("content")];
 
 pub(super) static MODULE: Module = Module {
     name: "fs",
+    uses_http: false,
     functions: &[
         Function {
             name: "readText",

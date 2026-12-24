@@ -21,6 +21,20 @@ fn blasto_http_message(request: &BlastoHttpRequest) -> String {
         .iter()
         .map(|(name, prefix, key)| format!("[{},{},{}]", quoted(name), quoted(prefix), quoted(key)))
         .collect();
+    let query: Vec<_> = request
+        .query_env
+        .iter()
+        .map(|(name, key)| format!("[{},{}]", quoted(name), quoted(key)))
+        .collect();
+    let json_env: Vec<_> = request
+        .json_env
+        .iter()
+        .map(|(name, key)| format!("[{},{}]", quoted(name), quoted(key)))
+        .collect();
+    let basic = request
+        .basic_env
+        .map(quoted)
+        .unwrap_or_else(|| "null".into());
     let (body, bytes) = match std::str::from_utf8(&request.body) {
         Ok(text) => (quoted(text), String::new()),
         Err(_) => (quoted(""), blasto_http_encode(&request.body)),
@@ -32,11 +46,14 @@ fn blasto_http_message(request: &BlastoHttpRequest) -> String {
         BlastoHttpShape::FullBase64 => "fullBase64",
     };
     format!(
-        r#"{{"module":"http","method":{},"url":{},"headers":[{}],"secrets":[{}],"body":{},"bodyBase64":"{}","shape":"{}","maxBytes":{},"redirects":{},"retries":{},"retryDelayMs":{},"timeoutMs":{}}}"#,
+        r#"{{"module":"http","method":{},"url":{},"headers":[{}],"secrets":[{}],"queryEnv":[{}],"basicEnv":{},"jsonEnv":[{}],"body":{},"bodyBase64":"{}","shape":"{}","maxBytes":{},"redirects":{},"retries":{},"retryDelayMs":{},"timeoutMs":{}}}"#,
         quoted(request.method),
         quoted(&request.url),
         headers.join(","),
         secrets.join(","),
+        query.join(","),
+        basic,
+        json_env.join(","),
         body,
         bytes,
         shape,

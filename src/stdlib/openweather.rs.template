@@ -1,0 +1,51 @@
+#[derive(Default)]
+struct BlastoOpenweatherOptions {
+    token_env: Option<&'static str>,
+    base_url_env: Option<&'static str>,
+}
+
+fn blasto_openweather_current(q: String, options: BlastoOpenweatherOptions) -> Result<String, String> {
+    let mut path = "/data/2.5/weather".to_owned();
+    path.push_str(&blasto_rest_query(&[("q", q.as_str())]));
+    blasto_openweather_transport(BlastoRestRequest {
+        method: "GET",
+        path,
+        body: String::new(),
+        default_base: "https://api.openweathermap.org",
+        base_env: options.base_url_env.unwrap_or("OPENWEATHER_BASE_URL"),
+        auth: BlastoRestAuth::Query("appid", options.token_env.unwrap_or("OPENWEATHER_KEY")),
+        headers: Vec::new(),
+        headers_env: vec![],
+    })
+}
+
+fn blasto_openweather_forecast(q: String, options: BlastoOpenweatherOptions) -> Result<String, String> {
+    let mut path = "/data/2.5/forecast".to_owned();
+    path.push_str(&blasto_rest_query(&[("q", q.as_str())]));
+    blasto_openweather_transport(BlastoRestRequest {
+        method: "GET",
+        path,
+        body: String::new(),
+        default_base: "https://api.openweathermap.org",
+        base_env: options.base_url_env.unwrap_or("OPENWEATHER_BASE_URL"),
+        auth: BlastoRestAuth::Query("appid", options.token_env.unwrap_or("OPENWEATHER_KEY")),
+        headers: Vec::new(),
+        headers_env: vec![],
+    })
+}
+
+fn blasto_openweather_geocode(q: String, options: BlastoOpenweatherOptions) -> Result<String, String> {
+    let mut path = "/geo/1.0/direct".to_owned();
+    path.push_str(&blasto_rest_query(&[("q", q.as_str())]));
+    blasto_openweather_transport(BlastoRestRequest {
+        method: "GET",
+        path,
+        body: String::new(),
+        default_base: "https://api.openweathermap.org",
+        base_env: options.base_url_env.unwrap_or("OPENWEATHER_BASE_URL"),
+        auth: BlastoRestAuth::Query("appid", options.token_env.unwrap_or("OPENWEATHER_KEY")),
+        headers: Vec::new(),
+        headers_env: vec![],
+    })
+}
+

@@ -1,0 +1,3 @@
+fn blasto_zendesk_transport(request: BlastoRestRequest) -> Result<String, String> {
+    blasto_rest_send(request)
+}

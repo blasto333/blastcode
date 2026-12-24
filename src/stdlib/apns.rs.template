@@ -1,0 +1,23 @@
+#[derive(Default)]
+struct BlastoApnsOptions {
+    token_env: Option<&'static str>,
+    base_url_env: Option<&'static str>,
+    topic_env: Option<&'static str>,
+}
+
+fn blasto_apns_send(id: String, json: String, options: BlastoApnsOptions) -> Result<String, String> {
+    blasto_rest_json(&json)?;
+    let mut path = "/3/device/{id}".to_owned();
+    path = path.replace("{id}", &blasto_rest_id(&id)?);
+    blasto_apns_transport(BlastoRestRequest {
+        method: "POST",
+        path,
+        body: json,
+        default_base: "https://api.push.apple.com",
+        base_env: options.base_url_env.unwrap_or("APNS_BASE_URL"),
+        auth: BlastoRestAuth::Bearer(options.token_env.unwrap_or("APNS_TOKEN")),
+        headers: Vec::new(),
+        headers_env: vec![("apns-topic", options.topic_env.unwrap_or("APNS_TOPIC"))],
+    })
+}
+

@@ -7,6 +7,7 @@ const ANY: Input = Input::Optional("filter", "{}");
 
 pub(super) static MODULE: Module = Module {
     name: "mongodb",
+    uses_http: false,
     functions: &[
         Function {
             name: "find",

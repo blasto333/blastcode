@@ -31,7 +31,7 @@ impl From<&str> for BlastoHttpProblem {
     }
 }
 
-fn blasto_http_exchange(request: BlastoHttpRequest) -> Result<String, String> {
+fn blasto_http_exchange(mut request: BlastoHttpRequest) -> Result<String, String> {
     use std::time::{Duration, Instant};
 
     let mut secrets = Vec::new();
@@ -44,6 +44,28 @@ fn blasto_http_exchange(request: BlastoHttpRequest) -> Result<String, String> {
             .map_err(|_| format!("environment variable {key} is not a valid header value"))?;
         value.set_sensitive(true);
         secrets.push((*name, value));
+    }
+    if let Some(key) = request.basic_env {
+        let secret = std::env::var(key)
+            .ok()
+            .filter(|secret| !secret.is_empty())
+            .ok_or_else(|| format!("missing environment variable {key}"))?;
+        let secret = if secret.contains(':') {
+            secret
+        } else {
+            format!("{secret}:")
+        };
+        let encoded = blasto_http_encode(secret.as_bytes());
+        let mut value = reqwest::header::HeaderValue::from_str(&format!("Basic {encoded}"))
+            .map_err(|_| format!("environment variable {key} is not a valid header value"))?;
+        value.set_sensitive(true);
+        secrets.push(("Authorization", value));
+    }
+    if !request.json_env.is_empty() {
+        request.body = blasto_http_merge_json(&request.body, &request.json_env)?;
+    }
+    if !request.query_env.is_empty() {
+        request.url = blasto_http_with_query(&request.url, &request.query_env)?;
     }
     // One limit covers every try, redirect and wait. A server has to answer
     // before its own limit, so it never waits longer than usual.
@@ -195,4 +217,58 @@ fn blasto_http_reason(error: &reqwest::Error) -> BlastoHttpProblem {
         ("request failed", true)
     };
     BlastoHttpProblem(reason.into(), again)
+}
+
+fn blasto_http_merge_json(
+    body: &[u8],
+    fields: &[(&'static str, &'static str)],
+) -> Result<Vec<u8>, String> {
+    let text = std::str::from_utf8(body).map_err(|_| "write the body as JSON text")?;
+    let text = text.trim();
+    if !text.is_empty() && blasto_http_json(text).is_none() {
+        return Err("write the body as JSON text".into());
+    }
+    if !text.is_empty() && !text.starts_with('{') {
+        return Err("write the body as a JSON object".into());
+    }
+    let mut extra = String::new();
+    for (index, (name, key)) in fields.iter().enumerate() {
+        let secret = std::env::var(key)
+            .ok()
+            .filter(|secret| !secret.is_empty())
+            .ok_or_else(|| format!("missing environment variable {key}"))?;
+        if index > 0 {
+            extra.push(',');
+        }
+        extra.push_str(&format!(
+            "{}:{}",
+            blasto_http_quote(name),
+            blasto_http_quote(&secret)
+        ));
+    }
+    let merged = if text.is_empty() || text == "{}" {
+        format!("{{{extra}}}")
+    } else {
+        format!("{{{extra},{}", &text[1..])
+    };
+    Ok(merged.into_bytes())
+}
+
+fn blasto_http_with_query(
+    url: &str,
+    fields: &[(&'static str, &'static str)],
+) -> Result<String, String> {
+    let mut out = url.to_owned();
+    for (name, key) in fields {
+        let secret = std::env::var(key)
+            .ok()
+            .filter(|secret| !secret.is_empty())
+            .ok_or_else(|| format!("missing environment variable {key}"))?;
+        out.push(if out.contains('?') { '&' } else { '?' });
+        out.push_str(name);
+        out.push('=');
+        out.push_str(&blasto_http_percent(&secret));
+    }
+    blasto_http_check_url(&out, true)?;
+    Ok(out)
 }

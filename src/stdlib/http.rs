@@ -9,6 +9,7 @@ const METHODS: &[&str] = &["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPT
 
 pub(super) static MODULE: Module = Module {
     name: "http",
+    uses_http: false,
     functions: &[
         Function {
             name: "get",

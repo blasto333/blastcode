@@ -1,0 +1,51 @@
+#[derive(Default)]
+struct BlastoMapboxOptions {
+    token_env: Option<&'static str>,
+    base_url_env: Option<&'static str>,
+}
+
+fn blasto_mapbox_geocode(id: String, options: BlastoMapboxOptions) -> Result<String, String> {
+    let mut path = "/geocoding/v5/mapbox.places/{id}.json".to_owned();
+    path = path.replace("{id}", &blasto_rest_segment(&id)?);
+    blasto_mapbox_transport(BlastoRestRequest {
+        method: "GET",
+        path,
+        body: String::new(),
+        default_base: "https://api.mapbox.com",
+        base_env: options.base_url_env.unwrap_or("MAPBOX_BASE_URL"),
+        auth: BlastoRestAuth::Query("access_token", options.token_env.unwrap_or("MAPBOX_TOKEN")),
+        headers: Vec::new(),
+        headers_env: vec![],
+    })
+}
+
+fn blasto_mapbox_reverse_geocode(id: String, options: BlastoMapboxOptions) -> Result<String, String> {
+    let mut path = "/geocoding/v5/mapbox.places/{id}.json".to_owned();
+    path = path.replace("{id}", &blasto_rest_segment(&id)?);
+    blasto_mapbox_transport(BlastoRestRequest {
+        method: "GET",
+        path,
+        body: String::new(),
+        default_base: "https://api.mapbox.com",
+        base_env: options.base_url_env.unwrap_or("MAPBOX_BASE_URL"),
+        auth: BlastoRestAuth::Query("access_token", options.token_env.unwrap_or("MAPBOX_TOKEN")),
+        headers: Vec::new(),
+        headers_env: vec![],
+    })
+}
+
+fn blasto_mapbox_directions(id: String, options: BlastoMapboxOptions) -> Result<String, String> {
+    let mut path = "/directions/v5/mapbox/driving/{id}".to_owned();
+    path = path.replace("{id}", &blasto_rest_segment(&id)?);
+    blasto_mapbox_transport(BlastoRestRequest {
+        method: "GET",
+        path,
+        body: String::new(),
+        default_base: "https://api.mapbox.com",
+        base_env: options.base_url_env.unwrap_or("MAPBOX_BASE_URL"),
+        auth: BlastoRestAuth::Query("access_token", options.token_env.unwrap_or("MAPBOX_TOKEN")),
+        headers: Vec::new(),
+        headers_env: vec![],
+    })
+}
+

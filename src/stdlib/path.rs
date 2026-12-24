@@ -5,6 +5,7 @@ const PATH: &[Input] = &[Input::Text("path")];
 
 pub(super) static MODULE: Module = Module {
     name: "path",
+    uses_http: false,
     functions: &[
         Function {
             name: "join",

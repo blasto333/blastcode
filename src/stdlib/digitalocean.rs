@@ -8,6 +8,7 @@ const API: &[&str] = &["apiGet", "apiPost", "apiDelete"];
 
 pub(super) static MODULE: Module = Module {
     name: "digitalocean",
+    uses_http: false,
     functions: &[
         Function {
             name: "spacesGet",

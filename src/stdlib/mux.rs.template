@@ -1,0 +1,66 @@
+#[derive(Default)]
+struct BlastoMuxOptions {
+    token_env: Option<&'static str>,
+    base_url_env: Option<&'static str>,
+}
+
+fn blasto_mux_create_asset(json: String, options: BlastoMuxOptions) -> Result<String, String> {
+    blasto_rest_json(&json)?;
+    let path = "/video/v1/assets".to_owned();
+    blasto_mux_transport(BlastoRestRequest {
+        method: "POST",
+        path,
+        body: json,
+        default_base: "https://api.mux.com",
+        base_env: options.base_url_env.unwrap_or("MUX_BASE_URL"),
+        auth: BlastoRestAuth::Basic(options.token_env.unwrap_or("MUX_BASIC")),
+        headers: Vec::new(),
+        headers_env: vec![],
+    })
+}
+
+fn blasto_mux_get_asset(id: String, options: BlastoMuxOptions) -> Result<String, String> {
+    let mut path = "/video/v1/assets/{id}".to_owned();
+    path = path.replace("{id}", &blasto_rest_id(&id)?);
+    blasto_mux_transport(BlastoRestRequest {
+        method: "GET",
+        path,
+        body: String::new(),
+        default_base: "https://api.mux.com",
+        base_env: options.base_url_env.unwrap_or("MUX_BASE_URL"),
+        auth: BlastoRestAuth::Basic(options.token_env.unwrap_or("MUX_BASIC")),
+        headers: Vec::new(),
+        headers_env: vec![],
+    })
+}
+
+fn blasto_mux_create_live_stream(json: String, options: BlastoMuxOptions) -> Result<String, String> {
+    blasto_rest_json(&json)?;
+    let path = "/video/v1/live-streams".to_owned();
+    blasto_mux_transport(BlastoRestRequest {
+        method: "POST",
+        path,
+        body: json,
+        default_base: "https://api.mux.com",
+        base_env: options.base_url_env.unwrap_or("MUX_BASE_URL"),
+        auth: BlastoRestAuth::Basic(options.token_env.unwrap_or("MUX_BASIC")),
+        headers: Vec::new(),
+        headers_env: vec![],
+    })
+}
+
+fn blasto_mux_get_live_stream(id: String, options: BlastoMuxOptions) -> Result<String, String> {
+    let mut path = "/video/v1/live-streams/{id}".to_owned();
+    path = path.replace("{id}", &blasto_rest_id(&id)?);
+    blasto_mux_transport(BlastoRestRequest {
+        method: "GET",
+        path,
+        body: String::new(),
+        default_base: "https://api.mux.com",
+        base_env: options.base_url_env.unwrap_or("MUX_BASE_URL"),
+        auth: BlastoRestAuth::Basic(options.token_env.unwrap_or("MUX_BASIC")),
+        headers: Vec::new(),
+        headers_env: vec![],
+    })
+}
+

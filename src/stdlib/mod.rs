@@ -8,30 +8,54 @@ use crate::frontend::Translation;
 use crate::{interop, Options};
 use std::path::PathBuf;
 
+mod apns;
+mod applepay;
+mod appstore;
 mod aws;
 mod azure;
 mod bunny;
 mod cloudflare;
+mod cloudinary;
+mod cloudkit;
+mod coinbase;
 mod compress;
 mod crypto;
 mod digitalocean;
 mod dropbox;
+mod easypost;
+mod elevenlabs;
 mod env;
+mod fedex;
+mod figma;
+mod freshdesk;
 mod fs;
 mod gcp;
 mod gdrive;
+mod gmaps;
 mod http;
+mod intercom;
 mod json;
+mod mapbox;
 mod memcached;
 mod mongodb;
+mod mux;
+mod openweather;
 mod path;
+mod plaid;
 mod process;
+mod quickbooks;
 mod redis;
 mod regex;
+mod shippo;
+mod spotify;
 mod sql;
 mod sync;
 mod time;
+mod ups;
 mod url;
+mod usps;
+mod xero;
+mod zendesk;
 
 pub(crate) const PREFIX: &str = "blasto:";
 static MODULES: &[&Module] = &[
@@ -48,6 +72,30 @@ static MODULES: &[&Module] = &[
     &bunny::MODULE,
     &dropbox::MODULE,
     &gdrive::MODULE,
+    &appstore::MODULE,
+    &apns::MODULE,
+    &applepay::MODULE,
+    &cloudkit::MODULE,
+    &quickbooks::MODULE,
+    &xero::MODULE,
+    &plaid::MODULE,
+    &coinbase::MODULE,
+    &zendesk::MODULE,
+    &intercom::MODULE,
+    &freshdesk::MODULE,
+    &shippo::MODULE,
+    &easypost::MODULE,
+    &ups::MODULE,
+    &fedex::MODULE,
+    &usps::MODULE,
+    &mux::MODULE,
+    &cloudinary::MODULE,
+    &elevenlabs::MODULE,
+    &spotify::MODULE,
+    &figma::MODULE,
+    &gmaps::MODULE,
+    &mapbox::MODULE,
+    &openweather::MODULE,
     &fs::MODULE,
     &path::MODULE,
     &env::MODULE,
@@ -63,6 +111,10 @@ static MODULES: &[&Module] = &[
 
 /// Shared by every module: stop at the source line of an unhandled failure.
 pub(crate) const RUNTIME: &str = include_str!("runtime.rs.template");
+/// Shared REST helpers. Loaded once when a program calls a Hybrid SDK.
+pub(crate) const REST: &str = include_str!("rest.rs.template");
+const REST_NATIVE: &str = include_str!("rest_native.rs.template");
+const REST_WORKER: &str = include_str!("rest_worker.rs.template");
 const WORKER_BRIDGE: &str = include_str!("worker.rs.template");
 const WORKER_HOST: &str = include_str!("worker.mjs.template");
 const PROGRAM: &str = "program";
@@ -71,6 +123,9 @@ pub(crate) const MANIFEST: &str = include_str!("program.toml.template");
 pub(crate) struct Module {
     /// The part of the import path after `blasto:`.
     pub name: &'static str,
+    /// REST SDKs send every call through `blasto:http`, so native programs
+    /// and Workers share one client. Importing the SDK also loads HTTP.
+    pub uses_http: bool,
     pub functions: &'static [Function],
     /// Checked options in the final object argument.
     pub options: &'static [OptionField],
@@ -289,6 +344,12 @@ pub(crate) fn link(code: &mut Translation, host: Host) -> Vec<&'static Module> {
         transport.push_str(include_str!("../json.rs"));
         transport.push_str(WORKER_BRIDGE);
     }
+    if modules.iter().any(|module| module.uses_http) {
+        transport.push_str(match host {
+            Host::Worker => REST_WORKER,
+            Host::Cli | Host::Server => REST_NATIVE,
+        });
+    }
     // A server handler shares its thread and has five seconds to reply.
     let seconds = if host == Host::Server { "4" } else { "30" };
     for module in &modules {
@@ -338,6 +399,9 @@ pub(crate) fn worker_hosts(modules: &[&Module]) -> String {
     let mut names = Vec::new();
     for module in modules {
         if let Some(worker) = &module.worker {
+            if worker.javascript.is_empty() {
+                continue;
+            }
             functions.push_str(worker.javascript);
             functions.push('\n');
             names.push(format!("{0}: host_{0}", module.name));

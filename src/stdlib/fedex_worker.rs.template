@@ -1,0 +1,3 @@
+fn blasto_fedex_transport(request: BlastoRestRequest) -> Result<String, String> {
+    blasto_rest_send(request)
+}

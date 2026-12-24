@@ -5,6 +5,7 @@ const OBJECT: &[Input] = &[Input::Text("bucket"), Input::Text("key")];
 
 pub(super) static MODULE: Module = Module {
     name: "aws",
+    uses_http: false,
     functions: &[
         Function {
             name: "s3Get",

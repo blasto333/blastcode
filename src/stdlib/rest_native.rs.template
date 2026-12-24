@@ -1,0 +1,44 @@
+fn blasto_rest_base(default: &str, env_name: &str) -> Result<String, String> {
+    let value = std::env::var(env_name).unwrap_or_default();
+    let base = if value.is_empty() { default } else { value.as_str() };
+    let base = base.trim_end_matches('/');
+    if !(base.starts_with("https://") || base.starts_with("http://")) {
+        return Err(format!(
+            "environment variable {env_name} is not a web address"
+        ));
+    }
+    Ok(base.to_owned())
+}
+
+fn blasto_rest_send(request: BlastoRestRequest) -> Result<String, String> {
+    let url = format!(
+        "{}{}",
+        blasto_rest_base(request.default_base, request.base_env)?,
+        request.path
+    );
+    let options = blasto_rest_options(&request);
+    let result = match request.method {
+        "GET" => blasto_http_get(url, options),
+        "DELETE" => blasto_http_del(url, options),
+        "POST" if request.body.is_empty() => {
+            blasto_http_request("POST", url, String::new(), options)
+        }
+        "POST" => blasto_http_request("POST", url, request.body, options),
+        "PUT" => blasto_http_request("PUT", url, request.body, options),
+        "PATCH" => blasto_http_request("PATCH", url, request.body, options),
+        _ => Err("unsupported HTTP method".into()),
+    };
+    result.map_err(blasto_rest_error)
+}
+
+fn blasto_rest_send_bytes(request: BlastoRestRequest) -> Result<String, String> {
+    let url = format!(
+        "{}{}",
+        blasto_rest_base(request.default_base, request.base_env)?,
+        request.path
+    );
+    let options = blasto_rest_options(&request);
+    let body = blasto_http_encode(request.body.as_bytes());
+    let reply = blasto_http_request_bytes("POST", url, body, options).map_err(blasto_rest_error)?;
+    blasto_rest_bytes_reply(reply)
+}

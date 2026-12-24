@@ -6,6 +6,7 @@ const PATH: &[Input] = &[Input::Text("path")];
 
 pub(super) static MODULE: Module = Module {
     name: "dropbox",
+    uses_http: false,
     functions: &[
         Function {
             name: "download",

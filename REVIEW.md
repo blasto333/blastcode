@@ -1,5 +1,14 @@
 # Blasto development review
 
+## Hybrid SDK modules
+
+The source preview adds REST modules for Apple, finance, support, shipping, media, maps and weather. Each module sends its calls through [`blasto:http`](docs/language/http.md), so a native program and a Cloudflare Worker share one client. Keys stay in environment variables. A `*_BASE_URL` variable can point a module at a mock server. See [web service modules](docs/language/sdks.md).
+
+- Importing one of these modules also loads `blasto:http` and `blasto:env`.
+- A status outside 200 to 299 becomes JSON with `ok` false, the status and a short code.
+- `blasto:elevenlabs` `textToSpeech` returns the audio as base64.
+- Unit tests stay offline. [Mock server tests](tests/stdlib_sdks_mock.rs) compile each module against `127.0.0.1`. Nothing was published.
+
 ## Documentation links and Worker Rust checks
 
 The README now opens the [language guide](docs/language/) and the live [Blasto page](https://blasto.dev/blasto/) anchors. Broken `https://blasto.dev/docs/` links in the README and `docs/language/` now point at the matching local chapters. The [SDK guide](docs/language/sdk.md) still names the verified 0.5.0 artifact and does not invent a 0.6.0 download.

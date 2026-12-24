@@ -1,0 +1,163 @@
+// Shared checks for Hybrid SDKs. Every call goes through blasto:http so a
+// native program and a Worker send the same request.
+const BLASTO_REST_LIMIT: usize = 1024 * 1024;
+
+#[derive(Clone)]
+enum BlastoRestAuth {
+    None,
+    Bearer(&'static str),
+    Header(&'static str, &'static str),
+    Prefix(&'static str, &'static str, &'static str),
+    Basic(&'static str),
+    Query(&'static str, &'static str),
+    Json(Vec<(&'static str, &'static str)>),
+}
+
+struct BlastoRestRequest {
+    method: &'static str,
+    path: String,
+    body: String,
+    default_base: &'static str,
+    base_env: &'static str,
+    auth: BlastoRestAuth,
+    headers: Vec<(&'static str, String)>,
+    headers_env: Vec<(&'static str, &'static str)>,
+}
+
+fn blasto_rest_id(value: &str) -> Result<String, String> {
+    let allowed = |b: u8| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.' | b':' | b'@');
+    if value.is_empty() || value.len() > 256 || !value.bytes().all(allowed) {
+        return Err("use an id of letters, digits and - _ . : @, up to 256 bytes".into());
+    }
+    Ok(blasto_rest_encode(value))
+}
+
+fn blasto_rest_segment(value: &str) -> Result<String, String> {
+    if value.is_empty() || value.len() > 1024 || value.contains(['/', '?', '#', '\\']) {
+        return Err("use a path value without a slash, question mark, hash or backslash, up to 1024 bytes".into());
+    }
+    Ok(blasto_rest_encode(value))
+}
+
+fn blasto_rest_resource(value: &str) -> Result<String, String> {
+    if value.is_empty() || value.len() > 1024 || value.contains(['?', '#', '\\']) {
+        return Err("use a resource name without a question mark, hash or backslash, up to 1024 bytes".into());
+    }
+    let parts: Result<Vec<_>, _> = value
+        .split('/')
+        .map(|part| {
+            if part.is_empty() || part == "." || part == ".." {
+                Err::<String, String>("use a resource name without empty or parent folders".into())
+            } else {
+                Ok(blasto_rest_encode(part))
+            }
+        })
+        .collect();
+    Ok(parts?.join("/"))
+}
+
+fn blasto_rest_text(value: &str) -> Result<(), String> {
+    if value.len() > BLASTO_REST_LIMIT {
+        return Err("the text exceeds 1 MiB".into());
+    }
+    Ok(())
+}
+
+fn blasto_rest_json(value: &str) -> Result<(), String> {
+    blasto_rest_text(value)?;
+    if !value.is_empty() && blasto_http_json(value).is_none() {
+        return Err("write the body as JSON text".into());
+    }
+    Ok(())
+}
+
+fn blasto_rest_encode(text: &str) -> String {
+    blasto_http_percent(text).replace('+', "%20")
+}
+
+fn blasto_rest_query(pairs: &[(&str, &str)]) -> String {
+    let mut out = String::new();
+    for (name, value) in pairs {
+        if value.is_empty() {
+            continue;
+        }
+        out.push(if out.is_empty() { '?' } else { '&' });
+        out.push_str(name);
+        out.push('=');
+        out.push_str(&blasto_rest_encode(value));
+    }
+    out
+}
+
+fn blasto_rest_options(request: &BlastoRestRequest) -> BlastoHttpOptions {
+    let mut options = BlastoHttpOptions {
+        headers: request.headers.clone(),
+        headers_env: request.headers_env.clone(),
+        ..Default::default()
+    };
+    match &request.auth {
+        BlastoRestAuth::None => {}
+        BlastoRestAuth::Bearer(key) => options.bearer_env = Some(*key),
+        BlastoRestAuth::Header(name, key) => options.headers_env.push((*name, *key)),
+        BlastoRestAuth::Prefix(name, prefix, key) => {
+            options.extra_secrets.push((*name, *prefix, *key));
+        }
+        BlastoRestAuth::Basic(key) => options.basic_env = Some(*key),
+        BlastoRestAuth::Query(name, key) => options.query_env.push((*name, *key)),
+        BlastoRestAuth::Json(fields) => options.json_env.extend(fields.iter().copied()),
+    }
+    options
+}
+
+fn blasto_rest_error(reason: String) -> String {
+    if let Some(status) = reason.strip_prefix("HTTP ") {
+        if let Ok(code) = status.parse::<u16>() {
+            return blasto_rest_status(code);
+        }
+    }
+    reason
+}
+
+fn blasto_rest_status(status: u16) -> String {
+    let code = match status {
+        400 => "bad_request",
+        401 => "unauthorized",
+        403 => "forbidden",
+        404 => "not_found",
+        409 => "conflict",
+        429 => "rate_limited",
+        500..=599 => "server_error",
+        _ => "http_error",
+    };
+    format!(r#"{{"ok":false,"status":{status},"code":"{code}"}}"#)
+}
+
+fn blasto_rest_bytes_reply(reply: String) -> Result<String, String> {
+    let Some(BlastoHttpJson::Object(fields)) = blasto_http_json(&reply) else {
+        return Err("the reply is not JSON".into());
+    };
+    let status = fields
+        .iter()
+        .find(|(name, _)| name == "status")
+        .and_then(|(_, value)| value.plain())
+        .and_then(|text| text.parse::<u16>().ok())
+        .unwrap_or(0);
+    if !(200..300).contains(&status) {
+        return Err(blasto_rest_status(status));
+    }
+    let encoded = fields.iter().find(|(name, _)| name == "bodyBase64");
+    match encoded.map(|(_, value)| value) {
+        Some(BlastoHttpJson::Text(text)) if !text.is_empty() => Ok(text.clone()),
+        _ => {
+            let body = fields
+                .iter()
+                .find(|(name, _)| name == "body")
+                .and_then(|(_, value)| match value {
+                    BlastoHttpJson::Text(text) => Some(text.as_str()),
+                    _ => None,
+                })
+                .unwrap_or("");
+            Ok(blasto_http_encode(body.as_bytes()))
+        }
+    }
+}
