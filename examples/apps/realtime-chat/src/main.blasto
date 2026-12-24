@@ -1,0 +1,99 @@
+import { get as envGet } from "blasto:env";
+import { listen, receive, reply } from "./server.blasto";
+import { page } from "./page.blasto";
+import { randomBytes } from "blasto:crypto";
+import { nowIso } from "blasto:time";
+import { set, get } from "blasto:sync";
+import { exists, readText, writeText } from "blasto:fs";
+
+interface Guest { name: string; }
+interface Post { token: string; room: string; text: string; }
+interface Message { name: string; text: string; sent: string; }
+
+/// Only these three room names may become part of a file path.
+function knownRoom(room: string): boolean {
+    return room === "lobby" || room === "music" || room === "books";
+}
+
+test(knownRoom("lobby") === true);
+test(knownRoom("../music") === false);
+
+/// A random token identifies this tab until the server stops.
+function joinChat(body: string): string {
+    if (const guest: Guest = JSON.parse(body)) {
+        const name = guest.name.trim();
+        if (name.length > 0 && name.length <= 24) {
+            const token = randomBytes(32);
+            const saved = set(token, name) ?? "";
+            if (saved !== "OK") { return '{"error":"Cannot start session."}'; }
+            return `{"token":"${token}"}`;
+        }
+    } else {
+        return '{"error":"Send a name."}';
+    }
+    return '{"error":"Use 1 to 24 characters for your name."}';
+}
+
+test(joinChat("{}") === '{"error":"Send a name."}');
+test(joinChat('{"name":" "}') === '{"error":"Use 1 to 24 characters for your name."}');
+
+/// Start an empty feed on the first visit.
+function feed(room: string): string {
+    if (!knownRoom(room)) { return '{"error":"Unknown room."}'; }
+    const path = `chat-${room}.json`;
+    if (!exists(path)) { return "[]"; }
+    return readText(path) ?? '{"error":"Cannot read messages."}';
+}
+
+test(feed("other") === '{"error":"Unknown room."}');
+
+/// Keep the newest 50 messages in each room.
+function sendMessage(body: string): string {
+    if (const post: Post = JSON.parse(body)) {
+        if (!knownRoom(post.room)) { return '{"error":"Unknown room."}'; }
+        const text = post.text.trim();
+        if (text.length === 0 || text.length > 500) {
+            return '{"error":"Use 1 to 500 characters."}';
+        }
+        const name = get(post.token) ?? "";
+        if (name === "") { return '{"error":"Join again."}'; }
+        if (let messages: Message[] = JSON.parse(feed(post.room))) {
+            while (messages.length >= 50) { messages.remove(0); }
+            const message: Message = { name: name, text: text, sent: nowIso() };
+            messages.push(message);
+            const saved = writeText(`chat-${post.room}.json`, JSON.stringify(messages)) ?? "";
+            if (saved === "OK") { return '{"ok":true}'; }
+            return '{"error":"Cannot save message."}';
+        } else {
+            return '{"error":"Cannot read messages."}';
+        }
+    } else {
+        return '{"error":"Invalid message."}';
+    }
+}
+
+test(sendMessage('{"token":"bad","room":"music","text":"hi"}') === '{"error":"Join again."}');
+test(sendMessage('{"token":"bad","room":"books","text":"  "}') === '{"error":"Use 1 to 500 characters."}');
+
+/// Dispatch the local HTTP adapter's method, path and optional body.
+function handle(request: string): string {
+    if (request === "GET /") { return page(); }
+    if (request === "GET /health") { return '{"ok":true}'; }
+    if (request.startsWith("GET /feed?room=")) { return feed(request.slice(15, 8192)); }
+    if (request.startsWith("POST /join ")) { return joinChat(request.slice(11, 8203)); }
+    if (request.startsWith("POST /send ")) { return sendMessage(request.slice(11, 8203)); }
+    return '{"error":"Unknown route."}';
+}
+
+test(handle("GET /health") === '{"ok":true}');
+test(handle("GET /feed?room=../") === '{"error":"Unknown room."}');
+test(handle("POST /send {}") === '{"error":"Invalid message."}');
+
+function main(): void {
+    const port = envGet("PORT") ?? "3032";
+    const ready = listen(port);
+    while (ready) {
+        const request = receive();
+        const sent = reply(handle(request));
+    }
+}

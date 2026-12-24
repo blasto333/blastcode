@@ -17,3 +17,9 @@ docs/blastospec-drift.md
 /desktop-app
 /desktop-app.exe
 /Blasto Desktop.app/
+
+# Local example data
+.weather-cache.json
+chat-lobby.json
+chat-books.json
+chat-music.json

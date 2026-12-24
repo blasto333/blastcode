@@ -10,6 +10,16 @@
 - The [offline tests](tests/example_apps_phase1c.rs) passed with cached crates. CI fetches those crates before testing. The Linux browser checks passed at widths of 360 and 1200 pixels. The macOS launcher script used a temporary home and a simulated browser opener on Linux.
 - Compiler unit tests, core modules, crypto, formats, Rust interop, formatting and focused Clippy passed. Syntax passed for 41 programs on native and WASI and 88 rejected inputs. Regenerated and checked the docs. The coverage script passed with no sibling repositories supplied. The separate operation checker cannot read the v5 language service spec, which already exceeded its 64 KiB limit. All-target Clippy on the installed toolchain flagged existing parallel, HTTP, compression and SQL code.
 - Reviewed the goals, plan, examples and packaging guides. The apps require a source checkout. This checkout has no website folder. No website, package or release was published.
+## Local chat and weather apps
+
+Built from `b87a827`. [Common Room](examples/apps/realtime-chat/) polls every 1.5 seconds and saves 50 messages per room. [Weather desk](examples/apps/weather-app/) shares one ten-minute cache between the terminal and dashboard. Both use Rust interop for loopback HTTP because the built-in server accepts GET and returns JSON only. Run these examples with trusted local users. Chat tokens expire on restart and display names are public.
+
+Chat imports `get` from both `blasto:sync` and `blasto:env`. The parser now accepts `get as envGet` for a standard library function. It checks the original name against the catalog and checks the local name for collisions. Local files and named Rust imports keep their existing rules.
+
+- All 19 inline tests and both `example_apps_phase1b` tests passed with Cargo offline after fetching dependencies. The native CI job fetches the app crates before testing. The tests use temporary directories, loopback servers and sample or cached weather.
+- Chromium checks passed for two chat tabs, room switching and weather unit changes on phone and desktop layouts. Live Open-Meteo lookups and cache reuse worked.
+- Module, core library, crypto and HTTP suites passed. Syntax checks passed for 41 native and WASI programs and 88 rejected inputs. Regenerating the documentation bundle produced no changes.
+- BlastoSpec coverage passed without sibling repositories. The separate `spec check` command rejects the language reference because it already exceeded 64 KiB on the base branch. The website directory is absent from this checkout. No deployment or release.
 
 ## Mail, shops and office modules
 

@@ -90,13 +90,13 @@ jobs:
             cat src/stdlib/program.toml.template
             echo '[dev-dependencies]'
             echo 'tiny_http = "0.12"'
-            cat src/stdlib/{compress,crypto,json,regex,time}.crates.template | sort -u
+            cat src/stdlib/{compress,crypto,http,json,regex,time,url}.crates.template | sort -u
           } > "$apps/Cargo.toml"
           CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS=fallback cargo fetch --manifest-path "$apps/Cargo.toml"
           python packaging/notices.py
           python packaging/homebrew/test-source.py
           cargo clippy --all-targets --locked --offline -- -D warnings
-          cargo test --locked --offline
+          CARGO_NET_OFFLINE=true cargo test --locked --offline
           cargo package --locked --offline
           cargo build --release --locked --offline
       - name: Verify native CLI and offline npm installation
@@ -485,12 +485,3 @@ jobs:
       contents: write
     steps:
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
-        with:
-          name: downloads
-          path: downloads/
-      - name: Create draft for release review
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "$GITHUB_REF_NAME" downloads/* --repo "$GITHUB_REPOSITORY" \
-            --verify-tag --draft --generate-notes

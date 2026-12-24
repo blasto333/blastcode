@@ -1,0 +1,58 @@
+import * as tiny from "rust:tiny_http@0.12";
+
+// Local Blasto imports stay inside each app. This adapter holds one request
+// until the Blasto handler replies, so file updates run one at a time.
+rust {
+    static SERVER: std::sync::OnceLock<tiny::Server> = std::sync::OnceLock::new();
+    static PENDING: std::sync::Mutex<Option<tiny::Request>> = std::sync::Mutex::new(None);
+}
+
+export function listen(port: string): boolean {
+    return rust(boolean) {
+        let Ok(port) = port.parse::<u16>() else {
+            eprintln!("Use a port number from 0 to 65535.");
+            std::process::exit(2);
+        };
+        let server = tiny::Server::http(("127.0.0.1", port)).unwrap_or_else(|error| {
+            eprintln!("Cannot listen on port {port}: {error}");
+            std::process::exit(1);
+        });
+        println!("Listening on http://{}", server.server_addr());
+        SERVER.set(server).is_ok()
+    };
+}
+
+export function receive(): string {
+    return rust(string) {
+        loop {
+            let req = SERVER.get().unwrap().recv().expect("receive");
+            let host = req.headers().iter().find(|h| h.field.equiv("Host"));
+            let local = host.is_some_and(|h| {
+                matches!(h.value.as_str().split(':').next(), Some("127.0.0.1" | "localhost"))
+            });
+            if !local {
+                let _ = req.respond(tiny::Response::empty(403));
+                continue;
+            }
+            if req.method() != &tiny::Method::Get {
+                let _ = req.respond(tiny::Response::empty(405));
+                continue;
+            }
+            let line = format!("GET {}", req.url());
+            *PENDING.lock().unwrap() = Some(req);
+            break line;
+        }
+    };
+}
+
+export function reply(body: string): boolean {
+    return rust(boolean) {
+        let req = PENDING.lock().unwrap().take().unwrap();
+        let mime = if req.method() == &tiny::Method::Get && req.url() == "/" { "text/html" } else { "application/json" };
+        let response = tiny::Response::from_string(body)
+            .with_header(format!("Content-Type: {mime}; charset=utf-8").parse::<tiny::Header>().unwrap())
+            .with_header("X-Content-Type-Options: nosniff".parse::<tiny::Header>().unwrap())
+            .with_header("Cache-Control: no-store".parse::<tiny::Header>().unwrap());
+        req.respond(response).is_ok()
+    };
+}
