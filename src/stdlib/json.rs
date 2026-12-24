@@ -6,6 +6,7 @@ const JSON: &[Input] = &[Input::Text("jsonText")];
 
 pub(super) static MODULE: Module = Module {
     name: "json",
+    uses_http: false,
     functions: &[
         Function {
             name: "get",

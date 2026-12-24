@@ -38,6 +38,30 @@
 - [blasto:datadog](docs/modules/datadog.json): Send metrics, logs and events to Datadog.
 - [blasto:sentry](docs/modules/sentry.json): Send error reports to Sentry.
 - [blasto:pagerduty](docs/modules/pagerduty.json): Open, acknowledge and resolve PagerDuty alerts.
+- [blasto:appstore](docs/modules/appstore.json): Call the App Store from a Blasto program.
+- [blasto:apns](docs/modules/apns.json): Call Apple Push Notification service from a Blasto program.
+- [blasto:applepay](docs/modules/applepay.json): Call Apple Pay from a Blasto program.
+- [blasto:cloudkit](docs/modules/cloudkit.json): Call CloudKit from a Blasto program.
+- [blasto:quickbooks](docs/modules/quickbooks.json): Call QuickBooks from a Blasto program.
+- [blasto:xero](docs/modules/xero.json): Call Xero from a Blasto program.
+- [blasto:plaid](docs/modules/plaid.json): Call Plaid from a Blasto program.
+- [blasto:coinbase](docs/modules/coinbase.json): Call Coinbase from a Blasto program.
+- [blasto:zendesk](docs/modules/zendesk.json): Call Zendesk from a Blasto program.
+- [blasto:intercom](docs/modules/intercom.json): Call Intercom from a Blasto program.
+- [blasto:freshdesk](docs/modules/freshdesk.json): Call Freshdesk from a Blasto program.
+- [blasto:shippo](docs/modules/shippo.json): Call Shippo from a Blasto program.
+- [blasto:easypost](docs/modules/easypost.json): Call EasyPost from a Blasto program.
+- [blasto:ups](docs/modules/ups.json): Call UPS from a Blasto program.
+- [blasto:fedex](docs/modules/fedex.json): Call FedEx from a Blasto program.
+- [blasto:usps](docs/modules/usps.json): Call USPS from a Blasto program.
+- [blasto:mux](docs/modules/mux.json): Call Mux from a Blasto program.
+- [blasto:cloudinary](docs/modules/cloudinary.json): Call Cloudinary from a Blasto program.
+- [blasto:elevenlabs](docs/modules/elevenlabs.json): Call ElevenLabs from a Blasto program.
+- [blasto:spotify](docs/modules/spotify.json): Call Spotify from a Blasto program.
+- [blasto:figma](docs/modules/figma.json): Call Figma from a Blasto program.
+- [blasto:gmaps](docs/modules/gmaps.json): Call Google Maps from a Blasto program.
+- [blasto:mapbox](docs/modules/mapbox.json): Call Mapbox from a Blasto program.
+- [blasto:openweather](docs/modules/openweather.json): Call OpenWeather from a Blasto program.
 - [blasto:stripe](docs/modules/stripe.json): Create customers, take card payments and refund a charge with Stripe.
 - [blasto:slack](docs/modules/slack.json): Post, update and read messages in Slack.
 - [blasto:twilio](docs/modules/twilio.json): Send a text message and read Twilio replies.
@@ -103,6 +127,7 @@
 - [rust-interop](../../language/rust-interop.md)
 - [s3](../../language/s3.md)
 - [sdk](../../language/sdk.md)
+- [sdks](../../language/sdks.md)
 - [sentry](../../language/sentry.md)
 - [services](../../language/services.md)
 - [spec-ask](../../language/spec-ask.md)

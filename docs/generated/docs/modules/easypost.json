@@ -1,0 +1,88 @@
+{
+  "functions": [
+    {
+      "description": "Create shipment on EasyPost and return the reply as text.",
+      "example": "createShipment(\"{}\")",
+      "inputs": [
+        "json: string"
+      ],
+      "name": "createShipment",
+      "result": "string",
+      "signature": "createShipment(json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Buy shipment on EasyPost and return the reply as text.",
+      "example": "buyShipment(\"123\", \"{}\")",
+      "inputs": [
+        "id: string",
+        "json: string"
+      ],
+      "name": "buyShipment",
+      "result": "string",
+      "signature": "buyShipment(id: string, json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read tracker on EasyPost and return the reply as text.",
+      "example": "getTracker(\"123\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getTracker",
+      "result": "string",
+      "signature": "getTracker(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Create tracker on EasyPost and return the reply as text.",
+      "example": "createTracker(\"{}\")",
+      "inputs": [
+        "json: string"
+      ],
+      "name": "createTracker",
+      "result": "string",
+      "signature": "createTracker(json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/sdks.md",
+  "name": "blasto:easypost",
+  "options": [
+    {
+      "description": "The variable with the EasyPost token or key.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with another EasyPost address, such as a local test server.",
+      "name": "baseUrlEnv"
+    }
+  ],
+  "summary": "Call EasyPost from a Blasto program.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

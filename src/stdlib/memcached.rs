@@ -5,6 +5,7 @@ const KEY: &[Input] = &[Input::Text("key")];
 
 pub(super) static MODULE: Module = Module {
     name: "memcached",
+    uses_http: false,
     functions: &[
         Function {
             name: "get",

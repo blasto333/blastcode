@@ -8,6 +8,7 @@ const KEYED: &[&str] = &["hmacSha256", "verifyHmacSha256", "encrypt", "decrypt"]
 
 pub(super) static MODULE: Module = Module {
     name: "crypto",
+    uses_http: false,
     functions: &[
         Function {
             name: "sha256",

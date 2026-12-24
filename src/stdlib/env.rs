@@ -5,6 +5,7 @@ const NAME: &[Input] = &[Input::Text("name")];
 
 pub(super) static MODULE: Module = Module {
     name: "env",
+    uses_http: false,
     functions: &[
         Function {
             name: "get",

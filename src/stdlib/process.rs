@@ -4,6 +4,7 @@ use super::{Function, Input, Module};
 
 pub(super) static MODULE: Module = Module {
     name: "process",
+    uses_http: false,
     functions: &[
         Function {
             name: "args",

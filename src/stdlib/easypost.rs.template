@@ -1,0 +1,67 @@
+#[derive(Default)]
+struct BlastoEasypostOptions {
+    token_env: Option<&'static str>,
+    base_url_env: Option<&'static str>,
+}
+
+fn blasto_easypost_create_shipment(json: String, options: BlastoEasypostOptions) -> Result<String, String> {
+    blasto_sdkrest_json(&json)?;
+    let path = "/v2/shipments".to_owned();
+    blasto_easypost_transport(BlastoSdkRestRequest {
+        method: "POST",
+        path,
+        body: json,
+        default_base: "https://api.easypost.com",
+        base_env: options.base_url_env.unwrap_or("EASYPOST_BASE_URL"),
+        auth: BlastoSdkRestAuth::Basic(options.token_env.unwrap_or("EASYPOST_KEY")),
+        headers: Vec::new(),
+        headers_env: vec![],
+    })
+}
+
+fn blasto_easypost_buy_shipment(id: String, json: String, options: BlastoEasypostOptions) -> Result<String, String> {
+    blasto_sdkrest_json(&json)?;
+    let mut path = "/v2/shipments/{id}/buy".to_owned();
+    path = path.replace("{id}", &blasto_sdkrest_id(&id)?);
+    blasto_easypost_transport(BlastoSdkRestRequest {
+        method: "POST",
+        path,
+        body: json,
+        default_base: "https://api.easypost.com",
+        base_env: options.base_url_env.unwrap_or("EASYPOST_BASE_URL"),
+        auth: BlastoSdkRestAuth::Basic(options.token_env.unwrap_or("EASYPOST_KEY")),
+        headers: Vec::new(),
+        headers_env: vec![],
+    })
+}
+
+fn blasto_easypost_get_tracker(id: String, options: BlastoEasypostOptions) -> Result<String, String> {
+    let mut path = "/v2/trackers/{id}".to_owned();
+    path = path.replace("{id}", &blasto_sdkrest_id(&id)?);
+    blasto_easypost_transport(BlastoSdkRestRequest {
+        method: "GET",
+        path,
+        body: String::new(),
+        default_base: "https://api.easypost.com",
+        base_env: options.base_url_env.unwrap_or("EASYPOST_BASE_URL"),
+        auth: BlastoSdkRestAuth::Basic(options.token_env.unwrap_or("EASYPOST_KEY")),
+        headers: Vec::new(),
+        headers_env: vec![],
+    })
+}
+
+fn blasto_easypost_create_tracker(json: String, options: BlastoEasypostOptions) -> Result<String, String> {
+    blasto_sdkrest_json(&json)?;
+    let path = "/v2/trackers".to_owned();
+    blasto_easypost_transport(BlastoSdkRestRequest {
+        method: "POST",
+        path,
+        body: json,
+        default_base: "https://api.easypost.com",
+        base_env: options.base_url_env.unwrap_or("EASYPOST_BASE_URL"),
+        auth: BlastoSdkRestAuth::Basic(options.token_env.unwrap_or("EASYPOST_KEY")),
+        headers: Vec::new(),
+        headers_env: vec![],
+    })
+}
+

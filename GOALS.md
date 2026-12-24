@@ -108,6 +108,8 @@ Make sure a new kind of order cannot be forgotten. In the source preview after 0
 
 Help developers catch mistakes where data enters an app. In the source preview after 0.5.0, [read one ticket](examples/read-ticket.blasto) and check that it has a seat number before showing the seat.
 
+A cafe program should be able to ask another service for the weather or a ticket without writing a new HTTP client. In the source preview, the [web service modules](docs/language/sdks.md) do that through the same client on a native program and a Cloudflare Worker.
+
 ## What happens when AI gets it wrong?
 
 Three items at $5 each should cost $15. The [cart example](examples/cart.blasto) returns $8 because it adds the price and quantity. The test describes the expected answer.

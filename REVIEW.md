@@ -1,5 +1,14 @@
 # Blasto development review
 
+## Hybrid SDK modules
+
+The source preview adds REST modules for Apple, finance, support, shipping, media, maps and weather. Each module sends its calls through [`blasto:http`](docs/language/http.md), so a native program and a Cloudflare Worker share one client. Keys stay in environment variables. A `*_BASE_URL` variable can point a module at a mock server. See [web service modules](docs/language/sdks.md).
+
+- Importing one of these modules also loads `blasto:http` and `blasto:env`.
+- A status outside 200 to 299 becomes JSON with `ok` false, the status and a short code.
+- `blasto:elevenlabs` `textToSpeech` returns the audio as base64.
+- Unit tests stay offline. [Mock server tests](tests/stdlib_sdks_mock.rs) compile each module against `127.0.0.1`. Nothing was published.
+
 ## Phase 2 SDKs
 
 The source preview adds dedicated modules for PostgreSQL, MySQL, Kafka, RabbitMQ, SQS, Supabase, Firebase, Auth0, Clerk, S3, R2, Datadog, Sentry and PagerDuty. Native programs use sqlx, rskafka, lapin, the AWS SDK or reqwest. Workers use REST or an R2 binding, so those native crates stay out of the Worker build. [`blasto:mongodb`](docs/language/mongodb.md) now works in a Worker through `MONGODB_REST_URL`. [`blasto:redis`](docs/language/redis.md) was already complete and was left as it is. Keys and addresses come from environment variables. Local tests may use `http://127.0.0.1`. Nothing was published.

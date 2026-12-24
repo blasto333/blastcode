@@ -1,0 +1,66 @@
+#[derive(Default)]
+struct BlastoIntercomOptions {
+    token_env: Option<&'static str>,
+    base_url_env: Option<&'static str>,
+}
+
+fn blasto_intercom_get_contact(id: String, options: BlastoIntercomOptions) -> Result<String, String> {
+    let mut path = "/contacts/{id}".to_owned();
+    path = path.replace("{id}", &blasto_sdkrest_id(&id)?);
+    blasto_intercom_transport(BlastoSdkRestRequest {
+        method: "GET",
+        path,
+        body: String::new(),
+        default_base: "https://api.intercom.io",
+        base_env: options.base_url_env.unwrap_or("INTERCOM_BASE_URL"),
+        auth: BlastoSdkRestAuth::Bearer(options.token_env.unwrap_or("INTERCOM_TOKEN")),
+        headers: Vec::new(),
+        headers_env: vec![],
+    })
+}
+
+fn blasto_intercom_create_contact(json: String, options: BlastoIntercomOptions) -> Result<String, String> {
+    blasto_sdkrest_json(&json)?;
+    let path = "/contacts".to_owned();
+    blasto_intercom_transport(BlastoSdkRestRequest {
+        method: "POST",
+        path,
+        body: json,
+        default_base: "https://api.intercom.io",
+        base_env: options.base_url_env.unwrap_or("INTERCOM_BASE_URL"),
+        auth: BlastoSdkRestAuth::Bearer(options.token_env.unwrap_or("INTERCOM_TOKEN")),
+        headers: Vec::new(),
+        headers_env: vec![],
+    })
+}
+
+fn blasto_intercom_list_conversations(options: BlastoIntercomOptions) -> Result<String, String> {
+    let path = "/conversations".to_owned();
+    blasto_intercom_transport(BlastoSdkRestRequest {
+        method: "GET",
+        path,
+        body: String::new(),
+        default_base: "https://api.intercom.io",
+        base_env: options.base_url_env.unwrap_or("INTERCOM_BASE_URL"),
+        auth: BlastoSdkRestAuth::Bearer(options.token_env.unwrap_or("INTERCOM_TOKEN")),
+        headers: Vec::new(),
+        headers_env: vec![],
+    })
+}
+
+fn blasto_intercom_reply(id: String, json: String, options: BlastoIntercomOptions) -> Result<String, String> {
+    blasto_sdkrest_json(&json)?;
+    let mut path = "/conversations/{id}/reply".to_owned();
+    path = path.replace("{id}", &blasto_sdkrest_id(&id)?);
+    blasto_intercom_transport(BlastoSdkRestRequest {
+        method: "POST",
+        path,
+        body: json,
+        default_base: "https://api.intercom.io",
+        base_env: options.base_url_env.unwrap_or("INTERCOM_BASE_URL"),
+        auth: BlastoSdkRestAuth::Bearer(options.token_env.unwrap_or("INTERCOM_TOKEN")),
+        headers: Vec::new(),
+        headers_env: vec![],
+    })
+}
+

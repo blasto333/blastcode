@@ -1,0 +1,39 @@
+{
+  "functions": [
+    {
+      "description": "Start session on Apple Pay and return the reply as text.",
+      "example": "startSession(\"{}\")",
+      "inputs": [
+        "json: string"
+      ],
+      "name": "startSession",
+      "result": "string",
+      "signature": "startSession(json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/sdks.md",
+  "name": "blasto:applepay",
+  "options": [
+    {
+      "description": "The variable with the Apple Pay token or key.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with another Apple Pay address, such as a local test server.",
+      "name": "baseUrlEnv"
+    }
+  ],
+  "summary": "Call Apple Pay from a Blasto program.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

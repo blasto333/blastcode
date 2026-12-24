@@ -1,0 +1,7 @@
+fn blasto_elevenlabs_transport(_request: BlastoSdkRestRequest) -> Result<String, String> {
+    Err("the network is off in tests".into())
+}
+
+fn blasto_sdkrest_bytes(request: BlastoSdkRestRequest) -> Result<String, String> {
+    blasto_elevenlabs_transport(request)
+}

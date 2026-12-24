@@ -1,0 +1,21 @@
+#[derive(Default)]
+struct BlastoApplepayOptions {
+    token_env: Option<&'static str>,
+    base_url_env: Option<&'static str>,
+}
+
+fn blasto_applepay_start_session(json: String, options: BlastoApplepayOptions) -> Result<String, String> {
+    blasto_sdkrest_json(&json)?;
+    let path = "/paymentservices/startSession".to_owned();
+    blasto_applepay_transport(BlastoSdkRestRequest {
+        method: "POST",
+        path,
+        body: json,
+        default_base: "https://apple-pay-gateway.apple.com",
+        base_env: options.base_url_env.unwrap_or("APPLEPAY_BASE_URL"),
+        auth: BlastoSdkRestAuth::Bearer(options.token_env.unwrap_or("APPLEPAY_TOKEN")),
+        headers: Vec::new(),
+        headers_env: vec![],
+    })
+}
+

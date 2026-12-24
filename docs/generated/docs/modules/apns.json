@@ -1,0 +1,44 @@
+{
+  "functions": [
+    {
+      "description": "Send items on Apple Push Notification service and return the reply as text.",
+      "example": "send(\"123\", \"{}\")",
+      "inputs": [
+        "id: string",
+        "json: string"
+      ],
+      "name": "send",
+      "result": "string",
+      "signature": "send(id: string, json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/sdks.md",
+  "name": "blasto:apns",
+  "options": [
+    {
+      "description": "The variable with the Apple Push Notification service token or key.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with another Apple Push Notification service address, such as a local test server.",
+      "name": "baseUrlEnv"
+    },
+    {
+      "description": "The variable with the app bundle ID sent as the push topic.",
+      "name": "topicEnv"
+    }
+  ],
+  "summary": "Call Apple Push Notification service from a Blasto program.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

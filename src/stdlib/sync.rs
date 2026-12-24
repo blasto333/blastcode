@@ -7,6 +7,7 @@ const VALUE: &[Input] = &[Input::Text("name"), Input::Text("value")];
 
 pub(super) static MODULE: Module = Module {
     name: "sync",
+    uses_http: false,
     functions: &[
         Function {
             name: "set",
