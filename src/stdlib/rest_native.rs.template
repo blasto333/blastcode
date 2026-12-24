@@ -1,0 +1,188 @@
+const BLASTO_REST_WAIT: std::time::Duration = std::time::Duration::from_secs(__BLASTO_SECONDS__);
+
+fn blasto_rest_transport(request: BlastoRestRequest) -> Result<String, String> {
+    std::thread::spawn(move || blasto_rest_exchange(request))
+        .join()
+        .unwrap_or_else(|_| Err("the service call failed".into()))
+}
+
+fn blasto_rest_client() -> Option<&'static reqwest::blocking::Client> {
+    static CLIENT: std::sync::OnceLock<Option<reqwest::blocking::Client>> =
+        std::sync::OnceLock::new();
+    CLIENT
+        .get_or_init(|| {
+            reqwest::blocking::Client::builder()
+                .timeout(BLASTO_REST_WAIT)
+                .redirect(reqwest::redirect::Policy::none())
+                .user_agent("blasto")
+                .build()
+                .ok()
+        })
+        .as_ref()
+}
+
+fn blasto_rest_env(key: &str) -> Result<String, String> {
+    std::env::var(key)
+        .ok()
+        .filter(|value| !value.is_empty())
+        .ok_or_else(|| format!("missing environment variable {key}"))
+}
+
+fn blasto_rest_base(request: &BlastoRestRequest) -> Result<String, String> {
+    match blasto_rest_env(request.base_env) {
+        Ok(base) => {
+            if !blasto_rest_base_ok(&base) {
+                let key = request.base_env;
+                return Err(format!(
+                    "environment variable {key} is not a usable web address"
+                ));
+            }
+            Ok(base)
+        }
+        Err(reason) if request.default_base.is_empty() => Err(reason),
+        Err(_) => Ok(request.default_base.to_owned()),
+    }
+}
+
+fn blasto_rest_auth(
+    request: &BlastoRestRequest,
+) -> Result<Option<(&'static str, reqwest::header::HeaderValue)>, String> {
+    if request.auth == "basic" {
+        let user = blasto_rest_env(request.user_env)?;
+        let pass = blasto_rest_env(request.token_env)?;
+        let token = blasto_rest_b64(format!("{user}:{pass}").as_bytes());
+        let mut value = reqwest::header::HeaderValue::from_str(&format!("Basic {token}"))
+            .map_err(|_| "the Twilio sign-in is not a valid header value".to_string())?;
+        value.set_sensitive(true);
+        return Ok(Some(("Authorization", value)));
+    }
+    let secret = blasto_rest_env(request.token_env)?;
+    let text = match request.auth {
+        "bearer" => format!("Bearer {secret}"),
+        "bot" => format!("Bot {secret}"),
+        _ => secret,
+    };
+    let mut value = reqwest::header::HeaderValue::from_str(&text).map_err(|_| {
+        let key = request.token_env;
+        format!("environment variable {key} is not a valid header value")
+    })?;
+    value.set_sensitive(true);
+    Ok(Some((request.auth_header, value)))
+}
+
+fn blasto_rest_b64(bytes: &[u8]) -> String {
+    const TABLE: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::new();
+    for chunk in bytes.chunks(3) {
+        let a = chunk[0] as u32;
+        let b = chunk.get(1).copied().unwrap_or(0) as u32;
+        let c = chunk.get(2).copied().unwrap_or(0) as u32;
+        let n = (a << 16) | (b << 8) | c;
+        out.push(TABLE[((n >> 18) & 63) as usize] as char);
+        out.push(TABLE[((n >> 12) & 63) as usize] as char);
+        out.push(if chunk.len() > 1 {
+            TABLE[((n >> 6) & 63) as usize] as char
+        } else {
+            '='
+        });
+        out.push(if chunk.len() > 2 {
+            TABLE[(n & 63) as usize] as char
+        } else {
+            '='
+        });
+    }
+    out
+}
+
+fn blasto_rest_exchange(request: BlastoRestRequest) -> Result<String, String> {
+    use std::io::Read;
+    use std::time::{Duration, Instant};
+
+    let mut path = request.path.clone();
+    if path.contains("/Accounts/ACCOUNT") {
+        let sid = blasto_rest_env(request.user_env)?;
+        let sid = blasto_rest_id(&sid).map_err(|_| {
+            format!(
+                "environment variable {} is not a Twilio account id",
+                request.user_env
+            )
+        })?;
+        path = path.replace("/Accounts/ACCOUNT", &format!("/Accounts/{sid}"));
+    }
+    let url = blasto_rest_join(&blasto_rest_base(&request)?, &path)?;
+    let auth = blasto_rest_auth(&request)?;
+    let client = blasto_rest_client().ok_or("could not start the HTTP client")?;
+    let method = reqwest::Method::from_bytes(request.method.as_bytes())
+        .map_err(|_| "unsupported HTTP method")?;
+    let parsed = reqwest::Url::parse(&url).map_err(|_| "invalid request")?;
+    let end = Instant::now() + BLASTO_REST_WAIT;
+    let mut attempt = 0;
+    loop {
+        let left = end.saturating_duration_since(Instant::now());
+        if left.is_zero() {
+            return Err("the service took too long to answer".into());
+        }
+        let mut call = client.request(method.clone(), parsed.clone()).timeout(left);
+        if !request.content_type.is_empty() {
+            call = call.header("Content-Type", request.content_type);
+        }
+        for (name, value) in &request.extra {
+            call = call.header(*name, *value);
+        }
+        if let Some((name, value)) = &auth {
+            call = call.header(*name, value.clone());
+        }
+        if !request.body.is_empty() || matches!(request.method, "POST" | "PUT" | "PATCH") {
+            call = call.body(request.body.clone().into_bytes());
+        }
+        let result = call.send();
+        let (again, status, reply) = match result {
+            Ok(reply) => {
+                let status = reply.status().as_u16();
+                (status == 429 || status >= 500, Some(status), Some(reply))
+            }
+            Err(error) => {
+                let timeout = error.is_timeout();
+                let connect = error.is_connect();
+                if timeout {
+                    (true, None, None)
+                } else if connect {
+                    (true, None, None)
+                } else {
+                    return Err("the service call failed".into());
+                }
+            }
+        };
+        if again && attempt < request.retries {
+            let wait = Duration::from_millis(500u64.saturating_mul(1 << attempt).min(30_000));
+            if wait < end.saturating_duration_since(Instant::now()) {
+                std::thread::sleep(wait);
+                attempt += 1;
+                continue;
+            }
+        }
+        let Some(reply) = reply else {
+            return Err(if status.is_none() && Instant::now() >= end {
+                "the service took too long to answer".into()
+            } else {
+                "could not connect to the service".into()
+            });
+        };
+        let status = status.unwrap();
+        if !(200..300).contains(&status) {
+            return Err(blasto_rest_rejected(request.module, status));
+        }
+        let mut bytes = Vec::new();
+        reply
+            .take(BLASTO_REST_LIMIT as u64 + 1)
+            .read_to_end(&mut bytes)
+            .map_err(|_| "could not read the reply")?;
+        if bytes.len() > BLASTO_REST_LIMIT {
+            return Err("the reply exceeds 1 MiB".into());
+        }
+        return String::from_utf8(bytes)
+            .ok()
+            .filter(|text| !text.contains('\0'))
+            .ok_or_else(|| "the reply is not UTF-8 text".into());
+    }
+}

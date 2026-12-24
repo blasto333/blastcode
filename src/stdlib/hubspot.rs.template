@@ -1,0 +1,68 @@
+// HubSpot request checks. Shared REST helpers live in rest.rs.template.
+#[derive(Default)]
+struct BlastoHubspotOptions {
+    token_env: Option<&'static str>,
+    base_url_env: Option<&'static str>,
+    max_retries: Option<u32>,
+}
+
+fn blasto_hubspot_options(
+    options: &BlastoHubspotOptions,
+) -> Result<(&'static str, &'static str, &'static str, u32), String> {
+    let token = options.token_env.unwrap_or("HUBSPOT_ACCESS_TOKEN");
+    let base = options.base_url_env.unwrap_or("HUBSPOT_API_BASE");
+    let user = "";
+    let retries = blasto_rest_retries(options.max_retries)?;
+    Ok((token, base, user, retries))
+}
+
+fn blasto_hubspot_call(
+    action: &'static str,
+    method: &'static str,
+    path: String,
+    body: String,
+    content_type: &'static str,
+    options: BlastoHubspotOptions,
+) -> Result<String, String> {
+    let (token_env, base_env, user_env, retries) = blasto_hubspot_options(&options)?;
+    blasto_hubspot_transport(BlastoRestRequest {
+        module: "hubspot",
+        action,
+        method,
+        path,
+        body,
+        content_type,
+        default_base: "https://api.hubapi.com",
+        base_env,
+        token_env,
+        auth: "bearer",
+        auth_header: "Authorization",
+        extra: vec![],
+        user_env,
+        retries,
+    })
+}
+
+fn blasto_hubspot_get_contact(id: String, options: BlastoHubspotOptions) -> Result<String, String> {
+    let e0 = blasto_rest_id(&id)?;
+    let path = format!("/crm/v3/objects/contacts/{e0}");
+    blasto_hubspot_call("getContact", "GET", path, String::new(), "", options)
+}
+
+fn blasto_hubspot_create_contact(body_json: String, options: BlastoHubspotOptions) -> Result<String, String> {
+    let body = blasto_rest_json(&body_json)?;
+    let path = "/crm/v3/objects/contacts".to_owned();
+    blasto_hubspot_call("createContact", "POST", path, body, "application/json", options)
+}
+
+fn blasto_hubspot_update_contact(id: String, body_json: String, options: BlastoHubspotOptions) -> Result<String, String> {
+    let e0 = blasto_rest_id(&id)?;
+    let body = blasto_rest_json(&body_json)?;
+    let path = format!("/crm/v3/objects/contacts/{e0}");
+    blasto_hubspot_call("updateContact", "PATCH", path, body, "application/json", options)
+}
+
+fn blasto_hubspot_list_contacts(options: BlastoHubspotOptions) -> Result<String, String> {
+    let path = "/crm/v3/objects/contacts".to_owned();
+    blasto_hubspot_call("listContacts", "GET", path, String::new(), "", options)
+}

@@ -38,6 +38,20 @@
 - [blasto:datadog](docs/modules/datadog.json): Send metrics, logs and events to Datadog.
 - [blasto:sentry](docs/modules/sentry.json): Send error reports to Sentry.
 - [blasto:pagerduty](docs/modules/pagerduty.json): Open, acknowledge and resolve PagerDuty alerts.
+- [blasto:stripe](docs/modules/stripe.json): Create customers, take card payments and refund a charge with Stripe.
+- [blasto:slack](docs/modules/slack.json): Post, update and read messages in Slack.
+- [blasto:twilio](docs/modules/twilio.json): Send a text message and read Twilio replies.
+- [blasto:sendgrid](docs/modules/sendgrid.json): Send an email with SendGrid.
+- [blasto:resend](docs/modules/resend.json): Send an email with Resend and read the saved message.
+- [blasto:discord](docs/modules/discord.json): Send, edit and delete messages in Discord.
+- [blasto:openai](docs/modules/openai.json): Ask OpenAI for a chat reply, embeddings or the model list.
+- [blasto:anthropic](docs/modules/anthropic.json): Ask Anthropic for a message reply.
+- [blasto:xai](docs/modules/xai.json): Ask xAI for a chat reply or the model list.
+- [blasto:github](docs/modules/github.json): Read a GitHub repository, issues, pull requests and users.
+- [blasto:linear](docs/modules/linear.json): Query Linear and create or read an issue.
+- [blasto:notion](docs/modules/notion.json): Read, search and create Notion pages.
+- [blasto:hubspot](docs/modules/hubspot.json): Read, create and update HubSpot contacts.
+- [blasto:salesforce](docs/modules/salesforce.json): Query Salesforce and read, create or update a record.
 - [blasto:fs](docs/modules/fs.json): Read and save files on the computer that runs the program.
 - [blasto:path](docs/modules/path.json): Join, split and tidy file paths as text.
 - [blasto:env](docs/modules/env.json): Read settings from the environment or a Worker's variables.
@@ -90,6 +104,7 @@
 - [s3](../../language/s3.md)
 - [sdk](../../language/sdk.md)
 - [sentry](../../language/sentry.md)
+- [services](../../language/services.md)
 - [spec-ask](../../language/spec-ask.md)
 - [spec-describe](../../language/spec-describe.md)
 - [sql](../../language/sql.md)

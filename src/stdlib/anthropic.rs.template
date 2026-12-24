@@ -1,0 +1,50 @@
+// Anthropic request checks. Shared REST helpers live in rest.rs.template.
+#[derive(Default)]
+struct BlastoAnthropicOptions {
+    token_env: Option<&'static str>,
+    base_url_env: Option<&'static str>,
+    max_retries: Option<u32>,
+}
+
+fn blasto_anthropic_options(
+    options: &BlastoAnthropicOptions,
+) -> Result<(&'static str, &'static str, &'static str, u32), String> {
+    let token = options.token_env.unwrap_or("ANTHROPIC_API_KEY");
+    let base = options.base_url_env.unwrap_or("ANTHROPIC_API_BASE");
+    let user = "";
+    let retries = blasto_rest_retries(options.max_retries)?;
+    Ok((token, base, user, retries))
+}
+
+fn blasto_anthropic_call(
+    action: &'static str,
+    method: &'static str,
+    path: String,
+    body: String,
+    content_type: &'static str,
+    options: BlastoAnthropicOptions,
+) -> Result<String, String> {
+    let (token_env, base_env, user_env, retries) = blasto_anthropic_options(&options)?;
+    blasto_anthropic_transport(BlastoRestRequest {
+        module: "anthropic",
+        action,
+        method,
+        path,
+        body,
+        content_type,
+        default_base: "https://api.anthropic.com",
+        base_env,
+        token_env,
+        auth: "raw",
+        auth_header: "x-api-key",
+        extra: vec![("anthropic-version", "2023-06-01")],
+        user_env,
+        retries,
+    })
+}
+
+fn blasto_anthropic_messages(body_json: String, options: BlastoAnthropicOptions) -> Result<String, String> {
+    let body = blasto_rest_json(&body_json)?;
+    let path = "/v1/messages".to_owned();
+    blasto_anthropic_call("messages", "POST", path, body, "application/json", options)
+}

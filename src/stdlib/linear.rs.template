@@ -1,0 +1,67 @@
+// Linear request checks. Shared REST helpers live in rest.rs.template.
+#[derive(Default)]
+struct BlastoLinearOptions {
+    token_env: Option<&'static str>,
+    base_url_env: Option<&'static str>,
+    max_retries: Option<u32>,
+}
+
+fn blasto_linear_options(
+    options: &BlastoLinearOptions,
+) -> Result<(&'static str, &'static str, &'static str, u32), String> {
+    let token = options.token_env.unwrap_or("LINEAR_API_KEY");
+    let base = options.base_url_env.unwrap_or("LINEAR_API_BASE");
+    let user = "";
+    let retries = blasto_rest_retries(options.max_retries)?;
+    Ok((token, base, user, retries))
+}
+
+fn blasto_linear_call(
+    action: &'static str,
+    method: &'static str,
+    path: String,
+    body: String,
+    content_type: &'static str,
+    options: BlastoLinearOptions,
+) -> Result<String, String> {
+    let (token_env, base_env, user_env, retries) = blasto_linear_options(&options)?;
+    blasto_linear_transport(BlastoRestRequest {
+        module: "linear",
+        action,
+        method,
+        path,
+        body,
+        content_type,
+        default_base: "https://api.linear.app",
+        base_env,
+        token_env,
+        auth: "raw",
+        auth_header: "Authorization",
+        extra: vec![],
+        user_env,
+        retries,
+    })
+}
+
+fn blasto_linear_query(body_json: String, options: BlastoLinearOptions) -> Result<String, String> {
+    let body = blasto_rest_json(&body_json)?;
+    let path = "/graphql".to_owned();
+    blasto_linear_call("query", "POST", path, body, "application/json", options)
+}
+
+fn blasto_linear_create_issue(issue_json: String, options: BlastoLinearOptions) -> Result<String, String> {
+    let issue_json = blasto_rest_json(&issue_json)?;
+    let path = "/graphql".to_owned();
+    let body = format!("{{\"query\":\"mutation($input: IssueCreateInput!) {{ issueCreate(input: $input) {{ success }} }}\",\"variables\":{{\"input\":{issue_json}}}}}");
+    blasto_linear_call("createIssue", "POST", path, body, "application/json", options)
+}
+
+fn blasto_linear_get_issue(id: String, options: BlastoLinearOptions) -> Result<String, String> {
+    blasto_rest_id(&id)?;
+    let path = "/graphql".to_owned();
+    let body = format!(
+        "{{\"query\":\"query($id: String!) {{ issue(id: $id) {{ id title }} }}\",\"variables\":{{\"id\":{}}}}}",
+        blasto_rest_quote(&id)
+    );
+    blasto_linear_call("getIssue", "POST", path, body, "application/json", options)
+}

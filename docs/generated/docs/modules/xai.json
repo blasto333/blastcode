@@ -1,0 +1,57 @@
+{
+  "functions": [
+    {
+      "description": "Send a chat request to xAI as JSON.",
+      "example": "chat(\"{\\\"model\\\":\\\"grok-2\\\",\\\"messages\\\":[]}\")",
+      "inputs": [
+        "bodyJson: string"
+      ],
+      "name": "chat",
+      "result": "string",
+      "signature": "chat(bodyJson: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "List xAI models as JSON.",
+      "example": "listModels()",
+      "inputs": [],
+      "name": "listModels",
+      "result": "string",
+      "signature": "listModels(): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/services.md",
+  "name": "blasto:xai",
+  "options": [
+    {
+      "description": "The variable with the xAI API key.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with another xAI address for a local test server.",
+      "name": "baseUrlEnv"
+    },
+    {
+      "description": "How many more times to try after a failed xAI call.",
+      "name": "maxRetries"
+    }
+  ],
+  "summary": "Ask xAI for a chat reply or the model list.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}
