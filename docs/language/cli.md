@@ -40,6 +40,12 @@ Expect two passing tests and then `500`. Run `blasto serve` to try the JSON rout
 
 From the repository root, run `node playground/server.mjs` to [try trusted examples locally](https://github.com/blastoinc/blasto/tree/main/playground). Programs run with your computer’s permissions.
 
+## See errors as you type
+
+**Source preview.** The [VS Code and Cursor extension](https://github.com/blastoinc/blasto/tree/main/editors/vscode) starts `blasto lsp` for you. It checks open Blasto programs and BlastoSpec files locally. In a Blasto file, hover over a function for help or jump to its definition. No program runs and no model is involved.
+
+Other editors can start the same command over standard input and output. Send full document changes. Positions use UTF-16.
+
 ## Check a spec offline
 
 **Source preview after 0.5.0.** A shop expects three $5 items to cost $15 and an empty cart to cost $0. A spec records rules like these as examples with the answers you expect. From the repository root, check the four examples in the [website cart spec](https://github.com/blastoinc/blasto/blob/main/spec/website/cart.blastospec).

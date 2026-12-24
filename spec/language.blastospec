@@ -685,6 +685,11 @@
       "severity": "must"
     },
     {
+      "id": "cli.lsp",
+      "rule": "blasto lsp checks open Blasto and BlastoSpec files over standard input and output. It clears fixed errors and offers Blasto documentation, completions and definitions without running the program.",
+      "severity": "must"
+    },
+    {
       "id": "cli.docs-map",
       "rule": "blasto doc prints signatures and comments, built-ins, agent guides, OpenAPI for routes, a reading prompt, or what a change may affect. blasto map finds functions across a folder and can save or check blasto-map.json. Both work offline and never run the program. Except with --save or --check, map keeps a cache of names and locations under ~/.blasto/maps.",
       "severity": "must"

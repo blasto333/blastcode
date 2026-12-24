@@ -1,5 +1,6 @@
 # Compiler commands
 
+- `blasto lsp` — Start the editor language server on standard input and output.
 - `blasto <file.blasto> [--release] [-- args...]` — Compile and run an entry file.
 - `blasto run [file] [--release] [--save-as new-file] [-- args...]` — Compile and run a program.
 - `blasto check [file] [--json]` — Parse and type-check without running.

@@ -1,0 +1,50 @@
+{
+  "name": "blasto",
+  "displayName": "Blasto",
+  "description": "Highlight Blasto and BlastoSpec files and connect to the local Blasto language server.",
+  "version": "0.1.0",
+  "publisher": "blastoinc",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/blastoinc/blasto.git",
+    "directory": "editors/vscode"
+  },
+  "engines": { "vscode": "^1.82.0" },
+  "categories": ["Programming Languages"],
+  "main": "./extension.js",
+  "activationEvents": ["onLanguage:blasto", "onLanguage:blastospec"],
+  "capabilities": { "untrustedWorkspaces": { "supported": false } },
+  "contributes": {
+    "languages": [
+      {
+        "id": "blasto",
+        "aliases": ["Blasto", "blasto"],
+        "extensions": [".blasto"],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "blastospec",
+        "aliases": ["BlastoSpec", "blastospec"],
+        "extensions": [".blastospec"],
+        "configuration": "./spec-language-configuration.json"
+      }
+    ],
+    "grammars": [
+      { "language": "blasto", "scopeName": "source.blasto", "path": "./syntaxes/blasto.tmLanguage.json" },
+      { "language": "blastospec", "scopeName": "source.blastospec", "path": "./syntaxes/blastospec.tmLanguage.json" }
+    ],
+    "configuration": {
+      "title": "Blasto",
+      "properties": {
+        "blasto.executablePath": {
+          "type": "string",
+          "scope": "machine",
+          "default": "blasto",
+          "description": "Absolute path to the Blasto executable with lsp support, or blasto on PATH. Reload the window after changing this setting."
+        }
+      }
+    }
+  },
+  "dependencies": { "vscode-languageclient": "9.0.1" }
+}

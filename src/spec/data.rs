@@ -9,7 +9,7 @@ use std::io::Read;
 
 pub(super) type Result<T> = std::result::Result<T, String>;
 
-const LIMIT: u64 = 64 * 1024;
+pub(super) const LIMIT: u64 = 64 * 1024;
 const FILE_ERROR: &str =
     "Use a regular UTF-8 JSON file up to 64 KiB with unique keys and unsigned integers.";
 
@@ -24,7 +24,7 @@ pub(super) fn require(test: bool, msg: impl Into<String>) -> Result<()> {
 // Visit every object before conversion to Value can discard duplicate keys.
 // serde_json sends negative integers to visit_i64 and decimals, exponents
 // and -0 to visit_f64. Leaving both unimplemented rejects those spellings.
-struct Input(Value);
+pub(super) struct Input(pub(super) Value);
 struct InputVisitor;
 
 impl<'de> Deserialize<'de> for Input {
