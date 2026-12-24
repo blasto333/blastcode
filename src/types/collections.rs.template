@@ -1,0 +1,256 @@
+// Maps and sets stay sorted, so a program prints the same result every time.
+// They follow the item and text limits of growable lists.
+#[diagnostic::on_unimplemented(
+    message = "Map keys and Set values must be integers, boolean or string"
+)]
+trait BlastoKey: BlastoItem + Ord + std::fmt::Debug {
+    fn blasto_key(&self) -> String;
+}
+
+macro_rules! blasto_keys {
+    ($($ty:ty),+) => {$(
+        impl BlastoKey for $ty {
+            fn blasto_key(&self) -> String {
+                self.to_string()
+            }
+        }
+    )+};
+}
+blasto_keys!(u8, u16, u32, u64, i8, i16, i32, i64, bool, String);
+
+#[derive(Clone)]
+struct BlastoMap<K: BlastoKey, V: BlastoItem> {
+    items: std::collections::BTreeMap<K, V>,
+    text_bytes: usize,
+}
+
+impl<K: BlastoKey, V: BlastoItem> BlastoMap<K, V> {
+    fn new() -> Self {
+        Self {
+            items: std::collections::BTreeMap::new(),
+            text_bytes: 0,
+        }
+    }
+
+    // A read borrows the map. Only an explicit copy duplicates its contents.
+    fn blasto_read(&self) -> &Self {
+        self
+    }
+
+    fn blasto_size(&self) -> u32 {
+        self.items.len() as u32
+    }
+
+    fn blasto_length(&self) -> u32 {
+        self.blasto_size()
+    }
+
+    fn blasto_get(&self, key: K) -> Option<V> {
+        self.items.get(&key).cloned()
+    }
+
+    fn blasto_has(&self, key: K) -> bool {
+        self.items.contains_key(&key)
+    }
+
+    // Check the new totals first, so a failed update changes nothing.
+    fn try_set(&mut self, key: K, value: V) -> Result<(), &'static str> {
+        let added = value.blasto_bytes();
+        let total = match self.items.get(&key) {
+            Some(old) => (self.text_bytes - old.blasto_bytes()).saturating_add(added),
+            None if self.items.len() >= 1024 => {
+                return Err("map limit exceeded (1024 entries)");
+            }
+            None => self
+                .text_bytes
+                .saturating_add(key.blasto_bytes())
+                .saturating_add(added),
+        };
+        if total > BLASTO_LIST_TEXT_LIMIT {
+            return Err("map text limit exceeded (1 MiB)");
+        }
+        self.text_bytes = total;
+        self.items.insert(key, value);
+        Ok(())
+    }
+
+    #[track_caller]
+    fn blasto_set(&mut self, key: K, value: V) {
+        blasto_require(self.try_set(key, value));
+    }
+
+    fn blasto_delete(&mut self, key: K) -> bool {
+        let Some(value) = self.items.remove(&key) else {
+            return false;
+        };
+        self.text_bytes -= key.blasto_bytes() + value.blasto_bytes();
+        true
+    }
+
+    fn blasto_keys(&self) -> BlastoList<K> {
+        let keys: Vec<_> = self.items.keys().cloned().collect();
+        BlastoList::from_items(&keys)
+    }
+
+    fn blasto_values(&self) -> BlastoList<V> {
+        let values: Vec<_> = self.items.values().cloned().collect();
+        BlastoList::from_items(&values)
+    }
+}
+
+fn blasto_entries<K: BlastoKey, V: BlastoItem>(map: &BlastoMap<K, V>) -> Vec<(K, V)> {
+    let entry = |(key, value): (&K, &V)| (key.clone(), value.clone());
+    map.items.iter().map(entry).collect()
+}
+
+#[derive(Clone)]
+struct BlastoSet<T: BlastoKey> {
+    items: std::collections::BTreeSet<T>,
+    text_bytes: usize,
+}
+
+impl<T: BlastoKey> BlastoSet<T> {
+    fn new() -> Self {
+        Self {
+            items: std::collections::BTreeSet::new(),
+            text_bytes: 0,
+        }
+    }
+
+    #[track_caller]
+    fn from_items(items: &[T]) -> Self {
+        let mut set = Self::new();
+        for item in items {
+            set.blasto_add(item.clone());
+        }
+        set
+    }
+
+    fn blasto_read(&self) -> &Self {
+        self
+    }
+
+    fn blasto_size(&self) -> u32 {
+        self.items.len() as u32
+    }
+
+    fn blasto_length(&self) -> u32 {
+        self.blasto_size()
+    }
+
+    fn blasto_has(&self, value: T) -> bool {
+        self.items.contains(&value)
+    }
+
+    fn try_add(&mut self, value: T) -> Result<(), &'static str> {
+        if self.items.contains(&value) {
+            return Ok(());
+        }
+        if self.items.len() >= 1024 {
+            return Err("set limit exceeded (1024 values)");
+        }
+        let total = self.text_bytes.saturating_add(value.blasto_bytes());
+        if total > BLASTO_LIST_TEXT_LIMIT {
+            return Err("set text limit exceeded (1 MiB)");
+        }
+        self.text_bytes = total;
+        self.items.insert(value);
+        Ok(())
+    }
+
+    #[track_caller]
+    fn blasto_add(&mut self, value: T) {
+        blasto_require(self.try_add(value));
+    }
+
+    fn blasto_delete(&mut self, value: T) -> bool {
+        let removed = self.items.remove(&value);
+        if removed {
+            self.text_bytes -= value.blasto_bytes();
+        }
+        removed
+    }
+
+    fn blasto_values(&self) -> BlastoList<T> {
+        let values: Vec<_> = self.items.iter().cloned().collect();
+        BlastoList::from_items(&values)
+    }
+}
+
+// A typed binding or a helper's result owns its contents. Copy a borrowed
+// collection here and move a new one.
+#[diagnostic::on_unimplemented(message = "expected a Map or a Set of the declared type")]
+trait BlastoOwned<T> {
+    fn blasto_into(self) -> T;
+}
+
+fn blasto_owned<T, V: BlastoOwned<T>>(value: V) -> T {
+    value.blasto_into()
+}
+
+macro_rules! blasto_collection {
+    ($name:ident, $($param:ident: $bound:ident $(+ $extra:ident)?),+) => {
+        impl<$($param: $bound),+> BlastoOwned<$name<$($param),+>> for $name<$($param),+> {
+            fn blasto_into(self) -> Self {
+                self
+            }
+        }
+
+        impl<$($param: $bound),+> BlastoOwned<$name<$($param),+>> for &$name<$($param),+> {
+            fn blasto_into(self) -> $name<$($param),+> {
+                self.clone()
+            }
+        }
+
+        impl<$($param: $bound),+> BlastoMutable for $name<$($param),+> {
+            type Owned = Self;
+            fn into_mutable(self) -> Self {
+                self
+            }
+        }
+
+        impl<$($param: $bound),+> BlastoMutable for &$name<$($param),+> {
+            type Owned = $name<$($param),+>;
+            fn into_mutable(self) -> Self::Owned {
+                self.clone()
+            }
+        }
+
+        // Compare contents, whichever side is a borrowed view.
+        impl<$($param: $bound $(+ $extra)?),+> PartialEq for $name<$($param),+> {
+            fn eq(&self, other: &Self) -> bool {
+                self.items == other.items
+            }
+        }
+
+        impl<$($param: $bound $(+ $extra)?),+> PartialEq<$name<$($param),+>>
+            for &$name<$($param),+>
+        {
+            fn eq(&self, other: &$name<$($param),+>) -> bool {
+                self.items == other.items
+            }
+        }
+
+        impl<$($param: $bound $(+ $extra)?),+> PartialEq<&$name<$($param),+>>
+            for $name<$($param),+>
+        {
+            fn eq(&self, other: &&$name<$($param),+>) -> bool {
+                self.items == other.items
+            }
+        }
+    };
+}
+blasto_collection!(BlastoMap, K: BlastoKey, V: BlastoItem + PartialEq);
+blasto_collection!(BlastoSet, T: BlastoKey);
+
+impl<K: BlastoKey, V: BlastoItem + std::fmt::Debug> std::fmt::Debug for BlastoMap<K, V> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.items.fmt(f)
+    }
+}
+
+impl<T: BlastoKey> std::fmt::Debug for BlastoSet<T> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.items.fmt(f)
+    }
+}

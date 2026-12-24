@@ -1,0 +1,6 @@
+// JSON has no bytes, so use standard base64 text.
+impl BlastoJson for Vec<u8> {
+    fn append_json(&self, out: &mut String) {
+        blasto_base64_encode(self, BLASTO_BASE64, true).append_json(out);
+    }
+}

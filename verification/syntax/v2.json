@@ -602,6 +602,126 @@
       "args": [],
       "stdout": "}\nAL\n",
       "tests": 1
+    },
+    {
+      "name": "floats",
+      "source": [
+        "function average(temps: float[]): float {",
+        "    let total = 0.0;",
+        "    for (const temp of temps) { total += temp; }",
+        "    return total / float(temps.length);",
+        "}",
+        "test(average([20.5, 21.5]) === 21.0);",
+        "test(1.5e3 === 1500.0);",
+        "test(5.5 % 2.0 === 1.5);",
+        "function main(price: float): void {",
+        "    console.log(`${price * 2.0} ${-price} ${Math.round(2.5)}`);",
+        "    if (const n = float(\"soon\")) { console.log(n); } else { console.log(\"not a number\"); }",
+        "}"
+      ],
+      "args": [
+        "2.5"
+      ],
+      "stdout": "5 -2.5 3\nnot a number\n",
+      "tests": 3
+    },
+    {
+      "name": "bytes",
+      "source": [
+        "function label(raw: bytes): string { return Bytes.toHex(raw.slice(0, 2)); }",
+        "test(label(Bytes.fromString(\"Tea\")) === \"5465\");",
+        "test(Bytes.fromString(\"Tea\") === Bytes.from([84, 101, 97]));",
+        "function main(): void {",
+        "    const raw = Bytes.fromString(\"Café\");",
+        "    console.log(raw.length, \" \", raw[0], \" \", Bytes.toBase64Url(raw));",
+        "    console.log(Bytes.toString(Bytes.fromHex(\"zz\") ?? raw));",
+        "}"
+      ],
+      "stdout": "5 67 Q2Fmw6k\nCafé\n",
+      "tests": 2
+    },
+    {
+      "name": "maps-and-sets",
+      "source": [
+        "function tally(words: string[]): Map<string, i64> {",
+        "    const counts = new Map<string, i64>();",
+        "    for (const word of words) { counts.set(word, (counts.get(word) ?? 0) + 1); }",
+        "    return counts;",
+        "}",
+        "test(tally([\"tea\", \"tea\"]).size === 1);",
+        "function main(): void {",
+        "    const counts = tally([\"tea\", \"milk\", \"tea\"]);",
+        "    for (const [word, count] of counts) { console.log(word, \" \", count); }",
+        "    const seen = new Set<string>();",
+        "    seen.add(\"b\");",
+        "    seen.add(\"a\");",
+        "    seen.add(\"b\");",
+        "    console.log(seen.size, \" \", seen.values().join(\",\"), \" \", counts.delete(\"tea\"), \" \", counts.has(\"tea\"));",
+        "}"
+      ],
+      "stdout": "milk 1\ntea 2\n2 a,b true false\n",
+      "tests": 1
+    },
+    {
+      "name": "enums-and-match",
+      "source": [
+        "enum Shape { Circle(radius: float), Rect(width: float, height: float), Point }",
+        "function area(shape: Shape): float {",
+        "    return match (shape) {",
+        "        Shape.Circle(radius) => 3.0 * radius * radius,",
+        "        Shape.Rect(width, height) => width * height,",
+        "        Shape.Point => 0.0,",
+        "    };",
+        "}",
+        "function size(count: u32): string {",
+        "    match (count) {",
+        "        0 => { return \"none\"; }",
+        "        1 | 2 => { return \"few\"; }",
+        "        _ => { return \"many\"; }",
+        "    }",
+        "}",
+        "test(area(Shape.Rect(2.0, 1.5)) === 3.0);",
+        "test(size(2) === \"few\");",
+        "function main(): void {",
+        "    console.log(area(Shape.Circle(2.0)), \" \", size(9), \" \", Shape.Point === Shape.Point);",
+        "    console.log(JSON.stringify([Shape.Point, Shape.Circle(1.5)]));",
+        "}"
+      ],
+      "stdout": "12 many true\n[\"Point\",{\"Circle\":{\"radius\":1.5}}]\n",
+      "tests": 2
+    },
+    {
+      "name": "generics",
+      "source": [
+        "interface Box<T> { value: T; }",
+        "function identity<T>(value: T): T { return value; }",
+        "function open<T>(box: Box<T>): T { return box.value; }",
+        "function pick<T, U>(first: T, second: U, label: string): string { return label; }",
+        "test(identity<string>(\"hi\") === \"hi\");",
+        "test(pick(1, true, \"a\") === \"a\");",
+        "function main(): void {",
+        "    const box: Box<string> = { value: \"Tea\" };",
+        "    console.log(open(box), \" \", identity(3));",
+        "}"
+      ],
+      "stdout": "Tea 3\n",
+      "tests": 2
+    },
+    {
+      "name": "new-words-stay-names",
+      "source": [
+        "function float(cups: u32): u32 { return cups + 1; }",
+        "function match(cups: u32): u32 { return cups * 2; }",
+        "function counts.get(cups: u32): u32 { return cups; }",
+        "function main(): void {",
+        "    const enum = 1;",
+        "    const bytes = 2;",
+        "    const counts = 3;",
+        "    console.log(float(1), match(2), enum, bytes, counts, counts.get(4));",
+        "}"
+      ],
+      "stdout": "241234\n",
+      "tests": 0
     }
   ],
   "reject": [
@@ -1280,6 +1400,148 @@
       ],
       "code": "parse",
       "line": 1
+    },
+    {
+      "name": "reject-match-missing-variant",
+      "source": [
+        "enum Light { Red, Green(seconds: u32) }",
+        "function main(): void {",
+        "    const light = Light.Red;",
+        "    console.log(match (light) { Light.Red => 1 });",
+        "}"
+      ],
+      "code": "parse",
+      "line": 4
+    },
+    {
+      "name": "reject-match-missing-rest",
+      "source": [
+        "function main(): void {",
+        "    console.log(match (3) { 3 => 1 });",
+        "}"
+      ],
+      "code": "parse",
+      "line": 2
+    },
+    {
+      "name": "reject-match-arm-types",
+      "source": [
+        "function main(): void {",
+        "    console.log(match (3) {",
+        "        3 => 1,",
+        "        _ => \"a\",",
+        "    });",
+        "}"
+      ],
+      "code": "compile",
+      "line": 4
+    },
+    {
+      "name": "reject-unknown-variant",
+      "source": [
+        "enum Light { Red, Green(seconds: u32) }",
+        "function main(): void {",
+        "    const light = Light.Blue;",
+        "}"
+      ],
+      "code": "parse",
+      "line": 3
+    },
+    {
+      "name": "reject-variant-value-type",
+      "source": [
+        "enum Light { Red, Green(seconds: u32) }",
+        "function main(): void {",
+        "    const light = Light.Green(\"a\");",
+        "}"
+      ],
+      "code": "compile",
+      "line": 3
+    },
+    {
+      "name": "reject-float-integer-mix",
+      "source": [
+        "function main(): void {",
+        "    console.log(1.5 + 1);",
+        "}"
+      ],
+      "code": "compile",
+      "line": 2
+    },
+    {
+      "name": "reject-float-map-key",
+      "source": [
+        "function main(): void {",
+        "    const prices = new Map<float, u32>();",
+        "}"
+      ],
+      "code": "parse",
+      "line": 2
+    },
+    {
+      "name": "reject-map-get-without-fallback",
+      "source": [
+        "function main(): void {",
+        "    const counts = new Map<string, u32>();",
+        "    console.log(counts.get(\"tea\"));",
+        "}"
+      ],
+      "code": "parse",
+      "line": 3
+    },
+    {
+      "name": "reject-map-value-type",
+      "source": [
+        "function main(): void {",
+        "    const counts = new Map<string, u32>();",
+        "    counts.set(\"tea\", \"two\");",
+        "}"
+      ],
+      "code": "compile",
+      "line": 3
+    },
+    {
+      "name": "reject-generic-result-type",
+      "source": [
+        "function same<T>(value: T): T { return value; }",
+        "function main(): void {",
+        "    const count: u32 = same(\"tea\");",
+        "}"
+      ],
+      "code": "compile",
+      "line": 3
+    },
+    {
+      "name": "reject-generic-addition",
+      "source": [
+        "function add<T>(a: T, b: T): T {",
+        "    return a + b;",
+        "}",
+        "function main(): void { console.log(add(1, 2)); }"
+      ],
+      "code": "compile",
+      "line": 2
+    },
+    {
+      "name": "reject-generic-interface-without-type",
+      "source": [
+        "interface Box<T> { value: T; }",
+        "function main(): void {",
+        "    const box: Box = { value: 1 };",
+        "}"
+      ],
+      "code": "parse",
+      "line": 3
+    },
+    {
+      "name": "reject-text-as-bytes",
+      "source": [
+        "function main(): void {",
+        "    const raw: bytes = \"tea\";",
+        "}"
+      ],
+      "code": "compile",
+      "line": 2
     }
   ]
 }

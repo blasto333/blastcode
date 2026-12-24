@@ -20,10 +20,10 @@ fn public_get(code: &mut Translation, name: &str) -> Result<(), Failure> {
     if code.has_exports() {
         return Ok(()); // dispatch checks the explicit export below
     }
-    if !code.records.is_empty() {
+    if !code.records.is_empty() || !code.enums.is_empty() {
         return Err(Failure::new(
             "browser",
-            "use explicit exports to share code in a file with interfaces",
+            "use explicit exports to share code in a file with interfaces or enums",
         ));
     }
     if let Some((callee, line, column)) = &code.declarations[index].first_call {

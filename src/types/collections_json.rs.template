@@ -1,0 +1,40 @@
+// A map becomes an object with its keys as text. A set becomes an array.
+impl<K: BlastoKey, V: BlastoItem + BlastoJson> BlastoJson for BlastoMap<K, V> {
+    fn append_json(&self, out: &mut String) {
+        out.push('{');
+        for (index, (key, value)) in self.items.iter().enumerate() {
+            if index != 0 {
+                out.push(',');
+            }
+            key.blasto_key().append_json(out);
+            out.push(':');
+            value.append_json(out);
+        }
+        out.push('}');
+    }
+}
+
+impl<K: BlastoKey, V: BlastoItem + BlastoJson> BlastoJson for &BlastoMap<K, V> {
+    fn append_json(&self, out: &mut String) {
+        (**self).append_json(out);
+    }
+}
+
+impl<T: BlastoKey + BlastoJson> BlastoJson for BlastoSet<T> {
+    fn append_json(&self, out: &mut String) {
+        out.push('[');
+        for (index, item) in self.items.iter().enumerate() {
+            if index != 0 {
+                out.push(',');
+            }
+            item.append_json(out);
+        }
+        out.push(']');
+    }
+}
+
+impl<T: BlastoKey + BlastoJson> BlastoJson for &BlastoSet<T> {
+    fn append_json(&self, out: &mut String) {
+        (**self).append_json(out);
+    }
+}

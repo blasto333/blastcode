@@ -21,7 +21,7 @@
     "supports_unupdated_clients": false,
     "rules": [
       "The clients of this contract are Blasto programs, and the version is the compiler version. Check it with blasto --version.",
-      "This file describes 0.6.0. If the docs and the 0.6.0 compiler disagree, this file follows the compiler and says so in the docs invariants.",
+      "This file describes 0.6.0. If the docs and the 0.6.0 compiler disagree, this file follows the compiler and says so in the docs invariants. Rules that say \"after 0.6.0\" describe main and are not in a published release yet.",
       "Version 0.5.0 introduced the current TypeScript-style syntax. Programs written for 0.4.0 are rejected and must be rewritten.",
       "The compiler accepts one syntax at a time. There is no legacy mode, so the policy is rolling and programs that were never updated are not promised to work.",
       "Programs that use features added in 0.6.0 do not compile with 0.5.0.",
@@ -52,17 +52,17 @@
     },
     {
       "id": "source.names",
-      "rule": "Names are case-sensitive, start with an ASCII letter or underscore, and continue with ASCII letters, digits or underscores. Keywords and built-in type names are reserved.",
+      "rule": "Names are case-sensitive, start with an ASCII letter or underscore, and continue with ASCII letters, digits or underscores. Keywords and built-in type names are reserved. float, f64, bytes, enum, match and new are not reserved, so a program can still use them as names. A helper named float takes the place of the conversion.",
       "severity": "must"
     },
     {
       "id": "source.strings",
-      "rule": "Single and double quoted strings stay on one line. Backtick strings can span lines and insert a string, integer or boolean with ${...}. Supported escapes are \\n, \\r, \\t, \\\", \\', \\`, \\$ and \\\\. Any other escape is an error.",
+      "rule": "Single and double quoted strings stay on one line. Backtick strings can span lines and insert a string, integer, boolean or, after 0.6.0, a float with ${...}. Supported escapes are \\n, \\r, \\t, \\\", \\', \\`, \\$ and \\\\. Any other escape is an error.",
       "severity": "must"
     },
     {
       "id": "source.numbers",
-      "rule": "A number literal is decimal digits only. Fractions, exponents, separators, type suffixes and hexadecimal or other base prefixes are not supported.",
+      "rule": "In 0.6.0 a number literal is decimal digits only. After 0.6.0, main also accepts a float literal: digits followed by a point and digits, by an exponent, or by both, as in 3.14, 0.5 and 1.5e3. A float literal too large for a float is an error. A leading or trailing point, separators, type suffixes and hexadecimal or other base prefixes are not supported.",
       "severity": "must"
     },
     {
@@ -72,7 +72,7 @@
     },
     {
       "id": "decl.main-inputs",
-      "rule": "Parameters of main are integers, strings or booleans, filled in order from the command line. main cannot take a list or a record.",
+      "rule": "Parameters of main are integers, strings or booleans, filled in order from the command line. After 0.6.0, main also takes a float, written in decimal with an optional minus, fraction and exponent. main cannot take a list, a record, bytes, an enum, a map or a set.",
       "severity": "must"
     },
     {
@@ -82,7 +82,7 @@
     },
     {
       "id": "decl.helpers",
-      "rule": "A helper is written function name(param: type): type { ... }. Every parameter and the result need an explicit type. Helpers can be declared in any order and can call themselves. Default values, optional parameters and generics are not supported.",
+      "rule": "A helper is written function name(param: type): type { ... }. Every parameter and the result need an explicit type. Helpers can be declared in any order and can call themselves. Default values and optional parameters are not supported. After 0.6.0, a helper can have type parameters, described in type.generics.",
       "severity": "must"
     },
     {
@@ -92,7 +92,7 @@
     },
     {
       "id": "decl.helper-lists",
-      "rule": "A helper can take a list or a record and can return a record. It cannot return a list. A list argument is a read-only view and is not copied.",
+      "rule": "A helper can take a list or a record and can return a record. It cannot return a list. A list argument is a read-only view and is not copied. After 0.6.0, a helper can also take and return an enum, bytes, a map or a set.",
       "severity": "must"
     },
     {
@@ -112,12 +112,12 @@
     },
     {
       "id": "decl.namespaces",
-      "rule": "A helper name may have one namespace prefix, as in cart.total. Always use the full name. The prefixes console, html, Math and JSON are reserved. main, routes and functions called from JavaScript need plain names, and a dotted helper cannot be imported.",
+      "rule": "A helper name may have one namespace prefix, as in cart.total. Always use the full name. The prefixes console, html, Math, JSON and, after 0.6.0, Bytes are reserved. main, routes and functions called from JavaScript need plain names, and a dotted helper cannot be imported.",
       "severity": "must"
     },
     {
       "id": "decl.excluded",
-      "rule": "The language has no classes, async functions, exceptions, switch, do loops, spread, optional chaining, bitwise operators, exponent operator, type aliases or third-party package imports. The standard library modules that come with the compiler, imported from \"blasto:...\", are the exception. After 0.6.0, main also lets a program import a Rust crate from \"rust:...\" or write inline Rust.",
+      "rule": "The language has no classes, async functions, exceptions, switch, do loops, spread, optional chaining, bitwise operators, exponent operator, type aliases or third-party package imports. The standard library modules that come with the compiler, imported from \"blasto:...\", are the exception. After 0.6.0, main also lets a program import a Rust crate from \"rust:...\" or write inline Rust. After 0.6.0, main also has enums, match and type parameters on helpers and interfaces. Type parameters on enums, limits on a type parameter with extends, and nested or default patterns other than _ are not supported.",
       "severity": "must"
     },
     {
@@ -127,12 +127,22 @@
     },
     {
       "id": "type.no-floats",
-      "rule": "There are no floating point numbers. Division gives a whole number.",
+      "rule": "Released 0.6.0 has no floating point numbers. After 0.6.0, main has float, described in type.float. Dividing two integers always gives a whole number.",
+      "severity": "must"
+    },
+    {
+      "id": "type.float",
+      "rule": "After 0.6.0, main has float, a 64-bit binary floating point number, and f64 is another name for it. It works in main inputs, helpers, lists, records, enums, map values, tests and JSON, but not in routes or browser calls. A float is always finite. An operation that would give infinity or NaN stops the program, and negative zero becomes zero. ++ and -- need an integer.",
       "severity": "must"
     },
     {
       "id": "type.string",
       "rule": "string holds Unicode text. length and chars count Unicode scalar values, so one emoji scalar counts as 1. bytes counts UTF-8 bytes. A string cannot be indexed with brackets. Use charAt.",
+      "severity": "must"
+    },
+    {
+      "id": "type.bytes",
+      "rule": "After 0.6.0, main has bytes, a value of zero or more u8 numbers. Bytes.fromString, Bytes.from and the fromHex, fromBase64 and fromBase64Url calls make one. length, an index, at, slice, for...of, + and === work on it. Bytes.toString fails for bytes that are not UTF-8, and each decoder accepts only the exact form its encoder writes, except that hex may use uppercase. One joined or encoded result can hold up to 1 MiB.",
       "severity": "must"
     },
     {
@@ -142,12 +152,12 @@
     },
     {
       "id": "type.no-mixing",
-      "rule": "There is no implicit conversion. Arithmetic and comparisons need matching types, and adding a number to a string is a type error. Use a template string, toString() or a checked conversion.",
+      "rule": "There is no implicit conversion. Arithmetic and comparisons need matching types, so an integer and a float never mix, and adding a number to a string is a type error. Use a template string, toString() or a checked conversion.",
       "severity": "must"
     },
     {
       "id": "type.records",
-      "rule": "A record type is declared with interface and an uppercase first letter. Its 1 to 16 fields are integers, strings or booleans, separated by semicolons or commas. Records cannot contain lists or other records.",
+      "rule": "A record type is declared with interface and an uppercase first letter. Its 1 to 16 fields are integers, strings or booleans, separated by semicolons or commas. Records cannot contain lists or other records. After 0.6.0, a field can also be a float, bytes, an enum or a type parameter of the interface.",
       "severity": "must"
     },
     {
@@ -156,8 +166,18 @@
       "severity": "must"
     },
     {
+      "id": "type.enums",
+      "rule": "After 0.6.0, main has enums, as in enum Shape { Circle(radius: float), Point }. A variant starts with an uppercase letter and holds nothing or 1 to 16 named values. Shape.Circle(2.5) and Shape.Point make a value, and === compares two. A program can have up to 32 enums with 32 variants each. An enum cannot contain itself.",
+      "severity": "must"
+    },
+    {
+      "id": "type.generics",
+      "rule": "After 0.6.0, main has type parameters on helpers and interfaces, as in function first<T>(items: T[], other: T): T and interface Box<T> { value: T; }. Each starts with an uppercase letter and must be used in the signature or a field. A call infers its types or names them, as in identity<string>(\"hi\"). A type parameter stands for one value, never a list, map or set. Code can copy it, compare it with ===, store it and write it as JSON, and nothing else.",
+      "severity": "must"
+    },
+    {
       "id": "type.lists",
-      "rule": "A list holds one item type, which is an integer type, string, boolean or a record. Lists cannot be nested, stored in a record or returned from a helper.",
+      "rule": "A list holds one item type, which is an integer type, string, boolean or a record. After 0.6.0, an item can also be a float, bytes or an enum. Lists cannot be nested, stored in a record or returned from a helper.",
       "severity": "must"
     },
     {
@@ -167,7 +187,17 @@
     },
     {
       "id": "type.growable-list",
-      "rule": "let values = [1, 2], or an explicit list type such as const values: u32[] = [], makes a growable list. An empty list literal needs a type. const then fixes the binding, not the contents. Each growable list holds up to 1,024 items and 1 MiB of UTF-8 text.",
+      "rule": "let values = [1, 2], or an explicit list type such as const values: u32[] = [], makes a growable list. An empty list literal needs a type. const then fixes the binding, not the contents. Each growable list holds up to 1,024 items and 1 MiB of UTF-8 text and bytes.",
+      "severity": "must"
+    },
+    {
+      "id": "type.maps-sets",
+      "rule": "After 0.6.0, main has Map<K, V> and Set<T>, made with new Map<K, V>() and new Set<T>(). A key or set value is a string, boolean or integer. Entries are kept in sorted order, not in the order they were added. Each holds up to 1,024 entries and 1 MiB of text. get needs a ?? fallback or an if binding with else. set and add are statements, and delete says whether the entry was there.",
+      "severity": "must"
+    },
+    {
+      "id": "type.maps-sets-values",
+      "rule": "A map or a set is a value. A helper gets a read-only view and returns its own copy, and assigning one to a new typed or let binding copies it. A map or a set cannot go inside a list, record, enum, type argument or another map. for (const [key, value] of map) visits a copy of the entries.",
       "severity": "must"
     },
     {
@@ -177,7 +207,7 @@
     },
     {
       "id": "expr.division",
-      "rule": "Division truncates toward zero, so -7 / 2 is -3. A nonzero remainder takes the sign of the left operand. Dividing by zero stops the program. So does dividing the smallest signed value by -1 or taking that remainder.",
+      "rule": "Division truncates toward zero, so -7 / 2 is -3. A nonzero remainder takes the sign of the left operand. Dividing by zero stops the program. So does dividing the smallest signed value by -1 or taking that remainder. Float division keeps the fraction. Dividing a float by zero or taking that remainder also stops the program.",
       "severity": "must"
     },
     {
@@ -187,7 +217,7 @@
     },
     {
       "id": "expr.conversions",
-      "rule": "u32(value) and checked_u32(value) do the same checked conversion, and every integer type has both spellings. They accept integers, booleans (false is 0 and true is 1) and decimal text. A value that does not fit stops the program unless it is guarded.",
+      "rule": "u32(value) and checked_u32(value) do the same checked conversion, and every integer type has both spellings. They accept integers, booleans (false is 0 and true is 1) and decimal text. A value that does not fit stops the program unless it is guarded. After 0.6.0, float(value) and f64(value) convert an integer, boolean or decimal text to a float, and fail instead of rounding an integer that has no exact float. An integer conversion accepts a float only when it is a whole number in range.",
       "severity": "must"
     },
     {
@@ -227,7 +257,7 @@
     },
     {
       "id": "missing.fallback",
-      "rule": "?? supplies a fallback when a lookup misses. It goes directly after an index, at, charAt, find or findLast. The fallback has the same type as the item and runs only on a miss. A stored 0, false or empty string is a real value and is kept.",
+      "rule": "?? supplies a fallback when a lookup misses. It goes directly after an index, at, charAt, find or findLast and, after 0.6.0, after get on a map, a float conversion or a Bytes call that can fail. The fallback has the same type as the item and runs only on a miss. A stored 0, false or empty string is a real value and is kept.",
       "severity": "must"
     },
     {
@@ -237,7 +267,7 @@
     },
     {
       "id": "missing.if-binding",
-      "rule": "if (const item = items[i]) { ... } else { ... } handles a miss with separate blocks, and the name exists only in the success block. The form also guards conversions, split and JSON.parse. A final else is required.",
+      "rule": "if (const item = items[i]) { ... } else { ... } handles a miss with separate blocks, and the name exists only in the success block. The form also guards conversions, split and JSON.parse. A final else is required. After 0.6.0, it also guards get on a map, float(value) and the Bytes calls that can fail. For a Bytes call, else (const reason) receives the reason as text.",
       "severity": "must"
     },
     {
@@ -248,6 +278,11 @@
     {
       "id": "flow.if",
       "rule": "if, else if and else take a condition in parentheses. One simple statement may omit braces.",
+      "severity": "must"
+    },
+    {
+      "id": "flow.match",
+      "rule": "After 0.6.0, main has match (value) { pattern => result, ... } as an expression, and as a statement whose arms are blocks in braces. A pattern is an enum variant that names each of its values, an integer, text, true, false or _, and | joins patterns that name no values. A match must cover every variant or both booleans, or end with _. A match on integers or text always needs _. The compiler names each missing variant. A repeated pattern or an arm after _ is an error.",
       "severity": "must"
     },
     {
@@ -312,7 +347,7 @@
     },
     {
       "id": "builtin.catalog",
-      "rule": "blasto doc --builtins is the exact list of library functions for the installed compiler. In 0.6.0 it covers JSON, Math, html, list, string and toString functions. Math functions work on i64.",
+      "rule": "blasto doc --builtins is the exact list of library functions for the installed compiler. In 0.6.0 it covers JSON, Math, html, list, string and toString functions. Math functions work on i64. After 0.6.0, Math.abs, min, max and clamp also take floats, Math.floor, ceil, round, trunc and sqrt take a float, and the list covers float, Bytes, Map and Set.",
       "severity": "must"
     },
     {
@@ -327,12 +362,12 @@
     },
     {
       "id": "builtin.json-write",
-      "rule": "JSON.stringify writes compact JSON for integers, strings, booleans, records and lists of these. Record fields keep their declared order. Slashes and non-ASCII letters are escaped.",
+      "rule": "JSON.stringify writes compact JSON for integers, strings, booleans, records and lists of these. Record fields keep their declared order. Slashes and non-ASCII letters are escaped. After 0.6.0, it also writes floats, bytes as standard base64 text, enums, maps as objects and sets as lists. An enum variant without values is text, and one with values is an object with the variant as its only field.",
       "severity": "must"
     },
     {
       "id": "builtin.json-read",
-      "rule": "JSON.parse needs a declared type, either an interface for one object or a list type. Missing, extra or repeated fields, wrong types, decimals, null and nested data are rejected as a whole. Input can be up to 1 MiB, and the list limits apply.",
+      "rule": "JSON.parse needs a declared type, either an interface for one object or a list type. Missing, extra or repeated fields, wrong types, decimals, null and nested data are rejected as a whole. Input can be up to 1 MiB, and the list limits apply. After 0.6.0, floats, bytes and enums can be read inside those types, and an enum can be read on its own. Decimals are accepted only for a float. A map or a set cannot be read.",
       "severity": "must"
     },
     {
@@ -362,12 +397,12 @@
     },
     {
       "id": "module.export",
-      "rule": "export goes before interface or a value-returning function, and after any @GET. An exported function can use only built-ins and other exported helpers and interfaces. main and void functions cannot be exported.",
+      "rule": "export goes before interface, enum or a value-returning function, and after any @GET. An exported function can use only built-ins and other exported helpers and interfaces. main and void functions cannot be exported.",
       "severity": "must"
     },
     {
       "id": "module.library",
-      "rule": "main, tests, routes and void functions stay in the entry file. A library holds imports, interfaces and value-returning functions. Helper and interface names are unique across the whole program, and import cycles are errors.",
+      "rule": "main, tests, routes and void functions stay in the entry file. A library holds imports, interfaces and value-returning functions. Helper and interface names are unique across the whole program, and import cycles are errors. After 0.6.0, a library can also hold enums, and enum names are unique in the same way.",
       "severity": "must"
     },
     {
@@ -382,7 +417,7 @@
     },
     {
       "id": "stdlib.functions",
-      "rule": "blasto:http has get, post, put, patch, del, request, getFull, postFull, requestFull, getBytes, postBytes, requestBytes, postJson, requestJson, postForm and postMultipart. blasto:sql has query, queryOne, execute and transaction for PostgreSQL, MySQL or SQLite, and D1 on Workers. blasto:mongodb has find, findOne, insertOne, updateOne and deleteOne. blasto:redis has get, set, del, exists and incr, and blasto:memcached has get, set, del and incr. blasto:crypto has sha256, sha512, hmacSha256, verifyHmacSha256, encrypt, decrypt, hashPassword, verifyPassword, randomBytes, randomUuid, base64Encode, base64Decode, hexEncode and hexDecode.",
+      "rule": "blasto:http has get, post, put, patch, del, request, getFull, postFull, requestFull, getBytes, postBytes, requestBytes, postJson, requestJson, postForm and postMultipart. blasto:sql has query, queryOne, execute and transaction for PostgreSQL, MySQL or SQLite, and D1 on Workers. blasto:mongodb has find, findOne, insertOne, updateOne and deleteOne. blasto:redis has get, set, del, exists and incr, and blasto:memcached has get, set, del and incr. blasto:crypto has sha256, sha512, hmacSha256, verifyHmacSha256, encrypt, decrypt, hashPassword, verifyPassword, randomBytes, randomUuid, base64Encode, base64Decode, hexEncode and hexDecode. After 0.6.0, it also has base64UrlEncode and base64UrlDecode, which use the web-safe alphabet without padding.",
       "severity": "must"
     },
     {
@@ -457,12 +492,12 @@
     },
     {
       "id": "rust.blocks",
-      "rule": "After 0.6.0, main lets a program mix in safe Rust, which is not in a published release yet. rust { ... } on its own line inside a function is a step, and rust { ... } outside a function adds Rust functions, types and use lines. rust(type) { ... } is a value anywhere a value can go, and the type can be string, boolean, an integer type or an interface, or be left out. The last line of a block is its answer. A block can use the Blasto values around it by name. Blasto rejects the word unsafe in a block.",
+      "rule": "After 0.6.0, main lets a program mix in safe Rust, which is not in a published release yet. rust { ... } on its own line inside a function is a step, and rust { ... } outside a function adds Rust functions, types and use lines. rust(type) { ... } is a value anywhere a value can go, and the type can be string, boolean, an integer type, float, bytes, an enum or an interface, or be left out. The last line of a block is its answer. A block can use the Blasto values around it by name. Blasto rejects the word unsafe in a block.",
       "severity": "must"
     },
     {
       "id": "rust.crates",
-      "rule": "import { name } from \"rust:crate\"; or import * as name from \"rust:crate\"; brings in a Rust crate. The path can add a version, as in rust:slug@0.1 or rust:slug@=0.1.6, and features, as in rust:serde_json@1?features=preserve_order. Cargo downloads the crate. A direct call can pass and return text, booleans, integers and arrays, or an Option or Result of one of them, and a call that gives back no value or an error stops the program unless it is handled like a standard library failure. Use a Rust block for other types. import { name } from \"rust:dylib:library\"; links a Rust library that is already built as a shared file, and --link-rust-dylib PATH tells Blasto where the file is.",
+      "rule": "import { name } from \"rust:crate\"; or import * as name from \"rust:crate\"; brings in a Rust crate. The path can add a version, as in rust:slug@0.1 or rust:slug@=0.1.6, and features, as in rust:serde_json@1?features=preserve_order. Cargo downloads the crate. A direct call can pass and return text, booleans, integers, floats, bytes and arrays, or an Option or Result of one of them, and a call that gives back no value or an error stops the program unless it is handled like a standard library failure. Use a Rust block for other types. import { name } from \"rust:dylib:library\"; links a Rust library that is already built as a shared file, and --link-rust-dylib PATH tells Blasto where the file is.",
       "severity": "must"
     },
     {
@@ -532,7 +567,7 @@
     },
     {
       "id": "run.console",
-      "rule": "console.log takes 1 to 64 strings, integers or booleans. It writes them left to right with no spaces between and adds one newline. Use JSON.stringify for a list or record.",
+      "rule": "console.log takes 1 to 64 strings, integers, booleans or, after 0.6.0, floats. It writes them left to right with no spaces between and adds one newline. Use JSON.stringify for a list or record.",
       "severity": "must"
     },
     {

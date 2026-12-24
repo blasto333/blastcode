@@ -37,6 +37,8 @@ To catch a pricing mistake after an edit, add `test(total(5, 3) === 15);` betwee
 
 You can use the **Blasto** language on its own to [test a saved fix on a copy](https://blasto.dev/docs/#check-a-browser-failure).
 
+Need prices with a fraction, a count for each name or a choice between a few cases? The source preview adds [more kinds of values](types.md).
+
 Two optional source previews after 0.5.0 show [how the three projects fit together](https://github.com/blastoinc/blasto/blob/main/GOALS.md#how-the-three-projects-fit-together). **Blasto AI** uses saved suggestions to raise questions about missing cases. For a tour, an assistant could ask “Does the guide need a seat?” You decide the rule. With **Blasto Spec**, you can record examples and check saved results against them. Each passing check covers only the case you wrote down.
 
 ## Try the website examples

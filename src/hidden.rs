@@ -37,6 +37,7 @@ fn validate_calls(text: &str, allowed: impl Fn(&str) -> bool) -> Result<usize, F
         .map_err(|_| invalid())?;
     if !parsed.functions.is_empty()
         || !parsed.records.is_empty()
+        || !parsed.enums.is_empty()
         || parsed.tests.is_empty()
         || parsed
             .tests

@@ -156,6 +156,10 @@ If Blasto points to `?.` in `prices.findLast(row => row.item === item)?.cents`, 
 
 If you already know which value to use when nothing matches, put it after `??`. The compiler leaves this choice to you. [Try a price lookup](https://blasto.dev/docs/#find-the-latest-price).
 
+## Missing value
+
+**Source preview after 0.6.0.** A map might not have the key you ask for. Write `totals.get(name) ?? 0` to choose a fallback. To take a different action, use `if (const total = totals.get(name))` with an `else` branch. A stored zero counts as a value. [Try counting votes](language/types.md#count-by-name-with-a-map).
+
 ## Slice positions
 
 **Source preview after 0.5.0.** To show Tea from the end of a shopping list, check that the list has an item first. Then count from zero. In this list, Tea is at position 2.
@@ -258,6 +262,8 @@ Seat 7
 ```
 
 Compare the expected type with the one the compiler found. If a function expects a `u32` and you have a `u8` called `count`, pass `u32(count)`. A conversion fails if the value is outside the new type's range. See [checked conversions](language/syntax.md#checked-conversions).
+
+If a function expects a `float`, write a decimal point, as in `2.0`. Convert a whole number with `float(count)`. See [numbers with a fraction](language/types.md#use-numbers-with-a-fraction).
 
 ## Reading JSON
 

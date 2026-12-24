@@ -22,6 +22,8 @@ The GET cases check minimum and maximum syntax in either order. A call inside Bl
 
 The [market example](../../examples/market/) uses a local library for an interface and a calculation. Run the [entry file](../../examples/market/main.blasto) with `3` and expect `375`. The [module tests](../../tests/modules.rs) check which names and paths a program may use.
 
+The cases for [more kinds of values](../../docs/language/types.md) need a source build after 0.6.0. They run floats, bytes, maps, sets, enums, `match` and type parameters. A `match` that forgets a case, a float mixed with a whole number and a map read without a fallback must fail. One case uses the new words as ordinary names.
+
 ## Update existing code
 
 Blasto 0.5.0 rejects the 0.4.0 grammar. Keep the `.blasto` extension. Write `function`, spell out `string` and `boolean`, put the result after a colon, and use `return` for values. Use `const` for fixed bindings and `let` for changing values. Print with `console.log`. Use an interface to describe an object. Read the [syntax guide](../../docs/language/syntax.md) for complete examples. The old forms are rejection cases. A file has no switch to opt into an earlier grammar.

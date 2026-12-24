@@ -1,5 +1,19 @@
 # Blasto development review
 
+## Language and type foundations
+
+The source preview adds [`float`, `bytes`, `Map`, `Set`, `enum` with `match`, and type parameters](docs/language/types.md). `blasto:crypto` gains [`base64UrlEncode` and `base64UrlDecode`](docs/language/crypto.md#function-reference). No package was added to the compiler.
+
+- A `float` is a plain Rust `f64`. Every operation is checked, so infinity and `NaN` stop the program instead of spreading. Negative zero becomes zero.
+- The parser checks that a `match` handles every case, so the message names the missing one. Rust checks the types as before.
+- Maps and sets use sorted Rust trees and the limits of growable lists. The order differs from JavaScript, but it is the same on every target.
+- A `Map` or a `Set` cannot go inside another value, and `JSON.parse` cannot read one. Interfaces still cannot hold lists or other interfaces.
+- `float`, `bytes`, `enum`, `match` and `new` are not reserved, so programs that use them as names keep working. `Bytes` is now reserved before a dot, like `Math`.
+- A program that uses none of this keeps its generated code. Repair and generation refuse files that use it.
+- `@GET` routes and browser calls still take and return only the old types. They can use the new ones inside.
+
+[Integration tests](tests/phase0_types.rs) build and run each feature and check the rejected programs. The [syntax cases](verification/syntax/v2.json) also run on WASI. The Worker version of the new crypto calls ran in Node, not in Cloudflare. A standalone server that uses these types was not built, since that needs a download. Nothing was published.
+
 ## Send files, try again and save together
 
 The source preview extends [`blasto:http`](docs/language/http.md) with whole replies, base64 files, forms, retries and redirects. [`blasto:sql`](docs/language/sql.md) gains `transaction` and reads more kinds of columns. Existing HTTP calls keep their inputs, results and defaults.

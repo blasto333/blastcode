@@ -217,6 +217,7 @@ impl<'a> Parser<'a> {
             .iter()
             .map(|f| (&f.name, f.line))
             .chain(code.records.iter().map(|r| (&r.name, r.line)))
+            .chain(code.enums.iter().map(|e| (&e.name, e.line)))
         {
             let owner = files.partition_point(|unit| unit.line <= line) - 1;
             owners.insert(name.as_str(), owner);

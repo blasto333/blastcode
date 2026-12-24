@@ -4,6 +4,8 @@ pub(crate) enum Ty {
     Int,
     Bool,
     Str,
+    Float,
+    Bytes,
 }
 
 impl std::fmt::Display for Ty {
@@ -12,6 +14,8 @@ impl std::fmt::Display for Ty {
             Self::Int => "i64",
             Self::Bool => "boolean",
             Self::Str => "string",
+            Self::Float => "float",
+            Self::Bytes => "bytes",
         })
     }
 }
@@ -28,7 +32,7 @@ pub(crate) struct Builtin {
     description: &'static str,
 }
 
-use Ty::{Bool, Int, Str};
+use Ty::{Bool, Bytes, Float, Int, Str};
 const TABLE: &[Builtin] = &[
     Builtin {
         name: "text.join",
@@ -210,6 +214,120 @@ const TABLE: &[Builtin] = &[
         inputs: &[Some(Int), Some(Int), Some(Int)],
         result: Int,
     },
+    Builtin {
+        name: "math.floor",
+        public: "Math.floor",
+        example: "Math.floor(2.75)",
+        description: "Round a float down to a whole number.",
+        inputs: &[Some(Float)],
+        result: Float,
+    },
+    Builtin {
+        name: "math.ceil",
+        public: "Math.ceil",
+        example: "Math.ceil(2.25)",
+        description: "Round a float up to a whole number.",
+        inputs: &[Some(Float)],
+        result: Float,
+    },
+    Builtin {
+        name: "math.round",
+        public: "Math.round",
+        example: "Math.round(2.5)",
+        description: "Round a float to the nearest whole number. Halves move away from zero.",
+        inputs: &[Some(Float)],
+        result: Float,
+    },
+    Builtin {
+        name: "math.trunc",
+        public: "Math.trunc",
+        example: "Math.trunc(-2.75)",
+        description: "Drop the fraction of a float.",
+        inputs: &[Some(Float)],
+        result: Float,
+    },
+    Builtin {
+        name: "math.sqrt",
+        public: "Math.sqrt",
+        example: "Math.sqrt(6.25)",
+        description: "Return the square root of a float. A negative number stops the program.",
+        inputs: &[Some(Float)],
+        result: Float,
+    },
+    Builtin {
+        name: "bytes.from",
+        public: "Bytes.from",
+        example: "Bytes.from([72, 105]).length",
+        description: "Make bytes from a list of u8 numbers.",
+        inputs: &[None],
+        result: Bytes,
+    },
+    Builtin {
+        name: "bytes.from_string",
+        public: "Bytes.fromString",
+        example: r#"Bytes.fromString("Café").length"#,
+        description: "Get the UTF-8 bytes of text.",
+        inputs: &[Some(Str)],
+        result: Bytes,
+    },
+    Builtin {
+        name: "bytes.to_string",
+        public: "Bytes.toString",
+        example: r#"Bytes.toString(Bytes.fromString("Tea")) ?? "Not text""#,
+        description:
+            "Read bytes as UTF-8 text. Handle bytes that are not text with ?? or an if binding.",
+        inputs: &[Some(Bytes)],
+        result: Str,
+    },
+    Builtin {
+        name: "bytes.to_hex",
+        public: "Bytes.toHex",
+        example: r#"Bytes.toHex(Bytes.fromString("Hi"))"#,
+        description: "Write bytes as lowercase hex.",
+        inputs: &[Some(Bytes)],
+        result: Str,
+    },
+    Builtin {
+        name: "bytes.from_hex",
+        public: "Bytes.fromHex",
+        example: r#"Bytes.fromHex("4869").length"#,
+        description: "Read hex text. Handle invalid text with ?? or an if binding.",
+        inputs: &[Some(Str)],
+        result: Bytes,
+    },
+    Builtin {
+        name: "bytes.to_base64",
+        public: "Bytes.toBase64",
+        example: r#"Bytes.toBase64(Bytes.fromString("Hi"))"#,
+        description: "Write bytes as standard base64 with padding.",
+        inputs: &[Some(Bytes)],
+        result: Str,
+    },
+    Builtin {
+        name: "bytes.from_base64",
+        public: "Bytes.fromBase64",
+        example: r#"Bytes.fromBase64("SGk=").length"#,
+        description: "Read standard base64. Handle invalid text with ?? or an if binding.",
+        inputs: &[Some(Str)],
+        result: Bytes,
+    },
+    Builtin {
+        name: "bytes.to_base64_url",
+        public: "Bytes.toBase64Url",
+        example: r#"Bytes.toBase64Url(Bytes.fromString("Hi"))"#,
+        description: "Write bytes as base64url without padding, safe in links.",
+        inputs: &[Some(Bytes)],
+        result: Str,
+    },
+    Builtin {
+        name: "bytes.from_base64_url",
+        public: "Bytes.fromBase64Url",
+        example: r#"Bytes.fromBase64Url("SGk").length"#,
+        description:
+            "Read base64url without padding. Handle invalid text with ?? or an if binding.",
+        inputs: &[Some(Str)],
+        result: Bytes,
+    },
 ];
 
 pub(crate) fn find(name: &str) -> Option<&'static Builtin> {
@@ -232,7 +350,7 @@ impl Builtin {
 }
 
 pub(crate) fn is_namespace(name: &str) -> bool {
-    matches!(name, "JSON" | "Math" | "html")
+    matches!(name, "Bytes" | "JSON" | "Math" | "html")
 }
 
 pub(crate) fn static_function(name: &str) -> Option<&'static Builtin> {
@@ -281,6 +399,7 @@ fn catalog() -> Vec<Entry> {
                 .map(|ty| match ty {
                     Some(t) => t.to_string(),
                     None if f.name == "text.join" => "string[]".into(),
+                    None if f.name == "bytes.from" => "u8[]".into(),
                     None => "value".into(),
                 })
                 .collect(),
@@ -410,6 +529,111 @@ fn catalog() -> Vec<Entry> {
             example: r#"const items: string[] = "Tea,Milk".split(",");"#,
             description: "Split on a nonempty separator into up to 1,024 strings, including empty parts.",
         },
+        Entry {
+            name: "float",
+            inputs: vec!["number | boolean | string".into()],
+            result: "float".into(),
+            example: r#"float("2.5") ?? 0.0"#,
+            description: "Convert to a float without rounding. Text needs a plain decimal number. Handle a failure with ?? or an if binding.",
+        },
+        Entry {
+            name: "Map.delete",
+            inputs: vec!["Map<K, V>".into(), "K".into()],
+            result: "boolean".into(),
+            example: r#"const counts = new Map<string, u32>(); counts.delete("Tea");"#,
+            description: "Remove one entry. The result says whether it was there.",
+        },
+        Entry {
+            name: "Map.get",
+            inputs: vec!["Map<K, V>".into(), "K".into()],
+            result: "V".into(),
+            example: r#"new Map<string, u32>().get("Tea") ?? 0"#,
+            description: "Read the value for a key. Handle a missing key with ?? or an if binding with else.",
+        },
+        Entry {
+            name: "Map.has",
+            inputs: vec!["Map<K, V>".into(), "K".into()],
+            result: "boolean".into(),
+            example: r#"new Map<string, u32>().has("Tea")"#,
+            description: "Check for a key.",
+        },
+        Entry {
+            name: "Map.keys",
+            inputs: vec!["Map<K, V>".into()],
+            result: "K[]".into(),
+            example: r#"new Map<string, u32>().keys().join(", ")"#,
+            description: "Copy the keys into an array in sorted order.",
+        },
+        Entry {
+            name: "Map.set",
+            inputs: vec!["Map<K, V>".into(), "K".into(), "V".into()],
+            result: "void".into(),
+            example: r#"const counts = new Map<string, u32>(); counts.set("Tea", 2);"#,
+            description: "Add an entry or replace the value of a key.",
+        },
+        Entry {
+            name: "Map.size",
+            inputs: vec!["Map<K, V>".into()],
+            result: "u32".into(),
+            example: "new Map<string, u32>().size",
+            description: "Count the entries. `.length` gives the same number.",
+        },
+        Entry {
+            name: "Map.values",
+            inputs: vec!["Map<K, V>".into()],
+            result: "V[]".into(),
+            example: "JSON.stringify(new Map<string, u32>().values())",
+            description: "Copy the values into an array, sorted by key.",
+        },
+        Entry {
+            name: "Set.add",
+            inputs: vec!["Set<T>".into(), "T".into()],
+            result: "void".into(),
+            example: r#"const seen = new Set<string>(); seen.add("Tea");"#,
+            description: "Add a value. A value already there changes nothing.",
+        },
+        Entry {
+            name: "Set.delete",
+            inputs: vec!["Set<T>".into(), "T".into()],
+            result: "boolean".into(),
+            example: r#"const seen = new Set(["Tea", "Milk"]); seen.delete("Tea");"#,
+            description: "Remove a value. The result says whether it was there.",
+        },
+        Entry {
+            name: "Set.has",
+            inputs: vec!["Set<T>".into(), "T".into()],
+            result: "boolean".into(),
+            example: r#"new Set(["Tea", "Milk"]).has("Tea")"#,
+            description: "Check for a value.",
+        },
+        Entry {
+            name: "Set.size",
+            inputs: vec!["Set<T>".into()],
+            result: "u32".into(),
+            example: r#"new Set(["Tea", "Milk"]).size"#,
+            description: "Count the values. `.length` gives the same number.",
+        },
+        Entry {
+            name: "Set.values",
+            inputs: vec!["Set<T>".into()],
+            result: "T[]".into(),
+            example: r#"new Set(["Tea", "Milk"]).values().join(", ")"#,
+            description: "Copy the values into an array in sorted order.",
+        },
+        Entry {
+            name: "bytes.length",
+            inputs: vec!["bytes".into()],
+            result: "u32".into(),
+            example: r#"Bytes.fromString("Tea").length"#,
+            description: "Count the bytes.",
+        },
+        Entry {
+            name: "bytes.slice",
+            inputs: vec!["bytes".into(), "u32".into(), "u32".into()],
+            result: "bytes".into(),
+            example: r#"Bytes.toHex(Bytes.fromString("Tea").slice(0, 2))"#,
+            description: "Copy bytes from start up to, but excluding, end.",
+        },
     ]);
     functions.sort_by_key(|f| f.name);
     functions
@@ -435,7 +659,7 @@ mod tests {
     #[test]
     fn catalog_matches_the_compiler_and_contains_valid_examples() {
         let entries = catalog();
-        assert_eq!(entries.len(), TABLE.len() + 17);
+        assert_eq!(entries.len(), TABLE.len() + 32);
         assert!(entries.windows(2).all(|pair| pair[0].name < pair[1].name));
         for entry in entries {
             if let Some(function) = static_function(entry.name) {
@@ -443,10 +667,13 @@ mod tests {
                 assert_eq!(entry.result, function.result.to_string());
             } else {
                 assert!(
-                    entry.name.starts_with("array.")
+                    ["array.", "Map.", "Set.", "bytes."]
+                        .iter()
+                        .any(|kind| entry.name.starts_with(kind))
                         || matches!(
                             entry.name,
-                            "string.charAt"
+                            "float"
+                                | "string.charAt"
                                 | "string.length"
                                 | "string.split"
                                 | "JSON.parse"
@@ -455,7 +682,11 @@ mod tests {
                 );
             }
             let example = entry.example;
-            assert!(example.contains(entry.name.split_once('.').unwrap().1));
+            let member = entry
+                .name
+                .split_once('.')
+                .map_or(entry.name, |(_, name)| name);
+            assert!(example.contains(member));
             let statement = if example.starts_with("const ") {
                 example.to_string()
             } else {
