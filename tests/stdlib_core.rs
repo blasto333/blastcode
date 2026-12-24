@@ -400,3 +400,29 @@ fn other_unsupported_builds_explain_where_each_module_works() {
         }
     }
 }
+
+#[test]
+fn standard_library_aliases_dispatch_to_the_original_function() {
+    let source = r#"import { get as setting, has } from "blasto:env";
+import { get, set } from "blasto:sync";
+function main(): void {
+    set("CAFE_NAME", "Tea");
+    if (has("CAFE_NAME")) { console.log(setting("CAFE_NAME"), " / ", get("CAFE_NAME")); }
+}"#;
+    let output = Work::new(source).run(&["run", "cafe.blasto"]);
+    assert!(output.status.success(), "{output:?}");
+    assert_eq!(
+        String::from_utf8(output.stdout).unwrap().trim(),
+        "Corner Cafe / Tea"
+    );
+    for invalid in [
+        "import { get as get, has as get } from \"blasto:env\";",
+        "import { missing as get } from \"blasto:env\";",
+        "import { slugify as slug } from \"rust:slug@0.1\";",
+        "import { get as Math } from \"blasto:env\";",
+    ] {
+        let program = format!("{invalid}\nfunction main(): void {{}}");
+        let output = Work::new(&program).run(&["check", "cafe.blasto"]);
+        assert!(!output.status.success(), "{invalid}");
+    }
+}

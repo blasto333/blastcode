@@ -1,0 +1,124 @@
+/// The page inserts chat data only through textContent.
+export function page(): string {
+    return `<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Common Room · Local chat</title>
+<style>
+* { box-sizing: border-box }
+body { background: #edf2ed; color: #183f34; font: 16px/1.5 system-ui; margin: 0 }
+main { max-width: 700px; margin: auto; height: 100dvh; padding: clamp(12px,4vw,36px);
+       display: grid; grid-template-rows: auto auto auto 1fr auto auto; gap: 14px }
+h1 { font: bold 36px Georgia,serif; margin: 0; letter-spacing: -1px }
+header, form, nav { display: flex; gap: 8px; align-items: center }
+header { justify-content: space-between; flex-wrap: wrap }
+small, time { color: #526860; font-size: 14px }
+button, input { border-radius: 10px; border: 1px solid #b5c8be; padding: 10px 14px; font: inherit }
+input { flex: 1; min-width: 0 }
+button { cursor: pointer; background: white; color: inherit; font-weight: 600 }
+form button, button[aria-pressed=true] { background: #175540; color: white; border-color: #175540 }
+button:disabled { opacity: .55; cursor: default }
+nav button { flex: 1; padding-inline: 4px }
+#feed { background: #fff; overflow: auto; padding: 18px; border-radius: 14px; border: 1px solid #d3dfd7 }
+article + article { border-top: 1px solid #edf2ed; padding-top: 14px; margin-top: 14px }
+article { overflow-wrap: anywhere }
+time { margin-left: 12px }
+p { margin: 3px 0 0; white-space: pre-wrap }
+#notice { min-height: 21px; color: #903616 }
+</style>
+<main>
+<header><h1>Common Room</h1><small id="status">Connecting…</small></header>
+<form id="join">
+<input aria-label="Display name" id="guest" placeholder="Your name" required maxlength="24">
+<button>Join chat</button>
+</form>
+<nav aria-label="Rooms">
+<button aria-pressed="true">Lobby</button><button>Music</button><button>Books</button>
+</nav>
+<section id="feed" role="log" aria-label="Messages"></section>
+<form id="compose">
+<input aria-label="Message" id="message" placeholder="Write a message…" maxlength="500" required>
+<button disabled>Send</button>
+</form>
+<small id="notice" role="alert"></small>
+</main>
+<script>
+const select = id => document.getElementById(id)
+const feed = select('feed'), notice = select('notice'), guest = select('guest')
+const message = select('message'), send = select('compose').querySelector('button')
+let token, room = 'lobby', last, sequence = 0
+async function api(path, data) {
+    const options = data ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)} : {}
+    const result = await (await fetch(path, options)).json()
+    if (result.error) throw Error(result.error)
+    return result
+}
+async function refresh() {
+    const request = ++sequence
+    try {
+        const rows = await api('/feed?room=' + room)
+        if (request !== sequence) return
+        select('status').textContent = '● Live · ' + room
+        const snapshot = JSON.stringify(rows)
+        if (last === snapshot) return
+        const follow = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 32
+        feed.replaceChildren()
+        if (!rows.length) feed.textContent = 'Say hello in ' + room + '!'
+        for (const row of rows) {
+            const article = document.createElement('article')
+            const author = document.createElement('strong')
+            const time = document.createElement('time')
+            const body = document.createElement('p')
+            author.textContent = row.name
+            time.dateTime = row.sent
+            time.textContent = new Date(row.sent).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})
+            body.textContent = row.text
+            article.append(author, time, body)
+            feed.append(article)
+        }
+        if (follow) feed.scrollTop = feed.scrollHeight
+        last = snapshot
+    } catch {
+        if (request === sequence) select('status').textContent = 'Offline · retrying'
+    }
+}
+const rooms = document.querySelectorAll('nav button')
+for (const button of rooms) button.onclick = () => {
+    for (const tab of rooms) tab.setAttribute('aria-pressed', tab === button)
+    room = button.textContent.toLowerCase()
+    last = null
+    feed.replaceChildren()
+    refresh()
+}
+select('join').onsubmit = async event => {
+    event.preventDefault()
+    notice.textContent = ''
+    try {
+        token = (await api('/join', {name:guest.value})).token
+        guest.readOnly = true
+        select('join').querySelector('button').textContent = 'Rejoin'
+        send.disabled = false
+        message.focus()
+    } catch (error) { notice.textContent = error.message }
+}
+select('compose').onsubmit = async event => {
+    event.preventDefault()
+    notice.textContent = ''
+    send.disabled = message.readOnly = true
+    try {
+        await api('/send', {token, room, text:message.value})
+        message.value = ''
+        refresh()
+    } catch (error) { notice.textContent = error.message }
+    send.disabled = message.readOnly = false
+    message.focus()
+}
+async function poll() {
+    await refresh()
+    setTimeout(poll, 1500)
+}
+poll()
+</script>
+</html>`;
+}

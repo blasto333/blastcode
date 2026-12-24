@@ -1,0 +1,249 @@
+import { listen, receive, reply } from "./server.blasto";
+import { requestJson } from "blasto:http";
+import { get } from "blasto:json";
+import { encode, decode } from "blasto:url";
+import { readText, writeText } from "blasto:fs";
+import { nowUnixMs } from "blasto:time";
+import { args, exit } from "blasto:process";
+
+interface Reading {
+    error: string;
+    city: string;
+    time: string;
+    celsius: float;
+    humidity: float;
+    wind: float;
+    code: float;
+}
+
+interface Cache {
+    query: string;
+    saved: float;
+    reading: Reading;
+}
+
+function failure(message: string): Reading {
+    return { error: message, city: "", time: "", celsius: 0.0, humidity: 0.0, wind: 0.0, code: 0.0 };
+}
+
+/// Read just the current conditions from the provider's reply.
+function conditions(city: string, body: string): Reading {
+    const time = get(body, "/current/time") ?? "";
+    const degrees = get(body, "/current/temperature_2m") ?? "";
+    const humidity = get(body, "/current/relative_humidity_2m") ?? "";
+    const wind = get(body, "/current/wind_speed_10m") ?? "";
+    const code = get(body, "/current/weather_code") ?? "";
+    const temp = float(degrees) ?? -999.0;
+    const wet = float(humidity) ?? 999.0;
+    const speed = float(wind) ?? -1.0;
+    const sky = float(code) ?? 999.0;
+    if (time === "" || temp < -100.0 || temp > 100.0 || wet < 0.0 || wet > 100.0 || speed < 0.0 || sky < 0.0 || sky > 99.0) {
+        return failure("Incomplete weather report.");
+    }
+    return { error: "", city: city, time: time, celsius: temp, humidity: wet, wind: speed, code: sky };
+}
+
+function sample(): Reading {
+    return conditions("Lisbon, Portugal", '{"current":{"time":"2026-05-14T15:00","temperature_2m":20.0,"relative_humidity_2m":62,"wind_speed_10m":12.4,"weather_code":2}}');
+}
+
+function fresh(saved: float, now: float): boolean {
+    return saved <= now && now - saved < 600000.0;
+}
+
+function lookup(city: string): Reading {
+    const now = float(nowUnixMs()) ?? 0.0;
+    const file = ".weather-cache.json";
+    const previous = readText(file) ?? "";
+    if (const cache: Cache = JSON.parse(previous)) {
+        if (cache.query === city && fresh(cache.saved, now)) {
+            return cache.reading;
+        }
+    } else {
+        // A missing or unreadable cache is a first visit.
+    }
+
+    const search = "https://geocoding-api.open-meteo.com/v1/search?count=1&name=" + encode(city);
+    const places = requestJson("GET", search, "") ?? "";
+    if (places === "") { return failure("Cannot reach the city search."); }
+    const name = get(places, "/results/0/name") ?? "";
+    if (name === "") { return failure("City not found."); }
+    const country = get(places, "/results/0/country") ?? "";
+    const lat = get(places, "/results/0/latitude") ?? "";
+    const lon = get(places, "/results/0/longitude") ?? "";
+    const url = "https://api.open-meteo.com/v1/forecast?latitude=" + encode(lat) + "&longitude=" + encode(lon)
+        + "&timezone=auto&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code";
+    const body = requestJson("GET", url, "") ?? "";
+    if (body === "") { return failure("Cannot reach the weather service."); }
+    const result = conditions(name + ", " + country, body);
+    if (result.city !== "") {
+        const next: Cache = { query: city, saved: now, reading: result };
+        const saved = writeText(file, JSON.stringify(next)) ?? "";
+    }
+    return result;
+}
+
+function temperature(celsius: float, units: string): string {
+    if (units === "f") { return JSON.stringify(Math.round(celsius * 1.8 + 32.0)) + "°F"; }
+    return JSON.stringify(Math.round(celsius)) + "°C";
+}
+
+test(fresh(100.0, 600099.0) === true);
+test(fresh(100.0, 600100.0) === false);
+test(fresh(100.0, 99.0) === false);
+test(temperature(20.0, "f") === "68°F");
+test(temperature(-1.2, "c") === "-1°C");
+
+function report(city: string, offline: boolean): Reading {
+    if (offline) { return sample(); }
+    if (city.length < 2 || city.length > 100) {
+        return failure("Use 2 to 100 characters for the city.");
+    }
+    return lookup(city);
+}
+
+function handle(request: string, offline: boolean): string {
+    if (request === "GET /") { return dashboard(offline); }
+    const prefix = "GET /api/weather?city=";
+    if (!request.startsWith(prefix)) { return '{"error":"Expected /api/weather?city=Lisbon"}'; }
+    const raw = request.replace(prefix, "").replaceAll("+", " ");
+    const city = decode(raw) ?? "";
+    const data = report(city.trim(), offline);
+    return JSON.stringify(data);
+}
+
+test(handle("GET /unknown", false).includes("error") === true);
+test(report("", false).city === "");
+test(dashboard(true).includes("Sample") === true);
+test(dashboard(false).includes("Live") === true);
+
+function main(): void {
+    const options: string[] = JSON.parse(args());
+    let city = "";
+    let units = "c";
+    let offline = false;
+    let web = false;
+    let port = "8080";
+    let next = "";
+    let valid = true;
+    for (const option of options) {
+        if (next === "--units") {
+            units = option;
+            next = "";
+        } else if (next === "--port") {
+            port = option;
+            next = "";
+        } else if (option === "--units" || option === "--port") {
+            next = option;
+        } else if (option === "--sample") {
+            offline = true;
+        } else if (option === "--web") {
+            web = true;
+        } else if (city === "" && !option.startsWith("-")) {
+            city = option.trim();
+        } else {
+            valid = false;
+        }
+    }
+    if (!valid || next !== "" || (units !== "c" && units !== "f") || (!offline && !web && city === "")) {
+        console.log("Usage: weather CITY [--units f|c] or weather --web [--port 8080]. Use --sample for offline Lisbon.");
+        exit(2);
+    }
+    if (web) {
+        const ready = listen(port);
+        while (ready) {
+            const request = receive();
+            const sent = reply(handle(request, offline));
+        }
+        return;
+    }
+    const data = report(city, offline);
+    if (data.error !== "") {
+        console.log(data.error);
+        exit(1);
+    }
+    console.log(data.city, " ", temperature(data.celsius, units));
+    console.log(data.time, " local | Humidity ", data.humidity, "% | Wind ", data.wind, " km/h");
+}
+
+function dashboard(offline: boolean): string {
+    const mode = html.template(`<p id="mode">{% if offline %}Sample · Lisbon only{% else %}Live · 10-minute cache{% endif %}</p>`);
+    return `<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weather desk</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; color:#143853; font:17px system-ui; background:#e8f1f5 }
+main { max-width:640px; margin:7vh auto; padding:20px }
+header,form,footer,section { display:flex; align-items:center; justify-content:space-between; gap:10px }
+header { flex-wrap:wrap }
+h1 { font-size:22px; letter-spacing:-.8px; margin:0 }
+p,footer { font-size:14px }
+input,button { padding:14px; border:0; font:inherit; border-radius:12px }
+input { flex:1; min-width:0 }
+button { background:#163a58; color:white; cursor:pointer }
+article { position:relative; isolation:isolate; overflow:hidden; border-radius:24px; padding:7%; margin:20px auto; background:linear-gradient(130deg,#83c6ef,#fdf1d1) }
+article:before { content:""; position:absolute; z-index:-1; top:26%; right:-3%; width:34%; aspect-ratio:1; border-radius:50%; background:#ffcd61; box-shadow:0 0 0 22px #fff3,0 0 0 44px #fff2 }
+h2 { margin:0; font-size:26px; overflow-wrap:anywhere }
+strong { display:block; margin:28px 0 0; font-size:clamp(50px,13vw,90px); letter-spacing:-4px }
+section { background:#ffffffc9; padding:15px; margin-top:30px; border-radius:14px; flex-wrap:wrap }
+a { color:inherit }
+</style>
+<main><header><h1>Weather desk</h1>` + mode + `</header>
+<form><input aria-label="City" value="Lisbon" required maxlength="100"><button>Search</button></form>
+<p role="status"></p>
+<article hidden>
+<h2></h2><p id="time"></p>
+<strong></strong><span id="sky"></span>
+<section><span id="humidity"></span><span id="wind"></span></section>
+</article>
+<footer><a href="https://open-meteo.com/">Weather data by Open-Meteo</a><button id="units">Use °F</button></footer>
+</main>
+<script>
+const el = selector => document.querySelector(selector);
+let reading, fahrenheit = false;
+function showTemperature() {
+  const t = reading.celsius;
+  el('strong').textContent = fahrenheit ? Math.round(t * 1.8 + 32) + '°F' : Math.round(t) + '°C';
+}
+el('#units').onclick = () => {
+  fahrenheit = !fahrenheit;
+  el('#units').textContent = fahrenheit ? 'Use °C' : 'Use °F';
+  if (reading) showTemperature();
+};
+function sky(code) {
+  if (code <= 3) return ['Clear','Mostly clear','Partly cloudy','Overcast'][code];
+  if (code < 50) return 'Fog';
+  if (code < 60) return 'Drizzle';
+  if (code >= 95) return 'Thunderstorms';
+  if ((code >= 70 && code < 80) || code >= 85) return 'Snow';
+  return 'Rain';
+}
+async function search() {
+  const status = el('[role=status]');
+  el('article').hidden = true;
+  el('form button').disabled = true;
+  status.textContent = 'Checking weather…';
+  try {
+    const res = await fetch('/api/weather?city=' + encodeURIComponent(el('input').value.trim()));
+    const data = await res.json();
+    if (data.error) { status.textContent = data.error; return; }
+    reading = data;
+    el('h2').textContent = data.city;
+    el('#time').textContent = data.time.replace('T',' · ') + ' local';
+    el('#sky').textContent = sky(data.code);
+    el('#humidity').textContent = 'Humidity ' + data.humidity + '%';
+    el('#wind').textContent = 'Wind ' + data.wind + ' km/h';
+    showTemperature();
+    status.textContent = '';
+    el('article').hidden = false;
+  } catch {
+    status.textContent = 'Could not read the weather. Try again.';
+  } finally {
+    el('form button').disabled = false;
+  }
+}
+el('form').onsubmit = event => { event.preventDefault(); search(); };
+search();
+</script></html>`;
+}

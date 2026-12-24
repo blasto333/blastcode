@@ -12,7 +12,7 @@ Put the import at the top of the file. Name each function you want.
 import { get, post } from "blasto:http";
 ```
 
-The path starts with `blasto:`. The module comes with the compiler, so there is no package to install by hand. Each file imports the names it uses. Some modules share a name, such as `get`, `join`, `getSecret`, `apiGet` or `deleteFile`. Import those in separate files.
+The path starts with `blasto:`. The module comes with the compiler, so there is no package to install by hand. Each file imports the names it uses. Some modules share a name, such as `get`, `join`, `getSecret`, `apiGet` or `deleteFile`. In a source build, give one function a local name with `import { get as envGet } from "blasto:env";`. Now `envGet("PORT")` can read a setting while `get(token)` reads from `blasto:sync`. With an older compiler, put the imports in separate files.
 
 Need something that is not in the list below? You can also [use a Rust crate or write a little Rust](rust-interop.md).
 

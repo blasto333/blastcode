@@ -5,6 +5,16 @@
 Reviewed the handoffs at 4048ebd and checked the file lists of open PRs 326 and 327 for handoff changes. The [Worker](examples/apps/cloudflare-worker-api/) makes dated cafe labels. Local Wrangler returned HTTP 500 until the shared WASI host supplied the clock import required by the generated module. The [guestbook](examples/apps/cgi-guestbook/) uses a new native `blasto:cgi` form reader. A route-free CGI program that calls it can use environment variables and files and print its own HTML. Existing JSON routes keep their GET and body checks.
 
 [Integration tests](tests/example_apps_phase1a.rs) check both programs, run their inline tests, build both hosts, decode a label and exercise escaped, persistent and rejected submissions. Worker doctor, local Wrangler and its deploy dry run, Python CGI, the native and WASI syntax suite, server and CGI tests, compiler and catalog tests, generated reference and local BlastoSpec checks passed. The coverage script skipped the sibling repository check. This checkout lacks the website directory. Apache, nginx and lighttpd setup remains untested. Use a small trusted guestbook until writes are serialized and abuse controls are in place. No deployment or publication.
+## Local chat and weather apps
+
+Built from `b87a827`. [Common Room](examples/apps/realtime-chat/) polls every 1.5 seconds and saves 50 messages per room. [Weather desk](examples/apps/weather-app/) shares one ten-minute cache between the terminal and dashboard. Both use Rust interop for loopback HTTP because the built-in server accepts GET and returns JSON only. Run these examples with trusted local users. Chat tokens expire on restart and display names are public.
+
+Chat imports `get` from both `blasto:sync` and `blasto:env`. The parser now accepts `get as envGet` for a standard library function. It checks the original name against the catalog and checks the local name for collisions. Local files and named Rust imports keep their existing rules.
+
+- All 19 inline tests and both `example_apps_phase1b` tests passed with Cargo offline after fetching dependencies. The native CI job fetches the app crates before testing. The tests use temporary directories, loopback servers and sample or cached weather.
+- Chromium checks passed for two chat tabs, room switching and weather unit changes on phone and desktop layouts. Live Open-Meteo lookups and cache reuse worked.
+- Module, core library, crypto and HTTP suites passed. Syntax checks passed for 41 native and WASI programs and 88 rejected inputs. Regenerating the documentation bundle produced no changes.
+- BlastoSpec coverage passed without sibling repositories. The separate `spec check` command rejects the language reference because it already exceeded 64 KiB on the base branch. The website directory is absent from this checkout. No deployment or release.
 
 ## Mail, shops and office modules
 
