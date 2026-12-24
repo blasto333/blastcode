@@ -22,7 +22,7 @@ function main(price: u32, quantity: u32): void {
 
 ## Run your first file
 
-Install [Rust](https://rustup.rs/) 1.88+, C build tools and a native linker. Use [a Blasto 0.5.0 package](https://github.com/blastoinc/blasto#get-blasto) or [build from source](https://github.com/blastoinc/blasto#install-from-source). Open a terminal in the folder containing `main.blasto`. Check the version first. Blasto 0.4.0 uses earlier syntax and cannot run these examples.
+Install [Rust](https://rustup.rs/) 1.88+, C build tools and a native linker. Use [a Blasto 0.7.0 package](https://github.com/blastoinc/blasto#get-blasto) or [build from source](https://github.com/blastoinc/blasto#install-from-source). Open a terminal in the folder containing `main.blasto`. Check the version first. Blasto 0.4.0 uses earlier syntax and cannot run these examples.
 
 ```sh
 blasto --version

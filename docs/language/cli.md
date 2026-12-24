@@ -1,6 +1,6 @@
 # Compiler commands
 
-Use [Blasto 0.5.0](README.md) unless a section calls for a source preview. Make a project called `hello`. Check the tools, check the code, then run it.
+Use [Blasto 0.7.0](README.md) unless a section calls for a source preview. Make a project called `hello`. Check the tools, check the code, then run it.
 
 ```sh
 blasto --version
@@ -444,7 +444,7 @@ The program prints `15`. Open `target/cart.s` in a text editor. On our x86-64 bu
 
 A `.s` file is text. An assembler turns it into machine code. A linker adds the libraries and startup code the program needs. A normal `blasto build` handles this for you.
 
-To check those steps separately, use Blasto 0.5.0 with Rust 1.88.0, Python 3.9+, `cc`, `ar`, Node.js 22+ and the `wasm32-wasip1` target. Run the [assembly check](https://github.com/blastoinc/blasto/blob/main/tests/assembly.py).
+To check those steps separately, use Blasto 0.7.0 with Rust 1.88.0, Python 3.9+, `cc`, `ar`, Node.js 22+ and the `wasm32-wasip1` target. Run the [assembly check](https://github.com/blastoinc/blasto/blob/main/tests/assembly.py).
 
 ```sh
 python3 tests/assembly.py --blasto target/release/blasto

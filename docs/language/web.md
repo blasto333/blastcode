@@ -41,7 +41,7 @@ In this preview, JSON replies from Blasto’s HTTP, CGI and Worker adapters ask 
 
 ## Start the server
 
-Use Blasto 0.5.0 with Rust 1.88+, Cargo and a native linker. The first server build downloads any missing HTTP libraries. From the repository root, run these commands.
+Use Blasto 0.7.0 with Rust 1.88+, Cargo and a native linker. The first server build downloads any missing HTTP libraries. From the repository root, run these commands.
 
 ```sh
 cargo build --release --locked

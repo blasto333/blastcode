@@ -1,6 +1,6 @@
 # Blasto syntax
 
-Three bags hold two apples each. Save the example as `main.blasto`. Use [Blasto 0.5.0](README.md) from the repository root and run `target/release/blasto main.blasto`.
+Three bags hold two apples each. Save the example as `main.blasto`. Use [Blasto 0.7.0](README.md) from the repository root and run `target/release/blasto main.blasto`.
 
 ```blasto
 function apples(bags: u32, per_bag: u32): u32 {
@@ -19,7 +19,7 @@ function main(): void {
 
 `function` defines a function. The two inputs and the result after `):` are `u32`, a type for whole numbers starting at zero. `const` gives the result a name. `main` runs first.
 
-Save each example separately. Blasto 0.5.0 accepts only TypeScript-style syntax. The 0.4.0 compiler uses earlier syntax and cannot run these examples. For examples marked **Source preview**, build the current checkout with `cargo build --release --locked`. Blasto checks the source and produces safe Rust for native and WebAssembly builds. It never runs your file as JavaScript.
+Save each example separately. Blasto 0.7.0 accepts only TypeScript-style syntax. The 0.4.0 compiler uses earlier syntax and cannot run these examples. For examples marked **Source preview**, build the current checkout with `cargo build --release --locked`. Blasto checks the source and produces safe Rust for native and WebAssembly builds. It never runs your file as JavaScript.
 
 ## Declarations and statements
 
