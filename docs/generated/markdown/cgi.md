@@ -2,6 +2,8 @@
 
 Read a URL-encoded POST form in a native CGI program.
 
+Example: `formField("name")`
+
 Native: yes. Workers: no. WASI: no. Browser: no.
 
 ## formField

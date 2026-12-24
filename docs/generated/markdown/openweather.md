@@ -2,6 +2,8 @@
 
 Call OpenWeather from a Blasto program.
 
+Example: `current("tea")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## current

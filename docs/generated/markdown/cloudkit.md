@@ -2,6 +2,8 @@
 
 Call CloudKit from a Blasto program.
 
+Example: `queryRecords("123", "{}")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## queryRecords

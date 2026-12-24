@@ -1,4 +1,5 @@
 {
+  "example": "parse(\"name,price\nTea,3\")",
   "functions": [
     {
       "description": "Read CSV text and return a JSON list of rows, where every cell is text.",

@@ -2,6 +2,8 @@
 
 Read and change documents in MongoDB.
 
+Example: `find("drinks")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## find

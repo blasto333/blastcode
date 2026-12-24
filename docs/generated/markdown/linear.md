@@ -2,6 +2,8 @@
 
 Query Linear and create or read an issue.
 
+Example: `query("{\"query\":\"{ viewer { id } }\"}")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## query

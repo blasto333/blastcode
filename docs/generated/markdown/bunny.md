@@ -2,6 +2,8 @@
 
 Save text files in Bunny Storage and clear the delivery cache.
 
+Example: `getFile("menu.txt")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## getFile

@@ -1,4 +1,5 @@
 {
+  "example": "createOrder(\"{\\\"amount\\\":\\\"3.00\\\"}\")",
   "functions": [
     {
       "description": "Create an order from JSON.",

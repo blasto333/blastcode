@@ -2,6 +2,8 @@
 
 Find a value in JSON text and tidy the text.
 
+Example: `get("{\"name\":\"Tea\"}", "/name")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## get

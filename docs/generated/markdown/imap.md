@@ -2,6 +2,8 @@
 
 Read a mailbox on an IMAP server, save a draft and move messages.
 
+Example: `listMessages("tea")`
+
 Native: yes. Workers: no. WASI: no. Browser: no.
 
 ## listMessages

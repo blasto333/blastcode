@@ -2,6 +2,8 @@
 
 List teams and send a short message to a channel.
 
+Example: `listTeams()`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## listTeams

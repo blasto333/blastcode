@@ -177,12 +177,15 @@ def generate(cli: Path, out: Path) -> None:
         matrix.append(
             f"| `{module['name']}` | {yes(targets['native'])} | {yes(targets['workers'])} | {yes(targets['wasi'])} | {yes(targets['browser'])} |"
         )
-        stdlib_md += [f"## {module['name']}", "", module["summary"], "", f"Guide: `{module['guide']}`", ""]
+        stdlib_md += [f"## {module['name']}", "", module["summary"], "", f"Example: `{module.get('example', '')}`", "", f"Guide: `{module['guide']}`", ""]
         stdlib_md += ["| Function | Result | What it does |", "| --- | --- | --- |"]
         llms_full.append(f"### {module['name']}")
         llms_full.append("")
         llms_full.append(module["summary"])
         llms_full.append("")
+        if module.get("example"):
+            llms_full.append(f"Example: `{module['example']}`")
+            llms_full.append("")
         for function in module["functions"]:
             stdlib_md.append(
                 f"| `{md_escape(function['signature'])}` | `{function['result']}` | {md_escape(function['description'])} |"
@@ -195,6 +198,8 @@ def generate(cli: Path, out: Path) -> None:
             f"# {module['name']}",
             "",
             module["summary"],
+            "",
+            f"Example: `{module.get('example', '')}`",
             "",
             f"Native: {yes(targets['native'])}. Workers: {yes(targets['workers'])}. WASI: no. Browser: no.",
             "",
@@ -220,6 +225,7 @@ def generate(cli: Path, out: Path) -> None:
             page(
                 module["name"],
                 f"<h1>{html.escape(module['name'])}</h1><p>{html.escape(module['summary'])}</p>"
+                f"<p>Example: <code>{html.escape(module.get('example', ''))}</code></p>"
                 f"<table><thead><tr><th>Function</th><th>What it does</th></tr></thead><tbody>{rows}</tbody></table>",
             ),
         )
@@ -241,10 +247,26 @@ def generate(cli: Path, out: Path) -> None:
     llms_full += ["## Compiler commands", ""]
     for item in data["commands"]:
         cli_md.append(f"- `{item['command']}` — {item['summary']}")
+        if item.get("category"):
+            cli_md.append(f"  Category: {item['category']}")
+        for flag in item.get("flags") or []:
+            cli_md.append(f"  - `{flag['name']}`: {flag['description']}")
+        for example in item.get("examples") or []:
+            cli_md.append(f"  Example: `{example}`")
+        flags = ", ".join(f"<code>{html.escape(flag['name'])}</code>" for flag in item.get("flags") or [])
+        examples = "<br>".join(f"<code>{html.escape(example)}</code>" for example in item.get("examples") or [])
         cli_rows.append(
-            f"<tr><td><code>{html.escape(item['command'])}</code></td><td>{html.escape(item['summary'])}</td></tr>"
+            "<tr>"
+            f"<td><code>{html.escape(item['command'])}</code></td>"
+            f"<td>{html.escape(item.get('category', ''))}</td>"
+            f"<td>{html.escape(item['summary'])}</td>"
+            f"<td>{flags}</td>"
+            f"<td>{examples}</td>"
+            "</tr>"
         )
         llms_full.append(f"- `{item['command']}`: {item['summary']}")
+        for example in item.get("examples") or []:
+            llms_full.append(f"  Example: `{example}`")
     write(md_dir / "cli.md", "\n".join(cli_md) + "\n")
 
     errors_md = ["# Error codes", ""]
@@ -252,10 +274,15 @@ def generate(cli: Path, out: Path) -> None:
     llms_full += ["", "## Error codes", ""]
     for item in data["errors"]:
         errors_md.append(f"- `{item['code']}` — {item['description']}")
+        if item.get("example"):
+            errors_md.append(f"  Example: `{item['example']}`")
+        example = html.escape(item.get("example", ""))
         error_rows.append(
-            f"<tr><td><code>{html.escape(item['code'])}</code></td><td>{html.escape(item['description'])}</td></tr>"
+            f"<tr><td><code>{html.escape(item['code'])}</code></td><td>{html.escape(item['description'])}</td><td><code>{example}</code></td></tr>"
         )
         llms_full.append(f"- `{item['code']}`: {item['description']}")
+        if item.get("example"):
+            llms_full.append(f"  Example: `{item['example']}`")
     write(md_dir / "errors.md", "\n".join(errors_md) + "\n")
 
     example_md = ["# Runnable examples", ""]
@@ -335,7 +362,7 @@ def generate(cli: Path, out: Path) -> None:
         html_dir / "cli.html",
         page(
             "Compiler commands",
-            "<h1>Compiler commands</h1><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody>"
+            "<h1>Compiler commands</h1><table><thead><tr><th>Command</th><th>Category</th><th>What it does</th><th>Flags</th><th>Examples</th></tr></thead><tbody>"
             + "".join(cli_rows)
             + "</tbody></table>",
         ),
@@ -344,7 +371,7 @@ def generate(cli: Path, out: Path) -> None:
         html_dir / "errors.html",
         page(
             "Error codes",
-            "<h1>Error codes</h1><table><thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody>"
+            "<h1>Error codes</h1><table><thead><tr><th>Code</th><th>Meaning</th><th>Example</th></tr></thead><tbody>"
             + "".join(error_rows)
             + "</tbody></table>",
         ),

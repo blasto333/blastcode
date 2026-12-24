@@ -2,6 +2,8 @@
 
 Look up and create users through the Clerk API.
 
+Example: `getUser("user_1")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## getUser

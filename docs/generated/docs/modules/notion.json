@@ -1,4 +1,5 @@
 {
+  "example": "getPage(\"page-id\")",
   "functions": [
     {
       "description": "Read a Notion page by ID.",

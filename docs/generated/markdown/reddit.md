@@ -2,6 +2,8 @@
 
 List posts and submit a post on Reddit.
 
+Example: `listPosts("tea")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## listPosts

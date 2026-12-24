@@ -2,6 +2,8 @@
 
 Ask xAI for a chat reply or the model list.
 
+Example: `chat("{\"model\":\"grok-2\",\"messages\":[]}")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## chat

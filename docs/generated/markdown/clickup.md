@@ -2,6 +2,8 @@
 
 List and update tasks in ClickUp.
 
+Example: `listTasks("list-1")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## listTasks

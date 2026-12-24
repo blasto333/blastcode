@@ -1,4 +1,5 @@
 {
+  "example": "listPosts(\"tea\")",
   "functions": [
     {
       "description": "List posts that match a search.",

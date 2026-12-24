@@ -2,6 +2,8 @@
 
 Save files in R2, save text in Workers KV and call the Cloudflare API.
 
+Example: `r2Get("menu.txt")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## r2Get

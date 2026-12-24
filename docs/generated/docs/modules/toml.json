@@ -1,4 +1,5 @@
 {
+  "example": "parse(\"name = \\\"Tea\\\"\")",
   "functions": [
     {
       "description": "Read TOML text and return it as JSON text.",

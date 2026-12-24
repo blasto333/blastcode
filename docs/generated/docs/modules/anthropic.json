@@ -1,4 +1,5 @@
 {
+  "example": "messages(\"{\\\"model\\\":\\\"claude-3-5-haiku-latest\\\",\\\"max_tokens\\\":32,\\\"messages\\\":[]}\")",
   "functions": [
     {
       "description": "Send a message request to Anthropic as JSON.",

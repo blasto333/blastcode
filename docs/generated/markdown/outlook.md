@@ -2,6 +2,8 @@
 
 Read the café inbox, save a draft and send a reply from Outlook.
 
+Example: `listMessages("tea")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## listMessages

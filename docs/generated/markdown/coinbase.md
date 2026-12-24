@@ -2,6 +2,8 @@
 
 Call Coinbase from a Blasto program.
 
+Example: `getAccounts()`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## getAccounts

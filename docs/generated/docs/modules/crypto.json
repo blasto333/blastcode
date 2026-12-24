@@ -1,4 +1,8 @@
 {
+  "example": {
+    "file": "examples/docs/hash.blasto",
+    "source": "import { sha256 } from \"blasto:crypto\";\n\n/// Fingerprint a short note. The same text always gives the same hex.\nfunction main(): void {\n    console.log(sha256(\"Tea\"));\n}\n"
+  },
   "functions": [
     {
       "description": "Return the SHA-256 fingerprint of raw bytes as lowercase hex.",
@@ -287,9 +291,5 @@
     "native": true,
     "wasi": false,
     "workers": true
-  },
-  "example": {
-    "file": "examples/docs/hash.blasto",
-    "source": "import { sha256 } from \"blasto:crypto\";\n\n/// Fingerprint a short note. The same text always gives the same hex.\nfunction main(): void {\n    console.log(sha256(\"Tea\"));\n}\n"
   }
 }

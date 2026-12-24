@@ -2,6 +2,8 @@
 
 Save, read and find text files in Google Drive.
 
+Example: `download("file-id")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## download

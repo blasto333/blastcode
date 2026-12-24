@@ -2,6 +2,8 @@
 
 Call QuickBooks from a Blasto program.
 
+Example: `getCompany("123")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## getCompany

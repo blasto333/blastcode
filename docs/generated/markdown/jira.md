@@ -2,6 +2,8 @@
 
 Search and update issues in Jira.
 
+Example: `searchIssues("tea")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## searchIssues

@@ -23,6 +23,7 @@
     <a href="examples.html">Examples</a>
     <a href="../llms.txt">llms.txt</a>
   </nav>
-  <h1>blasto:csv</h1><p>Read and write rows for a spreadsheet.</p><table><thead><tr><th>Function</th><th>What it does</th></tr></thead><tbody><tr><td><code>parse(csvText: string): string</code></td><td>Read CSV text and return a JSON list of rows, where every cell is text.</td></tr><tr><td><code>parseRecords(csvText: string): string</code></td><td>Read CSV text whose first row names the columns and return a JSON list of objects.</td></tr><tr><td><code>stringify(jsonText: string): string</code></td><td>Turn a JSON list of rows into CSV text.</td></tr><tr><td><code>stringifyRecords(jsonText: string): string</code></td><td>Turn a JSON list of objects into CSV text, with their names in the first row.</td></tr></tbody></table>
+  <h1>blasto:csv</h1><p>Read and write rows for a spreadsheet.</p><p>Example: <code>parse(&quot;name,price
+Tea,3&quot;)</code></p><table><thead><tr><th>Function</th><th>What it does</th></tr></thead><tbody><tr><td><code>parse(csvText: string): string</code></td><td>Read CSV text and return a JSON list of rows, where every cell is text.</td></tr><tr><td><code>parseRecords(csvText: string): string</code></td><td>Read CSV text whose first row names the columns and return a JSON list of objects.</td></tr><tr><td><code>stringify(jsonText: string): string</code></td><td>Turn a JSON list of rows into CSV text.</td></tr><tr><td><code>stringifyRecords(jsonText: string): string</code></td><td>Turn a JSON list of objects into CSV text, with their names in the first row.</td></tr></tbody></table>
 </body>
 </html>

@@ -2,6 +2,8 @@
 
 Call FedEx from a Blasto program.
 
+Example: `track("{}")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## track

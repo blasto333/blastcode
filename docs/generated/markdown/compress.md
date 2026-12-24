@@ -2,6 +2,8 @@
 
 Make long text smaller with gzip.
 
+Example: `gzip("Mint tea")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## gzip

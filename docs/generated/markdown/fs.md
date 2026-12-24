@@ -2,6 +2,8 @@
 
 Read and save files on the computer that runs the program.
 
+Example: `readBytes("photo.png")`
+
 Native: yes. Workers: no. WASI: no. Browser: no.
 
 ## readBytes

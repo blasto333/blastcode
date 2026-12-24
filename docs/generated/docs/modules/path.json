@@ -1,4 +1,8 @@
 {
+  "example": {
+    "file": "examples/docs/path.blasto",
+    "source": "import { extension, join } from \"blasto:path\";\n\n/// Build a menu path and read its extension.\nfunction main(): void {\n    const menu = join(\"cafe\", \"menu.txt\");\n    console.log(menu);\n    console.log(extension(menu));\n}\n"
+  },
   "functions": [
     {
       "description": "Join a folder and a child path.",
@@ -91,9 +95,5 @@
     "native": true,
     "wasi": false,
     "workers": true
-  },
-  "example": {
-    "file": "examples/docs/path.blasto",
-    "source": "import { extension, join } from \"blasto:path\";\n\n/// Build a menu path and read its extension.\nfunction main(): void {\n    const menu = join(\"cafe\", \"menu.txt\");\n    console.log(menu);\n    console.log(extension(menu));\n}\n"
   }
 }

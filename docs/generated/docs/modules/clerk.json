@@ -1,4 +1,5 @@
 {
+  "example": "getUser(\"user_1\")",
   "functions": [
     {
       "description": "Read one user by ID.",

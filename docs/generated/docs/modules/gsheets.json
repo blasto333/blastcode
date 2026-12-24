@@ -1,4 +1,5 @@
 {
+  "example": "getSpreadsheet(\"sheet-1\")",
   "functions": [
     {
       "description": "Read a spreadsheet by ID.",

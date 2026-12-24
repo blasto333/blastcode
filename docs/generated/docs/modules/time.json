@@ -1,4 +1,5 @@
 {
+  "example": "nowIso()",
   "functions": [
     {
       "description": "Return the current UTC time as ISO text.",

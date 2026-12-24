@@ -2,6 +2,8 @@
 
 Send requests to web services and return the reply as text.
 
+Example: `get("https://example.com/menu.txt")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## get

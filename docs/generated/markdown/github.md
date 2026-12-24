@@ -2,6 +2,8 @@
 
 Read a GitHub repository, issues, pull requests and users.
 
+Example: `getRepo("cafe", "menu")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## getRepo

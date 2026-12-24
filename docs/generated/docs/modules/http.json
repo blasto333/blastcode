@@ -1,4 +1,8 @@
 {
+  "example": {
+    "file": "examples/docs/http.blasto",
+    "source": "import { get } from \"blasto:http\";\n\n/// Fetch a menu. Keep a backup if the kitchen is closed.\nfunction main(): void {\n    const menu = get(\"http://127.0.0.1:9/menu.txt\") ?? \"Ask at the counter\";\n    console.log(menu);\n}\n"
+  },
   "functions": [
     {
       "description": "Fetch a URL with GET and return the reply as text.",
@@ -319,9 +323,5 @@
     "native": true,
     "wasi": false,
     "workers": true
-  },
-  "example": {
-    "file": "examples/docs/http.blasto",
-    "source": "import { get } from \"blasto:http\";\n\n/// Fetch a menu. Keep a backup if the kitchen is closed.\nfunction main(): void {\n    const menu = get(\"http://127.0.0.1:9/menu.txt\") ?? \"Ask at the counter\";\n    console.log(menu);\n}\n"
   }
 }

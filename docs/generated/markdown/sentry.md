@@ -2,6 +2,8 @@
 
 Send error reports to Sentry.
 
+Example: `capture("menu missing")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## capture

@@ -1,4 +1,5 @@
 {
+  "example": "listContacts(\"Sam\")",
   "functions": [
     {
       "description": "List contacts that match a search.",

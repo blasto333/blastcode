@@ -1,4 +1,5 @@
 {
+  "example": "listEvents(\"today\")",
   "functions": [
     {
       "description": "List events that match a search.",

@@ -2,6 +2,8 @@
 
 Post, update and read messages in Slack.
 
+Example: `postMessage("cafe", "Tea is ready")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## postMessage

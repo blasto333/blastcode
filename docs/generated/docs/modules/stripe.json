@@ -1,4 +1,5 @@
 {
+  "example": "createCustomer(\"{\\\"name\\\":\\\"Tea\\\"}\")",
   "functions": [
     {
       "description": "Create a Stripe customer from a JSON object of fields.",

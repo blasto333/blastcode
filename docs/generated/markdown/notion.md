@@ -2,6 +2,8 @@
 
 Read, search and create Notion pages.
 
+Example: `getPage("page-id")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## getPage

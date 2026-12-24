@@ -1,4 +1,5 @@
 {
+  "example": "getPresentation(\"deck-1\")",
   "functions": [
     {
       "description": "Read a slide deck by ID.",

@@ -2,6 +2,8 @@
 
 List Calendly events and cancel a booking.
 
+Example: `getUser()`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## getUser

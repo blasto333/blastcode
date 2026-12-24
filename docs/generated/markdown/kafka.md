@@ -2,6 +2,8 @@
 
 Send and read messages on a Kafka topic.
 
+Example: `produce("orders", "Tea")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## produce

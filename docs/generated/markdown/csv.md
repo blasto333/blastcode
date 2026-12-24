@@ -2,6 +2,9 @@
 
 Read and write rows for a spreadsheet.
 
+Example: `parse("name,price
+Tea,3")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## parse

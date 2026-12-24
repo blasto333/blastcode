@@ -2,6 +2,8 @@
 
 Send a text message and read Twilio replies.
 
+Example: `sendSms("+15555550100", "+15555550101", "Tea is ready")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## sendSms

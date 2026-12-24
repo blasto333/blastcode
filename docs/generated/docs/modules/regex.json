@@ -1,4 +1,5 @@
 {
+  "example": "isMatch(\"[0-9]+\", \"Table 12\")",
   "functions": [
     {
       "description": "Return true if any part of the text matches the pattern.",

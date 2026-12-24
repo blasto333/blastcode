@@ -2,6 +2,8 @@
 
 Find and replace text with a pattern.
 
+Example: `isMatch("[0-9]+", "Table 12")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## isMatch

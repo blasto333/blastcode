@@ -2,6 +2,8 @@
 
 List posts and publish an update on a Meta page.
 
+Example: `listPosts("page-1")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## listPosts

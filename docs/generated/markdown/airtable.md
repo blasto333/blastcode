@@ -2,6 +2,8 @@
 
 List and update rows in a café base.
 
+Example: `listRecords("base-1", "Menu")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## listRecords

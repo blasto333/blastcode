@@ -2,6 +2,8 @@
 
 Call Spotify from a Blasto program.
 
+Example: `getTrack("123")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## getTrack

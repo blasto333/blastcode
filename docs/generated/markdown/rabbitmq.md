@@ -2,6 +2,8 @@
 
 Publish and read messages on a RabbitMQ queue.
 
+Example: `publish("orders", "Tea")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## publish

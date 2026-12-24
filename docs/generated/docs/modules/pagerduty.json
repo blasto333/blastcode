@@ -1,4 +1,5 @@
 {
+  "example": "trigger(\"oven down\")",
   "functions": [
     {
       "description": "Open an alert with a short summary.",

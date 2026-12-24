@@ -2,6 +2,8 @@
 
 Read the clock, write dates and pause for a short time.
 
+Example: `nowIso()`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## nowIso

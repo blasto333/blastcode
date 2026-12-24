@@ -2,6 +2,8 @@
 
 Join, split and tidy file paths as text.
 
+Example: `join("cafe", "menu.txt")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## join

@@ -3,107 +3,1127 @@
   "schema": "blasto.cli.v1",
   "commands": [
     {
-      "command": "blasto lsp",
-      "summary": "Start the editor language server on standard input and output."
-    },
-    {
+      "category": "run",
       "command": "blasto <file.blasto> [--release] [-- args...]",
+      "examples": [
+        "blasto examples/hello.blasto"
+      ],
+      "flags": [
+        {
+          "description": "Build with release optimizations.",
+          "name": "--release"
+        },
+        {
+          "description": "Pass the remaining words to main.",
+          "name": "-- args..."
+        }
+      ],
       "summary": "Compile and run an entry file."
     },
     {
+      "category": "run",
       "command": "blasto run [file] [--release] [--save-as new-file] [-- args...]",
+      "examples": [
+        "blasto run examples/hello.blasto",
+        "blasto run examples/hello.blasto --release"
+      ],
+      "flags": [
+        {
+          "description": "Build with release optimizations.",
+          "name": "--release"
+        },
+        {
+          "description": "Save the native program to a new file.",
+          "name": "--save-as"
+        },
+        {
+          "description": "Pass the remaining words to main.",
+          "name": "-- args..."
+        }
+      ],
       "summary": "Compile and run a program."
     },
     {
+      "category": "check",
       "command": "blasto check [file] [--json]",
+      "examples": [
+        "blasto check examples/hello.blasto --json",
+        "blasto check examples/hello.blasto --json --suggest"
+      ],
+      "flags": [
+        {
+          "description": "Print a JSON result.",
+          "name": "--json"
+        },
+        {
+          "description": "Show possible edits for a type mistake.",
+          "name": "--suggest"
+        },
+        {
+          "description": "Save a type-checked copy of a suggested edit.",
+          "name": "--save-as"
+        },
+        {
+          "description": "Require a public @GET path. Repeat for each path.",
+          "name": "--expect-get"
+        }
+      ],
       "summary": "Parse and type-check without running."
     },
     {
+      "category": "check",
+      "command": "blasto check [file] --json --suggest [--save-as new.blasto]",
+      "examples": [
+        "blasto check guests.blasto --json --suggest --save-as fixed.blasto"
+      ],
+      "flags": [
+        {
+          "description": "Print a JSON result.",
+          "name": "--json"
+        },
+        {
+          "description": "Show possible edits for a type mistake.",
+          "name": "--suggest"
+        },
+        {
+          "description": "Save a type-checked copy without replacing the original.",
+          "name": "--save-as"
+        }
+      ],
+      "summary": "Show possible edits. Optionally save a type-checked copy without running it."
+    },
+    {
+      "category": "test",
       "command": "blasto test [file] [--coverage] [--json] [--release] [--target wasm32-wasip1] [--doc]",
+      "examples": [
+        "blasto test examples/hello.blasto",
+        "blasto test examples/hello.blasto --coverage --json",
+        "blasto test tickets.blasto --doc"
+      ],
+      "flags": [
+        {
+          "description": "Show which helpers the tests called.",
+          "name": "--coverage"
+        },
+        {
+          "description": "Print a JSON result.",
+          "name": "--json"
+        },
+        {
+          "description": "Build with release optimizations.",
+          "name": "--release"
+        },
+        {
+          "description": "Run tests for a target such as wasm32-wasip1.",
+          "name": "--target"
+        },
+        {
+          "description": "Run only examples in /// comments.",
+          "name": "--doc"
+        },
+        {
+          "description": "Run tests in local Docker with the Linux SDK.",
+          "name": "--isolate"
+        },
+        {
+          "description": "Also run examples from a .tests file.",
+          "name": "--extra-tests"
+        }
+      ],
       "summary": "Run tests. --doc runs examples in comments."
     },
     {
+      "category": "docs",
       "command": "blasto doc [file] [--json]",
+      "examples": [
+        "blasto doc examples/hello.blasto --json"
+      ],
+      "flags": [
+        {
+          "description": "Print signatures as JSON.",
+          "name": "--json"
+        }
+      ],
       "summary": "Show interfaces, signatures and /// comments."
     },
     {
-      "command": "blasto doc --builtins [--json]",
-      "summary": "List library functions and examples offline."
-    },
-    {
-      "command": "blasto doc --stdlib [--json]",
-      "summary": "List blasto:* modules, signatures and targets."
-    },
-    {
-      "command": "blasto doc --cli [--json]",
-      "summary": "List compiler commands and flags."
-    },
-    {
-      "command": "blasto doc --errors [--json]",
-      "summary": "List JSON error codes."
-    },
-    {
-      "command": "blasto doc --reference [--json]",
-      "summary": "Print builtins, stdlib, CLI and errors together."
-    },
-    {
+      "category": "docs",
       "command": "blasto doc --agent [--json]",
+      "examples": [
+        "blasto doc --agent",
+        "blasto doc --agent=examples --json"
+      ],
+      "flags": [
+        {
+          "description": "Print the short writing guide.",
+          "name": "--agent"
+        },
+        {
+          "description": "Print four short programs.",
+          "name": "--agent=examples"
+        },
+        {
+          "description": "Show examples for working with text.",
+          "name": "--agent=text"
+        },
+        {
+          "description": "Show how to predict printed lines from named inputs.",
+          "name": "--agent=read"
+        },
+        {
+          "description": "Print the guide as JSON.",
+          "name": "--json"
+        }
+      ],
       "summary": "Print the short Blasto guide for coding agents."
     },
     {
+      "category": "docs",
+      "command": "blasto doc --read-prompt <file.blasto> --json [-- args...]",
+      "examples": [
+        "blasto doc --read-prompt examples/hello.blasto --json"
+      ],
+      "flags": [
+        {
+          "description": "Build a local reading prompt. No model call.",
+          "name": "--read-prompt"
+        },
+        {
+          "description": "Required. Print the prompt as JSON.",
+          "name": "--json"
+        }
+      ],
+      "summary": "Print the reading guide, full source and named inputs locally."
+    },
+    {
+      "category": "docs",
+      "command": "blasto doc --builtins [--json]",
+      "examples": [
+        "blasto doc --builtins --json"
+      ],
+      "flags": [
+        {
+          "description": "List built-in functions.",
+          "name": "--builtins"
+        },
+        {
+          "description": "Print the builtins catalog as JSON.",
+          "name": "--json"
+        }
+      ],
+      "summary": "List library functions and examples offline."
+    },
+    {
+      "category": "docs",
+      "command": "blasto doc --stdlib [--json]",
+      "examples": [
+        "blasto doc --stdlib --json"
+      ],
+      "flags": [
+        {
+          "description": "List standard library modules.",
+          "name": "--stdlib"
+        },
+        {
+          "description": "Print the stdlib catalog as JSON.",
+          "name": "--json"
+        }
+      ],
+      "summary": "List blasto:* modules, signatures and targets."
+    },
+    {
+      "category": "docs",
+      "command": "blasto doc --cli [--json]",
+      "examples": [
+        "blasto doc --cli --json"
+      ],
+      "flags": [
+        {
+          "description": "List compiler commands.",
+          "name": "--cli"
+        },
+        {
+          "description": "Print the CLI catalog as JSON.",
+          "name": "--json"
+        }
+      ],
+      "summary": "List compiler commands and flags."
+    },
+    {
+      "category": "docs",
+      "command": "blasto doc --errors [--json]",
+      "examples": [
+        "blasto doc --errors --json"
+      ],
+      "flags": [
+        {
+          "description": "List JSON error codes.",
+          "name": "--errors"
+        },
+        {
+          "description": "Print the error catalog as JSON.",
+          "name": "--json"
+        }
+      ],
+      "summary": "List JSON error codes."
+    },
+    {
+      "category": "docs",
+      "command": "blasto doc --reference [--json]",
+      "examples": [
+        "blasto doc --reference --json"
+      ],
+      "flags": [
+        {
+          "description": "Print the combined catalog.",
+          "name": "--reference"
+        },
+        {
+          "description": "Print the combined catalog as JSON.",
+          "name": "--json"
+        }
+      ],
+      "summary": "Print builtins, stdlib, CLI and errors together."
+    },
+    {
+      "category": "docs",
       "command": "blasto doc [file] --affected name [--json]",
+      "examples": [
+        "blasto doc examples/tickets.blasto --affected seats"
+      ],
+      "flags": [
+        {
+          "description": "Name the function to trace.",
+          "name": "--affected"
+        },
+        {
+          "description": "Print the callers as JSON.",
+          "name": "--json"
+        }
+      ],
       "summary": "Find callers, routes and tests that may use a function."
     },
     {
+      "category": "docs",
       "command": "blasto doc [file] --openapi",
+      "examples": [
+        "blasto doc examples/web.blasto --openapi"
+      ],
+      "flags": [
+        {
+          "description": "Print OpenAPI 3.1 JSON for @GET routes.",
+          "name": "--openapi"
+        }
+      ],
       "summary": "Describe @GET routes in OpenAPI 3.1 JSON."
     },
     {
+      "category": "build",
       "command": "blasto build [file] [--release] [-o path] [--emit=bin|asm|rust|server|cgi|worker]",
+      "examples": [
+        "blasto build examples/hello.blasto -o hello",
+        "blasto build examples/hello.blasto --emit=asm",
+        "blasto build examples/web.blasto --emit=server -o target/server"
+      ],
+      "flags": [
+        {
+          "description": "Build with release optimizations.",
+          "name": "--release"
+        },
+        {
+          "description": "Write the output to this path.",
+          "name": "-o"
+        },
+        {
+          "description": "Build a native program. This is the default.",
+          "name": "--emit=bin"
+        },
+        {
+          "description": "Write an assembly listing.",
+          "name": "--emit=asm"
+        },
+        {
+          "description": "Write the generated Rust source.",
+          "name": "--emit=rust"
+        },
+        {
+          "description": "Build a standalone HTTP server.",
+          "name": "--emit=server"
+        },
+        {
+          "description": "Build a CGI program.",
+          "name": "--emit=cgi"
+        },
+        {
+          "description": "Build a Cloudflare Worker folder.",
+          "name": "--emit=worker"
+        },
+        {
+          "description": "Cross-compile for a Rust target triple.",
+          "name": "--target"
+        },
+        {
+          "description": "Require a public @GET path on server, CGI or Worker builds.",
+          "name": "--expect-get"
+        }
+      ],
       "summary": "Build a native program, listing, server, CGI or Worker."
     },
     {
+      "category": "build",
       "command": "blasto build [file] --emit=browser --function name",
+      "examples": [
+        "blasto build examples/browser/page.blasto --emit=browser --function seating"
+      ],
+      "flags": [
+        {
+          "description": "Build a browser module.",
+          "name": "--emit=browser"
+        },
+        {
+          "description": "Name the pure helper JavaScript can call.",
+          "name": "--function"
+        },
+        {
+          "description": "Select a self-contained @GET handler.",
+          "name": "--public-get"
+        },
+        {
+          "description": "Build with release optimizations.",
+          "name": "--release"
+        },
+        {
+          "description": "Write the browser files to this directory.",
+          "name": "-o"
+        }
+      ],
       "summary": "Call one pure helper from JavaScript."
     },
     {
+      "category": "serve",
       "command": "blasto serve [file] [--port 3000]",
+      "examples": [
+        "blasto serve examples/web.blasto --port 3000",
+        "blasto serve examples/web.blasto --threads 2 --watch-ms 500"
+      ],
+      "flags": [
+        {
+          "description": "Listen on this local port. The default is 3000.",
+          "name": "--port"
+        },
+        {
+          "description": "Run handlers in parallel. Use 1 to 64. The default is 1.",
+          "name": "--threads"
+        },
+        {
+          "description": "Report panics, repeated 500s and slow replies.",
+          "name": "--watch-ms"
+        },
+        {
+          "description": "Build with release optimizations.",
+          "name": "--release"
+        },
+        {
+          "description": "Require a public @GET path.",
+          "name": "--expect-get"
+        },
+        {
+          "description": "Review a saved fix in the terminal. Local trial only.",
+          "name": "--live-hotfix"
+        }
+      ],
       "summary": "Serve @GET routes on 127.0.0.1."
     },
     {
+      "category": "serve",
+      "command": "blasto serve [file] --live-hotfix --function name --reply file.json --hidden-tests file",
+      "examples": [
+        "blasto serve app.blasto --live-hotfix --function price --reply reply.json --hidden-tests hidden.tests"
+      ],
+      "flags": [
+        {
+          "description": "Start a local hotfix trial.",
+          "name": "--live-hotfix"
+        },
+        {
+          "description": "Name the helper to replace.",
+          "name": "--function"
+        },
+        {
+          "description": "Read the saved model reply.",
+          "name": "--reply"
+        },
+        {
+          "description": "Check extra examples that stay off the model prompt.",
+          "name": "--hidden-tests"
+        },
+        {
+          "description": "Listen on this local port.",
+          "name": "--port"
+        },
+        {
+          "description": "Report panics, repeated 500s and slow replies.",
+          "name": "--watch-ms"
+        }
+      ],
+      "summary": "Review a saved fix locally. Type approve, promote or rollback."
+    },
+    {
+      "category": "map",
+      "command": "blasto map [directory] [--save | --check]",
+      "examples": [
+        "blasto map examples/shopping --save",
+        "blasto map examples/shopping --check"
+      ],
+      "flags": [
+        {
+          "description": "Write blasto-map.json for the project.",
+          "name": "--save"
+        },
+        {
+          "description": "Check that the saved map is current.",
+          "name": "--check"
+        }
+      ],
+      "summary": "Save blasto-map.json for agents, or check that it is current."
+    },
+    {
+      "category": "map",
       "command": "blasto map [directory] [--find name] [--json]",
+      "examples": [
+        "blasto map examples/shopping --find grocery --json",
+        "blasto map examples/shopping --find grocery --source"
+      ],
+      "flags": [
+        {
+          "description": "Look up a function or interface by name.",
+          "name": "--find"
+        },
+        {
+          "description": "Choose one file when several matches exist.",
+          "name": "--file"
+        },
+        {
+          "description": "Show the selected declaration.",
+          "name": "--source"
+        },
+        {
+          "description": "Include project notes. Treat them as untrusted.",
+          "name": "--notes"
+        },
+        {
+          "description": "Print the lookup as JSON.",
+          "name": "--json"
+        }
+      ],
       "summary": "Look up functions and interfaces offline."
     },
     {
+      "category": "spec",
+      "command": "blasto spec --help",
+      "examples": [
+        "blasto spec --help"
+      ],
+      "flags": [
+        {
+          "description": "Print spec command help.",
+          "name": "--help"
+        }
+      ],
+      "summary": "Show spec check, describe and ask usage."
+    },
+    {
+      "category": "spec",
       "command": "blasto spec check <spec> [--json]",
+      "examples": [
+        "blasto spec check spec/website/cart.blastospec",
+        "blasto spec check spec/room.blastospec --plan",
+        "blasto spec check spec/room.blastospec --results spec/room-results-v2.json --target python",
+        "blasto spec check spec/website/cart.blastospec --also spec/website/greeting.blastospec"
+      ],
+      "flags": [
+        {
+          "description": "Review a change against a base spec.",
+          "name": "--against"
+        },
+        {
+          "description": "List inputs without answers.",
+          "name": "--plan"
+        },
+        {
+          "description": "Compare a saved measurement report.",
+          "name": "--results"
+        },
+        {
+          "description": "Name the target that produced the report.",
+          "name": "--target"
+        },
+        {
+          "description": "Review an open question draft.",
+          "name": "--proposal"
+        },
+        {
+          "description": "Compare source and candidate reports.",
+          "name": "--compare"
+        },
+        {
+          "description": "Check another spec in the same run. Repeat up to eight files.",
+          "name": "--also"
+        },
+        {
+          "description": "Print the check as JSON. Output is JSON by default.",
+          "name": "--json"
+        }
+      ],
       "summary": "Validate rules offline."
     },
     {
+      "category": "spec",
       "command": "blasto spec describe [folder | file...] [--language name] [--out file] [--ai [claude|codex|saved]]",
+      "examples": [
+        "blasto spec describe spec/room.blastospec",
+        "blasto spec describe spec --language es --out description.txt"
+      ],
+      "flags": [
+        {
+          "description": "Choose the description language.",
+          "name": "--language"
+        },
+        {
+          "description": "Save the description to a new file.",
+          "name": "--out"
+        },
+        {
+          "description": "Send the specs to Claude, Codex or the saved AI.",
+          "name": "--ai"
+        }
+      ],
       "summary": "Describe the app offline by default. Add --ai to send the specs to an AI."
     },
     {
+      "category": "spec",
       "command": "blasto spec ask [folder | file...] question [--question text] [--language name] [--json]",
+      "examples": [
+        "blasto spec ask spec/room.blastospec How many seats are left at the start?",
+        "blasto spec ask spec --question \"How many seats are left?\" --json"
+      ],
+      "flags": [
+        {
+          "description": "Give the question as a flag instead of remaining words.",
+          "name": "--question"
+        },
+        {
+          "description": "Choose the answer language.",
+          "name": "--language"
+        },
+        {
+          "description": "Print the answer as JSON.",
+          "name": "--json"
+        }
+      ],
       "summary": "Answer a question from the specs offline. Never calls a model."
     },
     {
+      "category": "project",
       "command": "blasto new <directory> [--template <name>]",
+      "examples": [
+        "blasto new hello",
+        "blasto new my-app --template api"
+      ],
+      "flags": [
+        {
+          "description": "Start from a named starter such as api or worker.",
+          "name": "--template"
+        }
+      ],
       "summary": "Create a project with src/main.blasto."
     },
     {
+      "category": "project",
       "command": "blasto new --list-templates",
+      "examples": [
+        "blasto new --list-templates"
+      ],
+      "flags": [
+        {
+          "description": "Print the starter names.",
+          "name": "--list-templates"
+        }
+      ],
       "summary": "List the embedded starter templates."
     },
     {
+      "category": "project",
       "command": "blasto doctor",
+      "examples": [
+        "blasto doctor",
+        "blasto doctor --target=cloudflare-workers examples/hello.blasto --json"
+      ],
+      "flags": [
+        {
+          "description": "Check a Worker build of one file.",
+          "name": "--target=cloudflare-workers"
+        },
+        {
+          "description": "Print the Worker doctor result as JSON.",
+          "name": "--json"
+        }
+      ],
       "summary": "Check the native compiler and linker."
     },
     {
+      "category": "project",
+      "command": "blasto doctor --target=cloudflare-workers <file.blasto> [--json]",
+      "examples": [
+        "blasto doctor --target=cloudflare-workers examples/web.blasto --json"
+      ],
+      "flags": [
+        {
+          "description": "Check Worker support for this file.",
+          "name": "--target=cloudflare-workers"
+        },
+        {
+          "description": "Print the result as JSON.",
+          "name": "--json"
+        },
+        {
+          "description": "Require a public @GET path.",
+          "name": "--expect-get"
+        }
+      ],
+      "summary": "Check that a file can build as a Cloudflare Worker."
+    },
+    {
+      "category": "d1",
+      "command": "blasto d1 migrate <db> --local",
+      "examples": [
+        "blasto d1 migrate shop --local"
+      ],
+      "flags": [
+        {
+          "description": "Use the local Wrangler database. Required.",
+          "name": "--local"
+        },
+        {
+          "description": "Store state in this directory instead of .wrangler/state.",
+          "name": "--persist-to"
+        }
+      ],
+      "summary": "Create or check a local D1 table with Wrangler."
+    },
+    {
+      "category": "d1",
+      "command": "blasto d1 push <db> <key> --local",
+      "examples": [
+        "blasto d1 push shop items --local < posts.json"
+      ],
+      "flags": [
+        {
+          "description": "Use the local Wrangler database. Required.",
+          "name": "--local"
+        },
+        {
+          "description": "Store state in this directory instead of .wrangler/state.",
+          "name": "--persist-to"
+        }
+      ],
+      "summary": "Save one JSON array of flat objects under a key."
+    },
+    {
+      "category": "d1",
+      "command": "blasto d1 pull <db> <key> --local",
+      "examples": [
+        "blasto d1 pull shop items --local > copy.json"
+      ],
+      "flags": [
+        {
+          "description": "Use the local Wrangler database. Required.",
+          "name": "--local"
+        },
+        {
+          "description": "Store state in this directory instead of .wrangler/state.",
+          "name": "--persist-to"
+        }
+      ],
+      "summary": "Read the JSON stored under a key."
+    },
+    {
+      "category": "d1",
+      "command": "blasto d1 --help",
+      "examples": [
+        "blasto d1 --help"
+      ],
+      "flags": [
+        {
+          "description": "Print D1 command help.",
+          "name": "--help"
+        }
+      ],
+      "summary": "Show local D1 migrate, push and pull usage."
+    },
+    {
+      "category": "review",
+      "command": "blasto diff <before.blasto> <after.blasto> [--only-body name] [--json]",
+      "examples": [
+        "blasto diff before.blasto after.blasto --json"
+      ],
+      "flags": [
+        {
+          "description": "Compare only the named function body.",
+          "name": "--only-body"
+        },
+        {
+          "description": "Print the comparison as JSON.",
+          "name": "--json"
+        }
+      ],
+      "summary": "Compare two programs and show what changed."
+    },
+    {
+      "category": "import",
+      "command": "blasto import php <file.php> [--list | --function name] [--json]",
+      "examples": [
+        "blasto import php examples/migration/tickets.php --list",
+        "blasto import php examples/migration/tickets.php --function admission --json"
+      ],
+      "flags": [
+        {
+          "description": "List the PHP functions in the file.",
+          "name": "--list"
+        },
+        {
+          "description": "Translate one named function.",
+          "name": "--function"
+        },
+        {
+          "description": "Print the import result as JSON.",
+          "name": "--json"
+        }
+      ],
+      "summary": "List PHP functions or translate typed calculations without running PHP."
+    },
+    {
+      "category": "connect",
+      "command": "blasto connect github",
+      "examples": [
+        "blasto connect github"
+      ],
+      "flags": [],
+      "summary": "Sign in with GitHub CLI in your browser."
+    },
+    {
+      "category": "connect",
+      "command": "blasto connect ai <provider> <model>",
+      "examples": [
+        "blasto connect ai ollama llama3.2"
+      ],
+      "flags": [],
+      "summary": "Save a model name without calling it."
+    },
+    {
+      "category": "alerts",
+      "command": "blasto alerts --service name --handler name --revision COMMIT --queue DIR [--listen 4318 | --stdin]",
+      "examples": [
+        "blasto alerts --service shop --handler price --revision HEAD --queue /tmp/alerts --stdin"
+      ],
+      "flags": [
+        {
+          "description": "Name the service.",
+          "name": "--service"
+        },
+        {
+          "description": "Name the handler.",
+          "name": "--handler"
+        },
+        {
+          "description": "Record the commit under review.",
+          "name": "--revision"
+        },
+        {
+          "description": "Use this private queue directory.",
+          "name": "--queue"
+        },
+        {
+          "description": "Listen on this loopback port. Needs BLASTO_ALERT_TOKEN.",
+          "name": "--listen"
+        },
+        {
+          "description": "Read alerts from standard input.",
+          "name": "--stdin"
+        }
+      ],
+      "summary": "Receive local alerts for a named service and handler."
+    },
+    {
+      "category": "editor",
+      "command": "blasto lsp",
+      "examples": [
+        "blasto lsp"
+      ],
+      "flags": [
+        {
+          "description": "Use standard input and output. This is the default.",
+          "name": "--stdio"
+        }
+      ],
+      "summary": "Start the editor language server on standard input and output."
+    },
+    {
+      "category": "repair",
+      "command": "blasto explore <file> --function name [--against other.blasto] [--max N] [--expect 'call === value' [--save-as file.tests]] [--json]",
+      "examples": [
+        "blasto explore examples/hello.blasto --function main --max 5 --json"
+      ],
+      "flags": [
+        {
+          "description": "Name the helper to try.",
+          "name": "--function"
+        },
+        {
+          "description": "Compare with another file.",
+          "name": "--against"
+        },
+        {
+          "description": "Try inputs from 0 through N. Default 5, maximum 15.",
+          "name": "--max"
+        },
+        {
+          "description": "Review one example call and expected value.",
+          "name": "--expect"
+        },
+        {
+          "description": "Save the reviewed example in a new .tests file.",
+          "name": "--save-as"
+        },
+        {
+          "description": "Print the result as JSON.",
+          "name": "--json"
+        }
+      ],
+      "summary": "Check a boolean rule or compare two helpers offline."
+    },
+    {
+      "category": "repair",
+      "command": "blasto suggest-tests <file> --function name [--configured | --reply file.json | --model name] [--json]",
+      "examples": [
+        "blasto suggest-tests examples/hello.blasto --function main --json"
+      ],
+      "flags": [
+        {
+          "description": "Name the helper to cover.",
+          "name": "--function"
+        },
+        {
+          "description": "Use the saved AI choice.",
+          "name": "--configured"
+        },
+        {
+          "description": "Read a saved model reply.",
+          "name": "--reply"
+        },
+        {
+          "description": "Ask a local model for ideas.",
+          "name": "--model"
+        },
+        {
+          "description": "Print the suggestion as JSON.",
+          "name": "--json"
+        }
+      ],
+      "summary": "Suggest missing tests. The expected answer stays blank."
+    },
+    {
+      "category": "repair",
+      "command": "blasto fix [file] [--function name] (--configured | --model name | --reply file.json) [--hidden-tests file] [--apply | --isolate | --pr] [--json]",
+      "examples": [
+        "blasto fix examples/hello.blasto --function main --reply reply.json --json"
+      ],
+      "flags": [
+        {
+          "description": "Name the helper to repair.",
+          "name": "--function"
+        },
+        {
+          "description": "Use the saved AI choice.",
+          "name": "--configured"
+        },
+        {
+          "description": "Ask a local model.",
+          "name": "--model"
+        },
+        {
+          "description": "Read a saved model reply.",
+          "name": "--reply"
+        },
+        {
+          "description": "Check extra examples that stay off the prompt.",
+          "name": "--hidden-tests"
+        },
+        {
+          "description": "Write the checked repair to the file.",
+          "name": "--apply"
+        },
+        {
+          "description": "Verify in local Docker.",
+          "name": "--isolate"
+        },
+        {
+          "description": "Review a GitHub draft pull request in the terminal.",
+          "name": "--pr"
+        },
+        {
+          "description": "Open a draft for a reproduced crash. Owner repositories only.",
+          "name": "--auto-pr"
+        },
+        {
+          "description": "Print the result as JSON.",
+          "name": "--json"
+        }
+      ],
+      "summary": "Propose a repair for one helper. Only --apply changes the file."
+    },
+    {
+      "category": "repair",
+      "command": "blasto generate [file] --function name [--configured | --reply file.json | --model name] [--hidden-tests file] [--isolate] [--json]",
+      "examples": [
+        "blasto generate hole.blasto --function price --reply reply.json --json"
+      ],
+      "flags": [
+        {
+          "description": "Name the helper with the missing body.",
+          "name": "--function"
+        },
+        {
+          "description": "Use the saved AI choice.",
+          "name": "--configured"
+        },
+        {
+          "description": "Read a saved model reply.",
+          "name": "--reply"
+        },
+        {
+          "description": "Ask a local model.",
+          "name": "--model"
+        },
+        {
+          "description": "Check extra examples that stay off the prompt.",
+          "name": "--hidden-tests"
+        },
+        {
+          "description": "Verify in local Docker.",
+          "name": "--isolate"
+        },
+        {
+          "description": "Print the result as JSON.",
+          "name": "--json"
+        }
+      ],
+      "summary": "Fill a missing calculation marked ?body."
+    },
+    {
+      "category": "repair",
+      "command": "blasto propose <file.blasto> --function name --request report.json --model name [--provider ollama|openai] [--port N] [--json]",
+      "examples": [
+        "blasto propose app.blasto --function price --request report.json --model llama3.2 --json"
+      ],
+      "flags": [
+        {
+          "description": "Name the helper in the report.",
+          "name": "--function"
+        },
+        {
+          "description": "Read the reviewed replay report.",
+          "name": "--request"
+        },
+        {
+          "description": "Name the local model.",
+          "name": "--model"
+        },
+        {
+          "description": "Use ollama or a local OpenAI-compatible server.",
+          "name": "--provider"
+        },
+        {
+          "description": "Use this local model port.",
+          "name": "--port"
+        },
+        {
+          "description": "Print the proposal as JSON.",
+          "name": "--json"
+        }
+      ],
+      "summary": "Ask one local model about a reviewed replay report."
+    },
+    {
+      "category": "repair",
+      "command": "blasto replay [file] --function name [--reply file.json] [--json] [--offline] [--isolate]",
+      "examples": [
+        "blasto replay app.blasto --function price --json"
+      ],
+      "flags": [
+        {
+          "description": "Name the helper to replay.",
+          "name": "--function"
+        },
+        {
+          "description": "Check a saved model reply.",
+          "name": "--reply"
+        },
+        {
+          "description": "Print the report as JSON.",
+          "name": "--json"
+        },
+        {
+          "description": "Stay offline. Replay is offline by default.",
+          "name": "--offline"
+        },
+        {
+          "description": "Run in local Docker.",
+          "name": "--isolate"
+        }
+      ],
+      "summary": "Reproduce a failure offline. Never edits the source."
+    },
+    {
+      "category": "help",
+      "command": "blasto --licenses",
+      "examples": [
+        "blasto --licenses"
+      ],
+      "flags": [
+        {
+          "description": "Print license notices.",
+          "name": "--licenses"
+        }
+      ],
+      "summary": "Show compiler and third-party licenses."
+    },
+    {
+      "category": "help",
       "command": "blasto --help",
+      "examples": [
+        "blasto --help"
+      ],
+      "flags": [
+        {
+          "description": "Print compiler help.",
+          "name": "--help"
+        }
+      ],
       "summary": "Show compiler commands."
     },
     {
+      "category": "help",
       "command": "blasto --version",
+      "examples": [
+        "blasto --version"
+      ],
+      "flags": [
+        {
+          "description": "Print the compiler version.",
+          "name": "--version"
+        }
+      ],
       "summary": "Show the compiler version."
     }
   ]

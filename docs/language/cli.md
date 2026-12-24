@@ -347,6 +347,7 @@ Want to replace a word? The first command shows how to call `.replaceAll()`. The
 target/release/blasto doc --builtins
 target/release/blasto doc --builtins --json
 target/release/blasto doc --stdlib --json
+target/release/blasto doc --cli --json
 target/release/blasto doc --reference --json
 ```
 
@@ -356,7 +357,7 @@ For the source preview after 0.5.0, look for `array.some`, `array.every`, `array
 
 For agents, check `ok` and the schema `blasto.builtins.v1`. Look up a `name` in `functions` and read `inputs`, `result`, `description` and `example`. The examples for `JSON.parse` and `.split()` include the required list declaration. `T[]` means a list whose items share a type. `value` stands for any input supported by `JSON.stringify`.
 
-For `blasto:*` modules, use `doc --stdlib --json` (`blasto.stdlib.v1`) or the [generated reference](generated.md).
+For `blasto:*` modules, use `doc --stdlib --json` (`blasto.stdlib.v1`) or the [generated reference](generated.md). For every compiler command, including `spec`, `d1`, `map` and repair tools, use `doc --cli --json` (`blasto.cli.v1`). Each command lists its flags and a short example you can run.
 
 ## Check a change before sharing it
 

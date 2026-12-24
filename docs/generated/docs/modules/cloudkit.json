@@ -1,4 +1,5 @@
 {
+  "example": "queryRecords(\"123\", \"{}\")",
   "functions": [
     {
       "description": "Call queryRecords on CloudKit and return the reply as text.",

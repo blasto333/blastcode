@@ -2,6 +2,8 @@
 
 Create customers, take card payments and refund a charge with Stripe.
 
+Example: `createCustomer("{\"name\":\"Tea\"}")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## createCustomer

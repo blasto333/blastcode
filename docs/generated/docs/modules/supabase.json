@@ -1,4 +1,5 @@
 {
+  "example": "select(\"menu\", \"select=name\")",
   "functions": [
     {
       "description": "Read rows from a table with a PostgREST query.",

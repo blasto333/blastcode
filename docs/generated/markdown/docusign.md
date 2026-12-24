@@ -2,6 +2,8 @@
 
 List envelopes and send a document for signature.
 
+Example: `listEnvelopes("sent")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## listEnvelopes

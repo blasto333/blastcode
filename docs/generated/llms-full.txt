@@ -99,6 +99,8 @@ This file is generated. Rebuild it with `python3 scripts/generate-docs.py`.
 
 Send requests to web services and return the reply as text.
 
+Example: `get("https://example.com/menu.txt")`
+
 - `get(url: string): string`: Fetch a URL with GET and return the reply as text. Example: `get("https://example.com/menu.txt")`
 - `post(url: string, body: string): string`: Send a POST body and return the reply as text. Example: `post("https://example.com/orders", "Tea")`
 - `put(url: string, body: string): string`: Send a PUT body and return the reply as text. Example: `put("https://example.com/menu", "Tea")`
@@ -120,6 +122,8 @@ Send requests to web services and return the reply as text.
 
 Read and change rows in PostgreSQL, MySQL, SQLite or Cloudflare D1.
 
+Example: `query("SELECT name FROM drinks", "[]")`
+
 - `query(sql: string, params?: string): string`: Run a statement and return every row as a JSON list of objects. Example: `query("SELECT name FROM drinks", "[]")`
 - `queryOne(sql: string, params?: string): string`: Return the first row as a JSON object. Fail if there is none. Example: `queryOne("SELECT name FROM drinks WHERE id = ?", "[1]")`
 - `execute(sql: string, params?: string): string`: Run a change and return how many rows changed, as text. Example: `execute("UPDATE drinks SET price = ?", "[3]")`
@@ -129,6 +133,8 @@ Read and change rows in PostgreSQL, MySQL, SQLite or Cloudflare D1.
 
 Read and change rows in PostgreSQL, or through a REST gateway.
 
+Example: `query("SELECT name FROM drinks")`
+
 - `query(sql: string, params?: string): string`: Run a statement and return every row as a JSON list of objects. Example: `query("SELECT name FROM drinks")`
 - `queryOne(sql: string, params?: string): string`: Return the first row as a JSON object. Fail if there is none. Example: `queryOne("SELECT name FROM drinks WHERE id = $1", "[1]")`
 - `execute(sql: string, params?: string): string`: Run a change and return how many rows changed, as text. Example: `execute("UPDATE drinks SET price = $1", "[3]")`
@@ -137,6 +143,8 @@ Read and change rows in PostgreSQL, or through a REST gateway.
 
 Read and change rows in MySQL, or through a REST gateway.
 
+Example: `query("SELECT name FROM drinks")`
+
 - `query(sql: string, params?: string): string`: Run a statement and return every row as a JSON list of objects. Example: `query("SELECT name FROM drinks")`
 - `queryOne(sql: string, params?: string): string`: Return the first row as a JSON object. Fail if there is none. Example: `queryOne("SELECT name FROM drinks WHERE id = ?", "[1]")`
 - `execute(sql: string, params?: string): string`: Run a change and return how many rows changed, as text. Example: `execute("UPDATE drinks SET price = ?", "[3]")`
@@ -144,6 +152,8 @@ Read and change rows in MySQL, or through a REST gateway.
 ### blasto:mongodb
 
 Read and change documents in MongoDB.
+
+Example: `find("drinks")`
 
 - `find(collection: string, filter?: string): string`: Return every matching document as a JSON list. Example: `find("drinks")`
 - `findOne(collection: string, filter?: string): string`: Return the first matching document as JSON. Fail if there is none. Example: `findOne("drinks", "{\"name\":\"Tea\"}")`
@@ -155,6 +165,8 @@ Read and change documents in MongoDB.
 
 Save small pieces of text under a name, or use Workers KV.
 
+Example: `get("drink")`
+
 - `get(key: string): string`: Read the text saved under a key. Fail if there is none. Example: `get("drink")`
 - `set(key: string, value: string): string`: Save text under a key. Replace any older value. Example: `set("drink", "Mint tea")`
 - `del(key: string): string`: Remove a key and return how many keys were removed. Example: `del("drink")`
@@ -165,6 +177,8 @@ Save small pieces of text under a name, or use Workers KV.
 
 Keep text for a short time so a program can reuse it.
 
+Example: `get("drink")`
+
 - `get(key: string): string`: Read the text saved under a key. Fail if there is none. Example: `get("drink")`
 - `set(key: string, value: string): string`: Save text under a key. Replace any older value. Example: `set("drink", "Mint tea")`
 - `del(key: string): string`: Remove a key and return how many keys were removed. Example: `del("drink")`
@@ -174,12 +188,16 @@ Keep text for a short time so a program can reuse it.
 
 Send and read messages on a Kafka topic.
 
+Example: `produce("orders", "Tea")`
+
 - `produce(topic: string, message: string): string`: Send a message to a topic and return OK. Example: `produce("orders", "Tea")`
 - `consume(topic: string): string`: Read waiting messages from a topic as a JSON list. Example: `consume("orders")`
 
 ### blasto:rabbitmq
 
 Publish and read messages on a RabbitMQ queue.
+
+Example: `publish("orders", "Tea")`
 
 - `publish(queue: string, message: string): string`: Send a message to a queue and return OK. Example: `publish("orders", "Tea")`
 - `get(queue: string): string`: Read one waiting message from a queue. Example: `get("orders")`
@@ -188,6 +206,8 @@ Publish and read messages on a RabbitMQ queue.
 
 Send, receive and delete messages on Amazon SQS.
 
+Example: `send("https://sqs.example/queue", "Tea")`
+
 - `send(queueUrl: string, message: string): string`: Send a message to SQS and return the reply. Example: `send("https://sqs.example/queue", "Tea")`
 - `receive(queueUrl: string): string`: Read waiting messages from a queue. Example: `receive("https://sqs.example/queue")`
 - `delete(queueUrl: string, receipt: string): string`: Delete a received message with its receipt handle. Example: `delete("https://sqs.example/queue", "receipt")`
@@ -195,6 +215,8 @@ Send, receive and delete messages on Amazon SQS.
 ### blasto:aws
 
 Save files in S3, send messages with SQS and read secrets on AWS.
+
+Example: `s3Get("cafe", "menu.txt")`
 
 - `s3Get(bucket: string, key: string): string`: Read a text file from S3. Fail if there is none. Example: `s3Get("cafe", "menu.txt")`
 - `s3Put(bucket: string, key: string, body: string): string`: Save text in S3. Replace an older file with the same key. Example: `s3Put("cafe", "menu.txt", "Tea")`
@@ -206,6 +228,8 @@ Save files in S3, send messages with SQS and read secrets on AWS.
 
 Save files, send messages and read secrets on Google Cloud.
 
+Example: `storageGet("cafe", "menu.txt")`
+
 - `storageGet(bucket: string, object: string): string`: Read a text object from Cloud Storage. Fail if there is none. Example: `storageGet("cafe", "menu.txt")`
 - `storagePut(bucket: string, object: string, body: string): string`: Save text in Cloud Storage. Replace an older object with the same name. Example: `storagePut("cafe", "menu.txt", "Tea")`
 - `storageDelete(bucket: string, object: string): string`: Delete a Cloud Storage object. Fail if there is none. Example: `storageDelete("cafe", "menu.txt")`
@@ -215,6 +239,8 @@ Save files, send messages and read secrets on Google Cloud.
 ### blasto:azure
 
 Save files, send messages and read secrets on Azure.
+
+Example: `blobGet("cafe", "menu.txt")`
 
 - `blobGet(container: string, blob: string): string`: Read a text blob. Fail if there is none. Example: `blobGet("cafe", "menu.txt")`
 - `blobPut(container: string, blob: string, body: string): string`: Save a text blob. Replace an older file with the same name. Example: `blobPut("cafe", "menu.txt", "Tea")`
@@ -226,6 +252,8 @@ Save files, send messages and read secrets on Azure.
 
 Save files in Spaces and call the DigitalOcean API.
 
+Example: `spacesGet("cafe", "menu.txt")`
+
 - `spacesGet(bucket: string, key: string): string`: Read a text file from Spaces. Fail if there is none. Example: `spacesGet("cafe", "menu.txt")`
 - `spacesPut(bucket: string, key: string, body: string): string`: Save text in Spaces. Replace an older file with the same key. Example: `spacesPut("cafe", "menu.txt", "Tea")`
 - `spacesDelete(bucket: string, key: string): string`: Delete a Spaces object. Succeed even if it was already gone. Example: `spacesDelete("cafe", "menu.txt")`
@@ -236,6 +264,8 @@ Save files in Spaces and call the DigitalOcean API.
 ### blasto:cloudflare
 
 Save files in R2, save text in Workers KV and call the Cloudflare API.
+
+Example: `r2Get("menu.txt")`
 
 - `r2Get(key: string): string`: Read a text file from R2. Fail if there is none. Example: `r2Get("menu.txt")`
 - `r2Put(key: string, body: string): string`: Save text in R2. Replace an older file with the same key. Example: `r2Put("menu.txt", "Tea")`
@@ -250,6 +280,8 @@ Save files in R2, save text in Workers KV and call the Cloudflare API.
 
 Save text files in Bunny Storage and clear the delivery cache.
 
+Example: `getFile("menu.txt")`
+
 - `getFile(path: string): string`: Read a text file from Bunny Storage. Fail if there is none. Example: `getFile("menu.txt")`
 - `putFile(path: string, body: string): string`: Save a text file. Replace an older file and create missing folders. Example: `putFile("menu.txt", "Tea")`
 - `deleteFile(path: string): string`: Delete a file. If the path is a folder, delete everything in it. Example: `deleteFile("menu.txt")`
@@ -260,6 +292,8 @@ Save text files in Bunny Storage and clear the delivery cache.
 
 Save, read and list text files in Dropbox.
 
+Example: `download("/menu.txt")`
+
 - `download(path: string): string`: Read a text file from Dropbox. Fail if there is none. Example: `download("/menu.txt")`
 - `upload(path: string, body: string): string`: Save a text file. Replace an older file and create missing folders. Example: `upload("/menu.txt", "Tea")`
 - `deleteFile(path: string): string`: Delete a file. If the path is a folder, delete everything in it. Example: `deleteFile("/menu.txt")`
@@ -269,6 +303,8 @@ Save, read and list text files in Dropbox.
 
 Save, read and find text files in Google Drive.
 
+Example: `download("file-id")`
+
 - `download(fileId: string): string`: Read a text file from Google Drive by ID. Example: `download("file-id")`
 - `upload(name: string, body: string): string`: Create a text file in the top folder and return its ID. Example: `upload("menu.txt", "Tea")`
 - `deleteFile(fileId: string): string`: Delete a file permanently. A folder ID deletes the files in it too. Example: `deleteFile("file-id")`
@@ -277,6 +313,8 @@ Save, read and find text files in Google Drive.
 ### blasto:gmail
 
 Read the café inbox, save a draft and send a reply from Gmail.
+
+Example: `listMessages("tea")`
 
 - `listMessages(query: string): string`: List messages that match a search. Example: `listMessages("tea")`
 - `listThreads(query: string): string`: List threads that match a search. Example: `listThreads("tea")`
@@ -303,6 +341,8 @@ Read the café inbox, save a draft and send a reply from Gmail.
 
 Create a menu document and read its text back.
 
+Example: `getDocument("doc-1")`
+
 - `getDocument(id: string): string`: Read a document by ID. Example: `getDocument("doc-1")`
 - `createDocument(json: string): string`: Create a document from JSON. Example: `createDocument("{\"title\":\"Menu\"}")`
 - `updateDocument(id: string, json: string): string`: Update a document from JSON. Example: `updateDocument("doc-1", "{\"title\":\"Menu\"}")`
@@ -310,6 +350,8 @@ Create a menu document and read its text back.
 ### blasto:gsheets
 
 Read and write the prices on a café spreadsheet.
+
+Example: `getSpreadsheet("sheet-1")`
 
 - `getSpreadsheet(id: string): string`: Read a spreadsheet by ID. Example: `getSpreadsheet("sheet-1")`
 - `getValues(id: string, range: string): string`: Read cells from a named range. Example: `getValues("sheet-1", "A1:B2")`
@@ -320,6 +362,8 @@ Read and write the prices on a café spreadsheet.
 
 Create a short slide deck for the daily specials.
 
+Example: `getPresentation("deck-1")`
+
 - `getPresentation(id: string): string`: Read a slide deck by ID. Example: `getPresentation("deck-1")`
 - `createPresentation(json: string): string`: Create a slide deck from JSON. Example: `createPresentation("{\"title\":\"Specials\"}")`
 - `updatePresentation(id: string, json: string): string`: Update a slide deck from JSON. Example: `updatePresentation("deck-1", "{\"title\":\"Specials\"}")`
@@ -327,6 +371,8 @@ Create a short slide deck for the daily specials.
 ### blasto:gcalendar
 
 List today's bookings and add a new one.
+
+Example: `listEvents("today")`
 
 - `listEvents(query: string): string`: List events that match a search. Example: `listEvents("today")`
 - `getEvent(id: string): string`: Read one event by ID. Example: `getEvent("event-1")`
@@ -338,6 +384,8 @@ List today's bookings and add a new one.
 
 Find a customer and save a new contact.
 
+Example: `listContacts("Sam")`
+
 - `listContacts(query: string): string`: List contacts that match a search. Example: `listContacts("Sam")`
 - `getContact(id: string): string`: Read one contact by ID. Example: `getContact("contact-1")`
 - `createContact(json: string): string`: Create a contact from JSON. Example: `createContact("{\"name\":\"Sam\"}")`
@@ -347,6 +395,8 @@ Find a customer and save a new contact.
 ### blasto:outlook
 
 Read the café inbox, save a draft and send a reply from Outlook.
+
+Example: `listMessages("tea")`
 
 - `listMessages(query: string): string`: List messages that match a search. Example: `listMessages("tea")`
 - `listThreads(query: string): string`: List threads that match a search. Example: `listThreads("tea")`
@@ -373,6 +423,8 @@ Read the café inbox, save a draft and send a reply from Outlook.
 
 Save a menu file in OneDrive and read it back.
 
+Example: `listFiles("/")`
+
 - `listFiles(query: string): string`: List files in a folder. Example: `listFiles("/")`
 - `download(id: string): string`: Read a file as text or JSON. Example: `download("menu.txt")`
 - `upload(name: string, body: string): string`: Save a file. Replace an older file with the same name. Example: `upload("menu.txt", "Tea")`
@@ -381,6 +433,8 @@ Save a menu file in OneDrive and read it back.
 ### blasto:teams
 
 List teams and send a short message to a channel.
+
+Example: `listTeams()`
 
 - `listTeams(): string`: List teams the account can see. Example: `listTeams()`
 - `listChannels(teamId: string): string`: List channels in a team. Example: `listChannels("team-1")`
@@ -391,6 +445,8 @@ List teams and send a short message to a channel.
 
 List Outlook calendar events and add a booking.
 
+Example: `listEvents("today")`
+
 - `listEvents(query: string): string`: List events that match a search. Example: `listEvents("today")`
 - `getEvent(id: string): string`: Read one event by ID. Example: `getEvent("event-1")`
 - `createEvent(json: string): string`: Create an event from JSON. Example: `createEvent("{\"title\":\"Tasting\"}")`
@@ -400,6 +456,8 @@ List Outlook calendar events and add a booking.
 ### blasto:imap
 
 Read a mailbox on an IMAP server, save a draft and move messages.
+
+Example: `listMessages("tea")`
 
 - `listMessages(query: string): string`: List messages that match a search. Example: `listMessages("tea")`
 - `listThreads(query: string): string`: List threads that match a search. Example: `listThreads("tea")`
@@ -426,6 +484,8 @@ Read a mailbox on an IMAP server, save a draft and move messages.
 
 Send a message, a reply or a forward through an SMTP server.
 
+Example: `send("{\"to\":\"a@b.c\",\"subject\":\"Hi\",\"body\":\"Tea\"}")`
+
 - `send(json: string): string`: Send a message. JSON needs to, subject and body. Example: `send("{\"to\":\"a@b.c\",\"subject\":\"Hi\",\"body\":\"Tea\"}")`
 - `reply(json: string): string`: Send a reply. JSON also needs inReplyTo. Example: `reply("{\"to\":\"a@b.c\",\"subject\":\"Hi\",\"body\":\"Tea\",\"inReplyTo\":\"msg-1\"}")`
 - `forward(json: string): string`: Forward a message. JSON needs to, subject and body. Example: `forward("{\"to\":\"a@b.c\",\"subject\":\"Hi\",\"body\":\"Tea\"}")`
@@ -433,6 +493,8 @@ Send a message, a reply or a forward through an SMTP server.
 ### blasto:fastmail
 
 Read the café inbox, save a draft and send a reply from Fastmail.
+
+Example: `listMessages("tea")`
 
 - `listMessages(query: string): string`: List messages that match a search. Example: `listMessages("tea")`
 - `listThreads(query: string): string`: List threads that match a search. Example: `listThreads("tea")`
@@ -459,6 +521,8 @@ Read the café inbox, save a draft and send a reply from Fastmail.
 
 List products and read an order from a Shopify shop.
 
+Example: `listProducts("tea")`
+
 - `listProducts(query: string): string`: List products that match a search. Example: `listProducts("tea")`
 - `getProduct(id: string): string`: Read one product by ID. Example: `getProduct("prod-1")`
 - `createProduct(json: string): string`: Create a product from JSON. Example: `createProduct("{\"title\":\"Tea\"}")`
@@ -470,6 +534,8 @@ List products and read an order from a Shopify shop.
 ### blasto:woocommerce
 
 List products and read an order from a WooCommerce shop.
+
+Example: `listProducts("tea")`
 
 - `listProducts(query: string): string`: List products that match a search. Example: `listProducts("tea")`
 - `getProduct(id: string): string`: Read one product by ID. Example: `getProduct("prod-1")`
@@ -483,6 +549,8 @@ List products and read an order from a WooCommerce shop.
 
 List payments and save a customer in Square.
 
+Example: `listPayments("today")`
+
 - `listPayments(query: string): string`: List payments that match a search. Example: `listPayments("today")`
 - `getPayment(id: string): string`: Read one payment by ID. Example: `getPayment("pay-1")`
 - `listCustomers(query: string): string`: List customers that match a search. Example: `listCustomers("Sam")`
@@ -493,6 +561,8 @@ List payments and save a customer in Square.
 
 Create a PayPal order and capture the payment.
 
+Example: `createOrder("{\"amount\":\"3.00\"}")`
+
 - `createOrder(json: string): string`: Create an order from JSON. Example: `createOrder("{\"amount\":\"3.00\"}")`
 - `getOrder(id: string): string`: Read one order by ID. Example: `getOrder("order-1")`
 - `captureOrder(id: string): string`: Capture payment for an order. Example: `captureOrder("order-1")`
@@ -502,6 +572,8 @@ Create a PayPal order and capture the payment.
 
 List Amazon orders and look up a catalog item.
 
+Example: `listOrders("open")`
+
 - `listOrders(query: string): string`: List orders that match a search. Example: `listOrders("open")`
 - `getOrder(id: string): string`: Read one order by ID. Example: `getOrder("order-1")`
 - `listCatalog(query: string): string`: List catalog items. Example: `listCatalog("")`
@@ -510,6 +582,8 @@ List Amazon orders and look up a catalog item.
 ### blasto:x
 
 Search posts and publish a short update on X.
+
+Example: `searchPosts("tea")`
 
 - `searchPosts(query: string): string`: Search posts. Example: `searchPosts("tea")`
 - `getPost(id: string): string`: Read one post by ID. Example: `getPost("post-1")`
@@ -521,6 +595,8 @@ Search posts and publish a short update on X.
 
 List posts and publish an update on a Meta page.
 
+Example: `listPosts("page-1")`
+
 - `listPosts(id: string): string`: List posts on a page. Example: `listPosts("page-1")`
 - `getPost(id: string): string`: Read one post by ID. Example: `getPost("post-1")`
 - `createPost(id: string, json: string): string`: Publish a post from JSON. Example: `createPost("page-1", "{\"text\":\"Tea today\"}")`
@@ -529,6 +605,8 @@ List posts and publish an update on a Meta page.
 ### blasto:linkedin
 
 Read a LinkedIn profile and publish a post.
+
+Example: `getProfile()`
 
 - `getProfile(): string`: Read the signed-in profile. Example: `getProfile()`
 - `createPost(json: string): string`: Publish a post from JSON. Example: `createPost("{\"text\":\"Tea today\"}")`
@@ -539,6 +617,8 @@ Read a LinkedIn profile and publish a post.
 
 Search videos and list playlists on YouTube.
 
+Example: `search("tea")`
+
 - `search(query: string): string`: Search videos. Example: `search("tea")`
 - `getVideo(id: string): string`: Read one video by ID. Example: `getVideo("video-1")`
 - `listPlaylists(query: string): string`: List playlists. Example: `listPlaylists("tea")`
@@ -547,12 +627,16 @@ Search videos and list playlists on YouTube.
 
 List videos on a TikTok account.
 
+Example: `listVideos("tea")`
+
 - `listVideos(query: string): string`: List videos. Example: `listVideos("tea")`
 - `getVideo(id: string): string`: Read one video by ID. Example: `getVideo("video-1")`
 
 ### blasto:reddit
 
 List posts and submit a post on Reddit.
+
+Example: `listPosts("tea")`
 
 - `listPosts(query: string): string`: List posts that match a search. Example: `listPosts("tea")`
 - `getPost(id: string): string`: Read one post by ID. Example: `getPost("post-1")`
@@ -562,6 +646,8 @@ List posts and submit a post on Reddit.
 ### blasto:airtable
 
 List and update rows in a café base.
+
+Example: `listRecords("base-1", "Menu")`
 
 - `listRecords(base: string, table: string): string`: List records in a table. Example: `listRecords("base-1", "Menu")`
 - `getRecord(base: string, table: string, id: string): string`: Read one record by ID. Example: `getRecord("base-1", "Menu", "rec-1")`
@@ -573,6 +659,8 @@ List and update rows in a café base.
 
 List and update tasks in an Asana project.
 
+Example: `listTasks("today")`
+
 - `listTasks(query: string): string`: List tasks that match a search. Example: `listTasks("today")`
 - `getTask(id: string): string`: Read one task by ID. Example: `getTask("task-1")`
 - `createTask(json: string): string`: Create a task from JSON. Example: `createTask("{\"name\":\"Order tea\"}")`
@@ -582,6 +670,8 @@ List and update tasks in an Asana project.
 ### blasto:jira
 
 Search and update issues in Jira.
+
+Example: `searchIssues("tea")`
 
 - `searchIssues(query: string): string`: Search issues. Example: `searchIssues("tea")`
 - `getIssue(id: string): string`: Read one issue by ID. Example: `getIssue("CAFE-1")`
@@ -594,6 +684,8 @@ Search and update issues in Jira.
 
 List and update tasks in ClickUp.
 
+Example: `listTasks("list-1")`
+
 - `listTasks(id: string): string`: List tasks in a list. Example: `listTasks("list-1")`
 - `getTask(id: string): string`: Read one task by ID. Example: `getTask("task-1")`
 - `createTask(id: string, json: string): string`: Create a task from JSON. Example: `createTask("list-1", "{\"name\":\"Order tea\"}")`
@@ -603,6 +695,8 @@ List and update tasks in ClickUp.
 ### blasto:trello
 
 List boards and update cards in Trello.
+
+Example: `listBoards()`
 
 - `listBoards(): string`: List boards. Example: `listBoards()`
 - `listCards(id: string): string`: List cards on a board. Example: `listCards("board-1")`
@@ -615,6 +709,8 @@ List boards and update cards in Trello.
 
 List Calendly events and cancel a booking.
 
+Example: `getUser()`
+
 - `getUser(): string`: Read the signed-in user. Example: `getUser()`
 - `listEvents(query: string): string`: List events that match a search. Example: `listEvents("today")`
 - `getEvent(id: string): string`: Read one event by ID. Example: `getEvent("event-1")`
@@ -625,6 +721,8 @@ List Calendly events and cancel a booking.
 
 List envelopes and send a document for signature.
 
+Example: `listEnvelopes("sent")`
+
 - `listEnvelopes(query: string): string`: List envelopes that match a search. Example: `listEnvelopes("sent")`
 - `getEnvelope(id: string): string`: Read one envelope by ID. Example: `getEnvelope("env-1")`
 - `createEnvelope(json: string): string`: Create an envelope from JSON. Example: `createEnvelope("{\"subject\":\"Menu\"}")`
@@ -633,6 +731,8 @@ List envelopes and send a document for signature.
 ### blasto:supabase
 
 Read and change tables through the Supabase REST API.
+
+Example: `select("menu", "select=name")`
 
 - `select(table: string, query: string): string`: Read rows from a table with a PostgREST query. Example: `select("menu", "select=name")`
 - `insert(table: string, row: string): string`: Insert one JSON row into a table. Example: `insert("menu", "{\"name\":\"Tea\"}")`
@@ -643,6 +743,8 @@ Read and change tables through the Supabase REST API.
 
 Read and change documents through the Firebase REST API.
 
+Example: `get("menus/today")`
+
 - `get(path: string): string`: Read the JSON saved at a path. Example: `get("menus/today")`
 - `set(path: string, document: string): string`: Save JSON at a path. Replace any older value. Example: `set("menus/today", "{\"item\":\"Tea\"}")`
 - `remove(path: string): string`: Delete the value at a path. Example: `remove("menus/today")`
@@ -650,6 +752,8 @@ Read and change documents through the Firebase REST API.
 ### blasto:auth0
 
 Look up and create users through the Auth0 API.
+
+Example: `getUser("auth0|1")`
 
 - `getUser(id: string): string`: Read one user by ID. Example: `getUser("auth0|1")`
 - `createUser(body: string): string`: Create a user from JSON. Example: `createUser("{\"email\":\"sam@example.com\"}")`
@@ -659,6 +763,8 @@ Look up and create users through the Auth0 API.
 
 Look up and create users through the Clerk API.
 
+Example: `getUser("user_1")`
+
 - `getUser(id: string): string`: Read one user by ID. Example: `getUser("user_1")`
 - `listUsers(query: string): string`: List users with a query string. Example: `listUsers("limit=10")`
 - `createUser(body: string): string`: Create a user from JSON. Example: `createUser("{\"email_address\":[\"sam@example.com\"]}")`
@@ -666,6 +772,8 @@ Look up and create users through the Clerk API.
 ### blasto:s3
 
 Save, read and delete files in Amazon S3.
+
+Example: `get("cafe", "menu.txt")`
 
 - `get(bucket: string, key: string): string`: Read a text file from S3. Fail if there is none. Example: `get("cafe", "menu.txt")`
 - `put(bucket: string, key: string, body: string): string`: Save text in S3. Replace an older file with the same key. Example: `put("cafe", "menu.txt", "Tea")`
@@ -675,6 +783,8 @@ Save, read and delete files in Amazon S3.
 
 Save, read and delete files in Cloudflare R2.
 
+Example: `get("menu.txt")`
+
 - `get(key: string): string`: Read a text file from R2. Fail if there is none. Example: `get("menu.txt")`
 - `put(key: string, body: string): string`: Save text in R2. Replace an older file with the same key. Example: `put("menu.txt", "Tea")`
 - `delete(key: string): string`: Delete an R2 object. Example: `delete("menu.txt")`
@@ -682,6 +792,8 @@ Save, read and delete files in Cloudflare R2.
 ### blasto:datadog
 
 Send metrics, logs and events to Datadog.
+
+Example: `metric("cafe.cups", "3")`
 
 - `metric(name: string, value: string): string`: Send one metric value. Example: `metric("cafe.cups", "3")`
 - `log(message: string): string`: Send one log message. Example: `log("menu missing")`
@@ -691,12 +803,16 @@ Send metrics, logs and events to Datadog.
 
 Send error reports to Sentry.
 
+Example: `capture("menu missing")`
+
 - `capture(message: string): string`: Send one error message. Example: `capture("menu missing")`
 - `event(body: string): string`: Send one JSON event. Example: `event("{\"message\":\"menu missing\"}")`
 
 ### blasto:pagerduty
 
 Open, acknowledge and resolve PagerDuty alerts.
+
+Example: `trigger("oven down")`
 
 - `trigger(summary: string): string`: Open an alert with a short summary. Example: `trigger("oven down")`
 - `resolve(dedupKey: string): string`: Resolve an alert with its dedup key. Example: `resolve("oven-1")`
@@ -705,6 +821,8 @@ Open, acknowledge and resolve PagerDuty alerts.
 ### blasto:appstore
 
 Call the App Store from a Blasto program.
+
+Example: `getTransaction("123")`
 
 - `getTransaction(id: string): string`: Read transaction on the App Store and return the reply as text. Example: `getTransaction("123")`
 - `getTransactionHistory(id: string): string`: Read transaction history on the App Store and return the reply as text. Example: `getTransactionHistory("123")`
@@ -715,17 +833,23 @@ Call the App Store from a Blasto program.
 
 Call Apple Push Notification service from a Blasto program.
 
+Example: `send("123", "{}")`
+
 - `send(id: string, json: string): string`: Send items on Apple Push Notification service and return the reply as text. Example: `send("123", "{}")`
 
 ### blasto:applepay
 
 Call Apple Pay from a Blasto program.
 
+Example: `startSession("{}")`
+
 - `startSession(json: string): string`: Start session on Apple Pay and return the reply as text. Example: `startSession("{}")`
 
 ### blasto:cloudkit
 
 Call CloudKit from a Blasto program.
+
+Example: `queryRecords("123", "{}")`
 
 - `queryRecords(id: string, json: string): string`: Call queryRecords on CloudKit and return the reply as text. Example: `queryRecords("123", "{}")`
 - `lookupRecords(id: string, json: string): string`: Look up records on CloudKit and return the reply as text. Example: `lookupRecords("123", "{}")`
@@ -734,6 +858,8 @@ Call CloudKit from a Blasto program.
 ### blasto:quickbooks
 
 Call QuickBooks from a Blasto program.
+
+Example: `getCompany("123")`
 
 - `getCompany(id: string): string`: Read company on QuickBooks and return the reply as text. Example: `getCompany("123")`
 - `getInvoice(companyId: string, id: string): string`: Read invoice on QuickBooks and return the reply as text. Example: `getInvoice("c1", "123")`
@@ -744,6 +870,8 @@ Call QuickBooks from a Blasto program.
 
 Call Xero from a Blasto program.
 
+Example: `getOrganisation()`
+
 - `getOrganisation(): string`: Read organisation on Xero and return the reply as text. Example: `getOrganisation()`
 - `getInvoices(): string`: Read invoices on Xero and return the reply as text. Example: `getInvoices()`
 - `createInvoice(json: string): string`: Create invoice on Xero and return the reply as text. Example: `createInvoice("{}")`
@@ -752,6 +880,8 @@ Call Xero from a Blasto program.
 ### blasto:plaid
 
 Call Plaid from a Blasto program.
+
+Example: `createLinkToken("{}")`
 
 - `createLinkToken(json: string): string`: Create link token on Plaid and return the reply as text. Example: `createLinkToken("{}")`
 - `exchangePublicToken(json: string): string`: Exchange public token on Plaid and return the reply as text. Example: `exchangePublicToken("{}")`
@@ -762,6 +892,8 @@ Call Plaid from a Blasto program.
 
 Call Coinbase from a Blasto program.
 
+Example: `getAccounts()`
+
 - `getAccounts(): string`: Read accounts on Coinbase and return the reply as text. Example: `getAccounts()`
 - `getAccount(id: string): string`: Read account on Coinbase and return the reply as text. Example: `getAccount("123")`
 - `sendMoney(id: string, json: string): string`: Send money on Coinbase and return the reply as text. Example: `sendMoney("123", "{}")`
@@ -770,6 +902,8 @@ Call Coinbase from a Blasto program.
 ### blasto:zendesk
 
 Call Zendesk from a Blasto program.
+
+Example: `getTicket("123")`
 
 - `getTicket(id: string): string`: Read ticket on Zendesk and return the reply as text. Example: `getTicket("123")`
 - `createTicket(json: string): string`: Create ticket on Zendesk and return the reply as text. Example: `createTicket("{}")`
@@ -780,6 +914,8 @@ Call Zendesk from a Blasto program.
 
 Call Intercom from a Blasto program.
 
+Example: `getContact("123")`
+
 - `getContact(id: string): string`: Read contact on Intercom and return the reply as text. Example: `getContact("123")`
 - `createContact(json: string): string`: Create contact on Intercom and return the reply as text. Example: `createContact("{}")`
 - `listConversations(): string`: List conversations on Intercom and return the reply as text. Example: `listConversations()`
@@ -788,6 +924,8 @@ Call Intercom from a Blasto program.
 ### blasto:freshdesk
 
 Call Freshdesk from a Blasto program.
+
+Example: `getTicket("123")`
 
 - `getTicket(id: string): string`: Read ticket on Freshdesk and return the reply as text. Example: `getTicket("123")`
 - `createTicket(json: string): string`: Create ticket on Freshdesk and return the reply as text. Example: `createTicket("{}")`
@@ -798,6 +936,8 @@ Call Freshdesk from a Blasto program.
 
 Call Shippo from a Blasto program.
 
+Example: `createShipment("{}")`
+
 - `createShipment(json: string): string`: Create shipment on Shippo and return the reply as text. Example: `createShipment("{}")`
 - `getRates(id: string): string`: Read rates on Shippo and return the reply as text. Example: `getRates("123")`
 - `createTransaction(json: string): string`: Create transaction on Shippo and return the reply as text. Example: `createTransaction("{}")`
@@ -806,6 +946,8 @@ Call Shippo from a Blasto program.
 ### blasto:easypost
 
 Call EasyPost from a Blasto program.
+
+Example: `createShipment("{}")`
 
 - `createShipment(json: string): string`: Create shipment on EasyPost and return the reply as text. Example: `createShipment("{}")`
 - `buyShipment(id: string, json: string): string`: Buy shipment on EasyPost and return the reply as text. Example: `buyShipment("123", "{}")`
@@ -816,6 +958,8 @@ Call EasyPost from a Blasto program.
 
 Call UPS from a Blasto program.
 
+Example: `track("123")`
+
 - `track(id: string): string`: Track items on UPS and return the reply as text. Example: `track("123")`
 - `rate(json: string): string`: Get rates for items on UPS and return the reply as text. Example: `rate("{}")`
 - `ship(json: string): string`: Ship items on UPS and return the reply as text. Example: `ship("{}")`
@@ -823,6 +967,8 @@ Call UPS from a Blasto program.
 ### blasto:fedex
 
 Call FedEx from a Blasto program.
+
+Example: `track("{}")`
 
 - `track(json: string): string`: Track items on FedEx and return the reply as text. Example: `track("{}")`
 - `rate(json: string): string`: Get rates for items on FedEx and return the reply as text. Example: `rate("{}")`
@@ -832,6 +978,8 @@ Call FedEx from a Blasto program.
 
 Call USPS from a Blasto program.
 
+Example: `track("123")`
+
 - `track(id: string): string`: Track items on USPS and return the reply as text. Example: `track("123")`
 - `rate(json: string): string`: Get rates for items on USPS and return the reply as text. Example: `rate("{}")`
 - `createLabel(json: string): string`: Create label on USPS and return the reply as text. Example: `createLabel("{}")`
@@ -839,6 +987,8 @@ Call USPS from a Blasto program.
 ### blasto:mux
 
 Call Mux from a Blasto program.
+
+Example: `createAsset("{}")`
 
 - `createAsset(json: string): string`: Create asset on Mux and return the reply as text. Example: `createAsset("{}")`
 - `getAsset(id: string): string`: Read asset on Mux and return the reply as text. Example: `getAsset("123")`
@@ -849,6 +999,8 @@ Call Mux from a Blasto program.
 
 Call Cloudinary from a Blasto program.
 
+Example: `upload("123", "{}")`
+
 - `upload(id: string, json: string): string`: Upload items on Cloudinary and return the reply as text. Example: `upload("123", "{}")`
 - `getResource(id: string, id2: string): string`: Read resource on Cloudinary and return the reply as text. Example: `getResource("123", "abc")`
 - `deleteResource(id: string, id2: string, json: string): string`: Delete resource on Cloudinary and return the reply as text. Example: `deleteResource("123", "abc", "{}")`
@@ -857,6 +1009,8 @@ Call Cloudinary from a Blasto program.
 
 Call ElevenLabs from a Blasto program.
 
+Example: `textToSpeech("123", "{}")`
+
 - `textToSpeech(id: string, json: string): string`: Turn text into speech with ElevenLabs and return the audio as base64. Example: `textToSpeech("123", "{}")`
 - `listVoices(): string`: List voices on ElevenLabs and return the reply as text. Example: `listVoices()`
 - `getVoice(id: string): string`: Read voice on ElevenLabs and return the reply as text. Example: `getVoice("123")`
@@ -864,6 +1018,8 @@ Call ElevenLabs from a Blasto program.
 ### blasto:spotify
 
 Call Spotify from a Blasto program.
+
+Example: `getTrack("123")`
 
 - `getTrack(id: string): string`: Read track on Spotify and return the reply as text. Example: `getTrack("123")`
 - `search(q: string): string`: Search Spotify and return the reply as text. Example: `search("tea")`
@@ -874,6 +1030,8 @@ Call Spotify from a Blasto program.
 
 Call Figma from a Blasto program.
 
+Example: `getFile("123")`
+
 - `getFile(id: string): string`: Read file on Figma and return the reply as text. Example: `getFile("123")`
 - `getFileNodes(id: string, ids: string): string`: Read file nodes on Figma and return the reply as text. Example: `getFileNodes("123", "1,2")`
 - `getComments(id: string): string`: Read comments on Figma and return the reply as text. Example: `getComments("123")`
@@ -882,6 +1040,8 @@ Call Figma from a Blasto program.
 ### blasto:gmaps
 
 Call Google Maps from a Blasto program.
+
+Example: `geocode("1 Main St")`
 
 - `geocode(address: string): string`: Look up items on Google Maps and return the reply as text. Example: `geocode("1 Main St")`
 - `reverseGeocode(latlng: string): string`: Look up the address of a map point with Google Maps and return the reply as text. Example: `reverseGeocode("43.1,-77.4")`
@@ -892,6 +1052,8 @@ Call Google Maps from a Blasto program.
 
 Call Mapbox from a Blasto program.
 
+Example: `geocode("123")`
+
 - `geocode(id: string): string`: Look up items on Mapbox and return the reply as text. Example: `geocode("123")`
 - `reverseGeocode(id: string): string`: Look up the address of a map point with Mapbox and return the reply as text. Example: `reverseGeocode("123")`
 - `directions(id: string): string`: Call directions on Mapbox and return the reply as text. Example: `directions("123")`
@@ -900,6 +1062,8 @@ Call Mapbox from a Blasto program.
 
 Call OpenWeather from a Blasto program.
 
+Example: `current("tea")`
+
 - `current(q: string): string`: Read the current weather from OpenWeather and return the reply as text. Example: `current("tea")`
 - `forecast(q: string): string`: Read the weather forecast from OpenWeather and return the reply as text. Example: `forecast("tea")`
 - `geocode(q: string): string`: Look up items on OpenWeather and return the reply as text. Example: `geocode("tea")`
@@ -907,6 +1071,8 @@ Call OpenWeather from a Blasto program.
 ### blasto:stripe
 
 Create customers, take card payments and refund a charge with Stripe.
+
+Example: `createCustomer("{\"name\":\"Tea\"}")`
 
 - `createCustomer(fieldsJson: string): string`: Create a Stripe customer from a JSON object of fields. Example: `createCustomer("{\"name\":\"Tea\"}")`
 - `getCustomer(id: string): string`: Read a Stripe customer by ID. Example: `getCustomer("cus_tea")`
@@ -918,6 +1084,8 @@ Create customers, take card payments and refund a charge with Stripe.
 
 Post, update and read messages in Slack.
 
+Example: `postMessage("cafe", "Tea is ready")`
+
 - `postMessage(channel: string, text: string): string`: Post a message to a Slack channel. Example: `postMessage("cafe", "Tea is ready")`
 - `updateMessage(channel: string, ts: string, text: string): string`: Change a Slack message. Example: `updateMessage("cafe", "123.456", "Tea is ready")`
 - `listChannels(): string`: List Slack channels as JSON. Example: `listChannels()`
@@ -927,6 +1095,8 @@ Post, update and read messages in Slack.
 
 Send a text message and read Twilio replies.
 
+Example: `sendSms("+15555550100", "+15555550101", "Tea is ready")`
+
 - `sendSms(to: string, from: string, body: string): string`: Send a text message with Twilio. Example: `sendSms("+15555550100", "+15555550101", "Tea is ready")`
 - `getMessage(sid: string): string`: Read a Twilio message by SID. Example: `getMessage("SM123")`
 - `listMessages(): string`: List recent Twilio messages as JSON. Example: `listMessages()`
@@ -935,11 +1105,15 @@ Send a text message and read Twilio replies.
 
 Send an email with SendGrid.
 
+Example: `sendEmail("{\"personalizations\":[]}")`
+
 - `sendEmail(mailJson: string): string`: Send an email with SendGrid from a JSON body. Example: `sendEmail("{\"personalizations\":[]}")`
 
 ### blasto:resend
 
 Send an email with Resend and read the saved message.
+
+Example: `sendEmail("{\"from\":\"cafe@example.com\",\"to\":[\"guest@example.com\"],\"subject\":\"Tea\",\"text\":\"Ready\"}")`
 
 - `sendEmail(mailJson: string): string`: Send an email with Resend from a JSON body. Example: `sendEmail("{\"from\":\"cafe@example.com\",\"to\":[\"guest@example.com\"],\"subject\":\"Tea\",\"text\":\"Ready\"}")`
 - `getEmail(id: string): string`: Read a Resend email by ID. Example: `getEmail("email_tea")`
@@ -947,6 +1121,8 @@ Send an email with Resend and read the saved message.
 ### blasto:discord
 
 Send, edit and delete messages in Discord.
+
+Example: `sendMessage("123", "Tea is ready")`
 
 - `sendMessage(channelId: string, content: string): string`: Post a message to a Discord channel. Example: `sendMessage("123", "Tea is ready")`
 - `getChannel(channelId: string): string`: Read a Discord channel by ID. Example: `getChannel("123")`
@@ -958,6 +1134,8 @@ Send, edit and delete messages in Discord.
 
 Ask OpenAI for a chat reply, embeddings or the model list.
 
+Example: `chat("{\"model\":\"gpt-4.1-mini\",\"messages\":[]}")`
+
 - `chat(bodyJson: string): string`: Send a chat request to OpenAI as JSON. Example: `chat("{\"model\":\"gpt-4.1-mini\",\"messages\":[]}")`
 - `embeddings(bodyJson: string): string`: Ask OpenAI for embeddings from a JSON body. Example: `embeddings("{\"model\":\"text-embedding-3-small\",\"input\":\"Tea\"}")`
 - `listModels(): string`: List OpenAI models as JSON. Example: `listModels()`
@@ -966,11 +1144,15 @@ Ask OpenAI for a chat reply, embeddings or the model list.
 
 Ask Anthropic for a message reply.
 
+Example: `messages("{\"model\":\"claude-3-5-haiku-latest\",\"max_tokens\":32,\"messages\":[]}")`
+
 - `messages(bodyJson: string): string`: Send a message request to Anthropic as JSON. Example: `messages("{\"model\":\"claude-3-5-haiku-latest\",\"max_tokens\":32,\"messages\":[]}")`
 
 ### blasto:xai
 
 Ask xAI for a chat reply or the model list.
+
+Example: `chat("{\"model\":\"grok-2\",\"messages\":[]}")`
 
 - `chat(bodyJson: string): string`: Send a chat request to xAI as JSON. Example: `chat("{\"model\":\"grok-2\",\"messages\":[]}")`
 - `listModels(): string`: List xAI models as JSON. Example: `listModels()`
@@ -978,6 +1160,8 @@ Ask xAI for a chat reply or the model list.
 ### blasto:github
 
 Read a GitHub repository, issues, pull requests and users.
+
+Example: `getRepo("cafe", "menu")`
 
 - `getRepo(owner: string, repo: string): string`: Read a GitHub repository. Example: `getRepo("cafe", "menu")`
 - `listIssues(owner: string, repo: string): string`: List issues in a GitHub repository. Example: `listIssues("cafe", "menu")`
@@ -989,6 +1173,8 @@ Read a GitHub repository, issues, pull requests and users.
 
 Query Linear and create or read an issue.
 
+Example: `query("{\"query\":\"{ viewer { id } }\"}")`
+
 - `query(bodyJson: string): string`: Send a GraphQL request to Linear as JSON. Example: `query("{\"query\":\"{ viewer { id } }\"}")`
 - `createIssue(issueJson: string): string`: Create a Linear issue from a JSON body. Example: `createIssue("{\"title\":\"Tea\"}")`
 - `getIssue(id: string): string`: Read a Linear issue by ID. Example: `getIssue("issue-id")`
@@ -996,6 +1182,8 @@ Query Linear and create or read an issue.
 ### blasto:notion
 
 Read, search and create Notion pages.
+
+Example: `getPage("page-id")`
 
 - `getPage(id: string): string`: Read a Notion page by ID. Example: `getPage("page-id")`
 - `queryDatabase(id: string, bodyJson: string): string`: Query a Notion database with a JSON body. Example: `queryDatabase("db-id", "{}")`
@@ -1006,6 +1194,8 @@ Read, search and create Notion pages.
 
 Read, create and update HubSpot contacts.
 
+Example: `getContact("123")`
+
 - `getContact(id: string): string`: Read a HubSpot contact by ID. Example: `getContact("123")`
 - `createContact(bodyJson: string): string`: Create a HubSpot contact from a JSON body. Example: `createContact("{\"properties\":{}}")`
 - `updateContact(id: string, bodyJson: string): string`: Update a HubSpot contact from a JSON body. Example: `updateContact("123", "{\"properties\":{}}")`
@@ -1014,6 +1204,8 @@ Read, create and update HubSpot contacts.
 ### blasto:salesforce
 
 Query Salesforce and read, create or update a record.
+
+Example: `query("SELECT Id FROM Account")`
 
 - `query(soql: string): string`: Run a Salesforce SOQL query. Example: `query("SELECT Id FROM Account")`
 - `getRecord(sobject: string, id: string): string`: Read a Salesforce record by type and ID. Example: `getRecord("Account", "001")`
@@ -1024,11 +1216,15 @@ Query Salesforce and read, create or update a record.
 
 Read a URL-encoded POST form in a native CGI program.
 
+Example: `formField("name")`
+
 - `formField(name: string): string`: Read one field from a POST body of up to 8192 bytes. Reject missing or duplicate fields. Example: `formField("name")`
 
 ### blasto:fs
 
 Read and save files on the computer that runs the program.
+
+Example: `readBytes("photo.png")`
 
 - `readBytes(path: string): bytes`: Read up to 1 MiB, including binary data. Example: `readBytes("photo.png")`
 - `readText(path: string): string`: Read a UTF-8 file. Fail if it is missing, too large or not text. Example: `readText("menu.txt")`
@@ -1043,6 +1239,8 @@ Read and save files on the computer that runs the program.
 
 Join, split and tidy file paths as text.
 
+Example: `join("cafe", "menu.txt")`
+
 - `join(base: string, child: string): string`: Join a folder and a child path. Example: `join("cafe", "menu.txt")`
 - `dirname(path: string): string`: Return the folder part of a path. Example: `dirname("cafe/menu.txt")`
 - `basename(path: string): string`: Return the last name in a path. Example: `basename("cafe/menu.txt")`
@@ -1053,6 +1251,8 @@ Join, split and tidy file paths as text.
 
 Read settings from the environment or a Worker's variables.
 
+Example: `get("CAFE_NAME")`
+
 - `get(name: string): string`: Read an environment variable. Fail if it is not set. Example: `get("CAFE_NAME")`
 - `has(name: string): boolean`: Return true if the variable is set. Example: `has("CAFE_NAME")`
 - `currentDir(): string`: Return the folder where the program runs. Native programs and servers only. Example: `currentDir()`
@@ -1060,6 +1260,8 @@ Read settings from the environment or a Worker's variables.
 ### blasto:time
 
 Read the clock, write dates and pause for a short time.
+
+Example: `nowIso()`
 
 - `nowIso(): string`: Return the current UTC time as ISO text. Example: `nowIso()`
 - `nowUnixMs(): string`: Return the current time in milliseconds since 1970, as text. Example: `nowUnixMs()`
@@ -1071,6 +1273,8 @@ Read the clock, write dates and pause for a short time.
 
 Find a value in JSON text and tidy the text.
 
+Example: `get("{\"name\":\"Tea\"}", "/name")`
+
 - `get(jsonText: string, pointer: string): string`: Read one value from JSON with a pointer such as /items/0/name. Example: `get("{\"name\":\"Tea\"}", "/name")`
 - `pretty(jsonText: string): string`: Write JSON on many lines so it is easy to read. Example: `pretty("{\"name\":\"Tea\"}")`
 - `minify(jsonText: string): string`: Write JSON without extra spaces. Example: `minify("{ \"name\": \"Tea\" }")`
@@ -1080,6 +1284,8 @@ Find a value in JSON text and tidy the text.
 
 Find and replace text with a pattern.
 
+Example: `isMatch("[0-9]+", "Table 12")`
+
 - `isMatch(pattern: string, text: string): boolean`: Return true if any part of the text matches the pattern. Example: `isMatch("[0-9]+", "Table 12")`
 - `find(pattern: string, text: string): string`: Return the first match. Fail if there is none. Example: `find("[0-9]+", "Table 12")`
 - `replaceAll(pattern: string, text: string, replacement: string): string`: Replace every match. $1 to $9 stand for groups. Example: `replaceAll("Table ([0-9]+)", "Table 12", "Seat $1")`
@@ -1087,6 +1293,8 @@ Find and replace text with a pattern.
 ### blasto:url
 
 Take a web address apart or build one.
+
+Example: `parse("https://example.com/menu?day=fri")`
 
 - `parse(urlText: string): string`: Split a web address into a JSON object of parts. Example: `parse("https://example.com/menu?day=fri")`
 - `encode(text: string): string`: Encode text for use in a URL. Example: `encode("tea & cake")`
@@ -1097,12 +1305,16 @@ Take a web address apart or build one.
 
 Make long text smaller with gzip.
 
+Example: `gzip("Mint tea")`
+
 - `gzip(text: string): string`: Pack text with gzip and return base64. Example: `gzip("Mint tea")`
 - `gunzip(base64Data: string): string`: Unpack gzip data from base64. Example: `gunzip(gzip("Mint tea"))`
 
 ### blasto:process
 
 Read arguments, run another program and set the exit code.
+
+Example: `args()`
 
 - `args(): string`: Return the program arguments as a JSON array. The program name is omitted. Example: `args()`
 - `run(program: string, argsJson: string): string`: Run another program and return JSON with code, stdout and stderr. Example: `run("echo", "[\"Tea\"]")`
@@ -1111,6 +1323,8 @@ Read arguments, run another program and set the exit code.
 ### blasto:sync
 
 Keep values that every part of a running program can share.
+
+Example: `set("drink", "Mint tea")`
 
 - `set(name: string, value: string): string`: Save a shared value. Replace an older value. Return OK. Example: `set("drink", "Mint tea")`
 - `get(name: string): string`: Read a shared value. Fail if there is none. Example: `get("drink")`
@@ -1122,6 +1336,8 @@ Keep values that every part of a running program can share.
 ### blasto:crypto
 
 Hash, lock, sign and encode text, and make random values.
+
+Example: `sha256Bytes(Bytes.fromString("Tea"))`
 
 - `sha256Bytes(data: bytes): string`: Return the SHA-256 fingerprint of raw bytes as lowercase hex. Example: `sha256Bytes(Bytes.fromString("Tea"))`
 - `sha256(text: string): string`: Return a SHA-256 fingerprint as 64 lowercase hex digits. Example: `sha256("Tea")`
@@ -1145,6 +1361,9 @@ Hash, lock, sign and encode text, and make random values.
 
 Read and write rows for a spreadsheet.
 
+Example: `parse("name,price
+Tea,3")`
+
 - `parse(csvText: string): string`: Read CSV text and return a JSON list of rows, where every cell is text. Example: `parse("name,price
 Tea,3")`
 - `parseRecords(csvText: string): string`: Read CSV text whose first row names the columns and return a JSON list of objects. Example: `parseRecords("name,price
@@ -1156,6 +1375,8 @@ Tea,3")`
 
 Read and write YAML settings as JSON text.
 
+Example: `parse("name: Tea")`
+
 - `parse(yamlText: string): string`: Read YAML text and return it as JSON text. Example: `parse("name: Tea")`
 - `stringify(jsonText: string): string`: Turn JSON text into YAML text. Example: `stringify("{\"name\":\"Tea\"}")`
 
@@ -1163,63 +1384,176 @@ Read and write YAML settings as JSON text.
 
 Read and write TOML settings as JSON text.
 
+Example: `parse("name = \"Tea\"")`
+
 - `parse(tomlText: string): string`: Read TOML text and return it as JSON text. Example: `parse("name = \"Tea\"")`
 - `stringify(jsonText: string): string`: Turn JSON text into TOML text. Example: `stringify("{\"name\":\"Tea\"}")`
 
 ## Compiler commands
 
-- `blasto lsp`: Start the editor language server on standard input and output.
 - `blasto <file.blasto> [--release] [-- args...]`: Compile and run an entry file.
+  Example: `blasto examples/hello.blasto`
 - `blasto run [file] [--release] [--save-as new-file] [-- args...]`: Compile and run a program.
+  Example: `blasto run examples/hello.blasto`
+  Example: `blasto run examples/hello.blasto --release`
 - `blasto check [file] [--json]`: Parse and type-check without running.
+  Example: `blasto check examples/hello.blasto --json`
+  Example: `blasto check examples/hello.blasto --json --suggest`
+- `blasto check [file] --json --suggest [--save-as new.blasto]`: Show possible edits. Optionally save a type-checked copy without running it.
+  Example: `blasto check guests.blasto --json --suggest --save-as fixed.blasto`
 - `blasto test [file] [--coverage] [--json] [--release] [--target wasm32-wasip1] [--doc]`: Run tests. --doc runs examples in comments.
+  Example: `blasto test examples/hello.blasto`
+  Example: `blasto test examples/hello.blasto --coverage --json`
+  Example: `blasto test tickets.blasto --doc`
 - `blasto doc [file] [--json]`: Show interfaces, signatures and /// comments.
-- `blasto doc --builtins [--json]`: List library functions and examples offline.
-- `blasto doc --stdlib [--json]`: List blasto:* modules, signatures and targets.
-- `blasto doc --cli [--json]`: List compiler commands and flags.
-- `blasto doc --errors [--json]`: List JSON error codes.
-- `blasto doc --reference [--json]`: Print builtins, stdlib, CLI and errors together.
+  Example: `blasto doc examples/hello.blasto --json`
 - `blasto doc --agent [--json]`: Print the short Blasto guide for coding agents.
+  Example: `blasto doc --agent`
+  Example: `blasto doc --agent=examples --json`
+- `blasto doc --read-prompt <file.blasto> --json [-- args...]`: Print the reading guide, full source and named inputs locally.
+  Example: `blasto doc --read-prompt examples/hello.blasto --json`
+- `blasto doc --builtins [--json]`: List library functions and examples offline.
+  Example: `blasto doc --builtins --json`
+- `blasto doc --stdlib [--json]`: List blasto:* modules, signatures and targets.
+  Example: `blasto doc --stdlib --json`
+- `blasto doc --cli [--json]`: List compiler commands and flags.
+  Example: `blasto doc --cli --json`
+- `blasto doc --errors [--json]`: List JSON error codes.
+  Example: `blasto doc --errors --json`
+- `blasto doc --reference [--json]`: Print builtins, stdlib, CLI and errors together.
+  Example: `blasto doc --reference --json`
 - `blasto doc [file] --affected name [--json]`: Find callers, routes and tests that may use a function.
+  Example: `blasto doc examples/tickets.blasto --affected seats`
 - `blasto doc [file] --openapi`: Describe @GET routes in OpenAPI 3.1 JSON.
+  Example: `blasto doc examples/web.blasto --openapi`
 - `blasto build [file] [--release] [-o path] [--emit=bin|asm|rust|server|cgi|worker]`: Build a native program, listing, server, CGI or Worker.
+  Example: `blasto build examples/hello.blasto -o hello`
+  Example: `blasto build examples/hello.blasto --emit=asm`
+  Example: `blasto build examples/web.blasto --emit=server -o target/server`
 - `blasto build [file] --emit=browser --function name`: Call one pure helper from JavaScript.
+  Example: `blasto build examples/browser/page.blasto --emit=browser --function seating`
 - `blasto serve [file] [--port 3000]`: Serve @GET routes on 127.0.0.1.
+  Example: `blasto serve examples/web.blasto --port 3000`
+  Example: `blasto serve examples/web.blasto --threads 2 --watch-ms 500`
+- `blasto serve [file] --live-hotfix --function name --reply file.json --hidden-tests file`: Review a saved fix locally. Type approve, promote or rollback.
+  Example: `blasto serve app.blasto --live-hotfix --function price --reply reply.json --hidden-tests hidden.tests`
+- `blasto map [directory] [--save | --check]`: Save blasto-map.json for agents, or check that it is current.
+  Example: `blasto map examples/shopping --save`
+  Example: `blasto map examples/shopping --check`
 - `blasto map [directory] [--find name] [--json]`: Look up functions and interfaces offline.
+  Example: `blasto map examples/shopping --find grocery --json`
+  Example: `blasto map examples/shopping --find grocery --source`
+- `blasto spec --help`: Show spec check, describe and ask usage.
+  Example: `blasto spec --help`
 - `blasto spec check <spec> [--json]`: Validate rules offline.
+  Example: `blasto spec check spec/website/cart.blastospec`
+  Example: `blasto spec check spec/room.blastospec --plan`
+  Example: `blasto spec check spec/room.blastospec --results spec/room-results-v2.json --target python`
+  Example: `blasto spec check spec/website/cart.blastospec --also spec/website/greeting.blastospec`
 - `blasto spec describe [folder | file...] [--language name] [--out file] [--ai [claude|codex|saved]]`: Describe the app offline by default. Add --ai to send the specs to an AI.
+  Example: `blasto spec describe spec/room.blastospec`
+  Example: `blasto spec describe spec --language es --out description.txt`
 - `blasto spec ask [folder | file...] question [--question text] [--language name] [--json]`: Answer a question from the specs offline. Never calls a model.
+  Example: `blasto spec ask spec/room.blastospec How many seats are left at the start?`
+  Example: `blasto spec ask spec --question "How many seats are left?" --json`
 - `blasto new <directory> [--template <name>]`: Create a project with src/main.blasto.
+  Example: `blasto new hello`
+  Example: `blasto new my-app --template api`
 - `blasto new --list-templates`: List the embedded starter templates.
+  Example: `blasto new --list-templates`
 - `blasto doctor`: Check the native compiler and linker.
+  Example: `blasto doctor`
+  Example: `blasto doctor --target=cloudflare-workers examples/hello.blasto --json`
+- `blasto doctor --target=cloudflare-workers <file.blasto> [--json]`: Check that a file can build as a Cloudflare Worker.
+  Example: `blasto doctor --target=cloudflare-workers examples/web.blasto --json`
+- `blasto d1 migrate <db> --local`: Create or check a local D1 table with Wrangler.
+  Example: `blasto d1 migrate shop --local`
+- `blasto d1 push <db> <key> --local`: Save one JSON array of flat objects under a key.
+  Example: `blasto d1 push shop items --local < posts.json`
+- `blasto d1 pull <db> <key> --local`: Read the JSON stored under a key.
+  Example: `blasto d1 pull shop items --local > copy.json`
+- `blasto d1 --help`: Show local D1 migrate, push and pull usage.
+  Example: `blasto d1 --help`
+- `blasto diff <before.blasto> <after.blasto> [--only-body name] [--json]`: Compare two programs and show what changed.
+  Example: `blasto diff before.blasto after.blasto --json`
+- `blasto import php <file.php> [--list | --function name] [--json]`: List PHP functions or translate typed calculations without running PHP.
+  Example: `blasto import php examples/migration/tickets.php --list`
+  Example: `blasto import php examples/migration/tickets.php --function admission --json`
+- `blasto connect github`: Sign in with GitHub CLI in your browser.
+  Example: `blasto connect github`
+- `blasto connect ai <provider> <model>`: Save a model name without calling it.
+  Example: `blasto connect ai ollama llama3.2`
+- `blasto alerts --service name --handler name --revision COMMIT --queue DIR [--listen 4318 | --stdin]`: Receive local alerts for a named service and handler.
+  Example: `blasto alerts --service shop --handler price --revision HEAD --queue /tmp/alerts --stdin`
+- `blasto lsp`: Start the editor language server on standard input and output.
+  Example: `blasto lsp`
+- `blasto explore <file> --function name [--against other.blasto] [--max N] [--expect 'call === value' [--save-as file.tests]] [--json]`: Check a boolean rule or compare two helpers offline.
+  Example: `blasto explore examples/hello.blasto --function main --max 5 --json`
+- `blasto suggest-tests <file> --function name [--configured | --reply file.json | --model name] [--json]`: Suggest missing tests. The expected answer stays blank.
+  Example: `blasto suggest-tests examples/hello.blasto --function main --json`
+- `blasto fix [file] [--function name] (--configured | --model name | --reply file.json) [--hidden-tests file] [--apply | --isolate | --pr] [--json]`: Propose a repair for one helper. Only --apply changes the file.
+  Example: `blasto fix examples/hello.blasto --function main --reply reply.json --json`
+- `blasto generate [file] --function name [--configured | --reply file.json | --model name] [--hidden-tests file] [--isolate] [--json]`: Fill a missing calculation marked ?body.
+  Example: `blasto generate hole.blasto --function price --reply reply.json --json`
+- `blasto propose <file.blasto> --function name --request report.json --model name [--provider ollama|openai] [--port N] [--json]`: Ask one local model about a reviewed replay report.
+  Example: `blasto propose app.blasto --function price --request report.json --model llama3.2 --json`
+- `blasto replay [file] --function name [--reply file.json] [--json] [--offline] [--isolate]`: Reproduce a failure offline. Never edits the source.
+  Example: `blasto replay app.blasto --function price --json`
+- `blasto --licenses`: Show compiler and third-party licenses.
+  Example: `blasto --licenses`
 - `blasto --help`: Show compiler commands.
+  Example: `blasto --help`
 - `blasto --version`: Show the compiler version.
+  Example: `blasto --version`
 
 ## Error codes
 
 - `parse`: The file has a syntax or type mistake.
+  Example: `blasto check broken.blasto --json`
 - `usage`: The command line is incomplete or mixes flags that cannot go together.
+  Example: `blasto check --json --openapi`
 - `io`: A file could not be read or written.
+  Example: `blasto check missing.blasto --json`
 - `target`: This build target cannot run the requested module or feature.
+  Example: `blasto build app.blasto --target wasm32-wasip1`
 - `toolchain`: A required tool such as Cargo, a linker or Node.js is missing.
+  Example: `blasto doctor`
 - `compile`: The generated Rust program failed to compile.
+  Example: `blasto build app.blasto --emit=rust`
 - `runtime`: A test or program stopped while running.
+  Example: `blasto test app.blasto --json`
 - `no_tests`: The file has no test cases for this command.
+  Example: `blasto test examples/hello.blasto`
 - `import`: A PHP import or file import could not be read.
+  Example: `blasto import php missing.php --list --json`
 - `browser`: A browser build needs a pure helper and supported types.
+  Example: `blasto build app.blasto --emit=browser --function price`
 - `route`: A Worker or public route check failed.
+  Example: `blasto doctor --target=cloudflare-workers app.blasto --json`
 - `function`: The named function is missing.
+  Example: `blasto doc app.blasto --affected missing --json`
 - `inputs`: Command-line or reading-prompt inputs do not match main.
+  Example: `blasto doc --read-prompt app.blasto --json -- 1`
 - `scope`: The selected helper cannot be used for this repair or generation step.
+  Example: `blasto replay app.blasto --function price --json`
 - `expression`: A replacement expression is not allowed.
+  Example: `blasto replay app.blasto --function price --reply reply.json --json`
 - `stale`: The source changed after the saved reply or report was made.
+  Example: `blasto replay app.blasto --function price --reply reply.json --json`
 - `reply`: A saved model reply is missing or invalid.
+  Example: `blasto fix app.blasto --function price --reply reply.json --json`
 - `model`: A model request failed or was not configured.
+  Example: `blasto suggest-tests app.blasto --function price --configured --json`
 - `isolation`: The isolated Docker test environment is not ready.
+  Example: `blasto test app.blasto --isolate --json`
 - `map`: A project map lookup failed.
+  Example: `blasto map examples/shopping --find missing --json`
 - `save`: A new output file could not be saved.
+  Example: `blasto check guests.blasto --json --suggest --save-as fixed.blasto`
 - `hidden_tests`: Hidden tests are missing or invalid.
+  Example: `blasto fix app.blasto --function price --reply reply.json --hidden-tests hidden.tests --json`
 - `extra_tests`: An extra tests file is missing or invalid.
+  Example: `blasto test app.blasto --extra-tests extra.tests --json`
 
 ## Examples
 

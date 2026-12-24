@@ -2,6 +2,8 @@
 
 Keep text for a short time so a program can reuse it.
 
+Example: `get("drink")`
+
 Native: yes. Workers: no. WASI: no. Browser: no.
 
 ## get

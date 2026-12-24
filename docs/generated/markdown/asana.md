@@ -2,6 +2,8 @@
 
 List and update tasks in an Asana project.
 
+Example: `listTasks("today")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## listTasks

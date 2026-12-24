@@ -3,6 +3,7 @@
   "schema": "blasto.stdlib.v1",
   "modules": [
     {
+      "example": "get(\"https://example.com/menu.txt\")",
       "functions": [
         {
           "description": "Fetch a URL with GET and return the reply as text.",
@@ -326,6 +327,7 @@
       }
     },
     {
+      "example": "query(\"SELECT name FROM drinks\", \"[]\")",
       "functions": [
         {
           "description": "Run a statement and return every row as a JSON list of objects.",
@@ -416,6 +418,7 @@
       }
     },
     {
+      "example": "query(\"SELECT name FROM drinks\")",
       "functions": [
         {
           "description": "Run a statement and return every row as a JSON list of objects.",
@@ -490,6 +493,7 @@
       }
     },
     {
+      "example": "query(\"SELECT name FROM drinks\")",
       "functions": [
         {
           "description": "Run a statement and return every row as a JSON list of objects.",
@@ -564,6 +568,7 @@
       }
     },
     {
+      "example": "find(\"drinks\")",
       "functions": [
         {
           "description": "Return every matching document as a JSON list.",
@@ -681,6 +686,7 @@
       }
     },
     {
+      "example": "get(\"drink\")",
       "functions": [
         {
           "description": "Read the text saved under a key. Fail if there is none.",
@@ -789,6 +795,7 @@
       }
     },
     {
+      "example": "get(\"drink\")",
       "functions": [
         {
           "description": "Read the text saved under a key. Fail if there is none.",
@@ -877,6 +884,7 @@
       }
     },
     {
+      "example": "produce(\"orders\", \"Tea\")",
       "functions": [
         {
           "description": "Send a message to a topic and return OK.",
@@ -933,6 +941,7 @@
       }
     },
     {
+      "example": "publish(\"orders\", \"Tea\")",
       "functions": [
         {
           "description": "Send a message to a queue and return OK.",
@@ -989,6 +998,7 @@
       }
     },
     {
+      "example": "send(\"https://sqs.example/queue\", \"Tea\")",
       "functions": [
         {
           "description": "Send a message to SQS and return the reply.",
@@ -1062,6 +1072,7 @@
       }
     },
     {
+      "example": "s3Get(\"cafe\", \"menu.txt\")",
       "functions": [
         {
           "description": "Read a text file from S3. Fail if there is none.",
@@ -1166,6 +1177,7 @@
       }
     },
     {
+      "example": "storageGet(\"cafe\", \"menu.txt\")",
       "functions": [
         {
           "description": "Read a text object from Cloud Storage. Fail if there is none.",
@@ -1270,6 +1282,7 @@
       }
     },
     {
+      "example": "blobGet(\"cafe\", \"menu.txt\")",
       "functions": [
         {
           "description": "Read a text blob. Fail if there is none.",
@@ -1378,6 +1391,7 @@
       }
     },
     {
+      "example": "spacesGet(\"cafe\", \"menu.txt\")",
       "functions": [
         {
           "description": "Read a text file from Spaces. Fail if there is none.",
@@ -1502,6 +1516,7 @@
       }
     },
     {
+      "example": "r2Get(\"menu.txt\")",
       "functions": [
         {
           "description": "Read a text file from R2. Fail if there is none.",
@@ -1668,6 +1683,7 @@
       }
     },
     {
+      "example": "getFile(\"menu.txt\")",
       "functions": [
         {
           "description": "Read a text file from Bunny Storage. Fail if there is none.",
@@ -1780,6 +1796,7 @@
       }
     },
     {
+      "example": "download(\"/menu.txt\")",
       "functions": [
         {
           "description": "Read a text file from Dropbox. Fail if there is none.",
@@ -1864,6 +1881,7 @@
       }
     },
     {
+      "example": "download(\"file-id\")",
       "functions": [
         {
           "description": "Read a text file from Google Drive by ID.",
@@ -1948,6 +1966,7 @@
       }
     },
     {
+      "example": "listMessages(\"tea\")",
       "functions": [
         {
           "description": "List messages that match a search.",
@@ -2291,6 +2310,7 @@
       }
     },
     {
+      "example": "getDocument(\"doc-1\")",
       "functions": [
         {
           "description": "Read a document by ID.",
@@ -2363,6 +2383,7 @@
       }
     },
     {
+      "example": "getSpreadsheet(\"sheet-1\")",
       "functions": [
         {
           "description": "Read a spreadsheet by ID.",
@@ -2453,6 +2474,7 @@
       }
     },
     {
+      "example": "getPresentation(\"deck-1\")",
       "functions": [
         {
           "description": "Read a slide deck by ID.",
@@ -2525,6 +2547,7 @@
       }
     },
     {
+      "example": "listEvents(\"today\")",
       "functions": [
         {
           "description": "List events that match a search.",
@@ -2629,6 +2652,7 @@
       }
     },
     {
+      "example": "listContacts(\"Sam\")",
       "functions": [
         {
           "description": "List contacts that match a search.",
@@ -2733,6 +2757,7 @@
       }
     },
     {
+      "example": "listMessages(\"tea\")",
       "functions": [
         {
           "description": "List messages that match a search.",
@@ -3076,6 +3101,7 @@
       }
     },
     {
+      "example": "listFiles(\"/\")",
       "functions": [
         {
           "description": "List files in a folder.",
@@ -3164,6 +3190,7 @@
       }
     },
     {
+      "example": "listTeams()",
       "functions": [
         {
           "description": "List teams the account can see.",
@@ -3252,6 +3279,7 @@
       }
     },
     {
+      "example": "listEvents(\"today\")",
       "functions": [
         {
           "description": "List events that match a search.",
@@ -3356,6 +3384,7 @@
       }
     },
     {
+      "example": "listMessages(\"tea\")",
       "functions": [
         {
           "description": "List messages that match a search.",
@@ -3703,6 +3732,7 @@
       }
     },
     {
+      "example": "send(\"{\\\"to\\\":\\\"a@b.c\\\",\\\"subject\\\":\\\"Hi\\\",\\\"body\\\":\\\"Tea\\\"}\")",
       "functions": [
         {
           "description": "Send a message. JSON needs to, subject and body.",
@@ -3778,6 +3808,7 @@
       }
     },
     {
+      "example": "listMessages(\"tea\")",
       "functions": [
         {
           "description": "List messages that match a search.",
@@ -4121,6 +4152,7 @@
       }
     },
     {
+      "example": "listProducts(\"tea\")",
       "functions": [
         {
           "description": "List products that match a search.",
@@ -4257,6 +4289,7 @@
       }
     },
     {
+      "example": "listProducts(\"tea\")",
       "functions": [
         {
           "description": "List products that match a search.",
@@ -4393,6 +4426,7 @@
       }
     },
     {
+      "example": "listPayments(\"today\")",
       "functions": [
         {
           "description": "List payments that match a search.",
@@ -4496,6 +4530,7 @@
       }
     },
     {
+      "example": "createOrder(\"{\\\"amount\\\":\\\"3.00\\\"}\")",
       "functions": [
         {
           "description": "Create an order from JSON.",
@@ -4583,6 +4618,7 @@
       }
     },
     {
+      "example": "listOrders(\"open\")",
       "functions": [
         {
           "description": "List orders that match a search.",
@@ -4670,6 +4706,7 @@
       }
     },
     {
+      "example": "searchPosts(\"tea\")",
       "functions": [
         {
           "description": "Search posts.",
@@ -4773,6 +4810,7 @@
       }
     },
     {
+      "example": "listPosts(\"page-1\")",
       "functions": [
         {
           "description": "List posts on a page.",
@@ -4861,6 +4899,7 @@
       }
     },
     {
+      "example": "getProfile()",
       "functions": [
         {
           "description": "Read the signed-in profile.",
@@ -4946,6 +4985,7 @@
       }
     },
     {
+      "example": "search(\"tea\")",
       "functions": [
         {
           "description": "Search videos.",
@@ -5017,6 +5057,7 @@
       }
     },
     {
+      "example": "listVideos(\"tea\")",
       "functions": [
         {
           "description": "List videos.",
@@ -5072,6 +5113,7 @@
       }
     },
     {
+      "example": "listPosts(\"tea\")",
       "functions": [
         {
           "description": "List posts that match a search.",
@@ -5159,6 +5201,7 @@
       }
     },
     {
+      "example": "listRecords(\"base-1\", \"Menu\")",
       "functions": [
         {
           "description": "List records in a table.",
@@ -5272,6 +5315,7 @@
       }
     },
     {
+      "example": "listTasks(\"today\")",
       "functions": [
         {
           "description": "List tasks that match a search.",
@@ -5376,6 +5420,7 @@
       }
     },
     {
+      "example": "searchIssues(\"tea\")",
       "functions": [
         {
           "description": "Search issues.",
@@ -5497,6 +5542,7 @@
       }
     },
     {
+      "example": "listTasks(\"list-1\")",
       "functions": [
         {
           "description": "List tasks in a list.",
@@ -5602,6 +5648,7 @@
       }
     },
     {
+      "example": "listBoards()",
       "functions": [
         {
           "description": "List boards.",
@@ -5720,6 +5767,7 @@
       }
     },
     {
+      "example": "getUser()",
       "functions": [
         {
           "description": "Read the signed-in user.",
@@ -5822,6 +5870,7 @@
       }
     },
     {
+      "example": "listEnvelopes(\"sent\")",
       "functions": [
         {
           "description": "List envelopes that match a search.",
@@ -5910,6 +5959,7 @@
       }
     },
     {
+      "example": "select(\"menu\", \"select=name\")",
       "functions": [
         {
           "description": "Read rows from a table with a PostgREST query.",
@@ -6006,6 +6056,7 @@
       }
     },
     {
+      "example": "get(\"menus/today\")",
       "functions": [
         {
           "description": "Read the JSON saved at a path.",
@@ -6082,6 +6133,7 @@
       }
     },
     {
+      "example": "getUser(\"auth0|1\")",
       "functions": [
         {
           "description": "Read one user by ID.",
@@ -6157,6 +6209,7 @@
       }
     },
     {
+      "example": "getUser(\"user_1\")",
       "functions": [
         {
           "description": "Read one user by ID.",
@@ -6232,6 +6285,7 @@
       }
     },
     {
+      "example": "get(\"cafe\", \"menu.txt\")",
       "functions": [
         {
           "description": "Read a text file from S3. Fail if there is none.",
@@ -6307,6 +6361,7 @@
       }
     },
     {
+      "example": "get(\"menu.txt\")",
       "functions": [
         {
           "description": "Read a text file from R2. Fail if there is none.",
@@ -6379,6 +6434,7 @@
       }
     },
     {
+      "example": "metric(\"cafe.cups\", \"3\")",
       "functions": [
         {
           "description": "Send one metric value.",
@@ -6456,6 +6512,7 @@
       }
     },
     {
+      "example": "capture(\"menu missing\")",
       "functions": [
         {
           "description": "Send one error message.",
@@ -6515,6 +6572,7 @@
       }
     },
     {
+      "example": "trigger(\"oven down\")",
       "functions": [
         {
           "description": "Open an alert with a short summary.",
@@ -6590,6 +6648,7 @@
       }
     },
     {
+      "example": "getTransaction(\"123\")",
       "functions": [
         {
           "description": "Read transaction on the App Store and return the reply as text.",
@@ -6677,6 +6736,7 @@
       }
     },
     {
+      "example": "send(\"123\", \"{}\")",
       "functions": [
         {
           "description": "Send items on Apple Push Notification service and return the reply as text.",
@@ -6721,6 +6781,7 @@
       }
     },
     {
+      "example": "startSession(\"{}\")",
       "functions": [
         {
           "description": "Start session on Apple Pay and return the reply as text.",
@@ -6760,6 +6821,7 @@
       }
     },
     {
+      "example": "queryRecords(\"123\", \"{}\")",
       "functions": [
         {
           "description": "Call queryRecords on CloudKit and return the reply as text.",
@@ -6834,6 +6896,7 @@
       }
     },
     {
+      "example": "getCompany(\"123\")",
       "functions": [
         {
           "description": "Read company on QuickBooks and return the reply as text.",
@@ -6924,6 +6987,7 @@
       }
     },
     {
+      "example": "getOrganisation()",
       "functions": [
         {
           "description": "Read organisation on Xero and return the reply as text.",
@@ -7009,6 +7073,7 @@
       }
     },
     {
+      "example": "createLinkToken(\"{}\")",
       "functions": [
         {
           "description": "Create link token on Plaid and return the reply as text.",
@@ -7100,6 +7165,7 @@
       }
     },
     {
+      "example": "getAccounts()",
       "functions": [
         {
           "description": "Read accounts on Coinbase and return the reply as text.",
@@ -7184,6 +7250,7 @@
       }
     },
     {
+      "example": "getTicket(\"123\")",
       "functions": [
         {
           "description": "Read ticket on Zendesk and return the reply as text.",
@@ -7270,6 +7337,7 @@
       }
     },
     {
+      "example": "getContact(\"123\")",
       "functions": [
         {
           "description": "Read contact on Intercom and return the reply as text.",
@@ -7356,6 +7424,7 @@
       }
     },
     {
+      "example": "getTicket(\"123\")",
       "functions": [
         {
           "description": "Read ticket on Freshdesk and return the reply as text.",
@@ -7442,6 +7511,7 @@
       }
     },
     {
+      "example": "createShipment(\"{}\")",
       "functions": [
         {
           "description": "Create shipment on Shippo and return the reply as text.",
@@ -7530,6 +7600,7 @@
       }
     },
     {
+      "example": "createShipment(\"{}\")",
       "functions": [
         {
           "description": "Create shipment on EasyPost and return the reply as text.",
@@ -7618,6 +7689,7 @@
       }
     },
     {
+      "example": "track(\"123\")",
       "functions": [
         {
           "description": "Track items on UPS and return the reply as text.",
@@ -7689,6 +7761,7 @@
       }
     },
     {
+      "example": "track(\"{}\")",
       "functions": [
         {
           "description": "Track items on FedEx and return the reply as text.",
@@ -7760,6 +7833,7 @@
       }
     },
     {
+      "example": "track(\"123\")",
       "functions": [
         {
           "description": "Track items on USPS and return the reply as text.",
@@ -7831,6 +7905,7 @@
       }
     },
     {
+      "example": "createAsset(\"{}\")",
       "functions": [
         {
           "description": "Create asset on Mux and return the reply as text.",
@@ -7918,6 +7993,7 @@
       }
     },
     {
+      "example": "upload(\"123\", \"{}\")",
       "functions": [
         {
           "description": "Upload items on Cloudinary and return the reply as text.",
@@ -7993,6 +8069,7 @@
       }
     },
     {
+      "example": "textToSpeech(\"123\", \"{}\")",
       "functions": [
         {
           "description": "Turn text into speech with ElevenLabs and return the audio as base64.",
@@ -8063,6 +8140,7 @@
       }
     },
     {
+      "example": "getTrack(\"123\")",
       "functions": [
         {
           "description": "Read track on Spotify and return the reply as text.",
@@ -8148,6 +8226,7 @@
       }
     },
     {
+      "example": "getFile(\"123\")",
       "functions": [
         {
           "description": "Read file on Figma and return the reply as text.",
@@ -8237,6 +8316,7 @@
       }
     },
     {
+      "example": "geocode(\"1 Main St\")",
       "functions": [
         {
           "description": "Look up items on Google Maps and return the reply as text.",
@@ -8326,6 +8406,7 @@
       }
     },
     {
+      "example": "geocode(\"123\")",
       "functions": [
         {
           "description": "Look up items on Mapbox and return the reply as text.",
@@ -8397,6 +8478,7 @@
       }
     },
     {
+      "example": "current(\"tea\")",
       "functions": [
         {
           "description": "Read the current weather from OpenWeather and return the reply as text.",
@@ -8468,6 +8550,7 @@
       }
     },
     {
+      "example": "createCustomer(\"{\\\"name\\\":\\\"Tea\\\"}\")",
       "functions": [
         {
           "description": "Create a Stripe customer from a JSON object of fields.",
@@ -8575,6 +8658,7 @@
       }
     },
     {
+      "example": "postMessage(\"cafe\", \"Tea is ready\")",
       "functions": [
         {
           "description": "Post a message to a Slack channel.",
@@ -8667,6 +8751,7 @@
       }
     },
     {
+      "example": "sendSms(\"+15555550100\", \"+15555550101\", \"Tea is ready\")",
       "functions": [
         {
           "description": "Send a text message with Twilio.",
@@ -8746,6 +8831,7 @@
       }
     },
     {
+      "example": "sendEmail(\"{\\\"personalizations\\\":[]}\")",
       "functions": [
         {
           "description": "Send an email with SendGrid from a JSON body.",
@@ -8789,6 +8875,7 @@
       }
     },
     {
+      "example": "sendEmail(\"{\\\"from\\\":\\\"cafe@example.com\\\",\\\"to\\\":[\\\"guest@example.com\\\"],\\\"subject\\\":\\\"Tea\\\",\\\"text\\\":\\\"Ready\\\"}\")",
       "functions": [
         {
           "description": "Send an email with Resend from a JSON body.",
@@ -8848,6 +8935,7 @@
       }
     },
     {
+      "example": "sendMessage(\"123\", \"Tea is ready\")",
       "functions": [
         {
           "description": "Post a message to a Discord channel.",
@@ -8957,6 +9045,7 @@
       }
     },
     {
+      "example": "chat(\"{\\\"model\\\":\\\"gpt-4.1-mini\\\",\\\"messages\\\":[]}\")",
       "functions": [
         {
           "description": "Send a chat request to OpenAI as JSON.",
@@ -9030,6 +9119,7 @@
       }
     },
     {
+      "example": "messages(\"{\\\"model\\\":\\\"claude-3-5-haiku-latest\\\",\\\"max_tokens\\\":32,\\\"messages\\\":[]}\")",
       "functions": [
         {
           "description": "Send a message request to Anthropic as JSON.",
@@ -9073,6 +9163,7 @@
       }
     },
     {
+      "example": "chat(\"{\\\"model\\\":\\\"grok-2\\\",\\\"messages\\\":[]}\")",
       "functions": [
         {
           "description": "Send a chat request to xAI as JSON.",
@@ -9130,6 +9221,7 @@
       }
     },
     {
+      "example": "getRepo(\"cafe\", \"menu\")",
       "functions": [
         {
           "description": "Read a GitHub repository.",
@@ -9242,6 +9334,7 @@
       }
     },
     {
+      "example": "query(\"{\\\"query\\\":\\\"{ viewer { id } }\\\"}\")",
       "functions": [
         {
           "description": "Send a GraphQL request to Linear as JSON.",
@@ -9317,6 +9410,7 @@
       }
     },
     {
+      "example": "getPage(\"page-id\")",
       "functions": [
         {
           "description": "Read a Notion page by ID.",
@@ -9409,6 +9503,7 @@
       }
     },
     {
+      "example": "getContact(\"123\")",
       "functions": [
         {
           "description": "Read a HubSpot contact by ID.",
@@ -9499,6 +9594,7 @@
       }
     },
     {
+      "example": "query(\"SELECT Id FROM Account\")",
       "functions": [
         {
           "description": "Run a Salesforce SOQL query.",
@@ -9594,6 +9690,7 @@
       }
     },
     {
+      "example": "formField(\"name\")",
       "functions": [
         {
           "description": "Read one field from a POST body of up to 8192 bytes. Reject missing or duplicate fields.",
@@ -9624,6 +9721,7 @@
       }
     },
     {
+      "example": "readBytes(\"photo.png\")",
       "functions": [
         {
           "description": "Read up to 1 MiB, including binary data.",
@@ -9768,6 +9866,7 @@
       }
     },
     {
+      "example": "join(\"cafe\", \"menu.txt\")",
       "functions": [
         {
           "description": "Join a folder and a child path.",
@@ -9863,6 +9962,7 @@
       }
     },
     {
+      "example": "get(\"CAFE_NAME\")",
       "functions": [
         {
           "description": "Read an environment variable. Fail if it is not set.",
@@ -9923,6 +10023,7 @@
       }
     },
     {
+      "example": "nowIso()",
       "functions": [
         {
           "description": "Return the current UTC time as ISO text.",
@@ -10014,6 +10115,7 @@
       }
     },
     {
+      "example": "get(\"{\\\"name\\\":\\\"Tea\\\"}\", \"/name\")",
       "functions": [
         {
           "description": "Read one value from JSON with a pointer such as /items/0/name.",
@@ -10093,6 +10195,7 @@
       }
     },
     {
+      "example": "isMatch(\"[0-9]+\", \"Table 12\")",
       "functions": [
         {
           "description": "Return true if any part of the text matches the pattern.",
@@ -10159,6 +10262,7 @@
       }
     },
     {
+      "example": "parse(\"https://example.com/menu?day=fri\")",
       "functions": [
         {
           "description": "Split a web address into a JSON object of parts.",
@@ -10238,6 +10342,7 @@
       }
     },
     {
+      "example": "gzip(\"Mint tea\")",
       "functions": [
         {
           "description": "Pack text with gzip and return base64.",
@@ -10284,6 +10389,7 @@
       }
     },
     {
+      "example": "args()",
       "functions": [
         {
           "description": "Return the program arguments as a JSON array. The program name is omitted.",
@@ -10345,6 +10451,7 @@
       }
     },
     {
+      "example": "set(\"drink\", \"Mint tea\")",
       "functions": [
         {
           "description": "Save a shared value. Replace an older value. Return OK.",
@@ -10458,6 +10565,7 @@
       }
     },
     {
+      "example": "sha256Bytes(Bytes.fromString(\"Tea\"))",
       "functions": [
         {
           "description": "Return the SHA-256 fingerprint of raw bytes as lowercase hex.",
@@ -10749,6 +10857,7 @@
       }
     },
     {
+      "example": "parse(\"name,price\nTea,3\")",
       "functions": [
         {
           "description": "Read CSV text and return a JSON list of rows, where every cell is text.",
@@ -10827,6 +10936,7 @@
       }
     },
     {
+      "example": "parse(\"name: Tea\")",
       "functions": [
         {
           "description": "Read YAML text and return it as JSON text.",
@@ -10873,6 +10983,7 @@
       }
     },
     {
+      "example": "parse(\"name = \\\"Tea\\\"\")",
       "functions": [
         {
           "description": "Read TOML text and return it as JSON text.",

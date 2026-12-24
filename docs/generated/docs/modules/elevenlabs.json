@@ -1,4 +1,5 @@
 {
+  "example": "textToSpeech(\"123\", \"{}\")",
   "functions": [
     {
       "description": "Turn text into speech with ElevenLabs and return the audio as base64.",

@@ -1,4 +1,5 @@
 {
+  "example": "getTicket(\"123\")",
   "functions": [
     {
       "description": "Read ticket on Zendesk and return the reply as text.",

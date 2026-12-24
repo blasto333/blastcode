@@ -2,6 +2,8 @@
 
 Create a short slide deck for the daily specials.
 
+Example: `getPresentation("deck-1")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## getPresentation

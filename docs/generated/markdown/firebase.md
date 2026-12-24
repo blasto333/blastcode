@@ -2,6 +2,8 @@
 
 Read and change documents through the Firebase REST API.
 
+Example: `get("menus/today")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## get

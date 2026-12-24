@@ -2,6 +2,8 @@
 
 Read, create and update HubSpot contacts.
 
+Example: `getContact("123")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## getContact

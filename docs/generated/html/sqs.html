@@ -23,6 +23,6 @@
     <a href="examples.html">Examples</a>
     <a href="../llms.txt">llms.txt</a>
   </nav>
-  <h1>blasto:sqs</h1><p>Send, receive and delete messages on Amazon SQS.</p><table><thead><tr><th>Function</th><th>What it does</th></tr></thead><tbody><tr><td><code>send(queueUrl: string, message: string): string</code></td><td>Send a message to SQS and return the reply.</td></tr><tr><td><code>receive(queueUrl: string): string</code></td><td>Read waiting messages from a queue.</td></tr><tr><td><code>delete(queueUrl: string, receipt: string): string</code></td><td>Delete a received message with its receipt handle.</td></tr></tbody></table>
+  <h1>blasto:sqs</h1><p>Send, receive and delete messages on Amazon SQS.</p><p>Example: <code>send(&quot;https://sqs.example/queue&quot;, &quot;Tea&quot;)</code></p><table><thead><tr><th>Function</th><th>What it does</th></tr></thead><tbody><tr><td><code>send(queueUrl: string, message: string): string</code></td><td>Send a message to SQS and return the reply.</td></tr><tr><td><code>receive(queueUrl: string): string</code></td><td>Read waiting messages from a queue.</td></tr><tr><td><code>delete(queueUrl: string, receipt: string): string</code></td><td>Delete a received message with its receipt handle.</td></tr></tbody></table>
 </body>
 </html>

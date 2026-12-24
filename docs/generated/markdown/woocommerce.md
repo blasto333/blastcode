@@ -2,6 +2,8 @@
 
 List products and read an order from a WooCommerce shop.
 
+Example: `listProducts("tea")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## listProducts

@@ -2,6 +2,8 @@
 
 List Amazon orders and look up a catalog item.
 
+Example: `listOrders("open")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## listOrders

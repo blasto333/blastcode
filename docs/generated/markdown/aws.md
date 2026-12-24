@@ -2,6 +2,8 @@
 
 Save files in S3, send messages with SQS and read secrets on AWS.
 
+Example: `s3Get("cafe", "menu.txt")`
+
 Native: yes. Workers: no. WASI: no. Browser: no.
 
 ## s3Get
