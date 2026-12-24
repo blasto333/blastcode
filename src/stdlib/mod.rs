@@ -846,6 +846,36 @@ function main(): void { exit(3); }"#;
     }
 
     #[test]
+    fn a_hybrid_sdk_fits_in_one_worker() {
+        let source = r#"import { getCompany } from "blasto:quickbooks";
+@GET("/company") function company(): string {
+    return getCompany("abc123") ?? "none";
+}
+function main(): void {}"#;
+        let mut code = translate(source, Mode::Server);
+        let worker = std::iter::once("--emit=worker".to_string());
+        let opt = Options::parse("build", worker).unwrap();
+        assert!(check_target(&code, &opt).is_ok());
+        let modules = link(&mut code, Host::Worker);
+        let names: Vec<_> = modules.iter().map(|module| module.name).collect();
+        assert!(names.contains(&"quickbooks"), "{names:?}");
+        assert!(names.contains(&"http"), "{names:?}");
+        assert!(names.contains(&"env"), "{names:?}");
+        assert!(code.rust.contains("fn blasto_http_transport("));
+        assert!(code.rust.contains("fn blasto_rest_send("));
+        assert!(code.rust.contains("fn blasto_std_host("));
+        assert!(!code.rust.contains("reqwest::"));
+        assert!(!code.rust.contains("network is off"));
+        let script = worker_hosts(&modules);
+        assert!(script.contains("host_http"), "{script}");
+        assert!(
+            script.contains("queryEnv") || script.contains("fetch"),
+            "{script}"
+        );
+        assert_eq!(code.lines.len(), code.rust.lines().count());
+    }
+
+    #[test]
     fn every_portable_module_fits_in_one_server_and_one_worker() {
         let source = r#"import { get } from "blasto:env";
 import { join } from "blasto:path";

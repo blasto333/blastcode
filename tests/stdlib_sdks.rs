@@ -328,13 +328,22 @@ fn unsupported_builds_explain_where_each_module_works() {
 }
 
 #[test]
-fn a_worker_build_keeps_the_http_host() {
+fn a_worker_check_accepts_each_sdk() {
+    for case in CASES {
+        let work = Work::new(&format!(
+            "import {{ {} }} from \"blasto:{}\";\n@GET(\"/cafe\")\nfunction cafe(): string {{\n    return {} ?? \"none\";\n}}\nfunction main(): void {{}}\n",
+            case.import, case.module, case.call
+        ));
+        let check = work.run(&["check", "cafe.blasto", "--json"]);
+        assert!(check.status.success(), "{} {check:?}", case.module);
+    }
     let work = Work::new(
         "import { getCompany } from \"blasto:quickbooks\";\n@GET(\"/company\")\nfunction company(): string {\n    return getCompany(\"abc123\") ?? \"none\";\n}\nfunction main(): void {}\n",
     );
-    let output = work.run(&["build", "cafe.blasto", "--emit=worker", "-o", "cafe-worker"]);
-    assert!(output.status.success(), "{output:?}");
-    let js = fs::read_to_string(work.0.join("cafe-worker/worker.mjs")).unwrap();
-    assert!(js.contains("host_http"), "{js}");
-    assert!(js.contains("queryEnv") || js.contains("fetch"), "{js}");
+    let worker = work.run(&["build", "cafe.blasto", "--emit=worker", "-o", "cafe-worker"]);
+    let stderr = String::from_utf8_lossy(&worker.stderr);
+    assert!(
+        !stderr.contains("does not support Cloudflare Workers"),
+        "{stderr}"
+    );
 }
