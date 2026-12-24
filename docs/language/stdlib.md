@@ -64,6 +64,8 @@ Need something that is not in the list below? You can also [use a Rust crate or 
 | [`blasto:trello`](trello.md) | Lists boards and adds a card. | `reqwest` | Cloudflare's `fetch` |
 | [`blasto:calendly`](calendly.md) | Lists scheduled events and the people who booked them. | `reqwest` | Cloudflare's `fetch` |
 | [`blasto:docusign`](docusign.md) | Creates an envelope and checks whether it is signed. | `reqwest` | Cloudflare's `fetch` |
+
+| [`blasto:stripe`](services.md) and the other [service modules](services.md#choose-a-module) | Calls Stripe, Slack, Twilio, email, chat, AI and CRM services. | `reqwest` | Cloudflare's `fetch` |
 | [`blasto:fs`](core-modules.md#files-and-folders) | Reads and saves files. | Rust's own `std::fs` | Not supported |
 | [`blasto:path`](core-modules.md#file-paths) | Works with the names of files and folders. | Rust's own `std::path` | JavaScript with the same rules |
 | [`blasto:env`](core-modules.md#settings-from-the-environment) | Reads settings from outside the program. | Rust's own `std::env` | Variables and secrets of the Worker |
@@ -79,7 +81,8 @@ Need something that is not in the list below? You can also [use a Rust crate or 
 The native column names the main Rust package each module uses. `blasto:fs`, `blasto:path`, `blasto:env`, `blasto:process` and `blasto:sync` need no package, since Rust already includes that code. The two database modules also use `tokio` and `serde_json`, and `blasto:sql` uses `base64` too. The five cloud modules also use `tokio`. The three modules for online files also use `serde_json`, and `blasto:gdrive` uses `tokio` too. `blasto:redis`, `blasto:gcp`, `blasto:azure` and `blasto:gdrive` also use `rustls` for secure connections. Spaces and R2 accept the same requests as Amazon S3, so those modules use the S3 package from AWS. `blasto:crypto` also uses `rand`, `uuid`, `base64` and `hex`. An unknown name stops the check and lists the choices.
 
 ```text
-unknown standard library module `blasto:web`. Choose from `blasto:http`, `blasto:sql`, `blasto:mongodb`, `blasto:redis`, `blasto:memcached`, `blasto:aws`, `blasto:gcp`, `blasto:azure`, `blasto:digitalocean`, `blasto:cloudflare`, `blasto:bunny`, `blasto:dropbox`, `blasto:gdrive`, `blasto:gmail`, `blasto:gdocs`, `blasto:gsheets`, `blasto:gslides`, `blasto:gcalendar`, `blasto:gcontacts`, `blasto:outlook`, `blasto:onedrive`, `blasto:teams`, `blasto:mscalendar`, `blasto:imap`, `blasto:smtp`, `blasto:fastmail`, `blasto:shopify`, `blasto:woocommerce`, `blasto:square`, `blasto:paypal`, `blasto:amazon`, `blasto:x`, `blasto:meta`, `blasto:linkedin`, `blasto:youtube`, `blasto:tiktok`, `blasto:reddit`, `blasto:airtable`, `blasto:asana`, `blasto:jira`, `blasto:clickup`, `blasto:trello`, `blasto:calendly`, `blasto:docusign`, `blasto:fs`, `blasto:path`, `blasto:env`, `blasto:time`, `blasto:json`, `blasto:regex`, `blasto:url`, `blasto:compress`, `blasto:process`, `blasto:sync`, `blasto:crypto`
+unknown standard library module `blasto:web`. Choose from `blasto:http`, `blasto:sql`, `blasto:mongodb`, `blasto:redis`, `blasto:memcached`, `blasto:aws`, `blasto:gcp`, `blasto:azure`, `blasto:digitalocean`, `blasto:cloudflare`, `blasto:bunny`, `blasto:dropbox`, `blasto:gdrive`, `blasto:gmail`, `blasto:gdocs`, `blasto:gsheets`, `blasto:gslides`, `blasto:gcalendar`, `blasto:gcontacts`, `blasto:outlook`, `blasto:onedrive`, `blasto:teams`, `blasto:mscalendar`, `blasto:imap`, `blasto:smtp`, `blasto:fastmail`, `blasto:shopify`, `blasto:woocommerce`, `blasto:square`, `blasto:paypal`, `blasto:amazon`, `blasto:x`, `blasto:meta`, `blasto:linkedin`, `blasto:youtube`, `blasto:tiktok`, `blasto:reddit`, `blasto:airtable`, `blasto:asana`, `blasto:jira`, `blasto:clickup`, `blasto:trello`, `blasto:calendly`, `blasto:docusign`, `blasto:stripe`, `blasto:slack`, `blasto:twilio`, `blasto:sendgrid`, `blasto:resend`, `blasto:discord`, `blasto:openai`, `blasto:anthropic`, `blasto:xai`, `blasto:github`, `blasto:linear`, `blasto:notion`, `blasto:hubspot`, `blasto:salesforce`, `blasto:fs`, `blasto:path`, `blasto:env`, `blasto:time`, `blasto:json`, `blasto:regex`, `blasto:url`, `blasto:compress`, `blasto:process`, `blasto:sync`, `blasto:crypto`
+
 ```
 
 ## Handle a failure
@@ -116,6 +119,21 @@ A database or cache address works the same way, since it often holds a password.
 | `blasto:smtp` | `SMTP_URL`, `SMTP_USER` and `SMTP_PASSWORD` |
 | `blasto:shopify` | `SHOPIFY_ACCESS_TOKEN` and `SHOPIFY_STORE_URL` |
 
+| `blasto:stripe` | `STRIPE_SECRET_KEY` |
+| `blasto:slack` | `SLACK_BOT_TOKEN` |
+| `blasto:twilio` | `TWILIO_AUTH_TOKEN` and `TWILIO_ACCOUNT_SID` |
+| `blasto:sendgrid` | `SENDGRID_API_KEY` |
+| `blasto:resend` | `RESEND_API_KEY` |
+| `blasto:discord` | `DISCORD_BOT_TOKEN` |
+| `blasto:openai` | `OPENAI_API_KEY` |
+| `blasto:anthropic` | `ANTHROPIC_API_KEY` |
+| `blasto:xai` | `XAI_API_KEY` |
+| `blasto:github` | `GITHUB_TOKEN` |
+| `blasto:linear` | `LINEAR_API_KEY` |
+| `blasto:notion` | `NOTION_TOKEN` |
+| `blasto:hubspot` | `HUBSPOT_ACCESS_TOKEN` |
+| `blasto:salesforce` | `SALESFORCE_ACCESS_TOKEN` and `SALESFORCE_INSTANCE_URL` |
+
 The cloud modules sign in with fixed variables or with a sign-in that your computer or host already has. No option accepts a key. See [AWS](aws.md#sign-in-without-a-key-in-the-code), [Google Cloud](gcp.md#sign-in-without-a-key-in-the-code), [Azure](azure.md#sign-in-without-a-key-in-the-code), [DigitalOcean](digitalocean.md#keep-keys-out-of-the-code) and [Cloudflare](cloudflare.md#use-it-in-a-native-program). A native program can also use a Google sign-in for [Google Drive](gdrive.md#sign-in-without-a-key-in-the-code).
 
 `blasto:crypto` has no variable of its own. Name one in `keyEnv` each time you use a key.
@@ -124,7 +142,8 @@ The program reads the value of `MENU_TOKEN` when it runs. The compiler rejects t
 
 ## Where modules work
 
-| Build | `blasto:http`, `blasto:sql`, `blasto:redis`, `blasto:crypto`, `blasto:cloudflare`, `blasto:bunny`, `blasto:dropbox`, `blasto:gdrive`, the mail, shop, social and office REST modules, `blasto:path`, `blasto:env`, `blasto:time`, `blasto:json`, `blasto:regex`, `blasto:url` and `blasto:compress` | `blasto:mongodb`, `blasto:memcached`, `blasto:aws`, `blasto:gcp`, `blasto:azure`, `blasto:digitalocean`, `blasto:imap`, `blasto:smtp`, `blasto:fs`, `blasto:process` and `blasto:sync` |
+| Build | `blasto:http`, `blasto:sql`, `blasto:redis`, `blasto:crypto`, `blasto:cloudflare`, `blasto:bunny`, `blasto:dropbox`, `blasto:gdrive`, the mail, shop, social and office REST modules and the [service modules](services.md), `blasto:path`, `blasto:env`, `blasto:time`, `blasto:json`, `blasto:regex`, `blasto:url` and `blasto:compress` | `blasto:mongodb`, `blasto:memcached`, `blasto:aws`, `blasto:gcp`, `blasto:azure`, `blasto:digitalocean`, `blasto:imap`, `blasto:smtp`, `blasto:fs`, `blasto:process` and `blasto:sync` |
+
 | --- | --- | --- |
 | `run`, `build` and `build --emit=rust` | Yes | Yes |
 | `serve` and `build --emit=server` | Yes | Yes, except [`exit`](core-modules.md#in-a-server) |
@@ -153,4 +172,4 @@ This part is for people who work on the compiler. Each module is one table in `s
 
 A module for one web service can start as an ordinary `.blasto` file. Import `requestJson`, `postForm`, `postMultipart` or `requestFull` from [`blasto:http`](http.md#function-reference). They already handle keys, retries, time limits and idempotency keys on every kind of build.
 
-Test a module against a real local server. `cargo test --locked --offline --test stdlib_mock_server` starts one on `127.0.0.1` and runs compiled programs against it. That test uses a small stand-in for the `reqwest` package, since Cargo cannot download anything offline. Add `-- --ignored` to build with the real packages, which also covers SQLite and AWS. `node tests/stdlib_worker.mjs target/release/blasto` does the same for a Worker. It needs Node 22.13 or newer and the `wasm32-wasip1` target.
+Test a module against a real local server. `cargo test --locked --offline --test stdlib_mock_server` starts one on `127.0.0.1` and runs compiled programs against it. `cargo test --locked --offline --test stdlib_rest` does the same for the service modules. Those tests use a small stand-in for the `reqwest` package, since Cargo cannot download anything offline. Add `-- --ignored` to the mock server test to build with the real packages, which also covers SQLite and AWS. `node tests/stdlib_worker.mjs target/release/blasto` and `node tests/stdlib_rest_worker.mjs target/release/blasto` do the same for a Worker. They need Node 22.13 or newer and the `wasm32-wasip1` target.

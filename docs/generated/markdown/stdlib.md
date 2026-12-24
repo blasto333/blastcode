@@ -675,6 +675,178 @@ Guide: `docs/language/docusign.md`
 | `createEnvelope(json: string): string` | `string` | Create an envelope from JSON. |
 | `updateEnvelope(id: string, json: string): string` | `string` | Update an envelope from JSON. |
 
+## blasto:stripe
+
+Create customers, take card payments and refund a charge with Stripe.
+
+Guide: `docs/language/services.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `createCustomer(fieldsJson: string): string` | `string` | Create a Stripe customer from a JSON object of fields. |
+| `getCustomer(id: string): string` | `string` | Read a Stripe customer by ID. |
+| `createPaymentIntent(fieldsJson: string): string` | `string` | Create a Stripe payment from a JSON object of fields. |
+| `getPaymentIntent(id: string): string` | `string` | Read a Stripe payment by ID. |
+| `createRefund(fieldsJson: string): string` | `string` | Refund a Stripe payment from a JSON object of fields. |
+
+## blasto:slack
+
+Post, update and read messages in Slack.
+
+Guide: `docs/language/services.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `postMessage(channel: string, text: string): string` | `string` | Post a message to a Slack channel. |
+| `updateMessage(channel: string, ts: string, text: string): string` | `string` | Change a Slack message. |
+| `listChannels(): string` | `string` | List Slack channels as JSON. |
+| `getUser(id: string): string` | `string` | Read a Slack user by ID. |
+
+## blasto:twilio
+
+Send a text message and read Twilio replies.
+
+Guide: `docs/language/services.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `sendSms(to: string, from: string, body: string): string` | `string` | Send a text message with Twilio. |
+| `getMessage(sid: string): string` | `string` | Read a Twilio message by SID. |
+| `listMessages(): string` | `string` | List recent Twilio messages as JSON. |
+
+## blasto:sendgrid
+
+Send an email with SendGrid.
+
+Guide: `docs/language/services.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `sendEmail(mailJson: string): string` | `string` | Send an email with SendGrid from a JSON body. |
+
+## blasto:resend
+
+Send an email with Resend and read the saved message.
+
+Guide: `docs/language/services.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `sendEmail(mailJson: string): string` | `string` | Send an email with Resend from a JSON body. |
+| `getEmail(id: string): string` | `string` | Read a Resend email by ID. |
+
+## blasto:discord
+
+Send, edit and delete messages in Discord.
+
+Guide: `docs/language/services.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `sendMessage(channelId: string, content: string): string` | `string` | Post a message to a Discord channel. |
+| `getChannel(channelId: string): string` | `string` | Read a Discord channel by ID. |
+| `editMessage(channelId: string, messageId: string, content: string): string` | `string` | Change a Discord message. |
+| `deleteMessage(channelId: string, messageId: string): string` | `string` | Delete a Discord message. |
+| `getMe(): string` | `string` | Read the Discord bot that owns the token. |
+
+## blasto:openai
+
+Ask OpenAI for a chat reply, embeddings or the model list.
+
+Guide: `docs/language/services.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `chat(bodyJson: string): string` | `string` | Send a chat request to OpenAI as JSON. |
+| `embeddings(bodyJson: string): string` | `string` | Ask OpenAI for embeddings from a JSON body. |
+| `listModels(): string` | `string` | List OpenAI models as JSON. |
+
+## blasto:anthropic
+
+Ask Anthropic for a message reply.
+
+Guide: `docs/language/services.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `messages(bodyJson: string): string` | `string` | Send a message request to Anthropic as JSON. |
+
+## blasto:xai
+
+Ask xAI for a chat reply or the model list.
+
+Guide: `docs/language/services.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `chat(bodyJson: string): string` | `string` | Send a chat request to xAI as JSON. |
+| `listModels(): string` | `string` | List xAI models as JSON. |
+
+## blasto:github
+
+Read a GitHub repository, issues, pull requests and users.
+
+Guide: `docs/language/services.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `getRepo(owner: string, repo: string): string` | `string` | Read a GitHub repository. |
+| `listIssues(owner: string, repo: string): string` | `string` | List issues in a GitHub repository. |
+| `createIssue(owner: string, repo: string, issueJson: string): string` | `string` | Create a GitHub issue from a JSON body. |
+| `getUser(login: string): string` | `string` | Read a GitHub user by login. |
+| `listPulls(owner: string, repo: string): string` | `string` | List pull requests in a GitHub repository. |
+
+## blasto:linear
+
+Query Linear and create or read an issue.
+
+Guide: `docs/language/services.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `query(bodyJson: string): string` | `string` | Send a GraphQL request to Linear as JSON. |
+| `createIssue(issueJson: string): string` | `string` | Create a Linear issue from a JSON body. |
+| `getIssue(id: string): string` | `string` | Read a Linear issue by ID. |
+
+## blasto:notion
+
+Read, search and create Notion pages.
+
+Guide: `docs/language/services.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `getPage(id: string): string` | `string` | Read a Notion page by ID. |
+| `queryDatabase(id: string, bodyJson: string): string` | `string` | Query a Notion database with a JSON body. |
+| `createPage(bodyJson: string): string` | `string` | Create a Notion page from a JSON body. |
+| `search(bodyJson: string): string` | `string` | Search Notion with a JSON body. |
+
+## blasto:hubspot
+
+Read, create and update HubSpot contacts.
+
+Guide: `docs/language/services.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `getContact(id: string): string` | `string` | Read a HubSpot contact by ID. |
+| `createContact(bodyJson: string): string` | `string` | Create a HubSpot contact from a JSON body. |
+| `updateContact(id: string, bodyJson: string): string` | `string` | Update a HubSpot contact from a JSON body. |
+| `listContacts(): string` | `string` | List HubSpot contacts as JSON. |
+
+## blasto:salesforce
+
+Query Salesforce and read, create or update a record.
+
+Guide: `docs/language/services.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `query(soql: string): string` | `string` | Run a Salesforce SOQL query. |
+| `getRecord(sobject: string, id: string): string` | `string` | Read a Salesforce record by type and ID. |
+| `createRecord(sobject: string, bodyJson: string): string` | `string` | Create a Salesforce record from a JSON body. |
+| `updateRecord(sobject: string, id: string, bodyJson: string): string` | `string` | Update a Salesforce record from a JSON body. |
+
 ## blasto:fs
 
 Read and save files on the computer that runs the program.

@@ -262,6 +262,9 @@ pub mod blocking {
         pub fn redirect(self, _: redirect::Policy) -> Self {
             self
         }
+        pub fn user_agent(self, _: &str) -> Self {
+            self
+        }
         pub fn build(self) -> Result<Client, Error> {
             Ok(Client)
         }

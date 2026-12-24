@@ -21,11 +21,14 @@ fn stdlib_cli_errors_and_reference_dumps_are_complete() {
     let stdlib: Value = serde_json::from_str(&doc(&["--stdlib", "--json"])).unwrap();
     assert_eq!(stdlib["schema"], "blasto.stdlib.v1");
     let modules = stdlib["modules"].as_array().unwrap();
-    assert_eq!(modules.len(), 55);
+    assert_eq!(modules.len(), 69);
     assert!(modules.iter().any(|module| module["name"] == "blasto:http"));
     assert!(modules
         .iter()
         .any(|module| module["name"] == "blasto:crypto"));
+    assert!(modules
+        .iter()
+        .any(|module| module["name"] == "blasto:stripe"));
     let http = modules
         .iter()
         .find(|module| module["name"] == "blasto:http")

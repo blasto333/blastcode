@@ -1,0 +1,59 @@
+{
+  "functions": [
+    {
+      "description": "Send an email with Resend from a JSON body.",
+      "example": "sendEmail(\"{\\\"from\\\":\\\"cafe@example.com\\\",\\\"to\\\":[\\\"guest@example.com\\\"],\\\"subject\\\":\\\"Tea\\\",\\\"text\\\":\\\"Ready\\\"}\")",
+      "inputs": [
+        "mailJson: string"
+      ],
+      "name": "sendEmail",
+      "result": "string",
+      "signature": "sendEmail(mailJson: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read a Resend email by ID.",
+      "example": "getEmail(\"email_tea\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getEmail",
+      "result": "string",
+      "signature": "getEmail(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/services.md",
+  "name": "blasto:resend",
+  "options": [
+    {
+      "description": "The variable with the Resend API key.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with another Resend address for a local test server.",
+      "name": "baseUrlEnv"
+    },
+    {
+      "description": "How many more times to try after a failed Resend call.",
+      "name": "maxRetries"
+    }
+  ],
+  "summary": "Send an email with Resend and read the saved message.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

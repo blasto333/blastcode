@@ -6414,6 +6414,1132 @@
     {
       "functions": [
         {
+          "description": "Create a Stripe customer from a JSON object of fields.",
+          "example": "createCustomer(\"{\\\"name\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "fieldsJson: string"
+          ],
+          "name": "createCustomer",
+          "result": "string",
+          "signature": "createCustomer(fieldsJson: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read a Stripe customer by ID.",
+          "example": "getCustomer(\"cus_tea\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getCustomer",
+          "result": "string",
+          "signature": "getCustomer(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Create a Stripe payment from a JSON object of fields.",
+          "example": "createPaymentIntent(\"{\\\"amount\\\":500,\\\"currency\\\":\\\"usd\\\"}\")",
+          "inputs": [
+            "fieldsJson: string"
+          ],
+          "name": "createPaymentIntent",
+          "result": "string",
+          "signature": "createPaymentIntent(fieldsJson: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read a Stripe payment by ID.",
+          "example": "getPaymentIntent(\"pi_tea\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getPaymentIntent",
+          "result": "string",
+          "signature": "getPaymentIntent(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Refund a Stripe payment from a JSON object of fields.",
+          "example": "createRefund(\"{\\\"payment_intent\\\":\\\"pi_tea\\\"}\")",
+          "inputs": [
+            "fieldsJson: string"
+          ],
+          "name": "createRefund",
+          "result": "string",
+          "signature": "createRefund(fieldsJson: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/services.md",
+      "name": "blasto:stripe",
+      "options": [
+        {
+          "description": "The variable with the Stripe secret key.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with another Stripe address for a local test server.",
+          "name": "baseUrlEnv"
+        },
+        {
+          "description": "How many more times to try after a failed Stripe call.",
+          "name": "maxRetries"
+        }
+      ],
+      "summary": "Create customers, take card payments and refund a charge with Stripe.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Post a message to a Slack channel.",
+          "example": "postMessage(\"cafe\", \"Tea is ready\")",
+          "inputs": [
+            "channel: string",
+            "text: string"
+          ],
+          "name": "postMessage",
+          "result": "string",
+          "signature": "postMessage(channel: string, text: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Change a Slack message.",
+          "example": "updateMessage(\"cafe\", \"123.456\", \"Tea is ready\")",
+          "inputs": [
+            "channel: string",
+            "ts: string",
+            "text: string"
+          ],
+          "name": "updateMessage",
+          "result": "string",
+          "signature": "updateMessage(channel: string, ts: string, text: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "List Slack channels as JSON.",
+          "example": "listChannels()",
+          "inputs": [],
+          "name": "listChannels",
+          "result": "string",
+          "signature": "listChannels(): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read a Slack user by ID.",
+          "example": "getUser(\"U123\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getUser",
+          "result": "string",
+          "signature": "getUser(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/services.md",
+      "name": "blasto:slack",
+      "options": [
+        {
+          "description": "The variable with the Slack bot token.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with another Slack address for a local test server.",
+          "name": "baseUrlEnv"
+        },
+        {
+          "description": "How many more times to try after a failed Slack call.",
+          "name": "maxRetries"
+        }
+      ],
+      "summary": "Post, update and read messages in Slack.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Send a text message with Twilio.",
+          "example": "sendSms(\"+15555550100\", \"+15555550101\", \"Tea is ready\")",
+          "inputs": [
+            "to: string",
+            "from: string",
+            "body: string"
+          ],
+          "name": "sendSms",
+          "result": "string",
+          "signature": "sendSms(to: string, from: string, body: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read a Twilio message by SID.",
+          "example": "getMessage(\"SM123\")",
+          "inputs": [
+            "sid: string"
+          ],
+          "name": "getMessage",
+          "result": "string",
+          "signature": "getMessage(sid: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "List recent Twilio messages as JSON.",
+          "example": "listMessages()",
+          "inputs": [],
+          "name": "listMessages",
+          "result": "string",
+          "signature": "listMessages(): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/services.md",
+      "name": "blasto:twilio",
+      "options": [
+        {
+          "description": "The variable with the Twilio auth token.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with another Twilio address for a local test server.",
+          "name": "baseUrlEnv"
+        },
+        {
+          "description": "The variable with the Twilio account SID.",
+          "name": "accountEnv"
+        },
+        {
+          "description": "How many more times to try after a failed Twilio call.",
+          "name": "maxRetries"
+        }
+      ],
+      "summary": "Send a text message and read Twilio replies.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Send an email with SendGrid from a JSON body.",
+          "example": "sendEmail(\"{\\\"personalizations\\\":[]}\")",
+          "inputs": [
+            "mailJson: string"
+          ],
+          "name": "sendEmail",
+          "result": "string",
+          "signature": "sendEmail(mailJson: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/services.md",
+      "name": "blasto:sendgrid",
+      "options": [
+        {
+          "description": "The variable with the SendGrid API key.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with another SendGrid address for a local test server.",
+          "name": "baseUrlEnv"
+        },
+        {
+          "description": "How many more times to try after a failed SendGrid call.",
+          "name": "maxRetries"
+        }
+      ],
+      "summary": "Send an email with SendGrid.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Send an email with Resend from a JSON body.",
+          "example": "sendEmail(\"{\\\"from\\\":\\\"cafe@example.com\\\",\\\"to\\\":[\\\"guest@example.com\\\"],\\\"subject\\\":\\\"Tea\\\",\\\"text\\\":\\\"Ready\\\"}\")",
+          "inputs": [
+            "mailJson: string"
+          ],
+          "name": "sendEmail",
+          "result": "string",
+          "signature": "sendEmail(mailJson: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read a Resend email by ID.",
+          "example": "getEmail(\"email_tea\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getEmail",
+          "result": "string",
+          "signature": "getEmail(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/services.md",
+      "name": "blasto:resend",
+      "options": [
+        {
+          "description": "The variable with the Resend API key.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with another Resend address for a local test server.",
+          "name": "baseUrlEnv"
+        },
+        {
+          "description": "How many more times to try after a failed Resend call.",
+          "name": "maxRetries"
+        }
+      ],
+      "summary": "Send an email with Resend and read the saved message.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Post a message to a Discord channel.",
+          "example": "sendMessage(\"123\", \"Tea is ready\")",
+          "inputs": [
+            "channelId: string",
+            "content: string"
+          ],
+          "name": "sendMessage",
+          "result": "string",
+          "signature": "sendMessage(channelId: string, content: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read a Discord channel by ID.",
+          "example": "getChannel(\"123\")",
+          "inputs": [
+            "channelId: string"
+          ],
+          "name": "getChannel",
+          "result": "string",
+          "signature": "getChannel(channelId: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Change a Discord message.",
+          "example": "editMessage(\"123\", \"456\", \"Tea is ready\")",
+          "inputs": [
+            "channelId: string",
+            "messageId: string",
+            "content: string"
+          ],
+          "name": "editMessage",
+          "result": "string",
+          "signature": "editMessage(channelId: string, messageId: string, content: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Delete a Discord message.",
+          "example": "deleteMessage(\"123\", \"456\")",
+          "inputs": [
+            "channelId: string",
+            "messageId: string"
+          ],
+          "name": "deleteMessage",
+          "result": "string",
+          "signature": "deleteMessage(channelId: string, messageId: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read the Discord bot that owns the token.",
+          "example": "getMe()",
+          "inputs": [],
+          "name": "getMe",
+          "result": "string",
+          "signature": "getMe(): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/services.md",
+      "name": "blasto:discord",
+      "options": [
+        {
+          "description": "The variable with the Discord bot token.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with another Discord address for a local test server.",
+          "name": "baseUrlEnv"
+        },
+        {
+          "description": "How many more times to try after a failed Discord call.",
+          "name": "maxRetries"
+        }
+      ],
+      "summary": "Send, edit and delete messages in Discord.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Send a chat request to OpenAI as JSON.",
+          "example": "chat(\"{\\\"model\\\":\\\"gpt-4.1-mini\\\",\\\"messages\\\":[]}\")",
+          "inputs": [
+            "bodyJson: string"
+          ],
+          "name": "chat",
+          "result": "string",
+          "signature": "chat(bodyJson: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Ask OpenAI for embeddings from a JSON body.",
+          "example": "embeddings(\"{\\\"model\\\":\\\"text-embedding-3-small\\\",\\\"input\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "bodyJson: string"
+          ],
+          "name": "embeddings",
+          "result": "string",
+          "signature": "embeddings(bodyJson: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "List OpenAI models as JSON.",
+          "example": "listModels()",
+          "inputs": [],
+          "name": "listModels",
+          "result": "string",
+          "signature": "listModels(): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/services.md",
+      "name": "blasto:openai",
+      "options": [
+        {
+          "description": "The variable with the OpenAI API key.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with another OpenAI address for a local test server.",
+          "name": "baseUrlEnv"
+        },
+        {
+          "description": "How many more times to try after a failed OpenAI call.",
+          "name": "maxRetries"
+        }
+      ],
+      "summary": "Ask OpenAI for a chat reply, embeddings or the model list.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Send a message request to Anthropic as JSON.",
+          "example": "messages(\"{\\\"model\\\":\\\"claude-3-5-haiku-latest\\\",\\\"max_tokens\\\":32,\\\"messages\\\":[]}\")",
+          "inputs": [
+            "bodyJson: string"
+          ],
+          "name": "messages",
+          "result": "string",
+          "signature": "messages(bodyJson: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/services.md",
+      "name": "blasto:anthropic",
+      "options": [
+        {
+          "description": "The variable with the Anthropic API key.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with another Anthropic address for a local test server.",
+          "name": "baseUrlEnv"
+        },
+        {
+          "description": "How many more times to try after a failed Anthropic call.",
+          "name": "maxRetries"
+        }
+      ],
+      "summary": "Ask Anthropic for a message reply.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Send a chat request to xAI as JSON.",
+          "example": "chat(\"{\\\"model\\\":\\\"grok-2\\\",\\\"messages\\\":[]}\")",
+          "inputs": [
+            "bodyJson: string"
+          ],
+          "name": "chat",
+          "result": "string",
+          "signature": "chat(bodyJson: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "List xAI models as JSON.",
+          "example": "listModels()",
+          "inputs": [],
+          "name": "listModels",
+          "result": "string",
+          "signature": "listModels(): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/services.md",
+      "name": "blasto:xai",
+      "options": [
+        {
+          "description": "The variable with the xAI API key.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with another xAI address for a local test server.",
+          "name": "baseUrlEnv"
+        },
+        {
+          "description": "How many more times to try after a failed xAI call.",
+          "name": "maxRetries"
+        }
+      ],
+      "summary": "Ask xAI for a chat reply or the model list.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read a GitHub repository.",
+          "example": "getRepo(\"cafe\", \"menu\")",
+          "inputs": [
+            "owner: string",
+            "repo: string"
+          ],
+          "name": "getRepo",
+          "result": "string",
+          "signature": "getRepo(owner: string, repo: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "List issues in a GitHub repository.",
+          "example": "listIssues(\"cafe\", \"menu\")",
+          "inputs": [
+            "owner: string",
+            "repo: string"
+          ],
+          "name": "listIssues",
+          "result": "string",
+          "signature": "listIssues(owner: string, repo: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Create a GitHub issue from a JSON body.",
+          "example": "createIssue(\"cafe\", \"menu\", \"{\\\"title\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "owner: string",
+            "repo: string",
+            "issueJson: string"
+          ],
+          "name": "createIssue",
+          "result": "string",
+          "signature": "createIssue(owner: string, repo: string, issueJson: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read a GitHub user by login.",
+          "example": "getUser(\"cafe\")",
+          "inputs": [
+            "login: string"
+          ],
+          "name": "getUser",
+          "result": "string",
+          "signature": "getUser(login: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "List pull requests in a GitHub repository.",
+          "example": "listPulls(\"cafe\", \"menu\")",
+          "inputs": [
+            "owner: string",
+            "repo: string"
+          ],
+          "name": "listPulls",
+          "result": "string",
+          "signature": "listPulls(owner: string, repo: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/services.md",
+      "name": "blasto:github",
+      "options": [
+        {
+          "description": "The variable with the GitHub token.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with another GitHub address for a local test server.",
+          "name": "baseUrlEnv"
+        },
+        {
+          "description": "How many more times to try after a failed GitHub call.",
+          "name": "maxRetries"
+        }
+      ],
+      "summary": "Read a GitHub repository, issues, pull requests and users.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Send a GraphQL request to Linear as JSON.",
+          "example": "query(\"{\\\"query\\\":\\\"{ viewer { id } }\\\"}\")",
+          "inputs": [
+            "bodyJson: string"
+          ],
+          "name": "query",
+          "result": "string",
+          "signature": "query(bodyJson: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Create a Linear issue from a JSON body.",
+          "example": "createIssue(\"{\\\"title\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "issueJson: string"
+          ],
+          "name": "createIssue",
+          "result": "string",
+          "signature": "createIssue(issueJson: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read a Linear issue by ID.",
+          "example": "getIssue(\"issue-id\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getIssue",
+          "result": "string",
+          "signature": "getIssue(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/services.md",
+      "name": "blasto:linear",
+      "options": [
+        {
+          "description": "The variable with the Linear API key.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with another Linear address for a local test server.",
+          "name": "baseUrlEnv"
+        },
+        {
+          "description": "How many more times to try after a failed Linear call.",
+          "name": "maxRetries"
+        }
+      ],
+      "summary": "Query Linear and create or read an issue.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read a Notion page by ID.",
+          "example": "getPage(\"page-id\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getPage",
+          "result": "string",
+          "signature": "getPage(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Query a Notion database with a JSON body.",
+          "example": "queryDatabase(\"db-id\", \"{}\")",
+          "inputs": [
+            "id: string",
+            "bodyJson: string"
+          ],
+          "name": "queryDatabase",
+          "result": "string",
+          "signature": "queryDatabase(id: string, bodyJson: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Create a Notion page from a JSON body.",
+          "example": "createPage(\"{\\\"parent\\\":{}}\")",
+          "inputs": [
+            "bodyJson: string"
+          ],
+          "name": "createPage",
+          "result": "string",
+          "signature": "createPage(bodyJson: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Search Notion with a JSON body.",
+          "example": "search(\"{\\\"query\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "bodyJson: string"
+          ],
+          "name": "search",
+          "result": "string",
+          "signature": "search(bodyJson: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/services.md",
+      "name": "blasto:notion",
+      "options": [
+        {
+          "description": "The variable with the Notion token.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with another Notion address for a local test server.",
+          "name": "baseUrlEnv"
+        },
+        {
+          "description": "How many more times to try after a failed Notion call.",
+          "name": "maxRetries"
+        }
+      ],
+      "summary": "Read, search and create Notion pages.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read a HubSpot contact by ID.",
+          "example": "getContact(\"123\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getContact",
+          "result": "string",
+          "signature": "getContact(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Create a HubSpot contact from a JSON body.",
+          "example": "createContact(\"{\\\"properties\\\":{}}\")",
+          "inputs": [
+            "bodyJson: string"
+          ],
+          "name": "createContact",
+          "result": "string",
+          "signature": "createContact(bodyJson: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Update a HubSpot contact from a JSON body.",
+          "example": "updateContact(\"123\", \"{\\\"properties\\\":{}}\")",
+          "inputs": [
+            "id: string",
+            "bodyJson: string"
+          ],
+          "name": "updateContact",
+          "result": "string",
+          "signature": "updateContact(id: string, bodyJson: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "List HubSpot contacts as JSON.",
+          "example": "listContacts()",
+          "inputs": [],
+          "name": "listContacts",
+          "result": "string",
+          "signature": "listContacts(): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/services.md",
+      "name": "blasto:hubspot",
+      "options": [
+        {
+          "description": "The variable with the HubSpot access token.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with another HubSpot address for a local test server.",
+          "name": "baseUrlEnv"
+        },
+        {
+          "description": "How many more times to try after a failed HubSpot call.",
+          "name": "maxRetries"
+        }
+      ],
+      "summary": "Read, create and update HubSpot contacts.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Run a Salesforce SOQL query.",
+          "example": "query(\"SELECT Id FROM Account\")",
+          "inputs": [
+            "soql: string"
+          ],
+          "name": "query",
+          "result": "string",
+          "signature": "query(soql: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read a Salesforce record by type and ID.",
+          "example": "getRecord(\"Account\", \"001\")",
+          "inputs": [
+            "sobject: string",
+            "id: string"
+          ],
+          "name": "getRecord",
+          "result": "string",
+          "signature": "getRecord(sobject: string, id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Create a Salesforce record from a JSON body.",
+          "example": "createRecord(\"Account\", \"{\\\"Name\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "sobject: string",
+            "bodyJson: string"
+          ],
+          "name": "createRecord",
+          "result": "string",
+          "signature": "createRecord(sobject: string, bodyJson: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Update a Salesforce record from a JSON body.",
+          "example": "updateRecord(\"Account\", \"001\", \"{\\\"Name\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "sobject: string",
+            "id: string",
+            "bodyJson: string"
+          ],
+          "name": "updateRecord",
+          "result": "string",
+          "signature": "updateRecord(sobject: string, id: string, bodyJson: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/services.md",
+      "name": "blasto:salesforce",
+      "options": [
+        {
+          "description": "The variable with the Salesforce access token.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the Salesforce instance address.",
+          "name": "baseUrlEnv"
+        },
+        {
+          "description": "How many more times to try after a failed Salesforce call.",
+          "name": "maxRetries"
+        }
+      ],
+      "summary": "Query Salesforce and read, create or update a record.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
           "description": "Read a UTF-8 file. Fail if it is missing, too large or not text.",
           "example": "readText(\"menu.txt\")",
           "inputs": [

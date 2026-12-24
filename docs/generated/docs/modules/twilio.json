@@ -1,0 +1,79 @@
+{
+  "functions": [
+    {
+      "description": "Send a text message with Twilio.",
+      "example": "sendSms(\"+15555550100\", \"+15555550101\", \"Tea is ready\")",
+      "inputs": [
+        "to: string",
+        "from: string",
+        "body: string"
+      ],
+      "name": "sendSms",
+      "result": "string",
+      "signature": "sendSms(to: string, from: string, body: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read a Twilio message by SID.",
+      "example": "getMessage(\"SM123\")",
+      "inputs": [
+        "sid: string"
+      ],
+      "name": "getMessage",
+      "result": "string",
+      "signature": "getMessage(sid: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "List recent Twilio messages as JSON.",
+      "example": "listMessages()",
+      "inputs": [],
+      "name": "listMessages",
+      "result": "string",
+      "signature": "listMessages(): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/services.md",
+  "name": "blasto:twilio",
+  "options": [
+    {
+      "description": "The variable with the Twilio auth token.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with another Twilio address for a local test server.",
+      "name": "baseUrlEnv"
+    },
+    {
+      "description": "The variable with the Twilio account SID.",
+      "name": "accountEnv"
+    },
+    {
+      "description": "How many more times to try after a failed Twilio call.",
+      "name": "maxRetries"
+    }
+  ],
+  "summary": "Send a text message and read Twilio replies.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}
