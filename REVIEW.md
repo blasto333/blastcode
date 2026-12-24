@@ -7,6 +7,8 @@ The seeded [compiler suite](tests/compiler_fuzz.rs) checks 1,000 distinct mutati
 All 129 tests in the CLI, documentation catalog, compiler fuzz, error message and sandbox suites passed. The syntax suite passed 41 native and WASI programs and 88 expected rejections. Generated docs were current. BlastoSpec coverage passed in warning mode with sibling repositories unavailable.
 
 The [sandbox guide](docs/live-sandbox-testing.md) explains how to verify six read-only calls. All programs passed offline checks. A synthetic non-test Stripe key was rejected. Live responses still need verification with sandbox credentials. Nothing was published.
+
+The Windows debug build overflowed its 1 MiB main-thread stack on 4,096 nested parentheses, so `malformed_and_deep_inputs` failed there. The CLI now runs on a thread with a 16 MiB stack. With a 512 KiB main stack on Linux, the debug CLI reports `expression too complex` for that input. The compiler fuzz, error message, sandbox and CLI unit tests passed.
 ## Editor preview
 
 Based on main at `889bb2b`. Checked the Blasto, Spec and AI handoffs and open PR heads. The [VS Code and Cursor extension](editors/vscode/) starts `blasto lsp` over stdio. It sends full documents. The server checks buffers with the project map frontend and strict spec reader, uses UTF-16 positions and reads all 110 modules from the compiler catalog. It never runs the program. A small scanner handles navigation while code is incomplete and catches simple literal type mismatches. Use `blasto check` for type errors that require Rust. Spec syntax errors point to the JSON error location. Schema errors appear at the start of the document.
