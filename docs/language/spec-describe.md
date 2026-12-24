@@ -8,7 +8,7 @@ BlastoSpec is Blasto's own specification format. Each product's spec files, now 
 
 ## How `blasto spec describe` works
 
-`blasto spec describe` turns a project's BlastoSpec files into a plain-English write-up of what that application is. You point it at a spec folder or at individual spec files. It reads those specs, hands them to an AI model (Claude Code in this run), and saves a written description. It doesn't change the repo.
+`blasto spec describe` turns a project's BlastoSpec files into a plain-English write-up of what that application is. You point it at a spec folder or at individual spec files. It reads those specs, hands them to an AI model (Claude Code in this run), and saves a written description. It doesn't change the repo. To ask one question without a model, use [`blasto spec ask`](spec-ask.md).
 
 Each description opens with what the product is and who uses it. Then it walks through what people can do, how signing in and safety controls work, and where the app runs. It ends with what the specs leave out or leave undecided.
 

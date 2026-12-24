@@ -51,6 +51,18 @@ The first command reads every `.blastospec` file directly inside the `spec` fold
 
 It uses your saved [`blasto connect ai`](connect.md) choice. Without one, it uses Claude Code or Codex, whichever you have installed and signed in, in that order. Add `--ai claude`, `--ai codex` or `--ai saved` to choose. Never pass a key. A hosted AI may cost money or count toward your plan. Check the text against your specs before you share it. Read [the Spec guide](https://github.com/blastoinc/blasto/tree/main/spec#describe-an-app-in-plain-words) for limits and errors. See [how the command works](spec-describe.md) for the file format and a full example description.
 
+## Ask a question about the specs
+
+**Source preview after 0.6.0.** Someone asks how many seats are left. This command reads the spec files on your computer and answers from those files. It never calls a model.
+
+```sh
+blasto spec ask spec/room.blastospec How many seats are left before anyone signs up?
+blasto spec ask spec --question "How many seats are left?" --json
+blasto spec ask spec --language es ¿Cuántas plazas quedan?
+```
+
+The first command reads one file. The second reads the `spec` folder and prints JSON. The third writes in Spanish. From a source checkout, use `target/release/blasto` after `cargo build --release --locked`. A how-many question counts the matching items it found. If the specs do not mention the topic, the command says so. Check the answer against the files before you share it.
+
 ## Try the guest list
 
 From the [repository](https://github.com/blastoinc/blasto) root, build the compiler and try the guest list. The `--` separates compiler options from your program's arguments.

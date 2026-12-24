@@ -298,6 +298,10 @@ The browser and Worker tests require the native checker for all eight [draft web
 - [CLI tests](tests/spec_describe.rs) use fake programs on Linux and macOS. [Adapter tests](tests/model.mjs) use fake replies. They check what is sent, including which file wins when a spec has both endings and the request for formal Spanish. They cannot judge how well a real model writes. No real model was called.
 - Remaining work: try real models, check the Windows launchers and add the command to the separate website.
 
+## Ask a question from the specs
+
+[`blasto spec ask`](spec/README.md#ask-a-question-about-the-specs) is a source preview. It reads the same `.blastospec` and `.json` files as describe, then answers from matching items without a model, network or key. `--json` prints the matches and any count. `--language es` writes Spanish with formal usted. The switchable `spec_ask_check` in [BlastoSpec enforcement](docs/blastospec-enforcement.md) reports a spec that does not describe this command.
+
 ## Check that two apps agree
 
 The [service contract preview](spec/README.md#service--cross-repo-contract-specs-version-5) compares what one app provides with what another needs. It also lists changes that could break existing callers. The Node checker has no dependencies and is separate from the native `blasto spec check`. It reads files only. Native support, sign-in changes and removed request fields remain future work. On Linux, all 16 contract tests passed on Node 20.19.2, 22.24.0 and 24.24.0.
