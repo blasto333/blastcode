@@ -1,0 +1,50 @@
+// SendGrid request checks. Shared REST helpers live in rest.rs.template.
+#[derive(Default)]
+struct BlastoSendgridOptions {
+    token_env: Option<&'static str>,
+    base_url_env: Option<&'static str>,
+    max_retries: Option<u32>,
+}
+
+fn blasto_sendgrid_options(
+    options: &BlastoSendgridOptions,
+) -> Result<(&'static str, &'static str, &'static str, u32), String> {
+    let token = options.token_env.unwrap_or("SENDGRID_API_KEY");
+    let base = options.base_url_env.unwrap_or("SENDGRID_API_BASE");
+    let user = "";
+    let retries = blasto_rest_retries(options.max_retries)?;
+    Ok((token, base, user, retries))
+}
+
+fn blasto_sendgrid_call(
+    action: &'static str,
+    method: &'static str,
+    path: String,
+    body: String,
+    content_type: &'static str,
+    options: BlastoSendgridOptions,
+) -> Result<String, String> {
+    let (token_env, base_env, user_env, retries) = blasto_sendgrid_options(&options)?;
+    blasto_sendgrid_transport(BlastoRestRequest {
+        module: "sendgrid",
+        action,
+        method,
+        path,
+        body,
+        content_type,
+        default_base: "https://api.sendgrid.com",
+        base_env,
+        token_env,
+        auth: "bearer",
+        auth_header: "Authorization",
+        extra: vec![],
+        user_env,
+        retries,
+    })
+}
+
+fn blasto_sendgrid_send_email(mail_json: String, options: BlastoSendgridOptions) -> Result<String, String> {
+    let body = blasto_rest_json(&mail_json)?;
+    let path = "/v3/mail/send".to_owned();
+    blasto_sendgrid_call("sendEmail", "POST", path, body, "application/json", options)
+}

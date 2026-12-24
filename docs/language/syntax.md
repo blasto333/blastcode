@@ -2030,7 +2030,8 @@ file    = { import } (entry | library)
 import  = "import" "{" name { "," name } [ "," ] "}" "from" (local_path | library_path | rust_path) ";"
         | "import" "*" "as" name "from" rust_path ";"
 local_path = ? double-quoted relative path starting with ./ and ending in .blasto ?
-library_path = ? "blasto:http", "blasto:sql", "blasto:mongodb", "blasto:redis", "blasto:memcached", "blasto:aws", "blasto:gcp", "blasto:azure", "blasto:digitalocean", "blasto:cloudflare", "blasto:bunny", "blasto:dropbox", "blasto:gdrive", "blasto:fs", "blasto:path", "blasto:env", "blasto:time", "blasto:json", "blasto:regex", "blasto:url", "blasto:compress", "blasto:process", "blasto:sync", "blasto:crypto", "blasto:csv", "blasto:yaml" or "blasto:toml" in double quotes ?
+library_path = ? "blasto:http", "blasto:sql", "blasto:mongodb", "blasto:redis", "blasto:memcached", "blasto:aws", "blasto:gcp", "blasto:azure", "blasto:digitalocean", "blasto:cloudflare", "blasto:bunny", "blasto:dropbox", "blasto:gdrive", "blasto:stripe", "blasto:slack", "blasto:twilio", "blasto:sendgrid", "blasto:resend", "blasto:discord", "blasto:openai", "blasto:anthropic", "blasto:xai", "blasto:github", "blasto:linear", "blasto:notion", "blasto:hubspot", "blasto:salesforce", "blasto:fs", "blasto:path", "blasto:env", "blasto:time", "blasto:json", "blasto:regex", "blasto:url", "blasto:compress", "blasto:process", "blasto:sync", "blasto:crypto", "blasto:csv", "blasto:yaml", "blasto:toml" ?
+
 rust_path = ? double-quoted rust:crate, rust:crate@version, either one with ?features=a,b or rust:dylib:library ?
 rust_code = ? safe Rust with balanced braces, not counting braces in Rust strings, characters and comments ?
 rust_block = "rust" "{" rust_code "}"

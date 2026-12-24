@@ -1,0 +1,75 @@
+{
+  "functions": [
+    {
+      "description": "Send a GraphQL request to Linear as JSON.",
+      "example": "query(\"{\\\"query\\\":\\\"{ viewer { id } }\\\"}\")",
+      "inputs": [
+        "bodyJson: string"
+      ],
+      "name": "query",
+      "result": "string",
+      "signature": "query(bodyJson: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Create a Linear issue from a JSON body.",
+      "example": "createIssue(\"{\\\"title\\\":\\\"Tea\\\"}\")",
+      "inputs": [
+        "issueJson: string"
+      ],
+      "name": "createIssue",
+      "result": "string",
+      "signature": "createIssue(issueJson: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read a Linear issue by ID.",
+      "example": "getIssue(\"issue-id\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getIssue",
+      "result": "string",
+      "signature": "getIssue(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/services.md",
+  "name": "blasto:linear",
+  "options": [
+    {
+      "description": "The variable with the Linear API key.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with another Linear address for a local test server.",
+      "name": "baseUrlEnv"
+    },
+    {
+      "description": "How many more times to try after a failed Linear call.",
+      "name": "maxRetries"
+    }
+  ],
+  "summary": "Query Linear and create or read an issue.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

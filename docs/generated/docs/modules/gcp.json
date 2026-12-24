@@ -1,0 +1,104 @@
+{
+  "functions": [
+    {
+      "description": "Read a text object from Cloud Storage. Fail if there is none.",
+      "example": "storageGet(\"cafe\", \"menu.txt\")",
+      "inputs": [
+        "bucket: string",
+        "object: string"
+      ],
+      "name": "storageGet",
+      "result": "string",
+      "signature": "storageGet(bucket: string, object: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "description": "Save text in Cloud Storage. Replace an older object with the same name.",
+      "example": "storagePut(\"cafe\", \"menu.txt\", \"Tea\")",
+      "inputs": [
+        "bucket: string",
+        "object: string",
+        "body: string"
+      ],
+      "name": "storagePut",
+      "result": "string",
+      "signature": "storagePut(bucket: string, object: string, body: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "description": "Delete a Cloud Storage object. Fail if there is none.",
+      "example": "storageDelete(\"cafe\", \"menu.txt\")",
+      "inputs": [
+        "bucket: string",
+        "object: string"
+      ],
+      "name": "storageDelete",
+      "result": "string",
+      "signature": "storageDelete(bucket: string, object: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "description": "Publish a message and return its ID.",
+      "example": "pubsubPublish(\"orders\", \"Tea\")",
+      "inputs": [
+        "topic: string",
+        "message: string"
+      ],
+      "name": "pubsubPublish",
+      "result": "string",
+      "signature": "pubsubPublish(topic: string, message: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "description": "Read the latest value of a Google Cloud secret.",
+      "example": "getSecret(\"menu-token\")",
+      "inputs": [
+        "name: string"
+      ],
+      "name": "getSecret",
+      "result": "string",
+      "signature": "getSecret(name: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    }
+  ],
+  "guide": "docs/language/gcp.md",
+  "name": "blasto:gcp",
+  "options": [
+    {
+      "description": "The variable with the Google Cloud project ID.",
+      "name": "projectEnv"
+    }
+  ],
+  "summary": "Save files, send messages and read secrets on Google Cloud.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": false
+  }
+}

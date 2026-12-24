@@ -364,10 +364,16 @@ impl<'a> Parser<'a> {
         if self.std_modules.iter().any(|module| module.portable()) {
             output.runtime(stdlib::VALUES);
         }
+        if stdlib::uses_rest(&self.std_modules) {
+            output.runtime(stdlib::REST_RUNTIME);
+        }
         for module in &self.std_modules {
             output.runtime(module.runtime);
         }
         let transport = (output.rust.len(), output.lines.len());
+        if stdlib::uses_rest(&self.std_modules) {
+            output.runtime(stdlib::REST_OFFLINE);
+        }
         for module in &self.std_modules {
             output.runtime(module.offline);
         }

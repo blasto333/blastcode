@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>blasto:github</title>
+  <style>
+    body { font-family: sans-serif; line-height: 1.5; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; color: #1b1b1b; }
+    code, pre { font-family: ui-monospace, monospace; }
+    pre { background: #f4f4f4; padding: 0.75rem; overflow: auto; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #ccc; padding: 0.35rem 0.5rem; text-align: left; vertical-align: top; }
+    nav a { margin-right: 0.75rem; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html">Docs</a>
+    <a href="stdlib.html">Library</a>
+    <a href="builtins.html">Builtins</a>
+    <a href="cli.html">CLI</a>
+    <a href="errors.html">Errors</a>
+    <a href="examples.html">Examples</a>
+    <a href="../llms.txt">llms.txt</a>
+  </nav>
+  <h1>blasto:github</h1><p>Read a GitHub repository, issues, pull requests and users.</p><table><thead><tr><th>Function</th><th>What it does</th></tr></thead><tbody><tr><td><code>getRepo(owner: string, repo: string): string</code></td><td>Read a GitHub repository.</td></tr><tr><td><code>listIssues(owner: string, repo: string): string</code></td><td>List issues in a GitHub repository.</td></tr><tr><td><code>createIssue(owner: string, repo: string, issueJson: string): string</code></td><td>Create a GitHub issue from a JSON body.</td></tr><tr><td><code>getUser(login: string): string</code></td><td>Read a GitHub user by login.</td></tr><tr><td><code>listPulls(owner: string, repo: string): string</code></td><td>List pull requests in a GitHub repository.</td></tr></tbody></table>
+</body>
+</html>

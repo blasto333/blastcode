@@ -1,0 +1,91 @@
+{
+  "functions": [
+    {
+      "description": "Return the current UTC time as ISO text.",
+      "example": "nowIso()",
+      "inputs": [],
+      "name": "nowIso",
+      "result": "string",
+      "signature": "nowIso(): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Return the current time in milliseconds since 1970, as text.",
+      "example": "nowUnixMs()",
+      "inputs": [],
+      "name": "nowUnixMs",
+      "result": "string",
+      "signature": "nowUnixMs(): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Write a Unix millisecond time with a UTC pattern.",
+      "example": "formatUtc(\"1798018200000\", \"%Y-%m-%d\")",
+      "inputs": [
+        "unixMs: string",
+        "pattern: string"
+      ],
+      "name": "formatUtc",
+      "result": "string",
+      "signature": "formatUtc(unixMs: string, pattern: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Turn an ISO date or time into milliseconds, as text.",
+      "example": "parseIso(\"2026-12-25\")",
+      "inputs": [
+        "isoText: string"
+      ],
+      "name": "parseIso",
+      "result": "string",
+      "signature": "parseIso(isoText: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Pause, then return OK. ms is a u32.",
+      "example": "sleepMs(500)",
+      "inputs": [
+        "ms: string"
+      ],
+      "name": "sleepMs",
+      "result": "string",
+      "signature": "sleepMs(ms: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/core-modules.md",
+  "name": "blasto:time",
+  "options": [],
+  "summary": "Read the clock, write dates and pause for a short time.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

@@ -432,7 +432,7 @@
     },
     {
       "id": "stdlib.modules",
-      "rule": "After 0.6.0, main adds a standard library that is not in a published release yet. Import from \"blasto:http\", \"blasto:sql\", \"blasto:mongodb\", \"blasto:redis\", \"blasto:memcached\", \"blasto:aws\", \"blasto:gcp\", \"blasto:fs\", \"blasto:path\", \"blasto:env\", \"blasto:time\", \"blasto:json\", \"blasto:regex\", \"blasto:url\", \"blasto:compress\", \"blasto:process\", \"blasto:sync\", \"blasto:crypto\", \"blasto:azure\", \"blasto:digitalocean\", \"blasto:cloudflare\", \"blasto:bunny\", \"blasto:dropbox\", \"blasto:gdrive\", \"blasto:csv\", \"blasto:yaml\" or \"blasto:toml\". Each file imports the names it uses. An unknown module name stops the check and lists the choices. Two modules can share a function name such as get, so import those in separate files.",
+      "rule": "After 0.6.0, main adds a standard library that is not in a published release yet. Import from \"blasto:http\", \"blasto:sql\", \"blasto:mongodb\", \"blasto:redis\", \"blasto:memcached\", \"blasto:aws\", \"blasto:gcp\", \"blasto:azure\", \"blasto:digitalocean\", \"blasto:cloudflare\", \"blasto:bunny\", \"blasto:dropbox\", \"blasto:gdrive\", \"blasto:stripe\", \"blasto:slack\", \"blasto:twilio\", \"blasto:sendgrid\", \"blasto:resend\", \"blasto:discord\", \"blasto:openai\", \"blasto:anthropic\", \"blasto:xai\", \"blasto:github\", \"blasto:linear\", \"blasto:notion\", \"blasto:hubspot\", \"blasto:salesforce\", \"blasto:fs\", \"blasto:path\", \"blasto:env\", \"blasto:time\", \"blasto:json\", \"blasto:regex\", \"blasto:url\", \"blasto:compress\", \"blasto:process\", \"blasto:sync\", \"blasto:crypto\", \"blasto:csv\", \"blasto:yaml\" or \"blasto:toml\". Each file imports the names it uses. An unknown module name stops the check and lists the choices. Two modules can share a function name such as get, so import those in separate files.",
       "severity": "must"
     },
     {
@@ -478,6 +478,7 @@
     {
       "id": "stdlib.targets",
       "rule": "Standard library modules run in run, build, serve and build --emit=server. On Workers, http, sql (D1), redis (Workers KV, without incr) and crypto (Web Crypto, without password hashing) run, while mongodb and memcached stop with a target error. check and doc never connect. In test every module call fails offline, with the network is off in tests or, for crypto, crypto calls are off in tests. --emit=browser, --emit=cgi, --emit=asm and --target do not support the modules. csv, yaml and toml only work with text, so they are the exception and run in tests and in every build.",
+      "rule": "Standard library modules run in run, build, serve and build --emit=server. On Workers, http, sql (D1), redis (Workers KV, without incr), crypto (Web Crypto, without password hashing), cloudflare, bunny, dropbox, gdrive and the service modules stripe, slack, twilio, sendgrid, resend, discord, openai, anthropic, xai, github, linear, notion, hubspot and salesforce run, while mongodb and memcached stop with a target error. check and doc never connect. In test every module call fails offline, with the network is off in tests or, for crypto, crypto calls are off in tests. --emit=browser, --emit=cgi, --emit=asm and --target do not support the modules.",
       "severity": "must"
     },
     {
@@ -523,6 +524,11 @@
     {
       "id": "stdlib.storage",
       "rule": "blasto:bunny has getFile, putFile, deleteFile, listFiles and purgeCache. blasto:dropbox has download, upload, deleteFile and listFolder. blasto:gdrive has download, upload, deleteFile and listFiles. Keys and tokens come from environment variables, such as BUNNY_STORAGE_KEY, DROPBOX_ACCESS_TOKEN and GOOGLE_DRIVE_ACCESS_TOKEN, and a native Drive program can also use the Google sign-in already on the computer. All three work in native programs, native servers and Workers. Deleting a folder on Bunny or Dropbox deletes everything in it, and deleteFile on Drive is permanent and skips the trash.",
+      "severity": "must"
+    },
+    {
+      "id": "stdlib.services",
+      "rule": "The service modules call REST APIs through one shared HTTP transport. blasto:stripe has createCustomer, getCustomer, createPaymentIntent, getPaymentIntent and createRefund. blasto:slack has postMessage, updateMessage, listChannels and getUser. blasto:twilio has sendSms, getMessage and listMessages. blasto:sendgrid has sendEmail. blasto:resend has sendEmail and getEmail. blasto:discord has sendMessage, getChannel, editMessage, deleteMessage and getMe. blasto:openai has chat, embeddings and listModels. blasto:anthropic has messages. blasto:xai has chat and listModels. blasto:github has getRepo, listIssues, createIssue, getUser and listPulls. blasto:linear has query, createIssue and getIssue. blasto:notion has getPage, queryDatabase, createPage and search. blasto:hubspot has getContact, createContact, updateContact and listContacts. blasto:salesforce has query, getRecord, createRecord and updateRecord. Keys come from environment variables named by tokenEnv, with defaults such as STRIPE_SECRET_KEY, SLACK_BOT_TOKEN, TWILIO_AUTH_TOKEN, OPENAI_API_KEY and GITHUB_TOKEN. Twilio also reads TWILIO_ACCOUNT_SID. Salesforce also reads SALESFORCE_INSTANCE_URL and has no default address. baseUrlEnv names a variable with another https address, or http on this computer. maxRetries is from 0 to 10 and defaults to 2. All of these modules work in native programs, native servers and Workers.",
       "severity": "must"
     },
     {
@@ -702,7 +708,7 @@
     },
     {
       "id": "cli.spec-info",
-      "rule": "blasto spec check validates spec files offline and blasto spec describe asks an AI to put them in plain words. blasto --licenses, --version and --help print license, version and command information.",
+      "rule": "blasto spec check validates spec files offline, blasto spec describe asks an AI to put them in plain words, and blasto spec ask answers a question from the specs offline. blasto --licenses, --version and --help print license, version and command information.",
       "severity": "must"
     },
     {
@@ -781,6 +787,11 @@
       "severity": "should"
     },
     {
+      "id": "spec.ask",
+      "rule": "blasto spec ask answers a question about an app from its .blastospec or .json files. It reads a named file or every spec directly inside a folder, the same way spec describe finds files. The question is the remaining words or --question. --json prints the answer, matching items and any count. --language sets English or Spanish, and Spanish uses formal usted. It works offline, never calls a model and cites the spec files and items it used. A how-many question counts distinct matching items, including sign-up methods such as password and SSO. Exit 0 means an answer was written, even when nothing matched. Exit 1 means the question could not be read.",
+      "severity": "must"
+    },
+    {
       "id": "docs.preview-labels",
       "rule": "The language docs still name 0.5.0 and label some features as source previews. Released 0.6.0 includes them: import and export, some, every, find, findLast, at, list slice, toString, parallelMap, helpers as callbacks, JSON.parse of one object, minimum route limits, --expect-get, --threads, d1, spec check and spec describe.",
       "severity": "should"
@@ -814,7 +825,7 @@
       "Route replies are JSON with headers that turn off caching and content sniffing and block scripts and framing. Blasto has no login, cookies, sessions or access rules. The host app must provide them.",
       "Trust: tests, run, explore and repair checks execute real code. Use trusted source and tools. Limits on loops, lists and text prevent common accidents and do not make an untrusted program safe. Total memory is not limited.",
       "Isolation: --isolate checks a program or saved reply in a local Docker container without network access or the project folder. It needs the Linux x64 SDK. If Docker cannot enforce the limits, it stops and never falls back to the host.",
-      "AI is optional. Compiling, running, testing and spec check never call a model. fix, generate, propose and suggest-tests call one only when a person passes a model option such as --model, --remote or --configured. spec describe always calls one, so running it is the choice.",
+      "AI is optional. Compiling, running, testing, spec check and spec ask never call a model. fix, generate, propose and suggest-tests call one only when a person passes a model option such as --model, --remote or --configured. spec describe always calls one, so running it is the choice.",
       "Hosted AI receives the selected code, examples or spec files and may cost money. Hidden tests stay on the computer. Keep secrets and customer data out of source, tests and specs.",
       "People stay in control of repairs. A pull request from fix is a draft, and Blasto never merges or deploys it. Payments, sign-in and permissions always need human approval.",
       "Phone apps and embedded devices are project goals, not supported targets."

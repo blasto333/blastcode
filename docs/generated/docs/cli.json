@@ -1,0 +1,94 @@
+{
+  "ok": true,
+  "schema": "blasto.cli.v1",
+  "commands": [
+    {
+      "command": "blasto <file.blasto> [--release] [-- args...]",
+      "summary": "Compile and run an entry file."
+    },
+    {
+      "command": "blasto run [file] [--release] [--save-as new-file] [-- args...]",
+      "summary": "Compile and run a program."
+    },
+    {
+      "command": "blasto check [file] [--json]",
+      "summary": "Parse and type-check without running."
+    },
+    {
+      "command": "blasto test [file] [--coverage] [--json] [--release] [--target wasm32-wasip1] [--doc]",
+      "summary": "Run tests. --doc runs examples in comments."
+    },
+    {
+      "command": "blasto doc [file] [--json]",
+      "summary": "Show interfaces, signatures and /// comments."
+    },
+    {
+      "command": "blasto doc --builtins [--json]",
+      "summary": "List library functions and examples offline."
+    },
+    {
+      "command": "blasto doc --stdlib [--json]",
+      "summary": "List blasto:* modules, signatures and targets."
+    },
+    {
+      "command": "blasto doc --cli [--json]",
+      "summary": "List compiler commands and flags."
+    },
+    {
+      "command": "blasto doc --errors [--json]",
+      "summary": "List JSON error codes."
+    },
+    {
+      "command": "blasto doc --reference [--json]",
+      "summary": "Print builtins, stdlib, CLI and errors together."
+    },
+    {
+      "command": "blasto doc --agent [--json]",
+      "summary": "Print the short Blasto guide for coding agents."
+    },
+    {
+      "command": "blasto doc [file] --affected name [--json]",
+      "summary": "Find callers, routes and tests that may use a function."
+    },
+    {
+      "command": "blasto doc [file] --openapi",
+      "summary": "Describe @GET routes in OpenAPI 3.1 JSON."
+    },
+    {
+      "command": "blasto build [file] [--release] [-o path] [--emit=bin|asm|rust|server|cgi|worker]",
+      "summary": "Build a native program, listing, server, CGI or Worker."
+    },
+    {
+      "command": "blasto build [file] --emit=browser --function name",
+      "summary": "Call one pure helper from JavaScript."
+    },
+    {
+      "command": "blasto serve [file] [--port 3000]",
+      "summary": "Serve @GET routes on 127.0.0.1."
+    },
+    {
+      "command": "blasto map [directory] [--find name] [--json]",
+      "summary": "Look up functions and interfaces offline."
+    },
+    {
+      "command": "blasto spec check <spec> [--json]",
+      "summary": "Validate rules offline."
+    },
+    {
+      "command": "blasto new <directory>",
+      "summary": "Create a project with src/main.blasto."
+    },
+    {
+      "command": "blasto doctor",
+      "summary": "Check the native compiler and linker."
+    },
+    {
+      "command": "blasto --help",
+      "summary": "Show compiler commands."
+    },
+    {
+      "command": "blasto --version",
+      "summary": "Show the compiler version."
+    }
+  ]
+}

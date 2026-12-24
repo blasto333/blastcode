@@ -1,0 +1,763 @@
+# Blasto reference (blasto 0.6.0)
+
+This file is generated. Rebuild it with `python3 scripts/generate-docs.py`.
+
+## Built-in functions
+
+- `Bytes.from` → `bytes`: Make bytes from a list of u8 numbers. Example: `Bytes.from([72, 105]).length`
+- `Bytes.fromBase64` → `bytes`: Read standard base64. Handle invalid text with ?? or an if binding. Example: `Bytes.fromBase64("SGk=").length`
+- `Bytes.fromBase64Url` → `bytes`: Read base64url without padding. Handle invalid text with ?? or an if binding. Example: `Bytes.fromBase64Url("SGk").length`
+- `Bytes.fromHex` → `bytes`: Read hex text. Handle invalid text with ?? or an if binding. Example: `Bytes.fromHex("4869").length`
+- `Bytes.fromString` → `bytes`: Get the UTF-8 bytes of text. Example: `Bytes.fromString("Café").length`
+- `Bytes.toBase64` → `string`: Write bytes as standard base64 with padding. Example: `Bytes.toBase64(Bytes.fromString("Hi"))`
+- `Bytes.toBase64Url` → `string`: Write bytes as base64url without padding, safe in links. Example: `Bytes.toBase64Url(Bytes.fromString("Hi"))`
+- `Bytes.toHex` → `string`: Write bytes as lowercase hex. Example: `Bytes.toHex(Bytes.fromString("Hi"))`
+- `Bytes.toString` → `string`: Read bytes as UTF-8 text. Handle bytes that are not text with ?? or an if binding. Example: `Bytes.toString(Bytes.fromString("Tea")) ?? "Not text"`
+- `JSON.parse` → `interface | T[]`: Read one object with a declared interface or a typed array of up to 1,024 items. In a guarded read, else (const tooBig) gives true for a size limit and false for invalid data. Example: `const prices: u32[] = JSON.parse("[4,3,2]");`
+- `JSON.stringify` → `string`: Encode an integer, boolean, string, record or list as JSON. Example: `JSON.stringify([4, 3, 2])`
+- `Map.delete` → `boolean`: Remove one entry. The result says whether it was there. Example: `const counts = new Map<string, u32>(); counts.delete("Tea");`
+- `Map.get` → `V`: Read the value for a key. Handle a missing key with ?? or an if binding with else. Example: `new Map<string, u32>().get("Tea") ?? 0`
+- `Map.has` → `boolean`: Check for a key. Example: `new Map<string, u32>().has("Tea")`
+- `Map.keys` → `K[]`: Copy the keys into an array in sorted order. Example: `new Map<string, u32>().keys().join(", ")`
+- `Map.set` → `void`: Add an entry or replace the value of a key. Example: `const counts = new Map<string, u32>(); counts.set("Tea", 2);`
+- `Map.size` → `u32`: Count the entries. `.length` gives the same number. Example: `new Map<string, u32>().size`
+- `Map.values` → `V[]`: Copy the values into an array, sorted by key. Example: `JSON.stringify(new Map<string, u32>().values())`
+- `Math.abs` → `i64`: Return the absolute value. The smallest i64 causes overflow. Example: `Math.abs(-3)`
+- `Math.ceil` → `float`: Round a float up to a whole number. Example: `Math.ceil(2.25)`
+- `Math.clamp` → `i64`: Keep a number between two limits. The lower limit must come first. Example: `Math.clamp(12, 0, 10)`
+- `Math.floor` → `float`: Round a float down to a whole number. Example: `Math.floor(2.75)`
+- `Math.max` → `i64`: Return the larger number. Example: `Math.max(4, 7)`
+- `Math.min` → `i64`: Return the smaller number. Example: `Math.min(4, 7)`
+- `Math.round` → `float`: Round a float to the nearest whole number. Halves move away from zero. Example: `Math.round(2.5)`
+- `Math.sqrt` → `float`: Return the square root of a float. A negative number stops the program. Example: `Math.sqrt(6.25)`
+- `Math.trunc` → `float`: Drop the fraction of a float. Example: `Math.trunc(-2.75)`
+- `Set.add` → `void`: Add a value. A value already there changes nothing. Example: `const seen = new Set<string>(); seen.add("Tea");`
+- `Set.delete` → `boolean`: Remove a value. The result says whether it was there. Example: `const seen = new Set(["Tea", "Milk"]); seen.delete("Tea");`
+- `Set.has` → `boolean`: Check for a value. Example: `new Set(["Tea", "Milk"]).has("Tea")`
+- `Set.size` → `u32`: Count the values. `.length` gives the same number. Example: `new Set(["Tea", "Milk"]).size`
+- `Set.values` → `T[]`: Copy the values into an array in sorted order. Example: `new Set(["Tea", "Milk"]).values().join(", ")`
+- `array.all` → `boolean`: The same check as every. Example: `[1, 2, 3].all(n => n > 0)`
+- `array.any` → `boolean`: The same check as some. Example: `[1, 2, 3].any(n => n > 2)`
+- `array.at` → `T`: Read one item. Count from zero or use -1 for the last item. Handle a missing position with ?? or an if binding with else. Example: `["Milk", "Tea"].at(-1) ?? "Empty"`
+- `array.chunk` → `T[][]`: Split a list into lists of this many items. The last one can be shorter. Example: `JSON.stringify([1, 2, 3].chunk(2))`
+- `array.contains` → `boolean`: The same check as includes. Example: `[1, 2, 3].contains(2)`
+- `array.every` → `boolean`: Use an arrow or a named helper taking one item. Stop at the first item that fails the check. An empty array gives true. Example: `[1, 2, 3].every(n => n > 1)`
+- `array.filter` → `T[]`: Use an arrow or a named helper taking one item. Keep only the items that pass the callback. Example: `JSON.stringify([1, 2, 3].filter(n => n > 1))`
+- `array.find` → `T`: Use an arrow or a named helper taking one item. Get the first match. Handle a missing match with ?? or if (const item = items.find(...)). Example: `[1, 2, 3].find(n => n > 1) ?? 0`
+- `array.findLast` → `T`: Use an arrow or a named helper taking one item. Search from the end and stop at the first match. Handle a miss with ?? or an if binding with else. Example: `[4, 0, 6].findLast(price => price <= 5) ?? 5`
+- `array.flatMap` → `U[]`: Use an arrow that gives an array for each item. Join the results into one array. Example: `["a b", "c"].flatMap(line => line.split(" ")).join(",")`
+- `array.includes` → `boolean`: Check for an item of the same type in an array. Example: `[1, 2, 3].includes(2)`
+- `array.indexOf` → `u32`: Find the position of the first equal item. Handle a missing item with ?? or an if binding with else. Example: `["Milk", "Tea"].indexOf("Tea") ?? 0`
+- `array.join` → `string`: Join strings with a separator. Omit the separator for a comma. Example: `["Tea", " time"].join("")`
+- `array.length` → `u32`: Count the items in an array. Example: `[4, 3, 2].length`
+- `array.map` → `U[]`: Use an arrow or a named helper taking one item. Build an array by applying the callback to each item. Example: `JSON.stringify([1, 2, 3].map(n => n * 2))`
+- `array.parallelMap` → `U[]`: Native host CLI only. Map independent items with 2 to 8 workers in input order. Use .map() for portable code. Example: `JSON.stringify([1, 2, 3].parallelMap(n => n * 2, 2))`
+- `array.reduce` → `U`: Use an arrow or a named helper taking the total and item. Combine items from left to right, starting with an explicit initial value. Example: `[1, 2, 3].reduce((total, n) => total + n, 0)`
+- `array.reverse` → `T[]`: Copy the items in the opposite order. The original list stays the same. Example: `JSON.stringify([1, 2, 3].reverse())`
+- `array.slice` → `T[]`: Copy items from start up to, but excluding, end. Positions past the list stop at its length. Example: `["Milk", "Bread", "Tea"].slice(0, 2).join(", ")`
+- `array.some` → `boolean`: Use an arrow or a named helper taking one item. Stop at the first match. An empty array gives false. Example: `[1, 2, 3].some(n => n > 1)`
+- `array.sort` → `T[]`: Copy numbers, strings or booleans from smallest to largest. The original list stays the same. Example: `JSON.stringify([10, 9, 1].sort())`
+- `array.sortBy` → `T[]`: Copy the items in the order of the value the callback gives. Equal ones keep their order. Example: `JSON.stringify([1, 2, 3].sortBy(n => 3 - n))`
+- `array.unique` → `T[]`: Copy each different item once, in the order it first appears. Example: `JSON.stringify([1, 2, 1].unique())`
+- `array.zip` → `V[]`: Combine items at the same position. Without the callback, two arrays of one type give pairs as T[][]. Stop at the end of the shorter array. Example: `["Tea", "Milk"].zip([4, 3], (name, price) => `${name} $${price}`).join(", ")`
+- `bytes.length` → `u32`: Count the bytes. Example: `Bytes.fromString("Tea").length`
+- `bytes.slice` → `bytes`: Copy bytes from start up to, but excluding, end. Example: `Bytes.toHex(Bytes.fromString("Tea").slice(0, 2))`
+- `float` → `float`: Convert to a float without rounding. Text needs a plain decimal number. Handle a failure with ?? or an if binding. Example: `float("2.5") ?? 0.0`
+- `html.escape` → `string`: Escape special characters for HTML text. Example: `html.escape("Tea & milk")`
+- `html.template` → `string`: Build HTML from a string literal. Insert plain text with {{ name }}. Example: `html.template("<p>Tea</p>")`
+- `scalar.toString` → `string`: Write an integer in decimal, a boolean as true or false, or keep a string unchanged. Example: `(42).toString()`
+- `string.bytes` → `i64`: Count UTF-8 bytes. Example: `"Café".bytes()`
+- `string.charAt` → `string`: Read one Unicode scalar at a zero-based index. Choose a fallback with ?? or stop on a missing position. Example: `"Café".charAt(3) ?? "?"`
+- `string.chars` → `i64`: Count Unicode scalar values. Example: `"Café".chars()`
+- `string.contains` → `boolean`: The same check as includes. Example: `"Iced tea".contains("tea")`
+- `string.endsWith` → `boolean`: Check the end of the text. Example: `"Iced tea".endsWith("tea")`
+- `string.includes` → `boolean`: Check for an exact match anywhere in the text. Example: `"Iced tea".includes("tea")`
+- `string.indexOf` → `u32`: Find the position of the first match, counting characters from zero. Handle a missing match with ?? or an if binding with else. Example: `"Café tea".indexOf("tea") ?? 0`
+- `string.length` → `u32`: Count Unicode scalar values, including each emoji once per scalar. Example: `"Café".length`
+- `string.padEnd` → `string`: Add text after the end until the result has this many characters. Omit the text for spaces. Example: `"Tea".padEnd(6, ".")`
+- `string.padStart` → `string`: Add text before the start until the result has this many characters. Omit the text for spaces. Example: `"7".padStart(3, "0")`
+- `string.repeat` → `string`: Repeat text a nonnegative number of times. Example: `"Hi".repeat(2)`
+- `string.replace` → `string`: Replace only the first match. An empty search leaves the text unchanged. Example: `"Tea, Tea".replace("Tea", "Milk")`
+- `string.replaceAll` → `string`: Replace each non-overlapping match. An empty search leaves the text unchanged. Example: `"Tea".replaceAll("Tea", "Coffee")`
+- `string.slice` → `string`: Read from start up to, but excluding, end. Negative offsets count from the end. Example: `"Café".slice(2, 4)`
+- `string.split` → `string[]`: Split on a nonempty separator into up to 1,024 strings, including empty parts. Example: `const items: string[] = "Tea,Milk".split(",");`
+- `string.startsWith` → `boolean`: Check the beginning of the text. Example: `"Iced tea".startsWith("Iced")`
+- `string.stripPrefix` → `string`: Remove one exact match from the start. Otherwise return the original text. Example: `"Iced tea".stripPrefix("Iced ")`
+- `string.stripSuffix` → `string`: Remove one exact match from the end. Otherwise return the original text. Example: `"Iced tea".stripSuffix(" tea")`
+- `string.substr` → `string`: Read up to count characters from a zero-based start. Both numbers must be nonnegative. Example: `"Café".substr(2, 2)`
+- `string.toLower` → `string`: Short for toLowerCase. Example: `"TEA".toLower()`
+- `string.toLowerCase` → `string`: Change ASCII letters to lowercase. Example: `"TEA".toLowerCase()`
+- `string.toUpper` → `string`: Short for toUpperCase. Example: `"tea".toUpper()`
+- `string.toUpperCase` → `string`: Change ASCII letters to uppercase. Example: `"tea".toUpperCase()`
+- `string.trim` → `string`: Remove spaces, tabs, line breaks, vertical tabs and NUL from both ends. Example: `"  Tea  ".trim()`
+- `string.trimEnd` → `string`: Remove the same characters as trim, only from the end. Example: `"Tea  ".trimEnd()`
+- `string.trimStart` → `string`: Remove the same characters as trim, only from the start. Example: `"  Tea".trimStart()`
+
+## Standard library
+
+### blasto:http
+
+Send requests to web services and return the reply as text.
+
+- `get(url: string): string`: Fetch a URL with GET and return the reply as text. Example: `get("https://example.com/menu.txt")`
+- `post(url: string, body: string): string`: Send a POST body and return the reply as text. Example: `post("https://example.com/orders", "Tea")`
+- `put(url: string, body: string): string`: Send a PUT body and return the reply as text. Example: `put("https://example.com/menu", "Tea")`
+- `patch(url: string, body: string): string`: Send a PATCH body and return the reply as text. Example: `patch("https://example.com/menu", "Tea")`
+- `del(url: string): string`: Send DELETE. JavaScript reserves the word delete. Example: `del("https://example.com/orders/1")`
+- `request(method: GET | POST | PUT | PATCH | DELETE | HEAD | OPTIONS, url: string, body: string): string`: Send a named method. Choose GET, POST, PUT, PATCH, DELETE, HEAD or OPTIONS. Example: `request("HEAD", "https://example.com/menu", "")`
+- `getFull(url: string): string`: Fetch a URL with GET and return the whole reply as JSON, whatever the status is. Example: `getFull("https://example.com/menu.txt")`
+- `postFull(url: string, body: string): string`: Send a POST body and return the whole reply as JSON, whatever the status is. Example: `postFull("https://example.com/orders", "Tea")`
+- `requestFull(method: GET | POST | PUT | PATCH | DELETE | HEAD | OPTIONS, url: string, body: string): string`: Send a named method and return the whole reply as JSON, whatever the status is. Example: `requestFull("PUT", "https://example.com/menu", "Tea")`
+- `getBytes(url: string): string`: Fetch a URL with GET and return the body as base64. Example: `getBytes("https://example.com/tea.png")`
+- `postBytes(url: string, bodyBase64: string): string`: Send POST bytes written as base64 and return the reply as text. Example: `postBytes("https://example.com/photos", "VGVh")`
+- `requestBytes(method: GET | POST | PUT | PATCH | DELETE | HEAD | OPTIONS, url: string, bodyBase64: string): string`: Send bytes with a named method and return the whole reply as JSON. Example: `requestBytes("PUT", "https://example.com/photos", "VGVh")`
+- `postJson(url: string, json: string): string`: POST JSON text. Check that the body and the reply are JSON. Example: `postJson("https://example.com/orders", "{\"item\":\"Tea\"}")`
+- `requestJson(method: GET | POST | PUT | PATCH | DELETE | HEAD | OPTIONS, url: string, json: string): string`: Send JSON with a named method. Leave json empty for GET. Example: `requestJson("PUT", "https://example.com/menu", "{\"item\":\"Tea\"}")`
+- `postForm(url: string, fields: string): string`: POST a JSON object of form fields. Spaces and accents are encoded. Example: `postForm("https://example.com/orders", "{\"item\":\"Mint tea\"}")`
+- `postMultipart(url: string, parts: string): string`: POST a JSON list of text or file parts. Example: `postMultipart("https://example.com/photos", "[{\"name\":\"note\",\"text\":\"Tea\"}]")`
+
+### blasto:sql
+
+Read and change rows in PostgreSQL, MySQL, SQLite or Cloudflare D1.
+
+- `query(sql: string, params?: string): string`: Run a statement and return every row as a JSON list of objects. Example: `query("SELECT name FROM drinks", "[]")`
+- `queryOne(sql: string, params?: string): string`: Return the first row as a JSON object. Fail if there is none. Example: `queryOne("SELECT name FROM drinks WHERE id = ?", "[1]")`
+- `execute(sql: string, params?: string): string`: Run a change and return how many rows changed, as text. Example: `execute("UPDATE drinks SET price = ?", "[3]")`
+- `transaction(statements: string): string`: Run a list of statements together. Return how many rows each one changed. Example: `transaction("[\"UPDATE drinks SET stock = stock - 1\",\"INSERT INTO sales (name) VALUES ('Tea')\"]")`
+
+### blasto:mongodb
+
+Read and change documents in MongoDB.
+
+- `find(collection: string, filter?: string): string`: Return every matching document as a JSON list. Example: `find("drinks")`
+- `findOne(collection: string, filter?: string): string`: Return the first matching document as JSON. Fail if there is none. Example: `findOne("drinks", "{\"name\":\"Tea\"}")`
+- `insertOne(collection: string, document: string): string`: Insert one document and return its ID. Example: `insertOne("drinks", "{\"name\":\"Tea\"}")`
+- `updateOne(collection: string, filter: string, update: string): string`: Update the first match and return how many documents changed. Example: `updateOne("drinks", "{\"name\":\"Tea\"}", "{\"$set\":{\"price\":3}}")`
+- `deleteOne(collection: string, filter: string): string`: Delete the first match and return how many documents were removed. Example: `deleteOne("drinks", "{\"name\":\"Tea\"}")`
+
+### blasto:redis
+
+Save small pieces of text under a name, or use Workers KV.
+
+- `get(key: string): string`: Read the text saved under a key. Fail if there is none. Example: `get("drink")`
+- `set(key: string, value: string): string`: Save text under a key. Replace any older value. Example: `set("drink", "Mint tea")`
+- `del(key: string): string`: Remove a key and return how many keys were removed. Example: `del("drink")`
+- `exists(key: string): string`: Return 1 if the key has a value and 0 if not. Example: `exists("drink")`
+- `incr(key: string): string`: Add one to a stored number and return the new value. Native programs and servers only. Example: `incr("visits")`
+
+### blasto:memcached
+
+Keep text for a short time so a program can reuse it.
+
+- `get(key: string): string`: Read the text saved under a key. Fail if there is none. Example: `get("drink")`
+- `set(key: string, value: string): string`: Save text under a key. Replace any older value. Example: `set("drink", "Mint tea")`
+- `del(key: string): string`: Remove a key and return how many keys were removed. Example: `del("drink")`
+- `incr(key: string): string`: Add one to a stored number and return the new value. Example: `incr("visits")`
+
+### blasto:aws
+
+Save files in S3, send messages with SQS and read secrets on AWS.
+
+- `s3Get(bucket: string, key: string): string`: Read a text file from S3. Fail if there is none. Example: `s3Get("cafe", "menu.txt")`
+- `s3Put(bucket: string, key: string, body: string): string`: Save text in S3. Replace an older file with the same key. Example: `s3Put("cafe", "menu.txt", "Tea")`
+- `s3Delete(bucket: string, key: string): string`: Delete an S3 object. Succeed even if it was already gone. Example: `s3Delete("cafe", "menu.txt")`
+- `sqsSend(queueUrl: string, message: string): string`: Send a message to SQS and return the message ID. Example: `sqsSend("https://sqs.example/queue", "Tea")`
+- `getSecret(secretId: string): string`: Read the current value of an AWS secret. Example: `getSecret("cafe/menu-token")`
+
+### blasto:gcp
+
+Save files, send messages and read secrets on Google Cloud.
+
+- `storageGet(bucket: string, object: string): string`: Read a text object from Cloud Storage. Fail if there is none. Example: `storageGet("cafe", "menu.txt")`
+- `storagePut(bucket: string, object: string, body: string): string`: Save text in Cloud Storage. Replace an older object with the same name. Example: `storagePut("cafe", "menu.txt", "Tea")`
+- `storageDelete(bucket: string, object: string): string`: Delete a Cloud Storage object. Fail if there is none. Example: `storageDelete("cafe", "menu.txt")`
+- `pubsubPublish(topic: string, message: string): string`: Publish a message and return its ID. Example: `pubsubPublish("orders", "Tea")`
+- `getSecret(name: string): string`: Read the latest value of a Google Cloud secret. Example: `getSecret("menu-token")`
+
+### blasto:azure
+
+Save files, send messages and read secrets on Azure.
+
+- `blobGet(container: string, blob: string): string`: Read a text blob. Fail if there is none. Example: `blobGet("cafe", "menu.txt")`
+- `blobPut(container: string, blob: string, body: string): string`: Save a text blob. Replace an older file with the same name. Example: `blobPut("cafe", "menu.txt", "Tea")`
+- `blobDelete(container: string, blob: string): string`: Delete a blob. Fail if there is none. Example: `blobDelete("cafe", "menu.txt")`
+- `queueSend(queue: string, message: string): string`: Send a queue message and return its ID. Example: `queueSend("orders", "Tea")`
+- `getSecret(secretName: string): string`: Read the current value of a Key Vault secret. Example: `getSecret("menu-token")`
+
+### blasto:digitalocean
+
+Save files in Spaces and call the DigitalOcean API.
+
+- `spacesGet(bucket: string, key: string): string`: Read a text file from Spaces. Fail if there is none. Example: `spacesGet("cafe", "menu.txt")`
+- `spacesPut(bucket: string, key: string, body: string): string`: Save text in Spaces. Replace an older file with the same key. Example: `spacesPut("cafe", "menu.txt", "Tea")`
+- `spacesDelete(bucket: string, key: string): string`: Delete a Spaces object. Succeed even if it was already gone. Example: `spacesDelete("cafe", "menu.txt")`
+- `apiGet(path: string): string`: Call the DigitalOcean API with GET and return the reply as text. Example: `apiGet("/v2/account")`
+- `apiPost(path: string, bodyJson: string): string`: Call the DigitalOcean API with POST. Return OK if the reply is empty. Example: `apiPost("/v2/tags", "{\"name\":\"cafe\"}")`
+- `apiDelete(path: string): string`: Call the DigitalOcean API with DELETE. Return OK if the reply is empty. Example: `apiDelete("/v2/tags/cafe")`
+
+### blasto:cloudflare
+
+Save files in R2, save text in Workers KV and call the Cloudflare API.
+
+- `r2Get(key: string): string`: Read a text file from R2. Fail if there is none. Example: `r2Get("menu.txt")`
+- `r2Put(key: string, body: string): string`: Save text in R2. Replace an older file with the same key. Example: `r2Put("menu.txt", "Tea")`
+- `r2Delete(key: string): string`: Delete an R2 object. Succeed even if it was already gone. Example: `r2Delete("menu.txt")`
+- `kvGet(key: string): string`: Read text from Workers KV. Fail if there is none. Example: `kvGet("drink")`
+- `kvPut(key: string, value: string): string`: Save text in Workers KV. Replace any older value. Example: `kvPut("drink", "Mint tea")`
+- `kvDelete(key: string): string`: Delete a KV key. Succeed even if nothing was saved. Example: `kvDelete("drink")`
+- `apiGet(path: string): string`: Call the Cloudflare API with GET and return the reply as text. Example: `apiGet("/client/v4/user")`
+- `apiPost(path: string, bodyJson: string): string`: Call the Cloudflare API with POST. Return OK if the reply is empty. Example: `apiPost("/client/v4/accounts", "{}")`
+
+### blasto:bunny
+
+Save text files in Bunny Storage and clear the delivery cache.
+
+- `getFile(path: string): string`: Read a text file from Bunny Storage. Fail if there is none. Example: `getFile("menu.txt")`
+- `putFile(path: string, body: string): string`: Save a text file. Replace an older file and create missing folders. Example: `putFile("menu.txt", "Tea")`
+- `deleteFile(path: string): string`: Delete a file. If the path is a folder, delete everything in it. Example: `deleteFile("menu.txt")`
+- `listFiles(folderPath: string): string`: List a folder as JSON with the name and type of each entry. Example: `listFiles("/")`
+- `purgeCache(url: string): string`: Drop saved copies of one web address from the CDN. Example: `purgeCache("https://example.com/menu.txt")`
+
+### blasto:dropbox
+
+Save, read and list text files in Dropbox.
+
+- `download(path: string): string`: Read a text file from Dropbox. Fail if there is none. Example: `download("/menu.txt")`
+- `upload(path: string, body: string): string`: Save a text file. Replace an older file and create missing folders. Example: `upload("/menu.txt", "Tea")`
+- `deleteFile(path: string): string`: Delete a file. If the path is a folder, delete everything in it. Example: `deleteFile("/menu.txt")`
+- `listFolder(path: string): string`: List a folder as JSON with the name, path and type of each entry. Example: `listFolder("/")`
+
+### blasto:gdrive
+
+Save, read and find text files in Google Drive.
+
+- `download(fileId: string): string`: Read a text file from Google Drive by ID. Example: `download("file-id")`
+- `upload(name: string, body: string): string`: Create a text file in the top folder and return its ID. Example: `upload("menu.txt", "Tea")`
+- `deleteFile(fileId: string): string`: Delete a file permanently. A folder ID deletes the files in it too. Example: `deleteFile("file-id")`
+- `listFiles(query: string): string`: Find files and return JSON with the id, name and mimeType of each. Example: `listFiles("name = 'menu.txt'")`
+
+### blasto:stripe
+
+Create customers, take card payments and refund a charge with Stripe.
+
+- `createCustomer(fieldsJson: string): string`: Create a Stripe customer from a JSON object of fields. Example: `createCustomer("{\"name\":\"Tea\"}")`
+- `getCustomer(id: string): string`: Read a Stripe customer by ID. Example: `getCustomer("cus_tea")`
+- `createPaymentIntent(fieldsJson: string): string`: Create a Stripe payment from a JSON object of fields. Example: `createPaymentIntent("{\"amount\":500,\"currency\":\"usd\"}")`
+- `getPaymentIntent(id: string): string`: Read a Stripe payment by ID. Example: `getPaymentIntent("pi_tea")`
+- `createRefund(fieldsJson: string): string`: Refund a Stripe payment from a JSON object of fields. Example: `createRefund("{\"payment_intent\":\"pi_tea\"}")`
+
+### blasto:slack
+
+Post, update and read messages in Slack.
+
+- `postMessage(channel: string, text: string): string`: Post a message to a Slack channel. Example: `postMessage("cafe", "Tea is ready")`
+- `updateMessage(channel: string, ts: string, text: string): string`: Change a Slack message. Example: `updateMessage("cafe", "123.456", "Tea is ready")`
+- `listChannels(): string`: List Slack channels as JSON. Example: `listChannels()`
+- `getUser(id: string): string`: Read a Slack user by ID. Example: `getUser("U123")`
+
+### blasto:twilio
+
+Send a text message and read Twilio replies.
+
+- `sendSms(to: string, from: string, body: string): string`: Send a text message with Twilio. Example: `sendSms("+15555550100", "+15555550101", "Tea is ready")`
+- `getMessage(sid: string): string`: Read a Twilio message by SID. Example: `getMessage("SM123")`
+- `listMessages(): string`: List recent Twilio messages as JSON. Example: `listMessages()`
+
+### blasto:sendgrid
+
+Send an email with SendGrid.
+
+- `sendEmail(mailJson: string): string`: Send an email with SendGrid from a JSON body. Example: `sendEmail("{\"personalizations\":[]}")`
+
+### blasto:resend
+
+Send an email with Resend and read the saved message.
+
+- `sendEmail(mailJson: string): string`: Send an email with Resend from a JSON body. Example: `sendEmail("{\"from\":\"cafe@example.com\",\"to\":[\"guest@example.com\"],\"subject\":\"Tea\",\"text\":\"Ready\"}")`
+- `getEmail(id: string): string`: Read a Resend email by ID. Example: `getEmail("email_tea")`
+
+### blasto:discord
+
+Send, edit and delete messages in Discord.
+
+- `sendMessage(channelId: string, content: string): string`: Post a message to a Discord channel. Example: `sendMessage("123", "Tea is ready")`
+- `getChannel(channelId: string): string`: Read a Discord channel by ID. Example: `getChannel("123")`
+- `editMessage(channelId: string, messageId: string, content: string): string`: Change a Discord message. Example: `editMessage("123", "456", "Tea is ready")`
+- `deleteMessage(channelId: string, messageId: string): string`: Delete a Discord message. Example: `deleteMessage("123", "456")`
+- `getMe(): string`: Read the Discord bot that owns the token. Example: `getMe()`
+
+### blasto:openai
+
+Ask OpenAI for a chat reply, embeddings or the model list.
+
+- `chat(bodyJson: string): string`: Send a chat request to OpenAI as JSON. Example: `chat("{\"model\":\"gpt-4.1-mini\",\"messages\":[]}")`
+- `embeddings(bodyJson: string): string`: Ask OpenAI for embeddings from a JSON body. Example: `embeddings("{\"model\":\"text-embedding-3-small\",\"input\":\"Tea\"}")`
+- `listModels(): string`: List OpenAI models as JSON. Example: `listModels()`
+
+### blasto:anthropic
+
+Ask Anthropic for a message reply.
+
+- `messages(bodyJson: string): string`: Send a message request to Anthropic as JSON. Example: `messages("{\"model\":\"claude-3-5-haiku-latest\",\"max_tokens\":32,\"messages\":[]}")`
+
+### blasto:xai
+
+Ask xAI for a chat reply or the model list.
+
+- `chat(bodyJson: string): string`: Send a chat request to xAI as JSON. Example: `chat("{\"model\":\"grok-2\",\"messages\":[]}")`
+- `listModels(): string`: List xAI models as JSON. Example: `listModels()`
+
+### blasto:github
+
+Read a GitHub repository, issues, pull requests and users.
+
+- `getRepo(owner: string, repo: string): string`: Read a GitHub repository. Example: `getRepo("cafe", "menu")`
+- `listIssues(owner: string, repo: string): string`: List issues in a GitHub repository. Example: `listIssues("cafe", "menu")`
+- `createIssue(owner: string, repo: string, issueJson: string): string`: Create a GitHub issue from a JSON body. Example: `createIssue("cafe", "menu", "{\"title\":\"Tea\"}")`
+- `getUser(login: string): string`: Read a GitHub user by login. Example: `getUser("cafe")`
+- `listPulls(owner: string, repo: string): string`: List pull requests in a GitHub repository. Example: `listPulls("cafe", "menu")`
+
+### blasto:linear
+
+Query Linear and create or read an issue.
+
+- `query(bodyJson: string): string`: Send a GraphQL request to Linear as JSON. Example: `query("{\"query\":\"{ viewer { id } }\"}")`
+- `createIssue(issueJson: string): string`: Create a Linear issue from a JSON body. Example: `createIssue("{\"title\":\"Tea\"}")`
+- `getIssue(id: string): string`: Read a Linear issue by ID. Example: `getIssue("issue-id")`
+
+### blasto:notion
+
+Read, search and create Notion pages.
+
+- `getPage(id: string): string`: Read a Notion page by ID. Example: `getPage("page-id")`
+- `queryDatabase(id: string, bodyJson: string): string`: Query a Notion database with a JSON body. Example: `queryDatabase("db-id", "{}")`
+- `createPage(bodyJson: string): string`: Create a Notion page from a JSON body. Example: `createPage("{\"parent\":{}}")`
+- `search(bodyJson: string): string`: Search Notion with a JSON body. Example: `search("{\"query\":\"Tea\"}")`
+
+### blasto:hubspot
+
+Read, create and update HubSpot contacts.
+
+- `getContact(id: string): string`: Read a HubSpot contact by ID. Example: `getContact("123")`
+- `createContact(bodyJson: string): string`: Create a HubSpot contact from a JSON body. Example: `createContact("{\"properties\":{}}")`
+- `updateContact(id: string, bodyJson: string): string`: Update a HubSpot contact from a JSON body. Example: `updateContact("123", "{\"properties\":{}}")`
+- `listContacts(): string`: List HubSpot contacts as JSON. Example: `listContacts()`
+
+### blasto:salesforce
+
+Query Salesforce and read, create or update a record.
+
+- `query(soql: string): string`: Run a Salesforce SOQL query. Example: `query("SELECT Id FROM Account")`
+- `getRecord(sobject: string, id: string): string`: Read a Salesforce record by type and ID. Example: `getRecord("Account", "001")`
+- `createRecord(sobject: string, bodyJson: string): string`: Create a Salesforce record from a JSON body. Example: `createRecord("Account", "{\"Name\":\"Tea\"}")`
+- `updateRecord(sobject: string, id: string, bodyJson: string): string`: Update a Salesforce record from a JSON body. Example: `updateRecord("Account", "001", "{\"Name\":\"Tea\"}")`
+
+### blasto:fs
+
+Read and save files on the computer that runs the program.
+
+- `readText(path: string): string`: Read a UTF-8 file. Fail if it is missing, too large or not text. Example: `readText("menu.txt")`
+- `writeText(path: string, content: string): string`: Replace a file or create a new one. Return OK. Example: `writeText("menu.txt", "Tea")`
+- `appendText(path: string, content: string): string`: Add text to the end of a file or create a new one. Return OK. Example: `appendText("orders.txt", "Tea\n")`
+- `exists(path: string): boolean`: Return true if a file or folder has this path. Example: `exists("menu.txt")`
+- `removeFile(path: string): string`: Delete a file. Folders stay. Return OK. Example: `removeFile("menu.txt")`
+- `createDir(path: string): string`: Create a folder and any missing parents. An existing folder is fine. Example: `createDir("orders")`
+- `listDir(path: string): string`: Return a JSON array of names in a folder, in order. Example: `listDir("orders")`
+
+### blasto:path
+
+Join, split and tidy file paths as text.
+
+- `join(base: string, child: string): string`: Join a folder and a child path. Example: `join("cafe", "menu.txt")`
+- `dirname(path: string): string`: Return the folder part of a path. Example: `dirname("cafe/menu.txt")`
+- `basename(path: string): string`: Return the last name in a path. Example: `basename("cafe/menu.txt")`
+- `extension(path: string): string`: Return the file extension without the dot. Example: `extension("cafe/menu.txt")`
+- `normalize(path: string): string`: Remove . and .. from a path. Example: `normalize("cafe/../menu.txt")`
+
+### blasto:env
+
+Read settings from the environment or a Worker's variables.
+
+- `get(name: string): string`: Read an environment variable. Fail if it is not set. Example: `get("CAFE_NAME")`
+- `has(name: string): boolean`: Return true if the variable is set. Example: `has("CAFE_NAME")`
+- `currentDir(): string`: Return the folder where the program runs. Native programs and servers only. Example: `currentDir()`
+
+### blasto:time
+
+Read the clock, write dates and pause for a short time.
+
+- `nowIso(): string`: Return the current UTC time as ISO text. Example: `nowIso()`
+- `nowUnixMs(): string`: Return the current time in milliseconds since 1970, as text. Example: `nowUnixMs()`
+- `formatUtc(unixMs: string, pattern: string): string`: Write a Unix millisecond time with a UTC pattern. Example: `formatUtc("1798018200000", "%Y-%m-%d")`
+- `parseIso(isoText: string): string`: Turn an ISO date or time into milliseconds, as text. Example: `parseIso("2026-12-25")`
+- `sleepMs(ms: string): string`: Pause, then return OK. ms is a u32. Example: `sleepMs(500)`
+
+### blasto:json
+
+Find a value in JSON text and tidy the text.
+
+- `get(jsonText: string, pointer: string): string`: Read one value from JSON with a pointer such as /items/0/name. Example: `get("{\"name\":\"Tea\"}", "/name")`
+- `pretty(jsonText: string): string`: Write JSON on many lines so it is easy to read. Example: `pretty("{\"name\":\"Tea\"}")`
+- `minify(jsonText: string): string`: Write JSON without extra spaces. Example: `minify("{ \"name\": \"Tea\" }")`
+- `validate(jsonText: string): boolean`: Return true if the text is valid JSON. Example: `validate("{\"name\":\"Tea\"}")`
+
+### blasto:regex
+
+Find and replace text with a pattern.
+
+- `isMatch(pattern: string, text: string): boolean`: Return true if any part of the text matches the pattern. Example: `isMatch("[0-9]+", "Table 12")`
+- `find(pattern: string, text: string): string`: Return the first match. Fail if there is none. Example: `find("[0-9]+", "Table 12")`
+- `replaceAll(pattern: string, text: string, replacement: string): string`: Replace every match. $1 to $9 stand for groups. Example: `replaceAll("Table ([0-9]+)", "Table 12", "Seat $1")`
+
+### blasto:url
+
+Take a web address apart or build one.
+
+- `parse(urlText: string): string`: Split a web address into a JSON object of parts. Example: `parse("https://example.com/menu?day=fri")`
+- `encode(text: string): string`: Encode text for use in a URL. Example: `encode("tea & cake")`
+- `decode(text: string): string`: Decode URL text. Example: `decode("tea%20%26%20cake")`
+- `join(base: string, relative: string): string`: Resolve a relative address against a base URL. Example: `join("https://example.com/menu/", "tea")`
+
+### blasto:compress
+
+Make long text smaller with gzip.
+
+- `gzip(text: string): string`: Pack text with gzip and return base64. Example: `gzip("Mint tea")`
+- `gunzip(base64Data: string): string`: Unpack gzip data from base64. Example: `gunzip(gzip("Mint tea"))`
+
+### blasto:process
+
+Read arguments, run another program and set the exit code.
+
+- `args(): string`: Return the program arguments as a JSON array. The program name is omitted. Example: `args()`
+- `run(program: string, argsJson: string): string`: Run another program and return JSON with code, stdout and stderr. Example: `run("echo", "[\"Tea\"]")`
+- `exit(code: string): void`: End a command-line program with a u32 code from 0 to 255. Example: `exit(0)`
+
+### blasto:sync
+
+Keep values that every part of a running program can share.
+
+- `set(name: string, value: string): string`: Save a shared value. Replace an older value. Return OK. Example: `set("drink", "Mint tea")`
+- `get(name: string): string`: Read a shared value. Fail if there is none. Example: `get("drink")`
+- `has(name: string): boolean`: Return true if a shared value has this name. Example: `has("drink")`
+- `remove(name: string): string`: Remove a shared value. Succeed even if it was already gone. Example: `remove("drink")`
+- `add(name: string, amount: string): string`: Add an i64 amount to a stored number and return the new total. Example: `add("visits", "1")`
+- `swap(name: string, value: string): string`: Replace a shared value and return the previous text, or empty text. Example: `swap("drink", "Chai")`
+
+### blasto:crypto
+
+Hash, lock, sign and encode text, and make random values.
+
+- `sha256(text: string): string`: Return a SHA-256 fingerprint as 64 lowercase hex digits. Example: `sha256("Tea")`
+- `sha512(text: string): string`: Return a SHA-512 fingerprint as 128 lowercase hex digits. Example: `sha512("Tea")`
+- `hmacSha256(text: string): string`: Return an HMAC-SHA256 code as 64 lowercase hex digits. Example: `hmacSha256("Tea", { keyEnv: "NOTE_KEY" })`
+- `verifyHmacSha256(text: string, macHex: string): boolean`: Return true if the HMAC matches and false if not. Example: `verifyHmacSha256("Tea", hmacSha256("Tea", { keyEnv: "NOTE_KEY" }), { keyEnv: "NOTE_KEY" })`
+- `encrypt(plaintext: string): string`: Lock text with AES-GCM and return base64. Example: `encrypt("No nuts, please", { keyEnv: "NOTE_KEY" })`
+- `decrypt(encrypted: string): string`: Open text locked by encrypt. Fail if the text or key is wrong. Example: `decrypt(encrypt("Tea", { keyEnv: "NOTE_KEY" }), { keyEnv: "NOTE_KEY" })`
+- `hashPassword(password: string): string`: Return an Argon2id password hash. Native programs and servers only. Example: `hashPassword("mint tea at noon")`
+- `verifyPassword(password: string, hash: string): boolean`: Return true if the password matches the saved hash. Native programs and servers only. Example: `verifyPassword("mint tea at noon", hashPassword("mint tea at noon"))`
+- `randomBytes(count: u32): string`: Return random bytes as lowercase hex, two digits for each byte. Example: `randomBytes(8)`
+- `randomUuid(): string`: Return a random version 4 ID. Example: `randomUuid()`
+- `base64Encode(text: string): string`: Encode text as base64. Example: `base64Encode("Tea")`
+- `base64Decode(encoded: string): string`: Decode base64 text. Example: `base64Decode("VGVh")`
+- `base64UrlEncode(text: string): string`: Encode text as web-safe base64. Example: `base64UrlEncode("Tea")`
+- `base64UrlDecode(encoded: string): string`: Decode web-safe base64 text. Example: `base64UrlDecode("VGVh")`
+- `hexEncode(text: string): string`: Encode text as lowercase hex. Example: `hexEncode("Tea")`
+- `hexDecode(encoded: string): string`: Decode hex text. Example: `hexDecode("546561")`
+
+### blasto:csv
+
+Read and write rows for a spreadsheet.
+
+- `parse(csvText: string): string`: Read CSV text and return a JSON list of rows, where every cell is text. Example: `parse("name,price
+Tea,3")`
+- `parseRecords(csvText: string): string`: Read CSV text whose first row names the columns and return a JSON list of objects. Example: `parseRecords("name,price
+Tea,3")`
+- `stringify(jsonText: string): string`: Turn a JSON list of rows into CSV text. Example: `stringify("[[\"name\",\"price\"],[\"Tea\",\"3\"]]")`
+- `stringifyRecords(jsonText: string): string`: Turn a JSON list of objects into CSV text, with their names in the first row. Example: `stringifyRecords("[{\"name\":\"Tea\"}]")`
+
+### blasto:yaml
+
+Read and write YAML settings as JSON text.
+
+- `parse(yamlText: string): string`: Read YAML text and return it as JSON text. Example: `parse("name: Tea")`
+- `stringify(jsonText: string): string`: Turn JSON text into YAML text. Example: `stringify("{\"name\":\"Tea\"}")`
+
+### blasto:toml
+
+Read and write TOML settings as JSON text.
+
+- `parse(tomlText: string): string`: Read TOML text and return it as JSON text. Example: `parse("name = \"Tea\"")`
+- `stringify(jsonText: string): string`: Turn JSON text into TOML text. Example: `stringify("{\"name\":\"Tea\"}")`
+
+## Compiler commands
+
+- `blasto <file.blasto> [--release] [-- args...]`: Compile and run an entry file.
+- `blasto run [file] [--release] [--save-as new-file] [-- args...]`: Compile and run a program.
+- `blasto check [file] [--json]`: Parse and type-check without running.
+- `blasto test [file] [--coverage] [--json] [--release] [--target wasm32-wasip1] [--doc]`: Run tests. --doc runs examples in comments.
+- `blasto doc [file] [--json]`: Show interfaces, signatures and /// comments.
+- `blasto doc --builtins [--json]`: List library functions and examples offline.
+- `blasto doc --stdlib [--json]`: List blasto:* modules, signatures and targets.
+- `blasto doc --cli [--json]`: List compiler commands and flags.
+- `blasto doc --errors [--json]`: List JSON error codes.
+- `blasto doc --reference [--json]`: Print builtins, stdlib, CLI and errors together.
+- `blasto doc --agent [--json]`: Print the short Blasto guide for coding agents.
+- `blasto doc [file] --affected name [--json]`: Find callers, routes and tests that may use a function.
+- `blasto doc [file] --openapi`: Describe @GET routes in OpenAPI 3.1 JSON.
+- `blasto build [file] [--release] [-o path] [--emit=bin|asm|rust|server|cgi|worker]`: Build a native program, listing, server, CGI or Worker.
+- `blasto build [file] --emit=browser --function name`: Call one pure helper from JavaScript.
+- `blasto serve [file] [--port 3000]`: Serve @GET routes on 127.0.0.1.
+- `blasto map [directory] [--find name] [--json]`: Look up functions and interfaces offline.
+- `blasto spec check <spec> [--json]`: Validate rules offline.
+- `blasto new <directory>`: Create a project with src/main.blasto.
+- `blasto doctor`: Check the native compiler and linker.
+- `blasto --help`: Show compiler commands.
+- `blasto --version`: Show the compiler version.
+
+## Error codes
+
+- `parse`: The file has a syntax or type mistake.
+- `usage`: The command line is incomplete or mixes flags that cannot go together.
+- `io`: A file could not be read or written.
+- `target`: This build target cannot run the requested module or feature.
+- `toolchain`: A required tool such as Cargo, a linker or Node.js is missing.
+- `compile`: The generated Rust program failed to compile.
+- `runtime`: A test or program stopped while running.
+- `no_tests`: The file has no test cases for this command.
+- `import`: A PHP import or file import could not be read.
+- `browser`: A browser build needs a pure helper and supported types.
+- `route`: A Worker or public route check failed.
+- `function`: The named function is missing.
+- `inputs`: Command-line or reading-prompt inputs do not match main.
+- `scope`: The selected helper cannot be used for this repair or generation step.
+- `expression`: A replacement expression is not allowed.
+- `stale`: The source changed after the saved reply or report was made.
+- `reply`: A saved model reply is missing or invalid.
+- `model`: A model request failed or was not configured.
+- `isolation`: The isolated Docker test environment is not ready.
+- `map`: A project map lookup failed.
+- `save`: A new output file could not be saved.
+- `hidden_tests`: Hidden tests are missing or invalid.
+- `extra_tests`: An extra tests file is missing or invalid.
+
+## Examples
+
+### enums.blasto
+
+```blasto
+enum Status {
+    Open,
+    Closed,
+}
+
+/// Name the cafe status.
+/// test(label() === "Open");
+function label(): string {
+    return match (Status.Open) {
+        Status.Open => "Open",
+        Status.Closed => "Closed",
+    };
+}
+
+function main(): void {
+    console.log(label());
+}
+```
+
+### files.blasto
+
+```blasto
+import { readText, writeText } from "blasto:fs";
+
+/// Save a menu, then read it back.
+function main(): void {
+    writeText("menu.txt", "Mint tea");
+    console.log(readText("menu.txt"));
+}
+```
+
+### hash.blasto
+
+```blasto
+import { sha256 } from "blasto:crypto";
+
+/// Fingerprint a short note. The same text always gives the same hex.
+function main(): void {
+    console.log(sha256("Tea"));
+}
+```
+
+### html.blasto
+
+```blasto
+/// Show a drink name in HTML. The template escapes the text.
+/// test(page("Tea & cake") === "<p>Tea &amp; cake</p>");
+function page(name: string): string {
+    return html.template("<p>{{ name }}</p>");
+}
+
+function main(): void {
+    console.log(page("Tea & cake"));
+}
+```
+
+### http.blasto
+
+```blasto
+import { get } from "blasto:http";
+
+/// Fetch a menu. Keep a backup if the kitchen is closed.
+function main(): void {
+    const menu = get("http://127.0.0.1:9/menu.txt") ?? "Ask at the counter";
+    console.log(menu);
+}
+```
+
+### json.blasto
+
+```blasto
+interface Drink {
+    name: string;
+}
+
+/// Read a drink name from JSON.
+/// test(drinkName() === "Tea");
+function drinkName(): string {
+    const drink: Drink = JSON.parse("{\"name\":\"Tea\"}");
+    return drink.name;
+}
+
+function main(): void {
+    console.log(drinkName());
+}
+```
+
+### lists.blasto
+
+```blasto
+/// Keep drinks that cost 5 or less.
+/// test(affordable() === 2);
+function affordable(): u32 {
+    const prices: u32[] = [3, 8, 5];
+    let count = 0;
+    for (const price of prices) {
+        if (price <= 5) {
+            count = count + 1;
+        }
+    }
+    return count;
+}
+
+function main(): void {
+    console.log(affordable());
+}
+```
+
+### loops.blasto
+
+```blasto
+/// Add the prices in a list.
+/// test(total() === 9);
+function total(): u32 {
+    const prices = [4, 3, 2];
+    let sum = 0;
+    for (const price of prices) {
+        sum = sum + price;
+    }
+    return sum;
+}
+
+function main(): void {
+    console.log(total());
+}
+```
+
+### missing.blasto
+
+```blasto
+/// Use a backup when a list has no first item.
+/// test(firstOr("Tea") === "Tea");
+function firstOr(fallback: string): string {
+    const drinks: string[] = [];
+    return drinks.at(0) ?? fallback;
+}
+
+function main(): void {
+    console.log(firstOr("Tea"));
+}
+```
+
+### path.blasto
+
+```blasto
+import { extension, join } from "blasto:path";
+
+/// Build a menu path and read its extension.
+function main(): void {
+    const menu = join("cafe", "menu.txt");
+    console.log(menu);
+    console.log(extension(menu));
+}
+```
+
+### records.blasto
+
+```blasto
+interface Drink {
+    name: string;
+    price: u32;
+}
+
+/// Read the price of one drink.
+/// test(price() === 3);
+function price(): u32 {
+    const tea: Drink = { name: "Tea", price: 3 };
+    return tea.price;
+}
+
+function main(): void {
+    console.log(price());
+}
+```
+
+### seats.blasto
+
+```blasto
+/// Count seats for guests and staff.
+/// test(seats(3, 1) === 4);
+function seats(guests: u32, staff: u32): u32 {
+    return guests + staff;
+}
+
+test(seats(0, 2) === 2);
+
+function main(): void {
+    console.log(seats(3, 1));
+}
+```
+
+### sql.blasto
+
+```blasto
+import { query } from "blasto:sql";
+
+/// Read drinks from SQLite. The address stays in DATABASE_URL.
+function main(): void {
+    console.log(query("SELECT name FROM drinks", "[]"));
+}
+```
+
+### url.blasto
+
+```blasto
+import { decode, encode } from "blasto:url";
+
+/// Encode a drink name for a web address, then decode it.
+function main(): void {
+    const encoded = encode("tea & cake");
+    console.log(encoded);
+    console.log(decode(encoded));
+}
+```
+

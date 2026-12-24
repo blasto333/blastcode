@@ -124,6 +124,7 @@ fn describe_has_its_own_help_and_leaves_check_messages_unchanged() {
     assert!(!check.contains("describe"), "{check}");
     let all = text(&["--help"]);
     let describe = text(&["describe", "--help"]);
+    let ask = text(&["ask", "--help"]);
     for option in [
         "spec describe",
         "--language",
@@ -134,6 +135,11 @@ fn describe_has_its_own_help_and_leaves_check_messages_unchanged() {
         assert!(all.contains(option), "{all}");
         assert!(describe.contains(option), "{describe}");
     }
+    for option in ["spec ask", "--question", "--json", "never calls a model"] {
+        assert!(all.contains(option), "{all}");
+        assert!(ask.contains(option), "{ask}");
+    }
+    assert!(!check.contains("ask"), "{check}");
     let reply = work.check(1, &[]);
     let message = reply["message"].as_str().unwrap();
     assert!(message.starts_with("Usage: blasto spec check SPEC"));

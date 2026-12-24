@@ -32,6 +32,10 @@ To keep text files online, add `import { getFile } from "blasto:bunny";`, `impor
 
 To open a file on your own computer, add `import { readText } from "blasto:fs";`. For settings, dates, JSON, patterns and web addresses, see the [core modules](language/core-modules.md). They also read [CSV, YAML and TOML files](language/core-modules.md#spreadsheets). To run another program, add `import { run } from "blasto:process";`. See [other programs](language/core-modules.md#other-programs).
 
+To call Stripe, Slack or another listed service, add an import such as `import { getCustomer } from "blasto:stripe";`. See [payments, messages and other services](language/services.md).
+
+To open a file on your own computer, add `import { readText } from "blasto:fs";`. For settings, dates, JSON, patterns and web addresses, see the [core modules](language/core-modules.md). To run another program, add `import { run } from "blasto:process";`. See [other programs](language/core-modules.md#other-programs).
+
 To encrypt text, protect a password or make a random value, add `import { encrypt } from "blasto:crypto";`. Keep the key in an environment variable. See [hashes, encryption and random values](language/crypto.md).
 
 Keep the service address fixed in the host. Check who may read a record, then send data separately from the database query. Keep user text out of shell commands. Pass only the values the calculation needs. A [public GET route](https://blasto.dev/docs/web.md) cannot check who called it.

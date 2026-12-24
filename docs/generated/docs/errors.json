@@ -1,0 +1,98 @@
+{
+  "ok": true,
+  "schema": "blasto.errors.v1",
+  "errors": [
+    {
+      "code": "parse",
+      "description": "The file has a syntax or type mistake."
+    },
+    {
+      "code": "usage",
+      "description": "The command line is incomplete or mixes flags that cannot go together."
+    },
+    {
+      "code": "io",
+      "description": "A file could not be read or written."
+    },
+    {
+      "code": "target",
+      "description": "This build target cannot run the requested module or feature."
+    },
+    {
+      "code": "toolchain",
+      "description": "A required tool such as Cargo, a linker or Node.js is missing."
+    },
+    {
+      "code": "compile",
+      "description": "The generated Rust program failed to compile."
+    },
+    {
+      "code": "runtime",
+      "description": "A test or program stopped while running."
+    },
+    {
+      "code": "no_tests",
+      "description": "The file has no test cases for this command."
+    },
+    {
+      "code": "import",
+      "description": "A PHP import or file import could not be read."
+    },
+    {
+      "code": "browser",
+      "description": "A browser build needs a pure helper and supported types."
+    },
+    {
+      "code": "route",
+      "description": "A Worker or public route check failed."
+    },
+    {
+      "code": "function",
+      "description": "The named function is missing."
+    },
+    {
+      "code": "inputs",
+      "description": "Command-line or reading-prompt inputs do not match main."
+    },
+    {
+      "code": "scope",
+      "description": "The selected helper cannot be used for this repair or generation step."
+    },
+    {
+      "code": "expression",
+      "description": "A replacement expression is not allowed."
+    },
+    {
+      "code": "stale",
+      "description": "The source changed after the saved reply or report was made."
+    },
+    {
+      "code": "reply",
+      "description": "A saved model reply is missing or invalid."
+    },
+    {
+      "code": "model",
+      "description": "A model request failed or was not configured."
+    },
+    {
+      "code": "isolation",
+      "description": "The isolated Docker test environment is not ready."
+    },
+    {
+      "code": "map",
+      "description": "A project map lookup failed."
+    },
+    {
+      "code": "save",
+      "description": "A new output file could not be saved."
+    },
+    {
+      "code": "hidden_tests",
+      "description": "Hidden tests are missing or invalid."
+    },
+    {
+      "code": "extra_tests",
+      "description": "An extra tests file is missing or invalid."
+    }
+  ]
+}

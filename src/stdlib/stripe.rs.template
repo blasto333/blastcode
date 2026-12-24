@@ -1,0 +1,74 @@
+// Stripe request checks. Shared REST helpers live in rest.rs.template.
+#[derive(Default)]
+struct BlastoStripeOptions {
+    token_env: Option<&'static str>,
+    base_url_env: Option<&'static str>,
+    max_retries: Option<u32>,
+}
+
+fn blasto_stripe_options(
+    options: &BlastoStripeOptions,
+) -> Result<(&'static str, &'static str, &'static str, u32), String> {
+    let token = options.token_env.unwrap_or("STRIPE_SECRET_KEY");
+    let base = options.base_url_env.unwrap_or("STRIPE_API_BASE");
+    let user = "";
+    let retries = blasto_rest_retries(options.max_retries)?;
+    Ok((token, base, user, retries))
+}
+
+fn blasto_stripe_call(
+    action: &'static str,
+    method: &'static str,
+    path: String,
+    body: String,
+    content_type: &'static str,
+    options: BlastoStripeOptions,
+) -> Result<String, String> {
+    let (token_env, base_env, user_env, retries) = blasto_stripe_options(&options)?;
+    blasto_stripe_transport(BlastoRestRequest {
+        module: "stripe",
+        action,
+        method,
+        path,
+        body,
+        content_type,
+        default_base: "https://api.stripe.com",
+        base_env,
+        token_env,
+        auth: "bearer",
+        auth_header: "Authorization",
+        extra: vec![],
+        user_env,
+        retries,
+    })
+}
+
+fn blasto_stripe_create_customer(fields_json: String, options: BlastoStripeOptions) -> Result<String, String> {
+    let body = blasto_rest_form(&fields_json)?;
+    let path = "/v1/customers".to_owned();
+    blasto_stripe_call("createCustomer", "POST", path, body, "application/x-www-form-urlencoded", options)
+}
+
+fn blasto_stripe_get_customer(id: String, options: BlastoStripeOptions) -> Result<String, String> {
+    let e0 = blasto_rest_id(&id)?;
+    let path = format!("/v1/customers/{e0}");
+    blasto_stripe_call("getCustomer", "GET", path, String::new(), "", options)
+}
+
+fn blasto_stripe_create_payment_intent(fields_json: String, options: BlastoStripeOptions) -> Result<String, String> {
+    let body = blasto_rest_form(&fields_json)?;
+    let path = "/v1/payment_intents".to_owned();
+    blasto_stripe_call("createPaymentIntent", "POST", path, body, "application/x-www-form-urlencoded", options)
+}
+
+fn blasto_stripe_get_payment_intent(id: String, options: BlastoStripeOptions) -> Result<String, String> {
+    let e0 = blasto_rest_id(&id)?;
+    let path = format!("/v1/payment_intents/{e0}");
+    blasto_stripe_call("getPaymentIntent", "GET", path, String::new(), "", options)
+}
+
+fn blasto_stripe_create_refund(fields_json: String, options: BlastoStripeOptions) -> Result<String, String> {
+    let body = blasto_rest_form(&fields_json)?;
+    let path = "/v1/refunds".to_owned();
+    blasto_stripe_call("createRefund", "POST", path, body, "application/x-www-form-urlencoded", options)
+}
