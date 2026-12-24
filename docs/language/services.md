@@ -83,7 +83,7 @@ Stripe `createCustomer`, `createPaymentIntent` and `createRefund` take a JSON ob
 
 Salesforce has no default address. Set `SALESFORCE_INSTANCE_URL` to your instance, such as `https://cafe.my.salesforce.com`.
 
-Some modules share a name, such as `chat`, `query`, `sendEmail`, `createIssue` or `getUser`. Import those in separate files.
+Some modules share a name, such as `chat`, `query`, `sendEmail`, `createIssue` or `getUser`. Use [local names](stdlib.md) or import those in separate files.
 
 All of these modules work in native programs, native servers and Cloudflare Workers. A native program uses `reqwest`. A Worker uses Cloudflare's `fetch`.
 

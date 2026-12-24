@@ -7,6 +7,16 @@ The seeded [compiler suite](tests/compiler_fuzz.rs) checks 1,000 distinct mutati
 All 129 tests in the CLI, documentation catalog, compiler fuzz, error message and sandbox suites passed. The syntax suite passed 41 native and WASI programs and 88 expected rejections. Generated docs were current. BlastoSpec coverage passed in warning mode with sibling repositories unavailable.
 
 The [sandbox guide](docs/live-sandbox-testing.md) explains how to verify six read-only calls. All programs passed offline checks. A synthetic non-test Stripe key was rejected. Live responses still need verification with sandbox credentials. Nothing was published.
+## Local chat and weather apps
+
+Built from `b87a827`. [Common Room](examples/apps/realtime-chat/) polls every 1.5 seconds and saves 50 messages per room. [Weather desk](examples/apps/weather-app/) shares one ten-minute cache between the terminal and dashboard. Both use Rust interop for loopback HTTP because the built-in server accepts GET and returns JSON only. Run these examples with trusted local users. Chat tokens expire on restart and display names are public.
+
+Chat imports `get` from both `blasto:sync` and `blasto:env`. The parser now accepts `get as envGet` for a standard library function. It checks the original name against the catalog and checks the local name for collisions. Local files and named Rust imports keep their existing rules.
+
+- All 19 inline tests and both `example_apps_phase1b` tests passed with Cargo offline after fetching dependencies. The native CI job fetches the app crates before testing. The tests use temporary directories, loopback servers and sample or cached weather.
+- Chromium checks passed for two chat tabs, room switching and weather unit changes on phone and desktop layouts. Live Open-Meteo lookups and cache reuse worked.
+- Module, core library, crypto and HTTP suites passed. Syntax checks passed for 41 native and WASI programs and 88 rejected inputs. Regenerating the documentation bundle produced no changes.
+- BlastoSpec coverage passed without sibling repositories. The separate `spec check` command rejects the language reference because it already exceeded 64 KiB on the base branch. The website directory is absent from this checkout. No deployment or release.
 
 ## Mail, shops and office modules
 

@@ -100,7 +100,8 @@ impl<'a> Parser<'a> {
         let mut imports = self.unit?.std_imports.iter();
         let import = imports.find(|import| import.names.iter().any(|other| other == name))?;
         let module = stdlib::module(&import.path)?;
-        Some((module, module.function(name)?))
+        let original = import.aliases.get(name).map_or(name, String::as_str);
+        Some((module, module.function(original)?))
     }
 
     pub(super) fn at_std_call(&self) -> bool {

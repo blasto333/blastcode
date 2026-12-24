@@ -14,6 +14,8 @@ const NO_PACKAGES: &str = "Blasto has no package imports. Name a local export, a
 pub(crate) struct Import {
     pub path: String,
     pub names: Vec<String>,
+    /// Local name to catalog name for renamed standard library functions.
+    pub aliases: HashMap<String, String>,
     /// The checked crate or library in a `rust:` path.
     pub rust: Option<Crate>,
     /// `* as name` gives the whole crate one name.
@@ -41,11 +43,25 @@ pub(crate) fn imports(source: &str) -> Parsed<Vec<Import>> {
             return parser.error(NO_PACKAGES);
         }
         let mut names = Vec::new();
+        let mut aliases = HashMap::new();
         let mut name_offsets = Vec::new();
         loop {
             name_offsets.push(parser.offset());
-            let start = parser.rest;
-            let name = parser.name()?;
+            let mut start = parser.rest;
+            let mut name = parser.name()?;
+            if !namespace && parser.at_word("as") {
+                parser.expect("as")?;
+                start = parser.rest;
+                let alias = parser.name()?;
+                if crate::builtins::is_namespace(alias)
+                    || crate::builtins::static_function(alias).is_some()
+                {
+                    parser.rest = start;
+                    return parser.error(format!("reserved name `{alias}`"));
+                }
+                aliases.insert(alias.to_owned(), name.to_owned());
+                name = alias;
+            }
             if !seen.insert(name) {
                 parser.rest = start;
                 return parser
@@ -74,11 +90,15 @@ pub(crate) fn imports(source: &str) -> Parsed<Vec<Import>> {
                 return parser.error(stdlib::unknown_module(path));
             };
             for (name, &offset) in names.iter().zip(&name_offsets) {
+                let name = aliases.get(name).unwrap_or(name);
                 if module.function(name).is_none() {
                     parser.rest = &source[offset..];
                     return parser.error(stdlib::unknown_function(module, name));
                 }
             }
+        } else if !aliases.is_empty() {
+            parser.rest = bindings;
+            return parser.error("only blasto: imports support renaming individual functions");
         }
         let rust = if path.starts_with(interop::PREFIX) {
             let item = Crate::parse(path).or_else(|problem| {
@@ -107,6 +127,7 @@ pub(crate) fn imports(source: &str) -> Parsed<Vec<Import>> {
         imports.push(Import {
             path: path.into(),
             names,
+            aliases,
             rust,
             namespace,
             name_offsets,
