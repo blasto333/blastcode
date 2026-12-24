@@ -121,28 +121,20 @@ fn diagnostics(uri: &str, source: &str, documents: &HashMap<String, String>) -> 
     } else {
         let path = file_path(uri).unwrap_or_default();
         let root = path.parent().unwrap_or(Path::new(""));
-        let project = if frontend::imports(source).ok().is_some_and(|imports| {
-            imports
-                .iter()
-                .any(|import| import.path.starts_with(crate::packages::PREFIX))
-        }) {
-            modules::Project::load(&path, source.to_owned())
-        } else {
-            modules::Project::load_with(&path, source.to_owned(), |candidate| {
-                if let Some(text) = documents.get(&file_uri(candidate)) {
-                    return Ok(text.clone());
-                }
-                let relative = candidate
-                    .strip_prefix(root)
-                    .map_err(|_| crate::backend::Failure::io("invalid module path"))?;
-                modules::read_module(root, relative).map_err(|e| {
-                    crate::backend::Failure::new(
-                        "import",
-                        format!("cannot load {}: {e}", relative.display()),
-                    )
-                })
+        let project = modules::Project::load_open(&path, source.to_owned(), |candidate| {
+            if let Some(text) = documents.get(&file_uri(candidate)) {
+                return Ok(text.clone());
+            }
+            let relative = candidate
+                .strip_prefix(root)
+                .map_err(|_| crate::backend::Failure::io("invalid module path"))?;
+            modules::read_module(root, relative).map_err(|e| {
+                crate::backend::Failure::new(
+                    "import",
+                    format!("cannot load {}: {e}", relative.display()),
+                )
             })
-        };
+        });
         match project {
             Err(e) => (
                 e.line().unwrap_or(1),

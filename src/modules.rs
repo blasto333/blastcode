@@ -40,6 +40,41 @@ impl Project {
     pub fn load(path: &Path, source: String) -> Result<Self, Failure> {
         let base = path.parent().unwrap_or(Path::new(""));
         let mut root = None;
+        Self::load_open(path, source, |candidate| {
+            // Resolve the entry directory only for a program that has imports.
+            let root = match &root {
+                Some(root) => root,
+                None => {
+                    let meta = path.symlink_metadata()?;
+                    if !meta.is_file() || linked(&meta) {
+                        return Err(Failure::new(
+                            "import",
+                            "use a regular entry file without links",
+                        ));
+                    }
+                    root.insert(base.join(".").canonicalize()?)
+                }
+            };
+            let relative = candidate
+                .strip_prefix(base)
+                .map_err(|_| Failure::new("import", "import outside the entry directory"))?;
+            read_module(root, relative).map_err(|err| {
+                Failure::new(
+                    "import",
+                    format!("cannot load `{}`: {err}", relative.display()),
+                )
+            })
+        })
+    }
+
+    /// Load packages for the whole graph, and read local files through `read`.
+    /// The editor uses this so unsaved buffers stay visible beside `pkg:` imports.
+    pub fn load_open(
+        path: &Path,
+        source: String,
+        mut read: impl FnMut(&Path) -> Result<String, Failure>,
+    ) -> Result<Self, Failure> {
+        let base = path.parent().unwrap_or(Path::new(""));
         let mut packages = crate::packages::Session::open(path)?;
         let mut project = Project {
             source: String::new(),
@@ -52,29 +87,7 @@ impl Project {
             &mut Vec::new(),
             &mut |unit_root, candidate| {
                 if unit_root == base {
-                    // Resolve the entry directory only for a program that has imports.
-                    let root = match &root {
-                        Some(root) => root,
-                        None => {
-                            let meta = path.symlink_metadata()?;
-                            if !meta.is_file() || linked(&meta) {
-                                return Err(Failure::new(
-                                    "import",
-                                    "use a regular entry file without links",
-                                ));
-                            }
-                            root.insert(base.join(".").canonicalize()?)
-                        }
-                    };
-                    let relative = candidate.strip_prefix(base).map_err(|_| {
-                        Failure::new("import", "import outside the entry directory")
-                    })?;
-                    return read_module(root, relative).map_err(|err| {
-                        Failure::new(
-                            "import",
-                            format!("cannot load `{}`: {err}", relative.display()),
-                        )
-                    });
+                    return read(candidate);
                 }
                 crate::packages::read_package_module(unit_root, candidate)
             },

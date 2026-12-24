@@ -274,6 +274,12 @@ impl Session {
                     "this package is not in the cache. Connect once or restore the cache folder",
                 ));
             }
+            if cfg!(feature = "bundled-sdk") {
+                return Err(Failure::new(
+                    "toolchain",
+                    "the offline SDK cannot download packages. Use a cached lockfile or standard Blasto",
+                ));
+            }
             fetch_commit(&self.cache, spec)?;
             materialize(&self.cache, spec, &pin.commit)?;
         }
@@ -373,7 +379,8 @@ fn fetch_commit(cache: &Path, spec: &Spec) -> Result<String, Failure> {
         fs::create_dir_all(parent)?;
     }
     let url = source_url(spec)?;
-    if !bare.exists() {
+    let cached = bare.exists();
+    if !cached {
         git(
             None,
             &[
@@ -384,41 +391,52 @@ fn fetch_commit(cache: &Path, spec: &Spec) -> Result<String, Failure> {
                 &bare.to_string_lossy(),
             ],
         )?;
-    } else {
-        git(
+    }
+    // A later fetch updates FETCH_HEAD. The bare clone keeps stale refs/heads.
+    let fetched = cached
+        && git(
             Some(&bare),
             &["fetch", "--prune", "origin", "--", &spec.reference],
         )
-        .or_else(|_| git(Some(&bare), &["fetch", "--prune", "origin"]))?;
+        .is_ok();
+    if cached && !fetched {
+        git(Some(&bare), &["fetch", "--prune", "origin"])?;
     }
-    let commit = git(
-        Some(&bare),
-        &[
-            "rev-parse",
-            "--verify",
-            &format!("{}^{{commit}}", spec.reference),
-        ],
-    )
-    .or_else(|_| {
+    let commit = if fetched {
+        git(
+            Some(&bare),
+            &["rev-parse", "--verify", "FETCH_HEAD^{commit}"],
+        )?
+    } else {
         git(
             Some(&bare),
             &[
                 "rev-parse",
                 "--verify",
-                &format!("refs/tags/{}^{{commit}}", spec.reference),
+                &format!("{}^{{commit}}", spec.reference),
             ],
         )
-    })
-    .or_else(|_| {
-        git(
-            Some(&bare),
-            &[
-                "rev-parse",
-                "--verify",
-                &format!("refs/heads/{}^{{commit}}", spec.reference),
-            ],
-        )
-    })?;
+        .or_else(|_| {
+            git(
+                Some(&bare),
+                &[
+                    "rev-parse",
+                    "--verify",
+                    &format!("refs/tags/{}^{{commit}}", spec.reference),
+                ],
+            )
+        })
+        .or_else(|_| {
+            git(
+                Some(&bare),
+                &[
+                    "rev-parse",
+                    "--verify",
+                    &format!("refs/heads/{}^{{commit}}", spec.reference),
+                ],
+            )
+        })?
+    };
     let commit = commit.trim().to_ascii_lowercase();
     if !commit_id(&commit) {
         return Err(Failure::new(
@@ -443,34 +461,79 @@ fn materialize(cache: &Path, spec: &Spec, commit: &str) -> Result<Pin, Failure> 
     if let Some(parent) = dest.parent() {
         fs::create_dir_all(parent)?;
     }
-    let tmp = dest.with_extension("tmp");
-    let _ = fs::remove_dir_all(&tmp);
+    let tmp = staging_dir(&dest);
     fs::create_dir_all(&tmp)?;
-    let bare = git_dir(cache, spec);
-    git(
-        Some(&bare),
-        &[
-            "--work-tree",
-            &tmp.to_string_lossy(),
-            "checkout",
-            "-f",
-            commit,
-            "--",
-            ".",
-        ],
-    )?;
-    reject_links(&tmp)?;
-    let hash = package_hash(&tmp)?;
-    let entry = find_entry(&tmp, spec.subpath.as_deref())?;
-    fs::rename(&tmp, &dest).or_else(|_| {
-        copy_tree(&tmp, &dest)?;
-        fs::remove_dir_all(&tmp)
-    })?;
+    let built = (|| {
+        let bare = git_dir(cache, spec);
+        git(
+            Some(&bare),
+            &[
+                "--work-tree",
+                &tmp.to_string_lossy(),
+                "checkout",
+                "-f",
+                commit,
+                "--",
+                ".",
+            ],
+        )?;
+        reject_links(&tmp)?;
+        let hash = package_hash(&tmp)?;
+        let entry = find_entry(&tmp, spec.subpath.as_deref())?;
+        Ok((hash, entry))
+    })();
+    let (hash, entry) = match built {
+        Ok(pin) => pin,
+        Err(error) => {
+            let _ = fs::remove_dir_all(&tmp);
+            return Err(error);
+        }
+    };
+    match fs::rename(&tmp, &dest) {
+        Ok(()) => {}
+        Err(_) if dest.is_dir() => {
+            let _ = fs::remove_dir_all(&tmp);
+            let hash = package_hash(&dest)?;
+            let entry = find_entry(&dest, spec.subpath.as_deref())?;
+            return Ok(Pin {
+                commit: commit.to_owned(),
+                sha256: hash,
+                entry,
+            });
+        }
+        Err(_) => {
+            if dest.exists() {
+                let _ = fs::remove_dir_all(&tmp);
+                let hash = package_hash(&dest)?;
+                let entry = find_entry(&dest, spec.subpath.as_deref())?;
+                return Ok(Pin {
+                    commit: commit.to_owned(),
+                    sha256: hash,
+                    entry,
+                });
+            }
+            copy_tree(&tmp, &dest)?;
+            let _ = fs::remove_dir_all(&tmp);
+        }
+    }
     Ok(Pin {
         commit: commit.to_owned(),
         sha256: hash,
         entry,
     })
+}
+
+fn staging_dir(dest: &Path) -> PathBuf {
+    static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let parent = dest.parent().unwrap_or(dest);
+    parent.join(format!(
+        "{}.{}.{}.tmp",
+        dest.file_name()
+            .and_then(|name| name.to_str())
+            .unwrap_or("pkg"),
+        std::process::id(),
+        NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+    ))
 }
 
 fn find_entry(root: &Path, subpath: Option<&str>) -> Result<String, Failure> {
@@ -509,13 +572,55 @@ fn toml_entry(root: &Path) -> Result<Option<String>, Failure> {
         if key.trim() != "entry" {
             continue;
         }
-        let value = value.trim().trim_matches('"');
-        if !safe_entry(value) {
+        let Some(value) = toml_string(value) else {
+            return Err(Failure::new("import", ENTRY_HELP));
+        };
+        if !safe_entry(&value) {
             return Err(Failure::new("import", ENTRY_HELP));
         }
-        return Ok(Some(value.to_owned()));
+        return Ok(Some(value));
     }
     Ok(None)
+}
+
+fn toml_string(raw: &str) -> Option<String> {
+    let raw = raw.trim();
+    let (value, rest) = if let Some(inner) = raw.strip_prefix('"') {
+        toml_basic(inner)?
+    } else if let Some(inner) = raw.strip_prefix('\'') {
+        let end = inner.find('\'')?;
+        (inner[..end].to_owned(), &inner[end + 1..])
+    } else {
+        return None;
+    };
+    let rest = rest.trim();
+    if rest.is_empty() || rest.starts_with('#') {
+        Some(value)
+    } else {
+        None
+    }
+}
+
+fn toml_basic(inner: &str) -> Option<(String, &str)> {
+    let mut value = String::new();
+    let mut chars = inner.char_indices();
+    while let Some((index, ch)) = chars.next() {
+        match ch {
+            '"' => return Some((value, &inner[index + 1..])),
+            '\\' => {
+                let (_, escaped) = chars.next()?;
+                value.push(match escaped {
+                    '"' => '"',
+                    '\\' => '\\',
+                    'n' => '\n',
+                    't' => '\t',
+                    _ => return None,
+                });
+            }
+            _ => value.push(ch),
+        }
+    }
+    None
 }
 
 fn safe_entry(entry: &str) -> bool {
@@ -884,5 +989,75 @@ mod tests {
             hasher.finish(),
             "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
         );
+    }
+
+    #[test]
+    fn a_manifest_entry_accepts_quotes_and_inline_comments() {
+        for (name, text) in [
+            ("double", "entry = \"lib.blasto\" # package entry\n"),
+            ("single", "entry = 'lib.blasto'\n"),
+        ] {
+            let root = env::temp_dir().join(format!(
+                "blasto toml {} {} {name}",
+                std::process::id(),
+                text.len()
+            ));
+            let _ = fs::remove_dir_all(&root);
+            fs::create_dir(&root).unwrap();
+            fs::write(root.join("blasto.toml"), text).unwrap();
+            fs::write(
+                root.join("lib.blasto"),
+                "export function price(): u32 { return 1; }\n",
+            )
+            .unwrap();
+            assert_eq!(toml_entry(&root).unwrap().as_deref(), Some("lib.blasto"));
+            assert_eq!(find_entry(&root, None).unwrap(), "lib.blasto");
+            let _ = fs::remove_dir_all(&root);
+        }
+    }
+
+    #[cfg(feature = "bundled-sdk")]
+    #[test]
+    fn the_offline_sdk_loads_a_cached_pin_and_refuses_a_missing_checkout() {
+        let root = env::temp_dir().join(format!("blasto sdk pkg {}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        let project = root.join("app");
+        let cache = root.join("cache");
+        fs::create_dir_all(&project).unwrap();
+        let commit = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+        let checkout = cache.join("src").join("acme").join("prices").join(commit);
+        fs::create_dir_all(checkout.join("src")).unwrap();
+        fs::write(
+            checkout.join("src/lib.blasto"),
+            "export function price(): u32 { return 6; }\n",
+        )
+        .unwrap();
+        fs::write(
+            project.join("main.blasto"),
+            "import { price } from \"pkg:acme/prices@v1\";\nfunction main(): void { console.log(price()); }\n",
+        )
+        .unwrap();
+        let hash = package_hash(&checkout).unwrap();
+        fs::write(
+            project.join("blasto.lock"),
+            format!(
+                "{{\n  \"version\": 1,\n  \"packages\": {{\n    \"pkg:acme/prices@v1\": {{\n      \"commit\": \"{commit}\",\n      \"sha256\": \"{hash}\",\n      \"entry\": \"src/lib.blasto\"\n    }}\n  }}\n}}\n"
+            ),
+        )
+        .unwrap();
+        configure(Some(cache.clone()), false);
+        let mut session = Session::open(&project.join("main.blasto")).unwrap();
+        session.resolve("pkg:acme/prices@v1").unwrap();
+        fs::remove_dir_all(&checkout).unwrap();
+        let mut session = Session::open(&project.join("main.blasto")).unwrap();
+        let error = session.resolve("pkg:acme/prices@v1").unwrap_err();
+        assert!(
+            error
+                .message()
+                .contains("offline SDK cannot download packages"),
+            "{}",
+            error.message()
+        );
+        let _ = fs::remove_dir_all(&root);
     }
 }

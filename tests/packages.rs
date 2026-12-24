@@ -260,14 +260,33 @@ function main(): void { console.log(price()); }"#,
 fn a_package_can_build_a_worker() {
     let work = worker_app();
     work.run(&["check", "main.blasto"], 0);
-    // cargo test runs before CI installs wasm32-wasip1. Build the Worker when
-    // the target is already present, and again from the ignored WASI step.
+    let output = Command::new(env!("CARGO_BIN_EXE_blasto"))
+        .current_dir(work.0.join("app"))
+        .env("BLASTO_PKG_CACHE", work.0.join("cache"))
+        .env("BLASTO_PKG_MIRROR", work.0.join("mirror"))
+        .args(["build", "main.blasto", "--emit=worker", "-o", "worker"])
+        .output()
+        .unwrap();
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        !stderr.contains("package imports") && !stderr.contains("pkg:"),
+        "{stderr}"
+    );
+    // cargo test runs before CI installs wasm32-wasip1. Other Worker tests
+    // also require a successful emit only when that target is present.
     if wasi_target_installed() {
-        work.run(
-            &["build", "main.blasto", "--emit=worker", "-o", "worker"],
-            0,
-        );
+        assert_eq!(output.status.code(), Some(0), "{stderr}");
         assert!(work.0.join("app/worker").is_dir());
+        assert!(work.0.join("app/worker/worker.mjs").is_file());
+    } else {
+        assert_ne!(output.status.code(), Some(0), "{stderr}");
+        assert!(
+            stderr.contains("wasm32-wasip1")
+                || stderr.contains("can't find crate")
+                || stderr.contains("toolchain"),
+            "{stderr}"
+        );
+        assert!(!work.0.join("app/worker").exists());
     }
 }
 
@@ -332,5 +351,61 @@ fn a_subpath_loads_one_file_from_the_package() {
     assert_eq!(
         String::from_utf8_lossy(&output.stdout).replace("\r\n", "\n"),
         "4\n"
+    );
+}
+
+#[test]
+fn a_cached_branch_follows_the_fetched_commit() {
+    let work = Work::new();
+    let src = work.publish(
+        "acme",
+        "prices",
+        &[(
+            "src/lib.blasto",
+            "export function price(): u32 { return 6; }",
+        )],
+    );
+    work.git(&src, &["checkout", "-b", "stable"]);
+    let bare = work.0.join("mirror/acme/prices.git");
+    let seeded = Command::new("git")
+        .args(["--git-dir"])
+        .arg(&bare)
+        .args(["fetch", "--"])
+        .arg(&src)
+        .args(["stable:stable"])
+        .output()
+        .unwrap();
+    assert!(seeded.status.success(), "{seeded:?}");
+    work.write(
+        "app/main.blasto",
+        r#"import { price } from "pkg:acme/prices@stable";
+function main(): void { console.log(price()); }"#,
+    );
+    let first = work.run(&["run", "main.blasto"], 0);
+    assert_eq!(
+        String::from_utf8_lossy(&first.stdout).replace("\r\n", "\n"),
+        "6\n"
+    );
+    fs::write(
+        src.join("src/lib.blasto"),
+        "export function price(): u32 { return 9; }",
+    )
+    .unwrap();
+    work.git(&src, &["add", "."]);
+    work.git(&src, &["commit", "-m", "next"]);
+    let pushed = Command::new("git")
+        .args(["--git-dir"])
+        .arg(&bare)
+        .args(["fetch", "--"])
+        .arg(&src)
+        .args(["stable:stable"])
+        .output()
+        .unwrap();
+    assert!(pushed.status.success(), "{pushed:?}");
+    fs::remove_file(work.0.join("app/blasto.lock")).unwrap();
+    let second = work.run(&["run", "main.blasto"], 0);
+    assert_eq!(
+        String::from_utf8_lossy(&second.stdout).replace("\r\n", "\n"),
+        "9\n"
     );
 }
