@@ -83,8 +83,12 @@
       "summary": "Answer a question from the specs offline. Never calls a model."
     },
     {
-      "command": "blasto new <directory>",
+      "command": "blasto new <directory> [--template <name>]",
       "summary": "Create a project with src/main.blasto."
+    },
+    {
+      "command": "blasto new --list-templates",
+      "summary": "List the embedded starter templates."
     },
     {
       "command": "blasto doctor",

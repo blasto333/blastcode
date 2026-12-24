@@ -661,7 +661,7 @@
     },
     {
       "id": "cli.new-doctor",
-      "rule": "blasto new creates a project and refuses an existing directory. blasto doctor checks the native compiler and linker. doctor --target=cloudflare-workers checks a routed file and the WebAssembly tools without building a Worker.",
+      "rule": "blasto new creates the Hello project by default and refuses an existing directory. --list-templates lists api, worker, cli, cgi, chat and cron. --template selects an embedded starter with passing inline tests. Unknown names list the choices without creating files. blasto doctor checks the native compiler and linker. doctor --target=cloudflare-workers checks a routed file and the WebAssembly tools without building a Worker.",
       "severity": "must"
     },
     {

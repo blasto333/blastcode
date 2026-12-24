@@ -1,0 +1,16 @@
+@GET("/", "message")
+function welcome(): string {
+    return "Welcome to the cafe!";
+}
+
+@GET("/total", "cents")
+function total(cups: u8): u32 {
+    return u32(cups) * 250;
+}
+
+test(welcome() === "Welcome to the cafe!");
+test(total(2) === 500);
+
+function main(): void {
+    console.log(total(2));
+}

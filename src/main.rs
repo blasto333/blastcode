@@ -62,7 +62,8 @@ Usage:
     Source preview: import a Rust crate with \"rust:name@version\" or write rust { ... }.
     Add --link-rust-dylib <file> to link a prebuilt Rust library.
   blasto diff <before.blasto> <after.blasto> [--only-body name] [--json]
-  blasto new <directory>                   Create a project with src/main.blasto
+  blasto new <directory> [--template <name>]  Create a project with src/main.blasto
+  blasto new --list-templates              List starter names
   blasto connect github                   Sign in with GitHub CLI in your browser
   blasto connect ai <provider> <model>    Save a model name without calling it
   blasto d1 <migrate|push|pull> ... --local  Store JSON with Wrangler. See blasto d1 --help
@@ -717,13 +718,63 @@ impl Options {
     }
 }
 
-fn new_project(path: &Path) -> Result<(), String> {
+const STARTERS: &[(&str, &str)] = &[
+    ("api", include_str!("../templates/api/src/main.blasto")),
+    (
+        "worker",
+        include_str!("../templates/worker/src/main.blasto"),
+    ),
+    ("cli", include_str!("../templates/cli/src/main.blasto")),
+    ("cgi", include_str!("../templates/cgi/src/main.blasto")),
+    ("chat", include_str!("../templates/chat/src/main.blasto")),
+    ("cron", include_str!("../templates/cron/src/main.blasto")),
+];
+
+fn new_project(args: &[String]) -> Result<(), String> {
+    let (path, template) =
+        match args {
+            [flag] if flag == "--list-templates" => {
+                for (name, _) in STARTERS {
+                    println!("{name}");
+                }
+                return Ok(());
+            }
+            [path] if !path.starts_with("--") => (path, None),
+            [path, flag, name] if flag == "--template" => (path, Some(name.as_str())),
+            [flag, name, path] if flag == "--template" => (path, Some(name.as_str())),
+            _ => return Err(
+                "usage: blasto new <directory> [--template <name>] | blasto new --list-templates"
+                    .into(),
+            ),
+        };
+    let source = match template {
+        None => HELLO,
+        Some(name) => STARTERS
+            .iter()
+            .find(|(key, _)| *key == name)
+            .map(|(_, source)| *source)
+            .ok_or_else(|| {
+                let names = STARTERS.iter().map(|(key, _)| *key).collect::<Vec<_>>();
+                format!(
+                    "unknown template '{name}'. Choose from {}",
+                    names.join(", ")
+                )
+            })?,
+    };
+    let path = Path::new(path);
     fs::create_dir(path).map_err(|e| format!("cannot create {}: {e}", path.display()))?;
     let src = path.join("src");
     fs::create_dir(&src)
-        .and_then(|_| fs::write(src.join("main.blasto"), HELLO))
+        .and_then(|_| fs::write(src.join("main.blasto"), source))
         .and_then(|_| fs::write(path.join(".gitignore"), "/target/\n"))
         .map_err(|e| e.to_string())?;
+    if template == Some("worker") {
+        fs::write(
+            path.join("wrangler.toml"),
+            include_str!("../templates/worker/wrangler.toml"),
+        )
+        .map_err(|e| e.to_string())?;
+    }
     println!(
         "Created {}. Run blasto run inside the project.",
         path.display()
@@ -797,13 +848,7 @@ fn cli() -> Result<ExitCode, String> {
             backend::doctor()?;
         }
         "import" => return import::execute(args.collect()),
-        "new" => {
-            let path = args.next().ok_or("usage: blasto new <directory>")?;
-            if args.next().is_some() {
-                return Err("usage: blasto new <directory>".into());
-            }
-            new_project(Path::new(&path))?;
-        }
+        "new" => new_project(&args.collect::<Vec<_>>())?,
         "check" | "doc" | "build" | "run" | "test" | "replay" | "generate" | "fix" | "serve"
         | "suggest-tests" | "doctor" | "explore" | "propose" => {
             let args: Vec<_> = args.collect();

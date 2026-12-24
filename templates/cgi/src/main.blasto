@@ -1,0 +1,19 @@
+// The route returns JSON. Build the plain executable for an HTML CGI page.
+function page(name: string): string {
+    return html.template(`<h1>Hello, {{ name }}!</h1>`);
+}
+
+test(page("Ada") === "<h1>Hello, Ada!</h1>");
+test(page("<A&B>") === "<h1>Hello, &lt;A&amp;B&gt;!</h1>");
+
+@GET("/", "html")
+function home(): string {
+    return page("Ada");
+}
+
+test(home() === "<h1>Hello, Ada!</h1>");
+
+function main(): void {
+    console.log("Content-Type: text/html; charset=utf-8\r\n\r\n");
+    console.log(home());
+}

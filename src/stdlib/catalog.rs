@@ -1708,8 +1708,12 @@ const CLI: &[CliDoc] = &[
         summary: "Answer a question from the specs offline. Never calls a model.",
     },
     CliDoc {
-        command: "blasto new <directory>",
+        command: "blasto new <directory> [--template <name>]",
         summary: "Create a project with src/main.blasto.",
+    },
+    CliDoc {
+        command: "blasto new --list-templates",
+        summary: "List the embedded starter templates.",
     },
     CliDoc {
         command: "blasto doctor",

@@ -14,6 +14,32 @@ The check prints `{"ok":true}`. The program prints `Hello, Blasto!`. Use a new d
 
 **Source preview.** Give the entry file to `check`, `test`, `run`, `doc`, `build` or `serve` when you [share a calculation between files](syntax.md#import-a-local-calculation). Blasto checks the local files together. In JSON, use the reported `file` to interpret a line number. Repair, change comparison and reading prompts still work on one file at a time.
 
+## Choose a starter
+
+**Source preview.** Build with `cargo build --release --locked` and put the checkout’s `target/release` directory first on your PATH. Make a cafe API and check that two cups cost 500 cents.
+
+```sh
+blasto new --list-templates
+blasto new my-app --template api
+cd my-app
+blasto check
+blasto test
+blasto run
+```
+
+Expect two passing tests and then `500`. Run `blasto serve` to try the JSON routes at `/` and `/total?cups=2`. Without `--template`, you still get the Hello program.
+
+| Starter | What to try inside the new folder |
+| --- | --- |
+| `api` | Change the price per cup and update the test. |
+| `worker` | Install the `wasm32-wasip1` Rust target. Follow the build command in `wrangler.toml` with a fresh output folder, then run `wrangler dev --local`. |
+| `cli` | Run `blasto run -- Ada` to print a greeting and the current time. With no argument it uses `GUEST` or “friend”. |
+| `cgi` | Build with `blasto build src/main.blasto -o hello.cgi` for a page with an HTML header. With `--emit=cgi`, the GET route returns the escaped page in a JSON field named `html`. |
+| `chat` | Print messages for two rooms. An empty room name selects the lobby. |
+| `cron` | Schedule the executable with your own scheduler. Each run logs the time and a heartbeat. Set `JOB_CONFIG` to `{"task":"report"}` to change the label. |
+
+From the repository root, run `node playground/server.mjs` to [try trusted examples locally](https://github.com/blastoinc/blasto/tree/main/playground). Programs run with your computer’s permissions.
+
 ## Check a spec offline
 
 **Source preview after 0.5.0.** A shop expects three $5 items to cost $15 and an empty cart to cost $0. A spec records rules like these as examples with the answers you expect. From the repository root, check the four examples in the [website cart spec](https://github.com/blastoinc/blasto/blob/main/spec/website/cart.blastospec).

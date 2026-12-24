@@ -1,0 +1,18 @@
+function roomName(room: string): string {
+    if (room === "") {
+        return "lobby";
+    }
+    return room;
+}
+
+function message(room: string, author: string, text: string): string {
+    return "#" + roomName(room) + " " + author + ": " + text;
+}
+
+test(message("", "Sam", "Hi") === "#lobby Sam: Hi");
+test(message("books", "Jo", "Hi") === "#books Jo: Hi");
+
+function main(): void {
+    console.log(message("books", "Jo", "Any new books?"));
+    console.log(message("music", "Sam", "Practice at six"));
+}

@@ -1,0 +1,10 @@
+@GET("/", "message")
+function greeting(): string {
+    return "Hello from the edge!";
+}
+
+test(greeting() === "Hello from the edge!");
+
+function main(): void {
+    console.log(greeting());
+}

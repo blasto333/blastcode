@@ -13,3 +13,6 @@
 !examples/hello.blasto
 !LICENSE
 !THIRD_PARTY_NOTICES.txt
+!templates/**
+!src/stdlib/**
+!src/types/**

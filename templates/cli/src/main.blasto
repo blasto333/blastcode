@@ -1,0 +1,16 @@
+import { args } from "blasto:process";
+import { get } from "blasto:env";
+import { nowIso } from "blasto:time";
+
+function greet(name: string): string {
+    return "Hello, " + name + "!";
+}
+
+test(greet("Sam") === "Hello, Sam!");
+
+function main(): void {
+    const names: string[] = JSON.parse(args());
+    const fallback = get("GUEST") ?? "friend";
+    console.log(greet(names[0] ?? fallback));
+    console.log(nowIso());
+}
