@@ -22,18 +22,21 @@ fn run(command: &mut Command) {
     );
 }
 
-fn build(app: &str, target: &str, name: &str) -> App {
+fn check_and_test(app: &str) -> String {
     let source = format!("examples/apps/{app}/src/main.blasto");
-    let dir = std::env::temp_dir().join(format!("blasto-{app}-{}", std::process::id()));
-    fs::create_dir(&dir).unwrap();
-    let work = App(dir);
     let cli = || Command::new(env!("CARGO_BIN_EXE_blasto"));
     for command in ["check", "test"] {
         run(cli().args([command, &source]));
     }
-    if target == "worker" {
-        run(cli().args(["doctor", "--target=cloudflare-workers", &source]));
-    }
+    source
+}
+
+fn build(app: &str, target: &str, name: &str) -> App {
+    let source = check_and_test(app);
+    let dir = std::env::temp_dir().join(format!("blasto-{app}-{}", std::process::id()));
+    fs::create_dir(&dir).unwrap();
+    let work = App(dir);
+    let cli = || Command::new(env!("CARGO_BIN_EXE_blasto"));
     run(cli()
         .args(["build", &source, &format!("--emit={target}"), "-o"])
         .arg(work.0.join(name)));
@@ -42,7 +45,36 @@ fn build(app: &str, target: &str, name: &str) -> App {
 
 #[test]
 fn worker_serves_labels_with_the_wasi_host() {
-    let app = build("cloudflare-worker-api", "worker", "bundle");
+    let source = check_and_test("cloudflare-worker-api");
+    let dir = std::env::temp_dir().join(format!("blasto-worker-{}", std::process::id()));
+    fs::create_dir(&dir).unwrap();
+    let app = App(dir);
+    let cli = || Command::new(env!("CARGO_BIN_EXE_blasto"));
+
+    // Always verify Rust codegen even when wasm32-wasip1 is not installed on the host.
+    run(cli()
+        .args(["build", &source, "--emit=rust", "-o"])
+        .arg(app.0.join("worker.rs")));
+
+    let doctor = cli()
+        .args(["doctor", "--target=cloudflare-workers", &source])
+        .output()
+        .unwrap();
+    if !doctor.status.success() {
+        let stderr = String::from_utf8_lossy(&doctor.stderr);
+        if stderr.contains("wasm32-wasip1") {
+            return;
+        }
+        panic!(
+            "worker doctor failed unexpectedly:\n{}\n{stderr}",
+            String::from_utf8_lossy(&doctor.stdout)
+        );
+    }
+
+    run(cli()
+        .args(["build", &source, "--emit=worker", "-o"])
+        .arg(app.0.join("bundle")));
+
     // Node needs an explicit WebAssembly.Module in place of Wrangler's import.
     run(Command::new("node")
         .current_dir(app.0.join("bundle"))
