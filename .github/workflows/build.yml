@@ -82,6 +82,17 @@ jobs:
           cargo fmt --all -- --check
           rustfmt --edition 2021 --check src/lists.rs.template src/ranges.rs.template src/builtins.rs.template src/conversions.rs.template
           cargo fetch --locked
+          # Preload the native apps' crates before the offline integration tests.
+          apps=$(mktemp -d)
+          mkdir "$apps/src"
+          touch "$apps/src/lib.rs"
+          {
+            cat src/stdlib/program.toml.template
+            echo '[dev-dependencies]'
+            echo 'tiny_http = "0.12"'
+            cat src/stdlib/{compress,crypto,json,regex,time}.crates.template | sort -u
+          } > "$apps/Cargo.toml"
+          CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS=fallback cargo fetch --manifest-path "$apps/Cargo.toml"
           python packaging/notices.py
           python packaging/homebrew/test-source.py
           cargo clippy --all-targets --locked --offline -- -D warnings

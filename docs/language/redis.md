@@ -171,4 +171,4 @@ Every input is a string. Every function returns a `string`, including the counts
 | `the saved value is not a whole number or is too large to count` | Remove the key or count under another one. |
 | `the cache rejected the request with code ...` | Look up the code in the Redis guide. KV gives no code. |
 
-Reasons never include the address, a key or a value. Browser, CGI, assembly and `--target` builds do not support these calls. See [where modules work](stdlib.md#where-modules-work).
+Reasons never include the address, a key or a value. Browser, CGI, assembly and non-desktop `--target` builds do not support these calls. See [where modules work](stdlib.md#where-modules-work).

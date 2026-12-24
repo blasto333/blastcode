@@ -276,7 +276,7 @@ pub fn compile(
 
     // Add the module's crates and Rust crates to the reviewed lock instead of replacing it.
     let locked = !crate::stdlib::needs_crates(&modules) && !program.interop.needs_cargo();
-    crate::backend::cargo_build(dir, "server", locked, opt.release, &link)
+    crate::backend::cargo_build(dir, "server", locked, opt, &link)
 }
 
 #[cfg(test)]

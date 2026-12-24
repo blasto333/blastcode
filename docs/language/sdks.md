@@ -70,7 +70,7 @@ In `test`, every call fails with `the network is off in tests`. Use a backup so 
 
 ## Choose a module
 
-Each module needs its own import. Two modules can share a name such as `track` or `listTickets`, so import those in separate files.
+Each module needs its own import. Two modules can share a name such as `track` or `listTickets`, so use [local names](stdlib.md) or import those in separate files.
 
 | Module | What you can do | Default variables |
 | --- | --- | --- |
@@ -131,4 +131,4 @@ A create or update call takes JSON text. An id uses letters, digits and `- _ . :
 
 A `@GET` route can call these modules. Build a native server with `serve`, or a Worker with `build --emit=worker`. The Worker uses Cloudflare's `fetch` and reads secrets from the Worker environment.
 
-These modules work in native programs, native servers and Cloudflare Workers. They do not work in browser, CGI, assembly or `--target` builds.
+These modules work in native programs, native servers and Cloudflare Workers. They do not work in browser, CGI, assembly or non-desktop `--target` builds.

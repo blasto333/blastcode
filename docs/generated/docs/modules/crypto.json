@@ -1,6 +1,22 @@
 {
   "functions": [
     {
+      "description": "Return the SHA-256 fingerprint of raw bytes as lowercase hex.",
+      "example": "sha256Bytes(Bytes.fromString(\"Tea\"))",
+      "inputs": [
+        "data: bytes"
+      ],
+      "name": "sha256Bytes",
+      "result": "string",
+      "signature": "sha256Bytes(data: bytes): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
       "description": "Return a SHA-256 fingerprint as 64 lowercase hex digits.",
       "example": "sha256(\"Tea\")",
       "inputs": [

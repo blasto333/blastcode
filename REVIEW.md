@@ -1,5 +1,16 @@
 # Blasto development review
 
+## Phase 1C native apps
+
+[blastokit](examples/apps/devtools-cli/) searches files, converts data and saves links. [Blasto Desktop](examples/apps/desktop-app/) shows local system details and stores notes in the working folder. The dashboard uses a loopback server and the system browser. A single server serializes note edits and replaces the saved file only after writing a new copy.
+
+- Started at `b87a827`. Checked the project handoffs and open heads #328, #329 and #330. The format imports use the standard library alias patch and tests from #330 (`ba9f27b`). Typed guards now check the result of a module call, including bytes and booleans. A constant true loop emits Rust `loop` and keeps the iteration budget.
+- `readBytes` and `sha256Bytes` handle binary files up to 1 MiB. A zero byte and an invalid UTF-8 byte gave the same SHA-256 result in the native app and the Worker host function.
+- Desktop targets now reach Cargo for Rust crates and native modules. The compiler looks for the executable in the target's folder with its platform suffix. Native Linux and explicit Linux builds ran here. The Windows and macOS paths have compiler tests. Running on those systems and opening the bundle in Finder remain to be checked.
+- The [offline tests](tests/example_apps_phase1c.rs) passed with cached crates. CI fetches those crates before testing. The Linux browser checks passed at widths of 360 and 1200 pixels. The macOS launcher script used a temporary home and a simulated browser opener on Linux.
+- Compiler unit tests, core modules, crypto, formats, Rust interop, formatting and focused Clippy passed. Syntax passed for 41 programs on native and WASI and 88 rejected inputs. Regenerated and checked the docs. The coverage script passed with no sibling repositories supplied. The separate operation checker cannot read the v5 language service spec, which already exceeded its 64 KiB limit. All-target Clippy on the installed toolchain flagged existing parallel, HTTP, compression and SQL code.
+- Reviewed the goals, plan, examples and packaging guides. The apps require a source checkout. This checkout has no website folder. No website, package or release was published.
+
 ## Mail, shops and office modules
 
 The source preview adds REST modules for Gmail, Google Docs, Sheets, Slides, Calendar and Contacts, Outlook, OneDrive, Teams, Microsoft Calendar, Fastmail, Shopify, WooCommerce, Square, PayPal, Amazon, X, Meta, LinkedIn, YouTube, TikTok, Reddit, Airtable, Asana, Jira, ClickUp, Trello, Calendly and DocuSign. Native programs and Workers send the same HTTPS calls. `urlEnv` can point at `http://127.0.0.1` for tests.

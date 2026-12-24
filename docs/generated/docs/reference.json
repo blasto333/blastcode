@@ -10640,6 +10640,22 @@
     {
       "functions": [
         {
+          "description": "Read up to 1 MiB, including binary data.",
+          "example": "readBytes(\"photo.png\")",
+          "inputs": [
+            "path: string"
+          ],
+          "name": "readBytes",
+          "result": "bytes",
+          "signature": "readBytes(path: string): bytes",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
           "description": "Read a UTF-8 file. Fail if it is missing, too large or not text.",
           "example": "readText(\"menu.txt\")",
           "inputs": [
@@ -11457,6 +11473,22 @@
     },
     {
       "functions": [
+        {
+          "description": "Return the SHA-256 fingerprint of raw bytes as lowercase hex.",
+          "example": "sha256Bytes(Bytes.fromString(\"Tea\"))",
+          "inputs": [
+            "data: bytes"
+          ],
+          "name": "sha256Bytes",
+          "result": "string",
+          "signature": "sha256Bytes(data: bytes): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
         {
           "description": "Return a SHA-256 fingerprint as 64 lowercase hex digits.",
           "example": "sha256(\"Tea\")",

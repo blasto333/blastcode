@@ -107,7 +107,7 @@ Blasto does not sign AWS requests with code of its own. In a Worker, you have tw
 - Put the AWS call in a small native server and call that server with [`blasto:http`](http.md#use-it-in-a-cloudflare-worker). Check who is asking before the server answers.
 - Keep the file in Cloudflare R2, which also stores files. Read it in your Worker with [`blasto:cloudflare`](cloudflare.md#save-a-file-in-r2).
 
-Browser, CGI, assembly and `--target` builds do not support these calls either. See [where modules work](stdlib.md#where-modules-work).
+Browser, CGI, assembly and non-desktop `--target` builds do not support these calls either. See [where modules work](stdlib.md#where-modules-work).
 
 ## Function reference
 

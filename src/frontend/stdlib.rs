@@ -100,7 +100,8 @@ impl<'a> Parser<'a> {
         let mut imports = self.unit?.std_imports.iter();
         let import = imports.find(|import| import.names.iter().any(|other| other == name))?;
         let module = stdlib::module(&import.path)?;
-        Some((module, module.function(name)?))
+        let original = import.aliases.get(name).map_or(name, String::as_str);
+        Some((module, module.function(original)?))
     }
 
     pub(super) fn at_std_call(&self) -> bool {
@@ -161,7 +162,7 @@ impl<'a> Parser<'a> {
                 return self.error(usage(module, function));
             }
             args.push(match input {
-                Input::Text(_) | Input::Count(_) | Input::Optional(..) => {
+                Input::Text(_) | Input::Bytes(_) | Input::Count(_) | Input::Optional(..) => {
                     self.expression(depth + 1)?
                 }
                 Input::Choice(name, choices) => self.std_choice(name, choices)?,
@@ -505,7 +506,12 @@ mod tests {
             ))
             .unwrap();
             assert!(guard.handles_failure);
-            assert!(guard.rust.contains("match blasto_http_get("));
+            let prefix = if annotation.is_empty() {
+                "match "
+            } else {
+                "Result<String, String> = "
+            };
+            assert!(guard.rust.contains(&format!("{prefix}blasto_http_get(")));
             assert!(guard.rust.contains("Ok(v_page) =>"));
             assert!(guard.rust.contains("Err(v_reason) =>"));
             assert!(!guard.rust.contains(strict));

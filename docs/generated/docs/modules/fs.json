@@ -1,6 +1,22 @@
 {
   "functions": [
     {
+      "description": "Read up to 1 MiB, including binary data.",
+      "example": "readBytes(\"photo.png\")",
+      "inputs": [
+        "path: string"
+      ],
+      "name": "readBytes",
+      "result": "bytes",
+      "signature": "readBytes(path: string): bytes",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
       "description": "Read a UTF-8 file. Fail if it is missing, too large or not text.",
       "example": "readText(\"menu.txt\")",
       "inputs": [

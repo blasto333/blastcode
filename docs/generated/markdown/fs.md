@@ -4,6 +4,14 @@ Read and save files on the computer that runs the program.
 
 Native: yes. Workers: no. WASI: no. Browser: no.
 
+## readBytes
+
+`readBytes(path: string): bytes`
+
+Read up to 1 MiB, including binary data.
+
+Example: `readBytes("photo.png")`
+
 ## readText
 
 `readText(path: string): string`

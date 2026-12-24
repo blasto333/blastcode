@@ -12,7 +12,7 @@ Put the import at the top of the file. Name each function you want.
 import { get, post } from "blasto:http";
 ```
 
-The path starts with `blasto:`. The module comes with the compiler, so there is no package to install by hand. Each file imports the names it uses. Some modules share a name, such as `get`, `join`, `getSecret`, `apiGet` or `deleteFile`. Import those in separate files.
+The path starts with `blasto:`. The module comes with the compiler, so there is no package to install by hand. Each file imports the names it uses. Some modules share a name, such as `get`, `join`, `getSecret`, `apiGet` or `deleteFile`. In a source build, give one function a local name with `import { get as envGet } from "blasto:env";`. Now `envGet("PORT")` can read a setting while `get(token)` reads from `blasto:sync`. With an older compiler, put the imports in separate files.
 
 Need something that is not in the list below? You can also [use a Rust crate or write a little Rust](rust-interop.md).
 
@@ -176,7 +176,8 @@ The program reads the value of `MENU_TOKEN` when it runs. The compiler rejects t
 | `build --emit=worker` | Yes. SQL calls use D1, Redis calls use Workers KV and Cloudflare calls use bindings. Crypto calls use Web Crypto. Database, queue, S3 and R2 calls use REST or a binding. | No |
 | `check` and `doc` | Yes | Yes |
 | `test` | Offline | Offline |
-| `--emit=browser`, `--emit=cgi`, `--emit=asm` and `--target` | No | No |
+| `build --target` for Windows, macOS or Linux (source preview) | Yes, with the target toolchain and libraries | Yes |
+| `--emit=browser`, `--emit=cgi`, `--emit=asm` and other `--target` builds | No | No |
 
 Where the table says no, the compiler stops and points to the call. `check` and `doc` never send a request, open a file or start a program. In `test`, calls fail with a reason such as `the network is off in tests` or `files are off in tests`. For `blasto:crypto` the reason is `crypto calls are off in tests`. The exceptions are `blasto:path`, `blasto:csv`, `blasto:yaml` and `blasto:toml`, and `encode` and `decode` from `blasto:url`. They only work with text you give them, so they run in tests too.
 

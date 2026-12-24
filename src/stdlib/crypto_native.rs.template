@@ -10,6 +10,10 @@ fn blasto_crypto_transport(request: BlastoCryptoRequest) -> Result<String, Strin
 
     let text = request.text.as_bytes();
     match request.action {
+        "sha256Bytes" => {
+            let bytes = hex::decode(text).map_err(|_| BLASTO_CRYPTO_FAILED)?;
+            Ok(hex::encode(sha2::Sha256::digest(bytes)))
+        }
         "sha256" => Ok(hex::encode(sha2::Sha256::digest(text))),
         "sha512" => Ok(hex::encode(sha2::Sha512::digest(text))),
         "hmacSha256" => {

@@ -1024,6 +1024,7 @@ Query Salesforce and read, create or update a record.
 
 Read and save files on the computer that runs the program.
 
+- `readBytes(path: string): bytes`: Read up to 1 MiB, including binary data. Example: `readBytes("photo.png")`
 - `readText(path: string): string`: Read a UTF-8 file. Fail if it is missing, too large or not text. Example: `readText("menu.txt")`
 - `writeText(path: string, content: string): string`: Replace a file or create a new one. Return OK. Example: `writeText("menu.txt", "Tea")`
 - `appendText(path: string, content: string): string`: Add text to the end of a file or create a new one. Return OK. Example: `appendText("orders.txt", "Tea\n")`
@@ -1116,6 +1117,7 @@ Keep values that every part of a running program can share.
 
 Hash, lock, sign and encode text, and make random values.
 
+- `sha256Bytes(data: bytes): string`: Return the SHA-256 fingerprint of raw bytes as lowercase hex. Example: `sha256Bytes(Bytes.fromString("Tea"))`
 - `sha256(text: string): string`: Return a SHA-256 fingerprint as 64 lowercase hex digits. Example: `sha256("Tea")`
 - `sha512(text: string): string`: Return a SHA-512 fingerprint as 128 lowercase hex digits. Example: `sha512("Tea")`
 - `hmacSha256(text: string): string`: Return an HMAC-SHA256 code as 64 lowercase hex digits. Example: `hmacSha256("Tea", { keyEnv: "NOTE_KEY" })`

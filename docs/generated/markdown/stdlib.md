@@ -1319,6 +1319,7 @@ Guide: `docs/language/core-modules.md`
 
 | Function | Result | What it does |
 | --- | --- | --- |
+| `readBytes(path: string): bytes` | `bytes` | Read up to 1 MiB, including binary data. |
 | `readText(path: string): string` | `string` | Read a UTF-8 file. Fail if it is missing, too large or not text. |
 | `writeText(path: string, content: string): string` | `string` | Replace a file or create a new one. Return OK. |
 | `appendText(path: string, content: string): string` | `string` | Add text to the end of a file or create a new one. Return OK. |
@@ -1451,6 +1452,7 @@ Guide: `docs/language/crypto.md`
 
 | Function | Result | What it does |
 | --- | --- | --- |
+| `sha256Bytes(data: bytes): string` | `string` | Return the SHA-256 fingerprint of raw bytes as lowercase hex. |
 | `sha256(text: string): string` | `string` | Return a SHA-256 fingerprint as 64 lowercase hex digits. |
 | `sha512(text: string): string` | `string` | Return a SHA-512 fingerprint as 128 lowercase hex digits. |
 | `hmacSha256(text: string): string` | `string` | Return an HMAC-SHA256 code as 64 lowercase hex digits. |

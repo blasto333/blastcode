@@ -1,0 +1,182 @@
+import { parse as parseToml, stringify as writeToml } from "blasto:toml";
+import { parse, stringify } from "blasto:yaml";
+import { args, exit } from "blasto:process";
+import { parseRecords, stringifyRecords } from "blasto:csv";
+import { pretty } from "blasto:json";
+import { get, currentDir } from "blasto:env";
+import { join, extension } from "blasto:path";
+import { exists, readBytes, readText, writeText, removeFile } from "blasto:fs";
+import { gzip, gunzip } from "blasto:compress";
+import { nowIso } from "blasto:time";
+import { sha256Bytes } from "blasto:crypto";
+import { isMatch } from "blasto:regex";
+
+function help(): void {
+    console.log("Usage: blastokit <command>");
+    console.log("  gzip <file>                     Pack text as Base64 gzip");
+    console.log("  gunzip <file>                   Read Base64 gzip as text");
+    console.log("  hash <file>                     Show SHA-256, Base64 and byte count");
+    console.log("  search <pattern> <file>         Find lines with a regular expression");
+    console.log("  convert <csv|json|yaml|toml> <file>");
+    console.log("  bookmark add <url>              Save a link locally");
+    console.log("  bookmark list                   Show saved links");
+    console.log("  bookmark clear                  Delete all saved links");
+    console.log("  help, --help                    Show this guide");
+}
+
+/// Show the fingerprint and the Base64 encoding of the original bytes.
+function fingerprint(data: bytes, digest: string): string {
+    return `SHA-256  ${digest}\nBase64   ${Bytes.toBase64(data)}\nBytes    ${data.length}`;
+}
+
+test(fingerprint(Bytes.fromString("é"), "x") === "SHA-256  x\nBase64   w6k=\nBytes    2");
+
+/// Count blank lines but skip the empty field after a final newline.
+function matches(pattern: string, text: string): string {
+    const lines = text.replaceAll("\r\n", "\n").split("\n");
+    let found: string[] = [];
+    let number = 0;
+    for (const line of lines) {
+        number++;
+        if (number === lines.length && line === "") {
+            break;
+        }
+        if (isMatch(pattern, line)) {
+            found.push(`${number}: ${line}`);
+        }
+    }
+    return found.join("\n");
+}
+
+/// Use JSON as the common format. CSV column names become object keys.
+function asJson(source: string, text: string): string {
+    if (source === "csv") {
+        return parseRecords(text);
+    }
+    if (source === "toml") {
+        return parseToml(text);
+    }
+    if (source === "yaml" || source === "yml") {
+        return parse(text);
+    }
+    return text;
+}
+
+function convert(target: string, file: string, text: string): string {
+    const json = asJson(extension(file).toLowerCase(), text);
+    if (target === "csv") {
+        return stringifyRecords(json);
+    }
+    if (target === "yaml") {
+        return stringify(json);
+    }
+    if (target === "toml") {
+        return writeToml(json);
+    }
+    return pretty(json);
+}
+
+test(convert("toml", "menu.yml", "tea: 2") === "tea = 2");
+test(convert("yaml", "menu.toml", "tea = 2") === "tea: 2");
+test(convert("csv", "menu.JSON", "[{\"drink\":\"Tea\"}]") === "drink\nTea");
+
+interface Bookmark { date: string; url: string; }
+
+function addLink(saved: string, url: string, date: string): string {
+    let entries: Bookmark[] = JSON.parse(saved);
+    const entry: Bookmark = { date: date, url: url };
+    entries.push(entry);
+    return JSON.stringify(entries);
+}
+
+function listLinks(saved: string): string {
+    const entries: Bookmark[] = JSON.parse(saved);
+    let lines: string[] = [];
+    for (const entry of entries) {
+        lines.push(`${entry.date}  ${entry.url}`);
+    }
+    return lines.length === 0 ? "No bookmarks." : lines.join("\n");
+}
+
+test(listLinks("[]") === "No bookmarks.");
+test(listLinks(addLink("[]", "https://example.org", "Today")) === "Today  https://example.org");
+
+function bookmark(action: string, url: string): void {
+    const folder = get("BLASTOKIT_DIR") ?? currentDir();
+    const file = join(folder, ".blastokit-bookmarks.json");
+    if (action === "clear") {
+        if (exists(file)) {
+            const removed = removeFile(file);
+        }
+        console.log("Bookmarks cleared.");
+        return;
+    }
+    let saved = "[]";
+    if (exists(file)) {
+        saved = readText(file);
+    }
+    if (action === "list") {
+        console.log(listLinks(saved));
+        return;
+    }
+    if (!isMatch("^https?://[^\\s]+$", url)) {
+        fail("Enter an http or https link without spaces.");
+    }
+    const written = writeText(file, pretty(addLink(saved, url, nowIso())));
+    console.log("Bookmark saved.");
+}
+
+function main(): void {
+    const words: string[] = JSON.parse(args());
+    const command = words[0] ?? "help";
+    const option = words[1] ?? "";
+    const file = words[2] ?? "";
+    if ((command === "help" || command === "--help") && words.length <= 1) {
+        help();
+        return;
+    }
+    if (command === "gzip" && words.length === 2) {
+        console.log(gzip(readText(option)));
+        return;
+    }
+    if (command === "gunzip" && words.length === 2) {
+        console.log(gunzip(readText(option).trim()));
+        return;
+    }
+    if (command === "hash" && words.length === 2) {
+        if (const data: bytes = readBytes(option)) {
+            console.log(fingerprint(data, sha256Bytes(data)));
+        } else (const reason) {
+            console.log(reason);
+            exit(1);
+        }
+        return;
+    }
+    if (command === "search" && words.length === 3) {
+        if (const valid: boolean = isMatch(option, "")) {
+            const hit = matches(option, readText(file));
+            if (hit !== "") {
+                console.log(hit);
+            }
+        } else (const reason) {
+            console.log(reason);
+            exit(2);
+        }
+        return;
+    }
+    if (command === "convert" && words.length === 3 && isMatch("^(csv|json|yaml|toml)$", option)) {
+        if (!isMatch("^(csv|json|yaml|yml|toml)$", extension(file).toLowerCase())) {
+            fail("Choose a .csv, .json, .yaml, .yml or .toml file.");
+        }
+        console.log(convert(option, file, readText(file)));
+        return;
+    }
+    if (command === "bookmark") {
+        if ((option === "add" && words.length === 3) || ((option === "list" || option === "clear") && words.length === 2)) {
+            bookmark(option, file);
+            return;
+        }
+    }
+    help();
+    exit(2);
+}

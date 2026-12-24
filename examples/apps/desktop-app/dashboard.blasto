@@ -1,0 +1,228 @@
+/// Show local system details and a place to jot down notes.
+export function dashboard(): string {
+    return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blasto Desktop</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg:#0b1016; --panel:#131a22; --line:#27313c;
+  --ink:#edf4fc; --muted:#a1b0c1; --mint:#69e2c6;
+}
+.light {
+  color-scheme: light;
+  --bg:#f1f6f8; --panel:white; --line:#d6e0e5;
+  --ink:#142331; --muted:#516271; --mint:#006c5c;
+}
+* { box-sizing:border-box }
+body { margin:auto; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui,sans-serif }
+main { max-width:1060px; margin:auto; padding:28px 5% }
+header,h1,h2,form,li,.status { display:flex; align-items:center; gap:10px }
+h1,h2 { font-size:18px; letter-spacing:-.5px; margin:0 }
+h1 { margin-right:auto }
+svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
+h1 svg { background:#69e2c6; color:#072a29; padding:6px; width:33px; height:33px; border-radius:10px }
+.status { color:var(--mint); font-size:13px; margin-right:10px }
+.status:before { content:""; width:7px; height:7px; border-radius:50%; background:currentColor; box-shadow:0 0 10px currentColor }
+button,input { background:var(--bg); color:inherit; border:1px solid var(--line); border-radius:10px; padding:10px; font:inherit }
+button { cursor:pointer; display:grid; place-items:center }
+button:hover { border-color:var(--mint); color:var(--mint) }
+button:disabled { opacity:.55; cursor:wait }
+section,.hero { border:1px solid var(--line); border-radius:20px; background:var(--panel); overflow:hidden }
+.hero { margin:28px 0 20px; position:relative; background:#0e2333; color:#f3ffff; padding:32px }
+.hero svg { position:absolute; right:0; top:0; height:100%; width:78%; stroke:none }
+.hero div { position:relative }
+#date { color:#95f2dc; font-weight:500 }
+#time { font:600 clamp(38px,6vw,64px)/1.35 system-ui; letter-spacing:-2px; font-variant-numeric:tabular-nums }
+#hostname { overflow-wrap:anywhere }
+.columns { display:grid; grid-template-columns: .9fr 1.1fr; gap:20px }
+section { padding:24px }
+h2 svg { color:var(--mint) }
+dl,ul { margin:10px 0 0; padding:0 }
+dl div,li { padding:14px 0; border-bottom:1px solid var(--line) }
+dl div { display:flex; gap:10px; justify-content:space-between }
+dl div:last-child,li:last-child { border:none; padding-bottom:0 }
+dt,#empty,footer { color:var(--muted) }
+dd { margin:0; text-align:right; font:14px/1.6 ui-monospace,monospace }
+dd,li span { overflow-wrap:anywhere; min-width:0 }
+#count { padding:1px 9px; font-size:13px; border:1px solid var(--line); border-radius:20px; color:var(--mint) }
+form { margin-top:22px }
+input { flex:1; min-width:0; padding-left:14px }
+form button { background:#69e2c6; color:#062a26; font-weight:650; padding-inline:17px }
+form button:hover { color:#062a26; background:#95f2dc }
+li { justify-content:space-between; white-space:pre-wrap }
+li button { padding:6px; color:var(--muted); background:none; border-color:transparent }
+li button:hover { color:#e66472; border-color:currentColor }
+#empty { text-align:center; padding:24px 0 }
+#empty svg { width:45px; height:45px; display:block; margin:0 auto 14px; stroke-width:1 }
+footer { text-align:center; font-size:13px; margin:20px }
+[role=alert] { color:#eb6974 }
+@media(max-width:730px) {
+  .columns { grid-template-columns:1fr }
+  section,.hero { padding:20px }
+  main { padding:18px 4% }
+  header { gap:6px }
+  h1 { font-size:16px }
+  .status { margin:0; font-size:12px; gap:5px }
+  .hero svg { width:100%; right:-12% }
+  .hero:before { content:""; position:absolute; inset:0; z-index:1; background:linear-gradient(90deg,#0e2333 0%,transparent 86%) }
+  .hero div { z-index:2; text-shadow:0 1px 5px #0e2333 }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l6 6-6 6m8 0h8"/></svg>Blasto Desktop</h1>
+  <span class="status" id="status">Loading</span>
+  <button id="refresh" aria-label="Refresh" title="Refresh"><svg viewBox="0 0 24 24"><path d="M21 4v6h-6M3 20v-6h6M4 9a9 9 0 0 1 17 1M3 14a9 9 0 0 0 17 1"/></svg></button>
+  <button id="theme" aria-label="Light theme" aria-pressed="false" title="Toggle theme"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></svg></button>
+</header>
+<div class="hero">
+  <svg viewBox="0 0 700 210" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+    <defs>
+      <radialGradient id="sky" cx="72%" cy="48%" r="65%">
+        <stop stop-color="#6adac7"/><stop offset=".52" stop-color="#23637a"/><stop offset="1" stop-color="#0e2333"/>
+      </radialGradient>
+      <linearGradient id="fade"><stop stop-color="#0e2333"/><stop offset=".6" stop-color="#0e2333" stop-opacity="0"/></linearGradient>
+    </defs>
+    <path fill="url(#sky)" d="M0 0h700v210H0z"/>
+    <circle fill="#caffed" cx="505" cy="85" r="37"/>
+    <path stroke="#dffff8" stroke-width="2" d="M375 50h.1M572 65h.1M426 78h.1M620 25h.1M266 48h.1M347 86h.1M449 27h.1"/>
+    <path fill="#398795" d="M0 160L326 87l57 34 35-15 75 26 82-51 125 60v69H0"/>
+    <path fill="#245c70" d="M0 132l244-8 100 20 68-15 74 19 70-31 39-6 57-36 48 25v110H0"/>
+    <path fill="#163c51" d="M0 140l236-53 136 62 48 4 83 22 97-43 40-4 60-29v111H0"/>
+    <path fill="#0b2031" d="M0 131l310 28 160 38 63-24 55-13 112-39v89H0"/>
+    <path fill="url(#fade)" d="M0 0h700v210H0z"/>
+  </svg>
+  <div id="date">Local time</div>
+  <div id="time">--:--:--</div>
+  <div id="hostname"></div>
+</div>
+<div class="columns">
+<section>
+  <h2><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10"/></svg>System</h2>
+  <dl>
+    <div><dt>OS</dt><dd id="os">—</dd></div>
+    <div><dt>User</dt><dd id="user">—</dd></div>
+    <div><dt>Uptime</dt><dd id="uptime">—</dd></div>
+    <div><dt>Workspace</dt><dd id="workspace">—</dd></div>
+    <div><dt>Files</dt><dd id="files">—</dd></div>
+  </dl>
+</section>
+<section>
+  <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v12l-6 6H4zM14 21v-6h6M8 8h8m-8 4h4"/></svg>Quick notes <span id="count">—</span></h2>
+  <form>
+    <input id="text" aria-label="New note" placeholder="Write a note…" maxlength="2000" required autocomplete="off">
+    <button>Add</button>
+  </form>
+  <div role="alert" id="error"></div>
+  <ul id="notes"></ul>
+  <div id="empty" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h8M4 5v16h15v-8M9 16l1-4L20 2l3 3-10 10zM17 5l3 3"/></svg>
+    Your notes will appear here.
+  </div>
+  <template id="row">
+    <li><span></span><button aria-label="Delete note" title="Delete note"><svg viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg></button></li>
+  </template>
+</section>
+</div>
+<footer>System details refresh every 5 seconds.</footer>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+byId('theme').onclick = () => {
+  const light = document.documentElement.classList.toggle('light');
+  byId('theme').setAttribute('aria-pressed', String(light));
+};
+
+async function request(path, options) {
+  const response = await fetch(path, {cache:'no-store', ...options});
+  if (!response.ok) throw Error('Request failed');
+  return response;
+}
+
+let clockOffset;
+function tick() {
+  if (clockOffset === undefined) return;
+  const now = new Date(Date.now() + clockOffset);
+  byId('date').textContent = now.toLocaleDateString(undefined, {dateStyle:'full'});
+  byId('time').textContent = now.toLocaleTimeString(undefined, {hourCycle:'h23'});
+}
+setInterval(tick, 1000);
+
+let refreshing = false;
+async function refreshSystem() {
+  if (refreshing) return;
+  refreshing = true;
+  try {
+    const metrics = await (await request('/api/metrics')).json();
+    for (const field of ['hostname','os','user','workspace','files']) {
+      byId(field).textContent = metrics[field];
+    }
+    clockOffset = metrics.time * 1000 - Date.now();
+    tick();
+    const seconds = metrics.uptime;
+    byId('uptime').textContent = seconds == null ? 'Unavailable' : Math.floor(seconds / 3600) + 'h ' +
+      Math.floor(seconds / 60) % 60 + 'm ' + seconds % 60 + 's';
+    byId('status').textContent = 'Live';
+  } catch {
+    byId('status').textContent = 'Offline';
+  } finally {
+    refreshing = false;
+  }
+}
+
+let busy = false;
+async function updateNotes(change) {
+  if (busy) return;
+  busy = true;
+  byId('error').textContent = '';
+  for (const control of document.querySelectorAll('section button,input,#refresh')) control.disabled = true;
+  try {
+    if (change) await change();
+    const notes = await (await request('/api/notes')).json();
+    byId('notes').replaceChildren();
+    byId('count').textContent = notes.length;
+    byId('empty').hidden = notes.length !== 0;
+    for (const note of notes) {
+      const row = byId('row').content.cloneNode(true);
+      row.querySelector('span').textContent = note.text;
+      row.querySelector('button').onclick = () => updateNotes(() =>
+        request('/api/notes/' + encodeURIComponent(note.id), {method:'DELETE'}));
+      byId('notes').append(row);
+    }
+  } catch {
+    byId('error').textContent = 'Could not update notes. Refresh to check your changes.';
+  } finally {
+    busy = false;
+    for (const control of document.querySelectorAll('section button,input,#refresh')) control.disabled = false;
+  }
+}
+
+const input = byId('text');
+document.querySelector('form').onsubmit = async event => {
+  event.preventDefault();
+  const text = input.value.trim();
+  if (!text) return;
+  await updateNotes(async () => {
+    await request('/api/notes', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text})
+    });
+    input.value = '';
+  });
+  input.focus();
+};
+byId('refresh').onclick = () => {
+  refreshSystem();
+  updateNotes();
+};
+byId('refresh').click();
+setInterval(refreshSystem, 5000);
+</script>
+</body>
+</html>`;
+}

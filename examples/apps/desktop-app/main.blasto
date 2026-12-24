@@ -1,0 +1,269 @@
+import { dashboard } from "./dashboard.blasto";
+import { args } from "blasto:process";
+import { currentDir, get } from "blasto:env";
+import { nowUnixMs } from "blasto:time";
+import { readText, listDir } from "blasto:fs";
+import { join } from "blasto:path";
+import { randomUuid } from "blasto:crypto";
+import * as http from "rust:tiny_http@0.12";
+import * as json from "rust:serde_json@1";
+
+/// Read the clock and count files in the folder where the app started.
+function metrics(workspace: string): string {
+    const names = listDir(workspace) ?? "[]";
+    const user = get("USER") ?? "unknown";
+    const account = get("USERNAME") ?? user;
+    const milliseconds = nowUnixMs();
+    return rust(string) {
+        let time = milliseconds.parse::<u64>().unwrap() / 1000;
+        let files = json::from_str::<Vec<String>>(&names).unwrap_or_default()
+            .iter().filter(|name| std::path::Path::new(&workspace).join(name).is_file()).count();
+        json::json!({
+            "os": std::env::consts::OS, "hostname": hostname(),
+            "user": account, "workspace": workspace, "files": files,
+            "time": time, "uptime": uptime(time)
+        }).to_string()
+    };
+}
+
+/// Give each note a permanent ID so two identical notes can be removed separately.
+function note(text: string, id: string): string {
+    return rust(string) {
+        let clean = text.trim();
+        if clean.is_empty() || clean.chars().count() > 2000 {
+            String::new()
+        } else {
+            json::json!({"id": id, "text": clean}).to_string()
+        }
+    };
+}
+
+test(note("  ", "1") === "");
+test(note("  Tea  ", "1") === "{\"id\":\"1\",\"text\":\"Tea\"}");
+
+function main(): void {
+    const flags = args();
+    const workspace = currentDir();
+    const file = join(workspace, ".blasto-notes.json");
+    const page = dashboard();
+    rust { start(&flags, &page); }
+
+    while (true) {
+        const route = rust(string) { receive() };
+        const saved = readText(file) ?? "";
+        if (route === "metrics") {
+            const stats = metrics(workspace);
+            rust { respond(&file, &saved, &stats); }
+        } else if (route === "create") {
+            const text = rust(string) { read_note() };
+            const id = randomUuid();
+            const item = note(text, id);
+            rust { respond(&file, &saved, &item); }
+        } else {
+            rust { respond(&file, &saved, ""); }
+        }
+    }
+}
+
+rust {
+    use std::io::{Read, Write};
+    use std::sync::{Mutex, OnceLock};
+    use json::{Value, json as object};
+
+    fn system_tool(name: &str) -> std::path::PathBuf {
+        let root = std::env::var_os("SystemRoot").unwrap_or_else(|| "C:/Windows".into());
+        std::path::PathBuf::from(root).join("System32").join(name)
+    }
+
+    fn output(program: impl AsRef<std::ffi::OsStr>, args: &[&str]) -> Option<String> {
+        let result = std::process::Command::new(program).args(args).output().ok()?;
+        result.status.success().then(|| String::from_utf8_lossy(&result.stdout).trim().to_owned())
+    }
+
+    fn hostname() -> String {
+        static NAME: OnceLock<String> = OnceLock::new();
+        NAME.get_or_init(|| std::env::var("COMPUTERNAME").ok()
+            .or_else(|| std::env::var("HOSTNAME").ok())
+            .or_else(|| output("/bin/hostname", &[]))
+            .unwrap_or_else(|| "unknown".into())).clone()
+    }
+
+    fn uptime(now: u64) -> Option<u64> {
+        #[cfg(target_os = "linux")]
+        {
+            let raw = std::fs::read_to_string("/proc/uptime").ok()?;
+            return raw.split('.').next()?.parse().ok();
+        }
+        #[cfg(target_os = "macos")]
+        {
+            let raw = output("/usr/sbin/sysctl", &["-n", "kern.boottime"])?;
+            let start = raw.split_once('=')?.1.split(',').next()?.trim();
+            return now.checked_sub(start.parse().ok()?);
+        }
+        #[cfg(windows)]
+        {
+            static BOOT: OnceLock<Option<u64>> = OnceLock::new();
+            let boot = BOOT.get_or_init(|| {
+                let raw = output(system_tool("WindowsPowerShell/v1.0/powershell.exe"), &["-NoProfile", "-NonInteractive", "-Command",
+                    "[long]((Get-Date) - (Get-CimInstance Win32_OperatingSystem).LastBootUpTime).TotalSeconds"])?;
+                now.checked_sub(raw.parse().ok()?)
+            });
+            return now.checked_sub((*boot)?);
+        }
+    }
+
+    struct App {
+        server: http::Server,
+        host: String,
+        page: String,
+    }
+    static APP: OnceLock<App> = OnceLock::new();
+    static CURRENT: Mutex<Option<http::Request>> = Mutex::new(None);
+
+    fn usage() -> ! {
+        eprintln!("Usage: desktop-app [--port 1..65535] [--no-open]");
+        std::process::exit(2)
+    }
+
+    fn start(flags: &str, page: &str) {
+        let mut port = 8765u16;
+        let mut open = true;
+        let mut args = json::from_str::<Vec<String>>(flags).unwrap().into_iter();
+        while let Some(arg) = args.next() {
+            match arg.as_str() {
+                "--port" => port = args.next().and_then(|n| n.parse().ok())
+                    .filter(|n| *n > 0).unwrap_or_else(|| usage()),
+                "--no-open" => open = false,
+                _ => usage(),
+            }
+        }
+        let host = format!("127.0.0.1:{port}");
+        let url = format!("http://{host}");
+        let server = http::Server::http(&host).unwrap_or_else(|err| {
+            eprintln!("Cannot listen on {host} ({err}). Try another --port.");
+            std::process::exit(1)
+        });
+        APP.get_or_init(|| App { server, host, page: page.to_owned() });
+        println!("Open {url} in your browser. Press Ctrl+C to stop.");
+        if open {
+            let mut cmd = match std::env::consts::OS {
+                "windows" => {
+                    let mut c = std::process::Command::new(system_tool("rundll32.exe"));
+                    c.arg(system_tool("url.dll,FileProtocolHandler"));
+                    c
+                }
+                "macos" => std::process::Command::new("/usr/bin/open"),
+                _ => std::process::Command::new("xdg-open"),
+            };
+            std::thread::spawn(move || { let _ = cmd.arg(url).status(); });
+        }
+    }
+
+    fn send(req: http::Request, status: u16, body: String, mime: &str) {
+        let mut reply = http::Response::from_string(body).with_status_code(status);
+        for (key, value) in [("Content-Type", mime), ("Cache-Control", "no-store"),
+                             ("X-Frame-Options", "DENY"), ("X-Content-Type-Options", "nosniff")] {
+            reply.add_header(http::Header::from_bytes(key, value).unwrap());
+        }
+        let _ = req.respond(reply);
+    }
+
+    fn reply(req: http::Request, status: u16, data: Value) {
+        send(req, status, data.to_string(), "application/json");
+    }
+
+    // Keep one request in flight so read-modify-write operations stay in order.
+    fn receive() -> String {
+        let app = APP.get().unwrap();
+        loop {
+            let req = app.server.recv().expect("Could not receive request");
+            let origin = format!("http://{}", app.host);
+            let hosts = req.headers().iter().filter(|h| h.field.equiv("Host")).map(|h| h.value.as_str());
+            if !hosts.eq([app.host.as_str()]) || req.headers().iter().any(|h|
+                (h.field.equiv("Origin") && h.value.as_str() != origin) ||
+                (h.field.equiv("Sec-Fetch-Site") && matches!(h.value.as_str(), "cross-site" | "same-site"))) {
+                reply(req, 403, object!({"error":"Local requests only"}));
+                continue;
+            }
+            let route = match (req.method().as_str(), req.url()) {
+                ("GET", "/") => {
+                    send(req, 200, app.page.clone(), "text/html; charset=utf-8");
+                    continue;
+                }
+                ("GET", "/api/metrics") => "metrics",
+                ("GET", "/api/notes") => "list",
+                ("POST", "/api/notes") if req.headers().iter().any(|h| h.field.equiv("Content-Type")
+                    && h.value.as_str().split(';').next().unwrap().trim().eq_ignore_ascii_case("application/json")) => "create",
+                ("DELETE", path) if path.starts_with("/api/notes/") => "delete",
+                _ => {
+                    reply(req, 404, object!({"error":"Unknown request"}));
+                    continue;
+                }
+            };
+            *CURRENT.lock().unwrap() = Some(req);
+            return route.to_owned();
+        }
+    }
+
+    fn read_note() -> String {
+        let mut body = String::new();
+        let mut guard = CURRENT.lock().unwrap();
+        let reader = guard.as_mut().unwrap().as_reader();
+        if reader.take(32769).read_to_string(&mut body).is_err() || body.len() > 32768 {
+            return String::new();
+        }
+        let data = json::from_str::<Value>(&body).unwrap_or_default();
+        data["text"].as_str().unwrap_or_default().to_owned()
+    }
+
+    fn save(file: &str, notes: &[Value]) -> std::io::Result<()> {
+        let data = json::to_vec(notes)?;
+        if data.len() > 1024 * 1024 {
+            return Err(std::io::Error::other("Notes are full"));
+        }
+        let temp = format!("{file}.tmp");
+        let mut out = std::fs::File::create_new(&temp)?;
+        let result = out.write_all(&data).and_then(|_| out.sync_all());
+        drop(out);
+        let result = result.and_then(|_| std::fs::rename(&temp, file));
+        if result.is_err() { let _ = std::fs::remove_file(temp); }
+        result
+    }
+
+    fn respond(file: &str, saved: &str, data: &str) {
+        let req = CURRENT.lock().unwrap().take().unwrap();
+        let mut notes = match json::from_str::<Vec<Value>>(saved) {
+            Ok(list) => list,
+            Err(_) if saved.is_empty() && matches!(std::fs::symlink_metadata(file),
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound) => Vec::new(),
+            Err(_) => return reply(req, 500, object!({"error":"Cannot read notes"})),
+        };
+        let (status, item) = match req.method().as_str() {
+            "GET" if req.url() == "/api/metrics" => {
+                let mut stats = json::from_str::<Value>(data).unwrap();
+                stats["notes"] = object!(notes.len());
+                return reply(req, 200, stats);
+            }
+            "GET" => return reply(req, 200, Value::Array(notes)),
+            "POST" => {
+                let Ok(item) = json::from_str::<Value>(data) else {
+                    return reply(req, 400, object!({"error":"Write 1 to 2000 characters"}));
+                };
+                notes.insert(0, item.clone());
+                (201, item)
+            }
+            _ => {
+                let id = req.url().strip_prefix("/api/notes/").unwrap();
+                let Some(i) = notes.iter().position(|n| n["id"] == id) else {
+                    return reply(req, 404, object!({"error":"Note not found"}));
+                };
+                (200, notes.remove(i))
+            }
+        };
+        if save(file, &notes).is_ok() {
+            reply(req, status, item);
+        } else {
+            reply(req, 500, object!({"error":"Cannot save notes"}));
+        }
+    }
+}
