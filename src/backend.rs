@@ -104,6 +104,10 @@ impl Failure {
             hint: Hint::None,
         }
     }
+    pub(crate) fn with_hint(mut self, hint: Hint) -> Self {
+        self.hint = hint;
+        self
+    }
     pub(crate) fn at_file(mut self, path: &Path) -> Self {
         self.file = Some(path.into());
         self

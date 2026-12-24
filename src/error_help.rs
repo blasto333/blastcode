@@ -7,6 +7,12 @@ pub enum Hint {
     Extension,
     Main,
     Semicolon,
+    Brace,
+    ImportConflict,
+    ResultType,
+    ArgumentCount,
+    TemplateTags,
+    UnsupportedModule,
     Assignment,
     Immutable,
     Trim,
@@ -70,12 +76,14 @@ impl Hint {
             Self::Immutable
         } else if message.starts_with("error[E0609]: no field `field_") {
             Self::Field
+        } else if message.starts_with("error[E0061]:") {
+            Self::ArgumentCount
         } else if message.starts_with("error[E0308]: mismatched types:") {
             if restored.contains("expected `boolean`") {
                 Self::BooleanType
             } else if restored.contains("expected `float`, found integer") {
                 Self::FloatType
-            } else if restored.contains("`string`") {
+            } else if restored.contains("expected `string`") {
                 Self::TextType
             } else {
                 Self::Type
@@ -90,6 +98,12 @@ impl Hint {
             Self::None => return String::new(),
             Self::Extension => ("file-extension", "Use a lowercase .blasto extension, as in `blasto check main.blasto`."),
             Self::Main => ("missing-main", "Add one `function main(): void {}` to start the program. Call your helper there and print the result. Tests do not start the program."),
+            Self::Brace => ("missing-brace", "Pair each opening `{` with a closing `}`. Close inner blocks first."),
+            Self::ImportConflict => ("import-conflict", "Import each name only once. Rename a local helper if it uses the same name."),
+            Self::ResultType => ("missing-result-type", "Write the result type after `)`, as in `function price(): u32 { return 5; }`. Use `: void` for main."),
+            Self::ArgumentCount => ("argument-count", "Check the function signature. Pass one value for each required parameter, in order."),
+            Self::TemplateTags => ("template-tags", "Close each HTML tag and template block in reverse order. Write values as `{{ name }}`. End conditions with `{% endif %}` and loops with `{% endfor %}`."),
+            Self::UnsupportedModule => ("host-operations", "Move the module call into a native program or server and pass its result to your calculation."),
             Self::Semicolon => ("missing-semicolon", "Add `;` at the end of the preceding statement."),
             Self::Assignment => ("changing-a-value", "Declare a counter with `let n = 0;`. Update it with `n += 1;` or `n -= 1;`."),
             Self::Immutable => ("changing-a-value", "Use `let n = 0;` for a value you plan to change. For a parameter or loop item, make a local copy with `let n = value;`."),
@@ -118,7 +132,7 @@ impl Hint {
             Self::Database => ("host-operations", "To use a database, add `import { query } from \"blasto:sql\";` and call `query(sql, params)`. Check who may read a record and bind values separately from the query."),
             Self::Process => ("host-operations", "Blasto cannot start other programs. Pass data to a helper instead of building a shell command."),
             Self::Name => ("unknown-name", "Check the spelling. Define values before use and check the function declaration or import."),
-            Self::Type => ("type-mismatch", "Match the expected type. For integers, consider a checked conversion such as `u32(value)`."),
+            Self::Type => ("type-mismatch", "Match the expected type in the declaration. For a function call, check each argument against its parameter in order."),
         };
         let docs =
             format!("https://github.com/blastoinc/blasto/blob/main/docs/ERROR_HELP.md#{section}");

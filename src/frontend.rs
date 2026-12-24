@@ -1263,6 +1263,7 @@ impl<'a> Parser<'a> {
                 {
                     Hint::Semicolon
                 }
+                "{" | "}" => Hint::Brace,
                 "===" if self.rest.starts_with('=') && !self.rest.starts_with("=>") => {
                     Hint::TestEquality
                 }
@@ -1439,6 +1440,7 @@ impl<'a> Parser<'a> {
         if self.in_library() && self.at_word("main") {
             return self.error("only the entry file can define main");
         }
+        let name_start = self.rest;
         let main = self.take("main");
         let name = if main {
             if self.saw_main {
@@ -1463,12 +1465,20 @@ impl<'a> Parser<'a> {
             }
         };
         if let Some((module, _)) = self.std_function(name) {
-            return self.error(format!("`{name}` is already imported from `{module:?}`"));
+            self.rest = name_start;
+            return self.error_with_hint(
+                format!("`{name}` is already imported from `{module:?}`"),
+                Hint::ImportConflict,
+            );
         }
         let first = name.split('.').next().unwrap_or(name);
         if let Some(import) = self.rust_import(first) {
             let path = &import.path;
-            return self.error(format!("`{first}` is already imported from `{path}`"));
+            self.rest = name_start;
+            return self.error_with_hint(
+                format!("`{first}` is already imported from `{path}`"),
+                Hint::ImportConflict,
+            );
         }
         if !self.declared.insert(name) {
             return self.error(format!("duplicate function `{name}`"));
@@ -1550,7 +1560,13 @@ impl<'a> Parser<'a> {
                 }
             }
         }
-        self.expect(":")?;
+        if !self.take(":") {
+            return self
+                .error_with_hint("expected `:` and a result type after `)`", Hint::ResultType);
+        }
+        if self.rest.starts_with('{') || self.rest.is_empty() {
+            return self.error_with_hint("expected a result type after `:`", Hint::ResultType);
+        }
         if exported && self.at_word("void") {
             return self.error("an exported function must return a value. Keep printing and other actions in a private void function");
         }

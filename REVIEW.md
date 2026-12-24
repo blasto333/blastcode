@@ -1,5 +1,15 @@
 # Blasto development review
 
+## Compiler hardening and sandbox checks
+
+The seeded [compiler suite](tests/compiler_fuzz.rs) checks 1,000 distinct mutations of five examples, the five originals, 24 integer boundaries and 31 malformed or deeply nested inputs. Each runs through `check --json` in a separate process. No input caused a compiler panic, stack overflow or internal error. [Diagnostic tests](tests/error_messages.rs) check source positions and local hints for imports, function signatures, calls, templates, punctuation and unsupported targets.
+
+All 129 tests in the CLI, documentation catalog, compiler fuzz, error message and sandbox suites passed. The syntax suite passed 41 native and WASI programs and 88 expected rejections. Generated docs were current. BlastoSpec coverage passed in warning mode with sibling repositories unavailable.
+
+The [sandbox guide](docs/live-sandbox-testing.md) explains how to verify six read-only calls. All programs passed offline checks. A synthetic non-test Stripe key was rejected. Live responses still need verification with sandbox credentials. Nothing was published.
+
+The Windows debug build overflowed its 1 MiB main-thread stack on 4,096 nested parentheses, so `malformed_and_deep_inputs` failed there. The CLI now runs on a thread with a 16 MiB stack. With a 512 KiB main stack on Linux, the debug CLI reports `expression too complex` for that input. The compiler fuzz, error message, sandbox and CLI unit tests passed.
+
 ## Phase 1C native apps
 
 [blastokit](examples/apps/devtools-cli/) searches files, converts data and saves links. [Blasto Desktop](examples/apps/desktop-app/) shows local system details and stores notes in the working folder. The dashboard uses a loopback server and the system browser. A single server serializes note edits and replaces the saved file only after writing a new copy.

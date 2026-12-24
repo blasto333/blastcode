@@ -863,7 +863,17 @@ impl<'a> Parser<'a> {
                 Ok(template) => template,
                 Err(message) => {
                     self.rest = literal;
-                    return self.error(format!("html.template: {message}"));
+                    let hint = match message {
+                        "missing closing HTML tag, endif or endfor"
+                        | "unfinished HTML tag"
+                        | "expected }} after the name"
+                        | "expected %} after the directive"
+                        | "match opening and closing tags within each template block" => {
+                            Hint::TemplateTags
+                        }
+                        _ => Hint::None,
+                    };
+                    return self.error_with_hint(format!("html.template: {message}"), hint);
                 }
             };
             self.template_loops |= template.loops;
@@ -885,11 +895,14 @@ impl<'a> Parser<'a> {
         if let Some(entry) = builtin {
             if entry.inputs.len() != args.len() {
                 self.rest = start;
-                return self.error(format!(
-                    "{} expects {} arguments",
-                    entry.public_name(),
-                    entry.inputs.len()
-                ));
+                return self.error_with_hint(
+                    format!(
+                        "{} expects {} arguments",
+                        entry.public_name(),
+                        entry.inputs.len()
+                    ),
+                    Hint::ArgumentCount,
+                );
             }
             let implementation = match entry.name.strip_prefix("math.") {
                 Some(name @ ("abs" | "min" | "max" | "clamp")) if self.uses.float => {
@@ -1136,10 +1149,10 @@ impl<'a> Parser<'a> {
                 return self
                     .error_with_hint("`.slice(start, end)` needs two positions", Hint::Slice);
             }
-            return self.error(format!(
-                "`.{method}()` expects {} arguments",
-                entry.inputs.len() - 1
-            ));
+            return self.error_with_hint(
+                format!("`.{method}()` expects {} arguments", entry.inputs.len() - 1),
+                Hint::ArgumentCount,
+            );
         }
         self.builtins = true;
         if method == "slice" {

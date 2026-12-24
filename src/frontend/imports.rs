@@ -64,7 +64,8 @@ pub(crate) fn imports(source: &str) -> Parsed<Vec<Import>> {
             }
             if !seen.insert(name) {
                 parser.rest = start;
-                return parser.error(format!("duplicate import `{name}`"));
+                return parser
+                    .error_with_hint(format!("duplicate import `{name}`"), Hint::ImportConflict);
             }
             names.push(name.to_owned());
             if namespace || !parser.take(",") || parser.rest.starts_with('}') {

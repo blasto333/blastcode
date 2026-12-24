@@ -1,6 +1,6 @@
 //! Calls to functions imported from `blasto:` modules. The registry in
 //! `crate::stdlib` decides what exists. Nothing here loads a crate by name.
-use super::{Mode, Parsed, Parser, Translation};
+use super::{Hint, Mode, Parsed, Parser, Translation};
 use crate::interop;
 use crate::stdlib::{self, Function, Input, Module, OptionField, OptionKind};
 
@@ -159,7 +159,7 @@ impl<'a> Parser<'a> {
                 }
             }
             if (index > 0 && !self.take(",")) || self.rest.starts_with([',', ')', '{']) {
-                return self.error(usage(module, function));
+                return self.error_with_hint(usage(module, function), Hint::ArgumentCount);
             }
             args.push(match input {
                 Input::Text(_) | Input::Bytes(_) | Input::Count(_) | Input::Optional(..) => {
@@ -176,10 +176,10 @@ impl<'a> Parser<'a> {
             self.take(",") && !self.rest.starts_with(')')
         };
         if options && module.options.is_empty() {
-            return self.error(usage(module, function));
+            return self.error_with_hint(usage(module, function), Hint::ArgumentCount);
         }
         if !options && module.key_option(function).is_some() {
-            return self.error(usage(module, function));
+            return self.error_with_hint(usage(module, function), Hint::ArgumentCount);
         }
         if options {
             args.push(self.std_options((module, function), depth)?);
@@ -190,7 +190,7 @@ impl<'a> Parser<'a> {
             self.take(",");
         }
         if !self.take(")") {
-            return self.error(usage(module, function));
+            return self.error_with_hint(usage(module, function), Hint::ArgumentCount);
         }
         let call = format!("{}({})", function.rust, args.join(", "));
         let name = format!("{module:?}");
