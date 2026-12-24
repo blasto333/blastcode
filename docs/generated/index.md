@@ -1,6 +1,6 @@
 # Blasto documentation
 
-Generated from `blasto 0.6.0`. Humans can open the HTML pages. Coding agents can start with `llms.txt`.
+Generated from `blasto 0.7.0`. Humans can open the HTML pages. Coding agents can start with `llms.txt`.
 
 - [Standard library](markdown/stdlib.md)
 - [Built-in functions](markdown/builtins.md)
