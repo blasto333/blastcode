@@ -21,6 +21,7 @@ mod import_stmt;
 mod interop;
 mod isolate;
 mod json;
+mod lsp;
 mod modules;
 mod project_map;
 mod propose;
@@ -71,6 +72,7 @@ Usage:
   blasto doctor --target=cloudflare-workers <file.blasto> [--json]
   blasto import php <file.php> [--list | --function name] [--json]
     List PHP functions or translate typed calculations without running PHP.
+  blasto lsp                               Start the editor language server on standard input and output
   blasto check [file] [--json]             Parse and type-check
   Source preview: @GET routes are public. Repeat --expect-get /path for each
     expected path with check, serve, Worker doctor or a server, CGI or Worker build.
@@ -755,6 +757,12 @@ fn cli() -> Result<ExitCode, String> {
         ),
         "--version" | "-V" => println!("{VERSION}"),
         "--help" | "-h" | "help" => println!("{HELP}"),
+        "lsp"
+            if args.len() == 0
+                || (args.len() == 1 && args.next().as_deref() == Some("--stdio")) =>
+        {
+            return lsp::run().map_err(|e| e.to_string())
+        }
         "map" => return project_map::execute(args.collect()),
         "spec" => return Ok(spec::execute(&args.collect::<Vec<_>>())),
         "diff" => return diff::execute(args.collect()),

@@ -10,6 +10,15 @@
 - The [offline tests](tests/example_apps_phase1c.rs) passed with cached crates. CI fetches those crates before testing. The Linux browser checks passed at widths of 360 and 1200 pixels. The macOS launcher script used a temporary home and a simulated browser opener on Linux.
 - Compiler unit tests, core modules, crypto, formats, Rust interop, formatting and focused Clippy passed. Syntax passed for 41 programs on native and WASI and 88 rejected inputs. Regenerated and checked the docs. The coverage script passed with no sibling repositories supplied. The separate operation checker cannot read the v5 language service spec, which already exceeded its 64 KiB limit. All-target Clippy on the installed toolchain flagged existing parallel, HTTP, compression and SQL code.
 - Reviewed the goals, plan, examples and packaging guides. The apps require a source checkout. This checkout has no website folder. No website, package or release was published.
+
+## Editor preview
+
+Based on main at `889bb2b`. Checked the Blasto, Spec and AI handoffs and open PR heads. The [VS Code and Cursor extension](editors/vscode/) starts `blasto lsp` over stdio. It sends full documents. The server checks buffers with the project map frontend and strict spec reader, uses UTF-16 positions and reads all 110 modules from the compiler catalog. It never runs the program. A small scanner handles navigation while code is incomplete and catches simple literal type mismatches. Use `blasto check` for type errors that require Rust. Spec syntax errors point to the JSON error location. Schema errors appear at the start of the document.
+
+- All 116 CLI, two catalog and two stdio tests passed. A separate JSON-RPC client checked the market example’s on-disk definition and valid, incomplete and duplicate-key specs.
+- The debug CLI passed 41 native and WASI programs and 88 expected rejections with Node 22. Documentation regeneration and the bundle check passed. BlastoSpec coverage passed in warning mode with sibling checks skipped.
+- All six extension JSON files and JavaScript syntax passed. Packaged and checked the VSIX archive. A desktop editor smoke test remains. The website directory was absent. No publication or deployment.
+
 ## Local chat and weather apps
 
 Built from `b87a827`. [Common Room](examples/apps/realtime-chat/) polls every 1.5 seconds and saves 50 messages per room. [Weather desk](examples/apps/weather-app/) shares one ten-minute cache between the terminal and dashboard. Both use Rust interop for loopback HTTP because the built-in server accepts GET and returns JSON only. Run these examples with trusted local users. Chat tokens expire on restart and display names are public.

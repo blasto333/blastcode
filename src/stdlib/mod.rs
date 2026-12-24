@@ -436,7 +436,7 @@ pub(crate) fn modules() -> &'static [&'static Module] {
     MODULES
 }
 
-pub(crate) use catalog::{print_cli, print_errors, print_reference, print_stdlib};
+pub(crate) use catalog::{lsp_modules, print_cli, print_errors, print_reference, print_stdlib};
 
 pub(crate) fn unknown_module(path: &str) -> String {
     let known = MODULES

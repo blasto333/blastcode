@@ -1628,6 +1628,10 @@ const NOTES: &[Note] = &[
 
 const CLI: &[CliDoc] = &[
     CliDoc {
+        command: "blasto lsp",
+        summary: "Start the editor language server on standard input and output.",
+    },
+    CliDoc {
         command: "blasto <file.blasto> [--release] [-- args...]",
         summary: "Compile and run an entry file.",
     },
@@ -1984,6 +1988,12 @@ fn print_json(schema: &str, body: serde_json::Value) {
         }
     }
     println!("{value}");
+}
+
+pub(crate) fn lsp_modules() -> &'static serde_json::Value {
+    static MODULES: std::sync::LazyLock<serde_json::Value> =
+        std::sync::LazyLock::new(|| serde_json::json!(catalog()));
+    &MODULES
 }
 
 pub(crate) fn print_stdlib(json: bool) {

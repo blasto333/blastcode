@@ -1,0 +1,5 @@
+{
+  "name": "BlastoSpec",
+  "scopeName": "source.blastospec",
+  "patterns": [{ "include": "source.json" }]
+}
