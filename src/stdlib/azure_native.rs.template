@@ -22,9 +22,11 @@ fn blasto_azure_runtime() -> Option<&'static tokio::runtime::Runtime> {
         .as_ref()
 }
 
+const BLASTO_AZURE_WAIT: std::time::Duration = std::time::Duration::from_secs(__BLASTO_SECONDS__);
+
 fn blasto_azure_exchange(request: BlastoAzureRequest) -> Result<String, String> {
     let runtime = blasto_azure_runtime().ok_or("could not start the Azure client")?;
-    let limit = std::time::Duration::from_secs(__BLASTO_SECONDS__);
+    let limit = BLASTO_AZURE_WAIT;
     runtime
         .block_on(async { tokio::time::timeout(limit, blasto_azure_run(request)).await })
         .unwrap_or_else(|_| Err("Azure took too long to answer".into()))
@@ -176,7 +178,7 @@ async fn blasto_azure_local_secret(place: &str, name: &str) -> Result<String, St
         place.trim_end_matches('/')
     );
     let client = azure_reqwest::Client::builder()
-        .timeout(std::time::Duration::from_secs(__BLASTO_SECONDS__))
+        .timeout(BLASTO_AZURE_WAIT)
         .redirect(azure_reqwest::redirect::Policy::none())
         .build()
         .map_err(|_| "could not start the Azure client".to_string())?;
