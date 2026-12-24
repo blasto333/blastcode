@@ -639,10 +639,14 @@ fn catalog() -> Vec<Entry> {
     functions
 }
 
+pub(crate) fn catalog_json() -> String {
+    serde_json::to_string(&catalog()).expect("static library catalog")
+}
+
 pub(crate) fn print_catalog(json: bool) {
     let functions = catalog();
     if json {
-        let functions = serde_json::to_string(&functions).expect("static library catalog");
+        let functions = catalog_json();
         println!(r#"{{"ok":true,"schema":"blasto.builtins.v1","functions":{functions}}}"#);
     } else {
         for f in functions {

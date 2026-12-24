@@ -1,0 +1,132 @@
+{
+  "functions": [
+    {
+      "description": "Read a UTF-8 file. Fail if it is missing, too large or not text.",
+      "example": "readText(\"menu.txt\")",
+      "inputs": [
+        "path: string"
+      ],
+      "name": "readText",
+      "result": "string",
+      "signature": "readText(path: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "description": "Replace a file or create a new one. Return OK.",
+      "example": "writeText(\"menu.txt\", \"Tea\")",
+      "inputs": [
+        "path: string",
+        "content: string"
+      ],
+      "name": "writeText",
+      "result": "string",
+      "signature": "writeText(path: string, content: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "description": "Add text to the end of a file or create a new one. Return OK.",
+      "example": "appendText(\"orders.txt\", \"Tea\\n\")",
+      "inputs": [
+        "path: string",
+        "content: string"
+      ],
+      "name": "appendText",
+      "result": "string",
+      "signature": "appendText(path: string, content: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "description": "Return true if a file or folder has this path.",
+      "example": "exists(\"menu.txt\")",
+      "inputs": [
+        "path: string"
+      ],
+      "name": "exists",
+      "result": "boolean",
+      "signature": "exists(path: string): boolean",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "description": "Delete a file. Folders stay. Return OK.",
+      "example": "removeFile(\"menu.txt\")",
+      "inputs": [
+        "path: string"
+      ],
+      "name": "removeFile",
+      "result": "string",
+      "signature": "removeFile(path: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "description": "Create a folder and any missing parents. An existing folder is fine.",
+      "example": "createDir(\"orders\")",
+      "inputs": [
+        "path: string"
+      ],
+      "name": "createDir",
+      "result": "string",
+      "signature": "createDir(path: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "description": "Return a JSON array of names in a folder, in order.",
+      "example": "listDir(\"orders\")",
+      "inputs": [
+        "path: string"
+      ],
+      "name": "listDir",
+      "result": "string",
+      "signature": "listDir(path: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    }
+  ],
+  "guide": "docs/language/core-modules.md",
+  "name": "blasto:fs",
+  "options": [],
+  "summary": "Read and save files on the computer that runs the program.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": false
+  },
+  "example": {
+    "file": "examples/docs/files.blasto",
+    "source": "import { readText, writeText } from \"blasto:fs\";\n\n/// Save a menu, then read it back.\nfunction main(): void {\n    writeText(\"menu.txt\", \"Mint tea\");\n    console.log(readText(\"menu.txt\"));\n}\n"
+  }
+}

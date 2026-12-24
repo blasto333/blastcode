@@ -1,0 +1,104 @@
+{
+  "functions": [
+    {
+      "description": "Read a text file from S3. Fail if there is none.",
+      "example": "s3Get(\"cafe\", \"menu.txt\")",
+      "inputs": [
+        "bucket: string",
+        "key: string"
+      ],
+      "name": "s3Get",
+      "result": "string",
+      "signature": "s3Get(bucket: string, key: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "description": "Save text in S3. Replace an older file with the same key.",
+      "example": "s3Put(\"cafe\", \"menu.txt\", \"Tea\")",
+      "inputs": [
+        "bucket: string",
+        "key: string",
+        "body: string"
+      ],
+      "name": "s3Put",
+      "result": "string",
+      "signature": "s3Put(bucket: string, key: string, body: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "description": "Delete an S3 object. Succeed even if it was already gone.",
+      "example": "s3Delete(\"cafe\", \"menu.txt\")",
+      "inputs": [
+        "bucket: string",
+        "key: string"
+      ],
+      "name": "s3Delete",
+      "result": "string",
+      "signature": "s3Delete(bucket: string, key: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "description": "Send a message to SQS and return the message ID.",
+      "example": "sqsSend(\"https://sqs.example/queue\", \"Tea\")",
+      "inputs": [
+        "queueUrl: string",
+        "message: string"
+      ],
+      "name": "sqsSend",
+      "result": "string",
+      "signature": "sqsSend(queueUrl: string, message: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "description": "Read the current value of an AWS secret.",
+      "example": "getSecret(\"cafe/menu-token\")",
+      "inputs": [
+        "secretId: string"
+      ],
+      "name": "getSecret",
+      "result": "string",
+      "signature": "getSecret(secretId: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    }
+  ],
+  "guide": "docs/language/aws.md",
+  "name": "blasto:aws",
+  "options": [
+    {
+      "description": "The variable with the AWS region.",
+      "name": "regionEnv"
+    }
+  ],
+  "summary": "Save files in S3, send messages with SQS and read secrets on AWS.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": false
+  }
+}

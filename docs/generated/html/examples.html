@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Examples</title>
+  <style>
+    body { font-family: sans-serif; line-height: 1.5; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; color: #1b1b1b; }
+    code, pre { font-family: ui-monospace, monospace; }
+    pre { background: #f4f4f4; padding: 0.75rem; overflow: auto; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #ccc; padding: 0.35rem 0.5rem; text-align: left; vertical-align: top; }
+    nav a { margin-right: 0.75rem; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html">Docs</a>
+    <a href="stdlib.html">Library</a>
+    <a href="builtins.html">Builtins</a>
+    <a href="cli.html">CLI</a>
+    <a href="errors.html">Errors</a>
+    <a href="examples.html">Examples</a>
+    <a href="../llms.txt">llms.txt</a>
+  </nav>
+  <h1>Examples</h1><h2 id="enums">enums.blasto</h2><pre>enum Status {
+    Open,
+    Closed,
+}
+
+/// Name the cafe status.
+/// test(label() === &quot;Open&quot;);
+function label(): string {
+    return match (Status.Open) {
+        Status.Open =&gt; &quot;Open&quot;,
+        Status.Closed =&gt; &quot;Closed&quot;,
+    };
+}
+
+function main(): void {
+    console.log(label());
+}
+</pre><h2 id="files">files.blasto</h2><pre>import { readText, writeText } from &quot;blasto:fs&quot;;
+
+/// Save a menu, then read it back.
+function main(): void {
+    writeText(&quot;menu.txt&quot;, &quot;Mint tea&quot;);
+    console.log(readText(&quot;menu.txt&quot;));
+}
+</pre><h2 id="hash">hash.blasto</h2><pre>import { sha256 } from &quot;blasto:crypto&quot;;
+
+/// Fingerprint a short note. The same text always gives the same hex.
+function main(): void {
+    console.log(sha256(&quot;Tea&quot;));
+}
+</pre><h2 id="html">html.blasto</h2><pre>/// Show a drink name in HTML. The template escapes the text.
+/// test(page(&quot;Tea &amp; cake&quot;) === &quot;&lt;p&gt;Tea &amp;amp; cake&lt;/p&gt;&quot;);
+function page(name: string): string {
+    return html.template(&quot;&lt;p&gt;{{ name }}&lt;/p&gt;&quot;);
+}
+
+function main(): void {
+    console.log(page(&quot;Tea &amp; cake&quot;));
+}
+</pre><h2 id="http">http.blasto</h2><pre>import { get } from &quot;blasto:http&quot;;
+
+/// Fetch a menu. Keep a backup if the kitchen is closed.
+function main(): void {
+    const menu = get(&quot;http://127.0.0.1:9/menu.txt&quot;) ?? &quot;Ask at the counter&quot;;
+    console.log(menu);
+}
+</pre><h2 id="json">json.blasto</h2><pre>interface Drink {
+    name: string;
+}
+
+/// Read a drink name from JSON.
+/// test(drinkName() === &quot;Tea&quot;);
+function drinkName(): string {
+    const drink: Drink = JSON.parse(&quot;{\&quot;name\&quot;:\&quot;Tea\&quot;}&quot;);
+    return drink.name;
+}
+
+function main(): void {
+    console.log(drinkName());
+}
+</pre><h2 id="lists">lists.blasto</h2><pre>/// Keep drinks that cost 5 or less.
+/// test(affordable() === 2);
+function affordable(): u32 {
+    const prices: u32[] = [3, 8, 5];
+    let count = 0;
+    for (const price of prices) {
+        if (price &lt;= 5) {
+            count = count + 1;
+        }
+    }
+    return count;
+}
+
+function main(): void {
+    console.log(affordable());
+}
+</pre><h2 id="loops">loops.blasto</h2><pre>/// Add the prices in a list.
+/// test(total() === 9);
+function total(): u32 {
+    const prices = [4, 3, 2];
+    let sum = 0;
+    for (const price of prices) {
+        sum = sum + price;
+    }
+    return sum;
+}
+
+function main(): void {
+    console.log(total());
+}
+</pre><h2 id="missing">missing.blasto</h2><pre>/// Use a backup when a list has no first item.
+/// test(firstOr(&quot;Tea&quot;) === &quot;Tea&quot;);
+function firstOr(fallback: string): string {
+    const drinks: string[] = [];
+    return drinks.at(0) ?? fallback;
+}
+
+function main(): void {
+    console.log(firstOr(&quot;Tea&quot;));
+}
+</pre><h2 id="path">path.blasto</h2><pre>import { extension, join } from &quot;blasto:path&quot;;
+
+/// Build a menu path and read its extension.
+function main(): void {
+    const menu = join(&quot;cafe&quot;, &quot;menu.txt&quot;);
+    console.log(menu);
+    console.log(extension(menu));
+}
+</pre><h2 id="records">records.blasto</h2><pre>interface Drink {
+    name: string;
+    price: u32;
+}
+
+/// Read the price of one drink.
+/// test(price() === 3);
+function price(): u32 {
+    const tea: Drink = { name: &quot;Tea&quot;, price: 3 };
+    return tea.price;
+}
+
+function main(): void {
+    console.log(price());
+}
+</pre><h2 id="seats">seats.blasto</h2><pre>/// Count seats for guests and staff.
+/// test(seats(3, 1) === 4);
+function seats(guests: u32, staff: u32): u32 {
+    return guests + staff;
+}
+
+test(seats(0, 2) === 2);
+
+function main(): void {
+    console.log(seats(3, 1));
+}
+</pre><h2 id="sql">sql.blasto</h2><pre>import { query } from &quot;blasto:sql&quot;;
+
+/// Read drinks from SQLite. The address stays in DATABASE_URL.
+function main(): void {
+    console.log(query(&quot;SELECT name FROM drinks&quot;, &quot;[]&quot;));
+}
+</pre><h2 id="url">url.blasto</h2><pre>import { decode, encode } from &quot;blasto:url&quot;;
+
+/// Encode a drink name for a web address, then decode it.
+function main(): void {
+    const encoded = encode(&quot;tea &amp; cake&quot;);
+    console.log(encoded);
+    console.log(decode(encoded));
+}
+</pre>
+</body>
+</html>
