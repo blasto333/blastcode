@@ -548,20 +548,31 @@ fn workers_reject_imap_and_accept_gmail() {
     let dir = work("worker");
     fs::write(
         dir.join("main.blasto"),
-        "import { listMessages } from \"blasto:imap\";\nfunction main(): void { console.log(listMessages(\"\") ?? \"x\"); }\n",
+        "import { listMessages } from \"blasto:imap\";\n@GET(\"/inbox\") function inbox(): string { return listMessages(\"\") ?? \"[]\"; }\nfunction main(): void {}\n",
     )
     .unwrap();
     let built = blasto(
         &dir,
         &["build", "main.blasto", "--emit=worker", "-o", "imap-worker"],
     );
-    assert!(!built.status.success(), "IMAP should not build for Workers");
+    let imap_error = String::from_utf8_lossy(&built.stderr);
+    assert!(!built.status.success(), "{imap_error}");
+    assert!(
+        imap_error.contains("`blasto:imap` does not support Cloudflare Workers"),
+        "{imap_error}"
+    );
 
     fs::write(
         dir.join("gmail.blasto"),
         "import { listMessages } from \"blasto:gmail\";\n@GET(\"/inbox\") function inbox(): string { return listMessages(\"\") ?? \"[]\"; }\nfunction main(): void {}\n",
     )
     .unwrap();
+    let checked = blasto(&dir, &["check", "gmail.blasto"]);
+    assert!(
+        checked.status.success(),
+        "{}",
+        String::from_utf8_lossy(&checked.stderr)
+    );
     let gmail = blasto(
         &dir,
         &[
@@ -572,9 +583,21 @@ fn workers_reject_imap_and_accept_gmail() {
             "gmail-worker",
         ],
     );
+    let gmail_error = String::from_utf8_lossy(&gmail.stderr);
     assert!(
-        gmail.status.success(),
-        "{}",
-        String::from_utf8_lossy(&gmail.stderr)
+        !gmail_error.contains("does not support Cloudflare Workers"),
+        "{gmail_error}"
     );
+    let wasi = Command::new("rustup")
+        .args(["target", "list", "--installed"])
+        .output()
+        .ok()
+        .is_some_and(|output| {
+            String::from_utf8_lossy(&output.stdout)
+                .lines()
+                .any(|line| line.trim() == "wasm32-wasip1")
+        });
+    if wasi {
+        assert!(gmail.status.success(), "{gmail_error}");
+    }
 }
