@@ -49,6 +49,8 @@ download("/menus/today.txt", { tokenEnv: "CAFE_TOKEN" })
 
 The compiler rejects anything that does not look like a variable name and does not repeat it in the error. This check cannot spot every secret, so review your code before you share it.
 
+To try a native program against a server on this computer, set `DROPBOX_API_URL` to a local address such as `http://127.0.0.1:8080`. Any other value is refused. A Worker still talks to Dropbox.
+
 **A Dropbox token stops working after a short time.** Blasto does not renew it. For a program that runs for days, let another tool [get a new token](https://docs.dropboxapi.com/dropbox-api/docs/oauth.md) and start the program again with it.
 
 ## Plan for a failure

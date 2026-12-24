@@ -57,6 +57,8 @@ apiGet("/v2/droplets", { tokenEnv: "CAFE_TOKEN" })
 
 The compiler rejects anything that does not look like a variable name and does not repeat it in the error. It also rejects the ID of a Spaces key in that spot. This check cannot spot every secret, so review your code before you share it.
 
+To try a native program against a server on this computer, set `DO_API_URL` or `DO_SPACES_ENDPOINT` to a local address such as `http://127.0.0.1:8080`. Any other value is refused. Production still uses `https://api.digitalocean.com` and the Spaces address for the region.
+
 ## Plan for a failure
 
 A call by itself stops the program when it fails. Add a backup after `??` or read the reason in an `else` block.

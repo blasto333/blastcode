@@ -40,8 +40,44 @@ fn blasto_bunny_env(key: &str) -> Result<String, String> {
         .ok_or_else(|| format!("missing environment variable {key}"))
 }
 
+fn blasto_bunny_loopback(url: &str) -> bool {
+    let url = url.trim_end_matches('/');
+    let Some(rest) = url.strip_prefix("http://") else {
+        return false;
+    };
+    let host = rest.split('/').next().unwrap_or(rest);
+    if host.contains('@') || rest.contains('/') {
+        return false;
+    }
+    host == "127.0.0.1"
+        || host.starts_with("127.0.0.1:")
+        || host == "localhost"
+        || host.starts_with("localhost:")
+        || host == "[::1]"
+        || host.starts_with("[::1]:")
+}
+
+fn blasto_bunny_local(key: &str) -> Result<Option<String>, String> {
+    let Some(url) = std::env::var(key).ok().filter(|value| !value.is_empty()) else {
+        return Ok(None);
+    };
+    if !blasto_bunny_loopback(&url) {
+        return Err(format!(
+            "environment variable {key} must be a local http address"
+        ));
+    }
+    Ok(Some(url.trim_end_matches('/').to_owned()))
+}
+
 fn blasto_bunny_address(request: &BlastoBunnyRequest) -> Result<String, String> {
     if request.action == "purgeCache" {
+        if let Some(base) = blasto_bunny_local("BUNNY_API_URL")? {
+            let path = request
+                .path
+                .strip_prefix("https://api.bunny.net")
+                .unwrap_or(&request.path);
+            return Ok(format!("{base}{path}"));
+        }
         return Ok(request.path.clone());
     }
     let zone = blasto_bunny_env(request.zone_env)?;
@@ -58,6 +94,9 @@ fn blasto_bunny_address(request: &BlastoBunnyRequest) -> Result<String, String> 
     };
     let site = blasto_bunny_site(&region)
         .ok_or_else(|| format!("environment variable {key} is not a region such as ny"))?;
+    if let Some(base) = blasto_bunny_local("BUNNY_STORAGE_URL")? {
+        return Ok(format!("{base}/{zone}/{}", request.path));
+    }
     Ok(format!("https://{site}/{zone}/{}", request.path))
 }
 

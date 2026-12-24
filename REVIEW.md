@@ -2,6 +2,10 @@
 
 The website source left this repository. Specs that remain here live under `spec/website/`. Public pages are on https://blasto.dev/. Older notes below may still mention `website/` paths from before the move. Clickable links that pointed at removed files now use the remaining spec paths, a public page, or plain text.
 
+## Third-party mock servers and sandbox probes
+
+The remaining REST modules now compile and run against a local mock server in `tests/stdlib_third_party.rs`. The Google Cloud, Azure, DigitalOcean, Bunny, Dropbox, Drive and Memcached modules build with their real packages in `tests/stdlib_sdk_mock.rs` and talk to a local server. A native program can point those modules at `http://127.0.0.1`. Local Google Cloud calls send `Authorization: Bearer local-token`. Production still uses the usual HTTPS addresses. The [sandbox guide](docs/live-sandbox-testing.md) adds read-only live probes. A missing setting skips that service. An empty setting fails. Write-only modules are checked and skip the live write. The live workflow runs by hand or once a night and stays green when only some secrets are set. This checkout has no `website/` directory. No live site or package was published.
+
 ## Public docs cleanup
 
 Dead `https://blasto.dev/docs/` links now point at the live [language guide](https://blasto.dev/blasto/guide/). Coding-agent pages use [llms.txt](https://blasto.dev/llms.txt) or [guide.md](https://blasto.dev/blasto/guide.md). The extra `llms-*.txt` files on blasto.dev return 404. Install notes name 0.7.0 after checking GitHub, npm, crates.io, Docker and Homebrew. WinGet still does not list Blasto, so Windows installs keep the signed MSI. Public pages no longer name private repositories or internal Node setup. Frozen study files under `benchmarks/open-model/` were left unchanged. No live site or package was published.

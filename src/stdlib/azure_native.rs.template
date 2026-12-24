@@ -40,6 +40,28 @@ fn blasto_azure_env(key: &str) -> Result<String, String> {
 
 // The Rust SDK has no DefaultAzureCredential. Pick one source from the same
 // standard variables, in the same order. No Blasto option can hold a secret.
+fn blasto_azure_local_storage(service: &str) -> Result<Option<String>, String> {
+    let key = if service == "queue" {
+        "AZURE_STORAGE_QUEUE_URL"
+    } else {
+        "AZURE_STORAGE_BLOB_URL"
+    };
+    let Some(url) = blasto_azure_read(key) else {
+        return Ok(None);
+    };
+    if !blasto_azure_loopback(&url) {
+        return Err(format!(
+            "environment variable {key} must be a local http address"
+        ));
+    }
+    let url = if url.ends_with('/') {
+        url
+    } else {
+        format!("{url}/")
+    };
+    Ok(Some(url))
+}
+
 fn blasto_azure_credential(
 ) -> Result<std::sync::Arc<dyn azure_core::credentials::TokenCredential>, String> {
     use azure_identity::{
@@ -108,9 +130,9 @@ fn blasto_azure_client(request: &BlastoAzureRequest) -> Result<BlastoAzureClient
 fn blasto_azure_open(service: &str, key: &str) -> Result<BlastoAzureClient, String> {
     use std::sync::Arc;
 
-    let place = blasto_azure_env(key)?;
     let reason = |_: azure_core::Error| "could not start the Azure client".to_owned();
     if service == "vault" {
+        let place = blasto_azure_env(key)?;
         if !blasto_azure_vault(&place) {
             return Err(format!(
                 "environment variable {key} must hold an address such as https://cafe.vault.azure.net"
@@ -122,14 +144,20 @@ fn blasto_azure_open(service: &str, key: &str) -> Result<BlastoAzureClient, Stri
                 .map_err(reason)?;
         return Ok(BlastoAzureClient::Secrets(Arc::new(client)));
     }
-    if !blasto_azure_account(&place) {
-        return Err(format!(
-            "environment variable {key} must hold the name of a storage account"
-        ));
-    }
-    let url = format!("https://{place}.{service}.core.windows.net/");
-    let url = azure_core::http::Url::parse(&url).map_err(|_| "the account name is not valid")?;
-    let credential = Some(blasto_azure_credential()?);
+    let (url, credential) = if let Some(url) = blasto_azure_local_storage(service)? {
+        let url = azure_core::http::Url::parse(&url).map_err(|_| "the local address is not valid")?;
+        (url, None)
+    } else {
+        let place = blasto_azure_env(key)?;
+        if !blasto_azure_account(&place) {
+            return Err(format!(
+                "environment variable {key} must hold the name of a storage account"
+            ));
+        }
+        let url = format!("https://{place}.{service}.core.windows.net/");
+        let url = azure_core::http::Url::parse(&url).map_err(|_| "the account name is not valid")?;
+        (url, Some(blasto_azure_credential()?))
+    };
     if service == "queue" {
         let client = azure_storage_queue::QueueServiceClient::new(url, credential, None)
             .map_err(reason)?;
@@ -140,11 +168,67 @@ fn blasto_azure_open(service: &str, key: &str) -> Result<BlastoAzureClient, Stri
     Ok(BlastoAzureClient::Blobs(Arc::new(client)))
 }
 
+// The vault SDK refuses plain HTTP. A test server on this computer uses a
+// small REST call instead. Production still uses the official client.
+async fn blasto_azure_local_secret(place: &str, name: &str) -> Result<String, String> {
+    let url = format!(
+        "{}/secrets/{name}?api-version=2025-07-01",
+        place.trim_end_matches('/')
+    );
+    let client = azure_reqwest::Client::builder()
+        .timeout(std::time::Duration::from_secs(__BLASTO_SECONDS__))
+        .redirect(azure_reqwest::redirect::Policy::none())
+        .build()
+        .map_err(|_| "could not start the Azure client".to_string())?;
+    let reply = client
+        .get(&url)
+        .header("Accept", "application/json")
+        .header("Authorization", "Bearer local-token")
+        .header("User-Agent", "blasto")
+        .send()
+        .await
+        .map_err(|error| {
+            if error.is_timeout() {
+                "Azure took too long to answer".to_string()
+            } else if error.is_connect() {
+                "could not connect to Azure".to_string()
+            } else {
+                "the Azure call failed".to_string()
+            }
+        })?;
+    let status = reply.status().as_u16();
+    let bytes = reply
+        .bytes()
+        .await
+        .map_err(|_| "could not read the reply".to_string())?;
+    if !(200..300).contains(&status) {
+        return Err(blasto_azure_rejected("getSecret", status, ""));
+    }
+    let reply: serde_json::Value = serde_json::from_slice(&bytes)
+        .map_err(|_| "Azure sent an unexpected reply".to_string())?;
+    reply["value"]
+        .as_str()
+        .map(str::to_owned)
+        .ok_or_else(|| "the secret has no value".into())
+}
+
 async fn blasto_azure_run(request: BlastoAzureRequest) -> Result<String, String> {
     use azure_core::http::{RequestContent, XmlFormat};
     use azure_storage_blob::models::{BlobClientDownloadOptions, BlobClientUploadOptions};
     use azure_storage_queue::models::QueueMessage;
 
+    if request.action == "getSecret" {
+        let place = blasto_azure_env(request.place_env)?;
+        if !blasto_azure_vault(&place) {
+            return Err(format!(
+                "environment variable {} must hold an address such as https://cafe.vault.azure.net",
+                request.place_env
+            ));
+        }
+        if blasto_azure_loopback(&place) {
+            return blasto_azure_local_secret(&place, &request.target).await;
+        }
+    }
     let reason = |error: azure_core::Error| blasto_azure_reason(request.action, &error);
     let blobs = match blasto_azure_client(&request)? {
         BlastoAzureClient::Secrets(client) => {

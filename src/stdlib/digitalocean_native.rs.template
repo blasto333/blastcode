@@ -43,6 +43,35 @@ fn blasto_digitalocean_env(key: &str) -> Result<String, String> {
         .ok_or_else(|| format!("missing environment variable {key}"))
 }
 
+fn blasto_digitalocean_loopback(url: &str) -> bool {
+    let url = url.trim_end_matches('/');
+    let Some(rest) = url.strip_prefix("http://") else {
+        return false;
+    };
+    let host = rest.split('/').next().unwrap_or(rest);
+    if host.contains('@') || rest.contains('/') {
+        return false;
+    }
+    host == "127.0.0.1"
+        || host.starts_with("127.0.0.1:")
+        || host == "localhost"
+        || host.starts_with("localhost:")
+        || host == "[::1]"
+        || host.starts_with("[::1]:")
+}
+
+fn blasto_digitalocean_local(key: &str) -> Result<Option<String>, String> {
+    let Some(url) = std::env::var(key).ok().filter(|value| !value.is_empty()) else {
+        return Ok(None);
+    };
+    if !blasto_digitalocean_loopback(&url) {
+        return Err(format!(
+            "environment variable {key} must be a local http address"
+        ));
+    }
+    Ok(Some(url.trim_end_matches('/').to_owned()))
+}
+
 // Read only the DigitalOcean variables. The settings of an AWS account on the
 // same computer must not change where a request goes.
 fn blasto_digitalocean_client(key: &'static str) -> Result<aws_sdk_s3::Client, String> {
@@ -72,19 +101,31 @@ fn blasto_digitalocean_client(key: &'static str) -> Result<aws_sdk_s3::Client, S
     }
     let id = blasto_digitalocean_env("DO_SPACES_KEY")?;
     let secret = blasto_digitalocean_env("DO_SPACES_SECRET")?;
-    let http = aws_smithy_http_client::Builder::new()
-        .tls_provider(Provider::Rustls(CryptoMode::Ring))
-        .build_https();
-    let config = aws_sdk_s3::Config::builder()
+    let local = blasto_digitalocean_local("DO_SPACES_ENDPOINT")?;
+    // A local Spaces address uses plain HTTP. Production still uses HTTPS.
+    let http = if local.is_some() {
+        aws_smithy_http_client::Builder::new().build_http()
+    } else {
+        aws_smithy_http_client::Builder::new()
+            .tls_provider(Provider::Rustls(CryptoMode::Ring))
+            .build_https()
+    };
+    let endpoint = local
+        .clone()
+        .unwrap_or_else(|| format!("https://{region}.digitaloceanspaces.com"));
+    let mut config = aws_sdk_s3::Config::builder()
         .behavior_version(BehaviorVersion::latest())
         .http_client(http)
-        .endpoint_url(format!("https://{region}.digitaloceanspaces.com"))
+        .endpoint_url(endpoint)
         .region(Region::new(region))
         .credentials_provider(Credentials::new(id, secret, None, None, "blasto"))
         // Spaces does not document the newer checksums that S3 adds by default.
         .request_checksum_calculation(RequestChecksumCalculation::WhenRequired)
-        .response_checksum_validation(ResponseChecksumValidation::WhenRequired)
-        .build();
+        .response_checksum_validation(ResponseChecksumValidation::WhenRequired);
+    if local.is_some() {
+        config = config.force_path_style(true);
+    }
+    let config = config.build();
     let client = aws_sdk_s3::Client::from_conf(config);
     if let Ok(mut clients) = CLIENTS.lock() {
         clients.push((key, client.clone()));
@@ -180,7 +221,11 @@ async fn blasto_digitalocean_call(request: BlastoDigitaloceanRequest) -> Result<
         _ => reqwest::Method::GET,
     };
     let client = blasto_digitalocean_http().ok_or("could not start the DigitalOcean client")?;
-    let url = format!("https://api.digitalocean.com{}", request.target);
+    let url = if let Some(base) = blasto_digitalocean_local("DO_API_URL")? {
+        format!("{base}{}", request.target)
+    } else {
+        format!("https://api.digitalocean.com{}", request.target)
+    };
     let mut call = client
         .request(method, url)
         .header("Authorization", token)

@@ -1,1 +1,2 @@
 memcache = { version = "0.21", default-features = false }
+scheduled-thread-pool = "=0.2.7"

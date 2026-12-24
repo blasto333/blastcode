@@ -90,7 +90,7 @@ jobs:
             cat src/stdlib/program.toml.template
             echo '[dev-dependencies]'
             echo 'tiny_http = "0.12"'
-            cat src/stdlib/{compress,crypto,http,json,regex,time,url}.crates.template | sort -u
+            cat src/stdlib/{compress,crypto,http,json,regex,time,url,gcp,azure,digitalocean,bunny,dropbox,gdrive,memcached}.crates.template | sort -u
           } > "$apps/Cargo.toml"
           CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS=fallback cargo fetch --manifest-path "$apps/Cargo.toml"
           python packaging/notices.py
@@ -158,6 +158,7 @@ jobs:
           node tests/browser.mjs "$CLI"
           cargo test --locked --offline --test find_last -- --ignored
           cargo test --locked --offline --test stdlib_mock_server -- --ignored
+          cargo test --locked --offline --test stdlib_sdk_mock -- --ignored
           node --no-warnings tests/stdlib_worker.mjs "$CLI"
           node --no-warnings tests/stdlib_rest_worker.mjs "$CLI"
           node examples/catalog/check.mjs

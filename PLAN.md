@@ -43,7 +43,7 @@
 
 ## Phase 2 SDKs
 
-The source preview adds dedicated modules for PostgreSQL, MySQL, MongoDB on Workers, Kafka, RabbitMQ, SQS, Supabase, Firebase, Auth0, Clerk, S3, R2, Datadog, Sentry and PagerDuty. Native programs use the matching Rust package. Workers use REST or a binding, so native crates stay out of the Worker build. Redis was already complete. Remaining work is live checks against real PostgreSQL, MySQL, Kafka, RabbitMQ and cloud accounts. Mock servers and Worker tests cover the REST path. Nothing is published.
+The source preview adds dedicated modules for PostgreSQL, MySQL, MongoDB on Workers, Kafka, RabbitMQ, SQS, Supabase, Firebase, Auth0, Clerk, S3, R2, Datadog, Sentry and PagerDuty. Native programs use the matching Rust package. Workers use REST or a binding, so native crates stay out of the Worker build. Redis was already complete. Mock servers cover the REST path and the Google Cloud, Azure, DigitalOcean, Bunny, Dropbox, Drive and Memcached modules. The [sandbox guide](docs/live-sandbox-testing.md) lists the read-only live checks. Remaining work is live checks against Kafka and RabbitMQ. Nothing is published.
 
 ## Keep the public vision current
 

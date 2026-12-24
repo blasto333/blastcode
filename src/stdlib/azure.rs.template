@@ -141,8 +141,30 @@ fn blasto_azure_account(name: &str) -> bool {
     (3..=24).contains(&name.len()) && name.bytes().all(allowed)
 }
 
+// A test server on this computer can use plain HTTP. Any other vault still
+// needs the usual Azure address.
+fn blasto_azure_loopback(url: &str) -> bool {
+    let url = url.strip_suffix('/').unwrap_or(url);
+    let Some(rest) = url.strip_prefix("http://") else {
+        return false;
+    };
+    let host = rest.split('/').next().unwrap_or(rest);
+    if host.contains('@') || rest.contains('/') {
+        return false;
+    }
+    host == "127.0.0.1"
+        || host.starts_with("127.0.0.1:")
+        || host == "localhost"
+        || host.starts_with("localhost:")
+        || host == "[::1]"
+        || host.starts_with("[::1]:")
+}
+
 // Accept only the front page of a vault, such as https://cafe.vault.azure.net.
 fn blasto_azure_vault(url: &str) -> bool {
+    if blasto_azure_loopback(url) {
+        return true;
+    }
     let allowed = |b: u8| b.is_ascii_alphanumeric() || b == b'-';
     let Some(host) = url.strip_prefix("https://") else {
         return false;

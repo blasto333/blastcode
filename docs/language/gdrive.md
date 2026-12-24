@@ -58,6 +58,8 @@ Turn on the Google Drive API in your Google Cloud project for both.
 
 The compiler rejects anything in `tokenEnv` that does not look like a variable name and does not repeat it in the error. This check cannot spot every secret, so review your code before you share it.
 
+To try a native program against a server on this computer, set `GOOGLE_DRIVE_API_URL` to a local address such as `http://127.0.0.1:8080`. Any other value is refused. A Worker still talks to Google Drive.
+
 ## Plan for a failure
 
 A call by itself stops the program when it fails. Add a backup after `??` or read the reason in an `else` block.
