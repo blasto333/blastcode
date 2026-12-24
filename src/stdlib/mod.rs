@@ -9,18 +9,22 @@ use crate::{interop, Options};
 use std::path::PathBuf;
 
 mod anthropic;
+mod auth0;
 mod aws;
 mod azure;
 mod bunny;
 mod catalog;
+mod clerk;
 mod cloudflare;
 mod compress;
 mod crypto;
 mod csv;
+mod datadog;
 mod digitalocean;
 mod discord;
 mod dropbox;
 mod env;
+mod firebase;
 mod fs;
 mod gcp;
 mod gdrive;
@@ -28,21 +32,31 @@ mod github;
 mod http;
 mod hubspot;
 mod json;
+mod kafka;
 mod linear;
 mod memcached;
 mod mongodb;
+mod mysql;
 mod notion;
 mod openai;
+mod pagerduty;
 mod path;
+mod postgres;
 mod process;
+mod r2;
+mod rabbitmq;
 mod redis;
 mod regex;
 mod resend;
+mod s3;
 mod salesforce;
 mod sendgrid;
+mod sentry;
 mod slack;
 mod sql;
+mod sqs;
 mod stripe;
+mod supabase;
 mod sync;
 mod time;
 mod toml;
@@ -55,9 +69,14 @@ pub(crate) const PREFIX: &str = "blasto:";
 static MODULES: &[&Module] = &[
     &http::MODULE,
     &sql::MODULE,
+    &postgres::MODULE,
+    &mysql::MODULE,
     &mongodb::MODULE,
     &redis::MODULE,
     &memcached::MODULE,
+    &kafka::MODULE,
+    &rabbitmq::MODULE,
+    &sqs::MODULE,
     &aws::MODULE,
     &gcp::MODULE,
     &azure::MODULE,
@@ -66,6 +85,15 @@ static MODULES: &[&Module] = &[
     &bunny::MODULE,
     &dropbox::MODULE,
     &gdrive::MODULE,
+    &supabase::MODULE,
+    &firebase::MODULE,
+    &auth0::MODULE,
+    &clerk::MODULE,
+    &s3::MODULE,
+    &r2::MODULE,
+    &datadog::MODULE,
+    &sentry::MODULE,
+    &pagerduty::MODULE,
     &stripe::MODULE,
     &slack::MODULE,
     &twilio::MODULE,
@@ -615,10 +643,10 @@ function main(): void { console.log(page()); }"#;
     #[test]
     fn a_target_error_points_to_the_module_that_cannot_run_there() {
         let source = r#"import { query } from "blasto:sql";
-import { find } from "blasto:mongodb";
+import { get } from "blasto:memcached";
 @GET("/menu") function menu(): string {
     const rows = query("SELECT 1") ?? "";
-    return find("menu") ?? rows;
+    return get("menu") ?? rows;
 }
 function main(): void {}"#;
         let mut code = translate(source, Mode::Server);
@@ -628,7 +656,7 @@ function main(): void {}"#;
         assert_eq!(error.line(), Some(5));
         assert_eq!(
             error.message(),
-            "`blasto:mongodb` does not support Cloudflare Workers. \
+            "`blasto:memcached` does not support Cloudflare Workers. \
              Use a native program or a native server"
         );
         assert_eq!(link(&mut code, Host::Server).len(), 2);
@@ -981,6 +1009,126 @@ function main(): void { console.log(encode("a b")); }"#;
         let error = check_target(&code, &options(&["--emit=asm"])).unwrap_err();
         assert!(error.message().contains("`blasto:url` does not support"));
         assert_eq!(error.line(), Some(7));
+    }
+
+    #[test]
+    fn phase2_worker_builds_keep_native_crates_out() {
+        let cases = [
+            (
+                "postgres",
+                r#"import { query } from "blasto:postgres";
+@GET("/menu") function menu(): string { return query("SELECT 1") ?? "[]"; }
+function main(): void {}"#,
+            ),
+            (
+                "mysql",
+                r#"import { query } from "blasto:mysql";
+@GET("/menu") function menu(): string { return query("SELECT 1") ?? "[]"; }
+function main(): void {}"#,
+            ),
+            (
+                "mongodb",
+                r#"import { find } from "blasto:mongodb";
+@GET("/menu") function menu(): string { return find("orders") ?? "[]"; }
+function main(): void {}"#,
+            ),
+            (
+                "kafka",
+                r#"import { produce } from "blasto:kafka";
+@GET("/menu") function menu(): string { return produce("orders", "Tea") ?? "none"; }
+function main(): void {}"#,
+            ),
+            (
+                "rabbitmq",
+                r#"import { publish } from "blasto:rabbitmq";
+@GET("/menu") function menu(): string { return publish("orders", "Tea") ?? "none"; }
+function main(): void {}"#,
+            ),
+            (
+                "sqs",
+                r#"import { send } from "blasto:sqs";
+@GET("/menu") function menu(): string { return send("https://sqs.example/orders", "Tea") ?? "none"; }
+function main(): void {}"#,
+            ),
+            (
+                "supabase",
+                r#"import { select } from "blasto:supabase";
+@GET("/menu") function menu(): string { return select("menu", "select=name") ?? "[]"; }
+function main(): void {}"#,
+            ),
+            (
+                "firebase",
+                r#"import { get } from "blasto:firebase";
+@GET("/menu") function menu(): string { return get("menus/today") ?? "none"; }
+function main(): void {}"#,
+            ),
+            (
+                "auth0",
+                r#"import { getUser } from "blasto:auth0";
+@GET("/menu") function menu(): string { return getUser("auth0|1") ?? "none"; }
+function main(): void {}"#,
+            ),
+            (
+                "clerk",
+                r#"import { getUser } from "blasto:clerk";
+@GET("/menu") function menu(): string { return getUser("user_1") ?? "none"; }
+function main(): void {}"#,
+            ),
+            (
+                "s3",
+                r#"import { get } from "blasto:s3";
+@GET("/menu") function menu(): string { return get("cafe-menu", "today.txt") ?? "none"; }
+function main(): void {}"#,
+            ),
+            (
+                "r2",
+                r#"import { get } from "blasto:r2";
+@GET("/menu") function menu(): string { return get("today.txt") ?? "none"; }
+function main(): void {}"#,
+            ),
+            (
+                "datadog",
+                r#"import { metric } from "blasto:datadog";
+@GET("/menu") function menu(): string { return metric("cafe.cups", "3") ?? "none"; }
+function main(): void {}"#,
+            ),
+            (
+                "sentry",
+                r#"import { capture } from "blasto:sentry";
+@GET("/menu") function menu(): string { return capture("menu missing") ?? "none"; }
+function main(): void {}"#,
+            ),
+            (
+                "pagerduty",
+                r#"import { trigger } from "blasto:pagerduty";
+@GET("/menu") function menu(): string { return trigger("oven down") ?? "none"; }
+function main(): void {}"#,
+            ),
+        ];
+        for (name, source) in cases {
+            let mut code = translate(source, Mode::Server);
+            let worker = std::iter::once("--emit=worker".to_string());
+            let opt = Options::parse("build", worker).unwrap();
+            assert!(check_target(&code, &opt).is_ok(), "{name}");
+            let modules = link(&mut code, Host::Worker);
+            assert_eq!(modules.len(), 1, "{name}");
+            for native in [
+                "sqlx::",
+                "reqwest::",
+                "aws_sdk_",
+                "tokio::",
+                "mongodb::",
+                "rskafka::",
+                "lapin::",
+            ] {
+                assert!(!code.rust.contains(native), "{name} {native}");
+            }
+            let script = worker_hosts(&modules);
+            let start = format!("async function host_{name}(request, env) {{");
+            assert_eq!(script.matches(&start).count(), 1, "{name}");
+            assert!(!script.contains("sqlx"), "{name}");
+            assert_eq!(code.lines.len(), code.rust.lines().count(), "{name}");
+        }
     }
 
     #[test]

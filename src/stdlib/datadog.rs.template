@@ -1,0 +1,141 @@
+// Check every request here so native programs and Workers follow one set of
+// rules. Reasons are fixed text. They never repeat a key, a path or a body.
+const BLASTO_DATADOG_LIMIT: usize = 1024 * 1024;
+
+fn blasto_datadog_plain(text: &str, what: &str) -> Result<(), String> {
+    if text.is_empty() || text.len() > 2048 || text.contains(['\0', '\r', '\n']) {
+        return Err(format!("use a {what} of 1 to 2048 bytes, without line breaks"));
+    }
+    Ok(())
+}
+
+fn blasto_datadog_json_object(text: &str, what: &str) -> Result<(), String> {
+    let text = text.trim();
+    if !(text.starts_with('{') && text.ends_with('}')) {
+        return Err(format!("write the {what} as a JSON object"));
+    }
+    if text.len() > BLASTO_DATADOG_LIMIT {
+        return Err("the request exceeds 1 MiB".into());
+    }
+    Ok(())
+}
+
+fn blasto_datadog_json_array(text: &str) -> Result<(), String> {
+    let text = text.trim();
+    if !(text.starts_with('[') && text.ends_with(']')) {
+        return Err("write the values as a JSON array of text, numbers, true, false or null".into());
+    }
+    Ok(())
+}
+
+fn blasto_datadog_text(bytes: Vec<u8>) -> Result<String, String> {
+    if bytes.len() > BLASTO_DATADOG_LIMIT {
+        return Err("the reply exceeds 1 MiB".into());
+    }
+    String::from_utf8(bytes)
+        .ok()
+        .filter(|text| !text.contains('\0'))
+        .ok_or_else(|| "the reply is not UTF-8 text".into())
+}
+
+fn blasto_datadog_rejected(action: &str, status: u16) -> String {
+    match status {
+        401 | 403 => "the service refused the key or token".into(),
+        404 => format!("nothing was found for this {action} call"),
+        409 => "the change conflicts with a value that already exists".into(),
+        429 => "too many requests. Try again later".into(),
+        _ => format!("the service rejected the request with HTTP {status}"),
+    }
+}
+
+fn blasto_datadog_quote(text: &str) -> String {
+    let mut out = String::from("\"");
+    for c in text.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if (c as u32) < 32 => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+#[derive(Default)]
+struct BlastoDatadogOptions {
+    endpoint_env: Option<&'static str>,
+    token_env: Option<&'static str>,
+    extra_env: Option<&'static str>,
+}
+
+struct BlastoDatadogRequest {
+    action: &'static str,
+    method: &'static str,
+    path: String,
+    body: String,
+    endpoint_env: &'static str,
+    token_env: &'static str,
+    extra_env: &'static str,
+}
+
+fn blasto_datadog_options(options: &BlastoDatadogOptions) -> (&'static str, &'static str, &'static str) {
+    (
+        options.endpoint_env.unwrap_or("DATADOG_URL"),
+        options.token_env.unwrap_or("DATADOG_API_KEY"),
+        options.extra_env.unwrap_or("DATADOG_APP_KEY"),
+    )
+}
+
+
+fn blasto_datadog_metric(name: String, value: String, options: BlastoDatadogOptions) -> Result<String, String> {
+    blasto_datadog_plain(&name, "name")?;
+    if value.parse::<f64>().ok().filter(|n| n.is_finite()).is_none() {
+        return Err("write the value as a number".into());
+    }
+    let (endpoint_env, token_env, extra_env) = blasto_datadog_options(&options);
+    blasto_datadog_transport(BlastoDatadogRequest {
+        action: "metric",
+        method: "POST",
+        path: "/api/v2/series".into(),
+        body: format!("{{\"series\":[{{\"metric\":{},\"points\":[{{\"value\":{}}}]}}]}}", blasto_datadog_quote(&name), value),
+        endpoint_env,
+        token_env,
+        extra_env,
+    })
+}
+
+
+fn blasto_datadog_log(message: String, options: BlastoDatadogOptions) -> Result<String, String> {
+    if message.len() > BLASTO_DATADOG_LIMIT { return Err("the request exceeds 1 MiB".into()); }
+    let (endpoint_env, token_env, extra_env) = blasto_datadog_options(&options);
+    blasto_datadog_transport(BlastoDatadogRequest {
+        action: "log",
+        method: "POST",
+        path: "/api/v2/logs".into(),
+        body: format!("{{\"message\":{}}}", blasto_datadog_quote(&message)),
+        endpoint_env,
+        token_env,
+        extra_env,
+    })
+}
+
+
+fn blasto_datadog_event(title: String, text: String, options: BlastoDatadogOptions) -> Result<String, String> {
+    blasto_datadog_plain(&title, "title")?;
+    if text.len() > BLASTO_DATADOG_LIMIT { return Err("the request exceeds 1 MiB".into()); }
+    let (endpoint_env, token_env, extra_env) = blasto_datadog_options(&options);
+    blasto_datadog_transport(BlastoDatadogRequest {
+        action: "event",
+        method: "POST",
+        path: "/api/v1/events".into(),
+        body: format!("{{\"title\":{},\"text\":{}}}", blasto_datadog_quote(&title), blasto_datadog_quote(&text)),
+        endpoint_env,
+        token_env,
+        extra_env,
+    })
+}
+

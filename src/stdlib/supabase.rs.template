@@ -1,0 +1,157 @@
+// Check every request here so native programs and Workers follow one set of
+// rules. Reasons are fixed text. They never repeat a key, a path or a body.
+const BLASTO_SUPABASE_LIMIT: usize = 1024 * 1024;
+
+fn blasto_supabase_plain(text: &str, what: &str) -> Result<(), String> {
+    if text.is_empty() || text.len() > 2048 || text.contains(['\0', '\r', '\n']) {
+        return Err(format!("use a {what} of 1 to 2048 bytes, without line breaks"));
+    }
+    Ok(())
+}
+
+fn blasto_supabase_json_object(text: &str, what: &str) -> Result<(), String> {
+    let text = text.trim();
+    if !(text.starts_with('{') && text.ends_with('}')) {
+        return Err(format!("write the {what} as a JSON object"));
+    }
+    if text.len() > BLASTO_SUPABASE_LIMIT {
+        return Err("the request exceeds 1 MiB".into());
+    }
+    Ok(())
+}
+
+fn blasto_supabase_json_array(text: &str) -> Result<(), String> {
+    let text = text.trim();
+    if !(text.starts_with('[') && text.ends_with(']')) {
+        return Err("write the values as a JSON array of text, numbers, true, false or null".into());
+    }
+    Ok(())
+}
+
+fn blasto_supabase_text(bytes: Vec<u8>) -> Result<String, String> {
+    if bytes.len() > BLASTO_SUPABASE_LIMIT {
+        return Err("the reply exceeds 1 MiB".into());
+    }
+    String::from_utf8(bytes)
+        .ok()
+        .filter(|text| !text.contains('\0'))
+        .ok_or_else(|| "the reply is not UTF-8 text".into())
+}
+
+fn blasto_supabase_rejected(action: &str, status: u16) -> String {
+    match status {
+        401 | 403 => "the service refused the key or token".into(),
+        404 => format!("nothing was found for this {action} call"),
+        409 => "the change conflicts with a value that already exists".into(),
+        429 => "too many requests. Try again later".into(),
+        _ => format!("the service rejected the request with HTTP {status}"),
+    }
+}
+
+fn blasto_supabase_quote(text: &str) -> String {
+    let mut out = String::from("\"");
+    for c in text.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if (c as u32) < 32 => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+#[derive(Default)]
+struct BlastoSupabaseOptions {
+    endpoint_env: Option<&'static str>,
+    token_env: Option<&'static str>,
+    extra_env: Option<&'static str>,
+}
+
+struct BlastoSupabaseRequest {
+    action: &'static str,
+    method: &'static str,
+    path: String,
+    body: String,
+    endpoint_env: &'static str,
+    token_env: &'static str,
+    extra_env: &'static str,
+}
+
+fn blasto_supabase_options(options: &BlastoSupabaseOptions) -> (&'static str, &'static str, &'static str) {
+    (
+        options.endpoint_env.unwrap_or("SUPABASE_URL"),
+        options.token_env.unwrap_or("SUPABASE_KEY"),
+        options.extra_env.unwrap_or("SUPABASE_SCHEMA"),
+    )
+}
+
+
+fn blasto_supabase_select(table: String, query: String, options: BlastoSupabaseOptions) -> Result<String, String> {
+    blasto_supabase_plain(&table, "table")?;
+    if query.len() > 4096 || query.contains('\0') { return Err("use a search of up to 4096 bytes".into()); }
+    let (endpoint_env, token_env, extra_env) = blasto_supabase_options(&options);
+    blasto_supabase_transport(BlastoSupabaseRequest {
+        action: "select",
+        method: "GET",
+        path: format!("/rest/v1/{table}?{query}"),
+        body: String::new(),
+        endpoint_env,
+        token_env,
+        extra_env,
+    })
+}
+
+
+fn blasto_supabase_insert(table: String, row: String, options: BlastoSupabaseOptions) -> Result<String, String> {
+    blasto_supabase_plain(&table, "table")?;
+    blasto_supabase_json_object(&row, "row")?;
+    let (endpoint_env, token_env, extra_env) = blasto_supabase_options(&options);
+    blasto_supabase_transport(BlastoSupabaseRequest {
+        action: "insert",
+        method: "POST",
+        path: format!("/rest/v1/{table}"),
+        body: row,
+        endpoint_env,
+        token_env,
+        extra_env,
+    })
+}
+
+
+fn blasto_supabase_update(table: String, query: String, row: String, options: BlastoSupabaseOptions) -> Result<String, String> {
+    blasto_supabase_plain(&table, "table")?;
+    if query.len() > 4096 || query.contains('\0') { return Err("use a search of up to 4096 bytes".into()); }
+    blasto_supabase_json_object(&row, "row")?;
+    let (endpoint_env, token_env, extra_env) = blasto_supabase_options(&options);
+    blasto_supabase_transport(BlastoSupabaseRequest {
+        action: "update",
+        method: "PATCH",
+        path: format!("/rest/v1/{table}?{query}"),
+        body: row,
+        endpoint_env,
+        token_env,
+        extra_env,
+    })
+}
+
+
+fn blasto_supabase_remove(table: String, query: String, options: BlastoSupabaseOptions) -> Result<String, String> {
+    blasto_supabase_plain(&table, "table")?;
+    if query.len() > 4096 || query.contains('\0') { return Err("use a search of up to 4096 bytes".into()); }
+    let (endpoint_env, token_env, extra_env) = blasto_supabase_options(&options);
+    blasto_supabase_transport(BlastoSupabaseRequest {
+        action: "remove",
+        method: "DELETE",
+        path: format!("/rest/v1/{table}?{query}"),
+        body: String::new(),
+        endpoint_env,
+        token_env,
+        extra_env,
+    })
+}
+

@@ -1,0 +1,75 @@
+{
+  "functions": [
+    {
+      "description": "Read a text file from S3. Fail if there is none.",
+      "example": "get(\"cafe\", \"menu.txt\")",
+      "inputs": [
+        "bucket: string",
+        "key: string"
+      ],
+      "name": "get",
+      "result": "string",
+      "signature": "get(bucket: string, key: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Save text in S3. Replace an older file with the same key.",
+      "example": "put(\"cafe\", \"menu.txt\", \"Tea\")",
+      "inputs": [
+        "bucket: string",
+        "key: string",
+        "body: string"
+      ],
+      "name": "put",
+      "result": "string",
+      "signature": "put(bucket: string, key: string, body: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Delete an S3 object. Succeed even if it was already gone.",
+      "example": "delete(\"cafe\", \"menu.txt\")",
+      "inputs": [
+        "bucket: string",
+        "key: string"
+      ],
+      "name": "delete",
+      "result": "string",
+      "signature": "delete(bucket: string, key: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/s3.md",
+  "name": "blasto:s3",
+  "options": [
+    {
+      "description": "The variable with the AWS region. Native programs only.",
+      "name": "urlEnv"
+    },
+    {
+      "description": "The variable with a local S3 address for tests.",
+      "name": "restEnv"
+    }
+  ],
+  "summary": "Save, read and delete files in Amazon S3.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

@@ -1,0 +1,21 @@
+fn blasto_clerk_transport(request: BlastoClerkRequest) -> Result<String, String> {
+    blasto_std_host(&blasto_clerk_message(&request)).map_err(|reason| {
+        match reason.strip_prefix("HTTP ").map(str::parse::<u16>) {
+            Some(Ok(status)) => blasto_clerk_rejected(request.action, status),
+            _ => reason,
+        }
+    })
+}
+
+fn blasto_clerk_message(request: &BlastoClerkRequest) -> String {
+    format!(
+        r#"{{"module":"clerk","action":{}, "method":{}, "path":{}, "body":{}, "endpoint":{}, "token":{}, "extra":{}}}"#,
+        quoted(request.action),
+        quoted(request.method),
+        quoted(&request.path),
+        quoted(&request.body),
+        quoted(request.endpoint_env),
+        quoted(request.token_env),
+        quoted(request.extra_env)
+    )
+}

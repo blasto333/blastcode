@@ -1,0 +1,56 @@
+{
+  "functions": [
+    {
+      "description": "Send a message to a topic and return OK.",
+      "example": "produce(\"orders\", \"Tea\")",
+      "inputs": [
+        "topic: string",
+        "message: string"
+      ],
+      "name": "produce",
+      "result": "string",
+      "signature": "produce(topic: string, message: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read waiting messages from a topic as a JSON list.",
+      "example": "consume(\"orders\")",
+      "inputs": [
+        "topic: string"
+      ],
+      "name": "consume",
+      "result": "string",
+      "signature": "consume(topic: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/kafka.md",
+  "name": "blasto:kafka",
+  "options": [
+    {
+      "description": "The variable with the Kafka address. Native programs only.",
+      "name": "urlEnv"
+    },
+    {
+      "description": "The variable with the REST gateway address.",
+      "name": "restEnv"
+    }
+  ],
+  "summary": "Send and read messages on a Kafka topic.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

@@ -97,13 +97,7 @@ With no match, the reason is `no document matched`. `find` returns `[]` instead,
 
 ## Where it runs
 
-Use this module in a native program or a native server. It does not run on Cloudflare Workers. It uses `mongodb`, the official Rust package, which opens its own network connections. A Blasto program in a Worker cannot do that. The compiler stops before it builds anything.
-
-```text
-`blasto:mongodb` does not support Cloudflare Workers. Use a native program or a native server
-```
-
-In a Worker, use [`blasto:sql`](sql.md#use-it-in-a-cloudflare-worker) with Cloudflare D1. You can also put a small web service in front of MongoDB and call it with [`blasto:http`](http.md).
+Use this module in a native program, a native server or a Cloudflare Worker. A native program uses `mongodb`, the official Rust package. A Worker cannot open that connection, so it calls a REST gateway instead. Set `MONGODB_REST_URL` and `MONGODB_API_KEY` for that gateway. For a local test, the gateway may use `http://127.0.0.1`.
 
 Browser, CGI, assembly and `--target` builds do not support these calls either. See [where modules work](stdlib.md#where-modules-work).
 
@@ -124,6 +118,7 @@ Every input is a string. The filter, document and update hold a JSON object. You
 | `uriEnv` | `"MONGODB_URI"` | The variable with the address. |
 | `databaseEnv` | `"MONGODB_DATABASE"` | The variable with the name of the database. |
 | `database` | None | The name itself, in quotes. Use it instead of `databaseEnv`. |
+| `restEnv` | `"MONGODB_REST_URL"` | The variable with the REST gateway address. |
 
 ## Limits
 
