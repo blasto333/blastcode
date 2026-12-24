@@ -178,6 +178,8 @@ The program reads the value of `MENU_TOKEN` when it runs. The compiler rejects t
 | `test` | Offline | Offline |
 | `--emit=browser`, `--emit=cgi`, `--emit=asm` and `--target` | No | No |
 
+For a [classic CGI form](web.md#use-cgi-on-shared-hosting), call `formField(name: string): string` from `blasto:cgi` without any `@GET` routes. This allows `blasto:env` and `blasto:fs` in the same CGI build. The table describes CGI builds with routes.
+
 Where the table says no, the compiler stops and points to the call. `check` and `doc` never send a request, open a file or start a program. In `test`, calls fail with a reason such as `the network is off in tests` or `files are off in tests`. For `blasto:crypto` the reason is `crypto calls are off in tests`. The exceptions are `blasto:path`, `blasto:csv`, `blasto:yaml` and `blasto:toml`, and `encode` and `decode` from `blasto:url`. They only work with text you give them, so they run in tests too.
 
 `blasto:csv`, `blasto:yaml` and `blasto:toml` are missing from the table because they work in every build, including the ones in the last row.

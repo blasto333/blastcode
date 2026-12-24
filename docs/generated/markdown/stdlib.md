@@ -1311,6 +1311,16 @@ Guide: `docs/language/services.md`
 | `createRecord(sobject: string, bodyJson: string): string` | `string` | Create a Salesforce record from a JSON body. |
 | `updateRecord(sobject: string, id: string, bodyJson: string): string` | `string` | Update a Salesforce record from a JSON body. |
 
+## blasto:cgi
+
+Read a URL-encoded POST form in a native CGI program.
+
+Guide: `docs/language/web.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `formField(name: string): string` | `string` | Read one field from a POST body of up to 8192 bytes. Reject missing or duplicate fields. |
+
 ## blasto:fs
 
 Read and save files on the computer that runs the program.

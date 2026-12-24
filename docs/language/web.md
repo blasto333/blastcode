@@ -180,6 +180,10 @@ Follow the [Apache and Nginx examples](https://github.com/blastoinc/blasto/tree/
 
 A shared host can run the same ticket price route without root access or a server process you manage. With CGI, the host starts the program for one request and the program exits after sending its answer. FastCGI is unsupported.
 
+**Source preview for forms.** The [guestbook](https://github.com/blastoinc/blasto/tree/main/examples/apps/cgi-guestbook) serves HTML and saves messages. With no `@GET` routes and a call to `formField` from `blasto:cgi`, `--emit=cgi` runs your own `main` once. Print fixed CGI headers followed by a blank line and the page. Use [HTML templates](syntax.md#html-templates) for visitor text. Your program handles the method, query, cookies and response headers. The JSON route adapter still accepts GET only.
+
+`formField("name")` reads a field from an `application/x-www-form-urlencoded` POST. It reads exactly `CONTENT_LENGTH` bytes once per process, up to 8192 bytes. Use `??` or an `else` branch for a missing field, duplicate key, malformed escape, invalid UTF-8, NUL or incomplete body. Calls in tests stay offline.
+
 Ask your provider whether your plan allows native CGI programs and passes `PATH_INFO` to them. A cPanel account alone does not guarantee either feature.
 
 - Build `tickets.cgi` with `--emit=cgi` on a machine that matches the host’s operating system, processor and system libraries. Follow the [CGI walkthrough](https://github.com/blastoinc/blasto/tree/main/examples/browser/cgi).
