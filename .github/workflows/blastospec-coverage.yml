@@ -23,4 +23,7 @@ jobs:
           BLASTOSPEC_CROSS_REPO: ${{ vars.BLASTOSPEC_CROSS_REPO }}
           BLASTOSPEC_SCHEDULED_REVIEW: ${{ vars.BLASTOSPEC_SCHEDULED_REVIEW }}
           BLASTOSPEC_PR_REMINDER: ${{ vars.BLASTOSPEC_PR_REMINDER }}
+          BLASTOSPEC_SPEC_ASK_CHECK: ${{ vars.BLASTOSPEC_SPEC_ASK_CHECK }}
         run: python3 scripts/blastospec_coverage.py
+      - name: Test BlastoSpec coverage checks
+        run: python3 -m unittest scripts/test_blastospec_coverage.py

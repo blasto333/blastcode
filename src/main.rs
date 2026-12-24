@@ -77,6 +77,8 @@ Usage:
   blasto spec check <spec.json> [--json]   Validate rules offline. See blasto spec --help
   blasto spec describe [folder | file...] [--language name] [--out file]
     Ask your signed-in AI to describe the app in plain words. Sends the spec files to it.
+  blasto spec ask [folder | file...] question [--question text] [--language name] [--json]
+    Ask a question about the app from its specs. Works offline and never calls a model.
   blasto check [file] --json --suggest [--save-as new.blasto]
     Show possible edits. Optionally save a type-checked copy without running it.
   blasto map [directory] [--save | --check]
@@ -137,7 +139,8 @@ Suggest-tests shares only the signature. Decide each expected answer yourself.
 Fix, generate, explore, suggest-tests, replay and WASI tests use Node.js 22+. Verification needs wasm32-wasip1.
 Use blasto connect ai with ollama (local), openai, anthropic or gemini.
 Only --configured and spec describe use the saved choice. Hosted models send code
-or specs and may cost money.
+or specs and may cost money. spec ask reads the specs on this computer and never
+calls a model.
 --model uses local Ollama. Use --provider openai for a local compatible server.
 --remote openai|anthropic|gemini with --model sends selected code and examples
 to the chosen API once and may incur charges. Set OPENAI_API_KEY, ANTHROPIC_API_KEY

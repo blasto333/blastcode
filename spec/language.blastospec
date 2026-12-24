@@ -672,7 +672,7 @@
     },
     {
       "id": "cli.spec-info",
-      "rule": "blasto spec check validates spec files offline and blasto spec describe asks an AI to put them in plain words. blasto --licenses, --version and --help print license, version and command information.",
+      "rule": "blasto spec check validates spec files offline, blasto spec describe asks an AI to put them in plain words, and blasto spec ask answers a question from the specs offline. blasto --licenses, --version and --help print license, version and command information.",
       "severity": "must"
     },
     {
@@ -751,6 +751,11 @@
       "severity": "should"
     },
     {
+      "id": "spec.ask",
+      "rule": "blasto spec ask answers a question about an app from its .blastospec or .json files. It reads a named file or every spec directly inside a folder, the same way spec describe finds files. The question is the remaining words or --question. --json prints the answer, matching items and any count. --language sets English or Spanish, and Spanish uses formal usted. It works offline, never calls a model and cites the spec files and items it used. A how-many question counts distinct matching items, including sign-up methods such as password and SSO. Exit 0 means an answer was written, even when nothing matched. Exit 1 means the question could not be read.",
+      "severity": "must"
+    },
+    {
       "id": "docs.preview-labels",
       "rule": "The language docs still name 0.5.0 and label some features as source previews. Released 0.6.0 includes them: import and export, some, every, find, findLast, at, list slice, toString, parallelMap, helpers as callbacks, JSON.parse of one object, minimum route limits, --expect-get, --threads, d1, spec check and spec describe.",
       "severity": "should"
@@ -784,7 +789,7 @@
       "Route replies are JSON with headers that turn off caching and content sniffing and block scripts and framing. Blasto has no login, cookies, sessions or access rules. The host app must provide them.",
       "Trust: tests, run, explore and repair checks execute real code. Use trusted source and tools. Limits on loops, lists and text prevent common accidents and do not make an untrusted program safe. Total memory is not limited.",
       "Isolation: --isolate checks a program or saved reply in a local Docker container without network access or the project folder. It needs the Linux x64 SDK. If Docker cannot enforce the limits, it stops and never falls back to the host.",
-      "AI is optional. Compiling, running, testing and spec check never call a model. fix, generate, propose and suggest-tests call one only when a person passes a model option such as --model, --remote or --configured. spec describe always calls one, so running it is the choice.",
+      "AI is optional. Compiling, running, testing, spec check and spec ask never call a model. fix, generate, propose and suggest-tests call one only when a person passes a model option such as --model, --remote or --configured. spec describe always calls one, so running it is the choice.",
       "Hosted AI receives the selected code, examples or spec files and may cost money. Hidden tests stay on the computer. Keep secrets and customer data out of source, tests and specs.",
       "People stay in control of repairs. A pull request from fix is a draft, and Blasto never merges or deploys it. Payments, sign-in and permissions always need human approval.",
       "Phone apps and embedded devices are project goals, not supported targets."
