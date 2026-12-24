@@ -1,0 +1,43 @@
+{
+  "functions": [
+    {
+      "description": "Send an email with SendGrid from a JSON body.",
+      "example": "sendEmail(\"{\\\"personalizations\\\":[]}\")",
+      "inputs": [
+        "mailJson: string"
+      ],
+      "name": "sendEmail",
+      "result": "string",
+      "signature": "sendEmail(mailJson: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/services.md",
+  "name": "blasto:sendgrid",
+  "options": [
+    {
+      "description": "The variable with the SendGrid API key.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with another SendGrid address for a local test server.",
+      "name": "baseUrlEnv"
+    },
+    {
+      "description": "How many more times to try after a failed SendGrid call.",
+      "name": "maxRetries"
+    }
+  ],
+  "summary": "Send an email with SendGrid.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

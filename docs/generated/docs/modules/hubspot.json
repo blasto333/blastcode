@@ -1,0 +1,90 @@
+{
+  "functions": [
+    {
+      "description": "Read a HubSpot contact by ID.",
+      "example": "getContact(\"123\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getContact",
+      "result": "string",
+      "signature": "getContact(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Create a HubSpot contact from a JSON body.",
+      "example": "createContact(\"{\\\"properties\\\":{}}\")",
+      "inputs": [
+        "bodyJson: string"
+      ],
+      "name": "createContact",
+      "result": "string",
+      "signature": "createContact(bodyJson: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Update a HubSpot contact from a JSON body.",
+      "example": "updateContact(\"123\", \"{\\\"properties\\\":{}}\")",
+      "inputs": [
+        "id: string",
+        "bodyJson: string"
+      ],
+      "name": "updateContact",
+      "result": "string",
+      "signature": "updateContact(id: string, bodyJson: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "List HubSpot contacts as JSON.",
+      "example": "listContacts()",
+      "inputs": [],
+      "name": "listContacts",
+      "result": "string",
+      "signature": "listContacts(): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/services.md",
+  "name": "blasto:hubspot",
+  "options": [
+    {
+      "description": "The variable with the HubSpot access token.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with another HubSpot address for a local test server.",
+      "name": "baseUrlEnv"
+    },
+    {
+      "description": "How many more times to try after a failed HubSpot call.",
+      "name": "maxRetries"
+    }
+  ],
+  "summary": "Read, create and update HubSpot contacts.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "functions": [
+    {
+      "description": "Return the program arguments as a JSON array. The program name is omitted.",
+      "example": "args()",
+      "inputs": [],
+      "name": "args",
+      "result": "string",
+      "signature": "args(): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "description": "Run another program and return JSON with code, stdout and stderr.",
+      "example": "run(\"echo\", \"[\\\"Tea\\\"]\")",
+      "inputs": [
+        "program: string",
+        "argsJson: string"
+      ],
+      "name": "run",
+      "result": "string",
+      "signature": "run(program: string, argsJson: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "description": "End a command-line program with a u32 code from 0 to 255.",
+      "example": "exit(0)",
+      "inputs": [
+        "code: string"
+      ],
+      "name": "exit",
+      "result": "void",
+      "signature": "exit(code: string): void",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    }
+  ],
+  "guide": "docs/language/core-modules.md",
+  "name": "blasto:process",
+  "options": [],
+  "summary": "Read arguments, run another program and set the exit code.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": false
+  }
+}

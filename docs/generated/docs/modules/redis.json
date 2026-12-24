@@ -1,0 +1,108 @@
+{
+  "functions": [
+    {
+      "description": "Read the text saved under a key. Fail if there is none.",
+      "example": "get(\"drink\")",
+      "inputs": [
+        "key: string"
+      ],
+      "name": "get",
+      "result": "string",
+      "signature": "get(key: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Save text under a key. Replace any older value.",
+      "example": "set(\"drink\", \"Mint tea\")",
+      "inputs": [
+        "key: string",
+        "value: string"
+      ],
+      "name": "set",
+      "result": "string",
+      "signature": "set(key: string, value: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Remove a key and return how many keys were removed.",
+      "example": "del(\"drink\")",
+      "inputs": [
+        "key: string"
+      ],
+      "name": "del",
+      "result": "string",
+      "signature": "del(key: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Return 1 if the key has a value and 0 if not.",
+      "example": "exists(\"drink\")",
+      "inputs": [
+        "key: string"
+      ],
+      "name": "exists",
+      "result": "string",
+      "signature": "exists(key: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Add one to a stored number and return the new value. Native programs and servers only.",
+      "example": "incr(\"visits\")",
+      "inputs": [
+        "key: string"
+      ],
+      "name": "incr",
+      "result": "string",
+      "signature": "incr(key: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    }
+  ],
+  "guide": "docs/language/redis.md",
+  "name": "blasto:redis",
+  "options": [
+    {
+      "description": "The variable with the Redis address. Native programs only.",
+      "name": "urlEnv"
+    },
+    {
+      "description": "The KV binding name. Workers only.",
+      "name": "binding"
+    },
+    {
+      "description": "How many seconds to keep a value. For set only.",
+      "name": "ttlSeconds"
+    }
+  ],
+  "summary": "Save small pieces of text under a name, or use Workers KV.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

@@ -89,7 +89,7 @@ A guest list arrives as one line of text. [Split the names](syntax.md#split-text
 printf '%s\n' 'Sam, Lee, Jo' | target/release/blasto examples/guests.blasto
 ```
 
-Run `target/release/blasto doc --builtins` for [examples of each library function](cli.md#look-up-library-functions). See the [compact grammar](syntax.md#compact-grammar) to check a spelling.
+Run `target/release/blasto doc --builtins` for [examples of each library function](cli.md#look-up-library-functions). For modules, run `target/release/blasto doc --stdlib`. The [generated reference](generated.md) rebuilds the HTML, Markdown and JSON bundle. See the [compact grammar](syntax.md#compact-grammar) to check a spelling.
 
 ## Group related functions
 

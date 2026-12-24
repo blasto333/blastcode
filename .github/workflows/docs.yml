@@ -1,0 +1,58 @@
+name: Documentation
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    name: Generate and check docs
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    env:
+      RUSTUP_TOOLCHAIN: 1.88.0
+      CLI: target/release/blasto
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Install compiler toolchain
+        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update
+      - name: Build the compiler
+        run: |
+          cargo fetch --locked
+          cargo build --release --locked --offline
+      - name: Check catalog dumps, examples and committed docs
+        run: |
+          "$CLI" doc --stdlib --json | python3 -c 'import json,sys; data=json.load(sys.stdin); assert data["schema"]=="blasto.stdlib.v1" and data["ok"]'
+          "$CLI" doc --reference --json | python3 -c 'import json,sys; data=json.load(sys.stdin); assert data["schema"]=="blasto.reference.v1" and data["ok"]'
+          python3 scripts/generate-docs.py --blasto "$CLI" --check
+      - name: Upload the docs bundle
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@b4b15b8c7c6ac21ea08fcf65892d2ee8f75cf882 # v4
+        with:
+          name: blasto-docs
+          path: docs/generated
+          if-no-files-found: error
+      - name: Notify the website repository
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          WEBSITE_DISPATCH_TOKEN: ${{ secrets.WEBSITE_DISPATCH_TOKEN }}
+        run: |
+          if [ -z "$WEBSITE_DISPATCH_TOKEN" ]; then
+            echo "WEBSITE_DISPATCH_TOKEN is not set; skipping website dispatch."
+            exit 0
+          fi
+          curl -fsS -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${WEBSITE_DISPATCH_TOKEN}" \
+            https://api.github.com/repos/blastoinc/website/dispatches \
+            -d "{\"event_type\":\"blasto-docs\",\"client_payload\":{\"sha\":\"${GITHUB_SHA}\",\"ref\":\"${GITHUB_REF}\"}}"

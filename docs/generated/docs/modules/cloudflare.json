@@ -1,0 +1,166 @@
+{
+  "functions": [
+    {
+      "description": "Read a text file from R2. Fail if there is none.",
+      "example": "r2Get(\"menu.txt\")",
+      "inputs": [
+        "key: string"
+      ],
+      "name": "r2Get",
+      "result": "string",
+      "signature": "r2Get(key: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Save text in R2. Replace an older file with the same key.",
+      "example": "r2Put(\"menu.txt\", \"Tea\")",
+      "inputs": [
+        "key: string",
+        "body: string"
+      ],
+      "name": "r2Put",
+      "result": "string",
+      "signature": "r2Put(key: string, body: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Delete an R2 object. Succeed even if it was already gone.",
+      "example": "r2Delete(\"menu.txt\")",
+      "inputs": [
+        "key: string"
+      ],
+      "name": "r2Delete",
+      "result": "string",
+      "signature": "r2Delete(key: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read text from Workers KV. Fail if there is none.",
+      "example": "kvGet(\"drink\")",
+      "inputs": [
+        "key: string"
+      ],
+      "name": "kvGet",
+      "result": "string",
+      "signature": "kvGet(key: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Save text in Workers KV. Replace any older value.",
+      "example": "kvPut(\"drink\", \"Mint tea\")",
+      "inputs": [
+        "key: string",
+        "value: string"
+      ],
+      "name": "kvPut",
+      "result": "string",
+      "signature": "kvPut(key: string, value: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Delete a KV key. Succeed even if nothing was saved.",
+      "example": "kvDelete(\"drink\")",
+      "inputs": [
+        "key: string"
+      ],
+      "name": "kvDelete",
+      "result": "string",
+      "signature": "kvDelete(key: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Call the Cloudflare API with GET and return the reply as text.",
+      "example": "apiGet(\"/client/v4/user\")",
+      "inputs": [
+        "path: string"
+      ],
+      "name": "apiGet",
+      "result": "string",
+      "signature": "apiGet(path: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Call the Cloudflare API with POST. Return OK if the reply is empty.",
+      "example": "apiPost(\"/client/v4/accounts\", \"{}\")",
+      "inputs": [
+        "path: string",
+        "bodyJson: string"
+      ],
+      "name": "apiPost",
+      "result": "string",
+      "signature": "apiPost(path: string, bodyJson: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/cloudflare.md",
+  "name": "blasto:cloudflare",
+  "options": [
+    {
+      "description": "The variable with the Cloudflare API token.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with the Cloudflare account ID.",
+      "name": "accountIdEnv"
+    },
+    {
+      "description": "The variable with the R2 bucket name.",
+      "name": "bucketEnv"
+    },
+    {
+      "description": "The variable with the KV namespace ID.",
+      "name": "namespaceEnv"
+    },
+    {
+      "description": "The R2 or KV binding name. Workers only.",
+      "name": "binding"
+    }
+  ],
+  "summary": "Save files in R2, save text in Workers KV and call the Cloudflare API.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

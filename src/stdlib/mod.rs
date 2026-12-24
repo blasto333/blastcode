@@ -12,6 +12,7 @@ mod anthropic;
 mod aws;
 mod azure;
 mod bunny;
+mod catalog;
 mod cloudflare;
 mod compress;
 mod crypto;
@@ -268,6 +269,12 @@ pub(crate) fn module(path: &str) -> Option<&'static Module> {
     let name = path.strip_prefix(PREFIX)?;
     MODULES.iter().copied().find(|module| module.name == name)
 }
+
+pub(crate) fn modules() -> &'static [&'static Module] {
+    MODULES
+}
+
+pub(crate) use catalog::{print_cli, print_errors, print_reference, print_stdlib};
 
 pub(crate) fn unknown_module(path: &str) -> String {
     let known = MODULES

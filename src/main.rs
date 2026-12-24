@@ -77,6 +77,8 @@ Usage:
   blasto spec check <spec.json> [--json]   Validate rules offline. See blasto spec --help
   blasto spec describe [folder | file...] [--language name] [--out file]
     Ask your signed-in AI to describe the app in plain words. Sends the spec files to it.
+  blasto spec ask [folder | file...] question [--question text] [--language name] [--json]
+    Ask a question about the app from its specs. Works offline and never calls a model.
   blasto check [file] --json --suggest [--save-as new.blasto]
     Show possible edits. Optionally save a type-checked copy without running it.
   blasto map [directory] [--save | --check]
@@ -91,6 +93,10 @@ Usage:
   blasto doc --read-prompt <file.blasto> --json [-- args...]
     Print the reading guide, full source and named inputs locally. No model call.
   blasto doc --builtins [--json]           List library functions and examples offline
+  blasto doc --stdlib [--json]             List blasto:* modules, signatures and targets
+  blasto doc --cli [--json]                List compiler commands and flags
+  blasto doc --errors [--json]             List JSON error codes
+  blasto doc --reference [--json]          Print builtins, stdlib, CLI and errors together
   blasto doc [file] --affected name [--json]  Find callers, routes and tests that may use a function
   blasto doc [file] --openapi              Describe @GET routes in OpenAPI 3.1 JSON
   blasto test [file] [--coverage] [--json] [--release] [--target wasm32-wasip1] [--doc | --isolate | --extra-tests file.tests]
@@ -137,7 +143,8 @@ Suggest-tests shares only the signature. Decide each expected answer yourself.
 Fix, generate, explore, suggest-tests, replay and WASI tests use Node.js 22+. Verification needs wasm32-wasip1.
 Use blasto connect ai with ollama (local), openai, anthropic or gemini.
 Only --configured and spec describe use the saved choice. Hosted models send code
-or specs and may cost money.
+or specs and may cost money. spec ask reads the specs on this computer and never
+calls a model.
 --model uses local Ollama. Use --provider openai for a local compatible server.
 --remote openai|anthropic|gemini with --model sends selected code and examples
 to the chosen API once and may incur charges. Set OPENAI_API_KEY, ANTHROPIC_API_KEY
@@ -198,6 +205,10 @@ struct Options {
     read_prompt: bool,
     suggest: bool,
     builtins: bool,
+    stdlib: bool,
+    cli_docs: bool,
+    errors: bool,
+    reference: bool,
     emit: Emit,
     function: Option<String>,
     public_get: bool,
@@ -262,6 +273,10 @@ impl Options {
                 ("doc", "--agent=text") if opt.agent.is_none() => opt.agent = Some(TEXT_GUIDE),
                 ("doc", "--agent=read") if opt.agent.is_none() => opt.agent = Some(READING_GUIDE),
                 ("doc", "--builtins") if !opt.builtins => opt.builtins = true,
+                ("doc", "--stdlib") if !opt.stdlib => opt.stdlib = true,
+                ("doc", "--cli") if !opt.cli_docs => opt.cli_docs = true,
+                ("doc", "--errors") if !opt.errors => opt.errors = true,
+                ("doc", "--reference") if !opt.reference => opt.reference = true,
                 ("doc", "--openapi") if !opt.openapi => opt.openapi = true,
                 ("build" | "run" | "test" | "serve", "--release") => opt.release = true,
                 ("build" | "check" | "doc" | "run" | "serve" | "test", "--link-rust-dylib") => {
@@ -484,20 +499,55 @@ impl Options {
                 || source.is_none()
                 || opt.agent.is_some()
                 || opt.builtins
+                || opt.stdlib
+                || opt.cli_docs
+                || opt.errors
+                || opt.reference
                 || opt.openapi
                 || opt.function.is_some())
         {
             return Err("use doc --read-prompt <file.blasto> --json [-- args...] by itself".into());
         }
         if opt.agent.is_some()
-            && (source.is_some() || opt.builtins || opt.openapi || opt.function.is_some())
+            && (source.is_some()
+                || opt.builtins
+                || opt.stdlib
+                || opt.cli_docs
+                || opt.errors
+                || opt.reference
+                || opt.openapi
+                || opt.function.is_some())
         {
             return Err(
                 "use doc --agent without a file, --builtins, --openapi or --affected".into(),
             );
         }
-        if opt.builtins && (source.is_some() || opt.openapi || opt.function.is_some()) {
+        if opt.builtins
+            && (source.is_some()
+                || opt.openapi
+                || opt.function.is_some()
+                || opt.stdlib
+                || opt.cli_docs
+                || opt.errors
+                || opt.reference)
+        {
             return Err("use doc --builtins without a file, --openapi or --affected".into());
+        }
+        let catalog_modes = [opt.stdlib, opt.cli_docs, opt.errors, opt.reference]
+            .into_iter()
+            .filter(|set| *set)
+            .count();
+        if catalog_modes > 1
+            || (catalog_modes == 1
+                && (source.is_some()
+                    || opt.openapi
+                    || opt.function.is_some()
+                    || opt.agent.is_some()))
+        {
+            return Err(
+                "use doc --stdlib, --cli, --errors or --reference without a file or another doc mode"
+                    .into(),
+            );
         }
         if opt.openapi && (opt.json || opt.function.is_some()) {
             return Err("use --openapi without --json or --affected".into());
@@ -873,6 +923,22 @@ fn execute(command: &str, opt: &Options) -> Result<ExitCode, String> {
             }
             "doc" if opt.builtins => {
                 builtins::print_catalog(opt.json);
+                Ok(ExitCode::SUCCESS)
+            }
+            "doc" if opt.stdlib => {
+                stdlib::print_stdlib(opt.json);
+                Ok(ExitCode::SUCCESS)
+            }
+            "doc" if opt.cli_docs => {
+                stdlib::print_cli(opt.json);
+                Ok(ExitCode::SUCCESS)
+            }
+            "doc" if opt.errors => {
+                stdlib::print_errors(opt.json);
+                Ok(ExitCode::SUCCESS)
+            }
+            "doc" if opt.reference => {
+                stdlib::print_reference(opt.json);
                 Ok(ExitCode::SUCCESS)
             }
             "doctor" => worker::doctor(opt),
