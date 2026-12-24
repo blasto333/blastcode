@@ -80,6 +80,31 @@ fn file_uri(path: &Path) -> String {
     uri
 }
 
+fn same_open_path(left: &Path, right: &Path) -> bool {
+    let mut left = left.iter();
+    let mut right = right.iter();
+    loop {
+        match (left.next(), right.next()) {
+            (Some(a), Some(b)) if a.eq_ignore_ascii_case(b) => {}
+            (None, None) => return true,
+            _ => return false,
+        }
+    }
+}
+
+fn open_document<'a>(
+    documents: &'a HashMap<String, String>,
+    candidate: &Path,
+) -> Option<&'a String> {
+    if let Some(text) = documents.get(&file_uri(candidate)) {
+        return Some(text);
+    }
+    documents.iter().find_map(|(uri, text)| {
+        let path = file_path(uri)?;
+        same_open_path(&path, candidate).then_some(text)
+    })
+}
+
 fn line_at(source: &str, line: usize) -> Option<(usize, &str)> {
     let start = if line == 0 {
         0
@@ -122,13 +147,16 @@ fn diagnostics(uri: &str, source: &str, documents: &HashMap<String, String>) -> 
         let path = file_path(uri).unwrap_or_default();
         let root = path.parent().unwrap_or(Path::new(""));
         let project = modules::Project::load_open(&path, source.to_owned(), |candidate| {
-            if let Some(text) = documents.get(&file_uri(candidate)) {
+            if let Some(text) = open_document(documents, candidate) {
                 return Ok(text.clone());
             }
             let relative = candidate
                 .strip_prefix(root)
                 .map_err(|_| crate::backend::Failure::io("invalid module path"))?;
-            modules::read_module(root, relative).map_err(|e| {
+            // read_module requires a canonical root. Windows canonicalize adds a
+            // \\?\ prefix, so the URI path cannot be passed through unchanged.
+            let disk_root = root.canonicalize().unwrap_or_else(|_| root.to_owned());
+            modules::read_module(&disk_root, relative).map_err(|e| {
                 crate::backend::Failure::new(
                     "import",
                     format!("cannot load {}: {e}", relative.display()),
