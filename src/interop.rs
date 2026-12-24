@@ -5,7 +5,7 @@
 use crate::backend::{self, Emit, Failure, Scratch};
 use crate::frontend::Translation;
 use crate::Options;
-use std::env::consts::{DLL_PREFIX, DLL_SUFFIX, EXE_SUFFIX};
+use std::env::consts::{DLL_PREFIX, DLL_SUFFIX};
 use std::ffi::OsString;
 use std::fs;
 use std::io::{BufRead, BufReader};
@@ -343,7 +343,14 @@ pub(crate) fn check_target(code: &Translation, opt: &Options) -> Result<(), Fail
         Emit::Cgi => "CGI builds",
         Emit::Asm => "assembly listings",
         Emit::Worker => "Cloudflare Workers",
-        _ if opt.target.is_some() => "builds with --target",
+        _ if opt.target.as_deref().is_some_and(|t| {
+            !backend::desktop_target(t)
+                || !opt.rust_dylibs.is_empty()
+                || code.interop.crates.iter().any(|item| item.dylib)
+        }) =>
+        {
+            "builds with --target"
+        }
         Emit::Bin | Emit::Rust | Emit::Server => return Ok(()),
     };
     let native = "Use a native program or a native server";
@@ -773,6 +780,9 @@ pub(crate) fn compile(
         (true, false) => "build",
     });
     cargo.args(["--message-format", "short", "--target-dir", "../target"]);
+    if let Some(target) = &opt.target {
+        cargo.arg("--target").arg(target);
+    }
     if check && !link.is_empty() {
         cargo.args(["--profile", "check"]);
     } else if opt.release && !check {
@@ -805,11 +815,11 @@ pub(crate) fn compile(
     if !child.wait()?.success() {
         return Err(Failure::compiler(&report, code));
     }
-    Ok(scratch
-        .0
-        .join("target")
-        .join(if opt.release { "release" } else { "debug" })
-        .join(format!("blasto-program{EXE_SUFFIX}")))
+    Ok(backend::cargo_binary(
+        scratch.0.join("target"),
+        "program",
+        opt,
+    ))
 }
 
 #[cfg(test)]
@@ -944,6 +954,38 @@ mod tests {
             let text = manifest(&base, &[item("rust:slug@0.1"), item("rust:reqwest@0.12")]);
             assert_eq!(text.matches("\nslug = \"0.1\"\n").count(), 1);
             assert_eq!(text.matches("\nreqwest = ").count(), 1);
+        }
+    }
+
+    #[test]
+    fn desktop_targets_accept_native_dependencies_and_use_the_target_suffix() {
+        let code = translate(
+            r#"import { args } from "blasto:process";
+            import { slugify } from "rust:slug@0.1";
+            function main(): void { console.log(slugify(args())); }"#,
+        );
+        for (target, suffix) in [
+            ("x86_64-pc-windows-msvc", ".exe"),
+            ("x86_64-pc-windows-gnu", ".exe"),
+            ("aarch64-apple-darwin", ""),
+            ("x86_64-unknown-linux-gnu", ""),
+        ] {
+            let opt = Options::parse(
+                "build",
+                ["--target", target, "--release"]
+                    .map(String::from)
+                    .into_iter(),
+            )
+            .unwrap();
+            check_target(&code, &opt).unwrap();
+            crate::stdlib::check_target(&code, &opt).unwrap();
+            assert_eq!(
+                backend::cargo_binary("target".into(), "program", &opt),
+                Path::new("target")
+                    .join(target)
+                    .join("release")
+                    .join(format!("blasto-program{suffix}"))
+            );
         }
     }
 

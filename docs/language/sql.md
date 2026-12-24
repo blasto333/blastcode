@@ -226,4 +226,4 @@ SQLite and D1 have no type for dates. They return the text or number you saved.
 | `a column has a type this module cannot read` | Cast the column to text in the query. |
 | `write the statements as a JSON array ...` | Each item has `sql` and, if you need it, `params`. Nothing else. |
 
-Reasons never include the address, your SQL or a value. Browser, CGI, assembly and `--target` builds do not support these calls. See [where modules work](stdlib.md#where-modules-work).
+Reasons never include the address, your SQL or a value. Browser, CGI, assembly and non-desktop `--target` builds do not support these calls. See [where modules work](stdlib.md#where-modules-work).

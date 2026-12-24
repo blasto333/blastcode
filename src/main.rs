@@ -785,6 +785,19 @@ fn new_project(args: &[String]) -> Result<(), String> {
 }
 
 fn main() -> ExitCode {
+    // Deep but limited nesting must report a diagnostic instead of overflowing
+    // the smaller default main-thread stack on Windows debug builds.
+    match std::thread::Builder::new()
+        .name("blasto".into())
+        .stack_size(16 * 1024 * 1024)
+        .spawn(run_cli)
+    {
+        Ok(worker) => worker.join().unwrap_or(ExitCode::FAILURE),
+        Err(_) => run_cli(),
+    }
+}
+
+fn run_cli() -> ExitCode {
     match cli() {
         Ok(status) => status,
         Err(error) => {

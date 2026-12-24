@@ -24,10 +24,12 @@ impl Parser<'_> {
             self.expect("(")?;
             let condition = self.expression(0)?;
             self.expect(")")?;
-            output.emit(
-                line,
-                &format!("{indent}while {condition} {{ blasto_charge(1);"),
-            );
+            let header = if condition == "true" {
+                "loop".to_owned()
+            } else {
+                format!("while {condition}")
+            };
+            output.emit(line, &format!("{indent}{header} {{ blasto_charge(1);"));
             closing = "}";
         } else {
             self.expect("for")?;
@@ -169,6 +171,12 @@ mod tests {
             &source[code.functions[1].body.clone()],
             "whileReady(continued) + 1"
         );
+    }
+
+    #[test]
+    fn unconditional_loops_still_charge_each_iteration() {
+        let code = translate("function main(): void { while (true) { break; } }").unwrap();
+        assert!(code.rust.contains("loop { blasto_charge(1);"));
     }
 
     #[test]

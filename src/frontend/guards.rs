@@ -44,7 +44,7 @@ impl Parser<'_> {
                 self.guarded_list(&item, depth)?
             } else {
                 self.expect("=")?;
-                if self.at_rust_call() || self.at_bytes_call() {
+                if self.at_rust_call() || self.at_bytes_call() || self.at_std_call() {
                     let (read, reason) = self.guarded_lookup(depth)?;
                     if reason {
                         // Let rustc compare the written type with the result.
@@ -54,8 +54,6 @@ impl Parser<'_> {
                     } else {
                         (read, false)
                     }
-                } else if item == "str" && self.at_std_call() {
-                    self.guarded_lookup(depth)?
                 } else {
                     (self.json_record(&item, depth, true)?, true)
                 }

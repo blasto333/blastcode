@@ -189,4 +189,4 @@ Every input is a string. Every function returns a `string` and accepts options i
 | `nothing was found at this path` | The path and any ID in it. |
 | `the Cloudflare call failed` | Try later. In a Worker, KV also fails when you write to one key too often. |
 
-Reasons never include a key, a path, a value or a credential. Browser, CGI, assembly and `--target` builds do not support these calls. See [where modules work](stdlib.md#where-modules-work).
+Reasons never include a key, a path, a value or a credential. Browser, CGI, assembly and non-desktop `--target` builds do not support these calls. See [where modules work](stdlib.md#where-modules-work).

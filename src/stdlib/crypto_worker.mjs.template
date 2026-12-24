@@ -59,6 +59,8 @@ async function host_crypto(request, env) {
 
   try {
     switch (action) {
+      case 'sha256Bytes':
+        return '=' + toHex(await crypto.subtle.digest('SHA-256', fromHex(text)))
       case 'sha256':
         return '=' + toHex(await crypto.subtle.digest('SHA-256', data))
       case 'sha512':

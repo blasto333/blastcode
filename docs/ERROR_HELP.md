@@ -16,7 +16,13 @@ Save the program as plain text with the lowercase extension `.blasto`. If your e
 
 Use the [market example](../examples/market/) to see how to import an interface too. A helper used by another file stays out of scope until you import it directly. Keep private code private. The compiler gives a hint and leaves your files unchanged, even with `--suggest`.
 
+## Import conflict
+
+Import each name once per file. If two modules both provide `get`, move one call to a separate file and export a helper with a distinct name, such as `readCart`. If your own helper shares a name with an import, rename the helper and its calls.
+
 ## Host operations
+
+Some modules need a native program or server. If a Worker or WASI build points to a call such as `readText("menu.txt")`, read the file on the host and pass the text into your calculation.
 
 **Source preview after 0.5.0.** A Blasto program can calculate the price of a meal. The app that runs it handles outside services. Calls such as `fetch(url)`, `db.query(text)` and `shell.exec(text)` have no built-in meaning. A local function with one of these names is still just a calculation.
 
@@ -83,6 +89,22 @@ function main(): void {
 ```
 
 Check your answer with a test. For example, adding six to two would also compile.
+
+## Missing result type
+
+Write the type of the answer after the closing parenthesis. For example, `function price(): u32 { return 5; }` returns the number 5. Use `function main(): void {}` for an entry point that returns no value.
+
+## Argument count
+
+Match each value in a call to a parameter in the declaration. For example, `Math.max(3, 5)` needs two numbers and returns 5. Check the order and types too.
+
+## Template tags
+
+Close the innermost tag or block first. In `{% if ready %}<p>{{ name }}</p>{% endif %}`, the paragraph ends before the condition does. Close a loop with `{% endfor %}`.
+
+## Missing brace
+
+Use braces around each function body, loop and conditional block. Count the open blocks at the reported line. If a loop ends just before the function does, each needs its own `}`.
 
 ## Missing semicolon
 

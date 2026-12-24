@@ -202,7 +202,8 @@ Repeat the flag to link more than one library. It works with `run`, `check`, `te
 | `check`, `doc` and `test` | Yes | Yes |
 | `serve` and `build --emit=server` | Yes | Yes |
 | `build --emit=worker` | Yes, for calculations | No |
-| `--emit=cgi`, `--emit=asm` and `--target` | Yes | No |
+| `build --target` for Windows, macOS or Linux (source preview) | Yes | Crates only. Install the target and its linker first. |
+| `--emit=cgi`, `--emit=asm` and other `--target` builds | Yes | No |
 | `--emit=browser` | No | No |
 
 Where the table says no, the compiler stops and points to the import or block. A Worker build also stops when a Rust block uses files, sockets, processes, threads or operating-system APIs such as `std::fs`, `std::net`, `std::process`, `std::thread` or `std::os`. Arithmetic, collections and string changes still work. The offline SDK cannot download crates or link prebuilt libraries.

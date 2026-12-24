@@ -131,4 +131,4 @@ A create or update call takes JSON text. An id uses letters, digits and `- _ . :
 
 A `@GET` route can call these modules. Build a native server with `serve`, or a Worker with `build --emit=worker`. The Worker uses Cloudflare's `fetch` and reads secrets from the Worker environment.
 
-These modules work in native programs, native servers and Cloudflare Workers. They do not work in browser, CGI, assembly or `--target` builds.
+These modules work in native programs, native servers and Cloudflare Workers. They do not work in browser, CGI, assembly or non-desktop `--target` builds.

@@ -108,7 +108,7 @@ get("https://api.digitalocean.com/v2/droplets", { bearerEnv: "DIGITALOCEAN_TOKEN
 
 To keep files next to a Worker, use R2 with [`blasto:cloudflare`](cloudflare.md).
 
-Browser, CGI, assembly and `--target` builds do not support these calls either. See [where modules work](stdlib.md#where-modules-work).
+Browser, CGI, assembly and non-desktop `--target` builds do not support these calls either. See [where modules work](stdlib.md#where-modules-work).
 
 ## Function reference
 

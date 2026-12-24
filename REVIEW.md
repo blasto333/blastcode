@@ -10,6 +10,27 @@ The Node playground runs trusted code on loopback with the user's permissions. T
 - Checked both cafe routes, built the Worker and CGI adapter, ran the HTML executable and verified the scheduled log with and without a configured task. Chromium ran all three commands for five presets at widths of 390 and 1360 pixels. A timed process stopped at the ten-second limit and its directory was removed.
 - Generated docs and checked freshness. BlastoSpec coverage passed locally with sibling comparisons skipped. The extension is in PR #335. This checkout has no website directory. No live deployment, package publication or remote review.
 
+## Compiler hardening and sandbox checks
+
+The seeded [compiler suite](tests/compiler_fuzz.rs) checks 1,000 distinct mutations of five examples, the five originals, 24 integer boundaries and 31 malformed or deeply nested inputs. Each runs through `check --json` in a separate process. No input caused a compiler panic, stack overflow or internal error. [Diagnostic tests](tests/error_messages.rs) check source positions and local hints for imports, function signatures, calls, templates, punctuation and unsupported targets.
+
+All 129 tests in the CLI, documentation catalog, compiler fuzz, error message and sandbox suites passed. The syntax suite passed 41 native and WASI programs and 88 expected rejections. Generated docs were current. BlastoSpec coverage passed in warning mode with sibling repositories unavailable.
+
+The [sandbox guide](docs/live-sandbox-testing.md) explains how to verify six read-only calls. All programs passed offline checks. A synthetic non-test Stripe key was rejected. Live responses still need verification with sandbox credentials. Nothing was published.
+
+The Windows debug build overflowed its 1 MiB main-thread stack on 4,096 nested parentheses, so `malformed_and_deep_inputs` failed there. The CLI now runs on a thread with a 16 MiB stack. With a 512 KiB main stack on Linux, the debug CLI reports `expression too complex` for that input. The compiler fuzz, error message, sandbox and CLI unit tests passed.
+
+## Phase 1C native apps
+
+[blastokit](examples/apps/devtools-cli/) searches files, converts data and saves links. [Blasto Desktop](examples/apps/desktop-app/) shows local system details and stores notes in the working folder. The dashboard uses a loopback server and the system browser. A single server serializes note edits and replaces the saved file only after writing a new copy.
+
+- Started at `b87a827`. Checked the project handoffs and open heads #328, #329 and #330. The format imports use the standard library alias patch and tests from #330 (`ba9f27b`). Typed guards now check the result of a module call, including bytes and booleans. A constant true loop emits Rust `loop` and keeps the iteration budget.
+- `readBytes` and `sha256Bytes` handle binary files up to 1 MiB. A zero byte and an invalid UTF-8 byte gave the same SHA-256 result in the native app and the Worker host function.
+- Desktop targets now reach Cargo for Rust crates and native modules. The compiler looks for the executable in the target's folder with its platform suffix. Native Linux and explicit Linux builds ran here. The Windows and macOS paths have compiler tests. Running on those systems and opening the bundle in Finder remain to be checked.
+- The [offline tests](tests/example_apps_phase1c.rs) passed with cached crates. CI fetches those crates before testing. The Linux browser checks passed at widths of 360 and 1200 pixels. The macOS launcher script used a temporary home and a simulated browser opener on Linux.
+- Compiler unit tests, core modules, crypto, formats, Rust interop, formatting and focused Clippy passed. Syntax passed for 41 programs on native and WASI and 88 rejected inputs. Regenerated and checked the docs. The coverage script passed with no sibling repositories supplied. The separate operation checker cannot read the v5 language service spec, which already exceeded its 64 KiB limit. All-target Clippy on the installed toolchain flagged existing parallel, HTTP, compression and SQL code.
+- Reviewed the goals, plan, examples and packaging guides. The apps require a source checkout. This checkout has no website folder. No website, package or release was published.
+
 ## Phase 1A web apps
 
 Reviewed the handoffs at 4048ebd and checked the file lists of open PRs 326 and 327 for handoff changes. The [Worker](examples/apps/cloudflare-worker-api/) makes dated cafe labels. Local Wrangler returned HTTP 500 until the shared WASI host supplied the clock import required by the generated module. The [guestbook](examples/apps/cgi-guestbook/) uses a new native `blasto:cgi` form reader. A route-free CGI program that calls it can use environment variables and files and print its own HTML. Existing JSON routes keep their GET and body checks.
