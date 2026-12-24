@@ -108,6 +108,7 @@ Generated from `blasto 0.7.0`. Humans can open the HTML pages. Coding agents can
 - [blasto:notion](markdown/notion.md)
 - [blasto:hubspot](markdown/hubspot.md)
 - [blasto:salesforce](markdown/salesforce.md)
+- [blasto:cgi](markdown/cgi.md)
 - [blasto:fs](markdown/fs.md)
 - [blasto:path](markdown/path.md)
 - [blasto:env](markdown/env.md)
