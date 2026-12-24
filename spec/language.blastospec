@@ -11,7 +11,7 @@
     "Generated Rust source with --emit=rust",
     "WebAssembly command for a WASI Preview 1 host with --target wasm32-wasip1",
     "Standalone HTTP server for @GET routes with --emit=server, or blasto serve during development",
-    "CGI program that answers one @GET request per start with --emit=cgi",
+    "CGI program that answers one @GET request or runs a classic form program per start with --emit=cgi",
     "Cloudflare Worker folder with a WASI module and local Wrangler config with --emit=worker",
     "Browser module that lets JavaScript call one helper with --emit=browser --function name"
   ],
@@ -476,7 +476,7 @@
     },
     {
       "id": "stdlib.targets",
-      "rule": "Standard library modules run in run, build, serve and build --emit=server. On Workers, http, sql (D1), redis (Workers KV, without incr), crypto (Web Crypto, without password hashing), postgres, mysql, mongodb, kafka, rabbitmq, sqs, cloudflare, bunny, dropbox, gdrive, the mail and office REST modules such as gmail, outlook, fastmail, shopify and docusign, supabase, firebase, auth0, clerk, s3, r2, datadog, sentry, pagerduty, the service modules stripe, slack, twilio, sendgrid, resend, discord, openai, anthropic, xai, github, linear, notion, hubspot and salesforce, and the Hybrid SDK modules appstore, apns, applepay, cloudkit, quickbooks, xero, plaid, coinbase, zendesk, intercom, freshdesk, shippo, easypost, ups, fedex, usps, mux, cloudinary, elevenlabs, spotify, figma, gmaps, mapbox and openweather run. Native database, queue and object-storage crates stay out of the Worker build. memcached, imap and smtp stop with a target error. check and doc never connect. In test every module call fails offline, with the network is off in tests or, for crypto, crypto calls are off in tests. --emit=browser, --emit=cgi, --emit=asm and --target do not support the modules. csv, yaml and toml only work with text, so they are the exception and run in tests and in every build.",
+      "rule": "Standard library modules run in run, build, serve and build --emit=server. On Workers, http, sql (D1), redis (Workers KV, without incr), crypto (Web Crypto, without password hashing), postgres, mysql, mongodb, kafka, rabbitmq, sqs, cloudflare, bunny, dropbox, gdrive, the mail and office REST modules such as gmail, outlook, fastmail, shopify and docusign, supabase, firebase, auth0, clerk, s3, r2, datadog, sentry, pagerduty, the service modules stripe, slack, twilio, sendgrid, resend, discord, openai, anthropic, xai, github, linear, notion, hubspot and salesforce, and the Hybrid SDK modules appstore, apns, applepay, cloudkit, quickbooks, xero, plaid, coinbase, zendesk, intercom, freshdesk, shippo, easypost, ups, fedex, usps, mux, cloudinary, elevenlabs, spotify, figma, gmaps, mapbox and openweather run. Native database, queue and object-storage crates stay out of the Worker build. memcached, imap and smtp stop with a target error. check and doc never connect. In test every module call fails offline, with the network is off in tests or, for crypto, crypto calls are off in tests. --emit=browser, --emit=asm, --target and CGI route builds do not support the modules. With no routes and a blasto:cgi formField call, --emit=cgi runs main with cgi, env and fs available. Read one URL-encoded POST body up to 8192 bytes and reject malformed or duplicate fields. csv, yaml and toml only work with text, so they are the exception and run in tests and in every build.",
       "severity": "must"
     },
     {

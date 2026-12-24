@@ -1,5 +1,11 @@
 # Blasto development review
 
+## Phase 1A web apps
+
+Reviewed the handoffs at 4048ebd and checked the file lists of open PRs 326 and 327 for handoff changes. The [Worker](examples/apps/cloudflare-worker-api/) makes dated cafe labels. Local Wrangler returned HTTP 500 until the shared WASI host supplied the clock import required by the generated module. The [guestbook](examples/apps/cgi-guestbook/) uses a new native `blasto:cgi` form reader. A route-free CGI program that calls it can use environment variables and files and print its own HTML. Existing JSON routes keep their GET and body checks.
+
+[Integration tests](tests/example_apps_phase1a.rs) check both programs, run their inline tests, build both hosts, decode a label and exercise escaped, persistent and rejected submissions. Worker doctor, local Wrangler and its deploy dry run, Python CGI, the native and WASI syntax suite, server and CGI tests, compiler and catalog tests, generated reference and local BlastoSpec checks passed. The coverage script skipped the sibling repository check. This checkout lacks the website directory. Apache, nginx and lighttpd setup remains untested. Use a small trusted guestbook until writes are serialized and abuse controls are in place. No deployment or publication.
+
 ## Mail, shops and office modules
 
 The source preview adds REST modules for Gmail, Google Docs, Sheets, Slides, Calendar and Contacts, Outlook, OneDrive, Teams, Microsoft Calendar, Fastmail, Shopify, WooCommerce, Square, PayPal, Amazon, X, Meta, LinkedIn, YouTube, TikTok, Reddit, Airtable, Asana, Jira, ClickUp, Trello, Calendly and DocuSign. Native programs and Workers send the same HTTPS calls. `urlEnv` can point at `http://127.0.0.1` for tests.

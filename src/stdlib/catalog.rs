@@ -268,6 +268,10 @@ const MODULES: &[(&str, &str)] = &[
         "Query Salesforce and read, create or update a record.",
     ),
     (
+        "cgi",
+        "Read a URL-encoded POST form in a native CGI program.",
+    ),
+    (
         "fs",
         "Read and save files on the computer that runs the program.",
     ),
@@ -1473,6 +1477,7 @@ const NOTES: &[Note] = &[
     n("salesforce", "getRecord", "string", "Read a Salesforce record by type and ID.", "getRecord(\"Account\", \"001\")", None),
     n("salesforce", "createRecord", "string", "Create a Salesforce record from a JSON body.", "createRecord(\"Account\", \"{\\\"Name\\\":\\\"Tea\\\"}\")", None),
     n("salesforce", "updateRecord", "string", "Update a Salesforce record from a JSON body.", "updateRecord(\"Account\", \"001\", \"{\\\"Name\\\":\\\"Tea\\\"}\")", None),
+    n("cgi", "formField", "string", "Read one field from a POST body of up to 8192 bytes. Reject missing or duplicate fields.", "formField(\"name\")", None),
     n("fs", "readText", "string", "Read a UTF-8 file. Fail if it is missing, too large or not text.", "readText(\"menu.txt\")", None),
     n("fs", "writeText", "string", "Replace a file or create a new one. Return OK.", "writeText(\"menu.txt\", \"Tea\")", None),
     n("fs", "appendText", "string", "Add text to the end of a file or create a new one. Return OK.", "appendText(\"orders.txt\", \"Tea\\n\")", None),
@@ -1888,6 +1893,7 @@ fn option_note(module: &str, name: &str) -> &'static str {
 
 fn guide_for(name: &str) -> String {
     match name {
+        "cgi" => "docs/language/web.md".into(),
         "fs" | "path" | "env" | "time" | "json" | "regex" | "url" | "compress" | "process"
         | "sync" => "docs/language/core-modules.md".into(),
         "apns" => "docs/language/sdks.md".into(),

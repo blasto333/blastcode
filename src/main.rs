@@ -120,7 +120,7 @@ Usage:
 With exports, select an exported function. Without exports, --public-get
 selects a self-contained @GET handler in a file without interfaces.
 Export only public helpers and interfaces. Keep private code on the server.
-CGI builds handle one @GET request at a time. Your web server starts the program.
+CGI builds handle one request via @GET or a main program using blasto:cgi.
 Server builds use Cargo or the offline SDK. Run the server with --port <number>.
 Source preview: native servers accept --threads N (1 to 64). The default is 1.
 Use 2 or more to run handlers in parallel. Live hotfix trials require 1.
@@ -1044,7 +1044,8 @@ fn compile_and_run(command: &str, opt: &Options) -> Result<ExitCode, backend::Fa
     } else {
         Scratch::new(&env::temp_dir())?
     };
-    if (opt.openapi || matches!(opt.emit, Emit::Server | Emit::Worker | Emit::Cgi))
+    let form = matches!(opt.emit, Emit::Cgi) && stdlib::cgi_program(&code);
+    if (opt.openapi || matches!(opt.emit, Emit::Server | Emit::Worker | Emit::Cgi) && !form)
         && code.routes.is_empty()
     {
         return Err(backend::Failure::new("route", "no @GET routes found"));
@@ -1068,7 +1069,13 @@ fn compile_and_run(command: &str, opt: &Options) -> Result<ExitCode, backend::Fa
         println!("Built {}", dest.display());
         return Ok(ExitCode::SUCCESS);
     }
-    if matches!(opt.emit, Emit::Cgi) {
+    if form {
+        // Server mode keeps the original main under this name. Classic CGI
+        // programs write their own headers and body instead of dispatching GET.
+        stdlib::check_target(&code, opt)?;
+        stdlib::link(&mut code, stdlib::Host::Cli);
+        code.emit(1, "fn main() { blasto_original_main(); }");
+    } else if matches!(opt.emit, Emit::Cgi) {
         web::add_cgi(&mut code);
     }
     let artifact = if matches!(opt.emit, Emit::Server) {

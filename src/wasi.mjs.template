@@ -31,6 +31,12 @@ function invoke(program, values, maxBytes = Infinity) {
         return 0
       },
       environ_get() { return 0 },
+      clock_time_get(id, precision, result) {
+        if (id !== 0 && id !== 1) return 28 // EINVAL
+        const ms = id === 0 ? Date.now() : performance.now()
+        memory().setBigUint64(result, BigInt(Math.floor(ms)) * 1000000n, true)
+        return 0
+      },
       fd_write(fd, vectors, count, written) {
         if (fd !== 1) return 8 // EBADF
         const view = memory()
