@@ -1,6 +1,6 @@
 # Built-in functions
 
-Generated from `blasto 0.6.0` with `blasto doc --builtins`.
+Generated from `blasto 0.7.0` with `blasto doc --builtins`.
 
 - `Bytes.from`: Make bytes from a list of u8 numbers. Example: `Bytes.from([72, 105]).length`
 - `Bytes.fromBase64`: Read standard base64. Handle invalid text with ?? or an if binding. Example: `Bytes.fromBase64("SGk=").length`

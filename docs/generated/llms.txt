@@ -1,6 +1,6 @@
 # Blasto
 
-> Language and library reference generated from blasto 0.6.0.
+> Language and library reference generated from blasto 0.7.0.
 
 ## Start here
 - [Complete reference](llms-full.txt)
@@ -107,7 +107,6 @@
 - [blasto:notion](docs/modules/notion.json): Read, search and create Notion pages.
 - [blasto:hubspot](docs/modules/hubspot.json): Read, create and update HubSpot contacts.
 - [blasto:salesforce](docs/modules/salesforce.json): Query Salesforce and read, create or update a record.
-- [blasto:cgi](docs/modules/cgi.json): Read a URL-encoded POST form in a native CGI program.
 - [blasto:fs](docs/modules/fs.json): Read and save files on the computer that runs the program.
 - [blasto:path](docs/modules/path.json): Join, split and tidy file paths as text.
 - [blasto:env](docs/modules/env.json): Read settings from the environment or a Worker's variables.

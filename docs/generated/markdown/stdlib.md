@@ -1,6 +1,6 @@
 # Standard library
 
-Generated from `blasto 0.6.0` with `blasto doc --stdlib`.
+Generated from `blasto 0.7.0` with `blasto doc --stdlib`.
 
 ## blasto:http
 
@@ -1310,16 +1310,6 @@ Guide: `docs/language/services.md`
 | `getRecord(sobject: string, id: string): string` | `string` | Read a Salesforce record by type and ID. |
 | `createRecord(sobject: string, bodyJson: string): string` | `string` | Create a Salesforce record from a JSON body. |
 | `updateRecord(sobject: string, id: string, bodyJson: string): string` | `string` | Update a Salesforce record from a JSON body. |
-
-## blasto:cgi
-
-Read a URL-encoded POST form in a native CGI program.
-
-Guide: `docs/language/web.md`
-
-| Function | Result | What it does |
-| --- | --- | --- |
-| `formField(name: string): string` | `string` | Read one field from a POST body of up to 8192 bytes. Reject missing or duplicate fields. |
 
 ## blasto:fs
 

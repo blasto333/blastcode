@@ -1,4 +1,4 @@
-# Blasto reference (blasto 0.6.0)
+# Blasto reference (blasto 0.7.0)
 
 This file is generated. Rebuild it with `python3 scripts/generate-docs.py`.
 
@@ -1019,12 +1019,6 @@ Query Salesforce and read, create or update a record.
 - `getRecord(sobject: string, id: string): string`: Read a Salesforce record by type and ID. Example: `getRecord("Account", "001")`
 - `createRecord(sobject: string, bodyJson: string): string`: Create a Salesforce record from a JSON body. Example: `createRecord("Account", "{\"Name\":\"Tea\"}")`
 - `updateRecord(sobject: string, id: string, bodyJson: string): string`: Update a Salesforce record from a JSON body. Example: `updateRecord("Account", "001", "{\"Name\":\"Tea\"}")`
-
-### blasto:cgi
-
-Read a URL-encoded POST form in a native CGI program.
-
-- `formField(name: string): string`: Read one field from a POST body of up to 8192 bytes. Reject missing or duplicate fields. Example: `formField("name")`
 
 ### blasto:fs
 

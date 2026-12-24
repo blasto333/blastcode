@@ -98,7 +98,6 @@
 | `blasto:notion` | yes | yes | no | no |
 | `blasto:hubspot` | yes | yes | no | no |
 | `blasto:salesforce` | yes | yes | no | no |
-| `blasto:cgi` | yes | no | no | no |
 | `blasto:fs` | yes | no | no | no |
 | `blasto:path` | yes | yes | no | no |
 | `blasto:env` | yes | yes | no | no |
