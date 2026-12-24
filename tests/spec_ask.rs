@@ -157,7 +157,7 @@ fn a_folder_combines_specs_and_json_output_lists_matches() {
         .map(|item| item["file"].as_str().unwrap())
         .collect();
     assert!(
-        files.iter().any(|file| *file == "room.blastospec"),
+        files.contains(&"room.blastospec"),
         "{reply}"
     );
     assert!(

@@ -669,7 +669,7 @@ fn method_hits(items: &[Item], hits: &[Hit], signup: bool) -> Vec<(String, Strin
 
 fn spanish(language: Option<&str>) -> bool {
     matches!(
-        language.map(|name| fold(name)).as_deref(),
+        language.map(fold).as_deref(),
         Some("es" | "spa" | "spanish" | "español" | "espanol")
     )
 }
