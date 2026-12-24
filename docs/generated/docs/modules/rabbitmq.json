@@ -1,0 +1,56 @@
+{
+  "functions": [
+    {
+      "description": "Send a message to a queue and return OK.",
+      "example": "publish(\"orders\", \"Tea\")",
+      "inputs": [
+        "queue: string",
+        "message: string"
+      ],
+      "name": "publish",
+      "result": "string",
+      "signature": "publish(queue: string, message: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read one waiting message from a queue.",
+      "example": "get(\"orders\")",
+      "inputs": [
+        "queue: string"
+      ],
+      "name": "get",
+      "result": "string",
+      "signature": "get(queue: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/rabbitmq.md",
+  "name": "blasto:rabbitmq",
+  "options": [
+    {
+      "description": "The variable with the RabbitMQ address. Native programs only.",
+      "name": "urlEnv"
+    },
+    {
+      "description": "The variable with the REST gateway address.",
+      "name": "restEnv"
+    }
+  ],
+  "summary": "Publish and read messages on a RabbitMQ queue.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

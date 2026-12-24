@@ -737,7 +737,7 @@ mod tests {
             ),
             (
                 "find(text, { uri: text })",
-                "unknown option `uri`. Choose from uriEnv, databaseEnv, database",
+                "unknown option `uri`. Choose from uriEnv, databaseEnv, database, restEnv",
             ),
             (
                 "query(text, { binding: text })",

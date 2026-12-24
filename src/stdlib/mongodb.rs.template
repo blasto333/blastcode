@@ -7,6 +7,7 @@ struct BlastoMongodbOptions {
     uri_env: Option<&'static str>,
     database_env: Option<&'static str>,
     database: Option<&'static str>,
+    rest_env: Option<&'static str>,
 }
 
 struct BlastoMongodbRequest {
@@ -18,6 +19,7 @@ struct BlastoMongodbRequest {
     uri_env: &'static str,
     database_env: &'static str,
     database: Option<&'static str>,
+    rest_env: &'static str,
 }
 
 fn blasto_mongodb_find(
@@ -108,6 +110,7 @@ fn blasto_mongodb_prepare(
         uri_env: options.uri_env.unwrap_or("MONGODB_URI"),
         database_env: options.database_env.unwrap_or("MONGODB_DATABASE"),
         database: options.database,
+        rest_env: options.rest_env.unwrap_or("MONGODB_REST_URL"),
     })
 }
 

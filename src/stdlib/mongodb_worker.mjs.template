@@ -1,0 +1,47 @@
+async function host_mongodb(request, env) {
+  const read = (name) => (typeof env?.[name] === 'string' ? env[name] : '')
+  const endpoint = read(request.endpoint)
+  if (!endpoint) return `!missing environment variable ${request.endpoint}`
+  const token = read(request.token)
+  if (!token) return `!missing environment variable ${request.token}`
+  const database = request.databaseIsEnv ? read(request.database) : request.database
+  if (!database) {
+    return request.databaseIsEnv
+      ? `!missing environment variable ${request.database}`
+      : '!use a database name'
+  }
+  const base = endpoint.replace(/\/+$/, '')
+  const local = /^http:\/\/(127\.0\.0\.1|localhost|\[::1\])(?::\d+)?(\/|$)/.test(base)
+  if (!(base.startsWith('https://') || local)) {
+    return '!use an https address, or http on this computer for tests'
+  }
+  try {
+    const response = await fetch(base + '/action/' + request.action, {
+      method: 'POST',
+      headers: {
+        'User-Agent': 'blasto',
+        'Content-Type': 'application/json',
+        'api-key': token,
+      },
+      body: JSON.stringify({
+        database,
+        collection: request.collection,
+        filter: JSON.parse(request.filter),
+        document: JSON.parse(request.document),
+      }),
+      redirect: 'manual',
+      signal: AbortSignal.timeout(30000),
+    })
+    if (!response.ok) {
+      await response.body?.cancel()
+      return `!HTTP ${response.status}`
+    }
+    const text = await response.text()
+    if (text.length > 1024 * 1024) return '!the reply exceeds 1 MiB'
+    return '=' + text
+  } catch (error) {
+    return error?.name === 'TimeoutError'
+      ? '!the database took too long to answer'
+      : '!the database call failed'
+  }
+}

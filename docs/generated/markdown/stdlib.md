@@ -40,6 +40,30 @@ Guide: `docs/language/sql.md`
 | `execute(sql: string, params?: string): string` | `string` | Run a change and return how many rows changed, as text. |
 | `transaction(statements: string): string` | `string` | Run a list of statements together. Return how many rows each one changed. |
 
+## blasto:postgres
+
+Read and change rows in PostgreSQL, or through a REST gateway.
+
+Guide: `docs/language/postgres.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `query(sql: string, params?: string): string` | `string` | Run a statement and return every row as a JSON list of objects. |
+| `queryOne(sql: string, params?: string): string` | `string` | Return the first row as a JSON object. Fail if there is none. |
+| `execute(sql: string, params?: string): string` | `string` | Run a change and return how many rows changed, as text. |
+
+## blasto:mysql
+
+Read and change rows in MySQL, or through a REST gateway.
+
+Guide: `docs/language/mysql.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `query(sql: string, params?: string): string` | `string` | Run a statement and return every row as a JSON list of objects. |
+| `queryOne(sql: string, params?: string): string` | `string` | Return the first row as a JSON object. Fail if there is none. |
+| `execute(sql: string, params?: string): string` | `string` | Run a change and return how many rows changed, as text. |
+
 ## blasto:mongodb
 
 Read and change documents in MongoDB.
@@ -80,6 +104,40 @@ Guide: `docs/language/memcached.md`
 | `set(key: string, value: string): string` | `string` | Save text under a key. Replace any older value. |
 | `del(key: string): string` | `string` | Remove a key and return how many keys were removed. |
 | `incr(key: string): string` | `string` | Add one to a stored number and return the new value. |
+
+## blasto:kafka
+
+Send and read messages on a Kafka topic.
+
+Guide: `docs/language/kafka.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `produce(topic: string, message: string): string` | `string` | Send a message to a topic and return OK. |
+| `consume(topic: string): string` | `string` | Read waiting messages from a topic as a JSON list. |
+
+## blasto:rabbitmq
+
+Publish and read messages on a RabbitMQ queue.
+
+Guide: `docs/language/rabbitmq.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `publish(queue: string, message: string): string` | `string` | Send a message to a queue and return OK. |
+| `get(queue: string): string` | `string` | Read one waiting message from a queue. |
+
+## blasto:sqs
+
+Send, receive and delete messages on Amazon SQS.
+
+Guide: `docs/language/sqs.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `send(queueUrl: string, message: string): string` | `string` | Send a message to SQS and return the reply. |
+| `receive(queueUrl: string): string` | `string` | Read waiting messages from a queue. |
+| `delete(queueUrl: string, receipt: string): string` | `string` | Delete a received message with its receipt handle. |
 
 ## blasto:aws
 
@@ -194,6 +252,114 @@ Guide: `docs/language/gdrive.md`
 | `upload(name: string, body: string): string` | `string` | Create a text file in the top folder and return its ID. |
 | `deleteFile(fileId: string): string` | `string` | Delete a file permanently. A folder ID deletes the files in it too. |
 | `listFiles(query: string): string` | `string` | Find files and return JSON with the id, name and mimeType of each. |
+
+## blasto:supabase
+
+Read and change tables through the Supabase REST API.
+
+Guide: `docs/language/supabase.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `select(table: string, query: string): string` | `string` | Read rows from a table with a PostgREST query. |
+| `insert(table: string, row: string): string` | `string` | Insert one JSON row into a table. |
+| `update(table: string, query: string, row: string): string` | `string` | Change matching rows with a JSON object. |
+| `remove(table: string, query: string): string` | `string` | Delete matching rows from a table. |
+
+## blasto:firebase
+
+Read and change documents through the Firebase REST API.
+
+Guide: `docs/language/firebase.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `get(path: string): string` | `string` | Read the JSON saved at a path. |
+| `set(path: string, document: string): string` | `string` | Save JSON at a path. Replace any older value. |
+| `remove(path: string): string` | `string` | Delete the value at a path. |
+
+## blasto:auth0
+
+Look up and create users through the Auth0 API.
+
+Guide: `docs/language/auth0.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `getUser(id: string): string` | `string` | Read one user by ID. |
+| `createUser(body: string): string` | `string` | Create a user from JSON. |
+| `listUsers(query: string): string` | `string` | List users with a query string. |
+
+## blasto:clerk
+
+Look up and create users through the Clerk API.
+
+Guide: `docs/language/clerk.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `getUser(id: string): string` | `string` | Read one user by ID. |
+| `listUsers(query: string): string` | `string` | List users with a query string. |
+| `createUser(body: string): string` | `string` | Create a user from JSON. |
+
+## blasto:s3
+
+Save, read and delete files in Amazon S3.
+
+Guide: `docs/language/s3.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `get(bucket: string, key: string): string` | `string` | Read a text file from S3. Fail if there is none. |
+| `put(bucket: string, key: string, body: string): string` | `string` | Save text in S3. Replace an older file with the same key. |
+| `delete(bucket: string, key: string): string` | `string` | Delete an S3 object. Succeed even if it was already gone. |
+
+## blasto:r2
+
+Save, read and delete files in Cloudflare R2.
+
+Guide: `docs/language/r2.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `get(key: string): string` | `string` | Read a text file from R2. Fail if there is none. |
+| `put(key: string, body: string): string` | `string` | Save text in R2. Replace an older file with the same key. |
+| `delete(key: string): string` | `string` | Delete an R2 object. |
+
+## blasto:datadog
+
+Send metrics, logs and events to Datadog.
+
+Guide: `docs/language/datadog.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `metric(name: string, value: string): string` | `string` | Send one metric value. |
+| `log(message: string): string` | `string` | Send one log message. |
+| `event(title: string, text: string): string` | `string` | Send one event with a title and text. |
+
+## blasto:sentry
+
+Send error reports to Sentry.
+
+Guide: `docs/language/sentry.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `capture(message: string): string` | `string` | Send one error message. |
+| `event(body: string): string` | `string` | Send one JSON event. |
+
+## blasto:pagerduty
+
+Open, acknowledge and resolve PagerDuty alerts.
+
+Guide: `docs/language/pagerduty.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `trigger(summary: string): string` | `string` | Open an alert with a short summary. |
+| `resolve(dedupKey: string): string` | `string` | Resolve an alert with its dedup key. |
+| `acknowledge(dedupKey: string): string` | `string` | Acknowledge an alert with its dedup key. |
 
 ## blasto:appstore
 

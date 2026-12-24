@@ -1,0 +1,19 @@
+fn blasto_r2_transport(request: BlastoR2Request) -> Result<String, String> {
+    blasto_std_host(&blasto_r2_message(&request)).map_err(|reason| {
+        match reason.strip_prefix("HTTP ").map(str::parse::<u16>) {
+            Some(Ok(status)) => blasto_r2_rejected(request.action, status),
+            _ => reason,
+        }
+    })
+}
+
+fn blasto_r2_message(request: &BlastoR2Request) -> String {
+    format!(
+        r#"{{"module":"r2","action":{},"target":{}, "body":{}, "endpoint":{}, "binding":{}}}"#,
+        quoted(request.action),
+        quoted(&request.target),
+        quoted(&request.body),
+        quoted(request.rest_env),
+        quoted(request.url_env)
+    )
+}
