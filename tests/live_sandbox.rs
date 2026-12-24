@@ -12,6 +12,7 @@ impl Drop for Work {
 
 fn sandbox(name: &str, source: &str, settings: &[(&str, &str)], valid: fn(&str) -> bool) {
     let dir = env::temp_dir().join(format!("blasto-live-{name}-{}", std::process::id()));
+    #[allow(unused_mut)]
     let mut builder = fs::DirBuilder::new();
     #[cfg(unix)]
     {

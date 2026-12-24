@@ -7,6 +7,14 @@ The seeded [compiler suite](tests/compiler_fuzz.rs) checks 1,000 distinct mutati
 All 129 tests in the CLI, documentation catalog, compiler fuzz, error message and sandbox suites passed. The syntax suite passed 41 native and WASI programs and 88 expected rejections. Generated docs were current. BlastoSpec coverage passed in warning mode with sibling repositories unavailable.
 
 The [sandbox guide](docs/live-sandbox-testing.md) explains how to verify six read-only calls. All programs passed offline checks. A synthetic non-test Stripe key was rejected. Live responses still need verification with sandbox credentials. Nothing was published.
+## Editor preview
+
+Based on main at `889bb2b`. Checked the Blasto, Spec and AI handoffs and open PR heads. The [VS Code and Cursor extension](editors/vscode/) starts `blasto lsp` over stdio. It sends full documents. The server checks buffers with the project map frontend and strict spec reader, uses UTF-16 positions and reads all 110 modules from the compiler catalog. It never runs the program. A small scanner handles navigation while code is incomplete and catches simple literal type mismatches. Use `blasto check` for type errors that require Rust. Spec syntax errors point to the JSON error location. Schema errors appear at the start of the document.
+
+- All 116 CLI, two catalog and two stdio tests passed. A separate JSON-RPC client checked the market example’s on-disk definition and valid, incomplete and duplicate-key specs.
+- The debug CLI passed 41 native and WASI programs and 88 expected rejections with Node 22. Documentation regeneration and the bundle check passed. BlastoSpec coverage passed in warning mode with sibling checks skipped.
+- All six extension JSON files and JavaScript syntax passed. Packaged and checked the VSIX archive. A desktop editor smoke test remains. The website directory was absent. No publication or deployment.
+
 ## Local chat and weather apps
 
 Built from `b87a827`. [Common Room](examples/apps/realtime-chat/) polls every 1.5 seconds and saves 50 messages per room. [Weather desk](examples/apps/weather-app/) shares one ten-minute cache between the terminal and dashboard. Both use Rust interop for loopback HTTP because the built-in server accepts GET and returns JSON only. Run these examples with trusted local users. Chat tokens expire on restart and display names are public.

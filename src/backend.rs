@@ -118,6 +118,9 @@ impl Failure {
     pub(crate) fn message(&self) -> &str {
         &self.message
     }
+    pub(crate) fn column(&self) -> Option<usize> {
+        self.column
+    }
     pub(crate) fn line(&self) -> Option<usize> {
         self.line
     }

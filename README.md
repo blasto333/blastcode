@@ -31,6 +31,8 @@ Here’s how we want the three tools to work together.
 
 You can also [try a saved AI fix on a copy](docs/CHANGE_REVIEW.md) and check the three original groups on native and WebAssembly builds.
 
+**Editor preview.** [Set up VS Code or Cursor](editors/vscode/README.md) to see errors as you type and look up a function without leaving your file. Build the CLI from this source tree first.
+
 [Blasto Vibe](GOALS.md#blasto-vibe) is the private workspace we’re planning for these tools. Bring your own AI and keep your editor. See which rules a change affects, which checks failed and what needs your approval. You control the workspace, who has access and what it costs.
 
 **[Our Website Started in a Facebook Group.](https://blasto.dev/blog/the-last-table/)** Follow a Wagyu steakhouse from its first website to two mobile apps in our Blasto Vibe story. [See what you can test today](docs/showcases/steakhouse.md).
