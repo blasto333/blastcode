@@ -156,10 +156,7 @@ fn a_folder_combines_specs_and_json_output_lists_matches() {
         .iter()
         .map(|item| item["file"].as_str().unwrap())
         .collect();
-    assert!(
-        files.contains(&"room.blastospec"),
-        "{reply}"
-    );
+    assert!(files.contains(&"room.blastospec"), "{reply}");
     assert!(
         reply["answer"].as_str().unwrap().contains("seat")
             || reply["answer"].as_str().unwrap().contains("Seat")
