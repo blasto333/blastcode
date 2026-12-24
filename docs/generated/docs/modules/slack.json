@@ -1,0 +1,92 @@
+{
+  "functions": [
+    {
+      "description": "Post a message to a Slack channel.",
+      "example": "postMessage(\"cafe\", \"Tea is ready\")",
+      "inputs": [
+        "channel: string",
+        "text: string"
+      ],
+      "name": "postMessage",
+      "result": "string",
+      "signature": "postMessage(channel: string, text: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Change a Slack message.",
+      "example": "updateMessage(\"cafe\", \"123.456\", \"Tea is ready\")",
+      "inputs": [
+        "channel: string",
+        "ts: string",
+        "text: string"
+      ],
+      "name": "updateMessage",
+      "result": "string",
+      "signature": "updateMessage(channel: string, ts: string, text: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "List Slack channels as JSON.",
+      "example": "listChannels()",
+      "inputs": [],
+      "name": "listChannels",
+      "result": "string",
+      "signature": "listChannels(): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read a Slack user by ID.",
+      "example": "getUser(\"U123\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getUser",
+      "result": "string",
+      "signature": "getUser(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/services.md",
+  "name": "blasto:slack",
+  "options": [
+    {
+      "description": "The variable with the Slack bot token.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with another Slack address for a local test server.",
+      "name": "baseUrlEnv"
+    },
+    {
+      "description": "How many more times to try after a failed Slack call.",
+      "name": "maxRetries"
+    }
+  ],
+  "summary": "Post, update and read messages in Slack.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

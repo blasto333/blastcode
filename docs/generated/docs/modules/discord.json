@@ -1,0 +1,109 @@
+{
+  "functions": [
+    {
+      "description": "Post a message to a Discord channel.",
+      "example": "sendMessage(\"123\", \"Tea is ready\")",
+      "inputs": [
+        "channelId: string",
+        "content: string"
+      ],
+      "name": "sendMessage",
+      "result": "string",
+      "signature": "sendMessage(channelId: string, content: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read a Discord channel by ID.",
+      "example": "getChannel(\"123\")",
+      "inputs": [
+        "channelId: string"
+      ],
+      "name": "getChannel",
+      "result": "string",
+      "signature": "getChannel(channelId: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Change a Discord message.",
+      "example": "editMessage(\"123\", \"456\", \"Tea is ready\")",
+      "inputs": [
+        "channelId: string",
+        "messageId: string",
+        "content: string"
+      ],
+      "name": "editMessage",
+      "result": "string",
+      "signature": "editMessage(channelId: string, messageId: string, content: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Delete a Discord message.",
+      "example": "deleteMessage(\"123\", \"456\")",
+      "inputs": [
+        "channelId: string",
+        "messageId: string"
+      ],
+      "name": "deleteMessage",
+      "result": "string",
+      "signature": "deleteMessage(channelId: string, messageId: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read the Discord bot that owns the token.",
+      "example": "getMe()",
+      "inputs": [],
+      "name": "getMe",
+      "result": "string",
+      "signature": "getMe(): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/services.md",
+  "name": "blasto:discord",
+  "options": [
+    {
+      "description": "The variable with the Discord bot token.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with another Discord address for a local test server.",
+      "name": "baseUrlEnv"
+    },
+    {
+      "description": "How many more times to try after a failed Discord call.",
+      "name": "maxRetries"
+    }
+  ],
+  "summary": "Send, edit and delete messages in Discord.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

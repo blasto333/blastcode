@@ -1,0 +1,107 @@
+{
+  "functions": [
+    {
+      "description": "Create a Stripe customer from a JSON object of fields.",
+      "example": "createCustomer(\"{\\\"name\\\":\\\"Tea\\\"}\")",
+      "inputs": [
+        "fieldsJson: string"
+      ],
+      "name": "createCustomer",
+      "result": "string",
+      "signature": "createCustomer(fieldsJson: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read a Stripe customer by ID.",
+      "example": "getCustomer(\"cus_tea\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getCustomer",
+      "result": "string",
+      "signature": "getCustomer(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Create a Stripe payment from a JSON object of fields.",
+      "example": "createPaymentIntent(\"{\\\"amount\\\":500,\\\"currency\\\":\\\"usd\\\"}\")",
+      "inputs": [
+        "fieldsJson: string"
+      ],
+      "name": "createPaymentIntent",
+      "result": "string",
+      "signature": "createPaymentIntent(fieldsJson: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read a Stripe payment by ID.",
+      "example": "getPaymentIntent(\"pi_tea\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getPaymentIntent",
+      "result": "string",
+      "signature": "getPaymentIntent(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Refund a Stripe payment from a JSON object of fields.",
+      "example": "createRefund(\"{\\\"payment_intent\\\":\\\"pi_tea\\\"}\")",
+      "inputs": [
+        "fieldsJson: string"
+      ],
+      "name": "createRefund",
+      "result": "string",
+      "signature": "createRefund(fieldsJson: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/services.md",
+  "name": "blasto:stripe",
+  "options": [
+    {
+      "description": "The variable with the Stripe secret key.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with another Stripe address for a local test server.",
+      "name": "baseUrlEnv"
+    },
+    {
+      "description": "How many more times to try after a failed Stripe call.",
+      "name": "maxRetries"
+    }
+  ],
+  "summary": "Create customers, take card payments and refund a charge with Stripe.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

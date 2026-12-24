@@ -171,6 +171,12 @@ pub mod header {
         }
     }
 
+    impl From<&str> for HeaderValue {
+        fn from(text: &str) -> Self {
+            Self(text.into())
+        }
+    }
+
     pub struct HeaderName(pub(crate) String);
 
     impl HeaderName {
@@ -218,6 +224,9 @@ pub mod blocking {
             self
         }
         pub fn redirect(self, _: redirect::Policy) -> Self {
+            self
+        }
+        pub fn user_agent(self, _: &str) -> Self {
             self
         }
         pub fn build(self) -> Result<Client, Error> {

@@ -1,0 +1,73 @@
+{
+  "functions": [
+    {
+      "description": "Send a chat request to OpenAI as JSON.",
+      "example": "chat(\"{\\\"model\\\":\\\"gpt-4.1-mini\\\",\\\"messages\\\":[]}\")",
+      "inputs": [
+        "bodyJson: string"
+      ],
+      "name": "chat",
+      "result": "string",
+      "signature": "chat(bodyJson: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Ask OpenAI for embeddings from a JSON body.",
+      "example": "embeddings(\"{\\\"model\\\":\\\"text-embedding-3-small\\\",\\\"input\\\":\\\"Tea\\\"}\")",
+      "inputs": [
+        "bodyJson: string"
+      ],
+      "name": "embeddings",
+      "result": "string",
+      "signature": "embeddings(bodyJson: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "List OpenAI models as JSON.",
+      "example": "listModels()",
+      "inputs": [],
+      "name": "listModels",
+      "result": "string",
+      "signature": "listModels(): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/services.md",
+  "name": "blasto:openai",
+  "options": [
+    {
+      "description": "The variable with the OpenAI API key.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with another OpenAI address for a local test server.",
+      "name": "baseUrlEnv"
+    },
+    {
+      "description": "How many more times to try after a failed OpenAI call.",
+      "name": "maxRetries"
+    }
+  ],
+  "summary": "Ask OpenAI for a chat reply, embeddings or the model list.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

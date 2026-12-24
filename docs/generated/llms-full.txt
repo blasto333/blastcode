@@ -216,6 +216,122 @@ Save, read and find text files in Google Drive.
 - `deleteFile(fileId: string): string`: Delete a file permanently. A folder ID deletes the files in it too. Example: `deleteFile("file-id")`
 - `listFiles(query: string): string`: Find files and return JSON with the id, name and mimeType of each. Example: `listFiles("name = 'menu.txt'")`
 
+### blasto:stripe
+
+Create customers, take card payments and refund a charge with Stripe.
+
+- `createCustomer(fieldsJson: string): string`: Create a Stripe customer from a JSON object of fields. Example: `createCustomer("{\"name\":\"Tea\"}")`
+- `getCustomer(id: string): string`: Read a Stripe customer by ID. Example: `getCustomer("cus_tea")`
+- `createPaymentIntent(fieldsJson: string): string`: Create a Stripe payment from a JSON object of fields. Example: `createPaymentIntent("{\"amount\":500,\"currency\":\"usd\"}")`
+- `getPaymentIntent(id: string): string`: Read a Stripe payment by ID. Example: `getPaymentIntent("pi_tea")`
+- `createRefund(fieldsJson: string): string`: Refund a Stripe payment from a JSON object of fields. Example: `createRefund("{\"payment_intent\":\"pi_tea\"}")`
+
+### blasto:slack
+
+Post, update and read messages in Slack.
+
+- `postMessage(channel: string, text: string): string`: Post a message to a Slack channel. Example: `postMessage("cafe", "Tea is ready")`
+- `updateMessage(channel: string, ts: string, text: string): string`: Change a Slack message. Example: `updateMessage("cafe", "123.456", "Tea is ready")`
+- `listChannels(): string`: List Slack channels as JSON. Example: `listChannels()`
+- `getUser(id: string): string`: Read a Slack user by ID. Example: `getUser("U123")`
+
+### blasto:twilio
+
+Send a text message and read Twilio replies.
+
+- `sendSms(to: string, from: string, body: string): string`: Send a text message with Twilio. Example: `sendSms("+15555550100", "+15555550101", "Tea is ready")`
+- `getMessage(sid: string): string`: Read a Twilio message by SID. Example: `getMessage("SM123")`
+- `listMessages(): string`: List recent Twilio messages as JSON. Example: `listMessages()`
+
+### blasto:sendgrid
+
+Send an email with SendGrid.
+
+- `sendEmail(mailJson: string): string`: Send an email with SendGrid from a JSON body. Example: `sendEmail("{\"personalizations\":[]}")`
+
+### blasto:resend
+
+Send an email with Resend and read the saved message.
+
+- `sendEmail(mailJson: string): string`: Send an email with Resend from a JSON body. Example: `sendEmail("{\"from\":\"cafe@example.com\",\"to\":[\"guest@example.com\"],\"subject\":\"Tea\",\"text\":\"Ready\"}")`
+- `getEmail(id: string): string`: Read a Resend email by ID. Example: `getEmail("email_tea")`
+
+### blasto:discord
+
+Send, edit and delete messages in Discord.
+
+- `sendMessage(channelId: string, content: string): string`: Post a message to a Discord channel. Example: `sendMessage("123", "Tea is ready")`
+- `getChannel(channelId: string): string`: Read a Discord channel by ID. Example: `getChannel("123")`
+- `editMessage(channelId: string, messageId: string, content: string): string`: Change a Discord message. Example: `editMessage("123", "456", "Tea is ready")`
+- `deleteMessage(channelId: string, messageId: string): string`: Delete a Discord message. Example: `deleteMessage("123", "456")`
+- `getMe(): string`: Read the Discord bot that owns the token. Example: `getMe()`
+
+### blasto:openai
+
+Ask OpenAI for a chat reply, embeddings or the model list.
+
+- `chat(bodyJson: string): string`: Send a chat request to OpenAI as JSON. Example: `chat("{\"model\":\"gpt-4.1-mini\",\"messages\":[]}")`
+- `embeddings(bodyJson: string): string`: Ask OpenAI for embeddings from a JSON body. Example: `embeddings("{\"model\":\"text-embedding-3-small\",\"input\":\"Tea\"}")`
+- `listModels(): string`: List OpenAI models as JSON. Example: `listModels()`
+
+### blasto:anthropic
+
+Ask Anthropic for a message reply.
+
+- `messages(bodyJson: string): string`: Send a message request to Anthropic as JSON. Example: `messages("{\"model\":\"claude-3-5-haiku-latest\",\"max_tokens\":32,\"messages\":[]}")`
+
+### blasto:xai
+
+Ask xAI for a chat reply or the model list.
+
+- `chat(bodyJson: string): string`: Send a chat request to xAI as JSON. Example: `chat("{\"model\":\"grok-2\",\"messages\":[]}")`
+- `listModels(): string`: List xAI models as JSON. Example: `listModels()`
+
+### blasto:github
+
+Read a GitHub repository, issues, pull requests and users.
+
+- `getRepo(owner: string, repo: string): string`: Read a GitHub repository. Example: `getRepo("cafe", "menu")`
+- `listIssues(owner: string, repo: string): string`: List issues in a GitHub repository. Example: `listIssues("cafe", "menu")`
+- `createIssue(owner: string, repo: string, issueJson: string): string`: Create a GitHub issue from a JSON body. Example: `createIssue("cafe", "menu", "{\"title\":\"Tea\"}")`
+- `getUser(login: string): string`: Read a GitHub user by login. Example: `getUser("cafe")`
+- `listPulls(owner: string, repo: string): string`: List pull requests in a GitHub repository. Example: `listPulls("cafe", "menu")`
+
+### blasto:linear
+
+Query Linear and create or read an issue.
+
+- `query(bodyJson: string): string`: Send a GraphQL request to Linear as JSON. Example: `query("{\"query\":\"{ viewer { id } }\"}")`
+- `createIssue(issueJson: string): string`: Create a Linear issue from a JSON body. Example: `createIssue("{\"title\":\"Tea\"}")`
+- `getIssue(id: string): string`: Read a Linear issue by ID. Example: `getIssue("issue-id")`
+
+### blasto:notion
+
+Read, search and create Notion pages.
+
+- `getPage(id: string): string`: Read a Notion page by ID. Example: `getPage("page-id")`
+- `queryDatabase(id: string, bodyJson: string): string`: Query a Notion database with a JSON body. Example: `queryDatabase("db-id", "{}")`
+- `createPage(bodyJson: string): string`: Create a Notion page from a JSON body. Example: `createPage("{\"parent\":{}}")`
+- `search(bodyJson: string): string`: Search Notion with a JSON body. Example: `search("{\"query\":\"Tea\"}")`
+
+### blasto:hubspot
+
+Read, create and update HubSpot contacts.
+
+- `getContact(id: string): string`: Read a HubSpot contact by ID. Example: `getContact("123")`
+- `createContact(bodyJson: string): string`: Create a HubSpot contact from a JSON body. Example: `createContact("{\"properties\":{}}")`
+- `updateContact(id: string, bodyJson: string): string`: Update a HubSpot contact from a JSON body. Example: `updateContact("123", "{\"properties\":{}}")`
+- `listContacts(): string`: List HubSpot contacts as JSON. Example: `listContacts()`
+
+### blasto:salesforce
+
+Query Salesforce and read, create or update a record.
+
+- `query(soql: string): string`: Run a Salesforce SOQL query. Example: `query("SELECT Id FROM Account")`
+- `getRecord(sobject: string, id: string): string`: Read a Salesforce record by type and ID. Example: `getRecord("Account", "001")`
+- `createRecord(sobject: string, bodyJson: string): string`: Create a Salesforce record from a JSON body. Example: `createRecord("Account", "{\"Name\":\"Tea\"}")`
+- `updateRecord(sobject: string, id: string, bodyJson: string): string`: Update a Salesforce record from a JSON body. Example: `updateRecord("Account", "001", "{\"Name\":\"Tea\"}")`
+
 ### blasto:fs
 
 Read and save files on the computer that runs the program.

@@ -1,0 +1,342 @@
+// Shared checks and request shapes for REST service modules. Native programs
+// and Workers follow the same rules. Reasons never repeat a key or an address.
+const BLASTO_REST_LIMIT: usize = 1024 * 1024;
+
+struct BlastoRestRequest {
+    module: &'static str,
+    action: &'static str,
+    method: &'static str,
+    path: String,
+    body: String,
+    content_type: &'static str,
+    default_base: &'static str,
+    base_env: &'static str,
+    token_env: &'static str,
+    auth: &'static str,
+    auth_header: &'static str,
+    extra: Vec<(&'static str, &'static str)>,
+    user_env: &'static str,
+    retries: u32,
+}
+
+fn blasto_rest_retries(max_retries: Option<u32>) -> Result<u32, String> {
+    let retries = max_retries.unwrap_or(2);
+    if retries > 10 {
+        return Err("maxRetries can be from 0 to 10".into());
+    }
+    Ok(retries)
+}
+
+fn blasto_rest_text(text: &str) -> Result<(), String> {
+    if text.len() > BLASTO_REST_LIMIT {
+        return Err("the text exceeds 1 MiB".into());
+    }
+    if text.contains('\0') {
+        return Err("the text cannot hold a zero byte".into());
+    }
+    Ok(())
+}
+
+fn blasto_rest_id(id: &str) -> Result<String, String> {
+    let allowed = |b: u8| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.' | b':');
+    if id.is_empty() || id.len() > 256 || !id.bytes().all(allowed) {
+        return Err("use an id of letters, digits, dash, underscore, dot or colon".into());
+    }
+    Ok(blasto_rest_encode(id))
+}
+
+fn blasto_rest_name(name: &str) -> Result<String, String> {
+    let allowed = |b: u8| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.');
+    if name.is_empty() || name.len() > 128 || !name.bytes().all(allowed) {
+        return Err("use a name of letters, digits, dash, underscore or dot".into());
+    }
+    Ok(blasto_rest_encode(name))
+}
+
+fn blasto_rest_json(text: &str) -> Result<String, String> {
+    blasto_rest_text(text)?;
+    let trimmed = text.trim_start();
+    if !(trimmed.starts_with('{') || trimmed.starts_with('[')) {
+        return Err("write the body as JSON".into());
+    }
+    Ok(text.to_owned())
+}
+
+fn blasto_rest_quote(text: &str) -> String {
+    let mut out = String::from("\"");
+    for c in text.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if (c as u32) < 0x20 => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+fn blasto_rest_encode(text: &str) -> String {
+    let mut encoded = String::new();
+    for byte in text.bytes() {
+        if byte.is_ascii_alphanumeric() || b"-_.~".contains(&byte) {
+            encoded.push(char::from(byte));
+        } else {
+            encoded.push_str(&format!("%{byte:02X}"));
+        }
+    }
+    encoded
+}
+
+fn blasto_rest_form(json: &str) -> Result<String, String> {
+    blasto_rest_text(json)?;
+    let value = blasto_rest_parse(json.trim())?;
+    let BlastoRestJson::Object(fields) = value else {
+        return Err("write the fields as a JSON object of text, numbers, true or false".into());
+    };
+    let mut parts = Vec::new();
+    for (name, value) in fields {
+        let text = match value {
+            BlastoRestJson::Text(text) => text,
+            BlastoRestJson::Number(text) => text,
+            BlastoRestJson::Bool(true) => "true".into(),
+            BlastoRestJson::Bool(false) => "false".into(),
+            _ => {
+                return Err(
+                    "write the fields as a JSON object of text, numbers, true or false".into(),
+                )
+            }
+        };
+        parts.push(format!(
+            "{}={}",
+            blasto_rest_encode(&name),
+            blasto_rest_encode(&text)
+        ));
+    }
+    Ok(parts.join("&"))
+}
+
+enum BlastoRestJson {
+    Text(String),
+    Number(String),
+    Bool(bool),
+    Null,
+    Object(Vec<(String, BlastoRestJson)>),
+    Array,
+}
+
+fn blasto_rest_parse(text: &str) -> Result<BlastoRestJson, String> {
+    let mut rest = text;
+    let value = blasto_rest_value(&mut rest)?;
+    if !rest.trim().is_empty() {
+        return Err("write the fields as a JSON object of text, numbers, true or false".into());
+    }
+    Ok(value)
+}
+
+fn blasto_rest_value(rest: &mut &str) -> Result<BlastoRestJson, String> {
+    *rest = rest.trim_start();
+    let Some(first) = rest.chars().next() else {
+        return Err("write the fields as a JSON object of text, numbers, true or false".into());
+    };
+    match first {
+        '"' => Ok(BlastoRestJson::Text(blasto_rest_string(rest)?)),
+        '{' => blasto_rest_object(rest),
+        '[' => {
+            blasto_rest_skip_array(rest)?;
+            Ok(BlastoRestJson::Array)
+        }
+        't' if rest.starts_with("true") => {
+            *rest = &rest[4..];
+            Ok(BlastoRestJson::Bool(true))
+        }
+        'f' if rest.starts_with("false") => {
+            *rest = &rest[5..];
+            Ok(BlastoRestJson::Bool(false))
+        }
+        'n' if rest.starts_with("null") => {
+            *rest = &rest[4..];
+            Ok(BlastoRestJson::Null)
+        }
+        '-' | '0'..='9' => blasto_rest_number(rest),
+        _ => Err("write the fields as a JSON object of text, numbers, true or false".into()),
+    }
+}
+
+fn blasto_rest_object(rest: &mut &str) -> Result<BlastoRestJson, String> {
+    *rest = rest[1..].trim_start();
+    let mut fields = Vec::new();
+    if rest.starts_with('}') {
+        *rest = &rest[1..];
+        return Ok(BlastoRestJson::Object(fields));
+    }
+    loop {
+        *rest = rest.trim_start();
+        if !rest.starts_with('"') {
+            return Err("write the fields as a JSON object of text, numbers, true or false".into());
+        }
+        let name = blasto_rest_string(rest)?;
+        *rest = rest.trim_start();
+        let Some(after) = rest.strip_prefix(':') else {
+            return Err("write the fields as a JSON object of text, numbers, true or false".into());
+        };
+        *rest = after;
+        fields.push((name, blasto_rest_value(rest)?));
+        *rest = rest.trim_start();
+        if let Some(after) = rest.strip_prefix(',') {
+            *rest = after;
+            continue;
+        }
+        if let Some(after) = rest.strip_prefix('}') {
+            *rest = after;
+            return Ok(BlastoRestJson::Object(fields));
+        }
+        return Err("write the fields as a JSON object of text, numbers, true or false".into());
+    }
+}
+
+fn blasto_rest_string(rest: &mut &str) -> Result<String, String> {
+    let mut chars = rest.chars();
+    if chars.next() != Some('"') {
+        return Err("write the fields as a JSON object of text, numbers, true or false".into());
+    }
+    let mut text = String::new();
+    while let Some(c) = chars.next() {
+        match c {
+            '"' => {
+                *rest = chars.as_str();
+                return Ok(text);
+            }
+            '\\' => match chars.next() {
+                Some('"') => text.push('"'),
+                Some('\\') => text.push('\\'),
+                Some('/') => text.push('/'),
+                Some('n') => text.push('\n'),
+                Some('r') => text.push('\r'),
+                Some('t') => text.push('\t'),
+                Some('u') => {
+                    let mut hex = String::new();
+                    for _ in 0..4 {
+                        hex.push(chars.next().ok_or_else(|| {
+                            "write the fields as a JSON object of text, numbers, true or false"
+                                .to_string()
+                        })?);
+                    }
+                    let code = u32::from_str_radix(&hex, 16).map_err(|_| {
+                        "write the fields as a JSON object of text, numbers, true or false"
+                            .to_string()
+                    })?;
+                    text.push(char::from_u32(code).ok_or_else(|| {
+                        "write the fields as a JSON object of text, numbers, true or false"
+                            .to_string()
+                    })?);
+                }
+                _ => {
+                    return Err(
+                        "write the fields as a JSON object of text, numbers, true or false".into(),
+                    )
+                }
+            },
+            c if (c as u32) < 0x20 => {
+                return Err(
+                    "write the fields as a JSON object of text, numbers, true or false".into(),
+                )
+            }
+            c => text.push(c),
+        }
+    }
+    Err("write the fields as a JSON object of text, numbers, true or false".into())
+}
+
+fn blasto_rest_number(rest: &mut &str) -> Result<BlastoRestJson, String> {
+    let bytes = rest.as_bytes();
+    let mut end = 0;
+    if bytes.first() == Some(&b'-') {
+        end += 1;
+    }
+    let start = end;
+    while end < bytes.len() && bytes[end].is_ascii_digit() {
+        end += 1;
+    }
+    if end == start {
+        return Err("write the fields as a JSON object of text, numbers, true or false".into());
+    }
+    if bytes.get(end) == Some(&b'.') {
+        end += 1;
+        let frac = end;
+        while end < bytes.len() && bytes[end].is_ascii_digit() {
+            end += 1;
+        }
+        if end == frac {
+            return Err("write the fields as a JSON object of text, numbers, true or false".into());
+        }
+    }
+    let text = rest[..end].to_owned();
+    *rest = &rest[end..];
+    Ok(BlastoRestJson::Number(text))
+}
+
+fn blasto_rest_skip_array(rest: &mut &str) -> Result<(), String> {
+    *rest = rest[1..].trim_start();
+    if rest.starts_with(']') {
+        *rest = &rest[1..];
+        return Ok(());
+    }
+    loop {
+        blasto_rest_value(rest)?;
+        *rest = rest.trim_start();
+        if let Some(after) = rest.strip_prefix(',') {
+            *rest = after;
+            continue;
+        }
+        if let Some(after) = rest.strip_prefix(']') {
+            *rest = after;
+            return Ok(());
+        }
+        return Err("write the fields as a JSON object of text, numbers, true or false".into());
+    }
+}
+
+fn blasto_rest_rejected(module: &str, status: u16) -> String {
+    match status {
+        401 | 403 => format!("{module} refused the key"),
+        404 => format!("{module} found nothing at this path"),
+        429 => "too many requests. Try again later".into(),
+        _ => format!("{module} rejected the request with HTTP {status}"),
+    }
+}
+
+fn blasto_rest_base_ok(url: &str) -> bool {
+    let rest = if let Some(rest) = url.strip_prefix("https://") {
+        rest
+    } else if let Some(rest) = url.strip_prefix("http://") {
+        let host = rest.split(['/', '?', '#']).next().unwrap_or("");
+        let local = host == "127.0.0.1"
+            || host.starts_with("127.0.0.1:")
+            || host == "localhost"
+            || host.starts_with("localhost:");
+        if !local {
+            return false;
+        }
+        rest
+    } else {
+        return false;
+    };
+    if rest.is_empty() || rest.contains('@') || rest.contains([' ', '\0', '\r', '\n']) {
+        return false;
+    }
+    url.len() <= 2048 && url.bytes().all(|b| b.is_ascii_graphic())
+}
+
+fn blasto_rest_join(base: &str, path: &str) -> Result<String, String> {
+    if !blasto_rest_base_ok(base) {
+        return Err("use an https address, or http on this computer for a local test".into());
+    }
+    if !path.starts_with('/') || path.contains(['\0', '\r', '\n', ' ']) {
+        return Err("the request path is not valid".into());
+    }
+    Ok(format!("{}{path}", base.trim_end_matches('/')))
+}

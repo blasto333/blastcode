@@ -1,0 +1,92 @@
+{
+  "functions": [
+    {
+      "description": "Read a Notion page by ID.",
+      "example": "getPage(\"page-id\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getPage",
+      "result": "string",
+      "signature": "getPage(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Query a Notion database with a JSON body.",
+      "example": "queryDatabase(\"db-id\", \"{}\")",
+      "inputs": [
+        "id: string",
+        "bodyJson: string"
+      ],
+      "name": "queryDatabase",
+      "result": "string",
+      "signature": "queryDatabase(id: string, bodyJson: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Create a Notion page from a JSON body.",
+      "example": "createPage(\"{\\\"parent\\\":{}}\")",
+      "inputs": [
+        "bodyJson: string"
+      ],
+      "name": "createPage",
+      "result": "string",
+      "signature": "createPage(bodyJson: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Search Notion with a JSON body.",
+      "example": "search(\"{\\\"query\\\":\\\"Tea\\\"}\")",
+      "inputs": [
+        "bodyJson: string"
+      ],
+      "name": "search",
+      "result": "string",
+      "signature": "search(bodyJson: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/services.md",
+  "name": "blasto:notion",
+  "options": [
+    {
+      "description": "The variable with the Notion token.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with another Notion address for a local test server.",
+      "name": "baseUrlEnv"
+    },
+    {
+      "description": "How many more times to try after a failed Notion call.",
+      "name": "maxRetries"
+    }
+  ],
+  "summary": "Read, search and create Notion pages.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}
