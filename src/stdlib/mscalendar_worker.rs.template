@@ -1,0 +1,25 @@
+fn blasto_mscalendar_transport(request: BlastoMscalendarRequest) -> Result<String, String> {
+    blasto_std_host(&blasto_mscalendar_message(&request)).map_err(blasto_mscalendar_reply)
+}
+
+fn blasto_mscalendar_reply(reason: String) -> String {
+    let parts = reason.strip_prefix("HTTP ").and_then(|rest| rest.split_once(' '));
+    match parts.map(|(status, _)| status.parse::<u16>()) {
+        Some(Ok(status)) => blasto_mscalendar_rejected(status),
+        _ => reason,
+    }
+}
+
+fn blasto_mscalendar_message(request: &BlastoMscalendarRequest) -> String {
+    format!(
+        r#"{{"module":"mscalendar","action":{},"method":{},"path":{},"body":{},"token":{},"urlEnv":{},"base":{},"auth":{}}}"#,
+        quoted(request.action),
+        quoted(request.method),
+        quoted(&request.path),
+        quoted(&request.body),
+        quoted(request.token_env.unwrap_or(BLASTO_MSCALENDAR_TOKEN)),
+        quoted(request.url_env.unwrap_or(BLASTO_MSCALENDAR_URL)),
+        quoted(BLASTO_MSCALENDAR_BASE),
+        quoted(BLASTO_MSCALENDAR_AUTH)
+    )
+}

@@ -274,6 +274,362 @@ Save, read and find text files in Google Drive.
 - `deleteFile(fileId: string): string`: Delete a file permanently. A folder ID deletes the files in it too. Example: `deleteFile("file-id")`
 - `listFiles(query: string): string`: Find files and return JSON with the id, name and mimeType of each. Example: `listFiles("name = 'menu.txt'")`
 
+### blasto:gmail
+
+Read the café inbox, save a draft and send a reply from Gmail.
+
+- `listMessages(query: string): string`: List messages that match a search. Example: `listMessages("tea")`
+- `listThreads(query: string): string`: List threads that match a search. Example: `listThreads("tea")`
+- `getMessage(id: string): string`: Read one message, including its text. Example: `getMessage("msg-1")`
+- `getAttachment(id: string, attachmentId: string): string`: Read one attachment as JSON with its bytes. Example: `getAttachment("msg-1", "att-1")`
+- `listDrafts(): string`: List saved drafts. Example: `listDrafts()`
+- `createDraft(json: string): string`: Save a draft from JSON with to, subject and body. Example: `createDraft("{\"to\":\"a@b.c\",\"subject\":\"Hi\",\"body\":\"Tea\"}")`
+- `updateDraft(id: string, json: string): string`: Replace a saved draft. Example: `updateDraft("draft-1", "{\"to\":\"a@b.c\",\"subject\":\"Hi\",\"body\":\"Tea\"}")`
+- `deleteDraft(id: string): string`: Delete a saved draft. Example: `deleteDraft("draft-1")`
+- `send(json: string): string`: Send a message. JSON can include a reply, a forward or attachments. Example: `send("{\"to\":\"a@b.c\",\"subject\":\"Hi\",\"body\":\"Tea\"}")`
+- `sendDraft(id: string): string`: Send a saved draft. Example: `sendDraft("draft-1")`
+- `listLabels(): string`: List labels or folders. Example: `listLabels()`
+- `createLabel(name: string): string`: Create a label or folder. Example: `createLabel("Orders")`
+- `deleteLabel(id: string): string`: Delete a label or folder. Example: `deleteLabel("label-1")`
+- `addLabel(id: string, labelId: string): string`: Add a label or folder to a message. Example: `addLabel("msg-1", "label-1")`
+- `removeLabel(id: string, labelId: string): string`: Remove a label or folder from a message. Example: `removeLabel("msg-1", "label-1")`
+- `markRead(id: string): string`: Mark a message as read. Example: `markRead("msg-1")`
+- `markUnread(id: string): string`: Mark a message as unread. Example: `markUnread("msg-1")`
+- `archive(id: string): string`: Archive a message. Example: `archive("msg-1")`
+- `trash(id: string): string`: Move a message to trash. Example: `trash("msg-1")`
+- `deleteMessage(id: string): string`: Delete a message. Example: `deleteMessage("msg-1")`
+
+### blasto:gdocs
+
+Create a menu document and read its text back.
+
+- `getDocument(id: string): string`: Read a document by ID. Example: `getDocument("doc-1")`
+- `createDocument(json: string): string`: Create a document from JSON. Example: `createDocument("{\"title\":\"Menu\"}")`
+- `updateDocument(id: string, json: string): string`: Update a document from JSON. Example: `updateDocument("doc-1", "{\"title\":\"Menu\"}")`
+
+### blasto:gsheets
+
+Read and write the prices on a café spreadsheet.
+
+- `getSpreadsheet(id: string): string`: Read a spreadsheet by ID. Example: `getSpreadsheet("sheet-1")`
+- `getValues(id: string, range: string): string`: Read cells from a named range. Example: `getValues("sheet-1", "A1:B2")`
+- `updateValues(id: string, range: string, json: string): string`: Write cells in a named range. Example: `updateValues("sheet-1", "A1:B2", "[[\"Tea\",\"3\"]]")`
+- `createSpreadsheet(json: string): string`: Create a spreadsheet from JSON. Example: `createSpreadsheet("{\"title\":\"Prices\"}")`
+
+### blasto:gslides
+
+Create a short slide deck for the daily specials.
+
+- `getPresentation(id: string): string`: Read a slide deck by ID. Example: `getPresentation("deck-1")`
+- `createPresentation(json: string): string`: Create a slide deck from JSON. Example: `createPresentation("{\"title\":\"Specials\"}")`
+- `updatePresentation(id: string, json: string): string`: Update a slide deck from JSON. Example: `updatePresentation("deck-1", "{\"title\":\"Specials\"}")`
+
+### blasto:gcalendar
+
+List today's bookings and add a new one.
+
+- `listEvents(query: string): string`: List events that match a search. Example: `listEvents("today")`
+- `getEvent(id: string): string`: Read one event by ID. Example: `getEvent("event-1")`
+- `createEvent(json: string): string`: Create an event from JSON. Example: `createEvent("{\"title\":\"Tasting\"}")`
+- `updateEvent(id: string, json: string): string`: Update an event from JSON. Example: `updateEvent("event-1", "{\"title\":\"Tasting\"}")`
+- `deleteEvent(id: string): string`: Delete an event. Example: `deleteEvent("event-1")`
+
+### blasto:gcontacts
+
+Find a customer and save a new contact.
+
+- `listContacts(query: string): string`: List contacts that match a search. Example: `listContacts("Sam")`
+- `getContact(id: string): string`: Read one contact by ID. Example: `getContact("contact-1")`
+- `createContact(json: string): string`: Create a contact from JSON. Example: `createContact("{\"name\":\"Sam\"}")`
+- `updateContact(id: string, json: string): string`: Update a contact from JSON. Example: `updateContact("contact-1", "{\"name\":\"Sam\"}")`
+- `deleteContact(id: string): string`: Delete a contact. Example: `deleteContact("contact-1")`
+
+### blasto:outlook
+
+Read the café inbox, save a draft and send a reply from Outlook.
+
+- `listMessages(query: string): string`: List messages that match a search. Example: `listMessages("tea")`
+- `listThreads(query: string): string`: List threads that match a search. Example: `listThreads("tea")`
+- `getMessage(id: string): string`: Read one message, including its text. Example: `getMessage("msg-1")`
+- `getAttachment(id: string, attachmentId: string): string`: Read one attachment as JSON with its bytes. Example: `getAttachment("msg-1", "att-1")`
+- `listDrafts(): string`: List saved drafts. Example: `listDrafts()`
+- `createDraft(json: string): string`: Save a draft from JSON with to, subject and body. Example: `createDraft("{\"to\":\"a@b.c\",\"subject\":\"Hi\",\"body\":\"Tea\"}")`
+- `updateDraft(id: string, json: string): string`: Replace a saved draft. Example: `updateDraft("draft-1", "{\"to\":\"a@b.c\",\"subject\":\"Hi\",\"body\":\"Tea\"}")`
+- `deleteDraft(id: string): string`: Delete a saved draft. Example: `deleteDraft("draft-1")`
+- `send(json: string): string`: Send a message. JSON can include a reply, a forward or attachments. Example: `send("{\"to\":\"a@b.c\",\"subject\":\"Hi\",\"body\":\"Tea\"}")`
+- `sendDraft(id: string): string`: Send a saved draft. Example: `sendDraft("draft-1")`
+- `listLabels(): string`: List labels or folders. Example: `listLabels()`
+- `createLabel(name: string): string`: Create a label or folder. Example: `createLabel("Orders")`
+- `deleteLabel(id: string): string`: Delete a label or folder. Example: `deleteLabel("label-1")`
+- `addLabel(id: string, labelId: string): string`: Add a label or folder to a message. Example: `addLabel("msg-1", "label-1")`
+- `removeLabel(id: string, labelId: string): string`: Remove a label or folder from a message. Example: `removeLabel("msg-1", "label-1")`
+- `markRead(id: string): string`: Mark a message as read. Example: `markRead("msg-1")`
+- `markUnread(id: string): string`: Mark a message as unread. Example: `markUnread("msg-1")`
+- `archive(id: string): string`: Archive a message. Example: `archive("msg-1")`
+- `trash(id: string): string`: Move a message to trash. Example: `trash("msg-1")`
+- `deleteMessage(id: string): string`: Delete a message. Example: `deleteMessage("msg-1")`
+
+### blasto:onedrive
+
+Save a menu file in OneDrive and read it back.
+
+- `listFiles(query: string): string`: List files in a folder. Example: `listFiles("/")`
+- `download(id: string): string`: Read a file as text or JSON. Example: `download("menu.txt")`
+- `upload(name: string, body: string): string`: Save a file. Replace an older file with the same name. Example: `upload("menu.txt", "Tea")`
+- `deleteFile(id: string): string`: Delete a file. Example: `deleteFile("menu.txt")`
+
+### blasto:teams
+
+List teams and send a short message to a channel.
+
+- `listTeams(): string`: List teams the account can see. Example: `listTeams()`
+- `listChannels(teamId: string): string`: List channels in a team. Example: `listChannels("team-1")`
+- `listMessages(teamId: string, channelId: string): string`: List messages in a channel. Example: `listMessages("team-1", "channel-1")`
+- `sendMessage(teamId: string, channelId: string, json: string): string`: Send a message to a channel. Example: `sendMessage("team-1", "channel-1", "{\"text\":\"Tea\"}")`
+
+### blasto:mscalendar
+
+List Outlook calendar events and add a booking.
+
+- `listEvents(query: string): string`: List events that match a search. Example: `listEvents("today")`
+- `getEvent(id: string): string`: Read one event by ID. Example: `getEvent("event-1")`
+- `createEvent(json: string): string`: Create an event from JSON. Example: `createEvent("{\"title\":\"Tasting\"}")`
+- `updateEvent(id: string, json: string): string`: Update an event from JSON. Example: `updateEvent("event-1", "{\"title\":\"Tasting\"}")`
+- `deleteEvent(id: string): string`: Delete an event. Example: `deleteEvent("event-1")`
+
+### blasto:imap
+
+Read a mailbox on an IMAP server, save a draft and move messages.
+
+- `listMessages(query: string): string`: List messages that match a search. Example: `listMessages("tea")`
+- `listThreads(query: string): string`: List threads that match a search. Example: `listThreads("tea")`
+- `getMessage(id: string): string`: Read one message, including its text. Example: `getMessage("msg-1")`
+- `getAttachment(id: string, attachmentId: string): string`: Read one attachment as JSON with its bytes. Example: `getAttachment("msg-1", "att-1")`
+- `listDrafts(): string`: List saved drafts. Example: `listDrafts()`
+- `createDraft(json: string): string`: Save a draft from JSON with to, subject and body. Example: `createDraft("{\"to\":\"a@b.c\",\"subject\":\"Hi\",\"body\":\"Tea\"}")`
+- `updateDraft(id: string, json: string): string`: Replace a saved draft. Example: `updateDraft("draft-1", "{\"to\":\"a@b.c\",\"subject\":\"Hi\",\"body\":\"Tea\"}")`
+- `deleteDraft(id: string): string`: Delete a saved draft. Example: `deleteDraft("draft-1")`
+- `send(json: string): string`: Send a message. JSON can include a reply, a forward or attachments. Example: `send("{\"to\":\"a@b.c\",\"subject\":\"Hi\",\"body\":\"Tea\"}")`
+- `sendDraft(id: string): string`: Send a saved draft. Example: `sendDraft("draft-1")`
+- `listLabels(): string`: List labels or folders. Example: `listLabels()`
+- `createLabel(name: string): string`: Create a label or folder. Example: `createLabel("Orders")`
+- `deleteLabel(id: string): string`: Delete a label or folder. Example: `deleteLabel("label-1")`
+- `addLabel(id: string, labelId: string): string`: Add a label or folder to a message. Example: `addLabel("msg-1", "label-1")`
+- `removeLabel(id: string, labelId: string): string`: Remove a label or folder from a message. Example: `removeLabel("msg-1", "label-1")`
+- `markRead(id: string): string`: Mark a message as read. Example: `markRead("msg-1")`
+- `markUnread(id: string): string`: Mark a message as unread. Example: `markUnread("msg-1")`
+- `archive(id: string): string`: Archive a message. Example: `archive("msg-1")`
+- `trash(id: string): string`: Move a message to trash. Example: `trash("msg-1")`
+- `deleteMessage(id: string): string`: Delete a message. Example: `deleteMessage("msg-1")`
+
+### blasto:smtp
+
+Send a message, a reply or a forward through an SMTP server.
+
+- `send(json: string): string`: Send a message. JSON needs to, subject and body. Example: `send("{\"to\":\"a@b.c\",\"subject\":\"Hi\",\"body\":\"Tea\"}")`
+- `reply(json: string): string`: Send a reply. JSON also needs inReplyTo. Example: `reply("{\"to\":\"a@b.c\",\"subject\":\"Hi\",\"body\":\"Tea\",\"inReplyTo\":\"msg-1\"}")`
+- `forward(json: string): string`: Forward a message. JSON needs to, subject and body. Example: `forward("{\"to\":\"a@b.c\",\"subject\":\"Hi\",\"body\":\"Tea\"}")`
+
+### blasto:fastmail
+
+Read the café inbox, save a draft and send a reply from Fastmail.
+
+- `listMessages(query: string): string`: List messages that match a search. Example: `listMessages("tea")`
+- `listThreads(query: string): string`: List threads that match a search. Example: `listThreads("tea")`
+- `getMessage(id: string): string`: Read one message, including its text. Example: `getMessage("msg-1")`
+- `getAttachment(id: string, attachmentId: string): string`: Read one attachment as JSON with its bytes. Example: `getAttachment("msg-1", "att-1")`
+- `listDrafts(): string`: List saved drafts. Example: `listDrafts()`
+- `createDraft(json: string): string`: Save a draft from JSON with to, subject and body. Example: `createDraft("{\"to\":\"a@b.c\",\"subject\":\"Hi\",\"body\":\"Tea\"}")`
+- `updateDraft(id: string, json: string): string`: Replace a saved draft. Example: `updateDraft("draft-1", "{\"to\":\"a@b.c\",\"subject\":\"Hi\",\"body\":\"Tea\"}")`
+- `deleteDraft(id: string): string`: Delete a saved draft. Example: `deleteDraft("draft-1")`
+- `send(json: string): string`: Send a message. JSON can include a reply, a forward or attachments. Example: `send("{\"to\":\"a@b.c\",\"subject\":\"Hi\",\"body\":\"Tea\"}")`
+- `sendDraft(id: string): string`: Send a saved draft. Example: `sendDraft("draft-1")`
+- `listLabels(): string`: List labels or folders. Example: `listLabels()`
+- `createLabel(name: string): string`: Create a label or folder. Example: `createLabel("Orders")`
+- `deleteLabel(id: string): string`: Delete a label or folder. Example: `deleteLabel("label-1")`
+- `addLabel(id: string, labelId: string): string`: Add a label or folder to a message. Example: `addLabel("msg-1", "label-1")`
+- `removeLabel(id: string, labelId: string): string`: Remove a label or folder from a message. Example: `removeLabel("msg-1", "label-1")`
+- `markRead(id: string): string`: Mark a message as read. Example: `markRead("msg-1")`
+- `markUnread(id: string): string`: Mark a message as unread. Example: `markUnread("msg-1")`
+- `archive(id: string): string`: Archive a message. Example: `archive("msg-1")`
+- `trash(id: string): string`: Move a message to trash. Example: `trash("msg-1")`
+- `deleteMessage(id: string): string`: Delete a message. Example: `deleteMessage("msg-1")`
+
+### blasto:shopify
+
+List products and read an order from a Shopify shop.
+
+- `listProducts(query: string): string`: List products that match a search. Example: `listProducts("tea")`
+- `getProduct(id: string): string`: Read one product by ID. Example: `getProduct("prod-1")`
+- `createProduct(json: string): string`: Create a product from JSON. Example: `createProduct("{\"title\":\"Tea\"}")`
+- `updateProduct(id: string, json: string): string`: Update a product from JSON. Example: `updateProduct("prod-1", "{\"title\":\"Tea\"}")`
+- `deleteProduct(id: string): string`: Delete a product. Example: `deleteProduct("prod-1")`
+- `listOrders(query: string): string`: List orders that match a search. Example: `listOrders("open")`
+- `getOrder(id: string): string`: Read one order by ID. Example: `getOrder("order-1")`
+
+### blasto:woocommerce
+
+List products and read an order from a WooCommerce shop.
+
+- `listProducts(query: string): string`: List products that match a search. Example: `listProducts("tea")`
+- `getProduct(id: string): string`: Read one product by ID. Example: `getProduct("prod-1")`
+- `createProduct(json: string): string`: Create a product from JSON. Example: `createProduct("{\"title\":\"Tea\"}")`
+- `updateProduct(id: string, json: string): string`: Update a product from JSON. Example: `updateProduct("prod-1", "{\"title\":\"Tea\"}")`
+- `deleteProduct(id: string): string`: Delete a product. Example: `deleteProduct("prod-1")`
+- `listOrders(query: string): string`: List orders that match a search. Example: `listOrders("open")`
+- `getOrder(id: string): string`: Read one order by ID. Example: `getOrder("order-1")`
+
+### blasto:square
+
+List payments and save a customer in Square.
+
+- `listPayments(query: string): string`: List payments that match a search. Example: `listPayments("today")`
+- `getPayment(id: string): string`: Read one payment by ID. Example: `getPayment("pay-1")`
+- `listCustomers(query: string): string`: List customers that match a search. Example: `listCustomers("Sam")`
+- `createCustomer(json: string): string`: Create a customer from JSON. Example: `createCustomer("{\"name\":\"Sam\"}")`
+- `listCatalog(query: string): string`: List catalog items. Example: `listCatalog("")`
+
+### blasto:paypal
+
+Create a PayPal order and capture the payment.
+
+- `createOrder(json: string): string`: Create an order from JSON. Example: `createOrder("{\"amount\":\"3.00\"}")`
+- `getOrder(id: string): string`: Read one order by ID. Example: `getOrder("order-1")`
+- `captureOrder(id: string): string`: Capture payment for an order. Example: `captureOrder("order-1")`
+- `listOrders(query: string): string`: List orders that match a search. Example: `listOrders("open")`
+
+### blasto:amazon
+
+List Amazon orders and look up a catalog item.
+
+- `listOrders(query: string): string`: List orders that match a search. Example: `listOrders("open")`
+- `getOrder(id: string): string`: Read one order by ID. Example: `getOrder("order-1")`
+- `listCatalog(query: string): string`: List catalog items. Example: `listCatalog("")`
+- `getCatalogItem(id: string): string`: Read one catalog item by ID. Example: `getCatalogItem("item-1")`
+
+### blasto:x
+
+Search posts and publish a short update on X.
+
+- `searchPosts(query: string): string`: Search posts. Example: `searchPosts("tea")`
+- `getPost(id: string): string`: Read one post by ID. Example: `getPost("post-1")`
+- `createPost(json: string): string`: Publish a post from JSON. Example: `createPost("{\"text\":\"Tea today\"}")`
+- `deletePost(id: string): string`: Delete a post. Example: `deletePost("post-1")`
+- `getUser(id: string): string`: Read the signed-in user or a named user. Example: `getUser("me")`
+
+### blasto:meta
+
+List posts and publish an update on a Meta page.
+
+- `listPosts(id: string): string`: List posts on a page. Example: `listPosts("page-1")`
+- `getPost(id: string): string`: Read one post by ID. Example: `getPost("post-1")`
+- `createPost(id: string, json: string): string`: Publish a post from JSON. Example: `createPost("page-1", "{\"text\":\"Tea today\"}")`
+- `deletePost(id: string): string`: Delete a post. Example: `deletePost("post-1")`
+
+### blasto:linkedin
+
+Read a LinkedIn profile and publish a post.
+
+- `getProfile(): string`: Read the signed-in profile. Example: `getProfile()`
+- `createPost(json: string): string`: Publish a post from JSON. Example: `createPost("{\"text\":\"Tea today\"}")`
+- `getPost(id: string): string`: Read one post by ID. Example: `getPost("post-1")`
+- `deletePost(id: string): string`: Delete a post. Example: `deletePost("post-1")`
+
+### blasto:youtube
+
+Search videos and list playlists on YouTube.
+
+- `search(query: string): string`: Search videos. Example: `search("tea")`
+- `getVideo(id: string): string`: Read one video by ID. Example: `getVideo("video-1")`
+- `listPlaylists(query: string): string`: List playlists. Example: `listPlaylists("tea")`
+
+### blasto:tiktok
+
+List videos on a TikTok account.
+
+- `listVideos(query: string): string`: List videos. Example: `listVideos("tea")`
+- `getVideo(id: string): string`: Read one video by ID. Example: `getVideo("video-1")`
+
+### blasto:reddit
+
+List posts and submit a post on Reddit.
+
+- `listPosts(query: string): string`: List posts that match a search. Example: `listPosts("tea")`
+- `getPost(id: string): string`: Read one post by ID. Example: `getPost("post-1")`
+- `submitPost(json: string): string`: Submit a post from JSON. Example: `submitPost("{\"title\":\"Tea\"}")`
+- `comment(json: string): string`: Add a comment from JSON. Example: `comment("{\"text\":\"Thanks\"}")`
+
+### blasto:airtable
+
+List and update rows in a café base.
+
+- `listRecords(base: string, table: string): string`: List records in a table. Example: `listRecords("base-1", "Menu")`
+- `getRecord(base: string, table: string, id: string): string`: Read one record by ID. Example: `getRecord("base-1", "Menu", "rec-1")`
+- `createRecord(base: string, table: string, json: string): string`: Create a record from JSON. Example: `createRecord("base-1", "Menu", "{\"name\":\"Tea\"}")`
+- `updateRecord(base: string, table: string, id: string, json: string): string`: Update a record from JSON. Example: `updateRecord("base-1", "Menu", "rec-1", "{\"name\":\"Tea\"}")`
+- `deleteRecord(base: string, table: string, id: string): string`: Delete a record. Example: `deleteRecord("base-1", "Menu", "rec-1")`
+
+### blasto:asana
+
+List and update tasks in an Asana project.
+
+- `listTasks(query: string): string`: List tasks that match a search. Example: `listTasks("today")`
+- `getTask(id: string): string`: Read one task by ID. Example: `getTask("task-1")`
+- `createTask(json: string): string`: Create a task from JSON. Example: `createTask("{\"name\":\"Order tea\"}")`
+- `updateTask(id: string, json: string): string`: Update a task from JSON. Example: `updateTask("task-1", "{\"name\":\"Order tea\"}")`
+- `deleteTask(id: string): string`: Delete a task. Example: `deleteTask("task-1")`
+
+### blasto:jira
+
+Search and update issues in Jira.
+
+- `searchIssues(query: string): string`: Search issues. Example: `searchIssues("tea")`
+- `getIssue(id: string): string`: Read one issue by ID. Example: `getIssue("CAFE-1")`
+- `createIssue(json: string): string`: Create an issue from JSON. Example: `createIssue("{\"summary\":\"Order tea\"}")`
+- `updateIssue(id: string, json: string): string`: Update an issue from JSON. Example: `updateIssue("CAFE-1", "{\"summary\":\"Order tea\"}")`
+- `commentIssue(id: string, json: string): string`: Add a comment to an issue. Example: `commentIssue("CAFE-1", "{\"body\":\"Done\"}")`
+- `deleteIssue(id: string): string`: Delete an issue. Example: `deleteIssue("CAFE-1")`
+
+### blasto:clickup
+
+List and update tasks in ClickUp.
+
+- `listTasks(id: string): string`: List tasks in a list. Example: `listTasks("list-1")`
+- `getTask(id: string): string`: Read one task by ID. Example: `getTask("task-1")`
+- `createTask(id: string, json: string): string`: Create a task from JSON. Example: `createTask("list-1", "{\"name\":\"Order tea\"}")`
+- `updateTask(id: string, json: string): string`: Update a task from JSON. Example: `updateTask("task-1", "{\"name\":\"Order tea\"}")`
+- `deleteTask(id: string): string`: Delete a task. Example: `deleteTask("task-1")`
+
+### blasto:trello
+
+List boards and update cards in Trello.
+
+- `listBoards(): string`: List boards. Example: `listBoards()`
+- `listCards(id: string): string`: List cards on a board. Example: `listCards("board-1")`
+- `getCard(id: string): string`: Read one card by ID. Example: `getCard("card-1")`
+- `createCard(json: string): string`: Create a card from JSON. Example: `createCard("{\"name\":\"Order tea\"}")`
+- `updateCard(id: string, json: string): string`: Update a card from JSON. Example: `updateCard("card-1", "{\"name\":\"Order tea\"}")`
+- `deleteCard(id: string): string`: Delete a card. Example: `deleteCard("card-1")`
+
+### blasto:calendly
+
+List Calendly events and cancel a booking.
+
+- `getUser(): string`: Read the signed-in user. Example: `getUser()`
+- `listEvents(query: string): string`: List events that match a search. Example: `listEvents("today")`
+- `getEvent(id: string): string`: Read one event by ID. Example: `getEvent("event-1")`
+- `listInvitees(id: string): string`: List invitees for an event. Example: `listInvitees("event-1")`
+- `cancelEvent(id: string, json: string): string`: Cancel an event. Example: `cancelEvent("event-1", "{\"reason\":\"Closed\"}")`
+
+### blasto:docusign
+
+List envelopes and send a document for signature.
+
+- `listEnvelopes(query: string): string`: List envelopes that match a search. Example: `listEnvelopes("sent")`
+- `getEnvelope(id: string): string`: Read one envelope by ID. Example: `getEnvelope("env-1")`
+- `createEnvelope(json: string): string`: Create an envelope from JSON. Example: `createEnvelope("{\"subject\":\"Menu\"}")`
+- `updateEnvelope(id: string, json: string): string`: Update an envelope from JSON. Example: `updateEnvelope("env-1", "{\"status\":\"sent\"}")`
+
 ### blasto:supabase
 
 Read and change tables through the Supabase REST API.

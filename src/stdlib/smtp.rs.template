@@ -1,0 +1,54 @@
+const BLASTO_SMTP_LIMIT: usize = 1024 * 1024;
+const BLASTO_SMTP_TOKEN: &str = "SMTP_PASSWORD";
+const BLASTO_SMTP_URL: &str = "SMTP_URL";
+const BLASTO_SMTP_USER: &str = "SMTP_USER";
+
+#[derive(Default)]
+struct BlastoSmtpOptions {
+    token_env: Option<&'static str>,
+    url_env: Option<&'static str>,
+    user_env: Option<&'static str>,
+}
+
+struct BlastoSmtpRequest {
+    action: &'static str,
+    body: String,
+    token_env: Option<&'static str>,
+    url_env: Option<&'static str>,
+    user_env: Option<&'static str>,
+}
+
+fn blasto_smtp_mail(json: &str) -> Result<String, String> {
+    let trimmed = json.trim();
+    if trimmed.len() > BLASTO_SMTP_LIMIT || !trimmed.starts_with('{') || json.contains('\0') {
+        return Err("write a JSON object or list of up to 1 MiB".into());
+    }
+    if !json.contains("\"to\"") || !json.contains("\"subject\"") || !json.contains("\"body\"") {
+        return Err("write JSON with to, subject and body".into());
+    }
+    Ok(json.to_owned())
+}
+
+fn blasto_smtp_send(json: String, options: BlastoSmtpOptions) -> Result<String, String> {
+    blasto_smtp_go("send", json, options)
+}
+fn blasto_smtp_reply(json: String, options: BlastoSmtpOptions) -> Result<String, String> {
+    blasto_smtp_go("reply", json, options)
+}
+fn blasto_smtp_forward(json: String, options: BlastoSmtpOptions) -> Result<String, String> {
+    blasto_smtp_go("forward", json, options)
+}
+
+fn blasto_smtp_go(action: &'static str, json: String, options: BlastoSmtpOptions) -> Result<String, String> {
+    let body = blasto_smtp_mail(&json)?;
+    if action == "reply" && !body.contains("\"inReplyTo\"") {
+        return Err("write JSON with to, subject, body and inReplyTo".into());
+    }
+    blasto_smtp_transport(BlastoSmtpRequest {
+        action,
+        body,
+        token_env: options.token_env,
+        url_env: options.url_env,
+        user_env: options.user_env,
+    })
+}

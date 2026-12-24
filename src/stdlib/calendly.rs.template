@@ -1,0 +1,122 @@
+// Check every request here so native programs and Workers follow one set of
+// rules. Reasons are fixed text. They never repeat a token or a password.
+const BLASTO_CALENDLY_LIMIT: usize = 1024 * 1024;
+const BLASTO_CALENDLY_BASE: &str = "https://api.calendly.com";
+const BLASTO_CALENDLY_TOKEN: &str = "CALENDLY_ACCESS_TOKEN";
+const BLASTO_CALENDLY_URL: &str = "CALENDLY_API_URL";
+const BLASTO_CALENDLY_AUTH: &str = "bearer";
+const BLASTO_CALENDLY_NAME: &str = "Calendly";
+
+#[derive(Default)]
+struct BlastoCalendlyOptions {
+    token_env: Option<&'static str>,
+    url_env: Option<&'static str>,
+}
+
+struct BlastoCalendlyRequest {
+    action: &'static str,
+    method: &'static str,
+    path: String,
+    body: String,
+    token_env: Option<&'static str>,
+    url_env: Option<&'static str>,
+}
+
+fn blasto_calendly_id(id: &str) -> Result<String, String> {
+    let allowed = |b: u8| {
+        b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.' | b'@' | b':' | b'+')
+    };
+    if id.is_empty() || id.len() > 256 || !id.bytes().all(allowed) {
+        return Err("use an ID from the service, not a path or a web address".into());
+    }
+    Ok(id.to_owned())
+}
+
+fn blasto_calendly_query(query: &str) -> Result<(), String> {
+    if query.len() > 4096 || query.contains('\0') {
+        return Err("use a search of up to 4096 bytes".into());
+    }
+    Ok(())
+}
+
+fn blasto_calendly_json(json: &str) -> Result<(), String> {
+    let trimmed = json.trim();
+    if trimmed.len() > BLASTO_CALENDLY_LIMIT || !(trimmed.starts_with('{') || trimmed.starts_with('[')) {
+        return Err("write a JSON object or list of up to 1 MiB".into());
+    }
+    if json.contains('\0') {
+        return Err("write a JSON object or list of up to 1 MiB".into());
+    }
+    Ok(())
+}
+
+fn blasto_calendly_text(text: &str) -> Result<(), String> {
+    if text.len() > BLASTO_CALENDLY_LIMIT || text.contains('\0') {
+        return Err("use text of up to 1 MiB".into());
+    }
+    Ok(())
+}
+
+fn blasto_calendly_encode(text: &str) -> String {
+    let mut encoded = String::new();
+    for byte in text.bytes() {
+        if byte.is_ascii_alphanumeric() || b"-_.~".contains(&byte) {
+            encoded.push(char::from(byte));
+        } else {
+            encoded.push_str(&format!("%{byte:02X}"));
+        }
+    }
+    encoded
+}
+
+fn blasto_calendly_valid_token(token: &str) -> bool {
+    !token.is_empty() && token.bytes().all(|b| b.is_ascii_graphic())
+}
+
+fn blasto_calendly_call(
+    action: &'static str,
+    method: &'static str,
+    path: String,
+    body: String,
+    options: BlastoCalendlyOptions,
+) -> Result<String, String> {
+    blasto_calendly_transport(BlastoCalendlyRequest {
+        action,
+        method,
+        path,
+        body,
+        token_env: options.token_env,
+        url_env: options.url_env,
+    })
+}
+
+fn blasto_calendly_rejected(status: u16) -> String {
+    match status {
+        401 => format!("{BLASTO_CALENDLY_NAME} refused the token. It may have expired"),
+        403 => format!("this {BLASTO_CALENDLY_NAME} account or token may not do that"),
+        404 => format!("{BLASTO_CALENDLY_NAME} has nothing with this ID"),
+        429 => "too many requests. Try again later".into(),
+        _ => format!("{BLASTO_CALENDLY_NAME} rejected the request with HTTP {status}"),
+    }
+}
+fn blasto_calendly_get_user(options: BlastoCalendlyOptions) -> Result<String, String> {
+    blasto_calendly_call("getUser", "GET", "/users/me".into(), String::new(), options)
+}
+
+fn blasto_calendly_list_events(query: String, options: BlastoCalendlyOptions) -> Result<String, String> {
+    blasto_calendly_query(&query)?;
+    blasto_calendly_call("listEvents", "GET", format!("/scheduled_events?{}", blasto_calendly_encode(&query)), String::new(), options)
+}
+
+fn blasto_calendly_get_event(id: String, options: BlastoCalendlyOptions) -> Result<String, String> {
+    blasto_calendly_call("getEvent", "GET", format!("/scheduled_events/{}", blasto_calendly_id(&id)?), String::new(), options)
+}
+
+fn blasto_calendly_list_invitees(id: String, options: BlastoCalendlyOptions) -> Result<String, String> {
+    blasto_calendly_call("listInvitees", "GET", format!("/scheduled_events/{}/invitees", blasto_calendly_id(&id)?), String::new(), options)
+}
+
+fn blasto_calendly_cancel_event(id: String, json: String, options: BlastoCalendlyOptions) -> Result<String, String> {
+    blasto_calendly_json(&json)?;
+    blasto_calendly_call("cancelEvent", "POST", format!("/scheduled_events/{}/cancellation", blasto_calendly_id(&id)?), json, options)
+}

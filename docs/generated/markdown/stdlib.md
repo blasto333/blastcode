@@ -253,6 +253,486 @@ Guide: `docs/language/gdrive.md`
 | `deleteFile(fileId: string): string` | `string` | Delete a file permanently. A folder ID deletes the files in it too. |
 | `listFiles(query: string): string` | `string` | Find files and return JSON with the id, name and mimeType of each. |
 
+## blasto:gmail
+
+Read the café inbox, save a draft and send a reply from Gmail.
+
+Guide: `docs/language/gmail.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `listMessages(query: string): string` | `string` | List messages that match a search. |
+| `listThreads(query: string): string` | `string` | List threads that match a search. |
+| `getMessage(id: string): string` | `string` | Read one message, including its text. |
+| `getAttachment(id: string, attachmentId: string): string` | `string` | Read one attachment as JSON with its bytes. |
+| `listDrafts(): string` | `string` | List saved drafts. |
+| `createDraft(json: string): string` | `string` | Save a draft from JSON with to, subject and body. |
+| `updateDraft(id: string, json: string): string` | `string` | Replace a saved draft. |
+| `deleteDraft(id: string): string` | `string` | Delete a saved draft. |
+| `send(json: string): string` | `string` | Send a message. JSON can include a reply, a forward or attachments. |
+| `sendDraft(id: string): string` | `string` | Send a saved draft. |
+| `listLabels(): string` | `string` | List labels or folders. |
+| `createLabel(name: string): string` | `string` | Create a label or folder. |
+| `deleteLabel(id: string): string` | `string` | Delete a label or folder. |
+| `addLabel(id: string, labelId: string): string` | `string` | Add a label or folder to a message. |
+| `removeLabel(id: string, labelId: string): string` | `string` | Remove a label or folder from a message. |
+| `markRead(id: string): string` | `string` | Mark a message as read. |
+| `markUnread(id: string): string` | `string` | Mark a message as unread. |
+| `archive(id: string): string` | `string` | Archive a message. |
+| `trash(id: string): string` | `string` | Move a message to trash. |
+| `deleteMessage(id: string): string` | `string` | Delete a message. |
+
+## blasto:gdocs
+
+Create a menu document and read its text back.
+
+Guide: `docs/language/gdocs.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `getDocument(id: string): string` | `string` | Read a document by ID. |
+| `createDocument(json: string): string` | `string` | Create a document from JSON. |
+| `updateDocument(id: string, json: string): string` | `string` | Update a document from JSON. |
+
+## blasto:gsheets
+
+Read and write the prices on a café spreadsheet.
+
+Guide: `docs/language/gsheets.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `getSpreadsheet(id: string): string` | `string` | Read a spreadsheet by ID. |
+| `getValues(id: string, range: string): string` | `string` | Read cells from a named range. |
+| `updateValues(id: string, range: string, json: string): string` | `string` | Write cells in a named range. |
+| `createSpreadsheet(json: string): string` | `string` | Create a spreadsheet from JSON. |
+
+## blasto:gslides
+
+Create a short slide deck for the daily specials.
+
+Guide: `docs/language/gslides.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `getPresentation(id: string): string` | `string` | Read a slide deck by ID. |
+| `createPresentation(json: string): string` | `string` | Create a slide deck from JSON. |
+| `updatePresentation(id: string, json: string): string` | `string` | Update a slide deck from JSON. |
+
+## blasto:gcalendar
+
+List today's bookings and add a new one.
+
+Guide: `docs/language/gcalendar.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `listEvents(query: string): string` | `string` | List events that match a search. |
+| `getEvent(id: string): string` | `string` | Read one event by ID. |
+| `createEvent(json: string): string` | `string` | Create an event from JSON. |
+| `updateEvent(id: string, json: string): string` | `string` | Update an event from JSON. |
+| `deleteEvent(id: string): string` | `string` | Delete an event. |
+
+## blasto:gcontacts
+
+Find a customer and save a new contact.
+
+Guide: `docs/language/gcontacts.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `listContacts(query: string): string` | `string` | List contacts that match a search. |
+| `getContact(id: string): string` | `string` | Read one contact by ID. |
+| `createContact(json: string): string` | `string` | Create a contact from JSON. |
+| `updateContact(id: string, json: string): string` | `string` | Update a contact from JSON. |
+| `deleteContact(id: string): string` | `string` | Delete a contact. |
+
+## blasto:outlook
+
+Read the café inbox, save a draft and send a reply from Outlook.
+
+Guide: `docs/language/outlook.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `listMessages(query: string): string` | `string` | List messages that match a search. |
+| `listThreads(query: string): string` | `string` | List threads that match a search. |
+| `getMessage(id: string): string` | `string` | Read one message, including its text. |
+| `getAttachment(id: string, attachmentId: string): string` | `string` | Read one attachment as JSON with its bytes. |
+| `listDrafts(): string` | `string` | List saved drafts. |
+| `createDraft(json: string): string` | `string` | Save a draft from JSON with to, subject and body. |
+| `updateDraft(id: string, json: string): string` | `string` | Replace a saved draft. |
+| `deleteDraft(id: string): string` | `string` | Delete a saved draft. |
+| `send(json: string): string` | `string` | Send a message. JSON can include a reply, a forward or attachments. |
+| `sendDraft(id: string): string` | `string` | Send a saved draft. |
+| `listLabels(): string` | `string` | List labels or folders. |
+| `createLabel(name: string): string` | `string` | Create a label or folder. |
+| `deleteLabel(id: string): string` | `string` | Delete a label or folder. |
+| `addLabel(id: string, labelId: string): string` | `string` | Add a label or folder to a message. |
+| `removeLabel(id: string, labelId: string): string` | `string` | Remove a label or folder from a message. |
+| `markRead(id: string): string` | `string` | Mark a message as read. |
+| `markUnread(id: string): string` | `string` | Mark a message as unread. |
+| `archive(id: string): string` | `string` | Archive a message. |
+| `trash(id: string): string` | `string` | Move a message to trash. |
+| `deleteMessage(id: string): string` | `string` | Delete a message. |
+
+## blasto:onedrive
+
+Save a menu file in OneDrive and read it back.
+
+Guide: `docs/language/onedrive.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `listFiles(query: string): string` | `string` | List files in a folder. |
+| `download(id: string): string` | `string` | Read a file as text or JSON. |
+| `upload(name: string, body: string): string` | `string` | Save a file. Replace an older file with the same name. |
+| `deleteFile(id: string): string` | `string` | Delete a file. |
+
+## blasto:teams
+
+List teams and send a short message to a channel.
+
+Guide: `docs/language/teams.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `listTeams(): string` | `string` | List teams the account can see. |
+| `listChannels(teamId: string): string` | `string` | List channels in a team. |
+| `listMessages(teamId: string, channelId: string): string` | `string` | List messages in a channel. |
+| `sendMessage(teamId: string, channelId: string, json: string): string` | `string` | Send a message to a channel. |
+
+## blasto:mscalendar
+
+List Outlook calendar events and add a booking.
+
+Guide: `docs/language/mscalendar.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `listEvents(query: string): string` | `string` | List events that match a search. |
+| `getEvent(id: string): string` | `string` | Read one event by ID. |
+| `createEvent(json: string): string` | `string` | Create an event from JSON. |
+| `updateEvent(id: string, json: string): string` | `string` | Update an event from JSON. |
+| `deleteEvent(id: string): string` | `string` | Delete an event. |
+
+## blasto:imap
+
+Read a mailbox on an IMAP server, save a draft and move messages.
+
+Guide: `docs/language/imap.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `listMessages(query: string): string` | `string` | List messages that match a search. |
+| `listThreads(query: string): string` | `string` | List threads that match a search. |
+| `getMessage(id: string): string` | `string` | Read one message, including its text. |
+| `getAttachment(id: string, attachmentId: string): string` | `string` | Read one attachment as JSON with its bytes. |
+| `listDrafts(): string` | `string` | List saved drafts. |
+| `createDraft(json: string): string` | `string` | Save a draft from JSON with to, subject and body. |
+| `updateDraft(id: string, json: string): string` | `string` | Replace a saved draft. |
+| `deleteDraft(id: string): string` | `string` | Delete a saved draft. |
+| `send(json: string): string` | `string` | Send a message. JSON can include a reply, a forward or attachments. |
+| `sendDraft(id: string): string` | `string` | Send a saved draft. |
+| `listLabels(): string` | `string` | List labels or folders. |
+| `createLabel(name: string): string` | `string` | Create a label or folder. |
+| `deleteLabel(id: string): string` | `string` | Delete a label or folder. |
+| `addLabel(id: string, labelId: string): string` | `string` | Add a label or folder to a message. |
+| `removeLabel(id: string, labelId: string): string` | `string` | Remove a label or folder from a message. |
+| `markRead(id: string): string` | `string` | Mark a message as read. |
+| `markUnread(id: string): string` | `string` | Mark a message as unread. |
+| `archive(id: string): string` | `string` | Archive a message. |
+| `trash(id: string): string` | `string` | Move a message to trash. |
+| `deleteMessage(id: string): string` | `string` | Delete a message. |
+
+## blasto:smtp
+
+Send a message, a reply or a forward through an SMTP server.
+
+Guide: `docs/language/smtp.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `send(json: string): string` | `string` | Send a message. JSON needs to, subject and body. |
+| `reply(json: string): string` | `string` | Send a reply. JSON also needs inReplyTo. |
+| `forward(json: string): string` | `string` | Forward a message. JSON needs to, subject and body. |
+
+## blasto:fastmail
+
+Read the café inbox, save a draft and send a reply from Fastmail.
+
+Guide: `docs/language/fastmail.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `listMessages(query: string): string` | `string` | List messages that match a search. |
+| `listThreads(query: string): string` | `string` | List threads that match a search. |
+| `getMessage(id: string): string` | `string` | Read one message, including its text. |
+| `getAttachment(id: string, attachmentId: string): string` | `string` | Read one attachment as JSON with its bytes. |
+| `listDrafts(): string` | `string` | List saved drafts. |
+| `createDraft(json: string): string` | `string` | Save a draft from JSON with to, subject and body. |
+| `updateDraft(id: string, json: string): string` | `string` | Replace a saved draft. |
+| `deleteDraft(id: string): string` | `string` | Delete a saved draft. |
+| `send(json: string): string` | `string` | Send a message. JSON can include a reply, a forward or attachments. |
+| `sendDraft(id: string): string` | `string` | Send a saved draft. |
+| `listLabels(): string` | `string` | List labels or folders. |
+| `createLabel(name: string): string` | `string` | Create a label or folder. |
+| `deleteLabel(id: string): string` | `string` | Delete a label or folder. |
+| `addLabel(id: string, labelId: string): string` | `string` | Add a label or folder to a message. |
+| `removeLabel(id: string, labelId: string): string` | `string` | Remove a label or folder from a message. |
+| `markRead(id: string): string` | `string` | Mark a message as read. |
+| `markUnread(id: string): string` | `string` | Mark a message as unread. |
+| `archive(id: string): string` | `string` | Archive a message. |
+| `trash(id: string): string` | `string` | Move a message to trash. |
+| `deleteMessage(id: string): string` | `string` | Delete a message. |
+
+## blasto:shopify
+
+List products and read an order from a Shopify shop.
+
+Guide: `docs/language/shopify.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `listProducts(query: string): string` | `string` | List products that match a search. |
+| `getProduct(id: string): string` | `string` | Read one product by ID. |
+| `createProduct(json: string): string` | `string` | Create a product from JSON. |
+| `updateProduct(id: string, json: string): string` | `string` | Update a product from JSON. |
+| `deleteProduct(id: string): string` | `string` | Delete a product. |
+| `listOrders(query: string): string` | `string` | List orders that match a search. |
+| `getOrder(id: string): string` | `string` | Read one order by ID. |
+
+## blasto:woocommerce
+
+List products and read an order from a WooCommerce shop.
+
+Guide: `docs/language/woocommerce.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `listProducts(query: string): string` | `string` | List products that match a search. |
+| `getProduct(id: string): string` | `string` | Read one product by ID. |
+| `createProduct(json: string): string` | `string` | Create a product from JSON. |
+| `updateProduct(id: string, json: string): string` | `string` | Update a product from JSON. |
+| `deleteProduct(id: string): string` | `string` | Delete a product. |
+| `listOrders(query: string): string` | `string` | List orders that match a search. |
+| `getOrder(id: string): string` | `string` | Read one order by ID. |
+
+## blasto:square
+
+List payments and save a customer in Square.
+
+Guide: `docs/language/square.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `listPayments(query: string): string` | `string` | List payments that match a search. |
+| `getPayment(id: string): string` | `string` | Read one payment by ID. |
+| `listCustomers(query: string): string` | `string` | List customers that match a search. |
+| `createCustomer(json: string): string` | `string` | Create a customer from JSON. |
+| `listCatalog(query: string): string` | `string` | List catalog items. |
+
+## blasto:paypal
+
+Create a PayPal order and capture the payment.
+
+Guide: `docs/language/paypal.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `createOrder(json: string): string` | `string` | Create an order from JSON. |
+| `getOrder(id: string): string` | `string` | Read one order by ID. |
+| `captureOrder(id: string): string` | `string` | Capture payment for an order. |
+| `listOrders(query: string): string` | `string` | List orders that match a search. |
+
+## blasto:amazon
+
+List Amazon orders and look up a catalog item.
+
+Guide: `docs/language/amazon.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `listOrders(query: string): string` | `string` | List orders that match a search. |
+| `getOrder(id: string): string` | `string` | Read one order by ID. |
+| `listCatalog(query: string): string` | `string` | List catalog items. |
+| `getCatalogItem(id: string): string` | `string` | Read one catalog item by ID. |
+
+## blasto:x
+
+Search posts and publish a short update on X.
+
+Guide: `docs/language/x.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `searchPosts(query: string): string` | `string` | Search posts. |
+| `getPost(id: string): string` | `string` | Read one post by ID. |
+| `createPost(json: string): string` | `string` | Publish a post from JSON. |
+| `deletePost(id: string): string` | `string` | Delete a post. |
+| `getUser(id: string): string` | `string` | Read the signed-in user or a named user. |
+
+## blasto:meta
+
+List posts and publish an update on a Meta page.
+
+Guide: `docs/language/meta.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `listPosts(id: string): string` | `string` | List posts on a page. |
+| `getPost(id: string): string` | `string` | Read one post by ID. |
+| `createPost(id: string, json: string): string` | `string` | Publish a post from JSON. |
+| `deletePost(id: string): string` | `string` | Delete a post. |
+
+## blasto:linkedin
+
+Read a LinkedIn profile and publish a post.
+
+Guide: `docs/language/linkedin.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `getProfile(): string` | `string` | Read the signed-in profile. |
+| `createPost(json: string): string` | `string` | Publish a post from JSON. |
+| `getPost(id: string): string` | `string` | Read one post by ID. |
+| `deletePost(id: string): string` | `string` | Delete a post. |
+
+## blasto:youtube
+
+Search videos and list playlists on YouTube.
+
+Guide: `docs/language/youtube.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `search(query: string): string` | `string` | Search videos. |
+| `getVideo(id: string): string` | `string` | Read one video by ID. |
+| `listPlaylists(query: string): string` | `string` | List playlists. |
+
+## blasto:tiktok
+
+List videos on a TikTok account.
+
+Guide: `docs/language/tiktok.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `listVideos(query: string): string` | `string` | List videos. |
+| `getVideo(id: string): string` | `string` | Read one video by ID. |
+
+## blasto:reddit
+
+List posts and submit a post on Reddit.
+
+Guide: `docs/language/reddit.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `listPosts(query: string): string` | `string` | List posts that match a search. |
+| `getPost(id: string): string` | `string` | Read one post by ID. |
+| `submitPost(json: string): string` | `string` | Submit a post from JSON. |
+| `comment(json: string): string` | `string` | Add a comment from JSON. |
+
+## blasto:airtable
+
+List and update rows in a café base.
+
+Guide: `docs/language/airtable.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `listRecords(base: string, table: string): string` | `string` | List records in a table. |
+| `getRecord(base: string, table: string, id: string): string` | `string` | Read one record by ID. |
+| `createRecord(base: string, table: string, json: string): string` | `string` | Create a record from JSON. |
+| `updateRecord(base: string, table: string, id: string, json: string): string` | `string` | Update a record from JSON. |
+| `deleteRecord(base: string, table: string, id: string): string` | `string` | Delete a record. |
+
+## blasto:asana
+
+List and update tasks in an Asana project.
+
+Guide: `docs/language/asana.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `listTasks(query: string): string` | `string` | List tasks that match a search. |
+| `getTask(id: string): string` | `string` | Read one task by ID. |
+| `createTask(json: string): string` | `string` | Create a task from JSON. |
+| `updateTask(id: string, json: string): string` | `string` | Update a task from JSON. |
+| `deleteTask(id: string): string` | `string` | Delete a task. |
+
+## blasto:jira
+
+Search and update issues in Jira.
+
+Guide: `docs/language/jira.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `searchIssues(query: string): string` | `string` | Search issues. |
+| `getIssue(id: string): string` | `string` | Read one issue by ID. |
+| `createIssue(json: string): string` | `string` | Create an issue from JSON. |
+| `updateIssue(id: string, json: string): string` | `string` | Update an issue from JSON. |
+| `commentIssue(id: string, json: string): string` | `string` | Add a comment to an issue. |
+| `deleteIssue(id: string): string` | `string` | Delete an issue. |
+
+## blasto:clickup
+
+List and update tasks in ClickUp.
+
+Guide: `docs/language/clickup.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `listTasks(id: string): string` | `string` | List tasks in a list. |
+| `getTask(id: string): string` | `string` | Read one task by ID. |
+| `createTask(id: string, json: string): string` | `string` | Create a task from JSON. |
+| `updateTask(id: string, json: string): string` | `string` | Update a task from JSON. |
+| `deleteTask(id: string): string` | `string` | Delete a task. |
+
+## blasto:trello
+
+List boards and update cards in Trello.
+
+Guide: `docs/language/trello.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `listBoards(): string` | `string` | List boards. |
+| `listCards(id: string): string` | `string` | List cards on a board. |
+| `getCard(id: string): string` | `string` | Read one card by ID. |
+| `createCard(json: string): string` | `string` | Create a card from JSON. |
+| `updateCard(id: string, json: string): string` | `string` | Update a card from JSON. |
+| `deleteCard(id: string): string` | `string` | Delete a card. |
+
+## blasto:calendly
+
+List Calendly events and cancel a booking.
+
+Guide: `docs/language/calendly.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `getUser(): string` | `string` | Read the signed-in user. |
+| `listEvents(query: string): string` | `string` | List events that match a search. |
+| `getEvent(id: string): string` | `string` | Read one event by ID. |
+| `listInvitees(id: string): string` | `string` | List invitees for an event. |
+| `cancelEvent(id: string, json: string): string` | `string` | Cancel an event. |
+
+## blasto:docusign
+
+List envelopes and send a document for signature.
+
+Guide: `docs/language/docusign.md`
+
+| Function | Result | What it does |
+| --- | --- | --- |
+| `listEnvelopes(query: string): string` | `string` | List envelopes that match a search. |
+| `getEnvelope(id: string): string` | `string` | Read one envelope by ID. |
+| `createEnvelope(json: string): string` | `string` | Create an envelope from JSON. |
+| `updateEnvelope(id: string, json: string): string` | `string` | Update an envelope from JSON. |
+
 ## blasto:supabase
 
 Read and change tables through the Supabase REST API.

@@ -1,0 +1,25 @@
+fn blasto_gdocs_transport(request: BlastoGdocsRequest) -> Result<String, String> {
+    blasto_std_host(&blasto_gdocs_message(&request)).map_err(blasto_gdocs_reply)
+}
+
+fn blasto_gdocs_reply(reason: String) -> String {
+    let parts = reason.strip_prefix("HTTP ").and_then(|rest| rest.split_once(' '));
+    match parts.map(|(status, _)| status.parse::<u16>()) {
+        Some(Ok(status)) => blasto_gdocs_rejected(status),
+        _ => reason,
+    }
+}
+
+fn blasto_gdocs_message(request: &BlastoGdocsRequest) -> String {
+    format!(
+        r#"{{"module":"gdocs","action":{},"method":{},"path":{},"body":{},"token":{},"urlEnv":{},"base":{},"auth":{}}}"#,
+        quoted(request.action),
+        quoted(request.method),
+        quoted(&request.path),
+        quoted(&request.body),
+        quoted(request.token_env.unwrap_or(BLASTO_GDOCS_TOKEN)),
+        quoted(request.url_env.unwrap_or(BLASTO_GDOCS_URL)),
+        quoted(BLASTO_GDOCS_BASE),
+        quoted(BLASTO_GDOCS_AUTH)
+    )
+}

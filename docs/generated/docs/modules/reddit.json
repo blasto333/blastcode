@@ -1,0 +1,87 @@
+{
+  "functions": [
+    {
+      "description": "List posts that match a search.",
+      "example": "listPosts(\"tea\")",
+      "inputs": [
+        "query: string"
+      ],
+      "name": "listPosts",
+      "result": "string",
+      "signature": "listPosts(query: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read one post by ID.",
+      "example": "getPost(\"post-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getPost",
+      "result": "string",
+      "signature": "getPost(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Submit a post from JSON.",
+      "example": "submitPost(\"{\\\"title\\\":\\\"Tea\\\"}\")",
+      "inputs": [
+        "json: string"
+      ],
+      "name": "submitPost",
+      "result": "string",
+      "signature": "submitPost(json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Add a comment from JSON.",
+      "example": "comment(\"{\\\"text\\\":\\\"Thanks\\\"}\")",
+      "inputs": [
+        "json: string"
+      ],
+      "name": "comment",
+      "result": "string",
+      "signature": "comment(json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/reddit.md",
+  "name": "blasto:reddit",
+  "options": [
+    {
+      "description": "The variable with the access token or password.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with the base address.",
+      "name": "urlEnv"
+    }
+  ],
+  "summary": "List posts and submit a post on Reddit.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

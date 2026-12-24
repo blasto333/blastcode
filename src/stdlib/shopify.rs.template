@@ -1,0 +1,132 @@
+// Check every request here so native programs and Workers follow one set of
+// rules. Reasons are fixed text. They never repeat a token or a password.
+const BLASTO_SHOPIFY_LIMIT: usize = 1024 * 1024;
+const BLASTO_SHOPIFY_BASE: &str = "";
+const BLASTO_SHOPIFY_TOKEN: &str = "SHOPIFY_ACCESS_TOKEN";
+const BLASTO_SHOPIFY_URL: &str = "SHOPIFY_STORE_URL";
+const BLASTO_SHOPIFY_AUTH: &str = "bearer";
+const BLASTO_SHOPIFY_NAME: &str = "Shopify";
+
+#[derive(Default)]
+struct BlastoShopifyOptions {
+    token_env: Option<&'static str>,
+    url_env: Option<&'static str>,
+}
+
+struct BlastoShopifyRequest {
+    action: &'static str,
+    method: &'static str,
+    path: String,
+    body: String,
+    token_env: Option<&'static str>,
+    url_env: Option<&'static str>,
+}
+
+fn blasto_shopify_id(id: &str) -> Result<String, String> {
+    let allowed = |b: u8| {
+        b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.' | b'@' | b':' | b'+')
+    };
+    if id.is_empty() || id.len() > 256 || !id.bytes().all(allowed) {
+        return Err("use an ID from the service, not a path or a web address".into());
+    }
+    Ok(id.to_owned())
+}
+
+fn blasto_shopify_query(query: &str) -> Result<(), String> {
+    if query.len() > 4096 || query.contains('\0') {
+        return Err("use a search of up to 4096 bytes".into());
+    }
+    Ok(())
+}
+
+fn blasto_shopify_json(json: &str) -> Result<(), String> {
+    let trimmed = json.trim();
+    if trimmed.len() > BLASTO_SHOPIFY_LIMIT || !(trimmed.starts_with('{') || trimmed.starts_with('[')) {
+        return Err("write a JSON object or list of up to 1 MiB".into());
+    }
+    if json.contains('\0') {
+        return Err("write a JSON object or list of up to 1 MiB".into());
+    }
+    Ok(())
+}
+
+fn blasto_shopify_text(text: &str) -> Result<(), String> {
+    if text.len() > BLASTO_SHOPIFY_LIMIT || text.contains('\0') {
+        return Err("use text of up to 1 MiB".into());
+    }
+    Ok(())
+}
+
+fn blasto_shopify_encode(text: &str) -> String {
+    let mut encoded = String::new();
+    for byte in text.bytes() {
+        if byte.is_ascii_alphanumeric() || b"-_.~".contains(&byte) {
+            encoded.push(char::from(byte));
+        } else {
+            encoded.push_str(&format!("%{byte:02X}"));
+        }
+    }
+    encoded
+}
+
+fn blasto_shopify_valid_token(token: &str) -> bool {
+    !token.is_empty() && token.bytes().all(|b| b.is_ascii_graphic())
+}
+
+fn blasto_shopify_call(
+    action: &'static str,
+    method: &'static str,
+    path: String,
+    body: String,
+    options: BlastoShopifyOptions,
+) -> Result<String, String> {
+    blasto_shopify_transport(BlastoShopifyRequest {
+        action,
+        method,
+        path,
+        body,
+        token_env: options.token_env,
+        url_env: options.url_env,
+    })
+}
+
+fn blasto_shopify_rejected(status: u16) -> String {
+    match status {
+        401 => format!("{BLASTO_SHOPIFY_NAME} refused the token. It may have expired"),
+        403 => format!("this {BLASTO_SHOPIFY_NAME} account or token may not do that"),
+        404 => format!("{BLASTO_SHOPIFY_NAME} has nothing with this ID"),
+        429 => "too many requests. Try again later".into(),
+        _ => format!("{BLASTO_SHOPIFY_NAME} rejected the request with HTTP {status}"),
+    }
+}
+fn blasto_shopify_list_products(query: String, options: BlastoShopifyOptions) -> Result<String, String> {
+    blasto_shopify_query(&query)?;
+    blasto_shopify_call("listProducts", "GET", format!("/admin/api/2024-10/products.json?title={}", blasto_shopify_encode(&query)), String::new(), options)
+}
+
+fn blasto_shopify_get_product(id: String, options: BlastoShopifyOptions) -> Result<String, String> {
+    blasto_shopify_call("getProduct", "GET", format!("/admin/api/2024-10/products/{}.json", blasto_shopify_id(&id)?), String::new(), options)
+}
+
+fn blasto_shopify_create_product(json: String, options: BlastoShopifyOptions) -> Result<String, String> {
+    blasto_shopify_json(&json)?;
+    blasto_shopify_call("createProduct", "POST", "/admin/api/2024-10/products.json".into(), json, options)
+}
+
+fn blasto_shopify_update_product(id: String, json: String, options: BlastoShopifyOptions) -> Result<String, String> {
+    blasto_shopify_json(&json)?;
+    blasto_shopify_call("updateProduct", "PUT", format!("/admin/api/2024-10/products/{}.json", blasto_shopify_id(&id)?), json, options)
+}
+
+fn blasto_shopify_delete_product(id: String, options: BlastoShopifyOptions) -> Result<String, String> {
+    blasto_shopify_call("deleteProduct", "DELETE", format!("/admin/api/2024-10/products/{}.json", blasto_shopify_id(&id)?), String::new(), options)
+}
+
+fn blasto_shopify_list_orders(query: String, options: BlastoShopifyOptions) -> Result<String, String> {
+    blasto_shopify_query(&query)?;
+    blasto_shopify_call("listOrders", "GET", format!("/admin/api/2024-10/orders.json?status=any&name={}", blasto_shopify_encode(&query)), String::new(), options)
+}
+
+fn blasto_shopify_get_order(id: String, options: BlastoShopifyOptions) -> Result<String, String> {
+    blasto_shopify_call("getOrder", "GET", format!("/admin/api/2024-10/orders/{}.json", blasto_shopify_id(&id)?), String::new(), options)
+}

@@ -1,5 +1,11 @@
 # Blasto development review
 
+## Mail, shops and office modules
+
+The source preview adds REST modules for Gmail, Google Docs, Sheets, Slides, Calendar and Contacts, Outlook, OneDrive, Teams, Microsoft Calendar, Fastmail, Shopify, WooCommerce, Square, PayPal, Amazon, X, Meta, LinkedIn, YouTube, TikTok, Reddit, Airtable, Asana, Jira, ClickUp, Trello, Calendly and DocuSign. Native programs and Workers send the same HTTPS calls. `urlEnv` can point at `http://127.0.0.1` for tests.
+
+`blasto:gmail`, `blasto:outlook` and `blasto:fastmail` cover inbox search, full messages, attachments, drafts, send, labels, read state, archive, trash and delete. `blasto:imap` does those mailbox jobs on a native server. `blasto:smtp` sends a message, a reply or a forward, including attachments. IMAP and SMTP stay native. Tokens stay in environment variables. `blasto doc --stdlib` lists these modules with the rest of the library. See the [standard library](docs/language/stdlib.md) and [language.blastospec](spec/language.blastospec). Nothing was published.
+
 ## Hybrid SDK modules
 
 The source preview adds REST modules for Apple, finance, support, shipping, media, maps and weather. Each module sends its calls through [`blasto:http`](docs/language/http.md), so a native program and a Cloudflare Worker share one client. Keys stay in environment variables. A `*_BASE_URL` variable can point a module at a mock server. See [web service modules](docs/language/sdks.md).

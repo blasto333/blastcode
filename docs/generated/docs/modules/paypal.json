@@ -1,0 +1,87 @@
+{
+  "functions": [
+    {
+      "description": "Create an order from JSON.",
+      "example": "createOrder(\"{\\\"amount\\\":\\\"3.00\\\"}\")",
+      "inputs": [
+        "json: string"
+      ],
+      "name": "createOrder",
+      "result": "string",
+      "signature": "createOrder(json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read one order by ID.",
+      "example": "getOrder(\"order-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getOrder",
+      "result": "string",
+      "signature": "getOrder(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Capture payment for an order.",
+      "example": "captureOrder(\"order-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "captureOrder",
+      "result": "string",
+      "signature": "captureOrder(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "List orders that match a search.",
+      "example": "listOrders(\"open\")",
+      "inputs": [
+        "query: string"
+      ],
+      "name": "listOrders",
+      "result": "string",
+      "signature": "listOrders(query: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/paypal.md",
+  "name": "blasto:paypal",
+  "options": [
+    {
+      "description": "The variable with the access token or password.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with the base address.",
+      "name": "urlEnv"
+    }
+  ],
+  "summary": "Create a PayPal order and capture the payment.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

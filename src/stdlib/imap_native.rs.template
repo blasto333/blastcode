@@ -1,0 +1,199 @@
+const BLASTO_IMAP_WAIT: std::time::Duration = std::time::Duration::from_secs(__BLASTO_SECONDS__);
+
+fn blasto_imap_transport(request: BlastoImapRequest) -> Result<String, String> {
+    use std::sync::mpsc::RecvTimeoutError;
+    let (sender, receiver) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let _ = sender.send(blasto_imap_exchange(request));
+    });
+    receiver.recv_timeout(BLASTO_IMAP_WAIT).unwrap_or_else(|error| match error {
+        RecvTimeoutError::Timeout => Err("IMAP took too long to answer".into()),
+        RecvTimeoutError::Disconnected => Err("the IMAP call failed".into()),
+    })
+}
+
+fn blasto_imap_env(key: &str) -> Result<String, String> {
+    std::env::var(key)
+        .ok()
+        .filter(|value| !value.is_empty())
+        .ok_or_else(|| format!("missing environment variable {key}"))
+}
+
+struct BlastoImapConn {
+    reader: std::io::BufReader<std::net::TcpStream>,
+}
+
+impl BlastoImapConn {
+    fn open(url: &str) -> Result<Self, String> {
+        let url = url.trim().trim_start_matches("imap://").trim_start_matches("imaps://");
+        let (host, port) = match url.rsplit_once(':') {
+            Some((host, port)) if port.chars().all(|c| c.is_ascii_digit()) => {
+                (host.to_owned(), port.parse::<u16>().unwrap_or(143))
+            }
+            _ => (url.to_owned(), 143),
+        };
+        let stream = std::net::TcpStream::connect((host.as_str(), port))
+            .map_err(|_| "could not connect to IMAP")?;
+        stream.set_read_timeout(Some(BLASTO_IMAP_WAIT)).ok();
+        stream.set_write_timeout(Some(BLASTO_IMAP_WAIT)).ok();
+        let mut conn = Self { reader: std::io::BufReader::new(stream) };
+        conn.read_line()?;
+        Ok(conn)
+    }
+
+    fn read_line(&mut self) -> Result<String, String> {
+        use std::io::BufRead;
+        let mut line = String::new();
+        self.reader.read_line(&mut line).map_err(|_| "could not read the IMAP reply")?;
+        if line.len() > BLASTO_IMAP_LIMIT {
+            return Err("the reply exceeds 1 MiB".into());
+        }
+        Ok(line)
+    }
+
+    fn cmd(&mut self, tag: &str, command: &str) -> Result<String, String> {
+        use std::io::Write;
+        let stream = self.reader.get_mut();
+        write!(stream, "{tag} {command}\r\n").map_err(|_| "the IMAP call failed")?;
+        self.finish(tag)
+    }
+
+    fn append(&mut self, tag: &str, folder: &str, literal: &str) -> Result<String, String> {
+        use std::io::Write;
+        let stream = self.reader.get_mut();
+        write!(stream, "{tag} APPEND {folder} {{{}}}\r\n", literal.len())
+            .map_err(|_| "the IMAP call failed")?;
+        loop {
+            let line = self.read_line()?;
+            if line.starts_with('+') {
+                break;
+            }
+            if line.starts_with(tag) {
+                return Err("IMAP rejected the request".into());
+            }
+        }
+        let stream = self.reader.get_mut();
+        write!(stream, "{literal}\r\n").map_err(|_| "the IMAP call failed")?;
+        self.finish(tag)
+    }
+
+    fn finish(&mut self, tag: &str) -> Result<String, String> {
+        let mut out = String::new();
+        loop {
+            let line = self.read_line()?;
+            out.push_str(&line);
+            if out.len() > BLASTO_IMAP_LIMIT {
+                return Err("the reply exceeds 1 MiB".into());
+            }
+            if line.starts_with(tag) {
+                if line.contains(" OK") {
+                    return Ok(out);
+                }
+                return Err("IMAP rejected the request".into());
+            }
+        }
+    }
+}
+
+fn blasto_imap_exchange(request: BlastoImapRequest) -> Result<String, String> {
+    let url = blasto_imap_env(request.url_env.unwrap_or(BLASTO_IMAP_URL))?;
+    let user = blasto_imap_env(request.user_env.unwrap_or(BLASTO_IMAP_USER))?;
+    let pass = blasto_imap_env(request.token_env.unwrap_or(BLASTO_IMAP_TOKEN))?;
+    let mut conn = BlastoImapConn::open(&url)?;
+    conn.cmd("a1", &format!("LOGIN \"{}\" \"{}\"", user.replace('"', ""), pass.replace('"', "")))?;
+    match request.action {
+        "listLabels" => {
+            let reply = conn.cmd("a2", "LIST \"\" *")?;
+            Ok(reply)
+        }
+        "createLabel" => {
+            conn.cmd("a2", &format!("CREATE \"{}\"", request.body))?;
+            Ok("OK".into())
+        }
+        "deleteLabel" => {
+            conn.cmd("a2", &format!("DELETE \"{}\"", request.body))?;
+            Ok("OK".into())
+        }
+        "listDrafts" => {
+            conn.cmd("a2", "SELECT Drafts")?;
+            let reply = conn.cmd("a3", "SEARCH ALL")?;
+            Ok(reply)
+        }
+        "createDraft" | "updateDraft" => {
+            let literal = request.body.replace('\n', "\r\n");
+            conn.append("a2", "Drafts", &literal)?;
+            Ok("OK".into())
+        }
+        "deleteDraft" => {
+            conn.cmd("a2", "SELECT Drafts")?;
+            conn.cmd("a3", &format!("STORE {} +FLAGS (\\Deleted)", request.body))?;
+            conn.cmd("a4", "EXPUNGE")?;
+            Ok("OK".into())
+        }
+        "deleteMessage" => {
+            conn.cmd("a2", "SELECT INBOX")?;
+            conn.cmd("a3", &format!("STORE {} +FLAGS (\\Deleted)", request.body))?;
+            conn.cmd("a4", "EXPUNGE")?;
+            Ok("OK".into())
+        }
+        "send" => {
+            // Keep a copy in Sent. Use blasto:smtp to deliver the message.
+            let literal = request.body.replace('\n', "\r\n");
+            conn.append("a2", "Sent", &literal)?;
+            Ok("OK".into())
+        }
+        "sendDraft" => {
+            conn.cmd("a2", "SELECT Drafts")?;
+            let fetched = conn.cmd("a3", &format!("FETCH {} (RFC822)", request.body))?;
+            let literal = fetched.replace('\n', "\r\n");
+            conn.append("a4", "Sent", &literal)?;
+            conn.cmd("a5", &format!("STORE {} +FLAGS (\\Deleted)", request.body))?;
+            conn.cmd("a6", "EXPUNGE")?;
+            Ok("OK".into())
+        }
+        "getMessage" | "getAttachment" => {
+            conn.cmd("a2", "SELECT INBOX")?;
+            let id = request.body.split_whitespace().next().unwrap_or("1");
+            let reply = conn.cmd("a3", &format!("FETCH {id} (RFC822 FLAGS BODY[])"))?;
+            Ok(reply)
+        }
+        "markRead" => {
+            conn.cmd("a2", "SELECT INBOX")?;
+            conn.cmd("a3", &format!("STORE {} +FLAGS (\\Seen)", request.body))?;
+            Ok("OK".into())
+        }
+        "markUnread" => {
+            conn.cmd("a2", "SELECT INBOX")?;
+            conn.cmd("a3", &format!("STORE {} -FLAGS (\\Seen)", request.body))?;
+            Ok("OK".into())
+        }
+        "archive" | "addLabel" => {
+            conn.cmd("a2", "SELECT INBOX")?;
+            let mut parts = request.body.split_whitespace();
+            let id = parts.next().unwrap_or("1");
+            let folder = parts.next().unwrap_or("Archive");
+            conn.cmd("a3", &format!("COPY {id} {folder}"))?;
+            conn.cmd("a4", &format!("STORE {id} +FLAGS (\\Deleted)"))?;
+            conn.cmd("a5", "EXPUNGE")?;
+            Ok("OK".into())
+        }
+        "trash" | "removeLabel" => {
+            conn.cmd("a2", "SELECT INBOX")?;
+            let id = request.body.split_whitespace().next().unwrap_or("1");
+            conn.cmd("a3", &format!("COPY {id} Trash"))?;
+            conn.cmd("a4", &format!("STORE {id} +FLAGS (\\Deleted)"))?;
+            conn.cmd("a5", "EXPUNGE")?;
+            Ok("OK".into())
+        }
+        _ => {
+            conn.cmd("a2", "SELECT INBOX")?;
+            let search = if request.body.trim().is_empty() {
+                "ALL".into()
+            } else {
+                format!("TEXT \"{}\"", request.body.replace('"', ""))
+            };
+            let found = conn.cmd("a3", &format!("SEARCH {search}"))?;
+            Ok(found)
+        }
+    }
+}

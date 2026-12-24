@@ -1,0 +1,104 @@
+{
+  "functions": [
+    {
+      "description": "List events that match a search.",
+      "example": "listEvents(\"today\")",
+      "inputs": [
+        "query: string"
+      ],
+      "name": "listEvents",
+      "result": "string",
+      "signature": "listEvents(query: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read one event by ID.",
+      "example": "getEvent(\"event-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getEvent",
+      "result": "string",
+      "signature": "getEvent(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Create an event from JSON.",
+      "example": "createEvent(\"{\\\"title\\\":\\\"Tasting\\\"}\")",
+      "inputs": [
+        "json: string"
+      ],
+      "name": "createEvent",
+      "result": "string",
+      "signature": "createEvent(json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Update an event from JSON.",
+      "example": "updateEvent(\"event-1\", \"{\\\"title\\\":\\\"Tasting\\\"}\")",
+      "inputs": [
+        "id: string",
+        "json: string"
+      ],
+      "name": "updateEvent",
+      "result": "string",
+      "signature": "updateEvent(id: string, json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Delete an event.",
+      "example": "deleteEvent(\"event-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "deleteEvent",
+      "result": "string",
+      "signature": "deleteEvent(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/mscalendar.md",
+  "name": "blasto:mscalendar",
+  "options": [
+    {
+      "description": "The variable with the access token or password.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with the base address.",
+      "name": "urlEnv"
+    }
+  ],
+  "summary": "List Outlook calendar events and add a booking.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

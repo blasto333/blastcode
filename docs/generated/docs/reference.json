@@ -2994,6 +2994,3968 @@
     {
       "functions": [
         {
+          "description": "List messages that match a search.",
+          "example": "listMessages(\"tea\")",
+          "inputs": [
+            "query: string"
+          ],
+          "name": "listMessages",
+          "result": "string",
+          "signature": "listMessages(query: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "List threads that match a search.",
+          "example": "listThreads(\"tea\")",
+          "inputs": [
+            "query: string"
+          ],
+          "name": "listThreads",
+          "result": "string",
+          "signature": "listThreads(query: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read one message, including its text.",
+          "example": "getMessage(\"msg-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getMessage",
+          "result": "string",
+          "signature": "getMessage(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read one attachment as JSON with its bytes.",
+          "example": "getAttachment(\"msg-1\", \"att-1\")",
+          "inputs": [
+            "id: string",
+            "attachmentId: string"
+          ],
+          "name": "getAttachment",
+          "result": "string",
+          "signature": "getAttachment(id: string, attachmentId: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "List saved drafts.",
+          "example": "listDrafts()",
+          "inputs": [],
+          "name": "listDrafts",
+          "result": "string",
+          "signature": "listDrafts(): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Save a draft from JSON with to, subject and body.",
+          "example": "createDraft(\"{\\\"to\\\":\\\"a@b.c\\\",\\\"subject\\\":\\\"Hi\\\",\\\"body\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "createDraft",
+          "result": "string",
+          "signature": "createDraft(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Replace a saved draft.",
+          "example": "updateDraft(\"draft-1\", \"{\\\"to\\\":\\\"a@b.c\\\",\\\"subject\\\":\\\"Hi\\\",\\\"body\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "id: string",
+            "json: string"
+          ],
+          "name": "updateDraft",
+          "result": "string",
+          "signature": "updateDraft(id: string, json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Delete a saved draft.",
+          "example": "deleteDraft(\"draft-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "deleteDraft",
+          "result": "string",
+          "signature": "deleteDraft(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Send a message. JSON can include a reply, a forward or attachments.",
+          "example": "send(\"{\\\"to\\\":\\\"a@b.c\\\",\\\"subject\\\":\\\"Hi\\\",\\\"body\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "send",
+          "result": "string",
+          "signature": "send(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Send a saved draft.",
+          "example": "sendDraft(\"draft-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "sendDraft",
+          "result": "string",
+          "signature": "sendDraft(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "List labels or folders.",
+          "example": "listLabels()",
+          "inputs": [],
+          "name": "listLabels",
+          "result": "string",
+          "signature": "listLabels(): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Create a label or folder.",
+          "example": "createLabel(\"Orders\")",
+          "inputs": [
+            "name: string"
+          ],
+          "name": "createLabel",
+          "result": "string",
+          "signature": "createLabel(name: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Delete a label or folder.",
+          "example": "deleteLabel(\"label-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "deleteLabel",
+          "result": "string",
+          "signature": "deleteLabel(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Add a label or folder to a message.",
+          "example": "addLabel(\"msg-1\", \"label-1\")",
+          "inputs": [
+            "id: string",
+            "labelId: string"
+          ],
+          "name": "addLabel",
+          "result": "string",
+          "signature": "addLabel(id: string, labelId: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Remove a label or folder from a message.",
+          "example": "removeLabel(\"msg-1\", \"label-1\")",
+          "inputs": [
+            "id: string",
+            "labelId: string"
+          ],
+          "name": "removeLabel",
+          "result": "string",
+          "signature": "removeLabel(id: string, labelId: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Mark a message as read.",
+          "example": "markRead(\"msg-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "markRead",
+          "result": "string",
+          "signature": "markRead(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Mark a message as unread.",
+          "example": "markUnread(\"msg-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "markUnread",
+          "result": "string",
+          "signature": "markUnread(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Archive a message.",
+          "example": "archive(\"msg-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "archive",
+          "result": "string",
+          "signature": "archive(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Move a message to trash.",
+          "example": "trash(\"msg-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "trash",
+          "result": "string",
+          "signature": "trash(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Delete a message.",
+          "example": "deleteMessage(\"msg-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "deleteMessage",
+          "result": "string",
+          "signature": "deleteMessage(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/gmail.md",
+      "name": "blasto:gmail",
+      "options": [
+        {
+          "description": "The variable with the access token or password.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the base address.",
+          "name": "urlEnv"
+        }
+      ],
+      "summary": "Read the café inbox, save a draft and send a reply from Gmail.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read a document by ID.",
+          "example": "getDocument(\"doc-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getDocument",
+          "result": "string",
+          "signature": "getDocument(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Create a document from JSON.",
+          "example": "createDocument(\"{\\\"title\\\":\\\"Menu\\\"}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "createDocument",
+          "result": "string",
+          "signature": "createDocument(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Update a document from JSON.",
+          "example": "updateDocument(\"doc-1\", \"{\\\"title\\\":\\\"Menu\\\"}\")",
+          "inputs": [
+            "id: string",
+            "json: string"
+          ],
+          "name": "updateDocument",
+          "result": "string",
+          "signature": "updateDocument(id: string, json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/gdocs.md",
+      "name": "blasto:gdocs",
+      "options": [
+        {
+          "description": "The variable with the access token or password.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the base address.",
+          "name": "urlEnv"
+        }
+      ],
+      "summary": "Create a menu document and read its text back.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read a spreadsheet by ID.",
+          "example": "getSpreadsheet(\"sheet-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getSpreadsheet",
+          "result": "string",
+          "signature": "getSpreadsheet(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read cells from a named range.",
+          "example": "getValues(\"sheet-1\", \"A1:B2\")",
+          "inputs": [
+            "id: string",
+            "range: string"
+          ],
+          "name": "getValues",
+          "result": "string",
+          "signature": "getValues(id: string, range: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Write cells in a named range.",
+          "example": "updateValues(\"sheet-1\", \"A1:B2\", \"[[\\\"Tea\\\",\\\"3\\\"]]\")",
+          "inputs": [
+            "id: string",
+            "range: string",
+            "json: string"
+          ],
+          "name": "updateValues",
+          "result": "string",
+          "signature": "updateValues(id: string, range: string, json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Create a spreadsheet from JSON.",
+          "example": "createSpreadsheet(\"{\\\"title\\\":\\\"Prices\\\"}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "createSpreadsheet",
+          "result": "string",
+          "signature": "createSpreadsheet(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/gsheets.md",
+      "name": "blasto:gsheets",
+      "options": [
+        {
+          "description": "The variable with the access token or password.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the base address.",
+          "name": "urlEnv"
+        }
+      ],
+      "summary": "Read and write the prices on a café spreadsheet.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read a slide deck by ID.",
+          "example": "getPresentation(\"deck-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getPresentation",
+          "result": "string",
+          "signature": "getPresentation(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Create a slide deck from JSON.",
+          "example": "createPresentation(\"{\\\"title\\\":\\\"Specials\\\"}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "createPresentation",
+          "result": "string",
+          "signature": "createPresentation(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Update a slide deck from JSON.",
+          "example": "updatePresentation(\"deck-1\", \"{\\\"title\\\":\\\"Specials\\\"}\")",
+          "inputs": [
+            "id: string",
+            "json: string"
+          ],
+          "name": "updatePresentation",
+          "result": "string",
+          "signature": "updatePresentation(id: string, json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/gslides.md",
+      "name": "blasto:gslides",
+      "options": [
+        {
+          "description": "The variable with the access token or password.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the base address.",
+          "name": "urlEnv"
+        }
+      ],
+      "summary": "Create a short slide deck for the daily specials.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "List events that match a search.",
+          "example": "listEvents(\"today\")",
+          "inputs": [
+            "query: string"
+          ],
+          "name": "listEvents",
+          "result": "string",
+          "signature": "listEvents(query: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read one event by ID.",
+          "example": "getEvent(\"event-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getEvent",
+          "result": "string",
+          "signature": "getEvent(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Create an event from JSON.",
+          "example": "createEvent(\"{\\\"title\\\":\\\"Tasting\\\"}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "createEvent",
+          "result": "string",
+          "signature": "createEvent(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Update an event from JSON.",
+          "example": "updateEvent(\"event-1\", \"{\\\"title\\\":\\\"Tasting\\\"}\")",
+          "inputs": [
+            "id: string",
+            "json: string"
+          ],
+          "name": "updateEvent",
+          "result": "string",
+          "signature": "updateEvent(id: string, json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Delete an event.",
+          "example": "deleteEvent(\"event-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "deleteEvent",
+          "result": "string",
+          "signature": "deleteEvent(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/gcalendar.md",
+      "name": "blasto:gcalendar",
+      "options": [
+        {
+          "description": "The variable with the access token or password.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the base address.",
+          "name": "urlEnv"
+        }
+      ],
+      "summary": "List today's bookings and add a new one.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "List contacts that match a search.",
+          "example": "listContacts(\"Sam\")",
+          "inputs": [
+            "query: string"
+          ],
+          "name": "listContacts",
+          "result": "string",
+          "signature": "listContacts(query: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read one contact by ID.",
+          "example": "getContact(\"contact-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getContact",
+          "result": "string",
+          "signature": "getContact(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Create a contact from JSON.",
+          "example": "createContact(\"{\\\"name\\\":\\\"Sam\\\"}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "createContact",
+          "result": "string",
+          "signature": "createContact(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Update a contact from JSON.",
+          "example": "updateContact(\"contact-1\", \"{\\\"name\\\":\\\"Sam\\\"}\")",
+          "inputs": [
+            "id: string",
+            "json: string"
+          ],
+          "name": "updateContact",
+          "result": "string",
+          "signature": "updateContact(id: string, json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Delete a contact.",
+          "example": "deleteContact(\"contact-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "deleteContact",
+          "result": "string",
+          "signature": "deleteContact(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/gcontacts.md",
+      "name": "blasto:gcontacts",
+      "options": [
+        {
+          "description": "The variable with the access token or password.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the base address.",
+          "name": "urlEnv"
+        }
+      ],
+      "summary": "Find a customer and save a new contact.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "List messages that match a search.",
+          "example": "listMessages(\"tea\")",
+          "inputs": [
+            "query: string"
+          ],
+          "name": "listMessages",
+          "result": "string",
+          "signature": "listMessages(query: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "List threads that match a search.",
+          "example": "listThreads(\"tea\")",
+          "inputs": [
+            "query: string"
+          ],
+          "name": "listThreads",
+          "result": "string",
+          "signature": "listThreads(query: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read one message, including its text.",
+          "example": "getMessage(\"msg-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getMessage",
+          "result": "string",
+          "signature": "getMessage(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read one attachment as JSON with its bytes.",
+          "example": "getAttachment(\"msg-1\", \"att-1\")",
+          "inputs": [
+            "id: string",
+            "attachmentId: string"
+          ],
+          "name": "getAttachment",
+          "result": "string",
+          "signature": "getAttachment(id: string, attachmentId: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "List saved drafts.",
+          "example": "listDrafts()",
+          "inputs": [],
+          "name": "listDrafts",
+          "result": "string",
+          "signature": "listDrafts(): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Save a draft from JSON with to, subject and body.",
+          "example": "createDraft(\"{\\\"to\\\":\\\"a@b.c\\\",\\\"subject\\\":\\\"Hi\\\",\\\"body\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "createDraft",
+          "result": "string",
+          "signature": "createDraft(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Replace a saved draft.",
+          "example": "updateDraft(\"draft-1\", \"{\\\"to\\\":\\\"a@b.c\\\",\\\"subject\\\":\\\"Hi\\\",\\\"body\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "id: string",
+            "json: string"
+          ],
+          "name": "updateDraft",
+          "result": "string",
+          "signature": "updateDraft(id: string, json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Delete a saved draft.",
+          "example": "deleteDraft(\"draft-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "deleteDraft",
+          "result": "string",
+          "signature": "deleteDraft(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Send a message. JSON can include a reply, a forward or attachments.",
+          "example": "send(\"{\\\"to\\\":\\\"a@b.c\\\",\\\"subject\\\":\\\"Hi\\\",\\\"body\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "send",
+          "result": "string",
+          "signature": "send(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Send a saved draft.",
+          "example": "sendDraft(\"draft-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "sendDraft",
+          "result": "string",
+          "signature": "sendDraft(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "List labels or folders.",
+          "example": "listLabels()",
+          "inputs": [],
+          "name": "listLabels",
+          "result": "string",
+          "signature": "listLabels(): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Create a label or folder.",
+          "example": "createLabel(\"Orders\")",
+          "inputs": [
+            "name: string"
+          ],
+          "name": "createLabel",
+          "result": "string",
+          "signature": "createLabel(name: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Delete a label or folder.",
+          "example": "deleteLabel(\"label-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "deleteLabel",
+          "result": "string",
+          "signature": "deleteLabel(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Add a label or folder to a message.",
+          "example": "addLabel(\"msg-1\", \"label-1\")",
+          "inputs": [
+            "id: string",
+            "labelId: string"
+          ],
+          "name": "addLabel",
+          "result": "string",
+          "signature": "addLabel(id: string, labelId: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Remove a label or folder from a message.",
+          "example": "removeLabel(\"msg-1\", \"label-1\")",
+          "inputs": [
+            "id: string",
+            "labelId: string"
+          ],
+          "name": "removeLabel",
+          "result": "string",
+          "signature": "removeLabel(id: string, labelId: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Mark a message as read.",
+          "example": "markRead(\"msg-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "markRead",
+          "result": "string",
+          "signature": "markRead(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Mark a message as unread.",
+          "example": "markUnread(\"msg-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "markUnread",
+          "result": "string",
+          "signature": "markUnread(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Archive a message.",
+          "example": "archive(\"msg-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "archive",
+          "result": "string",
+          "signature": "archive(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Move a message to trash.",
+          "example": "trash(\"msg-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "trash",
+          "result": "string",
+          "signature": "trash(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Delete a message.",
+          "example": "deleteMessage(\"msg-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "deleteMessage",
+          "result": "string",
+          "signature": "deleteMessage(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/outlook.md",
+      "name": "blasto:outlook",
+      "options": [
+        {
+          "description": "The variable with the access token or password.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the base address.",
+          "name": "urlEnv"
+        }
+      ],
+      "summary": "Read the café inbox, save a draft and send a reply from Outlook.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "List files in a folder.",
+          "example": "listFiles(\"/\")",
+          "inputs": [
+            "query: string"
+          ],
+          "name": "listFiles",
+          "result": "string",
+          "signature": "listFiles(query: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read a file as text or JSON.",
+          "example": "download(\"menu.txt\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "download",
+          "result": "string",
+          "signature": "download(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Save a file. Replace an older file with the same name.",
+          "example": "upload(\"menu.txt\", \"Tea\")",
+          "inputs": [
+            "name: string",
+            "body: string"
+          ],
+          "name": "upload",
+          "result": "string",
+          "signature": "upload(name: string, body: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Delete a file.",
+          "example": "deleteFile(\"menu.txt\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "deleteFile",
+          "result": "string",
+          "signature": "deleteFile(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/onedrive.md",
+      "name": "blasto:onedrive",
+      "options": [
+        {
+          "description": "The variable with the access token or password.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the base address.",
+          "name": "urlEnv"
+        }
+      ],
+      "summary": "Save a menu file in OneDrive and read it back.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "List teams the account can see.",
+          "example": "listTeams()",
+          "inputs": [],
+          "name": "listTeams",
+          "result": "string",
+          "signature": "listTeams(): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "List channels in a team.",
+          "example": "listChannels(\"team-1\")",
+          "inputs": [
+            "teamId: string"
+          ],
+          "name": "listChannels",
+          "result": "string",
+          "signature": "listChannels(teamId: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "List messages in a channel.",
+          "example": "listMessages(\"team-1\", \"channel-1\")",
+          "inputs": [
+            "teamId: string",
+            "channelId: string"
+          ],
+          "name": "listMessages",
+          "result": "string",
+          "signature": "listMessages(teamId: string, channelId: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Send a message to a channel.",
+          "example": "sendMessage(\"team-1\", \"channel-1\", \"{\\\"text\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "teamId: string",
+            "channelId: string",
+            "json: string"
+          ],
+          "name": "sendMessage",
+          "result": "string",
+          "signature": "sendMessage(teamId: string, channelId: string, json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/teams.md",
+      "name": "blasto:teams",
+      "options": [
+        {
+          "description": "The variable with the access token or password.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the base address.",
+          "name": "urlEnv"
+        }
+      ],
+      "summary": "List teams and send a short message to a channel.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "List events that match a search.",
+          "example": "listEvents(\"today\")",
+          "inputs": [
+            "query: string"
+          ],
+          "name": "listEvents",
+          "result": "string",
+          "signature": "listEvents(query: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read one event by ID.",
+          "example": "getEvent(\"event-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getEvent",
+          "result": "string",
+          "signature": "getEvent(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Create an event from JSON.",
+          "example": "createEvent(\"{\\\"title\\\":\\\"Tasting\\\"}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "createEvent",
+          "result": "string",
+          "signature": "createEvent(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Update an event from JSON.",
+          "example": "updateEvent(\"event-1\", \"{\\\"title\\\":\\\"Tasting\\\"}\")",
+          "inputs": [
+            "id: string",
+            "json: string"
+          ],
+          "name": "updateEvent",
+          "result": "string",
+          "signature": "updateEvent(id: string, json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Delete an event.",
+          "example": "deleteEvent(\"event-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "deleteEvent",
+          "result": "string",
+          "signature": "deleteEvent(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/mscalendar.md",
+      "name": "blasto:mscalendar",
+      "options": [
+        {
+          "description": "The variable with the access token or password.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the base address.",
+          "name": "urlEnv"
+        }
+      ],
+      "summary": "List Outlook calendar events and add a booking.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "List messages that match a search.",
+          "example": "listMessages(\"tea\")",
+          "inputs": [
+            "query: string"
+          ],
+          "name": "listMessages",
+          "result": "string",
+          "signature": "listMessages(query: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "List threads that match a search.",
+          "example": "listThreads(\"tea\")",
+          "inputs": [
+            "query: string"
+          ],
+          "name": "listThreads",
+          "result": "string",
+          "signature": "listThreads(query: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Read one message, including its text.",
+          "example": "getMessage(\"msg-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getMessage",
+          "result": "string",
+          "signature": "getMessage(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Read one attachment as JSON with its bytes.",
+          "example": "getAttachment(\"msg-1\", \"att-1\")",
+          "inputs": [
+            "id: string",
+            "attachmentId: string"
+          ],
+          "name": "getAttachment",
+          "result": "string",
+          "signature": "getAttachment(id: string, attachmentId: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "List saved drafts.",
+          "example": "listDrafts()",
+          "inputs": [],
+          "name": "listDrafts",
+          "result": "string",
+          "signature": "listDrafts(): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Save a draft from JSON with to, subject and body.",
+          "example": "createDraft(\"{\\\"to\\\":\\\"a@b.c\\\",\\\"subject\\\":\\\"Hi\\\",\\\"body\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "createDraft",
+          "result": "string",
+          "signature": "createDraft(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Replace a saved draft.",
+          "example": "updateDraft(\"draft-1\", \"{\\\"to\\\":\\\"a@b.c\\\",\\\"subject\\\":\\\"Hi\\\",\\\"body\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "id: string",
+            "json: string"
+          ],
+          "name": "updateDraft",
+          "result": "string",
+          "signature": "updateDraft(id: string, json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Delete a saved draft.",
+          "example": "deleteDraft(\"draft-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "deleteDraft",
+          "result": "string",
+          "signature": "deleteDraft(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Send a message. JSON can include a reply, a forward or attachments.",
+          "example": "send(\"{\\\"to\\\":\\\"a@b.c\\\",\\\"subject\\\":\\\"Hi\\\",\\\"body\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "send",
+          "result": "string",
+          "signature": "send(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Send a saved draft.",
+          "example": "sendDraft(\"draft-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "sendDraft",
+          "result": "string",
+          "signature": "sendDraft(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "List labels or folders.",
+          "example": "listLabels()",
+          "inputs": [],
+          "name": "listLabels",
+          "result": "string",
+          "signature": "listLabels(): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Create a label or folder.",
+          "example": "createLabel(\"Orders\")",
+          "inputs": [
+            "name: string"
+          ],
+          "name": "createLabel",
+          "result": "string",
+          "signature": "createLabel(name: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Delete a label or folder.",
+          "example": "deleteLabel(\"label-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "deleteLabel",
+          "result": "string",
+          "signature": "deleteLabel(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Add a label or folder to a message.",
+          "example": "addLabel(\"msg-1\", \"label-1\")",
+          "inputs": [
+            "id: string",
+            "labelId: string"
+          ],
+          "name": "addLabel",
+          "result": "string",
+          "signature": "addLabel(id: string, labelId: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Remove a label or folder from a message.",
+          "example": "removeLabel(\"msg-1\", \"label-1\")",
+          "inputs": [
+            "id: string",
+            "labelId: string"
+          ],
+          "name": "removeLabel",
+          "result": "string",
+          "signature": "removeLabel(id: string, labelId: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Mark a message as read.",
+          "example": "markRead(\"msg-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "markRead",
+          "result": "string",
+          "signature": "markRead(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Mark a message as unread.",
+          "example": "markUnread(\"msg-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "markUnread",
+          "result": "string",
+          "signature": "markUnread(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Archive a message.",
+          "example": "archive(\"msg-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "archive",
+          "result": "string",
+          "signature": "archive(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Move a message to trash.",
+          "example": "trash(\"msg-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "trash",
+          "result": "string",
+          "signature": "trash(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Delete a message.",
+          "example": "deleteMessage(\"msg-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "deleteMessage",
+          "result": "string",
+          "signature": "deleteMessage(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        }
+      ],
+      "guide": "docs/language/imap.md",
+      "name": "blasto:imap",
+      "options": [
+        {
+          "description": "The variable with the access token or password.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the base address.",
+          "name": "urlEnv"
+        },
+        {
+          "description": "The variable with the mailbox user name.",
+          "name": "userEnv"
+        }
+      ],
+      "summary": "Read a mailbox on an IMAP server, save a draft and move messages.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Send a message. JSON needs to, subject and body.",
+          "example": "send(\"{\\\"to\\\":\\\"a@b.c\\\",\\\"subject\\\":\\\"Hi\\\",\\\"body\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "send",
+          "result": "string",
+          "signature": "send(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Send a reply. JSON also needs inReplyTo.",
+          "example": "reply(\"{\\\"to\\\":\\\"a@b.c\\\",\\\"subject\\\":\\\"Hi\\\",\\\"body\\\":\\\"Tea\\\",\\\"inReplyTo\\\":\\\"msg-1\\\"}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "reply",
+          "result": "string",
+          "signature": "reply(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        },
+        {
+          "description": "Forward a message. JSON needs to, subject and body.",
+          "example": "forward(\"{\\\"to\\\":\\\"a@b.c\\\",\\\"subject\\\":\\\"Hi\\\",\\\"body\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "forward",
+          "result": "string",
+          "signature": "forward(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": false
+          }
+        }
+      ],
+      "guide": "docs/language/smtp.md",
+      "name": "blasto:smtp",
+      "options": [
+        {
+          "description": "The variable with the access token or password.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the base address.",
+          "name": "urlEnv"
+        },
+        {
+          "description": "The variable with the mailbox user name.",
+          "name": "userEnv"
+        }
+      ],
+      "summary": "Send a message, a reply or a forward through an SMTP server.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "List messages that match a search.",
+          "example": "listMessages(\"tea\")",
+          "inputs": [
+            "query: string"
+          ],
+          "name": "listMessages",
+          "result": "string",
+          "signature": "listMessages(query: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "List threads that match a search.",
+          "example": "listThreads(\"tea\")",
+          "inputs": [
+            "query: string"
+          ],
+          "name": "listThreads",
+          "result": "string",
+          "signature": "listThreads(query: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read one message, including its text.",
+          "example": "getMessage(\"msg-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getMessage",
+          "result": "string",
+          "signature": "getMessage(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read one attachment as JSON with its bytes.",
+          "example": "getAttachment(\"msg-1\", \"att-1\")",
+          "inputs": [
+            "id: string",
+            "attachmentId: string"
+          ],
+          "name": "getAttachment",
+          "result": "string",
+          "signature": "getAttachment(id: string, attachmentId: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "List saved drafts.",
+          "example": "listDrafts()",
+          "inputs": [],
+          "name": "listDrafts",
+          "result": "string",
+          "signature": "listDrafts(): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Save a draft from JSON with to, subject and body.",
+          "example": "createDraft(\"{\\\"to\\\":\\\"a@b.c\\\",\\\"subject\\\":\\\"Hi\\\",\\\"body\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "createDraft",
+          "result": "string",
+          "signature": "createDraft(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Replace a saved draft.",
+          "example": "updateDraft(\"draft-1\", \"{\\\"to\\\":\\\"a@b.c\\\",\\\"subject\\\":\\\"Hi\\\",\\\"body\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "id: string",
+            "json: string"
+          ],
+          "name": "updateDraft",
+          "result": "string",
+          "signature": "updateDraft(id: string, json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Delete a saved draft.",
+          "example": "deleteDraft(\"draft-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "deleteDraft",
+          "result": "string",
+          "signature": "deleteDraft(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Send a message. JSON can include a reply, a forward or attachments.",
+          "example": "send(\"{\\\"to\\\":\\\"a@b.c\\\",\\\"subject\\\":\\\"Hi\\\",\\\"body\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "send",
+          "result": "string",
+          "signature": "send(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Send a saved draft.",
+          "example": "sendDraft(\"draft-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "sendDraft",
+          "result": "string",
+          "signature": "sendDraft(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "List labels or folders.",
+          "example": "listLabels()",
+          "inputs": [],
+          "name": "listLabels",
+          "result": "string",
+          "signature": "listLabels(): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Create a label or folder.",
+          "example": "createLabel(\"Orders\")",
+          "inputs": [
+            "name: string"
+          ],
+          "name": "createLabel",
+          "result": "string",
+          "signature": "createLabel(name: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Delete a label or folder.",
+          "example": "deleteLabel(\"label-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "deleteLabel",
+          "result": "string",
+          "signature": "deleteLabel(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Add a label or folder to a message.",
+          "example": "addLabel(\"msg-1\", \"label-1\")",
+          "inputs": [
+            "id: string",
+            "labelId: string"
+          ],
+          "name": "addLabel",
+          "result": "string",
+          "signature": "addLabel(id: string, labelId: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Remove a label or folder from a message.",
+          "example": "removeLabel(\"msg-1\", \"label-1\")",
+          "inputs": [
+            "id: string",
+            "labelId: string"
+          ],
+          "name": "removeLabel",
+          "result": "string",
+          "signature": "removeLabel(id: string, labelId: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Mark a message as read.",
+          "example": "markRead(\"msg-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "markRead",
+          "result": "string",
+          "signature": "markRead(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Mark a message as unread.",
+          "example": "markUnread(\"msg-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "markUnread",
+          "result": "string",
+          "signature": "markUnread(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Archive a message.",
+          "example": "archive(\"msg-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "archive",
+          "result": "string",
+          "signature": "archive(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Move a message to trash.",
+          "example": "trash(\"msg-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "trash",
+          "result": "string",
+          "signature": "trash(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Delete a message.",
+          "example": "deleteMessage(\"msg-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "deleteMessage",
+          "result": "string",
+          "signature": "deleteMessage(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/fastmail.md",
+      "name": "blasto:fastmail",
+      "options": [
+        {
+          "description": "The variable with the access token or password.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the base address.",
+          "name": "urlEnv"
+        }
+      ],
+      "summary": "Read the café inbox, save a draft and send a reply from Fastmail.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "List products that match a search.",
+          "example": "listProducts(\"tea\")",
+          "inputs": [
+            "query: string"
+          ],
+          "name": "listProducts",
+          "result": "string",
+          "signature": "listProducts(query: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read one product by ID.",
+          "example": "getProduct(\"prod-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getProduct",
+          "result": "string",
+          "signature": "getProduct(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Create a product from JSON.",
+          "example": "createProduct(\"{\\\"title\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "createProduct",
+          "result": "string",
+          "signature": "createProduct(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Update a product from JSON.",
+          "example": "updateProduct(\"prod-1\", \"{\\\"title\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "id: string",
+            "json: string"
+          ],
+          "name": "updateProduct",
+          "result": "string",
+          "signature": "updateProduct(id: string, json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Delete a product.",
+          "example": "deleteProduct(\"prod-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "deleteProduct",
+          "result": "string",
+          "signature": "deleteProduct(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "List orders that match a search.",
+          "example": "listOrders(\"open\")",
+          "inputs": [
+            "query: string"
+          ],
+          "name": "listOrders",
+          "result": "string",
+          "signature": "listOrders(query: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read one order by ID.",
+          "example": "getOrder(\"order-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getOrder",
+          "result": "string",
+          "signature": "getOrder(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/shopify.md",
+      "name": "blasto:shopify",
+      "options": [
+        {
+          "description": "The variable with the access token or password.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the base address.",
+          "name": "urlEnv"
+        }
+      ],
+      "summary": "List products and read an order from a Shopify shop.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "List products that match a search.",
+          "example": "listProducts(\"tea\")",
+          "inputs": [
+            "query: string"
+          ],
+          "name": "listProducts",
+          "result": "string",
+          "signature": "listProducts(query: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read one product by ID.",
+          "example": "getProduct(\"prod-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getProduct",
+          "result": "string",
+          "signature": "getProduct(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Create a product from JSON.",
+          "example": "createProduct(\"{\\\"title\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "createProduct",
+          "result": "string",
+          "signature": "createProduct(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Update a product from JSON.",
+          "example": "updateProduct(\"prod-1\", \"{\\\"title\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "id: string",
+            "json: string"
+          ],
+          "name": "updateProduct",
+          "result": "string",
+          "signature": "updateProduct(id: string, json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Delete a product.",
+          "example": "deleteProduct(\"prod-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "deleteProduct",
+          "result": "string",
+          "signature": "deleteProduct(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "List orders that match a search.",
+          "example": "listOrders(\"open\")",
+          "inputs": [
+            "query: string"
+          ],
+          "name": "listOrders",
+          "result": "string",
+          "signature": "listOrders(query: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read one order by ID.",
+          "example": "getOrder(\"order-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getOrder",
+          "result": "string",
+          "signature": "getOrder(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/woocommerce.md",
+      "name": "blasto:woocommerce",
+      "options": [
+        {
+          "description": "The variable with the access token or password.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the base address.",
+          "name": "urlEnv"
+        }
+      ],
+      "summary": "List products and read an order from a WooCommerce shop.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "List payments that match a search.",
+          "example": "listPayments(\"today\")",
+          "inputs": [
+            "query: string"
+          ],
+          "name": "listPayments",
+          "result": "string",
+          "signature": "listPayments(query: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read one payment by ID.",
+          "example": "getPayment(\"pay-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getPayment",
+          "result": "string",
+          "signature": "getPayment(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "List customers that match a search.",
+          "example": "listCustomers(\"Sam\")",
+          "inputs": [
+            "query: string"
+          ],
+          "name": "listCustomers",
+          "result": "string",
+          "signature": "listCustomers(query: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Create a customer from JSON.",
+          "example": "createCustomer(\"{\\\"name\\\":\\\"Sam\\\"}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "createCustomer",
+          "result": "string",
+          "signature": "createCustomer(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "List catalog items.",
+          "example": "listCatalog(\"\")",
+          "inputs": [
+            "query: string"
+          ],
+          "name": "listCatalog",
+          "result": "string",
+          "signature": "listCatalog(query: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/square.md",
+      "name": "blasto:square",
+      "options": [
+        {
+          "description": "The variable with the access token or password.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the base address.",
+          "name": "urlEnv"
+        }
+      ],
+      "summary": "List payments and save a customer in Square.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Create an order from JSON.",
+          "example": "createOrder(\"{\\\"amount\\\":\\\"3.00\\\"}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "createOrder",
+          "result": "string",
+          "signature": "createOrder(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read one order by ID.",
+          "example": "getOrder(\"order-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getOrder",
+          "result": "string",
+          "signature": "getOrder(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Capture payment for an order.",
+          "example": "captureOrder(\"order-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "captureOrder",
+          "result": "string",
+          "signature": "captureOrder(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "List orders that match a search.",
+          "example": "listOrders(\"open\")",
+          "inputs": [
+            "query: string"
+          ],
+          "name": "listOrders",
+          "result": "string",
+          "signature": "listOrders(query: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/paypal.md",
+      "name": "blasto:paypal",
+      "options": [
+        {
+          "description": "The variable with the access token or password.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the base address.",
+          "name": "urlEnv"
+        }
+      ],
+      "summary": "Create a PayPal order and capture the payment.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "List orders that match a search.",
+          "example": "listOrders(\"open\")",
+          "inputs": [
+            "query: string"
+          ],
+          "name": "listOrders",
+          "result": "string",
+          "signature": "listOrders(query: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read one order by ID.",
+          "example": "getOrder(\"order-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getOrder",
+          "result": "string",
+          "signature": "getOrder(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "List catalog items.",
+          "example": "listCatalog(\"\")",
+          "inputs": [
+            "query: string"
+          ],
+          "name": "listCatalog",
+          "result": "string",
+          "signature": "listCatalog(query: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read one catalog item by ID.",
+          "example": "getCatalogItem(\"item-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getCatalogItem",
+          "result": "string",
+          "signature": "getCatalogItem(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/amazon.md",
+      "name": "blasto:amazon",
+      "options": [
+        {
+          "description": "The variable with the access token or password.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the base address.",
+          "name": "urlEnv"
+        }
+      ],
+      "summary": "List Amazon orders and look up a catalog item.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Search posts.",
+          "example": "searchPosts(\"tea\")",
+          "inputs": [
+            "query: string"
+          ],
+          "name": "searchPosts",
+          "result": "string",
+          "signature": "searchPosts(query: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read one post by ID.",
+          "example": "getPost(\"post-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getPost",
+          "result": "string",
+          "signature": "getPost(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Publish a post from JSON.",
+          "example": "createPost(\"{\\\"text\\\":\\\"Tea today\\\"}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "createPost",
+          "result": "string",
+          "signature": "createPost(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Delete a post.",
+          "example": "deletePost(\"post-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "deletePost",
+          "result": "string",
+          "signature": "deletePost(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read the signed-in user or a named user.",
+          "example": "getUser(\"me\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getUser",
+          "result": "string",
+          "signature": "getUser(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/x.md",
+      "name": "blasto:x",
+      "options": [
+        {
+          "description": "The variable with the access token or password.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the base address.",
+          "name": "urlEnv"
+        }
+      ],
+      "summary": "Search posts and publish a short update on X.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "List posts on a page.",
+          "example": "listPosts(\"page-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "listPosts",
+          "result": "string",
+          "signature": "listPosts(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read one post by ID.",
+          "example": "getPost(\"post-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getPost",
+          "result": "string",
+          "signature": "getPost(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Publish a post from JSON.",
+          "example": "createPost(\"page-1\", \"{\\\"text\\\":\\\"Tea today\\\"}\")",
+          "inputs": [
+            "id: string",
+            "json: string"
+          ],
+          "name": "createPost",
+          "result": "string",
+          "signature": "createPost(id: string, json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Delete a post.",
+          "example": "deletePost(\"post-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "deletePost",
+          "result": "string",
+          "signature": "deletePost(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/meta.md",
+      "name": "blasto:meta",
+      "options": [
+        {
+          "description": "The variable with the access token or password.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the base address.",
+          "name": "urlEnv"
+        }
+      ],
+      "summary": "List posts and publish an update on a Meta page.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read the signed-in profile.",
+          "example": "getProfile()",
+          "inputs": [],
+          "name": "getProfile",
+          "result": "string",
+          "signature": "getProfile(): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Publish a post from JSON.",
+          "example": "createPost(\"{\\\"text\\\":\\\"Tea today\\\"}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "createPost",
+          "result": "string",
+          "signature": "createPost(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read one post by ID.",
+          "example": "getPost(\"post-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getPost",
+          "result": "string",
+          "signature": "getPost(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Delete a post.",
+          "example": "deletePost(\"post-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "deletePost",
+          "result": "string",
+          "signature": "deletePost(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/linkedin.md",
+      "name": "blasto:linkedin",
+      "options": [
+        {
+          "description": "The variable with the access token or password.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the base address.",
+          "name": "urlEnv"
+        }
+      ],
+      "summary": "Read a LinkedIn profile and publish a post.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Search videos.",
+          "example": "search(\"tea\")",
+          "inputs": [
+            "query: string"
+          ],
+          "name": "search",
+          "result": "string",
+          "signature": "search(query: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read one video by ID.",
+          "example": "getVideo(\"video-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getVideo",
+          "result": "string",
+          "signature": "getVideo(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "List playlists.",
+          "example": "listPlaylists(\"tea\")",
+          "inputs": [
+            "query: string"
+          ],
+          "name": "listPlaylists",
+          "result": "string",
+          "signature": "listPlaylists(query: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/youtube.md",
+      "name": "blasto:youtube",
+      "options": [
+        {
+          "description": "The variable with the access token or password.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the base address.",
+          "name": "urlEnv"
+        }
+      ],
+      "summary": "Search videos and list playlists on YouTube.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "List videos.",
+          "example": "listVideos(\"tea\")",
+          "inputs": [
+            "query: string"
+          ],
+          "name": "listVideos",
+          "result": "string",
+          "signature": "listVideos(query: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read one video by ID.",
+          "example": "getVideo(\"video-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getVideo",
+          "result": "string",
+          "signature": "getVideo(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/tiktok.md",
+      "name": "blasto:tiktok",
+      "options": [
+        {
+          "description": "The variable with the access token or password.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the base address.",
+          "name": "urlEnv"
+        }
+      ],
+      "summary": "List videos on a TikTok account.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "List posts that match a search.",
+          "example": "listPosts(\"tea\")",
+          "inputs": [
+            "query: string"
+          ],
+          "name": "listPosts",
+          "result": "string",
+          "signature": "listPosts(query: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read one post by ID.",
+          "example": "getPost(\"post-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getPost",
+          "result": "string",
+          "signature": "getPost(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Submit a post from JSON.",
+          "example": "submitPost(\"{\\\"title\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "submitPost",
+          "result": "string",
+          "signature": "submitPost(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Add a comment from JSON.",
+          "example": "comment(\"{\\\"text\\\":\\\"Thanks\\\"}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "comment",
+          "result": "string",
+          "signature": "comment(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/reddit.md",
+      "name": "blasto:reddit",
+      "options": [
+        {
+          "description": "The variable with the access token or password.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the base address.",
+          "name": "urlEnv"
+        }
+      ],
+      "summary": "List posts and submit a post on Reddit.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "List records in a table.",
+          "example": "listRecords(\"base-1\", \"Menu\")",
+          "inputs": [
+            "base: string",
+            "table: string"
+          ],
+          "name": "listRecords",
+          "result": "string",
+          "signature": "listRecords(base: string, table: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read one record by ID.",
+          "example": "getRecord(\"base-1\", \"Menu\", \"rec-1\")",
+          "inputs": [
+            "base: string",
+            "table: string",
+            "id: string"
+          ],
+          "name": "getRecord",
+          "result": "string",
+          "signature": "getRecord(base: string, table: string, id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Create a record from JSON.",
+          "example": "createRecord(\"base-1\", \"Menu\", \"{\\\"name\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "base: string",
+            "table: string",
+            "json: string"
+          ],
+          "name": "createRecord",
+          "result": "string",
+          "signature": "createRecord(base: string, table: string, json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Update a record from JSON.",
+          "example": "updateRecord(\"base-1\", \"Menu\", \"rec-1\", \"{\\\"name\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "base: string",
+            "table: string",
+            "id: string",
+            "json: string"
+          ],
+          "name": "updateRecord",
+          "result": "string",
+          "signature": "updateRecord(base: string, table: string, id: string, json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Delete a record.",
+          "example": "deleteRecord(\"base-1\", \"Menu\", \"rec-1\")",
+          "inputs": [
+            "base: string",
+            "table: string",
+            "id: string"
+          ],
+          "name": "deleteRecord",
+          "result": "string",
+          "signature": "deleteRecord(base: string, table: string, id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/airtable.md",
+      "name": "blasto:airtable",
+      "options": [
+        {
+          "description": "The variable with the access token or password.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the base address.",
+          "name": "urlEnv"
+        }
+      ],
+      "summary": "List and update rows in a café base.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "List tasks that match a search.",
+          "example": "listTasks(\"today\")",
+          "inputs": [
+            "query: string"
+          ],
+          "name": "listTasks",
+          "result": "string",
+          "signature": "listTasks(query: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read one task by ID.",
+          "example": "getTask(\"task-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getTask",
+          "result": "string",
+          "signature": "getTask(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Create a task from JSON.",
+          "example": "createTask(\"{\\\"name\\\":\\\"Order tea\\\"}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "createTask",
+          "result": "string",
+          "signature": "createTask(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Update a task from JSON.",
+          "example": "updateTask(\"task-1\", \"{\\\"name\\\":\\\"Order tea\\\"}\")",
+          "inputs": [
+            "id: string",
+            "json: string"
+          ],
+          "name": "updateTask",
+          "result": "string",
+          "signature": "updateTask(id: string, json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Delete a task.",
+          "example": "deleteTask(\"task-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "deleteTask",
+          "result": "string",
+          "signature": "deleteTask(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/asana.md",
+      "name": "blasto:asana",
+      "options": [
+        {
+          "description": "The variable with the access token or password.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the base address.",
+          "name": "urlEnv"
+        }
+      ],
+      "summary": "List and update tasks in an Asana project.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Search issues.",
+          "example": "searchIssues(\"tea\")",
+          "inputs": [
+            "query: string"
+          ],
+          "name": "searchIssues",
+          "result": "string",
+          "signature": "searchIssues(query: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read one issue by ID.",
+          "example": "getIssue(\"CAFE-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getIssue",
+          "result": "string",
+          "signature": "getIssue(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Create an issue from JSON.",
+          "example": "createIssue(\"{\\\"summary\\\":\\\"Order tea\\\"}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "createIssue",
+          "result": "string",
+          "signature": "createIssue(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Update an issue from JSON.",
+          "example": "updateIssue(\"CAFE-1\", \"{\\\"summary\\\":\\\"Order tea\\\"}\")",
+          "inputs": [
+            "id: string",
+            "json: string"
+          ],
+          "name": "updateIssue",
+          "result": "string",
+          "signature": "updateIssue(id: string, json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Add a comment to an issue.",
+          "example": "commentIssue(\"CAFE-1\", \"{\\\"body\\\":\\\"Done\\\"}\")",
+          "inputs": [
+            "id: string",
+            "json: string"
+          ],
+          "name": "commentIssue",
+          "result": "string",
+          "signature": "commentIssue(id: string, json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Delete an issue.",
+          "example": "deleteIssue(\"CAFE-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "deleteIssue",
+          "result": "string",
+          "signature": "deleteIssue(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/jira.md",
+      "name": "blasto:jira",
+      "options": [
+        {
+          "description": "The variable with the access token or password.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the base address.",
+          "name": "urlEnv"
+        }
+      ],
+      "summary": "Search and update issues in Jira.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "List tasks in a list.",
+          "example": "listTasks(\"list-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "listTasks",
+          "result": "string",
+          "signature": "listTasks(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read one task by ID.",
+          "example": "getTask(\"task-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getTask",
+          "result": "string",
+          "signature": "getTask(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Create a task from JSON.",
+          "example": "createTask(\"list-1\", \"{\\\"name\\\":\\\"Order tea\\\"}\")",
+          "inputs": [
+            "id: string",
+            "json: string"
+          ],
+          "name": "createTask",
+          "result": "string",
+          "signature": "createTask(id: string, json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Update a task from JSON.",
+          "example": "updateTask(\"task-1\", \"{\\\"name\\\":\\\"Order tea\\\"}\")",
+          "inputs": [
+            "id: string",
+            "json: string"
+          ],
+          "name": "updateTask",
+          "result": "string",
+          "signature": "updateTask(id: string, json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Delete a task.",
+          "example": "deleteTask(\"task-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "deleteTask",
+          "result": "string",
+          "signature": "deleteTask(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/clickup.md",
+      "name": "blasto:clickup",
+      "options": [
+        {
+          "description": "The variable with the access token or password.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the base address.",
+          "name": "urlEnv"
+        }
+      ],
+      "summary": "List and update tasks in ClickUp.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "List boards.",
+          "example": "listBoards()",
+          "inputs": [],
+          "name": "listBoards",
+          "result": "string",
+          "signature": "listBoards(): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "List cards on a board.",
+          "example": "listCards(\"board-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "listCards",
+          "result": "string",
+          "signature": "listCards(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read one card by ID.",
+          "example": "getCard(\"card-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getCard",
+          "result": "string",
+          "signature": "getCard(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Create a card from JSON.",
+          "example": "createCard(\"{\\\"name\\\":\\\"Order tea\\\"}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "createCard",
+          "result": "string",
+          "signature": "createCard(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Update a card from JSON.",
+          "example": "updateCard(\"card-1\", \"{\\\"name\\\":\\\"Order tea\\\"}\")",
+          "inputs": [
+            "id: string",
+            "json: string"
+          ],
+          "name": "updateCard",
+          "result": "string",
+          "signature": "updateCard(id: string, json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Delete a card.",
+          "example": "deleteCard(\"card-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "deleteCard",
+          "result": "string",
+          "signature": "deleteCard(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/trello.md",
+      "name": "blasto:trello",
+      "options": [
+        {
+          "description": "The variable with the access token or password.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the base address.",
+          "name": "urlEnv"
+        }
+      ],
+      "summary": "List boards and update cards in Trello.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "Read the signed-in user.",
+          "example": "getUser()",
+          "inputs": [],
+          "name": "getUser",
+          "result": "string",
+          "signature": "getUser(): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "List events that match a search.",
+          "example": "listEvents(\"today\")",
+          "inputs": [
+            "query: string"
+          ],
+          "name": "listEvents",
+          "result": "string",
+          "signature": "listEvents(query: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read one event by ID.",
+          "example": "getEvent(\"event-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getEvent",
+          "result": "string",
+          "signature": "getEvent(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "List invitees for an event.",
+          "example": "listInvitees(\"event-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "listInvitees",
+          "result": "string",
+          "signature": "listInvitees(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Cancel an event.",
+          "example": "cancelEvent(\"event-1\", \"{\\\"reason\\\":\\\"Closed\\\"}\")",
+          "inputs": [
+            "id: string",
+            "json: string"
+          ],
+          "name": "cancelEvent",
+          "result": "string",
+          "signature": "cancelEvent(id: string, json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/calendly.md",
+      "name": "blasto:calendly",
+      "options": [
+        {
+          "description": "The variable with the access token or password.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the base address.",
+          "name": "urlEnv"
+        }
+      ],
+      "summary": "List Calendly events and cancel a booking.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
+          "description": "List envelopes that match a search.",
+          "example": "listEnvelopes(\"sent\")",
+          "inputs": [
+            "query: string"
+          ],
+          "name": "listEnvelopes",
+          "result": "string",
+          "signature": "listEnvelopes(query: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Read one envelope by ID.",
+          "example": "getEnvelope(\"env-1\")",
+          "inputs": [
+            "id: string"
+          ],
+          "name": "getEnvelope",
+          "result": "string",
+          "signature": "getEnvelope(id: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Create an envelope from JSON.",
+          "example": "createEnvelope(\"{\\\"subject\\\":\\\"Menu\\\"}\")",
+          "inputs": [
+            "json: string"
+          ],
+          "name": "createEnvelope",
+          "result": "string",
+          "signature": "createEnvelope(json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Update an envelope from JSON.",
+          "example": "updateEnvelope(\"env-1\", \"{\\\"status\\\":\\\"sent\\\"}\")",
+          "inputs": [
+            "id: string",
+            "json: string"
+          ],
+          "name": "updateEnvelope",
+          "result": "string",
+          "signature": "updateEnvelope(id: string, json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        }
+      ],
+      "guide": "docs/language/docusign.md",
+      "name": "blasto:docusign",
+      "options": [
+        {
+          "description": "The variable with the access token or password.",
+          "name": "tokenEnv"
+        },
+        {
+          "description": "The variable with the base address.",
+          "name": "urlEnv"
+        }
+      ],
+      "summary": "List envelopes and send a document for signature.",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "functions": [
+        {
           "description": "Read rows from a table with a PostgREST query.",
           "example": "select(\"menu\", \"select=name\")",
           "inputs": [

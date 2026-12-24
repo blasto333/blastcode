@@ -1,0 +1,338 @@
+// Check every request here so native programs and Workers follow one set of
+// rules. Reasons are fixed text. They never repeat a token or a password.
+const BLASTO_FASTMAIL_LIMIT: usize = 1024 * 1024;
+const BLASTO_FASTMAIL_BASE: &str = "https://api.fastmail.com";
+const BLASTO_FASTMAIL_TOKEN: &str = "FASTMAIL_ACCESS_TOKEN";
+const BLASTO_FASTMAIL_URL: &str = "FASTMAIL_API_URL";
+const BLASTO_FASTMAIL_AUTH: &str = "bearer";
+const BLASTO_FASTMAIL_NAME: &str = "Fastmail";
+
+#[derive(Default)]
+struct BlastoFastmailOptions {
+    token_env: Option<&'static str>,
+    url_env: Option<&'static str>,
+}
+
+struct BlastoFastmailRequest {
+    action: &'static str,
+    method: &'static str,
+    path: String,
+    body: String,
+    token_env: Option<&'static str>,
+    url_env: Option<&'static str>,
+}
+
+fn blasto_fastmail_id(id: &str) -> Result<String, String> {
+    let allowed = |b: u8| {
+        b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.' | b'@' | b':' | b'+')
+    };
+    if id.is_empty() || id.len() > 256 || !id.bytes().all(allowed) {
+        return Err("use an ID from the service, not a path or a web address".into());
+    }
+    Ok(id.to_owned())
+}
+
+fn blasto_fastmail_query(query: &str) -> Result<(), String> {
+    if query.len() > 4096 || query.contains('\0') {
+        return Err("use a search of up to 4096 bytes".into());
+    }
+    Ok(())
+}
+
+fn blasto_fastmail_json(json: &str) -> Result<(), String> {
+    let trimmed = json.trim();
+    if trimmed.len() > BLASTO_FASTMAIL_LIMIT || !(trimmed.starts_with('{') || trimmed.starts_with('[')) {
+        return Err("write a JSON object or list of up to 1 MiB".into());
+    }
+    if json.contains('\0') {
+        return Err("write a JSON object or list of up to 1 MiB".into());
+    }
+    Ok(())
+}
+
+fn blasto_fastmail_text(text: &str) -> Result<(), String> {
+    if text.len() > BLASTO_FASTMAIL_LIMIT || text.contains('\0') {
+        return Err("use text of up to 1 MiB".into());
+    }
+    Ok(())
+}
+
+fn blasto_fastmail_encode(text: &str) -> String {
+    let mut encoded = String::new();
+    for byte in text.bytes() {
+        if byte.is_ascii_alphanumeric() || b"-_.~".contains(&byte) {
+            encoded.push(char::from(byte));
+        } else {
+            encoded.push_str(&format!("%{byte:02X}"));
+        }
+    }
+    encoded
+}
+
+fn blasto_fastmail_valid_token(token: &str) -> bool {
+    !token.is_empty() && token.bytes().all(|b| b.is_ascii_graphic())
+}
+
+fn blasto_fastmail_call(
+    action: &'static str,
+    method: &'static str,
+    path: String,
+    body: String,
+    options: BlastoFastmailOptions,
+) -> Result<String, String> {
+    blasto_fastmail_transport(BlastoFastmailRequest {
+        action,
+        method,
+        path,
+        body,
+        token_env: options.token_env,
+        url_env: options.url_env,
+    })
+}
+
+fn blasto_fastmail_rejected(status: u16) -> String {
+    match status {
+        401 => format!("{BLASTO_FASTMAIL_NAME} refused the token. It may have expired"),
+        403 => format!("this {BLASTO_FASTMAIL_NAME} account or token may not do that"),
+        404 => format!("{BLASTO_FASTMAIL_NAME} has nothing with this ID"),
+        429 => "too many requests. Try again later".into(),
+        _ => format!("{BLASTO_FASTMAIL_NAME} rejected the request with HTTP {status}"),
+    }
+}
+
+fn blasto_fastmail_mail(json: &str) -> Result<String, String> {
+    blasto_fastmail_json(json)?;
+    if !json.contains("\"to\"") || !json.contains("\"subject\"") || !json.contains("\"body\"") {
+        return Err("write JSON with to, subject and body".into());
+    }
+    Ok(json.to_owned())
+}
+
+fn blasto_fastmail_field(json: &str, name: &str) -> String {
+    let key = format!("\"{name}\"");
+    let Some(at) = json.find(&key) else { return String::new() };
+    let rest = json[at + key.len()..].trim_start_matches([':', ' ', '\n', '\r']);
+    if let Some(text) = rest.strip_prefix('"') {
+        let mut out = String::new();
+        let mut chars = text.chars();
+        while let Some(ch) = chars.next() {
+            if ch == '\\' {
+                if let Some(next) = chars.next() {
+                    out.push(next);
+                }
+            } else if ch == '"' {
+                break;
+            } else {
+                out.push(ch);
+            }
+        }
+        out
+    } else {
+        String::new()
+    }
+}
+
+fn blasto_fastmail_escape(text: &str) -> String {
+    text.replace('\\', "\\\\").replace('"', "\\\"").replace('\n', "\\n").replace('\r', "")
+}
+
+fn blasto_fastmail_b64url(bytes: &[u8]) -> String {
+    const TABLE: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+    let mut out = String::new();
+    for chunk in bytes.chunks(3) {
+        let n = (u32::from(chunk[0]) << 16)
+            | (u32::from(*chunk.get(1).unwrap_or(&0)) << 8)
+            | u32::from(*chunk.get(2).unwrap_or(&0));
+        out.push(char::from(TABLE[((n >> 18) & 63) as usize]));
+        out.push(char::from(TABLE[((n >> 12) & 63) as usize]));
+        if chunk.len() > 1 {
+            out.push(char::from(TABLE[((n >> 6) & 63) as usize]));
+        }
+        if chunk.len() > 2 {
+            out.push(char::from(TABLE[(n & 63) as usize]));
+        }
+    }
+    out
+}
+
+fn blasto_fastmail_mime(json: &str) -> Result<String, String> {
+    let to = blasto_fastmail_field(json, "to");
+    let subject = blasto_fastmail_field(json, "subject");
+    let body = blasto_fastmail_field(json, "body");
+    let reply = blasto_fastmail_field(json, "inReplyTo");
+    if to.is_empty() || subject.is_empty() {
+        return Err("write JSON with to, subject and body".into());
+    }
+    let mut mime = format!("To: {to}\r\nSubject: {subject}\r\nMIME-Version: 1.0\r\n");
+    if !reply.is_empty() {
+        mime.push_str(&format!("In-Reply-To: {reply}\r\nReferences: {reply}\r\n"));
+    }
+    if json.contains("\"attachments\"") {
+        mime.push_str("Content-Type: multipart/mixed; boundary=blasto\r\n\r\n");
+        mime.push_str("--blasto\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n");
+        mime.push_str(&body);
+        mime.push_str("\r\n");
+        let filename = blasto_fastmail_field(json, "filename");
+        let mime_type = blasto_fastmail_field(json, "mimeType");
+        let content = blasto_fastmail_field(json, "contentBase64");
+        if !filename.is_empty() && !content.is_empty() {
+            let kind = if mime_type.is_empty() { "application/octet-stream".into() } else { mime_type };
+            mime.push_str(&format!(
+                "--blasto\r\nContent-Type: {kind}; name=\"{filename}\"\r\nContent-Disposition: attachment; filename=\"{filename}\"\r\nContent-Transfer-Encoding: base64\r\n\r\n{content}\r\n"
+            ));
+        }
+        mime.push_str("--blasto--\r\n");
+    } else {
+        mime.push_str("Content-Type: text/plain; charset=utf-8\r\n\r\n");
+        mime.push_str(&body);
+    }
+    Ok(mime)
+}
+
+fn blasto_fastmail_gmail_raw(json: &str) -> Result<String, String> {
+    Ok(blasto_fastmail_b64url(blasto_fastmail_mime(json)?.as_bytes()))
+}
+
+fn blasto_fastmail_gmail_send_body(json: &str) -> Result<String, String> {
+    Ok(format!("{{\"raw\":\"{}\"}}", blasto_fastmail_gmail_raw(json)?))
+}
+
+fn blasto_fastmail_gmail_draft_body(json: &str) -> Result<String, String> {
+    Ok(format!("{{\"message\":{{\"raw\":\"{}\"}}}}", blasto_fastmail_gmail_raw(json)?))
+}
+
+fn blasto_fastmail_outlook_message(json: &str) -> Result<String, String> {
+    let to = blasto_fastmail_escape(&blasto_fastmail_field(json, "to"));
+    let subject = blasto_fastmail_escape(&blasto_fastmail_field(json, "subject"));
+    let body = blasto_fastmail_escape(&blasto_fastmail_field(json, "body"));
+    let reply = blasto_fastmail_escape(&blasto_fastmail_field(json, "inReplyTo"));
+    let mut message = format!(
+        "{{\"subject\":\"{subject}\",\"body\":{{\"contentType\":\"Text\",\"content\":\"{body}\"}},\"toRecipients\":[{{\"emailAddress\":{{\"address\":\"{to}\"}}}}]"
+    );
+    if !reply.is_empty() {
+        message.push_str(&format!(",\"internetMessageHeaders\":[{{\"name\":\"In-Reply-To\",\"value\":\"{reply}\"}}]"));
+    }
+    let filename = blasto_fastmail_escape(&blasto_fastmail_field(json, "filename"));
+    let mime_type = blasto_fastmail_escape(&blasto_fastmail_field(json, "mimeType"));
+    let content = blasto_fastmail_field(json, "contentBase64");
+    if !filename.is_empty() && !content.is_empty() {
+        let kind = if mime_type.is_empty() { "application/octet-stream".into() } else { mime_type };
+        message.push_str(&format!(
+            ",\"attachments\":[{{\"@odata.type\":\"#microsoft.graph.fileAttachment\",\"name\":\"{filename}\",\"contentType\":\"{kind}\",\"contentBytes\":\"{content}\"}}]"
+        ));
+    }
+    message.push('}');
+    Ok(message)
+}
+
+fn blasto_fastmail_outlook_send_body(json: &str) -> Result<String, String> {
+    Ok(format!("{{\"message\":{},\"saveToSentItems\":true}}", blasto_fastmail_outlook_message(json)?))
+}
+
+fn blasto_fastmail_jmap(method: &str, args: String) -> String {
+    format!(
+        "{{\"using\":[\"urn:ietf:params:jmap:core\",\"urn:ietf:params:jmap:mail\",\"urn:ietf:params:jmap:submission\"],\"methodCalls\":[[\"{method}\",{args},\"c1\"]]}}"
+    )
+}
+
+fn blasto_fastmail_list_messages(query: String, options: BlastoFastmailOptions) -> Result<String, String> {
+    blasto_fastmail_query(&query)?;
+    blasto_fastmail_call("listMessages", "POST", "/jmap/".into(), blasto_fastmail_jmap("Email/query", format!("{{\"accountId\":\"BLASTO_ACCOUNT\",\"filter\":{{\"text\":\"{}\"}}}}", blasto_fastmail_escape(&query))), options)
+}
+
+fn blasto_fastmail_list_threads(query: String, options: BlastoFastmailOptions) -> Result<String, String> {
+    blasto_fastmail_query(&query)?;
+    blasto_fastmail_call("listThreads", "POST", "/jmap/".into(), blasto_fastmail_jmap("Thread/query", format!("{{\"accountId\":\"BLASTO_ACCOUNT\",\"filter\":{{\"text\":\"{}\"}}}}", blasto_fastmail_escape(&query))), options)
+}
+
+fn blasto_fastmail_get_message(id: String, options: BlastoFastmailOptions) -> Result<String, String> {
+    blasto_fastmail_id(&id)?;
+    blasto_fastmail_call("getMessage", "POST", "/jmap/".into(), blasto_fastmail_jmap("Email/get", format!("{{\"accountId\":\"BLASTO_ACCOUNT\",\"ids\":[\"{}\"],\"fetchAllBodyValues\":true,\"properties\":[\"id\",\"threadId\",\"mailboxIds\",\"from\",\"to\",\"subject\",\"bodyValues\",\"attachments\"]}}", blasto_fastmail_id(&id)?)), options)
+}
+
+fn blasto_fastmail_get_attachment(id: String, attachmentId: String, options: BlastoFastmailOptions) -> Result<String, String> {
+    blasto_fastmail_id(&id)?;
+    blasto_fastmail_id(&attachmentId)?;
+    blasto_fastmail_call("getAttachment", "POST", "/jmap/".into(), blasto_fastmail_jmap("Email/get", format!("{{\"accountId\":\"BLASTO_ACCOUNT\",\"ids\":[\"{}\"],\"properties\":[\"attachments\"]}}", blasto_fastmail_id(&id)?)), options)
+}
+
+fn blasto_fastmail_list_drafts(options: BlastoFastmailOptions) -> Result<String, String> {
+    blasto_fastmail_call("listDrafts", "POST", "/jmap/".into(), blasto_fastmail_jmap("Email/query", "{\"accountId\":\"BLASTO_ACCOUNT\",\"filter\":{\"inMailboxOtherThan\":[],\"hasKeyword\":\"$draft\"}}".into()), options)
+}
+
+fn blasto_fastmail_create_draft(json: String, options: BlastoFastmailOptions) -> Result<String, String> {
+    blasto_fastmail_mail(&json)?;
+    blasto_fastmail_call("createDraft", "POST", "/jmap/".into(), blasto_fastmail_jmap("Email/set", format!("{{\"accountId\":\"BLASTO_ACCOUNT\",\"create\":{{\"draft\":{{\"mailboxIds\":{{\"BLASTO_DRAFTS\":true}},\"keywords\":{{\"$draft\":true}},\"from\":[],\"to\":[{{\"email\":\"{}\"}}],\"subject\":\"{}\",\"bodyValues\":{{\"body\":{{\"value\":\"{}\"}}}},\"textBody\":[{{\"partId\":\"body\",\"type\":\"text/plain\"}}]}}}}}}", blasto_fastmail_escape(&blasto_fastmail_field(&json, "to")), blasto_fastmail_escape(&blasto_fastmail_field(&json, "subject")), blasto_fastmail_escape(&blasto_fastmail_field(&json, "body")))), options)
+}
+
+fn blasto_fastmail_update_draft(id: String, json: String, options: BlastoFastmailOptions) -> Result<String, String> {
+    blasto_fastmail_id(&id)?;
+    blasto_fastmail_mail(&json)?;
+    blasto_fastmail_call("updateDraft", "POST", "/jmap/".into(), blasto_fastmail_jmap("Email/set", format!("{{\"accountId\":\"BLASTO_ACCOUNT\",\"update\":{{\"{}\":{{\"subject\":\"{}\",\"bodyValues\":{{\"body\":{{\"value\":\"{}\"}}}}}}}}}}}}", blasto_fastmail_id(&id)?, blasto_fastmail_escape(&blasto_fastmail_field(&json, "subject")), blasto_fastmail_escape(&blasto_fastmail_field(&json, "body")))), options)
+}
+
+fn blasto_fastmail_delete_draft(id: String, options: BlastoFastmailOptions) -> Result<String, String> {
+    blasto_fastmail_id(&id)?;
+    blasto_fastmail_call("deleteDraft", "POST", "/jmap/".into(), blasto_fastmail_jmap("Email/set", format!("{{\"accountId\":\"BLASTO_ACCOUNT\",\"destroy\":[\"{}\"]}}", blasto_fastmail_id(&id)?)), options)
+}
+
+fn blasto_fastmail_send(json: String, options: BlastoFastmailOptions) -> Result<String, String> {
+    blasto_fastmail_mail(&json)?;
+    blasto_fastmail_call("send", "POST", "/jmap/".into(), format!("{{\"using\":[\"urn:ietf:params:jmap:core\",\"urn:ietf:params:jmap:mail\",\"urn:ietf:params:jmap:submission\"],\"methodCalls\":[[\"Email/set\",{{\"accountId\":\"BLASTO_ACCOUNT\",\"create\":{{\"draft\":{{\"mailboxIds\":{{\"BLASTO_DRAFTS\":true}},\"keywords\":{{\"$draft\":true,\"$seen\":true}},\"to\":[{{\"email\":\"{}\"}}],\"subject\":\"{}\",\"bodyValues\":{{\"body\":{{\"value\":\"{}\"}}}},\"textBody\":[{{\"partId\":\"body\",\"type\":\"text/plain\"}}]}}}},\"c1\"],[\"EmailSubmission/set\",{{\"accountId\":\"BLASTO_ACCOUNT\",\"create\":{{\"send\":{{\"emailId\":\"#draft\"}}}}}},\"c2\"]]}}", blasto_fastmail_escape(&blasto_fastmail_field(&json, "to")), blasto_fastmail_escape(&blasto_fastmail_field(&json, "subject")), blasto_fastmail_escape(&blasto_fastmail_field(&json, "body"))), options)
+}
+
+fn blasto_fastmail_send_draft(id: String, options: BlastoFastmailOptions) -> Result<String, String> {
+    blasto_fastmail_id(&id)?;
+    blasto_fastmail_call("sendDraft", "POST", "/jmap/".into(), blasto_fastmail_jmap("EmailSubmission/set", format!("{{\"accountId\":\"BLASTO_ACCOUNT\",\"create\":{{\"send\":{{\"emailId\":\"{}\"}}}}}}", blasto_fastmail_id(&id)?)), options)
+}
+
+fn blasto_fastmail_list_labels(options: BlastoFastmailOptions) -> Result<String, String> {
+    blasto_fastmail_call("listLabels", "POST", "/jmap/".into(), blasto_fastmail_jmap("Mailbox/get", "{\"accountId\":\"BLASTO_ACCOUNT\"}".into()), options)
+}
+
+fn blasto_fastmail_create_label(name: String, options: BlastoFastmailOptions) -> Result<String, String> {
+    blasto_fastmail_text(&name)?;
+    blasto_fastmail_call("createLabel", "POST", "/jmap/".into(), blasto_fastmail_jmap("Mailbox/set", format!("{{\"accountId\":\"BLASTO_ACCOUNT\",\"create\":{{\"box\":{{\"name\":\"{}\"}}}}}}", blasto_fastmail_escape(&name))), options)
+}
+
+fn blasto_fastmail_delete_label(id: String, options: BlastoFastmailOptions) -> Result<String, String> {
+    blasto_fastmail_id(&id)?;
+    blasto_fastmail_call("deleteLabel", "POST", "/jmap/".into(), blasto_fastmail_jmap("Mailbox/set", format!("{{\"accountId\":\"BLASTO_ACCOUNT\",\"destroy\":[\"{}\"]}}", blasto_fastmail_id(&id)?)), options)
+}
+
+fn blasto_fastmail_add_label(id: String, labelId: String, options: BlastoFastmailOptions) -> Result<String, String> {
+    blasto_fastmail_id(&id)?;
+    blasto_fastmail_id(&labelId)?;
+    blasto_fastmail_call("addLabel", "POST", "/jmap/".into(), blasto_fastmail_jmap("Email/set", format!("{{\"accountId\":\"BLASTO_ACCOUNT\",\"update\":{{\"{}\":{{\"mailboxIds/{}\":true}}}}}}", blasto_fastmail_id(&id)?, blasto_fastmail_id(&labelId)?)), options)
+}
+
+fn blasto_fastmail_remove_label(id: String, labelId: String, options: BlastoFastmailOptions) -> Result<String, String> {
+    blasto_fastmail_id(&id)?;
+    blasto_fastmail_id(&labelId)?;
+    blasto_fastmail_call("removeLabel", "POST", "/jmap/".into(), blasto_fastmail_jmap("Email/set", format!("{{\"accountId\":\"BLASTO_ACCOUNT\",\"update\":{{\"{}\":{{\"mailboxIds/{}\":null}}}}}}", blasto_fastmail_id(&id)?, blasto_fastmail_id(&labelId)?)), options)
+}
+
+fn blasto_fastmail_mark_read(id: String, options: BlastoFastmailOptions) -> Result<String, String> {
+    blasto_fastmail_id(&id)?;
+    blasto_fastmail_call("markRead", "POST", "/jmap/".into(), blasto_fastmail_jmap("Email/set", format!("{{\"accountId\":\"BLASTO_ACCOUNT\",\"update\":{{\"{}\":{{\"keywords/$seen\":true}}}}}}", blasto_fastmail_id(&id)?)), options)
+}
+
+fn blasto_fastmail_mark_unread(id: String, options: BlastoFastmailOptions) -> Result<String, String> {
+    blasto_fastmail_id(&id)?;
+    blasto_fastmail_call("markUnread", "POST", "/jmap/".into(), blasto_fastmail_jmap("Email/set", format!("{{\"accountId\":\"BLASTO_ACCOUNT\",\"update\":{{\"{}\":{{\"keywords/$seen\":null}}}}}}", blasto_fastmail_id(&id)?)), options)
+}
+
+fn blasto_fastmail_archive(id: String, options: BlastoFastmailOptions) -> Result<String, String> {
+    blasto_fastmail_id(&id)?;
+    blasto_fastmail_call("archive", "POST", "/jmap/".into(), blasto_fastmail_jmap("Email/set", format!("{{\"accountId\":\"BLASTO_ACCOUNT\",\"update\":{{\"{}\":{{\"mailboxIds/BLASTO_ARCHIVE\":true,\"mailboxIds/BLASTO_INBOX\":null}}}}}}", blasto_fastmail_id(&id)?)), options)
+}
+
+fn blasto_fastmail_trash(id: String, options: BlastoFastmailOptions) -> Result<String, String> {
+    blasto_fastmail_id(&id)?;
+    blasto_fastmail_call("trash", "POST", "/jmap/".into(), blasto_fastmail_jmap("Email/set", format!("{{\"accountId\":\"BLASTO_ACCOUNT\",\"update\":{{\"{}\":{{\"mailboxIds/BLASTO_TRASH\":true,\"mailboxIds/BLASTO_INBOX\":null}}}}}}", blasto_fastmail_id(&id)?)), options)
+}
+
+fn blasto_fastmail_delete_message(id: String, options: BlastoFastmailOptions) -> Result<String, String> {
+    blasto_fastmail_id(&id)?;
+    blasto_fastmail_call("deleteMessage", "POST", "/jmap/".into(), blasto_fastmail_jmap("Email/set", format!("{{\"accountId\":\"BLASTO_ACCOUNT\",\"destroy\":[\"{}\"]}}", blasto_fastmail_id(&id)?)), options)
+}

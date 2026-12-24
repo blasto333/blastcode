@@ -1,0 +1,25 @@
+fn blasto_x_transport(request: BlastoXRequest) -> Result<String, String> {
+    blasto_std_host(&blasto_x_message(&request)).map_err(blasto_x_reply)
+}
+
+fn blasto_x_reply(reason: String) -> String {
+    let parts = reason.strip_prefix("HTTP ").and_then(|rest| rest.split_once(' '));
+    match parts.map(|(status, _)| status.parse::<u16>()) {
+        Some(Ok(status)) => blasto_x_rejected(status),
+        _ => reason,
+    }
+}
+
+fn blasto_x_message(request: &BlastoXRequest) -> String {
+    format!(
+        r#"{{"module":"x","action":{},"method":{},"path":{},"body":{},"token":{},"urlEnv":{},"base":{},"auth":{}}}"#,
+        quoted(request.action),
+        quoted(request.method),
+        quoted(&request.path),
+        quoted(&request.body),
+        quoted(request.token_env.unwrap_or(BLASTO_X_TOKEN)),
+        quoted(request.url_env.unwrap_or(BLASTO_X_URL)),
+        quoted(BLASTO_X_BASE),
+        quoted(BLASTO_X_AUTH)
+    )
+}

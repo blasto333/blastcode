@@ -1,0 +1,90 @@
+{
+  "functions": [
+    {
+      "description": "Read a spreadsheet by ID.",
+      "example": "getSpreadsheet(\"sheet-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getSpreadsheet",
+      "result": "string",
+      "signature": "getSpreadsheet(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read cells from a named range.",
+      "example": "getValues(\"sheet-1\", \"A1:B2\")",
+      "inputs": [
+        "id: string",
+        "range: string"
+      ],
+      "name": "getValues",
+      "result": "string",
+      "signature": "getValues(id: string, range: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Write cells in a named range.",
+      "example": "updateValues(\"sheet-1\", \"A1:B2\", \"[[\\\"Tea\\\",\\\"3\\\"]]\")",
+      "inputs": [
+        "id: string",
+        "range: string",
+        "json: string"
+      ],
+      "name": "updateValues",
+      "result": "string",
+      "signature": "updateValues(id: string, range: string, json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Create a spreadsheet from JSON.",
+      "example": "createSpreadsheet(\"{\\\"title\\\":\\\"Prices\\\"}\")",
+      "inputs": [
+        "json: string"
+      ],
+      "name": "createSpreadsheet",
+      "result": "string",
+      "signature": "createSpreadsheet(json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/gsheets.md",
+  "name": "blasto:gsheets",
+  "options": [
+    {
+      "description": "The variable with the access token or password.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with the base address.",
+      "name": "urlEnv"
+    }
+  ],
+  "summary": "Read and write the prices on a café spreadsheet.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

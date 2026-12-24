@@ -1,0 +1,88 @@
+{
+  "functions": [
+    {
+      "description": "List posts on a page.",
+      "example": "listPosts(\"page-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "listPosts",
+      "result": "string",
+      "signature": "listPosts(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read one post by ID.",
+      "example": "getPost(\"post-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getPost",
+      "result": "string",
+      "signature": "getPost(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Publish a post from JSON.",
+      "example": "createPost(\"page-1\", \"{\\\"text\\\":\\\"Tea today\\\"}\")",
+      "inputs": [
+        "id: string",
+        "json: string"
+      ],
+      "name": "createPost",
+      "result": "string",
+      "signature": "createPost(id: string, json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Delete a post.",
+      "example": "deletePost(\"post-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "deletePost",
+      "result": "string",
+      "signature": "deletePost(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/meta.md",
+  "name": "blasto:meta",
+  "options": [
+    {
+      "description": "The variable with the access token or password.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with the base address.",
+      "name": "urlEnv"
+    }
+  ],
+  "summary": "List posts and publish an update on a Meta page.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

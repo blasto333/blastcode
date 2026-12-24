@@ -1,0 +1,88 @@
+{
+  "functions": [
+    {
+      "description": "List envelopes that match a search.",
+      "example": "listEnvelopes(\"sent\")",
+      "inputs": [
+        "query: string"
+      ],
+      "name": "listEnvelopes",
+      "result": "string",
+      "signature": "listEnvelopes(query: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read one envelope by ID.",
+      "example": "getEnvelope(\"env-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getEnvelope",
+      "result": "string",
+      "signature": "getEnvelope(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Create an envelope from JSON.",
+      "example": "createEnvelope(\"{\\\"subject\\\":\\\"Menu\\\"}\")",
+      "inputs": [
+        "json: string"
+      ],
+      "name": "createEnvelope",
+      "result": "string",
+      "signature": "createEnvelope(json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Update an envelope from JSON.",
+      "example": "updateEnvelope(\"env-1\", \"{\\\"status\\\":\\\"sent\\\"}\")",
+      "inputs": [
+        "id: string",
+        "json: string"
+      ],
+      "name": "updateEnvelope",
+      "result": "string",
+      "signature": "updateEnvelope(id: string, json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/docusign.md",
+  "name": "blasto:docusign",
+  "options": [
+    {
+      "description": "The variable with the access token or password.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with the base address.",
+      "name": "urlEnv"
+    }
+  ],
+  "summary": "List envelopes and send a document for signature.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

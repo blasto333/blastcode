@@ -1,0 +1,34 @@
+async function host_mscalendar(request, env) {
+  const maxBytes = 1024 * 1024
+  const { action, method, path, body, token, urlEnv, base, auth } = request
+  const secret = env?.[token]
+  if (typeof secret !== 'string' || !secret) return `!missing environment variable ${token}`
+  if (!/^[!-~]+$/.test(secret)) return `!environment variable ${token} is not a valid token`
+  const named = env?.[urlEnv]
+  let root = (typeof named === 'string' && named) ? named : base
+  if (!root) return `!missing environment variable ${urlEnv}`
+  root = String(root).replace(/\/$/, '')
+  const local = root.startsWith('http://127.0.0.1') || root.startsWith('http://localhost')
+  if (!root.startsWith('https://') && !local) return `!environment variable ${urlEnv} is not an https address`
+  const headers = { 'User-Agent': 'blasto' }
+  if (auth === 'basic') headers.Authorization = 'Basic ' + btoa(secret)
+  else headers.Authorization = 'Bearer ' + secret
+  if (body) headers['Content-Type'] = 'application/json'
+  try {
+    const response = await fetch(root + path, {
+      method,
+      headers,
+      body: body || undefined,
+      redirect: 'manual',
+      signal: AbortSignal.timeout(30000),
+    })
+    if (!response.ok) return `!HTTP ${response.status} `
+    const text = await response.text()
+    if (text.length > maxBytes) return '!the reply exceeds 1 MiB'
+    return '=' + (text || 'OK')
+  } catch (error) {
+    return error?.name === 'TimeoutError'
+      ? '!Microsoft Calendar took too long to answer'
+      : '!the Microsoft Calendar call failed'
+  }
+}

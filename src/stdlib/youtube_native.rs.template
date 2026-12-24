@@ -1,0 +1,133 @@
+const BLASTO_YOUTUBE_WAIT: std::time::Duration = std::time::Duration::from_secs(__BLASTO_SECONDS__);
+
+fn blasto_youtube_transport(request: BlastoYoutubeRequest) -> Result<String, String> {
+    use std::sync::mpsc::RecvTimeoutError;
+
+    let (sender, receiver) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let _ = sender.send(blasto_youtube_exchange(request));
+    });
+    receiver
+        .recv_timeout(BLASTO_YOUTUBE_WAIT)
+        .unwrap_or_else(|error| match error {
+            RecvTimeoutError::Timeout => Err(format!("{} took too long to answer", BLASTO_YOUTUBE_NAME)),
+            RecvTimeoutError::Disconnected => Err(format!("the {} call failed", BLASTO_YOUTUBE_NAME)),
+        })
+}
+
+fn blasto_youtube_client() -> Option<&'static reqwest::blocking::Client> {
+    static CLIENT: std::sync::OnceLock<Option<reqwest::blocking::Client>> =
+        std::sync::OnceLock::new();
+    CLIENT
+        .get_or_init(|| {
+            reqwest::blocking::Client::builder()
+                .timeout(BLASTO_YOUTUBE_WAIT)
+                .redirect(reqwest::redirect::Policy::none())
+                .build()
+                .ok()
+        })
+        .as_ref()
+}
+
+fn blasto_youtube_env(key: &str) -> Result<String, String> {
+    std::env::var(key)
+        .ok()
+        .filter(|value| !value.is_empty())
+        .ok_or_else(|| format!("missing environment variable {key}"))
+}
+
+fn blasto_youtube_base(url_env: Option<&str>) -> Result<String, String> {
+    let key = url_env.unwrap_or(BLASTO_YOUTUBE_URL);
+    match std::env::var(key).ok().filter(|value| !value.is_empty()) {
+        Some(url) => {
+            let url = url.trim_end_matches('/').to_owned();
+            let local = url.starts_with("http://127.0.0.1")
+                || url.starts_with("http://localhost")
+                || url.starts_with("http://[::1]");
+            if url.starts_with("https://") || local {
+                Ok(url)
+            } else {
+                Err(format!("environment variable {key} is not an https address"))
+            }
+        }
+        None if url_env.is_some() => Err(format!("missing environment variable {key}")),
+        None if !BLASTO_YOUTUBE_BASE.is_empty() => Ok(BLASTO_YOUTUBE_BASE.to_owned()),
+        None => Err(format!("missing environment variable {BLASTO_YOUTUBE_URL}")),
+    }
+}
+
+fn blasto_youtube_b64(text: &str) -> String {
+    const TABLE: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let bytes = text.as_bytes();
+    let mut out = String::new();
+    for chunk in bytes.chunks(3) {
+        let n = (u32::from(chunk[0]) << 16)
+            | (u32::from(*chunk.get(1).unwrap_or(&0)) << 8)
+            | u32::from(*chunk.get(2).unwrap_or(&0));
+        out.push(char::from(TABLE[((n >> 18) & 63) as usize]));
+        out.push(char::from(TABLE[((n >> 12) & 63) as usize]));
+        if chunk.len() > 1 {
+            out.push(char::from(TABLE[((n >> 6) & 63) as usize]));
+        } else {
+            out.push('=');
+        }
+        if chunk.len() > 2 {
+            out.push(char::from(TABLE[(n & 63) as usize]));
+        } else {
+            out.push('=');
+        }
+    }
+    out
+}
+
+fn blasto_youtube_exchange(request: BlastoYoutubeRequest) -> Result<String, String> {
+    use std::io::Read;
+
+    let token_key = request.token_env.unwrap_or(BLASTO_YOUTUBE_TOKEN);
+    let token = blasto_youtube_env(token_key)?;
+    if !blasto_youtube_valid_token(&token) {
+        return Err(format!("environment variable {token_key} is not a valid token"));
+    }
+    let url = format!("{}{}", blasto_youtube_base(request.url_env)?, request.path);
+    let client = blasto_youtube_client().ok_or("could not start the HTTP client")?;
+    let method = reqwest::Method::from_bytes(request.method.as_bytes())
+        .map_err(|_| "unsupported HTTP method")?;
+    let mut call = client.request(method, url).header("User-Agent", "blasto");
+    if BLASTO_YOUTUBE_AUTH == "basic" {
+        call = call.header("Authorization", format!("Basic {}", blasto_youtube_b64(&token)));
+    } else {
+        call = call.header("Authorization", format!("Bearer {token}"));
+    }
+    if !request.body.is_empty() {
+        call = call
+            .header("Content-Type", "application/json")
+            .body(request.body.clone());
+    }
+    let mut reply = call.send().map_err(|error| {
+        if error.is_timeout() {
+            format!("{} took too long to answer", BLASTO_YOUTUBE_NAME)
+        } else if error.is_connect() {
+            format!("could not connect to {}", BLASTO_YOUTUBE_NAME)
+        } else {
+            format!("the {} call failed", BLASTO_YOUTUBE_NAME)
+        }
+    })?;
+    let status = reply.status();
+    let mut bytes = Vec::new();
+    reply
+        .read_to_end(&mut bytes)
+        .map_err(|_| "could not read the reply")?;
+    if bytes.len() > BLASTO_YOUTUBE_LIMIT {
+        return Err("the reply exceeds 1 MiB".into());
+    }
+    if !status.is_success() {
+        return Err(blasto_youtube_rejected(status.as_u16()));
+    }
+    if bytes.is_empty() {
+        return Ok("OK".into());
+    }
+    String::from_utf8(bytes)
+        .ok()
+        .filter(|text| !text.contains('\0'))
+        .ok_or_else(|| "the reply is not UTF-8 text".into())
+}

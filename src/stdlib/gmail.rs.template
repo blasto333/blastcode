@@ -1,0 +1,323 @@
+// Check every request here so native programs and Workers follow one set of
+// rules. Reasons are fixed text. They never repeat a token or a password.
+const BLASTO_GMAIL_LIMIT: usize = 1024 * 1024;
+const BLASTO_GMAIL_BASE: &str = "https://gmail.googleapis.com";
+const BLASTO_GMAIL_TOKEN: &str = "GMAIL_ACCESS_TOKEN";
+const BLASTO_GMAIL_URL: &str = "GMAIL_API_URL";
+const BLASTO_GMAIL_AUTH: &str = "bearer";
+const BLASTO_GMAIL_NAME: &str = "Gmail";
+
+#[derive(Default)]
+struct BlastoGmailOptions {
+    token_env: Option<&'static str>,
+    url_env: Option<&'static str>,
+}
+
+struct BlastoGmailRequest {
+    action: &'static str,
+    method: &'static str,
+    path: String,
+    body: String,
+    token_env: Option<&'static str>,
+    url_env: Option<&'static str>,
+}
+
+fn blasto_gmail_id(id: &str) -> Result<String, String> {
+    let allowed = |b: u8| {
+        b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.' | b'@' | b':' | b'+')
+    };
+    if id.is_empty() || id.len() > 256 || !id.bytes().all(allowed) {
+        return Err("use an ID from the service, not a path or a web address".into());
+    }
+    Ok(id.to_owned())
+}
+
+fn blasto_gmail_query(query: &str) -> Result<(), String> {
+    if query.len() > 4096 || query.contains('\0') {
+        return Err("use a search of up to 4096 bytes".into());
+    }
+    Ok(())
+}
+
+fn blasto_gmail_json(json: &str) -> Result<(), String> {
+    let trimmed = json.trim();
+    if trimmed.len() > BLASTO_GMAIL_LIMIT || !(trimmed.starts_with('{') || trimmed.starts_with('[')) {
+        return Err("write a JSON object or list of up to 1 MiB".into());
+    }
+    if json.contains('\0') {
+        return Err("write a JSON object or list of up to 1 MiB".into());
+    }
+    Ok(())
+}
+
+fn blasto_gmail_text(text: &str) -> Result<(), String> {
+    if text.len() > BLASTO_GMAIL_LIMIT || text.contains('\0') {
+        return Err("use text of up to 1 MiB".into());
+    }
+    Ok(())
+}
+
+fn blasto_gmail_encode(text: &str) -> String {
+    let mut encoded = String::new();
+    for byte in text.bytes() {
+        if byte.is_ascii_alphanumeric() || b"-_.~".contains(&byte) {
+            encoded.push(char::from(byte));
+        } else {
+            encoded.push_str(&format!("%{byte:02X}"));
+        }
+    }
+    encoded
+}
+
+fn blasto_gmail_valid_token(token: &str) -> bool {
+    !token.is_empty() && token.bytes().all(|b| b.is_ascii_graphic())
+}
+
+fn blasto_gmail_call(
+    action: &'static str,
+    method: &'static str,
+    path: String,
+    body: String,
+    options: BlastoGmailOptions,
+) -> Result<String, String> {
+    blasto_gmail_transport(BlastoGmailRequest {
+        action,
+        method,
+        path,
+        body,
+        token_env: options.token_env,
+        url_env: options.url_env,
+    })
+}
+
+fn blasto_gmail_rejected(status: u16) -> String {
+    match status {
+        401 => format!("{BLASTO_GMAIL_NAME} refused the token. It may have expired"),
+        403 => format!("this {BLASTO_GMAIL_NAME} account or token may not do that"),
+        404 => format!("{BLASTO_GMAIL_NAME} has nothing with this ID"),
+        429 => "too many requests. Try again later".into(),
+        _ => format!("{BLASTO_GMAIL_NAME} rejected the request with HTTP {status}"),
+    }
+}
+
+fn blasto_gmail_mail(json: &str) -> Result<String, String> {
+    blasto_gmail_json(json)?;
+    if !json.contains("\"to\"") || !json.contains("\"subject\"") || !json.contains("\"body\"") {
+        return Err("write JSON with to, subject and body".into());
+    }
+    Ok(json.to_owned())
+}
+
+fn blasto_gmail_field(json: &str, name: &str) -> String {
+    let key = format!("\"{name}\"");
+    let Some(at) = json.find(&key) else { return String::new() };
+    let rest = json[at + key.len()..].trim_start_matches([':', ' ', '\n', '\r']);
+    if let Some(text) = rest.strip_prefix('"') {
+        let mut out = String::new();
+        let mut chars = text.chars();
+        while let Some(ch) = chars.next() {
+            if ch == '\\' {
+                if let Some(next) = chars.next() {
+                    out.push(next);
+                }
+            } else if ch == '"' {
+                break;
+            } else {
+                out.push(ch);
+            }
+        }
+        out
+    } else {
+        String::new()
+    }
+}
+
+fn blasto_gmail_escape(text: &str) -> String {
+    text.replace('\\', "\\\\").replace('"', "\\\"").replace('\n', "\\n").replace('\r', "")
+}
+
+fn blasto_gmail_b64url(bytes: &[u8]) -> String {
+    const TABLE: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+    let mut out = String::new();
+    for chunk in bytes.chunks(3) {
+        let n = (u32::from(chunk[0]) << 16)
+            | (u32::from(*chunk.get(1).unwrap_or(&0)) << 8)
+            | u32::from(*chunk.get(2).unwrap_or(&0));
+        out.push(char::from(TABLE[((n >> 18) & 63) as usize]));
+        out.push(char::from(TABLE[((n >> 12) & 63) as usize]));
+        if chunk.len() > 1 {
+            out.push(char::from(TABLE[((n >> 6) & 63) as usize]));
+        }
+        if chunk.len() > 2 {
+            out.push(char::from(TABLE[(n & 63) as usize]));
+        }
+    }
+    out
+}
+
+fn blasto_gmail_mime(json: &str) -> Result<String, String> {
+    let to = blasto_gmail_field(json, "to");
+    let subject = blasto_gmail_field(json, "subject");
+    let body = blasto_gmail_field(json, "body");
+    let reply = blasto_gmail_field(json, "inReplyTo");
+    if to.is_empty() || subject.is_empty() {
+        return Err("write JSON with to, subject and body".into());
+    }
+    let mut mime = format!("To: {to}\r\nSubject: {subject}\r\nMIME-Version: 1.0\r\n");
+    if !reply.is_empty() {
+        mime.push_str(&format!("In-Reply-To: {reply}\r\nReferences: {reply}\r\n"));
+    }
+    if json.contains("\"attachments\"") {
+        mime.push_str("Content-Type: multipart/mixed; boundary=blasto\r\n\r\n");
+        mime.push_str("--blasto\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n");
+        mime.push_str(&body);
+        mime.push_str("\r\n");
+        let filename = blasto_gmail_field(json, "filename");
+        let mime_type = blasto_gmail_field(json, "mimeType");
+        let content = blasto_gmail_field(json, "contentBase64");
+        if !filename.is_empty() && !content.is_empty() {
+            let kind = if mime_type.is_empty() { "application/octet-stream".into() } else { mime_type };
+            mime.push_str(&format!(
+                "--blasto\r\nContent-Type: {kind}; name=\"{filename}\"\r\nContent-Disposition: attachment; filename=\"{filename}\"\r\nContent-Transfer-Encoding: base64\r\n\r\n{content}\r\n"
+            ));
+        }
+        mime.push_str("--blasto--\r\n");
+    } else {
+        mime.push_str("Content-Type: text/plain; charset=utf-8\r\n\r\n");
+        mime.push_str(&body);
+    }
+    Ok(mime)
+}
+
+fn blasto_gmail_gmail_raw(json: &str) -> Result<String, String> {
+    Ok(blasto_gmail_b64url(blasto_gmail_mime(json)?.as_bytes()))
+}
+
+fn blasto_gmail_gmail_send_body(json: &str) -> Result<String, String> {
+    Ok(format!("{{\"raw\":\"{}\"}}", blasto_gmail_gmail_raw(json)?))
+}
+
+fn blasto_gmail_gmail_draft_body(json: &str) -> Result<String, String> {
+    Ok(format!("{{\"message\":{{\"raw\":\"{}\"}}}}", blasto_gmail_gmail_raw(json)?))
+}
+
+fn blasto_gmail_outlook_message(json: &str) -> Result<String, String> {
+    let to = blasto_gmail_escape(&blasto_gmail_field(json, "to"));
+    let subject = blasto_gmail_escape(&blasto_gmail_field(json, "subject"));
+    let body = blasto_gmail_escape(&blasto_gmail_field(json, "body"));
+    let reply = blasto_gmail_escape(&blasto_gmail_field(json, "inReplyTo"));
+    let mut message = format!(
+        "{{\"subject\":\"{subject}\",\"body\":{{\"contentType\":\"Text\",\"content\":\"{body}\"}},\"toRecipients\":[{{\"emailAddress\":{{\"address\":\"{to}\"}}}}]"
+    );
+    if !reply.is_empty() {
+        message.push_str(&format!(",\"internetMessageHeaders\":[{{\"name\":\"In-Reply-To\",\"value\":\"{reply}\"}}]"));
+    }
+    let filename = blasto_gmail_escape(&blasto_gmail_field(json, "filename"));
+    let mime_type = blasto_gmail_escape(&blasto_gmail_field(json, "mimeType"));
+    let content = blasto_gmail_field(json, "contentBase64");
+    if !filename.is_empty() && !content.is_empty() {
+        let kind = if mime_type.is_empty() { "application/octet-stream".into() } else { mime_type };
+        message.push_str(&format!(
+            ",\"attachments\":[{{\"@odata.type\":\"#microsoft.graph.fileAttachment\",\"name\":\"{filename}\",\"contentType\":\"{kind}\",\"contentBytes\":\"{content}\"}}]"
+        ));
+    }
+    message.push('}');
+    Ok(message)
+}
+
+fn blasto_gmail_outlook_send_body(json: &str) -> Result<String, String> {
+    Ok(format!("{{\"message\":{},\"saveToSentItems\":true}}", blasto_gmail_outlook_message(json)?))
+}
+
+fn blasto_gmail_jmap(method: &str, args: String) -> String {
+    format!(
+        "{{\"using\":[\"urn:ietf:params:jmap:core\",\"urn:ietf:params:jmap:mail\",\"urn:ietf:params:jmap:submission\"],\"methodCalls\":[[\"{method}\",{args},\"c1\"]]}}"
+    )
+}
+
+fn blasto_gmail_list_messages(query: String, options: BlastoGmailOptions) -> Result<String, String> {
+    blasto_gmail_query(&query)?;
+    blasto_gmail_call("listMessages", "GET", format!("/gmail/v1/users/me/messages?q={}", blasto_gmail_encode(&query)), String::new(), options)
+}
+
+fn blasto_gmail_list_threads(query: String, options: BlastoGmailOptions) -> Result<String, String> {
+    blasto_gmail_query(&query)?;
+    blasto_gmail_call("listThreads", "GET", format!("/gmail/v1/users/me/threads?q={}", blasto_gmail_encode(&query)), String::new(), options)
+}
+
+fn blasto_gmail_get_message(id: String, options: BlastoGmailOptions) -> Result<String, String> {
+    blasto_gmail_call("getMessage", "GET", format!("/gmail/v1/users/me/messages/{}?format=full", blasto_gmail_id(&id)?), String::new(), options)
+}
+
+fn blasto_gmail_get_attachment(id: String, attachmentId: String, options: BlastoGmailOptions) -> Result<String, String> {
+    blasto_gmail_call("getAttachment", "GET", format!("/gmail/v1/users/me/messages/{}/attachments/{}", blasto_gmail_id(&id)?, blasto_gmail_id(&attachmentId)?), String::new(), options)
+}
+
+fn blasto_gmail_list_drafts(options: BlastoGmailOptions) -> Result<String, String> {
+    blasto_gmail_call("listDrafts", "GET", "/gmail/v1/users/me/drafts".into(), String::new(), options)
+}
+
+fn blasto_gmail_create_draft(json: String, options: BlastoGmailOptions) -> Result<String, String> {
+    blasto_gmail_json(&json)?;
+    blasto_gmail_call("createDraft", "POST", "/gmail/v1/users/me/drafts".into(), blasto_gmail_gmail_draft_body(&blasto_gmail_mail(&json)?)?, options)
+}
+
+fn blasto_gmail_update_draft(id: String, json: String, options: BlastoGmailOptions) -> Result<String, String> {
+    blasto_gmail_json(&json)?;
+    blasto_gmail_call("updateDraft", "PUT", format!("/gmail/v1/users/me/drafts/{}", blasto_gmail_id(&id)?), blasto_gmail_gmail_draft_body(&blasto_gmail_mail(&json)?)?, options)
+}
+
+fn blasto_gmail_delete_draft(id: String, options: BlastoGmailOptions) -> Result<String, String> {
+    blasto_gmail_call("deleteDraft", "DELETE", format!("/gmail/v1/users/me/drafts/{}", blasto_gmail_id(&id)?), String::new(), options)
+}
+
+fn blasto_gmail_send(json: String, options: BlastoGmailOptions) -> Result<String, String> {
+    blasto_gmail_json(&json)?;
+    blasto_gmail_call("send", "POST", "/gmail/v1/users/me/messages/send".into(), blasto_gmail_gmail_send_body(&blasto_gmail_mail(&json)?)?, options)
+}
+
+fn blasto_gmail_send_draft(id: String, options: BlastoGmailOptions) -> Result<String, String> {
+    blasto_gmail_call("sendDraft", "POST", "/gmail/v1/users/me/drafts/send".into(), format!("{{\"id\":\"{}\"}}", blasto_gmail_id(&id)?), options)
+}
+
+fn blasto_gmail_list_labels(options: BlastoGmailOptions) -> Result<String, String> {
+    blasto_gmail_call("listLabels", "GET", "/gmail/v1/users/me/labels".into(), String::new(), options)
+}
+
+fn blasto_gmail_create_label(name: String, options: BlastoGmailOptions) -> Result<String, String> {
+    blasto_gmail_text(&name)?;
+    if name.trim().is_empty() { return Err("use a name of 1 or more bytes".into()); }
+    blasto_gmail_call("createLabel", "POST", "/gmail/v1/users/me/labels".into(), format!("{{\"name\":\"{}\"}}", name.replace('"', "")), options)
+}
+
+fn blasto_gmail_delete_label(id: String, options: BlastoGmailOptions) -> Result<String, String> {
+    blasto_gmail_call("deleteLabel", "DELETE", format!("/gmail/v1/users/me/labels/{}", blasto_gmail_id(&id)?), String::new(), options)
+}
+
+fn blasto_gmail_add_label(id: String, labelId: String, options: BlastoGmailOptions) -> Result<String, String> {
+    blasto_gmail_call("addLabel", "POST", format!("/gmail/v1/users/me/messages/{}/modify", blasto_gmail_id(&id)?), format!("{{\"addLabelIds\":[\"{}\"]}}", blasto_gmail_id(&labelId)?), options)
+}
+
+fn blasto_gmail_remove_label(id: String, labelId: String, options: BlastoGmailOptions) -> Result<String, String> {
+    blasto_gmail_call("removeLabel", "POST", format!("/gmail/v1/users/me/messages/{}/modify", blasto_gmail_id(&id)?), format!("{{\"removeLabelIds\":[\"{}\"]}}", blasto_gmail_id(&labelId)?), options)
+}
+
+fn blasto_gmail_mark_read(id: String, options: BlastoGmailOptions) -> Result<String, String> {
+    blasto_gmail_call("markRead", "POST", format!("/gmail/v1/users/me/messages/{}/modify", blasto_gmail_id(&id)?), "{\"removeLabelIds\":[\"UNREAD\"]}".into(), options)
+}
+
+fn blasto_gmail_mark_unread(id: String, options: BlastoGmailOptions) -> Result<String, String> {
+    blasto_gmail_call("markUnread", "POST", format!("/gmail/v1/users/me/messages/{}/modify", blasto_gmail_id(&id)?), "{\"addLabelIds\":[\"UNREAD\"]}".into(), options)
+}
+
+fn blasto_gmail_archive(id: String, options: BlastoGmailOptions) -> Result<String, String> {
+    blasto_gmail_call("archive", "POST", format!("/gmail/v1/users/me/messages/{}/modify", blasto_gmail_id(&id)?), "{\"removeLabelIds\":[\"INBOX\"]}".into(), options)
+}
+
+fn blasto_gmail_trash(id: String, options: BlastoGmailOptions) -> Result<String, String> {
+    blasto_gmail_call("trash", "POST", format!("/gmail/v1/users/me/messages/{}/trash", blasto_gmail_id(&id)?), String::new(), options)
+}
+
+fn blasto_gmail_delete_message(id: String, options: BlastoGmailOptions) -> Result<String, String> {
+    blasto_gmail_call("deleteMessage", "DELETE", format!("/gmail/v1/users/me/messages/{}", blasto_gmail_id(&id)?), String::new(), options)
+}

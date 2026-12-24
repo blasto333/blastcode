@@ -1,0 +1,4 @@
+// Used by check and test. No code here can open a connection.
+fn blasto_smtp_transport(_request: BlastoSmtpRequest) -> Result<String, String> {
+    Err("the network is off in tests".into())
+}

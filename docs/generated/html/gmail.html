@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>blasto:gmail</title>
+  <style>
+    body { font-family: sans-serif; line-height: 1.5; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; color: #1b1b1b; }
+    code, pre { font-family: ui-monospace, monospace; }
+    pre { background: #f4f4f4; padding: 0.75rem; overflow: auto; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #ccc; padding: 0.35rem 0.5rem; text-align: left; vertical-align: top; }
+    nav a { margin-right: 0.75rem; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html">Docs</a>
+    <a href="stdlib.html">Library</a>
+    <a href="builtins.html">Builtins</a>
+    <a href="cli.html">CLI</a>
+    <a href="errors.html">Errors</a>
+    <a href="examples.html">Examples</a>
+    <a href="../llms.txt">llms.txt</a>
+  </nav>
+  <h1>blasto:gmail</h1><p>Read the café inbox, save a draft and send a reply from Gmail.</p><table><thead><tr><th>Function</th><th>What it does</th></tr></thead><tbody><tr><td><code>listMessages(query: string): string</code></td><td>List messages that match a search.</td></tr><tr><td><code>listThreads(query: string): string</code></td><td>List threads that match a search.</td></tr><tr><td><code>getMessage(id: string): string</code></td><td>Read one message, including its text.</td></tr><tr><td><code>getAttachment(id: string, attachmentId: string): string</code></td><td>Read one attachment as JSON with its bytes.</td></tr><tr><td><code>listDrafts(): string</code></td><td>List saved drafts.</td></tr><tr><td><code>createDraft(json: string): string</code></td><td>Save a draft from JSON with to, subject and body.</td></tr><tr><td><code>updateDraft(id: string, json: string): string</code></td><td>Replace a saved draft.</td></tr><tr><td><code>deleteDraft(id: string): string</code></td><td>Delete a saved draft.</td></tr><tr><td><code>send(json: string): string</code></td><td>Send a message. JSON can include a reply, a forward or attachments.</td></tr><tr><td><code>sendDraft(id: string): string</code></td><td>Send a saved draft.</td></tr><tr><td><code>listLabels(): string</code></td><td>List labels or folders.</td></tr><tr><td><code>createLabel(name: string): string</code></td><td>Create a label or folder.</td></tr><tr><td><code>deleteLabel(id: string): string</code></td><td>Delete a label or folder.</td></tr><tr><td><code>addLabel(id: string, labelId: string): string</code></td><td>Add a label or folder to a message.</td></tr><tr><td><code>removeLabel(id: string, labelId: string): string</code></td><td>Remove a label or folder from a message.</td></tr><tr><td><code>markRead(id: string): string</code></td><td>Mark a message as read.</td></tr><tr><td><code>markUnread(id: string): string</code></td><td>Mark a message as unread.</td></tr><tr><td><code>archive(id: string): string</code></td><td>Archive a message.</td></tr><tr><td><code>trash(id: string): string</code></td><td>Move a message to trash.</td></tr><tr><td><code>deleteMessage(id: string): string</code></td><td>Delete a message.</td></tr></tbody></table>
+</body>
+</html>

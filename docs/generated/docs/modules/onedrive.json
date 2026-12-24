@@ -1,0 +1,88 @@
+{
+  "functions": [
+    {
+      "description": "List files in a folder.",
+      "example": "listFiles(\"/\")",
+      "inputs": [
+        "query: string"
+      ],
+      "name": "listFiles",
+      "result": "string",
+      "signature": "listFiles(query: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read a file as text or JSON.",
+      "example": "download(\"menu.txt\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "download",
+      "result": "string",
+      "signature": "download(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Save a file. Replace an older file with the same name.",
+      "example": "upload(\"menu.txt\", \"Tea\")",
+      "inputs": [
+        "name: string",
+        "body: string"
+      ],
+      "name": "upload",
+      "result": "string",
+      "signature": "upload(name: string, body: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Delete a file.",
+      "example": "deleteFile(\"menu.txt\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "deleteFile",
+      "result": "string",
+      "signature": "deleteFile(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/onedrive.md",
+  "name": "blasto:onedrive",
+  "options": [
+    {
+      "description": "The variable with the access token or password.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with the base address.",
+      "name": "urlEnv"
+    }
+  ],
+  "summary": "Save a menu file in OneDrive and read it back.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

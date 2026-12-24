@@ -1,0 +1,71 @@
+{
+  "functions": [
+    {
+      "description": "Search videos.",
+      "example": "search(\"tea\")",
+      "inputs": [
+        "query: string"
+      ],
+      "name": "search",
+      "result": "string",
+      "signature": "search(query: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read one video by ID.",
+      "example": "getVideo(\"video-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getVideo",
+      "result": "string",
+      "signature": "getVideo(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "List playlists.",
+      "example": "listPlaylists(\"tea\")",
+      "inputs": [
+        "query: string"
+      ],
+      "name": "listPlaylists",
+      "result": "string",
+      "signature": "listPlaylists(query: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/youtube.md",
+  "name": "blasto:youtube",
+  "options": [
+    {
+      "description": "The variable with the access token or password.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with the base address.",
+      "name": "urlEnv"
+    }
+  ],
+  "summary": "Search videos and list playlists on YouTube.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

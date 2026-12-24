@@ -37,6 +37,8 @@
 
 [The syntax guide](docs/language/syntax.md) describes what the development compiler accepts. The rest of this plan includes proposals and performance targets. The compiler and examples in this checkout must be used together.
 
+**Source preview.** A program can read a Gmail, Outlook or Fastmail inbox, save a draft and send a reply. The same REST style covers Docs, Sheets, Calendar, shops, social apps and office tools. IMAP and SMTP stay native. See the [standard library](docs/language/stdlib.md).
+
 ## Phase 2 SDKs
 
 The source preview adds dedicated modules for PostgreSQL, MySQL, MongoDB on Workers, Kafka, RabbitMQ, SQS, Supabase, Firebase, Auth0, Clerk, S3, R2, Datadog, Sentry and PagerDuty. Native programs use the matching Rust package. Workers use REST or a binding, so native crates stay out of the Worker build. Redis was already complete. Remaining work is live checks against real PostgreSQL, MySQL, Kafka, RabbitMQ and cloud accounts. Mock servers and Worker tests cover the REST path. Nothing is published.

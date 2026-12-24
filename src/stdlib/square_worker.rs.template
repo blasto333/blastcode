@@ -1,0 +1,25 @@
+fn blasto_square_transport(request: BlastoSquareRequest) -> Result<String, String> {
+    blasto_std_host(&blasto_square_message(&request)).map_err(blasto_square_reply)
+}
+
+fn blasto_square_reply(reason: String) -> String {
+    let parts = reason.strip_prefix("HTTP ").and_then(|rest| rest.split_once(' '));
+    match parts.map(|(status, _)| status.parse::<u16>()) {
+        Some(Ok(status)) => blasto_square_rejected(status),
+        _ => reason,
+    }
+}
+
+fn blasto_square_message(request: &BlastoSquareRequest) -> String {
+    format!(
+        r#"{{"module":"square","action":{},"method":{},"path":{},"body":{},"token":{},"urlEnv":{},"base":{},"auth":{}}}"#,
+        quoted(request.action),
+        quoted(request.method),
+        quoted(&request.path),
+        quoted(&request.body),
+        quoted(request.token_env.unwrap_or(BLASTO_SQUARE_TOKEN)),
+        quoted(request.url_env.unwrap_or(BLASTO_SQUARE_URL)),
+        quoted(BLASTO_SQUARE_BASE),
+        quoted(BLASTO_SQUARE_AUTH)
+    )
+}

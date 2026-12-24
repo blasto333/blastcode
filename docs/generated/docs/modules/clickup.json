@@ -1,0 +1,105 @@
+{
+  "functions": [
+    {
+      "description": "List tasks in a list.",
+      "example": "listTasks(\"list-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "listTasks",
+      "result": "string",
+      "signature": "listTasks(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read one task by ID.",
+      "example": "getTask(\"task-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getTask",
+      "result": "string",
+      "signature": "getTask(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Create a task from JSON.",
+      "example": "createTask(\"list-1\", \"{\\\"name\\\":\\\"Order tea\\\"}\")",
+      "inputs": [
+        "id: string",
+        "json: string"
+      ],
+      "name": "createTask",
+      "result": "string",
+      "signature": "createTask(id: string, json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Update a task from JSON.",
+      "example": "updateTask(\"task-1\", \"{\\\"name\\\":\\\"Order tea\\\"}\")",
+      "inputs": [
+        "id: string",
+        "json: string"
+      ],
+      "name": "updateTask",
+      "result": "string",
+      "signature": "updateTask(id: string, json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Delete a task.",
+      "example": "deleteTask(\"task-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "deleteTask",
+      "result": "string",
+      "signature": "deleteTask(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/clickup.md",
+  "name": "blasto:clickup",
+  "options": [
+    {
+      "description": "The variable with the access token or password.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with the base address.",
+      "name": "urlEnv"
+    }
+  ],
+  "summary": "List and update tasks in ClickUp.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

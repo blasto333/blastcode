@@ -1,0 +1,136 @@
+{
+  "functions": [
+    {
+      "description": "List products that match a search.",
+      "example": "listProducts(\"tea\")",
+      "inputs": [
+        "query: string"
+      ],
+      "name": "listProducts",
+      "result": "string",
+      "signature": "listProducts(query: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read one product by ID.",
+      "example": "getProduct(\"prod-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getProduct",
+      "result": "string",
+      "signature": "getProduct(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Create a product from JSON.",
+      "example": "createProduct(\"{\\\"title\\\":\\\"Tea\\\"}\")",
+      "inputs": [
+        "json: string"
+      ],
+      "name": "createProduct",
+      "result": "string",
+      "signature": "createProduct(json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Update a product from JSON.",
+      "example": "updateProduct(\"prod-1\", \"{\\\"title\\\":\\\"Tea\\\"}\")",
+      "inputs": [
+        "id: string",
+        "json: string"
+      ],
+      "name": "updateProduct",
+      "result": "string",
+      "signature": "updateProduct(id: string, json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Delete a product.",
+      "example": "deleteProduct(\"prod-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "deleteProduct",
+      "result": "string",
+      "signature": "deleteProduct(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "List orders that match a search.",
+      "example": "listOrders(\"open\")",
+      "inputs": [
+        "query: string"
+      ],
+      "name": "listOrders",
+      "result": "string",
+      "signature": "listOrders(query: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read one order by ID.",
+      "example": "getOrder(\"order-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getOrder",
+      "result": "string",
+      "signature": "getOrder(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/woocommerce.md",
+  "name": "blasto:woocommerce",
+  "options": [
+    {
+      "description": "The variable with the access token or password.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with the base address.",
+      "name": "urlEnv"
+    }
+  ],
+  "summary": "List products and read an order from a WooCommerce shop.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

@@ -1,0 +1,130 @@
+const BLASTO_IMAP_LIMIT: usize = 1024 * 1024;
+const BLASTO_IMAP_TOKEN: &str = "IMAP_PASSWORD";
+const BLASTO_IMAP_URL: &str = "IMAP_URL";
+const BLASTO_IMAP_USER: &str = "IMAP_USER";
+
+#[derive(Default)]
+struct BlastoImapOptions {
+    token_env: Option<&'static str>,
+    url_env: Option<&'static str>,
+    user_env: Option<&'static str>,
+}
+
+struct BlastoImapRequest {
+    action: &'static str,
+    body: String,
+    token_env: Option<&'static str>,
+    url_env: Option<&'static str>,
+    user_env: Option<&'static str>,
+}
+
+fn blasto_imap_id(id: &str) -> Result<String, String> {
+    let allowed = |b: u8| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.' | b'@');
+    if id.is_empty() || id.len() > 256 || !id.bytes().all(allowed) {
+        return Err("use an ID from the mailbox, not a path or a web address".into());
+    }
+    Ok(id.to_owned())
+}
+
+fn blasto_imap_query(query: &str) -> Result<(), String> {
+    if query.len() > 4096 || query.contains(['\0', '\r', '\n']) {
+        return Err("use a search of up to 4096 bytes".into());
+    }
+    Ok(())
+}
+
+fn blasto_imap_json(json: &str) -> Result<(), String> {
+    let trimmed = json.trim();
+    if trimmed.len() > BLASTO_IMAP_LIMIT || !trimmed.starts_with('{') || json.contains('\0') {
+        return Err("write a JSON object or list of up to 1 MiB".into());
+    }
+    Ok(())
+}
+
+fn blasto_imap_mail(json: &str) -> Result<String, String> {
+    blasto_imap_json(json)?;
+    if !json.contains("\"to\"") || !json.contains("\"subject\"") || !json.contains("\"body\"") {
+        return Err("write JSON with to, subject and body".into());
+    }
+    Ok(json.to_owned())
+}
+
+fn blasto_imap_dispatch(action: &'static str, body: String, options: BlastoImapOptions) -> Result<String, String> {
+    blasto_imap_transport(BlastoImapRequest {
+        action,
+        body,
+        token_env: options.token_env,
+        url_env: options.url_env,
+        user_env: options.user_env,
+    })
+}
+
+fn blasto_imap_list_messages(query: String, options: BlastoImapOptions) -> Result<String, String> {
+    blasto_imap_query(&query)?;
+    blasto_imap_dispatch("listMessages", query, options)
+}
+fn blasto_imap_list_threads(query: String, options: BlastoImapOptions) -> Result<String, String> {
+    blasto_imap_query(&query)?;
+    blasto_imap_dispatch("listThreads", query, options)
+}
+fn blasto_imap_get_message(id: String, options: BlastoImapOptions) -> Result<String, String> {
+    blasto_imap_dispatch("getMessage", blasto_imap_id(&id)?, options)
+}
+fn blasto_imap_get_attachment(id: String, attachment_id: String, options: BlastoImapOptions) -> Result<String, String> {
+    let body = format!("{} {}", blasto_imap_id(&id)?, blasto_imap_id(&attachment_id)?);
+    blasto_imap_dispatch("getAttachment", body, options)
+}
+fn blasto_imap_list_drafts(options: BlastoImapOptions) -> Result<String, String> {
+    blasto_imap_dispatch("listDrafts", String::new(), options)
+}
+fn blasto_imap_create_draft(json: String, options: BlastoImapOptions) -> Result<String, String> {
+    blasto_imap_dispatch("createDraft", blasto_imap_mail(&json)?, options)
+}
+fn blasto_imap_update_draft(id: String, json: String, options: BlastoImapOptions) -> Result<String, String> {
+    let body = format!("{}\n{}", blasto_imap_id(&id)?, blasto_imap_mail(&json)?);
+    blasto_imap_dispatch("updateDraft", body, options)
+}
+fn blasto_imap_delete_draft(id: String, options: BlastoImapOptions) -> Result<String, String> {
+    blasto_imap_dispatch("deleteDraft", blasto_imap_id(&id)?, options)
+}
+fn blasto_imap_send(json: String, options: BlastoImapOptions) -> Result<String, String> {
+    blasto_imap_dispatch("send", blasto_imap_mail(&json)?, options)
+}
+fn blasto_imap_send_draft(id: String, options: BlastoImapOptions) -> Result<String, String> {
+    blasto_imap_dispatch("sendDraft", blasto_imap_id(&id)?, options)
+}
+fn blasto_imap_list_labels(options: BlastoImapOptions) -> Result<String, String> {
+    blasto_imap_dispatch("listLabels", String::new(), options)
+}
+fn blasto_imap_create_label(name: String, options: BlastoImapOptions) -> Result<String, String> {
+    if name.trim().is_empty() || name.len() > 256 || name.contains(['\0', '\r', '\n']) {
+        return Err("use a name of 1 or more bytes".into());
+    }
+    blasto_imap_dispatch("createLabel", name, options)
+}
+fn blasto_imap_delete_label(id: String, options: BlastoImapOptions) -> Result<String, String> {
+    blasto_imap_dispatch("deleteLabel", blasto_imap_id(&id)?, options)
+}
+fn blasto_imap_add_label(id: String, label_id: String, options: BlastoImapOptions) -> Result<String, String> {
+    let body = format!("{} {}", blasto_imap_id(&id)?, blasto_imap_id(&label_id)?);
+    blasto_imap_dispatch("addLabel", body, options)
+}
+fn blasto_imap_remove_label(id: String, label_id: String, options: BlastoImapOptions) -> Result<String, String> {
+    let body = format!("{} {}", blasto_imap_id(&id)?, blasto_imap_id(&label_id)?);
+    blasto_imap_dispatch("removeLabel", body, options)
+}
+fn blasto_imap_mark_read(id: String, options: BlastoImapOptions) -> Result<String, String> {
+    blasto_imap_dispatch("markRead", blasto_imap_id(&id)?, options)
+}
+fn blasto_imap_mark_unread(id: String, options: BlastoImapOptions) -> Result<String, String> {
+    blasto_imap_dispatch("markUnread", blasto_imap_id(&id)?, options)
+}
+fn blasto_imap_archive(id: String, options: BlastoImapOptions) -> Result<String, String> {
+    blasto_imap_dispatch("archive", blasto_imap_id(&id)?, options)
+}
+fn blasto_imap_trash(id: String, options: BlastoImapOptions) -> Result<String, String> {
+    blasto_imap_dispatch("trash", blasto_imap_id(&id)?, options)
+}
+fn blasto_imap_delete_message(id: String, options: BlastoImapOptions) -> Result<String, String> {
+    blasto_imap_dispatch("deleteMessage", blasto_imap_id(&id)?, options)
+}

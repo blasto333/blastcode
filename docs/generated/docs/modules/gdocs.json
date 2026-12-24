@@ -1,0 +1,72 @@
+{
+  "functions": [
+    {
+      "description": "Read a document by ID.",
+      "example": "getDocument(\"doc-1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getDocument",
+      "result": "string",
+      "signature": "getDocument(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Create a document from JSON.",
+      "example": "createDocument(\"{\\\"title\\\":\\\"Menu\\\"}\")",
+      "inputs": [
+        "json: string"
+      ],
+      "name": "createDocument",
+      "result": "string",
+      "signature": "createDocument(json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Update a document from JSON.",
+      "example": "updateDocument(\"doc-1\", \"{\\\"title\\\":\\\"Menu\\\"}\")",
+      "inputs": [
+        "id: string",
+        "json: string"
+      ],
+      "name": "updateDocument",
+      "result": "string",
+      "signature": "updateDocument(id: string, json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/gdocs.md",
+  "name": "blasto:gdocs",
+  "options": [
+    {
+      "description": "The variable with the access token or password.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with the base address.",
+      "name": "urlEnv"
+    }
+  ],
+  "summary": "Create a menu document and read its text back.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

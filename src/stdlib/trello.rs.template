@@ -1,0 +1,126 @@
+// Check every request here so native programs and Workers follow one set of
+// rules. Reasons are fixed text. They never repeat a token or a password.
+const BLASTO_TRELLO_LIMIT: usize = 1024 * 1024;
+const BLASTO_TRELLO_BASE: &str = "https://api.trello.com";
+const BLASTO_TRELLO_TOKEN: &str = "TRELLO_ACCESS_TOKEN";
+const BLASTO_TRELLO_URL: &str = "TRELLO_API_URL";
+const BLASTO_TRELLO_AUTH: &str = "bearer";
+const BLASTO_TRELLO_NAME: &str = "Trello";
+
+#[derive(Default)]
+struct BlastoTrelloOptions {
+    token_env: Option<&'static str>,
+    url_env: Option<&'static str>,
+}
+
+struct BlastoTrelloRequest {
+    action: &'static str,
+    method: &'static str,
+    path: String,
+    body: String,
+    token_env: Option<&'static str>,
+    url_env: Option<&'static str>,
+}
+
+fn blasto_trello_id(id: &str) -> Result<String, String> {
+    let allowed = |b: u8| {
+        b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.' | b'@' | b':' | b'+')
+    };
+    if id.is_empty() || id.len() > 256 || !id.bytes().all(allowed) {
+        return Err("use an ID from the service, not a path or a web address".into());
+    }
+    Ok(id.to_owned())
+}
+
+fn blasto_trello_query(query: &str) -> Result<(), String> {
+    if query.len() > 4096 || query.contains('\0') {
+        return Err("use a search of up to 4096 bytes".into());
+    }
+    Ok(())
+}
+
+fn blasto_trello_json(json: &str) -> Result<(), String> {
+    let trimmed = json.trim();
+    if trimmed.len() > BLASTO_TRELLO_LIMIT || !(trimmed.starts_with('{') || trimmed.starts_with('[')) {
+        return Err("write a JSON object or list of up to 1 MiB".into());
+    }
+    if json.contains('\0') {
+        return Err("write a JSON object or list of up to 1 MiB".into());
+    }
+    Ok(())
+}
+
+fn blasto_trello_text(text: &str) -> Result<(), String> {
+    if text.len() > BLASTO_TRELLO_LIMIT || text.contains('\0') {
+        return Err("use text of up to 1 MiB".into());
+    }
+    Ok(())
+}
+
+fn blasto_trello_encode(text: &str) -> String {
+    let mut encoded = String::new();
+    for byte in text.bytes() {
+        if byte.is_ascii_alphanumeric() || b"-_.~".contains(&byte) {
+            encoded.push(char::from(byte));
+        } else {
+            encoded.push_str(&format!("%{byte:02X}"));
+        }
+    }
+    encoded
+}
+
+fn blasto_trello_valid_token(token: &str) -> bool {
+    !token.is_empty() && token.bytes().all(|b| b.is_ascii_graphic())
+}
+
+fn blasto_trello_call(
+    action: &'static str,
+    method: &'static str,
+    path: String,
+    body: String,
+    options: BlastoTrelloOptions,
+) -> Result<String, String> {
+    blasto_trello_transport(BlastoTrelloRequest {
+        action,
+        method,
+        path,
+        body,
+        token_env: options.token_env,
+        url_env: options.url_env,
+    })
+}
+
+fn blasto_trello_rejected(status: u16) -> String {
+    match status {
+        401 => format!("{BLASTO_TRELLO_NAME} refused the token. It may have expired"),
+        403 => format!("this {BLASTO_TRELLO_NAME} account or token may not do that"),
+        404 => format!("{BLASTO_TRELLO_NAME} has nothing with this ID"),
+        429 => "too many requests. Try again later".into(),
+        _ => format!("{BLASTO_TRELLO_NAME} rejected the request with HTTP {status}"),
+    }
+}
+fn blasto_trello_list_boards(options: BlastoTrelloOptions) -> Result<String, String> {
+    blasto_trello_call("listBoards", "GET", "/1/members/me/boards".into(), String::new(), options)
+}
+
+fn blasto_trello_list_cards(id: String, options: BlastoTrelloOptions) -> Result<String, String> {
+    blasto_trello_call("listCards", "GET", format!("/1/boards/{}/cards", blasto_trello_id(&id)?), String::new(), options)
+}
+
+fn blasto_trello_get_card(id: String, options: BlastoTrelloOptions) -> Result<String, String> {
+    blasto_trello_call("getCard", "GET", format!("/1/cards/{}", blasto_trello_id(&id)?), String::new(), options)
+}
+
+fn blasto_trello_create_card(json: String, options: BlastoTrelloOptions) -> Result<String, String> {
+    blasto_trello_json(&json)?;
+    blasto_trello_call("createCard", "POST", "/1/cards".into(), json, options)
+}
+
+fn blasto_trello_update_card(id: String, json: String, options: BlastoTrelloOptions) -> Result<String, String> {
+    blasto_trello_json(&json)?;
+    blasto_trello_call("updateCard", "PUT", format!("/1/cards/{}", blasto_trello_id(&id)?), json, options)
+}
+
+fn blasto_trello_delete_card(id: String, options: BlastoTrelloOptions) -> Result<String, String> {
+    blasto_trello_call("deleteCard", "DELETE", format!("/1/cards/{}", blasto_trello_id(&id)?), String::new(), options)
+}
