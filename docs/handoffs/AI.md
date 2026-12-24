@@ -1,14 +1,16 @@
 # Blasto AI handoff
 
+The website source left this repository. Specs that remain here live under `spec/website/`. Public pages are on https://blasto.dev/. Older notes below may still mention `website/` paths from before the move.
+
 > Work in blastoinc/blasto on the Blasto AI workstream. Read AGENTS.md and docs/handoffs/AI.md on the latest codex/stream-ai PR or main after it lands. Check all three handoffs and existing PRs first. Use a separate worktree. Own ai/**, the shared integration check, website, README, GOALS, PLAN and REVIEW and your handoff. Advance the assistant and the overall vision across the website and guides. Start with the latest checkpoint and open questions. Keep answers and private data out of prompts. Use local saved replies only. Run node ai/test.mjs, node ai/test-define.mjs and node ai/evaluate.mjs. Verify the three reviewed heads together with node ai/check-workstreams.mjs and check site docs and demos for affected changes. Continue one useful milestone. Record results, limits, dependencies and next steps in your handoff. Open or update a focused PR toward main, address reviews and check CI. Do not merge, deploy, publish, use secrets, make paid calls or create schedules.
 
 ## Homepage and public guides
 
-The [homepage](../../website/home.blasto) follows the same trip as the repair walkthrough. A guide rides free but still needs a seat. Compare [three groups](../../website/spec/tour.blastospec) against the actual calculation with `node website/test-tour.mjs`.
+The [homepage](https://blasto.dev/blasto/) follows the same trip as the repair walkthrough. A guide rides free but still needs a seat. Compare [three groups](../../spec/website/tour.blastospec) against the actual calculation with `node spec/website/test-tour.mjs`.
 
-**December 21 daily update.** On `4ec45c3`, the [new entry](../../website/updates.json) covers [the missing guide count](https://github.com/blastoinc/blasto/pull/187) through `2026-12-21T12:01:16Z`. The update tests and date check passed. The [dated page](https://blasto.dev/updates/2026-12-21/) is live. The vision still describes Blasto Vibe as a planned private workspace.
+**December 21 daily update.** On `4ec45c3`, the new entry covers [the missing guide count](https://github.com/blastoinc/blasto/pull/187) through `2026-12-21T12:01:16Z`. The update tests and date check passed. The [dated page](https://blasto.dev/updates/2026-12-21/) is live. The vision still describes Blasto Vibe as a planned private workspace.
 
-**Week of December 21.** [The Reserve button works. Which restaurant did you book?](https://blasto.dev/blog/reserve-button/) returns to Jo’s fictional steakhouse. It connects the choices from [#158](https://github.com/blastoinc/blasto/pull/158) with the missed check in [#227](https://github.com/blastoinc/blasto/pull/227). The reviewed local D1 export used key `reserve-destination-v1`. Native and WASI HTML matched. Checked the index, article and source links at 360 and 1440 pixels. [Website run 50933250238](https://github.com/blastoinc/blasto/actions/runs/50933250238) published the [follow-up](../../website/blog/posts/2026-12-21-reserve-button.json) from `1f15dcd`. The live article counts as this week’s post.
+**Week of December 21.** [The Reserve button works. Which restaurant did you book?](https://blasto.dev/blog/reserve-button/) returns to Jo’s fictional steakhouse. It connects the choices from [#158](https://github.com/blastoinc/blasto/pull/158) with the missed check in [#227](https://github.com/blastoinc/blasto/pull/227). The reviewed local D1 export used key `reserve-destination-v1`. Native and WASI HTML matched. Checked the index, article and source links at 360 and 1440 pixels. [Website run 50933250238](https://github.com/blastoinc/blasto/actions/runs/50933250238) published the follow-up from `1f15dcd`. The live article counts as this week’s post.
 
 ### Reopen two full discounts
 
@@ -24,7 +26,7 @@ Keeping both names for the second price changed the first question in one batch.
 
 All eight offline AI suites passed again with both names. The coordinator independently checked 384 combinations of prices, names, pauses and reply order. Both checkers left 48 proposals open. All 64 batches with conflicting IDs failed.
 
-**For Blasto.** Can a shop runner reuse the same inputs under a new case ID? **For Spec.** Which saved reports still count after renaming a case? **Next for AI.** Reuse a covered case ID for one of the two replies at the same price. Check whether the other name still lets the owner review or pause that discount. Keep [video playback](../../website/spec/README.md#what-still-needs-review) open.
+**For Blasto.** Can a shop runner reuse the same inputs under a new case ID? **For Spec.** Which saved reports still count after renaming a case? **Next for AI.** Reuse a covered case ID for one of the two replies at the same price. Check whether the other name still lets the owner review or pause that discount. Keep video playback open.
 
 ### Reopen a price without its saved reply
 
@@ -36,7 +38,7 @@ Run `node ai/evaluate.mjs` for [12 synthetic preferences](../../ai/README.md#ask
 
 Linux, Node 24.22.3 and Python 3.13.5. The coordinator verified all eight offline AI suites passed, including `node ai/test-explain.mjs`. The walkthrough, seven new local links, `node --check ai/evaluate.mjs` and `git diff --check` passed. An independent replay checked 252 combinations of pauses and reply order. Eight invalid trailing files, three invalid reviews and a private description produced no draft or prompt.
 
-**For Blasto.** Can the shop test full and partial discounts at the same price on native and WASI? **For Spec.** Can a draft cover one discount while leaving the other open? **Next for AI.** Reopen two full discounts at once. Measure how renaming a reply affects which question comes first. Keep [video playback](../../website/spec/README.md#what-still-needs-review) open.
+**For Blasto.** Can the shop test full and partial discounts at the same price on native and WASI? **For Spec.** Can a draft cover one discount while leaving the other open? **Next for AI.** Reopen two full discounts at once. Measure how renaming a reply affects which question comes first. Keep video playback open.
 
 ### Ask at a third price or wait?
 
@@ -48,7 +50,7 @@ Run `node ai/evaluate.mjs` to compare [four pairs of fictional owners](../../ai/
 
 Linux, Node 24.22.3 and Python 3.13.5. The coordinator verified that all eight offline AI checks passed on this branch, including `node ai/test-explain.mjs`. The walkthrough, `node --check ai/evaluate.mjs` and `git diff --check` passed. An independent replay checked 192 combinations of pauses and reply order, including a renamed reply with reordered fields. All six other discounts at paused prices remained eligible. Six invalid trailing replies, two invalid reviews and a private description produced no draft or prompt.
 
-**For Blasto.** Does a full discount still work at 502 cents on native and WASI? **For Spec.** Does checking a new price in a draft leave the other two open? **Next for AI.** Reopen a price when its saved reply is missing. Compare waiting with asking about rounding and check that a renamed reply restores the right question. Keep [video playback](../../website/spec/README.md#what-still-needs-review) open.
+**For Blasto.** Does a full discount still work at 502 cents on native and WASI? **For Spec.** Does checking a new price in a draft leave the other two open? **Next for AI.** Reopen a price when its saved reply is missing. Compare waiting with asking about rounding and check that a renamed reply restores the right question. Keep video playback open.
 
 ### Pause one price or both?
 
@@ -60,7 +62,7 @@ Run `node ai/evaluate.mjs` with Node 24. The [five pairs of synthetic preference
 
 Linux, Node 24.22.3 and the base release build. The coordinator verified `node ai/test.mjs`, `node ai/test-define.mjs`, `node ai/evaluate.mjs`, `node ai/test-explain.mjs`, `node ai/test-inspect.mjs`, `node ai/test-steps.mjs`, `node ai/test-tour.mjs` and `node ai/test-vibe.mjs`. All passed. Another 120 combinations of reply order and pauses matched expectations. Four malformed batches produced no draft. The walkthrough, new local links, `node --check ai/evaluate.mjs` and `git diff --check` passed. Full integration and site checks remain separate.
 
-**For Blasto.** Does the shop still accept 100% off at both prices on native and WASI? **For Spec.** Can a proposed full discount stay open when all covered prices pass? **Next for AI.** Try a third price after a pause. Score a new reminder against waiting for the owner to reopen a specific price. Keep [video playback](../../website/spec/README.md#what-still-needs-review) open.
+**For Blasto.** Does the shop still accept 100% off at both prices on native and WASI? **For Spec.** Can a proposed full discount stay open when all covered prices pass? **Next for AI.** Try a third price after a pause. Score a new reminder against waiting for the owner to reopen a specific price. Keep video playback open.
 
 ### Did the second cart stop charging for free items?
 
@@ -74,7 +76,7 @@ Linux, Node 24.22.3 and the base release build. The coordinator verified `node a
 
 The [question review](../../ai/evaluate.mjs) matched 11 of 12 development tasks and 10 of 12 separate tasks. In seven fresh shop trials, the [local review](../../ai/questions.mjs) asked three wanted questions, stayed quiet twice, chose one lower priority and interrupted once. Deferring 100% off 249 cents still allowed a question about 251 cents when the fictional owner wanted to pause both. Reversing replies left each choice unchanged. A wrong operation, stale revision or supplied answer stopped three other batches. The shop prompt used 509 UTF-8 bytes. No model ran or owner decision changed.
 
-**For Blasto.** Can two fresh runs still replay with the same cart inputs and request numbers? **For Spec.** If one greeting matches a new draft, can a reviewer still see that the draft needs approval? **Next for AI.** Test whether a shop owner who defers a full discount wants the same question for a different price. Measure useful reminders and interruptions with saved replies before changing any default. Leave [video playback](../../website/spec/README.md#what-still-needs-review) open.
+**For Blasto.** Can two fresh runs still replay with the same cart inputs and request numbers? **For Spec.** If one greeting matches a new draft, can a reviewer still see that the draft needs approval? **Next for AI.** Test whether a shop owner who defers a full discount wants the same question for a different price. Measure useful reminders and interruptions with saved replies before changing any default. Leave video playback open.
 
 ### Did the greeting fail or get skipped?
 
@@ -88,7 +90,7 @@ Linux, Node 24.22.3 and the local release build. Passed `node ai/test-explain.mj
 
 The [question review](../../ai/evaluate.mjs) matched 11 of 12 development tasks and 10 of 12 separate tasks. In seven more synthetic trials with `node ai/propose.mjs` and saved replies, reusing the covered ID `two` for five arrivals hid the capacity question. A fresh ID restored it. Deferring capacity kept the review quiet even when a teacher wanted a reminder at four arrivals. Three questions and two silences matched the preferences. Two questions were missed. Three invalid batches gave no output on stdout. The class prompt used 463 UTF-8 bytes. No model ran or owner decision changed.
 
-**For Blasto.** Can two fresh local website runs keep the same request numbers? **For Spec.** Does a new greeting revision leave both carts visible when the old greetings are skipped? **Next for AI.** Show which mistakes changed between folders when both reports for that rule are valid. Check a corrected `free` alongside an unchecked first `visit`. Leave [video playback](../../website/spec/README.md#what-still-needs-review) open.
+**For Blasto.** Can two fresh local website runs keep the same request numbers? **For Spec.** Does a new greeting revision leave both carts visible when the old greetings are skipped? **Next for AI.** Show which mistakes changed between folders when both reports for that rule are valid. Check a corrected `free` alongside an unchecked first `visit`. Leave video playback open.
 
 ### What changed between restaurant checks?
 
@@ -366,7 +368,7 @@ Two people have arrived. The app says three seats left. You can already check th
 
 ### Weekly blog
 
-Aim for one original [blog post](../../website/blog/posts/README.md) per Monday–Sunday week in New York. Add a second on a different day if there’s a distinct lesson. Leave room between stories. Count the featured article once on Dec 20, 2026. Edits, including its new title, and daily updates don’t count. Check public posts, first deployments, main and pending work before writing. Finish an existing article first and skip filler. Keep the daily feed independent.
+Aim for one original blog post per Monday–Sunday week in New York. Add a second on a different day if there’s a distinct lesson. Leave room between stories. Count the featured article once on Dec 20, 2026. Edits, including its new title, and daily updates don’t count. Check public posts, first deployments, main and pending work before writing. Finish an existing article first and skip filler. Keep the daily feed independent.
 
 Use a real question, plain words, one working example and a limit. Verify each source against public merged work. Follow the regular AI PR, review, publication and privacy rules. After deployment, compare /blog/, the article and styles with the tested build.
 
@@ -374,11 +376,11 @@ Use a real question, plain words, one working example and a limit. Verify each s
 
 [Our Website Started in a Facebook Group.](https://blasto.dev/blog/the-last-table/) follows Alder & Ember, a fictional high-end Wagyu steakhouse. The [GitHub walkthrough](../showcases/steakhouse.md) covers the website and mobile apps. Blasto Vibe remains a proposal for a private workspace the owner controls.
 
-The [blog program](../../website/blog.blasto) builds `/blog/` and `/blog/the-last-table/` from a [reviewed JSON snapshot](../../website/blog/the-last-table.json) pulled from local Cloudflare D1. Keep the site build independent of remote D1. No production database changed. Check the article on a phone and desktop. Run `node website/test-growth.mjs` for the eight Reserve and private build cases. Try both selectors in the story. Switch **Tonight** to **Tomorrow** and confirm that both [menu previews](../../website/dining.blasto) agree.
+The blog program builds `/blog/` and `/blog/the-last-table/` from a reviewed JSON snapshot pulled from local Cloudflare D1. Keep the site build independent of remote D1. No production database changed. Check the article on a phone and desktop. Run `node website/test-growth.mjs` for the eight Reserve and private build cases. Try both selectors in the story. Switch **Tonight** to **Tomorrow** and confirm that both menu previews agree.
 
-With a release build from source and the `wasm32-wasip1` target, run `node website/test-steakhouse.mjs`. Expect the [three counts](../../website/spec/steakhouse.blastospec) to match on native and WASI. The helper sees a number of requests in one call. Next, test simultaneous requests and a dropped reply against a single booking system. Keep these separate from the cart and greeting reports.
+With a release build from source and the `wasm32-wasip1` target, run `node website/test-steakhouse.mjs`. Expect the [three counts](../../spec/website/steakhouse.blastospec) to match on native and WASI. The helper sees a number of requests in one call. Next, test simultaneous requests and a dropped reply against a single booking system. Keep these separate from the cart and greeting reports.
 
-All site HTML now has Blasto source. The [reference](../../website/docs.blasto) consumes the combined Markdown on standard input. Run `node website/build-docs.mjs` before the tests. Compare the full reference, code samples and contents with scripts off. Test copying code and the guide with scripts on. The [blog build](../../website/README.md#build-the-blog-from-local-d1) can also take the matching export directly from Blasto’s local D1 preview. The site requires no database credentials.
+All site HTML now has Blasto source. The reference consumes the combined Markdown on standard input. Run `node website/build-docs.mjs` before the tests. Compare the full reference, code samples and contents with scripts off. Test copying code and the guide with scripts on. The blog build can also take the matching export directly from Blasto’s local D1 preview. The site requires no database credentials.
 
 ### Review a disconnected build service
 
@@ -438,7 +440,7 @@ With Rust 1.88 and Node 24.22.3 on Linux, `cargo build --release --locked --offl
 
 The [origin story](../../GOALS.md#how-blasto-started) links the dinner idea and Serhii’s influence to the [six-model experiment](../../benchmarks/open-model/typescript/). Keep the origin note near the end of the README and [homepage](https://blasto.dev/#story). Keep the longer story in the goals and docs aligned. The one-page PDF focuses on the business rule. The seven extra programs compiled after two language changes but still failed their tests. This was a replay of the same model replies.
 
-The [homepage](../../website/home.blasto) shows how counting paid tickets can miss a guide. Link the [offline question](../../ai/README.md#ask-about-a-tour), describe Blasto Vibe as a planned private workspace the owner controls and check the status of all three projects. The [daily updates guide](../../website/README.md#daily-updates) explains how [one public source](../../website/updates.json) produces HTML and RSS. Run the [website checks](../../website/README.md#build-the-demos-and-documentation) on the latest source compiler. Check the shared navigation and date links on phones and desktops. Compare the HTML and RSS. Keep private status mail separate.
+The [homepage](https://blasto.dev/blasto/) shows how counting paid tickets can miss a guide. Link the [offline question](../../ai/README.md#ask-about-a-tour), describe Blasto Vibe as a planned private workspace the owner controls and check the status of all three projects. The daily updates guide explains how one public source produces HTML and RSS. Run the website checks on the latest source compiler. Check the shared navigation and date links on phones and desktops. Compare the HTML and RSS. Keep private status mail separate.
 
 On `2b600cd`, the [offline rebuild](../../ai/README.md#rebuild-and-test-a-seat-counter) uses the compiled Spec plan and a separate assumption. The builder sees no examples or old implementation. Native and WASI runs matched both saved cases even for a broken pair counter. The independent table caught counts 1, 3 and 5. No teacher decision changed. Run `node ai/check-regeneration.mjs` or the full workstream check. Next agree with Spec on a portable rule format and with Blasto on a second implementation and changed-capacity test. Keep checks independent of generation.
 
@@ -446,9 +448,9 @@ On base `7be0dac`, the [offline evaluation](../../ai/README.md#when-should-the-a
 
 Node 24.22.3 passed `node ai/evaluate.mjs`, `node ai/test.mjs`, `node ai/test-define.mjs`, `node ai/test-steps.mjs`, `node ai/test-explain.mjs` and `node ai/test-inspect.mjs` with the reference checker from the same base. The class, shop and catalog prompts used 463, 509 and 506 UTF-8 bytes including the final newline. A temporary local review omitted item 2 for two catalog tasks. The spec and prompt stayed unchanged. Malformed JSON, stale replies and approval fields failed separately, even after a valid reply.
 
-The [website spec](../../website/spec/) checks four browser totals and four Worker responses. On top of main `d9e09e9` the site tests now require the compiled `blasto spec check`. Rebuild the release CLI before running `node website/test-edge.mjs` and `node website/test-demos.mjs`. Both targets passed, and wrong inputs and results failed. The assistant can still use the reference checker offline. Keep answers out of prompts and compare the two checkers in CI.
+The [website spec](../../spec/website/) checks four browser totals and four Worker responses. On top of main `d9e09e9` the site tests now require the compiled `blasto spec check`. Rebuild the release CLI before running `node website/test-edge.mjs` and `node website/test-demos.mjs`. Both targets passed, and wrong inputs and results failed. The assistant can still use the reference checker offline. Keep answers out of prompts and compare the two checkers in CI.
 
-Keep the [vision](../../GOALS.md#how-the-three-projects-fit-together) and [film](../../website/public/blasto.mp4) aligned. The homepage introduces the assistant, the tests and the language with three tour bookings. A spec may stay small. The next design question for Spec is how to group rules into features and apps while keeping open decisions and unchecked cases visible. The assistant must never assume a passing example covers a whole app.
+Keep the [vision](../../GOALS.md#how-the-three-projects-fit-together) and [film](https://blasto.dev/blasto.mp4) aligned. The homepage introduces the assistant, the tests and the language with three tour bookings. A spec may stay small. The next design question for Spec is how to group rules into features and apps while keeping open decisions and unchecked cases visible. The assistant must never assume a passing example covers a whole app.
 
 [PR #139](https://github.com/blastoinc/blasto/pull/139) continues from `a2fd0ddcc0841efdae85b5187fb8f070cec0ba79` on base `33a5e4f`. Use the current PR head for this checkpoint. Keep [open decisions](../../ai/QUESTIONS.md) in the repository using synthetic examples only. No approvals or model calls.
 
@@ -486,7 +488,7 @@ In a disposable checkout with [Blasto #138](https://github.com/blastoinc/blasto/
 
 The [shop candidate](../../ai/shop-addition.json) adds an exact discount of 50% off 100 cents. Python measured 50. A simulated 51-cent report failed only this new example. Reversing the two reports showed a correction. The two pricing questions remained open. For both class and shop, testing the temporary candidate separately leaves `--against` at exit 3 and the original decisions intact.
 
-For website work, edit `website/home.blasto` and [follow the site guide](../../website/README.md). The earlier class illustration used three fixed snapshots and a blank choice of seat count. The tour replaces it on the homepage. All six draft counts matched the CLI. It runs no model and stores no answers. The source CLI and WASI checks passed for the Worker, three demos, 16 chapters and 56 programs on AI alone. The combined build included 58 programs. Chromium checks covered the illustration at 320–1600 pixels, including keyboard use, deferral and restart. Navigation, copy buttons and running the demos passed at 360 and 1280. No production changes.
+For website work, edit `website/home.blasto` and follow the site guide. The earlier class illustration used three fixed snapshots and a blank choice of seat count. The tour replaces it on the homepage. All six draft counts matched the CLI. It runs no model and stores no answers. The source CLI and WASI checks passed for the Worker, three demos, 16 chapters and 56 programs on AI alone. The combined build included 58 programs. Chromium checks covered the illustration at 320–1600 pixels, including keyboard use, deferral and restart. Navigation, copy buttons and running the demos passed at 360 and 1280. No production changes.
 
 ### Next milestones
 

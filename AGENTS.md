@@ -60,11 +60,11 @@ Keep tricky arithmetic, stress cases and unusually large inputs in tests. Put de
 
 ## Keep the documentation and website current
 
-Record implementation choices, verification and remaining work in [REVIEW.md](REVIEW.md). For every change, review `README.md`, `GOALS.md`, `PLAN.md`, the [language reference](docs/language/), relevant examples and packaging guides. Update all affected content in the same change. The website source moved to the private `blastoinc/website` repository, so site changes go through that repository. A merge to `main` here sends it the regenerated docs.
+Record implementation choices, verification and remaining work in [REVIEW.md](REVIEW.md). For every change, review `README.md`, `GOALS.md`, `PLAN.md`, the [language reference](docs/language/), relevant examples and packaging guides. Update all affected content in the same change. The website source lives in a separate repository, so site changes go through that repository. A merge to `main` here sends it the regenerated docs.
 
 - Keep the goals short and accessible. Put technical decisions, remaining work and acceptance tests in the plan.
 - Distinguish released features from source-only previews and proposals. Check each registry separately before changing installation commands or version labels. Label performance goals separately from measurements.
-- Make homepage changes in `blastoinc/website`. Its pages, copy buttons and WebAssembly demos are built and tested there. Apply the template rules above to every Blasto page.
+- Make homepage changes in the website repository. Its pages, copy buttons and WebAssembly demos are built and tested there. Apply the template rules above to every Blasto page.
 - Keep CLI help, examples and generated docs consistent. Run the documented examples and check links.
 - Edit `docs/language/` for new syntax, flags, diagnostics or agent behavior. Keep `///` descriptions and tests with the functions they describe. Pair every fenced Blasto program with exact output. After building the release CLI, rebuild the reference and the agent files with `python3 scripts/generate-docs.py --blasto target/release/blasto`. Run it again with `--check` to confirm the committed files match. Never hand-edit `docs/generated/`.
 - When changing `@GET` routes, run `node tests/serve.mjs target/release/blasto`. When changing the SDK, run the [SDK build and extraction checks](.github/workflows/sdk.yml). Keep the host CLI and the optional offline kit distinct.

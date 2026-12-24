@@ -1,14 +1,20 @@
 # Blasto development review
 
+The website source left this repository. Specs that remain here live under `spec/website/`. Public pages are on https://blasto.dev/. Older notes below may still mention `website/` paths from before the move. Clickable links that pointed at removed files now use the remaining spec paths, a public page, or plain text.
+
+## Public docs cleanup
+
+Dead `https://blasto.dev/docs/` links now point at the live [language guide](https://blasto.dev/blasto/guide/). Coding-agent pages use [llms.txt](https://blasto.dev/llms.txt) or [guide.md](https://blasto.dev/blasto/guide.md). The extra `llms-*.txt` files on blasto.dev return 404. Install notes name 0.7.0 after checking GitHub, npm, crates.io, Docker and Homebrew. WinGet still does not list Blasto, so Windows installs keep the signed MSI. Public pages no longer name private repositories or internal Node setup. Frozen study files under `benchmarks/open-model/` were left unchanged. No live site or package was published.
+
 ## External package imports
 
 A source build can import a reusable `.blasto` library with `pkg:owner/repo@v1`. `blasto:` stays reserved for compiler modules, and `rust:` stays reserved for crates. The compiler checks every part of a `pkg:` path before it touches a cache folder, git or a URL. It pins the commit and a content hash in `blasto.lock`. A later fetch uses `FETCH_HEAD`, so a cached branch follows the new commit. Cache checkouts use a unique staging folder. The offline SDK loads a complete cached package and refuses to restore a missing checkout. The editor keeps unsaved local files and can follow a `pkg:` import from a local dependency. Those editor tests use the same encoded `file:` URIs on Windows and Linux. When a local file is read from disk, the editor canonicalizes the entry folder first so Windows `\\?\` paths still load. `blasto.toml` accepts quoted entry names and inline comments. Later builds can reuse the cache offline. The same package source is compiled for native programs and Cloudflare Workers. `cargo test` checks the Worker program and builds the Worker when `wasm32-wasip1` is already installed. Linux CI builds that Worker after it adds the target. Tests use a local git mirror and do not call GitHub. This checkout has no `website/` directory. No live site or package was published.
 
 ## Instructions after the website move
 
-The website source left this repository in PR #277. `AGENTS.md`, `CLAUDE.md` and the pull request template still told contributors to edit `website/home.blasto` and run `node website/build-docs.mjs`. They now point to `blastoinc/website` and to `python3 scripts/generate-docs.py`, which builds `docs/generated/`. `ai/job_016.mjs` reads the growth build spec from `spec/website/` again and passes. The tour comparison in the [assistant guide](ai/README.md#which-tour-build-missed-a-seat) copies the `.blastospec` reports the checker expects. The [Homebrew guide](packaging/homebrew/README.md) names 0.7.0, the version the formula pins.
+The website source left this repository in PR #277. `AGENTS.md`, `CLAUDE.md` and the pull request template still told contributors to edit `website/home.blasto` and run `node website/build-docs.mjs`. They now point to the website repository and to `python3 scripts/generate-docs.py`, which builds `docs/generated/`. `ai/job_016.mjs` reads the growth build spec from `spec/website/` again and passes. The tour comparison in the [assistant guide](ai/README.md#which-tour-build-missed-a-seat) copies the `.blastospec` reports the checker expects. The [Homebrew guide](packaging/homebrew/README.md) names 0.7.0, the version the formula pins.
 
-Remaining work. The Cargo, npm, Windows and SDK guides and `docs/language/` still show 0.5.0 commands. Check each registry before changing them, then rebuild `docs/generated/`. Older entries here and in `docs/handoffs/` still link to removed `website/` files. No compiler was built for this change, so the Rust suites and the generated docs check await GitHub Actions. Nothing was published.
+The Cargo, npm, Windows and SDK guides now name 0.7.0 after checking GitHub, npm, crates.io, Docker and Homebrew. WinGet still does not list Blasto, so Windows installs keep the signed MSI. Older notes here and in `docs/handoffs/` may still mention `website/` paths from before the site moved. Specs that remain in this repository now live under `spec/website/`. Public pages are on https://blasto.dev/. Nothing was published.
 
 ## Complete CLI and library reference dumps
 
@@ -109,7 +115,7 @@ The source preview adds REST modules for Stripe, Slack, Twilio, SendGrid, Resend
 
 ## Generated language reference
 
-The source preview adds `blasto doc --stdlib`, `--cli`, `--errors` and `--reference`. Those dumps read the builtin table, the `blasto:*` registry, CLI help and JSON error codes. `python3 scripts/generate-docs.py` writes `docs/generated/` with Markdown, HTML, `llms.txt`, `llms-full.txt` and per-module JSON. CI rebuilds the bundle, runs [examples/docs](examples/docs/) and fails if the committed files drift. The website still publishes from `blastoinc/website`. A merge to `main` uploads the `blasto-docs` artifact and skips the website dispatch when `WEBSITE_DISPATCH_TOKEN` is unset. Nothing was published.
+The source preview adds `blasto doc --stdlib`, `--cli`, `--errors` and `--reference`. Those dumps read the builtin table, the `blasto:*` registry, CLI help and JSON error codes. `python3 scripts/generate-docs.py` writes `docs/generated/` with Markdown, HTML, `llms.txt`, `llms-full.txt` and per-module JSON. CI rebuilds the bundle, runs [examples/docs](examples/docs/) and fails if the committed files drift. The website still publishes from its own repository. A merge to `main` uploads the `blasto-docs` artifact and skips the website dispatch when `WEBSITE_DISPATCH_TOKEN` is unset. Nothing was published.
 
 After `#317` added `docs/language/spec-ask.md`, the committed `llms.txt` was stale and the Documentation job on `main` failed. This rebuild lists that guide and adds `spec describe` and `spec ask` to the CLI catalog.
 
@@ -171,9 +177,7 @@ The [build](.github/workflows/build.yml) and [release](.github/workflows/release
 
 ## Run the queue with Blasto Node
 
-The [queue guide](docs/blasto-node.md) uses [blasto-node.json](blasto-node.json),
-`.blasto-node/` and `https://core.blasto.dev`. All other queue settings stayed
-the same. The benchmark guides now link to `blastoinc/blasto`. Current prompt
+The [Node guide](docs/blasto-node.md) now points to the public Node overview and no longer documents private queue settings. The benchmark guides now link to `blastoinc/blasto`. Current prompt
 checksums changed with the link. [Archive checks](benchmarks/open-model/archive_prompts.py)
 restore the original link in memory to verify past runs against their saved hashes.
 
@@ -250,7 +254,7 @@ On `165c09f`, [checking both confirmation reports](ai/README.md#check-both-confi
 
 In the [restaurant build comparison](ai/README.md#check-both-restaurant-builds-together), native allowed a test build before approval and the WASI report was missing. The explanation names the failed `pending` example and the skipped target. A bad final input withholds only that target’s results. All eight offline AI suites and the restaurant growth test passed on `4ced36b` with the local changes. A separate replay covered 361 pairs without exposing private text. Fresh native and WASI measurements matched all eight build examples, even when a separate confirmation example failed in a copy. No model ran or approval changed.
 
-The [Reserve button story](website/blog/posts/2026-12-21-reserve-button.json) asks whether the booking link goes to the right restaurant. Blasto can test whether the button waited for the owner’s check. The owner still has to open the link. The local D1 round trip preserved the document byte for byte, and native and WASI rendered the same page. The blog index and article fit phone and desktop widths.
+The Reserve button story asks whether the booking link goes to the right restaurant. Blasto can test whether the button waited for the owner’s check. The owner still has to open the link. The local D1 round trip preserved the document byte for byte, and native and WASI rendered the same page. The blog index and article fit phone and desktop widths.
 
 In the [last table example](ai/README.md#did-anyone-get-a-confirmation), two requests got no confirmation. The offline explanation identified `two` even when both other restaurant reports were missing. Two confirmations withheld the entire report, including an earlier failure. The Reserve and test build failures stayed visible. All eight AI suites passed on the local change over `467e5c4`. A separate replay covered 16 combinations across native and WASI and rejected 48 invalid reports without exposing private text. No model ran or booking changed.
 
@@ -266,7 +270,7 @@ On [four synthetic trips](ai/README.md#ask-again-when-the-guide-suggestion-retur
 
 On [eight synthetic trips](ai/README.md#ask-again-when-the-suggestion-changes), the suggestion changed to guides while the bus list stayed the same. Compared with waiting for a confirmation or withdrawal, asking again recovered four wanted reminders and interrupted three people. One preference was undecided. Both choices respected pauses and settled counts. All eight offline AI suites passed. Only the test keeps visit history. The default stays unchanged pending evidence from operators.
 
-The [tour example](website/spec/README.md#check-the-tour-booking) connects the homepage, quick start, one-page PDF and repair guide. The guide rides free but needs a seat. The three [examples](website/spec/tour.blastospec) are written by a person. Blasto calculates the counts when we build the page. Switching groups changes the visible result without sending data or calling a model.
+The tour example connects the homepage, quick start, one-page PDF and repair guide. The guide rides free but needs a seat. The three [examples](spec/website/tour.blastospec) are written by a person. Blasto calculates the counts when we build the page. Switching groups changes the visible result without sending data or calling a model.
 
 When a guide withdraws a confirmation, the dispatcher may still be working out who will ride. On 18 scored [synthetic third visits](ai/test-tour.mjs), asking after either change recovered two wanted reminders and caused two more interruptions compared with asking only on confirmation. Two visits had no stated preference and stayed out of the score. Only the test remembers earlier visits. Keep the default until there is evidence from real operators.
 
@@ -316,17 +320,17 @@ On base `14cafbc`, the homepage and 64 guide programs matched on native Linux an
 
 ## Share a one-page vision outside the workspace
 
-The homepage, goals and README link to the same [one-page PDF](website/public/blasto-vision.pdf). The current handout uses a tour booking. It separates the checks you can run from our goal of rebuilding apps. Blasto Vibe is planned as a private workspace the owner controls. The PDF has selectable text and HTTPS links. Checked the rendered page and confirmed it has no JavaScript or file attachments.
+The homepage, goals and README link to the same [one-page PDF](https://blasto.dev/blasto-vision.pdf). The current handout uses a tour booking. It separates the checks you can run from our goal of rebuilding apps. Blasto Vibe is planned as a private workspace the owner controls. The PDF has selectable text and HTTPS links. Checked the rendered page and confirmed it has no JavaScript or file attachments.
 
-The site build checks the links and PDF file markers. The [public comparison](website/check-updates-live.mjs) checks the PDF content type and exact bytes in addition to the daily pages and RSS.
+The site build checks the links and PDF file markers. The public comparison checks the PDF content type and exact bytes in addition to the daily pages and RSS.
 
 ## Show the vision and publish daily updates
 
 The original homepage used a pottery waiting list to connect the tools. The tour example above replaces it. The class exercise remains in the guides. Blasto Vibe is still planned. The website and CLI downloads are separate. The new shared menu uses local imports from the current compiler.
 
-[Daily updates](website/README.md#daily-updates) are reviewed public notes, distinct from private progress reports. The first three dates use [the cart](https://github.com/blastoinc/blasto/pull/4), [TypeScript-style syntax](https://github.com/blastoinc/blasto/pull/129) and [the seat counter](https://github.com/blastoinc/blasto/pull/147). Blasto renders the page and RSS from one input. Each date has a stable link. No runtime requests, tracking scripts or subscription accounts are needed.
+Daily updates are reviewed public notes, distinct from private progress reports. The first three dates use [the cart](https://github.com/blastoinc/blasto/pull/4), [TypeScript-style syntax](https://github.com/blastoinc/blasto/pull/129) and [the seat counter](https://github.com/blastoinc/blasto/pull/147). Blasto renders the page and RSS from one input. Each date has a stable link. No runtime requests, tracking scripts or subscription accounts are needed.
 
-The December 21 [update](website/updates.json) uses [Spec #187](https://github.com/blastoinc/blasto/pull/187) to show why a four-seat total still needs a confirmed guide count. The source preview names the missing count and leaves the decision to the tour operator. `node website/test-updates.mjs` passed. `prepareUpdates` returned December 21 in New York and preserved all three earlier entries.
+The December 21 update uses [Spec #187](https://github.com/blastoinc/blasto/pull/187) to show why a four-seat total still needs a confirmed guide count. The source preview names the missing count and leaves the decision to the tour operator. `node website/test-updates.mjs` passed. `prepareUpdates` returned December 21 in New York and preserved all three earlier entries.
 
 Check the order, time zone boundaries, rejected input, escaping and native/WASI output in the docs suite. Compare all five headers. Local Chromium checks covered 17 widths from 320 to 1600 pixels, the update links, class exercise, repair walkthrough and browser demo. The existing release commands and workflow files are unchanged.
 
@@ -368,17 +372,17 @@ On base `5335921`, [Alder & Ember’s fourth sample](ai/README.md#review-an-apps
 
 [Our Website Started in a Facebook Group.](https://blasto.dev/blog/the-last-table/) follows a fictional high-end Wagyu steakhouse through a year of changes. The [walkthrough](docs/showcases/steakhouse.md) starts with a Facebook post. Jo and Maya add a hosted website, an OpenTable link, a Google Business Profile and iPhone and Android apps with private test builds. These are proposed uses of Blasto Vibe. The original article URL stays the same.
 
-Two interactive choices use [Blasto functions](website/growth.blasto) at build time. All [eight Spec examples](website/spec/README.md#check-the-reserve-link-and-a-private-build) matched native and WASI output. They model a verified booking link and owner approval for a private build. They cannot verify an account or create a reservation. The separate last-table exercise remains available below the story.
+Two interactive choices use Blasto functions at build time. All eight Spec examples matched native and WASI output. They model a verified booking link and owner approval for a private build. They cannot verify an account or create a reservation. The separate last-table exercise remains available below the story.
 
-Further [blog articles](website/blog/posts/README.md) use dated, reviewed exports. The build reads files and passes the original text to Blasto before collecting summaries. [Blasto](website/post.blasto) renders the article, escapes text and links evidence to this repository. Publication still requires human judgment about the evidence. Daily notes stay separate.
+Further blog articles use dated, reviewed exports. The build reads files and passes the original text to Blasto before collecting summaries. Blasto renders the article, escapes text and links evidence to this repository. Publication still requires human judgment about the evidence. Daily notes stay separate.
 
-The [Agent Foreman article](website/blog/posts/2026-12-22-agent-foreman.json) mentioned the demo and setup guide, but readers had to copy their addresses. Its header now links to both. The [template](website/post.blasto) fixes the destinations for that article only. Native and WASI HTML matched. Both links took keyboard focus at 320, 360, 768 and 1440 pixels. The index and the two restaurant pages stayed byte for byte the same. Check the links again after publication.
+The Agent Foreman article mentioned the demo and setup guide, but readers had to copy their addresses. Its header now links to both. The template fixes the destinations for that article only. Native and WASI HTML matched. Both links took keyboard focus at 320, 360, 768 and 1440 pixels. The index and the two restaurant pages stayed byte for byte the same. Check the links again after publication.
 
-The [compiled Blasto program](website/blog.blasto) renders the [blog index](https://blasto.dev/blog/) and article from a [reviewed JSON snapshot](website/blog/the-last-table.json) pulled from a local Cloudflare D1 database. Visitors read static HTML without a database call. No production or remote D1 database changed.
+The compiled Blasto program renders the [blog index](https://blasto.dev/blog/) and article from a reviewed JSON snapshot pulled from a local Cloudflare D1 database. Visitors read static HTML without a database call. No production or remote D1 database changed.
 
-The [dining demo](website/dining.blasto) reuses one menu for two screen sizes. Check that **Tomorrow** replaces charred asparagus with wild mushrooms in both previews. The [separate test](website/test-steakhouse.mjs) runs the article’s [count](website/steakhouse.blasto) on native and WASI. The [three examples](website/spec/steakhouse.blastospec) require both targets to show no confirmations for zero requests and one confirmation for either one or two requests. Concurrent bookings, retries and recovery still need a real booking system.
+The dining demo reuses one menu for two screen sizes. Check that **Tomorrow** replaces charred asparagus with wild mushrooms in both previews. The separate test runs the article’s count on native and WASI. The [three examples](spec/website/steakhouse.blastospec) require both targets to show no confirmations for zero requests and one confirmation for either one or two requests. Concurrent bookings, retries and recovery still need a real booking system.
 
-The [reference](website/docs.blasto), [contact page](website/contact.blasto) and [missing page](website/missing.blasto) now come from Blasto too. The reference works with scripts disabled. On Linux, native and WASI output matched for the full guide and both blog pages. Chromium loaded the guide at six widths with and without JavaScript. I checked code and Markdown copying with scripts on. At 21 widths from 320 to 1,600 pixels, changing nights updated both menus and selecting two requests showed one confirmation. Neither control sent a request.
+The reference, contact page and missing page now come from Blasto too. The reference works with scripts disabled. On Linux, native and WASI output matched for the full guide and both blog pages. Chromium loaded the guide at six widths with and without JavaScript. I checked code and Markdown copying with scripts on. At 21 widths from 320 to 1,600 pixels, changing nights updated both menus and selecting two requests showed one confirmation. Neither control sent a request.
 
 [All website logic in Blasto](PLAN.md#write-the-website-in-blasto) remains a goal. JavaScript still runs browser controls, the demo host and the Worker request checks. Node.js coordinates builds and tests.
 
@@ -402,7 +406,7 @@ The checker reads regular files up to 64 KiB each. It rejects duplicate keys, am
 
 On Linux from main `d9e09e9`, all 370 Rust tests passed with the five optional WASI cases included. The 37-test Spec suite passed with native and reference comparisons enabled. All 12 CLI integration tests passed from the Cargo package. The extracted Linux binary ran with an empty PATH and the offline npm installation passed. The build checks now exercise the MSI after repair, the SDK and the Docker image in their respective workflows. Verify each channel before announcing a release.
 
-The browser and Worker tests require the native checker for all eight [draft website cases](website/spec/). The guide checked 64 programs on native and WASI. Chromium checked links, layout, keyboard controls and playback at six widths from 320 to 1440 pixels. The shared check ran the class, cart, shop and catalog examples offline. No release is part of this change.
+The browser and Worker tests require the native checker for all eight [draft website cases](spec/website/). The guide checked 64 programs on native and WASI. Chromium checked links, layout, keyboard controls and playback at six widths from 320 to 1440 pixels. The shared check ran the class, cart, shop and catalog examples offline. No release is part of this change.
 
 ## Describe an app from its specs
 
@@ -457,11 +461,11 @@ From `5335921`, [the cart comparison](spec/README.md#compare-the-browser-and-off
 
 At base `dd04fc3`, the [reference checker](https://github.com/blastoinc/blasto/pull/159) and the native checker agreed on all 32 selections of matching reports for the five website rules. They also agreed on 25 groups that mixed outcomes. Supplying just the cart and greeting leaves the other eleven examples skipped. The full set of 19 used synthetic data. Grouped errors omit stale prices and invalid example names.
 
-The [new command](website/spec/README.md#save-and-replay-eight-results) checked four fresh cart totals and four greeting responses offline. Both checkers matched all eight measurements. Tests also rejected changed answers, swapped reports, an existing folder and a link back to public assets. The browser test uses the local WebAssembly host. No request reached Cloudflare.
+The new command checked four fresh cart totals and four greeting responses offline. Both checkers matched all eight measurements. Tests also rejected changed answers, swapped reports, an existing folder and a link back to public assets. The browser test uses the local WebAssembly host. No request reached Cloudflare.
 
 ## Separate staff assignments from riders
 
-Four guests have two guides. If one guide meets them at the museum, the bus needs five seats. [The Blasto program](website/tour-riders.blasto) passes only the guides riding to the same function that builds the homepage. [The offline checks](website/spec/README.md#how-many-guides-ride) use the separate draft from [PR #178](https://github.com/blastoinc/blasto/pull/178). The original trip reports keep their existing inputs.
+Four guests have two guides. If one guide meets them at the museum, the bus needs five seats. [The Blasto program](spec/website/tour-riders.blasto) passes only the guides riding to the same function that builds the homepage. The offline checks use the separate draft from [PR #178](https://github.com/blastoinc/blasto/pull/178). The original trip reports keep their existing inputs.
 
 Both native and WASI returned 4, 5 and 6 for zero, one and two guides riding. A separate trip with two guests and one guide returned 3. Missing and malformed rider counts stopped before printing a total. When two guides ride but only one is assigned, the program asks the operator to check the numbers. The app enforces that relationship. The draft checks each field separately.
 
@@ -481,21 +485,21 @@ Three guests and a guide need four seats. If both builds report three, they agre
 
 On `7673065`, [checking both builds](spec/README.md#which-build-missed-the-guide) with `--tour both` gives 14 passes on the saved reports. The cart and greeting each run once. A changed copy missed a guide on WASI. When the native report was also missing, the checker skipped its three examples and still showed the WASI failure. Both checkers agreed across all 24 rule orders. This replays examples without running the booking app.
 
-On `a16b5e4`, the [offline test](website/spec/README.md#save-the-tour-checks-too) matched 4, 6 and 2 seats on both native and WASI. The two summaries share the same eight cart and greeting results. The [folder checker in PR #174](https://github.com/blastoinc/blasto/pull/174) replayed all 11 examples for each target. A wrong count failed with exit 4 and a swapped target with exit 1. Neither left a saved folder. These checks cover three trips where all the listed guides ride.
+On `a16b5e4`, the offline test matched 4, 6 and 2 seats on both native and WASI. The two summaries share the same eight cart and greeting results. The [folder checker in PR #174](https://github.com/blastoinc/blasto/pull/174) replayed all 11 examples for each target. A wrong count failed with exit 4 and a swapped target with exit 1. Neither left a saved folder. These checks cover three trips where all the listed guides ride.
 
 ## Tell a missing count from zero
 
-Starting from `f502fc6`, [the ride home](website/spec/README.md#how-many-guides-ride) needs four seats when neither guide rides. Both builds rejected a missing, blank, negative, fractional, oversized or nonnumeric count before printing any total. The combined test removes just the count from a copy of the native results. Spec skips that report even though its four-seat answer still matches. The complete Python and WASI results stay intact. Each trip runs separately.
+Starting from `f502fc6`, the ride home needs four seats when neither guide rides. Both builds rejected a missing, blank, negative, fractional, oversized or nonnumeric count before printing any total. The combined test removes just the count from a copy of the native results. Spec skips that report even though its four-seat answer still matches. The complete Python and WASI results stay intact. Each trip runs separately.
 
 ## Save the restaurant results alongside the cart
 
-The [offline site test](website/spec/README.md#save-the-restaurant-checks-too) now keeps the same six restaurant reports it checks before cleanup. Starting on `2100750`, replay with [the folder checker](https://github.com/blastoinc/blasto/pull/164) matched 19 examples for each choice of restaurant target. A changed WASI confirmation and a swapped target both prevented a save. The default still produces only the cart and greeting.
+The offline site test now keeps the same six restaurant reports it checks before cleanup. Starting on `2100750`, replay with [the folder checker](https://github.com/blastoinc/blasto/pull/164) matched 19 examples for each choice of restaurant target. A changed WASI confirmation and a swapped target both prevented a save. The default still produces only the cart and greeting.
 
 In a separate offline check with local Chromium 156 and Playwright 1.62.1, the homepage ran its prebuilt cart in four fresh workers at each width. At 1280 and 390 pixels the form displayed the same four totals as the saved report, in order ($15, $0, $0 and $28). This checked the local page and its worker policy. It does not measure live Cloudflare availability or cover other browsers.
 
 ## Change a cart price during a calculation
 
-From `5335921`, the [local browser test](website/spec/README.md#measure-the-cart-in-chromium) held the first worker until the price changed. The first answer was 15 and stayed hidden. The next run showed 21. A copy that displayed the late answer failed. A second copy that timed out also failed. Neither saved a report.
+From `5335921`, the local browser test held the first worker until the price changed. The first answer was 15 and stayed hidden. The next run showed 21. A copy that displayed the late answer failed. A second copy that timed out also failed. Neither saved a report.
 
 With Chromium 156 and Playwright 1.62.1, the four totals at 1280 and 390 pixels matched the local runner. Both checkers in [the comparison](https://github.com/blastoinc/blasto/pull/169) agreed. Only the cart examples are saved. The edit check is a separate browser test. The site code and build dependencies are unchanged.
 
@@ -509,11 +513,11 @@ The Spec run on Linux passed 14 CLI tests, 42 tests with the native checker and 
 
 The homepage and README now lead from the three projects to trying or installing Blasto. Removed the side-by-side comparison, its navigation links and table styles. The [technical guide](docs/language/fix.md#check-the-cart-with-rattle) retains the proof example. The site tests check homepage links, compare native and WASI output and keep checking that the guide links to the verification workflow.
 
-The homepage, README and [32-second film](website/public/blasto.mp4) tell one story. An assistant asks what you mean, a spec records answers as tests, and the language builds an app you can change and check again. The language is available today. The assistant and Spec are optional prototypes. The [plan](PLAN.md#three-independent-projects) keeps app-wide checks separate from the small examples we can verify now.
+The homepage, README and [32-second film](https://blasto.dev/blasto.mp4) tell one story. An assistant asks what you mean, a spec records answers as tests, and the language builds an app you can change and check again. The language is available today. The assistant and Spec are optional prototypes. The [plan](PLAN.md#three-independent-projects) keeps app-wide checks separate from the small examples we can verify now.
 
 The film uses original instrumental music and on-screen text. The homepage offers a description and GitHub has a silent preview, a reduced-motion poster and a [text version](GOALS.md#the-film-in-words). The [class example](GOALS.md#three-projects-one-class) with Undo remains in the guide. The separate five-step repair walkthrough still shows who reviews the proposed fix.
 
-The [website spec](website/spec/) records four browser cart totals in whole dollars and four HTTP response codes. The site tests use fixed calls. They always compare the results locally. With [Spec](https://github.com/blastoinc/blasto/pull/137) present, the build also checks two fresh reports. The [offline replay](website/spec/README.md#save-and-replay-eight-results) saves the two reports in a fresh local folder only after both tests and the combined check pass. The eight results describe the local builds. They cannot establish live availability or prove which build produced a saved file.
+The [website spec](spec/website/) records four browser cart totals in whole dollars and four HTTP response codes. The site tests use fixed calls. They always compare the results locally. With [Spec](https://github.com/blastoinc/blasto/pull/137) present, the build also checks two fresh reports. The offline replay saves the two reports in a fresh local folder only after both tests and the combined check pass. The eight results describe the local builds. They cannot establish live availability or prove which build produced a saved file.
 
 The first combined Linux run paired Spec `6629f39` and Blasto `1fe67ff` with the AI branch. All 62 Spec and measurement tests passed. The joint guide ran 64 programs on native and WASI, including the language branch’s additions. On AI alone, 56 programs matched. Chromium checked six widths from 320 to 1440 pixels, the four cart results, keyboard controls, video playback and seeking. No deployment or package changes were made.
 
@@ -531,7 +535,7 @@ The [Spec preview](https://github.com/blastoinc/blasto/pull/137) also checked se
 
 The [Blasto preview](https://github.com/blastoinc/blasto/pull/138) built both versions of the class page from the same source as the Worker. Its browser tests passed in the combined checkout. The class uses `export function`, available only in that preview.
 
-The [draft command](ai/define.mjs) turned two sample decisions into the same cases as Spec. It preserved both when adding one guest. IDs, inputs and expected counts matched the independent [candidate specification](https://github.com/blastoinc/blasto/blob/ba82b37b57af0f4d3782d2a724d49bc519a295b4/spec/room-candidate.json). Wording can differ. AI skipped the new case and still asked about five. Spec required review and the Blasto runner refused the candidate. The [homepage](website/home.blasto) lets the teacher preview any of six possible counts without saving a decision.
+The [draft command](ai/define.mjs) turned two sample decisions into the same cases as Spec. It preserved both when adding one guest. IDs, inputs and expected counts matched the independent [candidate specification](https://github.com/blastoinc/blasto/blob/ba82b37b57af0f4d3782d2a724d49bc519a295b4/spec/room-candidate.json). Wording can differ. AI skipped the new case and still asked about five. Spec required review and the Blasto runner refused the candidate. The [homepage](https://blasto.dev/blasto/) lets the teacher preview any of six possible counts without saving a decision.
 
 The [version 3 catalog check](ai/check-catalog.mjs) matched all three lookups on Python and the four Blasto targets. Swapping a free item with a missing price failed two cases. Substituting zero for missing failed one. A failed run produced no report. AI asked about an item only after removing it from a temporary copy.
 
@@ -792,7 +796,7 @@ All 16 [text cases](tests/text_edges.blasto) and all 24 [catalog examples](tests
 
 The source preview accepts `let count: u32 = 3;` and infers a type when you leave it off. Existing programs and [core syntax v1](verification/syntax/) keep their meaning. The optional type checks a value without converting it. It works for integers, text and booleans. The list rules stay the same.
 
-When an agent mixes familiar Python, Rust or TypeScript methods into a program, [check a copy](docs/language/cli.md#save-a-suggested-fix). The compiler can translate a short list of calls into Blasto text functions and suggest missing semicolons after ordinary local bindings. Declared helpers keep their meaning. Only a requested new file can receive a copy. A failed original check stays visible. The copy still needs a behavior check. The [four-example guide](https://blasto.dev/llms-examples.txt) now ships with the development compiler.
+When an agent mixes familiar Python, Rust or TypeScript methods into a program, [check a copy](docs/language/cli.md#save-a-suggested-fix). The compiler can translate a short list of calls into Blasto text functions and suggest missing semicolons after ordinary local bindings. Declared helpers keep their meaning. Only a requested new file can receive a copy. A failed original check stays visible. The copy still needs a behavior check. The four-example guide now ships with the development compiler. Run `blasto doc --agent=examples` to print it.
 
 All 226 Rust tests and all 12 syntax v1 checks passed locally. Calls to a declared helper leave the full eight-edit budget available. A failed save reports its path and keeps the original diagnostic. The [function test](tests/functions.mjs) checks the exact source of a five-edit copy before running it with two names on native Linux and WASI. One contains an accented letter. Both outputs matched. The test for a failing inline expectation confirms that saving a suggestion leaves the test unchanged.
 
@@ -812,7 +816,7 @@ Four writing examples produced 22 complete answers, or 23 with one compiler pass
 
 We [checked 32 new programs and 32 new writing requests](benchmarks/open-model/CARDS.md). The public guide led to seven exact predictions. The shorter reading guide alone led to six. Naming the inputs as well raised that to eleven. Qwen often got the wrong number even when it chose the right words. Run trusted code to check predictions.
 
-The [experimental writing guide](https://blasto.dev/llms-examples.txt) gave 16 complete first answers and 20 after compiler suggestions. We checked all 128 original writing answers and 24 edited copies before execution. Linux and WASI agreed on all input pass or fail decisions. We also inspected [16 distinct passing helper answers](benchmarks/open-model/cards-review.json). Applying the frozen text adapter to the same prompts reduced the counts to ten predictions and twelve programs after suggestions. Keep the CLI defaults unchanged.
+The experimental writing guide from `blasto doc --agent=examples` gave 16 complete first answers and 20 after compiler suggestions. We checked all 128 original writing answers and 24 edited copies before execution. Linux and WASI agreed on all input pass or fail decisions. We also inspected [16 distinct passing helper answers](benchmarks/open-model/cards-review.json). Applying the frozen text adapter to the same prompts reduced the counts to ten predictions and twelve programs after suggestions. Keep the CLI defaults unchanged.
 
 The new semicolon suggestion helped two out of three new replies where it fired. One copy still repeated the pier number. In the [earlier text study](benchmarks/open-model/COMPOSE.md), replaying the whole compiler pass on known examples brought the public, short, text and adapted setups to 5, 11, 12 and 10 out of 16. Those totals include the examples that motivated the suggestion. Keep them separate from the new scores.
 
@@ -912,7 +916,7 @@ We replayed the original [small-model answers](benchmarks/open-model/EXPERIMENTS
 
 ## Small models come first
 
-Try `blasto doc --agent` in the latest source. It prints a short [writing guide](https://blasto.dev/llms-short.txt) offline. On 16 new tasks the first version improved fully checked answers from two to five and used 71% fewer prompt tokens. Six answers got all outputs right. One failed its own test. Neither model retry rescued any of the eight rejected programs.
+Try `blasto doc --agent` in the latest source. It prints a short writing guide offline. On 16 new tasks the first version improved fully checked answers from two to five and used 71% fewer prompt tokens. Six answers got all outputs right. One failed its own test. Neither model retry rescued any of the eight rejected programs.
 
 On 32 blind reading tasks, Qwen predicted four outputs with the previous guide. Naming the inputs and giving two examples raised this to eight. A separate reading adapter scored seven. [The LoRA trials](benchmarks/open-model/EXPERIMENTS.md) stay experimental. Use the untuned model with named arguments for reading and the short guide for writing. Run trusted code before relying on any answer.
 
@@ -939,7 +943,7 @@ The immediate target is a useful language for everyday programs. Spend about 70%
 
 ## A short demo and Windows installation
 
-The [earlier video](https://github.com/blastoinc/blasto/blob/ad53138f5ffd7c9cd23da57736f7ec270f4b1cb4/website/public/blasto.mp4) illustrates the owner's decision to request a fix and review a one-line draft. It plays on demand with a text description and no external player. The homepage uses the video in place of a separate graphic and keeps the written steps behind one link. Check the poster, playback and WinGet copy button at desktop and phone widths. [Microsoft's first WinGet review](https://github.com/microsoft/winget-pkgs/pull/511276) is still open. Keep the signed MSI as the Windows download until the package appears in the catalog.
+The [earlier video](https://github.com/blastoinc/blasto/blob/ad53138f5ffd7c9cd23da57736f7ec270f4b1cb4/website/public/blasto.mp4) illustrates the owner's decision to request a fix and review a one-line draft. It plays on demand with a text description and no external player. The homepage uses the video in place of a separate graphic and keeps the written steps behind one link. Check the poster, playback and WinGet copy button at desktop and phone widths. The first WinGet submission was closed without a merge on December 22. Keep the signed MSI as the Windows download until the package appears in the catalog.
 
 ## Try these first
 
@@ -1027,15 +1031,15 @@ The [ticket desk](examples/browser/) uses one price function for a Worker, a sta
 
 The Cloudflare guide uses the same navigation and GitHub button as the homepage, documentation and contact page. The site check compares the four headers. Shared styles keep the same links visible at each screen width.
 
-[The guide](https://blasto.dev/cloudflare/) demonstrates all three paths. [Blasto builds the page](website/cloudflare.blasto). Clicking **Run on Cloudflare** requests a greeting from [a single server function](website/greeting.blasto). The cart stays in a separate browser worker. The [server adapter](website/edge.mjs) passes only the UTC hour to the compiled function. It returns the text with a timestamp and an optional Cloudflare data center code. Public inputs cannot set the hour or supply code. The response requests no caching.
+[The guide](https://blasto.dev/cloudflare/) demonstrates all three paths. Blasto builds the page. Clicking **Run on Cloudflare** requests a greeting from a single server function. The cart stays in a separate browser worker. The server adapter passes only the UTC hour to the compiled function. It returns the text with a timestamp and an optional Cloudflare data center code. Public inputs cannot set the hour or supply code. The response requests no caching.
 
-[Offline checks](website/test-edge.mjs) cover all 24 hours, invalid input, missing data center codes and the fallback to static assets. [Live checks](website/verify-live.mjs) compare the server time and greeting, the pages, scripts, security headers and missing page. The site now uses Workers requests for this endpoint. Monitor usage before adding more server examples. No new credential or package release is needed.
+Offline checks cover all 24 hours, invalid input, missing data center codes and the fallback to static assets. Live checks compare the server time and greeting, the pages, scripts, security headers and missing page. The site now uses Workers requests for this endpoint. Monitor usage before adding more server examples. No new credential or package release is needed.
 
 ## HTML templates after 0.4.0
 
 Try `target/release/blasto examples/shops.blasto`. Two shops appear in a list. The compiler checks a [small set of tags](src/template_tag.rs), names and block structure at build time. [Templates](src/template.rs) use the existing HTML escaping rules. A name can only fill a text slot. A template produces an ordinary string, so the caller must still place it in an HTML text context. Keep attributes fixed. Dynamic URLs, scripts, styles, external files and raw substitutions are outside this version.
 
-- The [homepage](website/home.blasto) uses templates for package titles, step labels, provider summaries and command labels. Compare the complete page before and after changes on native and WASI. A template should need no interpreter or browser library.
+- The [homepage](https://blasto.dev/blasto/) uses templates for package titles, step labels, provider summaries and command labels. Compare the complete page before and after changes on native and WASI. A template should need no interpreter or browser library.
 - Check the [tests](tests/cli.rs) for wrong names and types, literal values that resemble template instructions, both branches, scope and output limits. Template loops use the range loop allowance and trigger the same restrictions on AI repairs. Keep browser demos prebuilt.
 
 ## PHP imports and the homepage after 0.4.0
@@ -1044,7 +1048,7 @@ Try `target/release/blasto examples/shops.blasto`. Two shops appear in a list. T
 
 - [PHP comparison tests](tests/import-php.py) use a pinned 64-bit PHP 8.4 image without network access. They compare results with generated native and WASI programs. These cover tickets, branches, local values, helper calls and JSON escaping including emoji, slashes and control characters. They also check that unknown calls, flags, mixed arrays, coercions and unsupported dependencies cannot produce a partial file.
 - The checked-in [library names](src/builtins.rs) map to [small Rust implementations](src/builtins.rs.template). No arbitrary crate may be selected by name. Ordinary programs can still borrow text. A program using the new text functions uses owned strings. This makes returning generated text safe, but copying large strings can cost time and memory. Join, JSON and HTML output have a 1 MiB limit per operation. This does not prevent all memory exhaustion. Measure it before recommending these functions for large inputs.
-- [The homepage](website/home.blasto) renders to static HTML at build time. The [Cloudflare guide](docs/CLOUDFLARE.md) traces that page, a browser demo and a separate API request. CI compares it byte for byte with a WASI render. The demo worker, scripts and styles stay separate. Keep the contact and documentation pages static for now. New HTML requires reviewed markup, escaped text and fixed link destinations.
+- [The homepage](https://blasto.dev/blasto/) renders to static HTML at build time. The [Cloudflare guide](docs/CLOUDFLARE.md) traces that page, a browser demo and a separate API request. CI compares it byte for byte with a WASI render. The demo worker, scripts and styles stay separate. Keep the contact and documentation pages static for now. New HTML requires reviewed markup, escaped text and fixed link destinations.
 - The first compiler build needs a C compiler and downloads locked dependencies. Future Cargo releases verify the package without credentials, compare the rebuilt archive checksum and avoid executing dependency build scripts in the upload step. The [notices check](packaging/notices.py) covers the compiler lockfile. Use `blasto --licenses` to read the notices. SDK, Homebrew, Docker and CI fetch dependencies before their offline compilation step. The shipped 0.4.0 formula stays pinned.
 - Check the release binary’s help for `--list`. The installed 0.4.0 CLI still accepts only one integer function. There is no package release for this development work.
 
@@ -1103,7 +1107,7 @@ In the source preview after 0.4.0, the [save example](examples/check-list.blasto
 - [Check the list size](docs/language/syntax.md#check-the-list-size) with `else (const tooBig)`. A guarded `JSON.parse` can give its failure block one read-only boolean. A plain `else` still handles either problem. An existing `else if (full)` still checks your variable.
 - The [reader](src/decode.rs.template) separates size limits from invalid data before formatting any message. It checks the input bytes, decodes each item and then tries to add it. A bad item at position 1,025 fails the type check first. A valid extra item hits the size limit. Neither branch gets a partial list.
 - [Compiler checks](src/frontend/guards.rs) and [CLI tests](tests/cli.rs) cover single evaluation, scope, name collisions, source lines and mixed conditions. [Decoder tests](tests/decode.mjs) compare native, WASI and browser results. A direct [reader test](src/frontend/growable.rs) checks the 1 MiB boundary because the browser and standard input can reject larger values before the decoder runs.
-- [Website checks](website/test-docs.mjs) exercise both messages and confirm the output name is still available for a good save. Browser storage still belongs to the host.
+- Website checks exercise both messages and confirm the output name is still available for a good save. Browser storage still belongs to the host.
 
 ## Use a real file with the pantry program
 
@@ -1294,7 +1298,7 @@ The GitHub README and [blasto.dev](https://blasto.dev/#walkthrough) follow one m
 
 ## Website demo safeguards
 
-The [browser runner](website/README.md#what-the-browser-demos-can-do) starts one worker with a fixed program embedded at build time. The worker checks the module hash and rejects messages containing executable bytes. [Tests](website/test-demos.mjs) checked all three native results, input limits, output exactly at and above 4 KiB, cancellation of a stalled worker and recovery. Local Chromium checks on phone and desktop layouts confirmed a responsive page during a stalled run, refusal of mismatched bytes and literal display of HTML-like names. The worker policy blocks network requests. WebAssembly gets a fixed 4 MiB of linear memory. Developer tools can still download the public code. These restrictions apply only to reviewed demos on the site.
+The browser runner starts one worker with a fixed program embedded at build time. The worker checks the module hash and rejects messages containing executable bytes. Tests checked all three native results, input limits, output exactly at and above 4 KiB, cancellation of a stalled worker and recovery. Local Chromium checks on phone and desktop layouts confirmed a responsive page during a stalled run, refusal of mismatched bytes and literal display of HTML-like names. The worker policy blocks network requests. WebAssembly gets a fixed 4 MiB of linear memory. Developer tools can still download the public code. These restrictions apply only to reviewed demos on the site.
 
 ## Isolated verification
 
@@ -1350,7 +1354,7 @@ The [brainstorm](BRAINSTORM.md) separates 0.4.0 source behavior from experiments
 - Generalize the local cart preview beyond one example. Add PHP fixtures for unsupported cases and document mismatches.
 - Keep the [phase acceptance tests](PLAN.md#6-build-sequence-and-acceptance-criteria) for ownership, collections, safe concurrency, package imports and multi-architecture deployment open.
 
-[Engineering plan](PLAN.md) · [Language goals](GOALS.md) · [Site build and checks](website/README.md)
+[Engineering plan](PLAN.md) · [Language goals](GOALS.md) · Site build and checks
 
 ## Concurrent test folders
 

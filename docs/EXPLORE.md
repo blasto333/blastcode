@@ -114,7 +114,7 @@ Run `target/release/blasto test first.blasto --extra-tests group.tests`. You sho
 ### Choose who sees the result
 
 - `test --extra-tests` runs locally without AI. A failed test can show its inputs and answers in the terminal or a CI log. With `--json`, a failure in the extra file includes its `file` and `line`. Use `--coverage` to count calls from both sets of tests.
-- When checking a proposed fix, use `fix --hidden-tests adult.tests` with your usual fix options to keep the extra test out of the model request. Only a failing test in the program can start a repair. [See how to keep a test private](https://blasto.dev/docs/#try-an-extra-cart-the-model-never-sees).
+- When checking a proposed fix, use `fix --hidden-tests adult.tests` with your usual fix options to keep the extra test out of the model request. Only a failing test in the program can start a repair. [See how to keep a test private](https://blasto.dev/blasto/guide/#testing).
 
 ## Limits and results
 

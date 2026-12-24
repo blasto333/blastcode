@@ -218,7 +218,7 @@ jobs:
           notes=(--generate-notes)
           if [[ "$CHANNEL" == windows ]]; then
             title="$title for Windows x64"
-            notes=(--notes "Install the signed MSI or extract the ZIP. Open a new terminal and run blasto --version. Building native programs requires Rust, the MSVC build tools and Windows SDK. See https://blasto.dev/docs/ for examples.")
+            notes=(--notes "Install the signed MSI or extract the ZIP. Open a new terminal and run blasto --version. Building native programs requires Rust, the MSVC build tools and Windows SDK. See https://blasto.dev/blasto/guide/ for examples.")
           fi
           gh release create "$tag" release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$title" "${notes[@]}"
           expected=$(cd release && sha256sum * | jq -Rn '[inputs | split("  ") | {name:.[1],digest:("sha256:" + .[0])}] | sort_by(.name)')

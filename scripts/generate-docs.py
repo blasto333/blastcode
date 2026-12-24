@@ -332,7 +332,7 @@ def generate(cli: Path, out: Path) -> None:
         page(
             "Blasto documentation",
             "<h1>Blasto documentation</h1>"
-            f"<p>Generated from {html.escape(version)}. This folder is ready to serve at <code>https://blasto.dev/docs/</code>.</p>"
+            f"<p>Generated from {html.escape(version)}. Read the language guide at <a href=\"https://blasto.dev/blasto/guide/\">https://blasto.dev/blasto/guide/</a>.</p>"
             "<ul>"
             "<li><a href=\"stdlib.html\">Standard library</a></li>"
             "<li><a href=\"builtins.html\">Built-in functions</a></li>"

@@ -4,7 +4,7 @@ Run `blasto check main.blasto` to check your file without running the program. S
 
 Blasto 0.5.0 adds a short hint and a link when it recognizes a specific mistake. It chooses the hint locally. It never opens the link, calls a model or edits your source.
 
-[Preview a compiler suggestion](https://blasto.dev/docs/#preview-a-compiler-suggestion) with `blasto check main.blasto --json --suggest`. You choose whether to use it.
+[Preview a compiler suggestion](https://blasto.dev/blasto/guide/#cli) with `blasto check main.blasto --json --suggest`. You choose whether to use it.
 
 ## File extension
 
@@ -51,7 +51,7 @@ To open a file on your own computer, add `import { readText } from "blasto:fs";`
 
 To encrypt text, protect a password or make a random value, add `import { encrypt } from "blasto:crypto";`. Keep the key in an environment variable. See [hashes, encryption and random values](language/crypto.md).
 
-Keep the service address fixed in the host. Check who may read a record, then send data separately from the database query. Keep user text out of shell commands. Pass only the values the calculation needs. A [public GET route](https://blasto.dev/docs/web.md) cannot check who called it.
+Keep the service address fixed in the host. Check who may read a record, then send data separately from the database query. Keep user text out of shell commands. Pass only the values the calculation needs. A [public GET route](https://blasto.dev/blasto/guide/#workers) cannot check who called it.
 
 ## Missing main
 
@@ -126,7 +126,7 @@ Sam
 Happy birthday!
 ```
 
-Look just before the reported position. End declarations, calls, assignments, returns, `break` and `continue` with `;`. Blasto checks a proposed copy before showing an edit. You can [save the suggestion in a new file](https://blasto.dev/docs/#save-a-suggested-fix).
+Look just before the reported position. End declarations, calls, assignments, returns, `break` and `continue` with `;`. Blasto checks a proposed copy before showing an edit. You can [save the suggestion in a new file](language/cli.md#save-a-suggested-fix).
 
 ```blasto
 function main(): void {
@@ -163,7 +163,7 @@ To read the last item, use `names.at(-1) ?? "Empty"`. That also works when the l
 
 Give `.at()` one signed `i64` position and choose what to do if the item is missing. For a record, use `if (const price = prices.at(-1))` with an `else` branch. Read `price.cents` inside the first block. Blasto rejects a bare `.at()` read and optional chaining with `?.`.
 
-A plain `prices[0].cents` stops the calculation if the list is empty. When reading a saved list, [check the list first](https://blasto.dev/docs/#handle-a-damaged-list). A row without a required field fails that check before you look for the first item.
+A plain `prices[0].cents` stops the calculation if the list is empty. When reading a saved list, [check the list first](https://blasto.dev/blasto/guide/#errors). A row without a required field fails that check before you look for the first item.
 
 ## Missing match
 
@@ -181,13 +181,13 @@ function main(): void {
 Guest
 ```
 
-When you need to take a different action, use [an if binding with an else branch](https://blasto.dev/docs/#find-a-snack-within-budget). Blasto asks you to choose how to handle a missing result.
+When you need to take a different action, use [an if binding with an else branch](https://blasto.dev/blasto/guide/#errors). Blasto asks you to choose how to handle a missing result.
 
 With a source build, `.findLast()` checks the newest entry first when you keep a list in time order. The list might be empty or have no match. Use `if (const price = ...)` with an `else` branch to handle that case separately. A price of zero is a match.
 
 If Blasto points to `?.` in `prices.findLast(row => row.item === item)?.cents`, put the search inside `if (const price = prices.findLast(row => row.item === item))`. Read `price.cents` inside that block. In `else`, decide what to show when the item has no price. The same pattern works with `find`.
 
-If you already know which value to use when nothing matches, put it after `??`. The compiler leaves this choice to you. [Try a price lookup](https://blasto.dev/docs/#find-the-latest-price).
+If you already know which value to use when nothing matches, put it after `??`. The compiler leaves this choice to you. [Try a price lookup](https://blasto.dev/blasto/guide/#errors).
 
 ## Missing value
 
@@ -235,7 +235,7 @@ To turn `"Jo"` into `"JO"`, use `name.toUpperCase()`. For `"jo"`, use `name.toLo
 
 Use `name.length` to count characters and `items.length` to count items. Leave off the parentheses. Use `name.includes("Jo")`, `name.startsWith("Jo")` and `name.endsWith("Jo")` to check any part, the start and the end of a name. Use `items.includes(value)` to check for an exact item.
 
-When the model writes `name.upper()`, [preview a compiler suggestion](https://blasto.dev/docs/#preview-a-compiler-suggestion) on a copy. For more examples, run `blasto doc --builtins`.
+When the model writes `name.upper()`, [preview a compiler suggestion](https://blasto.dev/blasto/guide/#cli) on a copy. For more examples, run `blasto doc --builtins`.
 
 ## Missing `of`
 

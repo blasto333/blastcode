@@ -80,7 +80,7 @@ function main(price: u32, quantity: u32): void {
 15
 ```
 
-[Install Blasto 0.5.0](README.md#get-blasto) and run `blasto run main.blasto -- 5 3` to see that total. Blasto 0.5.0 uses only TypeScript-style syntax. Programs written for 0.4.0 need to be rewritten.
+[Install Blasto 0.7.0](README.md#get-blasto) and run `blasto run main.blasto -- 5 3` to see that total. Blasto 0.7.0 uses only TypeScript-style syntax. Programs written for 0.4.0 need to be rewritten.
 
 Here `u32` means a whole number from 0 through 4,294,967,295. If the total is too big, Blasto stops with an error. When a [menu item is missing](examples/menu.blasto), you can choose the message to show. You never get a made-up price of zero.
 
@@ -177,7 +177,7 @@ In this checkout, [one cart calculation imported from PHP](examples/migration/) 
 
 ## How Docker picks the right binary
 
-Docker selects a Linux image for your processor. The same image name works on both Intel and Apple Silicon Macs. Use [`blastoinc/blasto:0.5.0`](https://hub.docker.com/r/blastoinc/blasto/tags) for TypeScript-style Blasto or [build your own app image](examples/docker/).
+Docker selects a Linux image for your processor. The same image name works on both Intel and Apple Silicon Macs. Use [`blastoinc/blasto:0.7.0`](https://hub.docker.com/r/blastoinc/blasto/tags) for TypeScript-style Blasto or [build your own app image](examples/docker/).
 
 ## One request, several operating systems
 

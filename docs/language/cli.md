@@ -236,11 +236,11 @@ target/release/blasto doc --agent
 target/release/blasto doc --agent --json
 ```
 
-The second command returns `blasto.agent.v1` with the same text in `guide`. The website serves [the short guide](https://blasto.dev/llms-short.txt), [an index](https://blasto.dev/llms.txt) and [the full reference](https://blasto.dev/llms-full.txt). Use the local guide to match your compiler version.
+The second command returns `blasto.agent.v1` with the same text in `guide`. The website serves [an index](https://blasto.dev/llms.txt) and [the language guide](https://blasto.dev/blasto/guide.md). Use the local guide to match your compiler version.
 
 [Six small models tried the new syntax](https://github.com/blastoinc/blasto/tree/main/benchmarks/open-model/typescript). With the same 48 answers, adding string addition and `charAt` raised the number of Blasto programs that compiled from 30 to 37. In both runs, just 13 passed the signature and output tests. Of the 48 TypeScript answers, 47 passed static checks. We never ran the TypeScript answers. Ask for examples of the expected behavior and check them separately.
 
-The studies below used earlier syntax and guides. Treat their results as historical. For a small program with labels, two lines, a choice or a helper, try [four examples](https://blasto.dev/llms-examples.txt). Get the same guide offline with `target/release/blasto doc --agent=examples`. It asks the model to write only the program. Give it your own tests afterward. [Compare two sets of results](https://github.com/blastoinc/blasto/blob/main/benchmarks/open-model/REPEAT.md).
+The studies below used earlier syntax and guides. Treat their results as historical. For a small program with labels, two lines, a choice or a helper, get four examples offline with `target/release/blasto doc --agent=examples`. It asks the model to write only the program. Give it your own tests afterward. [Compare two sets of results](https://github.com/blastoinc/blasto/blob/main/benchmarks/open-model/REPEAT.md).
 
 If an agent swaps two inputs, give it the first line too. For a podcast, try `function main(seconds: u32, show: string): void {` and ask for the whole file. [We tried this with two models](https://github.com/blastoinc/blasto/blob/main/benchmarks/open-model/INPUTS.md). Both used the right types more often. Check the output as well.
 
@@ -252,7 +252,7 @@ On the previous syntax, in a [six-model comparison](https://github.com/blastoinc
 
 ## Pick a guide for a specific task
 
-If you want a program that cleans up names, give your coding assistant the [text guide](https://blasto.dev/llms-text.txt) and one request. Try “Take a name, remove spaces at both ends and print it in uppercase.” The first command below gives you the guide offline.
+If you want a program that cleans up names, give your coding assistant the text guide from `target/release/blasto doc --agent=text` and one request. Try “Take a name, remove spaces at both ends and print it in uppercase.” The first command below gives you the guide offline.
 
 ```sh
 target/release/blasto doc --agent=text
@@ -267,7 +267,7 @@ Want `Seat 7`? Ask for `"Seat "` followed by the seat number. Put the space insi
 
 The current text guide uses [template strings](syntax.md#build-a-label-with-a-template-string). Use the guide that comes with your compiler.
 
-Use the second command for the [reading guide](https://blasto.dev/llms-read.txt). Paste the guide, then your program. After the code, write each input on its own line, such as `name = "Jo"` and `count = 2`. End with `Output:`. The model predicts what will print. Check its answer by running trusted code.
+Use the second command for the reading guide. Paste the guide, then your program. After the code, write each input on its own line, such as `name = "Jo"` and `count = 2`. End with `Output:`. The model predicts what will print. Check its answer by running trusted code.
 
 Each command prints instructions. It never reads your project, runs code or contacts a model. Add `--json` for the same `blasto.agent.v1` format. Choose one guide at a time. Keep private code and inputs out of prompts sent to external services.
 

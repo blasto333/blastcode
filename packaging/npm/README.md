@@ -2,7 +2,7 @@
 
 Three $5 items should cost $15. A cart that adds 5 and 3 charges only $8. Save the correct total in a test so you can catch that mistake before checkout. [Try it in your browser](https://blasto.dev/#examples) or install Blasto to run a `.blasto` file on your computer.
 
-**Blasto 0.5.0** uses TypeScript-style syntax in `.blasto` files and compiles through safe Rust. The 0.4.0 compiler cannot run these examples. If you use 0.4.0, see the [matching examples](https://github.com/blastoinc/blasto/tree/v0.4.0/examples).
+**Blasto 0.7.0** uses TypeScript-style syntax in `.blasto` files and compiles through safe Rust. The 0.4.0 compiler cannot run these examples. If you use 0.4.0, see the [matching examples](https://github.com/blastoinc/blasto/tree/v0.4.0/examples).
 
 Use Node.js 22 or newer on Linux x64 (glibc), Apple Silicon Macs or Windows x64. The package includes the Blasto compiler. To compile programs, install [Rust](https://rustup.rs/) 1.88 or newer and a [system linker](https://github.com/blastoinc/blasto#install-from-source).
 
@@ -13,7 +13,7 @@ Use Node.js 22 or newer on Linux x64 (glibc), Apple Silicon Macs or Windows x64.
 Check the available versions on [npm](https://www.npmjs.com/package/blasto?activeTab=versions). If you need a local build, see the [source instructions](https://github.com/blastoinc/blasto#install-from-source).
 
 ```sh
-npm install --global blasto@0.5.0
+npm install --global blasto@0.7.0
 blasto --version
 blasto doctor
 blasto new hello
@@ -40,10 +40,10 @@ Run `blasto cart.blasto`. Change the quantity to `4` and run it again. The total
 
 ## Windows x64 without npm
 
-Check [GitHub Releases](https://github.com/blastoinc/blasto/releases) for the signed 0.5.0 MSI. If you prefer WinGet, check `winget show --id BlastoInc.Blasto --exact --source winget` first. Once the catalog lists 0.5.0, run this command in PowerShell.
+Check [GitHub Releases](https://github.com/blastoinc/blasto/releases) for the signed 0.7.0 MSI. If you prefer WinGet, check `winget show --id BlastoInc.Blasto --exact --source winget` first. Once the catalog lists 0.7.0, run this command in PowerShell.
 
 ```powershell
-winget install --id BlastoInc.Blasto --exact --source winget --version 0.5.0
+winget install --id BlastoInc.Blasto --exact --source winget --version 0.7.0
 ```
 
 Open a new terminal and run `blasto doctor`. Building programs requires Rust, the MSVC C++ build tools and the Windows SDK.
@@ -59,10 +59,10 @@ node packaging/npm/smoke.mjs target/release/blasto
 node packaging/npm/pack.mjs --host target/release/blasto dist/npm
 ```
 
-Copy both archives from `dist/npm` to a separate npm project and install them together. The following examples use a local Linux x64 build of 0.5.0. Replace the filenames with the ones printed by your build.
+Copy both archives from `dist/npm` to a separate npm project and install them together. The following examples use a local Linux x64 build of 0.7.0. Replace the filenames with the ones printed by your build.
 
 ```sh
-npm install --offline --ignore-scripts --save-dev ./blastoinc-blasto-linux-x64-0.5.0.tgz ./blasto-0.5.0.tgz
+npm install --offline --ignore-scripts --save-dev ./blastoinc-blasto-linux-x64-0.7.0.tgz ./blasto-0.7.0.tgz
 ./node_modules/.bin/blasto --version
 ./node_modules/.bin/blasto new hello
 ./node_modules/.bin/blasto hello/src/main.blasto
@@ -76,10 +76,10 @@ Stage the three tested native binaries as `dist/linux-x64/blasto`, `dist/darwin-
 
 ```sh
 node packaging/npm/pack.mjs --standalone dist dist/standalone
-node packaging/npm/smoke.mjs --standalone dist/standalone/blasto-0.5.0.tgz
+node packaging/npm/smoke.mjs --standalone dist/standalone/blasto-0.7.0.tgz
 ```
 
-Install the standalone archive directly in a separate npm project with `npm install --offline --ignore-scripts --save-dev ./blasto-0.5.0.tgz`.
+Install the standalone archive directly in a separate npm project with `npm install --offline --ignore-scripts --save-dev ./blasto-0.7.0.tgz`.
 
 **Split release** keeps downloads smaller by using exact optional dependencies on `@blastoinc/blasto-<platform>`. Generate all four tarballs with `node packaging/npm/pack.mjs dist dist/npm`. This format requires npm optional dependencies enabled. Verify scope ownership and publish the three platform packages before the unscoped launcher.
 
