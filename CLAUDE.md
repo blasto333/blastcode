@@ -14,7 +14,7 @@ Follow the [Blasto template rules](AGENTS.md#use-the-template-syntax-in-blasto) 
 
 Follow the owner-only repair policy in AGENTS.md. Keep model calls opt-in, Auto PR limited to drafts and live hotfixes separately authorized. Require human approval for sensitive changes such as payments, sign-in and permissions.
 
-Always keep the documentation and website current with the implementation. Follow the shared checklist in [AGENTS.md](AGENTS.md) for every change, including updates to `README.md`, `GOALS.md`, `PLAN.md`, `REVIEW.md`, [language docs](docs/language/), `///` comments, agent guides, examples, installation guides and `website/`. Clearly label source-only work and verify published versions before recommending installation commands.
+Always keep the documentation and website current with the implementation. Follow the shared checklist in [AGENTS.md](AGENTS.md) for every change, including updates to `README.md`, `GOALS.md`, `PLAN.md`, `REVIEW.md`, [language docs](docs/language/), `///` comments, agent guides, examples and installation guides. The website source now lives in the private `blastoinc/website` repository. Clearly label source-only work and verify published versions before recommending installation commands.
 
 Use the [self-hosting plan](docs/self-hosting.md) for adapter work. Label planned features clearly. Preserve the MIT compiler and keep commercial licensing out of user apps.
 
