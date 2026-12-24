@@ -10,3 +10,9 @@ node_modules/
 /examples/browser-repair/request.json
 
 docs/blastospec-drift.md
+
+# Local example data
+.weather-cache.json
+chat-lobby.json
+chat-books.json
+chat-music.json

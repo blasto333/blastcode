@@ -766,12 +766,12 @@
     {
       "name": "file-formats",
       "source": [
-        "import { parse } from \"blasto:toml\";",
+        "import { parse as parseToml } from \"blasto:toml\";",
         "import { toYaml } from \"./yaml.blasto\";",
         "interface Shop { name: string; menu: string[]; }",
         "test(toYaml('{\"a\":[1]}') === \"a:\\n  - 1\");",
         "function main(): void {",
-        "    const shop: Shop = JSON.parse(parse(\"name = 'Cafe'\\nmenu = ['Tea']\"));",
+        "    const shop: Shop = JSON.parse(parseToml(\"name = 'Cafe'\\nmenu = ['Tea']\"));",
         "    console.log(toYaml(JSON.stringify(shop)));",
         "}"
       ],

@@ -157,6 +157,8 @@ docker run --rm --network none -v "$PWD:/work:ro" blastoinc/blasto:0.6.0 run mai
 
 ## Build a program with lists and functions
 
+With the latest source build, [chat across two tabs](examples/apps/realtime-chat/) or [check the weather](examples/apps/weather-app/) in a terminal or browser. Both apps run on your computer. The weather app includes an offline sample.
+
 The remaining examples use files from the repository. With 0.6.0 installed, substitute `blasto` for `target/release/blasto` except where an example calls for a newer source build.
 
 [Count the guests](examples/guests.blasto) from a line of text or [add up prices](examples/prices.blasto) with one reusable function. These commands print `3` and `9`.

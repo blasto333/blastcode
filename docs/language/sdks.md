@@ -70,7 +70,7 @@ In `test`, every call fails with `the network is off in tests`. Use a backup so 
 
 ## Choose a module
 
-Each module needs its own import. Two modules can share a name such as `track` or `listTickets`, so import those in separate files.
+Each module needs its own import. Two modules can share a name such as `track` or `listTickets`, so use [local names](stdlib.md) or import those in separate files.
 
 | Module | What you can do | Default variables |
 | --- | --- | --- |
