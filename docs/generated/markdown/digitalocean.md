@@ -2,6 +2,8 @@
 
 Save files in Spaces and call the DigitalOcean API.
 
+Example: `spacesGet("cafe", "menu.txt")`
+
 Native: yes. Workers: no. WASI: no. Browser: no.
 
 ## spacesGet

@@ -1,4 +1,5 @@
 {
+  "example": "listPosts(\"page-1\")",
   "functions": [
     {
       "description": "List posts on a page.",

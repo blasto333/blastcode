@@ -2,6 +2,8 @@
 
 Create a PayPal order and capture the payment.
 
+Example: `createOrder("{\"amount\":\"3.00\"}")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## createOrder

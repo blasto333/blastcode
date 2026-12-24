@@ -2,6 +2,8 @@
 
 Call Google Maps from a Blasto program.
 
+Example: `geocode("1 Main St")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## geocode

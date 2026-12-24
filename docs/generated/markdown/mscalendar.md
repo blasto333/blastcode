@@ -2,6 +2,8 @@
 
 List Outlook calendar events and add a booking.
 
+Example: `listEvents("today")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## listEvents

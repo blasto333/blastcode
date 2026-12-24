@@ -1,4 +1,8 @@
 {
+  "example": {
+    "file": "examples/docs/sql.blasto",
+    "source": "import { query } from \"blasto:sql\";\n\n/// Read drinks from SQLite. The address stays in DATABASE_URL.\nfunction main(): void {\n    console.log(query(\"SELECT name FROM drinks\", \"[]\"));\n}\n"
+  },
   "functions": [
     {
       "description": "Run a statement and return every row as a JSON list of objects.",
@@ -86,9 +90,5 @@
     "native": true,
     "wasi": false,
     "workers": true
-  },
-  "example": {
-    "file": "examples/docs/sql.blasto",
-    "source": "import { query } from \"blasto:sql\";\n\n/// Read drinks from SQLite. The address stays in DATABASE_URL.\nfunction main(): void {\n    console.log(query(\"SELECT name FROM drinks\", \"[]\"));\n}\n"
   }
 }

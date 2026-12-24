@@ -2,6 +2,8 @@
 
 Read and write the prices on a café spreadsheet.
 
+Example: `getSpreadsheet("sheet-1")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## getSpreadsheet

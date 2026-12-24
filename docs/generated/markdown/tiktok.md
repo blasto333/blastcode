@@ -2,6 +2,8 @@
 
 List videos on a TikTok account.
 
+Example: `listVideos("tea")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## listVideos

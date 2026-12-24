@@ -1,4 +1,8 @@
 {
+  "example": {
+    "file": "examples/docs/url.blasto",
+    "source": "import { decode, encode } from \"blasto:url\";\n\n/// Encode a drink name for a web address, then decode it.\nfunction main(): void {\n    const encoded = encode(\"tea & cake\");\n    console.log(encoded);\n    console.log(decode(encoded));\n}\n"
+  },
   "functions": [
     {
       "description": "Split a web address into a JSON object of parts.",
@@ -75,9 +79,5 @@
     "native": true,
     "wasi": false,
     "workers": true
-  },
-  "example": {
-    "file": "examples/docs/url.blasto",
-    "source": "import { decode, encode } from \"blasto:url\";\n\n/// Encode a drink name for a web address, then decode it.\nfunction main(): void {\n    const encoded = encode(\"tea & cake\");\n    console.log(encoded);\n    console.log(decode(encoded));\n}\n"
   }
 }

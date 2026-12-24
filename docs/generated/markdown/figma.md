@@ -2,6 +2,8 @@
 
 Call Figma from a Blasto program.
 
+Example: `getFile("123")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## getFile

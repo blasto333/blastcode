@@ -1,4 +1,5 @@
 {
+  "example": "chat(\"{\\\"model\\\":\\\"grok-2\\\",\\\"messages\\\":[]}\")",
   "functions": [
     {
       "description": "Send a chat request to xAI as JSON.",

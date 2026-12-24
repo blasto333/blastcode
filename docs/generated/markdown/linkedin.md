@@ -2,6 +2,8 @@
 
 Read a LinkedIn profile and publish a post.
 
+Example: `getProfile()`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## getProfile

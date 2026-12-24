@@ -1,4 +1,5 @@
 {
+  "example": "getTransaction(\"123\")",
   "functions": [
     {
       "description": "Read transaction on the App Store and return the reply as text.",

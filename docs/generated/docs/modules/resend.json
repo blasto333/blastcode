@@ -1,4 +1,5 @@
 {
+  "example": "sendEmail(\"{\\\"from\\\":\\\"cafe@example.com\\\",\\\"to\\\":[\\\"guest@example.com\\\"],\\\"subject\\\":\\\"Tea\\\",\\\"text\\\":\\\"Ready\\\"}\")",
   "functions": [
     {
       "description": "Send an email with Resend from a JSON body.",

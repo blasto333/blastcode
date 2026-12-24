@@ -1,4 +1,5 @@
 {
+  "example": "sendSms(\"+15555550100\", \"+15555550101\", \"Tea is ready\")",
   "functions": [
     {
       "description": "Send a text message with Twilio.",

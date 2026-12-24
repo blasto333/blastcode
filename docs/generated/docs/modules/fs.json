@@ -1,4 +1,8 @@
 {
+  "example": {
+    "file": "examples/docs/files.blasto",
+    "source": "import { readText, writeText } from \"blasto:fs\";\n\n/// Save a menu, then read it back.\nfunction main(): void {\n    writeText(\"menu.txt\", \"Mint tea\");\n    console.log(readText(\"menu.txt\"));\n}\n"
+  },
   "functions": [
     {
       "description": "Read up to 1 MiB, including binary data.",
@@ -140,9 +144,5 @@
     "native": true,
     "wasi": false,
     "workers": false
-  },
-  "example": {
-    "file": "examples/docs/files.blasto",
-    "source": "import { readText, writeText } from \"blasto:fs\";\n\n/// Save a menu, then read it back.\nfunction main(): void {\n    writeText(\"menu.txt\", \"Mint tea\");\n    console.log(readText(\"menu.txt\"));\n}\n"
   }
 }

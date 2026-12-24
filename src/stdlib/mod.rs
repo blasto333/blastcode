@@ -23,6 +23,7 @@ mod calendly;
 mod catalog;
 mod cgi;
 mod clerk;
+mod cli_docs;
 mod clickup;
 mod cloudflare;
 mod cloudinary;

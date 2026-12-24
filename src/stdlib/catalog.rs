@@ -1,6 +1,7 @@
 //! Human and agent reference for `blasto:*` modules, CLI commands and error codes.
 //! Signatures and target support come from the module registry. Descriptions live
 //! here so every dump stays in one compiler command.
+use super::cli_docs::CLI;
 use super::{Input, Module};
 use serde::Serialize;
 
@@ -33,6 +34,7 @@ struct OptionDoc {
 struct ModuleDoc {
     name: String,
     summary: &'static str,
+    example: String,
     guide: String,
     targets: Targets,
     options: Vec<OptionDoc>,
@@ -40,15 +42,10 @@ struct ModuleDoc {
 }
 
 #[derive(Serialize)]
-struct CliDoc {
-    command: &'static str,
-    summary: &'static str,
-}
-
-#[derive(Serialize)]
 struct ErrorDoc {
     code: &'static str,
     description: &'static str,
+    example: &'static str,
 }
 
 struct Note {
@@ -1631,207 +1628,121 @@ const NOTES: &[Note] = &[
     n("toml", "stringify", "string", "Turn JSON text into TOML text.", "stringify(\"{\\\"name\\\":\\\"Tea\\\"}\")", None),
 ];
 
-const CLI: &[CliDoc] = &[
-    CliDoc {
-        command: "blasto lsp",
-        summary: "Start the editor language server on standard input and output.",
-    },
-    CliDoc {
-        command: "blasto <file.blasto> [--release] [-- args...]",
-        summary: "Compile and run an entry file.",
-    },
-    CliDoc {
-        command: "blasto run [file] [--release] [--save-as new-file] [-- args...]",
-        summary: "Compile and run a program.",
-    },
-    CliDoc {
-        command: "blasto check [file] [--json]",
-        summary: "Parse and type-check without running.",
-    },
-    CliDoc {
-        command:
-            "blasto test [file] [--coverage] [--json] [--release] [--target wasm32-wasip1] [--doc]",
-        summary: "Run tests. --doc runs examples in comments.",
-    },
-    CliDoc {
-        command: "blasto doc [file] [--json]",
-        summary: "Show interfaces, signatures and /// comments.",
-    },
-    CliDoc {
-        command: "blasto doc --builtins [--json]",
-        summary: "List library functions and examples offline.",
-    },
-    CliDoc {
-        command: "blasto doc --stdlib [--json]",
-        summary: "List blasto:* modules, signatures and targets.",
-    },
-    CliDoc {
-        command: "blasto doc --cli [--json]",
-        summary: "List compiler commands and flags.",
-    },
-    CliDoc {
-        command: "blasto doc --errors [--json]",
-        summary: "List JSON error codes.",
-    },
-    CliDoc {
-        command: "blasto doc --reference [--json]",
-        summary: "Print builtins, stdlib, CLI and errors together.",
-    },
-    CliDoc {
-        command: "blasto doc --agent [--json]",
-        summary: "Print the short Blasto guide for coding agents.",
-    },
-    CliDoc {
-        command: "blasto doc [file] --affected name [--json]",
-        summary: "Find callers, routes and tests that may use a function.",
-    },
-    CliDoc {
-        command: "blasto doc [file] --openapi",
-        summary: "Describe @GET routes in OpenAPI 3.1 JSON.",
-    },
-    CliDoc {
-        command:
-            "blasto build [file] [--release] [-o path] [--emit=bin|asm|rust|server|cgi|worker]",
-        summary: "Build a native program, listing, server, CGI or Worker.",
-    },
-    CliDoc {
-        command: "blasto build [file] --emit=browser --function name",
-        summary: "Call one pure helper from JavaScript.",
-    },
-    CliDoc {
-        command: "blasto serve [file] [--port 3000]",
-        summary: "Serve @GET routes on 127.0.0.1.",
-    },
-    CliDoc {
-        command: "blasto map [directory] [--find name] [--json]",
-        summary: "Look up functions and interfaces offline.",
-    },
-    CliDoc {
-        command: "blasto spec check <spec> [--json]",
-        summary: "Validate rules offline.",
-    },
-    CliDoc {
-        command: "blasto spec describe [folder | file...] [--language name] [--out file] [--ai [claude|codex|saved]]",
-        summary: "Describe the app offline by default. Add --ai to send the specs to an AI.",
-    },
-    CliDoc {
-        command: "blasto spec ask [folder | file...] question [--question text] [--language name] [--json]",
-        summary: "Answer a question from the specs offline. Never calls a model.",
-    },
-    CliDoc {
-        command: "blasto new <directory> [--template <name>]",
-        summary: "Create a project with src/main.blasto.",
-    },
-    CliDoc {
-        command: "blasto new --list-templates",
-        summary: "List the embedded starter templates.",
-    },
-    CliDoc {
-        command: "blasto doctor",
-        summary: "Check the native compiler and linker.",
-    },
-    CliDoc {
-        command: "blasto --help",
-        summary: "Show compiler commands.",
-    },
-    CliDoc {
-        command: "blasto --version",
-        summary: "Show the compiler version.",
-    },
-];
-
 const ERRORS: &[ErrorDoc] = &[
     ErrorDoc {
         code: "parse",
         description: "The file has a syntax or type mistake.",
+        example: "blasto check broken.blasto --json",
     },
     ErrorDoc {
         code: "usage",
         description: "The command line is incomplete or mixes flags that cannot go together.",
+        example: "blasto check --json --openapi",
     },
     ErrorDoc {
         code: "io",
         description: "A file could not be read or written.",
+        example: "blasto check missing.blasto --json",
     },
     ErrorDoc {
         code: "target",
         description: "This build target cannot run the requested module or feature.",
+        example: "blasto build app.blasto --target wasm32-wasip1",
     },
     ErrorDoc {
         code: "toolchain",
         description: "A required tool such as Cargo, a linker or Node.js is missing.",
+        example: "blasto doctor",
     },
     ErrorDoc {
         code: "compile",
         description: "The generated Rust program failed to compile.",
+        example: "blasto build app.blasto --emit=rust",
     },
     ErrorDoc {
         code: "runtime",
         description: "A test or program stopped while running.",
+        example: "blasto test app.blasto --json",
     },
     ErrorDoc {
         code: "no_tests",
         description: "The file has no test cases for this command.",
+        example: "blasto test examples/hello.blasto",
     },
     ErrorDoc {
         code: "import",
         description: "A PHP import or file import could not be read.",
+        example: "blasto import php missing.php --list --json",
     },
     ErrorDoc {
         code: "browser",
         description: "A browser build needs a pure helper and supported types.",
+        example: "blasto build app.blasto --emit=browser --function price",
     },
     ErrorDoc {
         code: "route",
         description: "A Worker or public route check failed.",
+        example: "blasto doctor --target=cloudflare-workers app.blasto --json",
     },
     ErrorDoc {
         code: "function",
         description: "The named function is missing.",
+        example: "blasto doc app.blasto --affected missing --json",
     },
     ErrorDoc {
         code: "inputs",
         description: "Command-line or reading-prompt inputs do not match main.",
+        example: "blasto doc --read-prompt app.blasto --json -- 1",
     },
     ErrorDoc {
         code: "scope",
         description: "The selected helper cannot be used for this repair or generation step.",
+        example: "blasto replay app.blasto --function price --json",
     },
     ErrorDoc {
         code: "expression",
         description: "A replacement expression is not allowed.",
+        example: "blasto replay app.blasto --function price --reply reply.json --json",
     },
     ErrorDoc {
         code: "stale",
         description: "The source changed after the saved reply or report was made.",
+        example: "blasto replay app.blasto --function price --reply reply.json --json",
     },
     ErrorDoc {
         code: "reply",
         description: "A saved model reply is missing or invalid.",
+        example: "blasto fix app.blasto --function price --reply reply.json --json",
     },
     ErrorDoc {
         code: "model",
         description: "A model request failed or was not configured.",
+        example: "blasto suggest-tests app.blasto --function price --configured --json",
     },
     ErrorDoc {
         code: "isolation",
         description: "The isolated Docker test environment is not ready.",
+        example: "blasto test app.blasto --isolate --json",
     },
     ErrorDoc {
         code: "map",
         description: "A project map lookup failed.",
+        example: "blasto map examples/shopping --find missing --json",
     },
     ErrorDoc {
         code: "save",
         description: "A new output file could not be saved.",
+        example: "blasto check guests.blasto --json --suggest --save-as fixed.blasto",
     },
     ErrorDoc {
         code: "hidden_tests",
         description: "Hidden tests are missing or invalid.",
+        example: "blasto fix app.blasto --function price --reply reply.json --hidden-tests hidden.tests --json",
     },
     ErrorDoc {
         code: "extra_tests",
         description: "An extra tests file is missing or invalid.",
+        example: "blasto test app.blasto --extra-tests extra.tests --json",
     },
 ];
 
@@ -1971,9 +1882,15 @@ fn catalog() -> Vec<ModuleDoc> {
                     }
                 })
                 .collect();
+            let example = module
+                .functions
+                .first()
+                .map(|function| note(module.name, function.name).example.to_string())
+                .unwrap_or_default();
             ModuleDoc {
                 name: format!("blasto:{}", module.name),
                 summary,
+                example,
                 guide: guide_for(module.name),
                 targets: module_targets(module),
                 options: module
@@ -2019,6 +1936,7 @@ pub(crate) fn print_stdlib(json: bool) {
     for module in modules {
         println!("## {}\n", module.name);
         println!("{}\n", module.summary);
+        println!("Example: `{}`\n", module.example);
         println!(
             "Native: {}. Workers: {}. WASI: no. Browser: no.\n",
             yes(module.targets.native),
@@ -2040,6 +1958,9 @@ pub(crate) fn print_cli(json: bool) {
     println!("# Compiler commands\n");
     for command in CLI {
         println!("- `{}` — {}", command.command, command.summary);
+        for example in command.examples {
+            println!("  Example: `{example}`");
+        }
     }
 }
 
@@ -2051,6 +1972,7 @@ pub(crate) fn print_errors(json: bool) {
     println!("# Error codes\n");
     for error in ERRORS {
         println!("- `{}` — {}", error.code, error.description);
+        println!("  Example: `{}`", error.example);
     }
 }
 
@@ -2095,20 +2017,63 @@ mod tests {
     #[test]
     fn every_registered_function_and_option_has_docs() {
         for module in super::super::modules() {
+            let summary = MODULES
+                .iter()
+                .find(|(name, _)| *name == module.name)
+                .map(|(_, summary)| *summary)
+                .unwrap_or("");
+            assert!(!summary.is_empty(), "missing summary for {}", module.name);
             assert!(
-                MODULES.iter().any(|(name, _)| *name == module.name),
-                "missing summary for {}",
+                !module.functions.is_empty(),
+                "missing functions for {}",
                 module.name
             );
             for function in module.functions {
                 let note = note(module.name, function.name);
-                assert!(!note.description.is_empty());
+                assert!(
+                    !note.description.is_empty(),
+                    "missing description for blasto:{}.{}",
+                    module.name,
+                    function.name
+                );
+                assert!(
+                    !note.example.is_empty(),
+                    "missing example for blasto:{}.{}",
+                    module.name,
+                    function.name
+                );
                 assert!(note.example.contains(function.name) || note.example.contains('('));
             }
             for option in module.options {
                 assert_ne!(
                     option_note(module.name, option.name),
                     "Checked option for this module."
+                );
+            }
+        }
+        for module in catalog() {
+            assert!(
+                !module.summary.is_empty(),
+                "empty summary for {}",
+                module.name
+            );
+            assert!(
+                !module.example.is_empty(),
+                "empty example for {}",
+                module.name
+            );
+            for function in &module.functions {
+                assert!(
+                    !function.description.is_empty(),
+                    "empty description for {}.{}",
+                    module.name,
+                    function.name
+                );
+                assert!(
+                    !function.example.is_empty(),
+                    "empty example for {}.{}",
+                    module.name,
+                    function.name
                 );
             }
         }
@@ -2119,5 +2084,158 @@ mod tests {
                 .sum::<usize>(),
             NOTES.len()
         );
+    }
+
+    #[test]
+    fn every_cli_command_and_error_has_docs_and_examples() {
+        assert!(CLI.len() >= 40, "CLI catalog is missing commands");
+        let mut seen = std::collections::HashSet::new();
+        for command in CLI {
+            assert!(!command.command.is_empty());
+            assert!(
+                !command.summary.is_empty(),
+                "missing summary for {}",
+                command.command
+            );
+            assert!(
+                !command.category.is_empty(),
+                "missing category for {}",
+                command.command
+            );
+            assert!(
+                !command.examples.is_empty(),
+                "missing examples for {}",
+                command.command
+            );
+            assert!(
+                seen.insert(command.command),
+                "duplicate CLI command {}",
+                command.command
+            );
+            for example in command.examples {
+                assert!(
+                    example.starts_with("blasto"),
+                    "example for {} must be a blasto command",
+                    command.command
+                );
+            }
+            for flag in command.flags {
+                assert!(!flag.name.is_empty());
+                assert!(
+                    !flag.description.is_empty(),
+                    "missing description for {} {}",
+                    command.command,
+                    flag.name
+                );
+            }
+        }
+
+        let catalog_text = CLI
+            .iter()
+            .flat_map(|command| {
+                std::iter::once(command.command)
+                    .chain(command.examples.iter().copied())
+                    .chain(command.flags.iter().map(|flag| flag.name))
+            })
+            .collect::<Vec<_>>()
+            .join("\n");
+        for line in crate::HELP.lines() {
+            let line = line.trim();
+            let Some(rest) = line.strip_prefix("blasto ") else {
+                continue;
+            };
+            let token = rest.split_whitespace().next().unwrap_or("");
+            if token.is_empty() || token.starts_with('<') || token.starts_with('[') {
+                continue;
+            }
+            assert!(
+                catalog_text.contains(token)
+                    || CLI.iter().any(|command| command.command.contains(token)),
+                "help command {token:?} is missing from blasto doc --cli"
+            );
+        }
+        for needed in [
+            "spec check",
+            "spec describe",
+            "spec ask",
+            "--against",
+            "--plan",
+            "--results",
+            "--proposal",
+            "--compare",
+            "--also",
+            "--language",
+            "--out",
+            "--ai",
+            "--question",
+            "d1",
+            "diff",
+            "import php",
+            "connect github",
+            "connect ai",
+            "alerts",
+            "doctor",
+            "--target=cloudflare-workers",
+            "--suggest",
+            "--save-as",
+            "--expect-get",
+            "--coverage",
+            "--doc",
+            "--isolate",
+            "--extra-tests",
+            "--emit=bin",
+            "--emit=asm",
+            "--emit=rust",
+            "--emit=server",
+            "--emit=cgi",
+            "--emit=worker",
+            "--emit=browser",
+            "--live-hotfix",
+            "--threads",
+            "--watch-ms",
+            "--save",
+            "--check",
+            "--find",
+            "--source",
+            "--notes",
+            "--agent",
+            "--builtins",
+            "--stdlib",
+            "--cli",
+            "--errors",
+            "--reference",
+            "--affected",
+            "--openapi",
+            "--read-prompt",
+            "explore",
+            "suggest-tests",
+            "fix",
+            "generate",
+            "propose",
+            "replay",
+            "--licenses",
+            "--help",
+            "--version",
+        ] {
+            assert!(
+                catalog_text.contains(needed),
+                "CLI catalog is missing {needed}"
+            );
+        }
+
+        for error in ERRORS {
+            assert!(!error.code.is_empty());
+            assert!(
+                !error.description.is_empty(),
+                "missing description for {}",
+                error.code
+            );
+            assert!(
+                !error.example.is_empty(),
+                "missing example for {}",
+                error.code
+            );
+            assert!(error.example.starts_with("blasto"));
+        }
     }
 }

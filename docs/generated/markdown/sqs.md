@@ -2,6 +2,8 @@
 
 Send, receive and delete messages on Amazon SQS.
 
+Example: `send("https://sqs.example/queue", "Tea")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## send

@@ -1,4 +1,5 @@
 {
+  "example": "set(\"drink\", \"Mint tea\")",
   "functions": [
     {
       "description": "Save a shared value. Replace an older value. Return OK.",

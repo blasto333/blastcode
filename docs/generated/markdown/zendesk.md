@@ -2,6 +2,8 @@
 
 Call Zendesk from a Blasto program.
 
+Example: `getTicket("123")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## getTicket

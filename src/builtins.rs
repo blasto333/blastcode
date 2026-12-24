@@ -875,6 +875,12 @@ mod tests {
                 );
             }
             let example = entry.example;
+            assert!(
+                !entry.description.is_empty(),
+                "missing description for {}",
+                entry.name
+            );
+            assert!(!example.is_empty(), "missing example for {}", entry.name);
             let member = entry
                 .name
                 .split_once('.')

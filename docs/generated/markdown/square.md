@@ -2,6 +2,8 @@
 
 List payments and save a customer in Square.
 
+Example: `listPayments("today")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## listPayments

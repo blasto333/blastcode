@@ -2,6 +2,8 @@
 
 Search posts and publish a short update on X.
 
+Example: `searchPosts("tea")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## searchPosts

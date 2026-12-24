@@ -54,7 +54,7 @@ const TEXT_GUIDE: &str = include_str!("agent/text.txt");
 const READING_GUIDE: &str = include_str!("agent/reading.txt");
 const SOURCE_EXPECTED: &str = "expected a .blasto source file";
 const VERSION: &str = concat!("blasto ", env!("CARGO_PKG_VERSION"));
-const HELP: &str = "\
+pub(crate) const HELP: &str = "\
 Blasto compiler
 
 Usage:

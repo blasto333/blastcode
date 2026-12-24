@@ -2,6 +2,8 @@
 
 Call Apple Pay from a Blasto program.
 
+Example: `startSession("{}")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## startSession

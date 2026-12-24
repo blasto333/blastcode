@@ -1,4 +1,5 @@
 {
+  "example": "metric(\"cafe.cups\", \"3\")",
   "functions": [
     {
       "description": "Send one metric value.",

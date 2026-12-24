@@ -2,6 +2,8 @@
 
 Send an email with Resend and read the saved message.
 
+Example: `sendEmail("{\"from\":\"cafe@example.com\",\"to\":[\"guest@example.com\"],\"subject\":\"Tea\",\"text\":\"Ready\"}")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## sendEmail

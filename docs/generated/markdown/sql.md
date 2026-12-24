@@ -2,6 +2,8 @@
 
 Read and change rows in PostgreSQL, MySQL, SQLite or Cloudflare D1.
 
+Example: `query("SELECT name FROM drinks", "[]")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## query

@@ -1,4 +1,5 @@
 {
+  "example": "produce(\"orders\", \"Tea\")",
   "functions": [
     {
       "description": "Send a message to a topic and return OK.",

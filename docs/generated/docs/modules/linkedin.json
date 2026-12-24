@@ -1,4 +1,5 @@
 {
+  "example": "getProfile()",
   "functions": [
     {
       "description": "Read the signed-in profile.",

@@ -1,4 +1,5 @@
 {
+  "example": "getUser()",
   "functions": [
     {
       "description": "Read the signed-in user.",

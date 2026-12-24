@@ -45,6 +45,32 @@ fn stdlib_cli_errors_and_reference_dumps_are_complete() {
         .find(|function| function["name"] == "get")
         .unwrap();
     assert!(get["description"].as_str().unwrap().contains("GET"));
+    for module in modules {
+        assert!(
+            !module["summary"].as_str().unwrap().is_empty(),
+            "missing summary for {}",
+            module["name"]
+        );
+        assert!(
+            !module["example"].as_str().unwrap().is_empty(),
+            "missing example for {}",
+            module["name"]
+        );
+        for function in module["functions"].as_array().unwrap() {
+            assert!(
+                !function["description"].as_str().unwrap().is_empty(),
+                "missing description for {} {}",
+                module["name"],
+                function["name"]
+            );
+            assert!(
+                !function["example"].as_str().unwrap().is_empty(),
+                "missing example for {} {}",
+                module["name"],
+                function["name"]
+            );
+        }
+    }
     let aws = modules
         .iter()
         .find(|module| module["name"] == "blasto:aws")
@@ -53,12 +79,48 @@ fn stdlib_cli_errors_and_reference_dumps_are_complete() {
 
     let cli: Value = serde_json::from_str(&doc(&["--cli", "--json"])).unwrap();
     assert_eq!(cli["schema"], "blasto.cli.v1");
-    assert!(cli["commands"].as_array().unwrap().len() >= 10);
-    assert!(cli["commands"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .any(|c| c["command"] == "blasto lsp"));
+    let commands = cli["commands"].as_array().unwrap();
+    assert!(commands.len() >= 40);
+    assert!(commands.iter().any(|c| c["command"] == "blasto lsp"));
+    for command in commands {
+        assert!(!command["command"].as_str().unwrap().is_empty());
+        assert!(!command["summary"].as_str().unwrap().is_empty());
+        assert!(!command["category"].as_str().unwrap().is_empty());
+        assert!(!command["examples"].as_array().unwrap().is_empty());
+        assert!(command["flags"].as_array().is_some());
+    }
+    for needed in [
+        "blasto spec check",
+        "blasto spec describe",
+        "blasto spec ask",
+        "blasto d1 migrate",
+        "blasto diff",
+        "blasto import php",
+        "blasto connect github",
+        "blasto connect ai",
+        "blasto alerts",
+        "blasto doctor --target=cloudflare-workers",
+        "blasto explore",
+        "blasto suggest-tests",
+        "blasto fix",
+        "blasto generate",
+        "blasto propose",
+        "blasto replay",
+        "blasto --licenses",
+    ] {
+        assert!(
+            commands
+                .iter()
+                .any(|c| c["command"].as_str().unwrap().contains(needed)),
+            "missing CLI docs for {needed}"
+        );
+    }
+
+    let builtins: Value = serde_json::from_str(&doc(&["--builtins", "--json"])).unwrap();
+    for function in builtins["functions"].as_array().unwrap() {
+        assert!(!function["description"].as_str().unwrap().is_empty());
+        assert!(!function["example"].as_str().unwrap().is_empty());
+    }
 
     let errors: Value = serde_json::from_str(&doc(&["--errors", "--json"])).unwrap();
     assert_eq!(errors["schema"], "blasto.errors.v1");
@@ -67,6 +129,10 @@ fn stdlib_cli_errors_and_reference_dumps_are_complete() {
         .unwrap()
         .iter()
         .any(|error| error["code"] == "target"));
+    for error in errors["errors"].as_array().unwrap() {
+        assert!(!error["description"].as_str().unwrap().is_empty());
+        assert!(!error["example"].as_str().unwrap().is_empty());
+    }
 
     let reference: Value = serde_json::from_str(&doc(&["--reference", "--json"])).unwrap();
     assert_eq!(reference["schema"], "blasto.reference.v1");
@@ -75,6 +141,10 @@ fn stdlib_cli_errors_and_reference_dumps_are_complete() {
         modules.len()
     );
     assert!(!reference["builtins"].as_array().unwrap().is_empty());
+    assert_eq!(
+        reference["commands"].as_array().unwrap().len(),
+        commands.len()
+    );
 
     let again = doc(&["--stdlib", "--json"]);
     assert_eq!(again, doc(&["--stdlib", "--json"]));

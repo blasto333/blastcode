@@ -2,6 +2,8 @@
 
 Send a message, a reply or a forward through an SMTP server.
 
+Example: `send("{\"to\":\"a@b.c\",\"subject\":\"Hi\",\"body\":\"Tea\"}")`
+
 Native: yes. Workers: no. WASI: no. Browser: no.
 
 ## send

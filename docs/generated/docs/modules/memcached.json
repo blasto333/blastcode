@@ -1,4 +1,5 @@
 {
+  "example": "get(\"drink\")",
   "functions": [
     {
       "description": "Read the text saved under a key. Fail if there is none.",

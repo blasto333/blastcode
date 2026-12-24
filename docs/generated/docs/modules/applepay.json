@@ -1,4 +1,5 @@
 {
+  "example": "startSession(\"{}\")",
   "functions": [
     {
       "description": "Start session on Apple Pay and return the reply as text.",

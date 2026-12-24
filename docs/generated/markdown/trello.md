@@ -2,6 +2,8 @@
 
 List boards and update cards in Trello.
 
+Example: `listBoards()`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## listBoards

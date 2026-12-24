@@ -1,4 +1,5 @@
 {
+  "example": "getContact(\"123\")",
   "functions": [
     {
       "description": "Read contact on Intercom and return the reply as text.",

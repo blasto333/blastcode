@@ -2,6 +2,8 @@
 
 Call the App Store from a Blasto program.
 
+Example: `getTransaction("123")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## getTransaction

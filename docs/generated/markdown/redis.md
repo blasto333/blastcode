@@ -2,6 +2,8 @@
 
 Save small pieces of text under a name, or use Workers KV.
 
+Example: `get("drink")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## get

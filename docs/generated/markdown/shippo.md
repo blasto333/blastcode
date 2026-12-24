@@ -2,6 +2,8 @@
 
 Call Shippo from a Blasto program.
 
+Example: `createShipment("{}")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## createShipment

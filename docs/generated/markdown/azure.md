@@ -2,6 +2,8 @@
 
 Save files, send messages and read secrets on Azure.
 
+Example: `blobGet("cafe", "menu.txt")`
+
 Native: yes. Workers: no. WASI: no. Browser: no.
 
 ## blobGet

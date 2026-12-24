@@ -2,6 +2,8 @@
 
 Read settings from the environment or a Worker's variables.
 
+Example: `get("CAFE_NAME")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## get

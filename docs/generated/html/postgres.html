@@ -23,6 +23,6 @@
     <a href="examples.html">Examples</a>
     <a href="../llms.txt">llms.txt</a>
   </nav>
-  <h1>blasto:postgres</h1><p>Read and change rows in PostgreSQL, or through a REST gateway.</p><table><thead><tr><th>Function</th><th>What it does</th></tr></thead><tbody><tr><td><code>query(sql: string, params?: string): string</code></td><td>Run a statement and return every row as a JSON list of objects.</td></tr><tr><td><code>queryOne(sql: string, params?: string): string</code></td><td>Return the first row as a JSON object. Fail if there is none.</td></tr><tr><td><code>execute(sql: string, params?: string): string</code></td><td>Run a change and return how many rows changed, as text.</td></tr></tbody></table>
+  <h1>blasto:postgres</h1><p>Read and change rows in PostgreSQL, or through a REST gateway.</p><p>Example: <code>query(&quot;SELECT name FROM drinks&quot;)</code></p><table><thead><tr><th>Function</th><th>What it does</th></tr></thead><tbody><tr><td><code>query(sql: string, params?: string): string</code></td><td>Run a statement and return every row as a JSON list of objects.</td></tr><tr><td><code>queryOne(sql: string, params?: string): string</code></td><td>Return the first row as a JSON object. Fail if there is none.</td></tr><tr><td><code>execute(sql: string, params?: string): string</code></td><td>Run a change and return how many rows changed, as text.</td></tr></tbody></table>
 </body>
 </html>

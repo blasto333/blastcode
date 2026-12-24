@@ -1,4 +1,5 @@
 {
+  "example": "get(\"menus/today\")",
   "functions": [
     {
       "description": "Read the JSON saved at a path.",

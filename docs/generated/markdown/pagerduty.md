@@ -2,6 +2,8 @@
 
 Open, acknowledge and resolve PagerDuty alerts.
 
+Example: `trigger("oven down")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## trigger

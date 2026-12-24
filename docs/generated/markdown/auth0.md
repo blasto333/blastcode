@@ -2,6 +2,8 @@
 
 Look up and create users through the Auth0 API.
 
+Example: `getUser("auth0|1")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## getUser

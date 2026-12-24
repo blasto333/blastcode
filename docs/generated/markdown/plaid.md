@@ -2,6 +2,8 @@
 
 Call Plaid from a Blasto program.
 
+Example: `createLinkToken("{}")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## createLinkToken

@@ -2,6 +2,8 @@
 
 Call Mapbox from a Blasto program.
 
+Example: `geocode("123")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## geocode

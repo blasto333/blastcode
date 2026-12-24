@@ -1,4 +1,5 @@
 {
+  "example": "geocode(\"1 Main St\")",
   "functions": [
     {
       "description": "Look up items on Google Maps and return the reply as text.",

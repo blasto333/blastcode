@@ -1,4 +1,5 @@
 {
+  "example": "listPayments(\"today\")",
   "functions": [
     {
       "description": "List payments that match a search.",

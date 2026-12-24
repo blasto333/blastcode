@@ -210,7 +210,7 @@ target/release/blasto doc --errors --json
 target/release/blasto doc --reference --json
 ```
 
-`--stdlib` uses schema `blasto.stdlib.v1`. Each module lists `targets` for native, Workers, WASI and browser. `--cli` uses `blasto.cli.v1`. `--errors` uses `blasto.errors.v1`. `--reference` uses `blasto.reference.v1` and includes the builtins list. Rebuild the static bundle with [the generated reference](generated.md).
+`--stdlib` uses schema `blasto.stdlib.v1`. Each module lists `summary`, `example`, `targets` for native, Workers, WASI and browser, and each function lists `description` and `example`. `--cli` uses `blasto.cli.v1`. Each command keeps `command` and `summary`, and also lists `category`, `flags` and runnable `examples`. `--errors` uses `blasto.errors.v1` and includes an `example` for each code. `--reference` uses `blasto.reference.v1` and includes the builtins list. Rebuild the static bundle with [the generated reference](generated.md).
 
 ## Use the result in an agent
 

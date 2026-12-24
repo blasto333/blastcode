@@ -6,6 +6,8 @@ Generated from `blasto 0.7.0` with `blasto doc --stdlib`.
 
 Send requests to web services and return the reply as text.
 
+Example: `get("https://example.com/menu.txt")`
+
 Guide: `docs/language/http.md`
 
 | Function | Result | What it does |
@@ -31,6 +33,8 @@ Guide: `docs/language/http.md`
 
 Read and change rows in PostgreSQL, MySQL, SQLite or Cloudflare D1.
 
+Example: `query("SELECT name FROM drinks", "[]")`
+
 Guide: `docs/language/sql.md`
 
 | Function | Result | What it does |
@@ -44,6 +48,8 @@ Guide: `docs/language/sql.md`
 
 Read and change rows in PostgreSQL, or through a REST gateway.
 
+Example: `query("SELECT name FROM drinks")`
+
 Guide: `docs/language/postgres.md`
 
 | Function | Result | What it does |
@@ -56,6 +62,8 @@ Guide: `docs/language/postgres.md`
 
 Read and change rows in MySQL, or through a REST gateway.
 
+Example: `query("SELECT name FROM drinks")`
+
 Guide: `docs/language/mysql.md`
 
 | Function | Result | What it does |
@@ -67,6 +75,8 @@ Guide: `docs/language/mysql.md`
 ## blasto:mongodb
 
 Read and change documents in MongoDB.
+
+Example: `find("drinks")`
 
 Guide: `docs/language/mongodb.md`
 
@@ -82,6 +92,8 @@ Guide: `docs/language/mongodb.md`
 
 Save small pieces of text under a name, or use Workers KV.
 
+Example: `get("drink")`
+
 Guide: `docs/language/redis.md`
 
 | Function | Result | What it does |
@@ -96,6 +108,8 @@ Guide: `docs/language/redis.md`
 
 Keep text for a short time so a program can reuse it.
 
+Example: `get("drink")`
+
 Guide: `docs/language/memcached.md`
 
 | Function | Result | What it does |
@@ -109,6 +123,8 @@ Guide: `docs/language/memcached.md`
 
 Send and read messages on a Kafka topic.
 
+Example: `produce("orders", "Tea")`
+
 Guide: `docs/language/kafka.md`
 
 | Function | Result | What it does |
@@ -119,6 +135,8 @@ Guide: `docs/language/kafka.md`
 ## blasto:rabbitmq
 
 Publish and read messages on a RabbitMQ queue.
+
+Example: `publish("orders", "Tea")`
 
 Guide: `docs/language/rabbitmq.md`
 
@@ -131,6 +149,8 @@ Guide: `docs/language/rabbitmq.md`
 
 Send, receive and delete messages on Amazon SQS.
 
+Example: `send("https://sqs.example/queue", "Tea")`
+
 Guide: `docs/language/sqs.md`
 
 | Function | Result | What it does |
@@ -142,6 +162,8 @@ Guide: `docs/language/sqs.md`
 ## blasto:aws
 
 Save files in S3, send messages with SQS and read secrets on AWS.
+
+Example: `s3Get("cafe", "menu.txt")`
 
 Guide: `docs/language/aws.md`
 
@@ -157,6 +179,8 @@ Guide: `docs/language/aws.md`
 
 Save files, send messages and read secrets on Google Cloud.
 
+Example: `storageGet("cafe", "menu.txt")`
+
 Guide: `docs/language/gcp.md`
 
 | Function | Result | What it does |
@@ -170,6 +194,8 @@ Guide: `docs/language/gcp.md`
 ## blasto:azure
 
 Save files, send messages and read secrets on Azure.
+
+Example: `blobGet("cafe", "menu.txt")`
 
 Guide: `docs/language/azure.md`
 
@@ -185,6 +211,8 @@ Guide: `docs/language/azure.md`
 
 Save files in Spaces and call the DigitalOcean API.
 
+Example: `spacesGet("cafe", "menu.txt")`
+
 Guide: `docs/language/digitalocean.md`
 
 | Function | Result | What it does |
@@ -199,6 +227,8 @@ Guide: `docs/language/digitalocean.md`
 ## blasto:cloudflare
 
 Save files in R2, save text in Workers KV and call the Cloudflare API.
+
+Example: `r2Get("menu.txt")`
 
 Guide: `docs/language/cloudflare.md`
 
@@ -217,6 +247,8 @@ Guide: `docs/language/cloudflare.md`
 
 Save text files in Bunny Storage and clear the delivery cache.
 
+Example: `getFile("menu.txt")`
+
 Guide: `docs/language/bunny.md`
 
 | Function | Result | What it does |
@@ -231,6 +263,8 @@ Guide: `docs/language/bunny.md`
 
 Save, read and list text files in Dropbox.
 
+Example: `download("/menu.txt")`
+
 Guide: `docs/language/dropbox.md`
 
 | Function | Result | What it does |
@@ -244,6 +278,8 @@ Guide: `docs/language/dropbox.md`
 
 Save, read and find text files in Google Drive.
 
+Example: `download("file-id")`
+
 Guide: `docs/language/gdrive.md`
 
 | Function | Result | What it does |
@@ -256,6 +292,8 @@ Guide: `docs/language/gdrive.md`
 ## blasto:gmail
 
 Read the café inbox, save a draft and send a reply from Gmail.
+
+Example: `listMessages("tea")`
 
 Guide: `docs/language/gmail.md`
 
@@ -286,6 +324,8 @@ Guide: `docs/language/gmail.md`
 
 Create a menu document and read its text back.
 
+Example: `getDocument("doc-1")`
+
 Guide: `docs/language/gdocs.md`
 
 | Function | Result | What it does |
@@ -297,6 +337,8 @@ Guide: `docs/language/gdocs.md`
 ## blasto:gsheets
 
 Read and write the prices on a café spreadsheet.
+
+Example: `getSpreadsheet("sheet-1")`
 
 Guide: `docs/language/gsheets.md`
 
@@ -311,6 +353,8 @@ Guide: `docs/language/gsheets.md`
 
 Create a short slide deck for the daily specials.
 
+Example: `getPresentation("deck-1")`
+
 Guide: `docs/language/gslides.md`
 
 | Function | Result | What it does |
@@ -322,6 +366,8 @@ Guide: `docs/language/gslides.md`
 ## blasto:gcalendar
 
 List today's bookings and add a new one.
+
+Example: `listEvents("today")`
 
 Guide: `docs/language/gcalendar.md`
 
@@ -337,6 +383,8 @@ Guide: `docs/language/gcalendar.md`
 
 Find a customer and save a new contact.
 
+Example: `listContacts("Sam")`
+
 Guide: `docs/language/gcontacts.md`
 
 | Function | Result | What it does |
@@ -350,6 +398,8 @@ Guide: `docs/language/gcontacts.md`
 ## blasto:outlook
 
 Read the café inbox, save a draft and send a reply from Outlook.
+
+Example: `listMessages("tea")`
 
 Guide: `docs/language/outlook.md`
 
@@ -380,6 +430,8 @@ Guide: `docs/language/outlook.md`
 
 Save a menu file in OneDrive and read it back.
 
+Example: `listFiles("/")`
+
 Guide: `docs/language/onedrive.md`
 
 | Function | Result | What it does |
@@ -392,6 +444,8 @@ Guide: `docs/language/onedrive.md`
 ## blasto:teams
 
 List teams and send a short message to a channel.
+
+Example: `listTeams()`
 
 Guide: `docs/language/teams.md`
 
@@ -406,6 +460,8 @@ Guide: `docs/language/teams.md`
 
 List Outlook calendar events and add a booking.
 
+Example: `listEvents("today")`
+
 Guide: `docs/language/mscalendar.md`
 
 | Function | Result | What it does |
@@ -419,6 +475,8 @@ Guide: `docs/language/mscalendar.md`
 ## blasto:imap
 
 Read a mailbox on an IMAP server, save a draft and move messages.
+
+Example: `listMessages("tea")`
 
 Guide: `docs/language/imap.md`
 
@@ -449,6 +507,8 @@ Guide: `docs/language/imap.md`
 
 Send a message, a reply or a forward through an SMTP server.
 
+Example: `send("{\"to\":\"a@b.c\",\"subject\":\"Hi\",\"body\":\"Tea\"}")`
+
 Guide: `docs/language/smtp.md`
 
 | Function | Result | What it does |
@@ -460,6 +520,8 @@ Guide: `docs/language/smtp.md`
 ## blasto:fastmail
 
 Read the café inbox, save a draft and send a reply from Fastmail.
+
+Example: `listMessages("tea")`
 
 Guide: `docs/language/fastmail.md`
 
@@ -490,6 +552,8 @@ Guide: `docs/language/fastmail.md`
 
 List products and read an order from a Shopify shop.
 
+Example: `listProducts("tea")`
+
 Guide: `docs/language/shopify.md`
 
 | Function | Result | What it does |
@@ -505,6 +569,8 @@ Guide: `docs/language/shopify.md`
 ## blasto:woocommerce
 
 List products and read an order from a WooCommerce shop.
+
+Example: `listProducts("tea")`
 
 Guide: `docs/language/woocommerce.md`
 
@@ -522,6 +588,8 @@ Guide: `docs/language/woocommerce.md`
 
 List payments and save a customer in Square.
 
+Example: `listPayments("today")`
+
 Guide: `docs/language/square.md`
 
 | Function | Result | What it does |
@@ -536,6 +604,8 @@ Guide: `docs/language/square.md`
 
 Create a PayPal order and capture the payment.
 
+Example: `createOrder("{\"amount\":\"3.00\"}")`
+
 Guide: `docs/language/paypal.md`
 
 | Function | Result | What it does |
@@ -549,6 +619,8 @@ Guide: `docs/language/paypal.md`
 
 List Amazon orders and look up a catalog item.
 
+Example: `listOrders("open")`
+
 Guide: `docs/language/amazon.md`
 
 | Function | Result | What it does |
@@ -561,6 +633,8 @@ Guide: `docs/language/amazon.md`
 ## blasto:x
 
 Search posts and publish a short update on X.
+
+Example: `searchPosts("tea")`
 
 Guide: `docs/language/x.md`
 
@@ -576,6 +650,8 @@ Guide: `docs/language/x.md`
 
 List posts and publish an update on a Meta page.
 
+Example: `listPosts("page-1")`
+
 Guide: `docs/language/meta.md`
 
 | Function | Result | What it does |
@@ -588,6 +664,8 @@ Guide: `docs/language/meta.md`
 ## blasto:linkedin
 
 Read a LinkedIn profile and publish a post.
+
+Example: `getProfile()`
 
 Guide: `docs/language/linkedin.md`
 
@@ -602,6 +680,8 @@ Guide: `docs/language/linkedin.md`
 
 Search videos and list playlists on YouTube.
 
+Example: `search("tea")`
+
 Guide: `docs/language/youtube.md`
 
 | Function | Result | What it does |
@@ -614,6 +694,8 @@ Guide: `docs/language/youtube.md`
 
 List videos on a TikTok account.
 
+Example: `listVideos("tea")`
+
 Guide: `docs/language/tiktok.md`
 
 | Function | Result | What it does |
@@ -624,6 +706,8 @@ Guide: `docs/language/tiktok.md`
 ## blasto:reddit
 
 List posts and submit a post on Reddit.
+
+Example: `listPosts("tea")`
 
 Guide: `docs/language/reddit.md`
 
@@ -637,6 +721,8 @@ Guide: `docs/language/reddit.md`
 ## blasto:airtable
 
 List and update rows in a café base.
+
+Example: `listRecords("base-1", "Menu")`
 
 Guide: `docs/language/airtable.md`
 
@@ -652,6 +738,8 @@ Guide: `docs/language/airtable.md`
 
 List and update tasks in an Asana project.
 
+Example: `listTasks("today")`
+
 Guide: `docs/language/asana.md`
 
 | Function | Result | What it does |
@@ -665,6 +753,8 @@ Guide: `docs/language/asana.md`
 ## blasto:jira
 
 Search and update issues in Jira.
+
+Example: `searchIssues("tea")`
 
 Guide: `docs/language/jira.md`
 
@@ -681,6 +771,8 @@ Guide: `docs/language/jira.md`
 
 List and update tasks in ClickUp.
 
+Example: `listTasks("list-1")`
+
 Guide: `docs/language/clickup.md`
 
 | Function | Result | What it does |
@@ -694,6 +786,8 @@ Guide: `docs/language/clickup.md`
 ## blasto:trello
 
 List boards and update cards in Trello.
+
+Example: `listBoards()`
 
 Guide: `docs/language/trello.md`
 
@@ -710,6 +804,8 @@ Guide: `docs/language/trello.md`
 
 List Calendly events and cancel a booking.
 
+Example: `getUser()`
+
 Guide: `docs/language/calendly.md`
 
 | Function | Result | What it does |
@@ -724,6 +820,8 @@ Guide: `docs/language/calendly.md`
 
 List envelopes and send a document for signature.
 
+Example: `listEnvelopes("sent")`
+
 Guide: `docs/language/docusign.md`
 
 | Function | Result | What it does |
@@ -736,6 +834,8 @@ Guide: `docs/language/docusign.md`
 ## blasto:supabase
 
 Read and change tables through the Supabase REST API.
+
+Example: `select("menu", "select=name")`
 
 Guide: `docs/language/supabase.md`
 
@@ -750,6 +850,8 @@ Guide: `docs/language/supabase.md`
 
 Read and change documents through the Firebase REST API.
 
+Example: `get("menus/today")`
+
 Guide: `docs/language/firebase.md`
 
 | Function | Result | What it does |
@@ -761,6 +863,8 @@ Guide: `docs/language/firebase.md`
 ## blasto:auth0
 
 Look up and create users through the Auth0 API.
+
+Example: `getUser("auth0|1")`
 
 Guide: `docs/language/auth0.md`
 
@@ -774,6 +878,8 @@ Guide: `docs/language/auth0.md`
 
 Look up and create users through the Clerk API.
 
+Example: `getUser("user_1")`
+
 Guide: `docs/language/clerk.md`
 
 | Function | Result | What it does |
@@ -785,6 +891,8 @@ Guide: `docs/language/clerk.md`
 ## blasto:s3
 
 Save, read and delete files in Amazon S3.
+
+Example: `get("cafe", "menu.txt")`
 
 Guide: `docs/language/s3.md`
 
@@ -798,6 +906,8 @@ Guide: `docs/language/s3.md`
 
 Save, read and delete files in Cloudflare R2.
 
+Example: `get("menu.txt")`
+
 Guide: `docs/language/r2.md`
 
 | Function | Result | What it does |
@@ -809,6 +919,8 @@ Guide: `docs/language/r2.md`
 ## blasto:datadog
 
 Send metrics, logs and events to Datadog.
+
+Example: `metric("cafe.cups", "3")`
 
 Guide: `docs/language/datadog.md`
 
@@ -822,6 +934,8 @@ Guide: `docs/language/datadog.md`
 
 Send error reports to Sentry.
 
+Example: `capture("menu missing")`
+
 Guide: `docs/language/sentry.md`
 
 | Function | Result | What it does |
@@ -832,6 +946,8 @@ Guide: `docs/language/sentry.md`
 ## blasto:pagerduty
 
 Open, acknowledge and resolve PagerDuty alerts.
+
+Example: `trigger("oven down")`
 
 Guide: `docs/language/pagerduty.md`
 
@@ -844,6 +960,8 @@ Guide: `docs/language/pagerduty.md`
 ## blasto:appstore
 
 Call the App Store from a Blasto program.
+
+Example: `getTransaction("123")`
 
 Guide: `docs/language/sdks.md`
 
@@ -858,6 +976,8 @@ Guide: `docs/language/sdks.md`
 
 Call Apple Push Notification service from a Blasto program.
 
+Example: `send("123", "{}")`
+
 Guide: `docs/language/sdks.md`
 
 | Function | Result | What it does |
@@ -868,6 +988,8 @@ Guide: `docs/language/sdks.md`
 
 Call Apple Pay from a Blasto program.
 
+Example: `startSession("{}")`
+
 Guide: `docs/language/sdks.md`
 
 | Function | Result | What it does |
@@ -877,6 +999,8 @@ Guide: `docs/language/sdks.md`
 ## blasto:cloudkit
 
 Call CloudKit from a Blasto program.
+
+Example: `queryRecords("123", "{}")`
 
 Guide: `docs/language/sdks.md`
 
@@ -889,6 +1013,8 @@ Guide: `docs/language/sdks.md`
 ## blasto:quickbooks
 
 Call QuickBooks from a Blasto program.
+
+Example: `getCompany("123")`
 
 Guide: `docs/language/sdks.md`
 
@@ -903,6 +1029,8 @@ Guide: `docs/language/sdks.md`
 
 Call Xero from a Blasto program.
 
+Example: `getOrganisation()`
+
 Guide: `docs/language/sdks.md`
 
 | Function | Result | What it does |
@@ -915,6 +1043,8 @@ Guide: `docs/language/sdks.md`
 ## blasto:plaid
 
 Call Plaid from a Blasto program.
+
+Example: `createLinkToken("{}")`
 
 Guide: `docs/language/sdks.md`
 
@@ -929,6 +1059,8 @@ Guide: `docs/language/sdks.md`
 
 Call Coinbase from a Blasto program.
 
+Example: `getAccounts()`
+
 Guide: `docs/language/sdks.md`
 
 | Function | Result | What it does |
@@ -941,6 +1073,8 @@ Guide: `docs/language/sdks.md`
 ## blasto:zendesk
 
 Call Zendesk from a Blasto program.
+
+Example: `getTicket("123")`
 
 Guide: `docs/language/sdks.md`
 
@@ -955,6 +1089,8 @@ Guide: `docs/language/sdks.md`
 
 Call Intercom from a Blasto program.
 
+Example: `getContact("123")`
+
 Guide: `docs/language/sdks.md`
 
 | Function | Result | What it does |
@@ -967,6 +1103,8 @@ Guide: `docs/language/sdks.md`
 ## blasto:freshdesk
 
 Call Freshdesk from a Blasto program.
+
+Example: `getTicket("123")`
 
 Guide: `docs/language/sdks.md`
 
@@ -981,6 +1119,8 @@ Guide: `docs/language/sdks.md`
 
 Call Shippo from a Blasto program.
 
+Example: `createShipment("{}")`
+
 Guide: `docs/language/sdks.md`
 
 | Function | Result | What it does |
@@ -993,6 +1133,8 @@ Guide: `docs/language/sdks.md`
 ## blasto:easypost
 
 Call EasyPost from a Blasto program.
+
+Example: `createShipment("{}")`
 
 Guide: `docs/language/sdks.md`
 
@@ -1007,6 +1149,8 @@ Guide: `docs/language/sdks.md`
 
 Call UPS from a Blasto program.
 
+Example: `track("123")`
+
 Guide: `docs/language/sdks.md`
 
 | Function | Result | What it does |
@@ -1018,6 +1162,8 @@ Guide: `docs/language/sdks.md`
 ## blasto:fedex
 
 Call FedEx from a Blasto program.
+
+Example: `track("{}")`
 
 Guide: `docs/language/sdks.md`
 
@@ -1031,6 +1177,8 @@ Guide: `docs/language/sdks.md`
 
 Call USPS from a Blasto program.
 
+Example: `track("123")`
+
 Guide: `docs/language/sdks.md`
 
 | Function | Result | What it does |
@@ -1042,6 +1190,8 @@ Guide: `docs/language/sdks.md`
 ## blasto:mux
 
 Call Mux from a Blasto program.
+
+Example: `createAsset("{}")`
 
 Guide: `docs/language/sdks.md`
 
@@ -1056,6 +1206,8 @@ Guide: `docs/language/sdks.md`
 
 Call Cloudinary from a Blasto program.
 
+Example: `upload("123", "{}")`
+
 Guide: `docs/language/sdks.md`
 
 | Function | Result | What it does |
@@ -1068,6 +1220,8 @@ Guide: `docs/language/sdks.md`
 
 Call ElevenLabs from a Blasto program.
 
+Example: `textToSpeech("123", "{}")`
+
 Guide: `docs/language/sdks.md`
 
 | Function | Result | What it does |
@@ -1079,6 +1233,8 @@ Guide: `docs/language/sdks.md`
 ## blasto:spotify
 
 Call Spotify from a Blasto program.
+
+Example: `getTrack("123")`
 
 Guide: `docs/language/sdks.md`
 
@@ -1093,6 +1249,8 @@ Guide: `docs/language/sdks.md`
 
 Call Figma from a Blasto program.
 
+Example: `getFile("123")`
+
 Guide: `docs/language/sdks.md`
 
 | Function | Result | What it does |
@@ -1105,6 +1263,8 @@ Guide: `docs/language/sdks.md`
 ## blasto:gmaps
 
 Call Google Maps from a Blasto program.
+
+Example: `geocode("1 Main St")`
 
 Guide: `docs/language/sdks.md`
 
@@ -1119,6 +1279,8 @@ Guide: `docs/language/sdks.md`
 
 Call Mapbox from a Blasto program.
 
+Example: `geocode("123")`
+
 Guide: `docs/language/sdks.md`
 
 | Function | Result | What it does |
@@ -1131,6 +1293,8 @@ Guide: `docs/language/sdks.md`
 
 Call OpenWeather from a Blasto program.
 
+Example: `current("tea")`
+
 Guide: `docs/language/sdks.md`
 
 | Function | Result | What it does |
@@ -1142,6 +1306,8 @@ Guide: `docs/language/sdks.md`
 ## blasto:stripe
 
 Create customers, take card payments and refund a charge with Stripe.
+
+Example: `createCustomer("{\"name\":\"Tea\"}")`
 
 Guide: `docs/language/services.md`
 
@@ -1157,6 +1323,8 @@ Guide: `docs/language/services.md`
 
 Post, update and read messages in Slack.
 
+Example: `postMessage("cafe", "Tea is ready")`
+
 Guide: `docs/language/services.md`
 
 | Function | Result | What it does |
@@ -1170,6 +1338,8 @@ Guide: `docs/language/services.md`
 
 Send a text message and read Twilio replies.
 
+Example: `sendSms("+15555550100", "+15555550101", "Tea is ready")`
+
 Guide: `docs/language/services.md`
 
 | Function | Result | What it does |
@@ -1182,6 +1352,8 @@ Guide: `docs/language/services.md`
 
 Send an email with SendGrid.
 
+Example: `sendEmail("{\"personalizations\":[]}")`
+
 Guide: `docs/language/services.md`
 
 | Function | Result | What it does |
@@ -1191,6 +1363,8 @@ Guide: `docs/language/services.md`
 ## blasto:resend
 
 Send an email with Resend and read the saved message.
+
+Example: `sendEmail("{\"from\":\"cafe@example.com\",\"to\":[\"guest@example.com\"],\"subject\":\"Tea\",\"text\":\"Ready\"}")`
 
 Guide: `docs/language/services.md`
 
@@ -1202,6 +1376,8 @@ Guide: `docs/language/services.md`
 ## blasto:discord
 
 Send, edit and delete messages in Discord.
+
+Example: `sendMessage("123", "Tea is ready")`
 
 Guide: `docs/language/services.md`
 
@@ -1217,6 +1393,8 @@ Guide: `docs/language/services.md`
 
 Ask OpenAI for a chat reply, embeddings or the model list.
 
+Example: `chat("{\"model\":\"gpt-4.1-mini\",\"messages\":[]}")`
+
 Guide: `docs/language/services.md`
 
 | Function | Result | What it does |
@@ -1229,6 +1407,8 @@ Guide: `docs/language/services.md`
 
 Ask Anthropic for a message reply.
 
+Example: `messages("{\"model\":\"claude-3-5-haiku-latest\",\"max_tokens\":32,\"messages\":[]}")`
+
 Guide: `docs/language/services.md`
 
 | Function | Result | What it does |
@@ -1238,6 +1418,8 @@ Guide: `docs/language/services.md`
 ## blasto:xai
 
 Ask xAI for a chat reply or the model list.
+
+Example: `chat("{\"model\":\"grok-2\",\"messages\":[]}")`
 
 Guide: `docs/language/services.md`
 
@@ -1249,6 +1431,8 @@ Guide: `docs/language/services.md`
 ## blasto:github
 
 Read a GitHub repository, issues, pull requests and users.
+
+Example: `getRepo("cafe", "menu")`
 
 Guide: `docs/language/services.md`
 
@@ -1264,6 +1448,8 @@ Guide: `docs/language/services.md`
 
 Query Linear and create or read an issue.
 
+Example: `query("{\"query\":\"{ viewer { id } }\"}")`
+
 Guide: `docs/language/services.md`
 
 | Function | Result | What it does |
@@ -1275,6 +1461,8 @@ Guide: `docs/language/services.md`
 ## blasto:notion
 
 Read, search and create Notion pages.
+
+Example: `getPage("page-id")`
 
 Guide: `docs/language/services.md`
 
@@ -1289,6 +1477,8 @@ Guide: `docs/language/services.md`
 
 Read, create and update HubSpot contacts.
 
+Example: `getContact("123")`
+
 Guide: `docs/language/services.md`
 
 | Function | Result | What it does |
@@ -1301,6 +1491,8 @@ Guide: `docs/language/services.md`
 ## blasto:salesforce
 
 Query Salesforce and read, create or update a record.
+
+Example: `query("SELECT Id FROM Account")`
 
 Guide: `docs/language/services.md`
 
@@ -1315,6 +1507,8 @@ Guide: `docs/language/services.md`
 
 Read a URL-encoded POST form in a native CGI program.
 
+Example: `formField("name")`
+
 Guide: `docs/language/web.md`
 
 | Function | Result | What it does |
@@ -1324,6 +1518,8 @@ Guide: `docs/language/web.md`
 ## blasto:fs
 
 Read and save files on the computer that runs the program.
+
+Example: `readBytes("photo.png")`
 
 Guide: `docs/language/core-modules.md`
 
@@ -1342,6 +1538,8 @@ Guide: `docs/language/core-modules.md`
 
 Join, split and tidy file paths as text.
 
+Example: `join("cafe", "menu.txt")`
+
 Guide: `docs/language/core-modules.md`
 
 | Function | Result | What it does |
@@ -1356,6 +1554,8 @@ Guide: `docs/language/core-modules.md`
 
 Read settings from the environment or a Worker's variables.
 
+Example: `get("CAFE_NAME")`
+
 Guide: `docs/language/core-modules.md`
 
 | Function | Result | What it does |
@@ -1367,6 +1567,8 @@ Guide: `docs/language/core-modules.md`
 ## blasto:time
 
 Read the clock, write dates and pause for a short time.
+
+Example: `nowIso()`
 
 Guide: `docs/language/core-modules.md`
 
@@ -1382,6 +1584,8 @@ Guide: `docs/language/core-modules.md`
 
 Find a value in JSON text and tidy the text.
 
+Example: `get("{\"name\":\"Tea\"}", "/name")`
+
 Guide: `docs/language/core-modules.md`
 
 | Function | Result | What it does |
@@ -1395,6 +1599,8 @@ Guide: `docs/language/core-modules.md`
 
 Find and replace text with a pattern.
 
+Example: `isMatch("[0-9]+", "Table 12")`
+
 Guide: `docs/language/core-modules.md`
 
 | Function | Result | What it does |
@@ -1406,6 +1612,8 @@ Guide: `docs/language/core-modules.md`
 ## blasto:url
 
 Take a web address apart or build one.
+
+Example: `parse("https://example.com/menu?day=fri")`
 
 Guide: `docs/language/core-modules.md`
 
@@ -1420,6 +1628,8 @@ Guide: `docs/language/core-modules.md`
 
 Make long text smaller with gzip.
 
+Example: `gzip("Mint tea")`
+
 Guide: `docs/language/core-modules.md`
 
 | Function | Result | What it does |
@@ -1430,6 +1640,8 @@ Guide: `docs/language/core-modules.md`
 ## blasto:process
 
 Read arguments, run another program and set the exit code.
+
+Example: `args()`
 
 Guide: `docs/language/core-modules.md`
 
@@ -1442,6 +1654,8 @@ Guide: `docs/language/core-modules.md`
 ## blasto:sync
 
 Keep values that every part of a running program can share.
+
+Example: `set("drink", "Mint tea")`
 
 Guide: `docs/language/core-modules.md`
 
@@ -1457,6 +1671,8 @@ Guide: `docs/language/core-modules.md`
 ## blasto:crypto
 
 Hash, lock, sign and encode text, and make random values.
+
+Example: `sha256Bytes(Bytes.fromString("Tea"))`
 
 Guide: `docs/language/crypto.md`
 
@@ -1484,6 +1700,9 @@ Guide: `docs/language/crypto.md`
 
 Read and write rows for a spreadsheet.
 
+Example: `parse("name,price
+Tea,3")`
+
 Guide: `docs/language/core-modules.md`
 
 | Function | Result | What it does |
@@ -1497,6 +1716,8 @@ Guide: `docs/language/core-modules.md`
 
 Read and write YAML settings as JSON text.
 
+Example: `parse("name: Tea")`
+
 Guide: `docs/language/core-modules.md`
 
 | Function | Result | What it does |
@@ -1507,6 +1728,8 @@ Guide: `docs/language/core-modules.md`
 ## blasto:toml
 
 Read and write TOML settings as JSON text.
+
+Example: `parse("name = \"Tea\"")`
 
 Guide: `docs/language/core-modules.md`
 

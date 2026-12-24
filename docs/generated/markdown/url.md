@@ -2,6 +2,8 @@
 
 Take a web address apart or build one.
 
+Example: `parse("https://example.com/menu?day=fri")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## parse

@@ -2,6 +2,8 @@
 
 Search videos and list playlists on YouTube.
 
+Example: `search("tea")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## search

@@ -4,95 +4,118 @@
   "errors": [
     {
       "code": "parse",
-      "description": "The file has a syntax or type mistake."
+      "description": "The file has a syntax or type mistake.",
+      "example": "blasto check broken.blasto --json"
     },
     {
       "code": "usage",
-      "description": "The command line is incomplete or mixes flags that cannot go together."
+      "description": "The command line is incomplete or mixes flags that cannot go together.",
+      "example": "blasto check --json --openapi"
     },
     {
       "code": "io",
-      "description": "A file could not be read or written."
+      "description": "A file could not be read or written.",
+      "example": "blasto check missing.blasto --json"
     },
     {
       "code": "target",
-      "description": "This build target cannot run the requested module or feature."
+      "description": "This build target cannot run the requested module or feature.",
+      "example": "blasto build app.blasto --target wasm32-wasip1"
     },
     {
       "code": "toolchain",
-      "description": "A required tool such as Cargo, a linker or Node.js is missing."
+      "description": "A required tool such as Cargo, a linker or Node.js is missing.",
+      "example": "blasto doctor"
     },
     {
       "code": "compile",
-      "description": "The generated Rust program failed to compile."
+      "description": "The generated Rust program failed to compile.",
+      "example": "blasto build app.blasto --emit=rust"
     },
     {
       "code": "runtime",
-      "description": "A test or program stopped while running."
+      "description": "A test or program stopped while running.",
+      "example": "blasto test app.blasto --json"
     },
     {
       "code": "no_tests",
-      "description": "The file has no test cases for this command."
+      "description": "The file has no test cases for this command.",
+      "example": "blasto test examples/hello.blasto"
     },
     {
       "code": "import",
-      "description": "A PHP import or file import could not be read."
+      "description": "A PHP import or file import could not be read.",
+      "example": "blasto import php missing.php --list --json"
     },
     {
       "code": "browser",
-      "description": "A browser build needs a pure helper and supported types."
+      "description": "A browser build needs a pure helper and supported types.",
+      "example": "blasto build app.blasto --emit=browser --function price"
     },
     {
       "code": "route",
-      "description": "A Worker or public route check failed."
+      "description": "A Worker or public route check failed.",
+      "example": "blasto doctor --target=cloudflare-workers app.blasto --json"
     },
     {
       "code": "function",
-      "description": "The named function is missing."
+      "description": "The named function is missing.",
+      "example": "blasto doc app.blasto --affected missing --json"
     },
     {
       "code": "inputs",
-      "description": "Command-line or reading-prompt inputs do not match main."
+      "description": "Command-line or reading-prompt inputs do not match main.",
+      "example": "blasto doc --read-prompt app.blasto --json -- 1"
     },
     {
       "code": "scope",
-      "description": "The selected helper cannot be used for this repair or generation step."
+      "description": "The selected helper cannot be used for this repair or generation step.",
+      "example": "blasto replay app.blasto --function price --json"
     },
     {
       "code": "expression",
-      "description": "A replacement expression is not allowed."
+      "description": "A replacement expression is not allowed.",
+      "example": "blasto replay app.blasto --function price --reply reply.json --json"
     },
     {
       "code": "stale",
-      "description": "The source changed after the saved reply or report was made."
+      "description": "The source changed after the saved reply or report was made.",
+      "example": "blasto replay app.blasto --function price --reply reply.json --json"
     },
     {
       "code": "reply",
-      "description": "A saved model reply is missing or invalid."
+      "description": "A saved model reply is missing or invalid.",
+      "example": "blasto fix app.blasto --function price --reply reply.json --json"
     },
     {
       "code": "model",
-      "description": "A model request failed or was not configured."
+      "description": "A model request failed or was not configured.",
+      "example": "blasto suggest-tests app.blasto --function price --configured --json"
     },
     {
       "code": "isolation",
-      "description": "The isolated Docker test environment is not ready."
+      "description": "The isolated Docker test environment is not ready.",
+      "example": "blasto test app.blasto --isolate --json"
     },
     {
       "code": "map",
-      "description": "A project map lookup failed."
+      "description": "A project map lookup failed.",
+      "example": "blasto map examples/shopping --find missing --json"
     },
     {
       "code": "save",
-      "description": "A new output file could not be saved."
+      "description": "A new output file could not be saved.",
+      "example": "blasto check guests.blasto --json --suggest --save-as fixed.blasto"
     },
     {
       "code": "hidden_tests",
-      "description": "Hidden tests are missing or invalid."
+      "description": "Hidden tests are missing or invalid.",
+      "example": "blasto fix app.blasto --function price --reply reply.json --hidden-tests hidden.tests --json"
     },
     {
       "code": "extra_tests",
-      "description": "An extra tests file is missing or invalid."
+      "description": "An extra tests file is missing or invalid.",
+      "example": "blasto test app.blasto --extra-tests extra.tests --json"
     }
   ]
 }

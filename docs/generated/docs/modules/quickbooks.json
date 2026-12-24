@@ -1,4 +1,5 @@
 {
+  "example": "getCompany(\"123\")",
   "functions": [
     {
       "description": "Read company on QuickBooks and return the reply as text.",

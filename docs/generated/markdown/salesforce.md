@@ -2,6 +2,8 @@
 
 Query Salesforce and read, create or update a record.
 
+Example: `query("SELECT Id FROM Account")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## query

@@ -2,6 +2,8 @@
 
 Save, read and list text files in Dropbox.
 
+Example: `download("/menu.txt")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## download

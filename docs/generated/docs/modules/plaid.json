@@ -1,4 +1,5 @@
 {
+  "example": "createLinkToken(\"{}\")",
   "functions": [
     {
       "description": "Create link token on Plaid and return the reply as text.",

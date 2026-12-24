@@ -1,4 +1,5 @@
 {
+  "example": "sendEmail(\"{\\\"personalizations\\\":[]}\")",
   "functions": [
     {
       "description": "Send an email with SendGrid from a JSON body.",

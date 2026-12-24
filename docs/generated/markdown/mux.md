@@ -2,6 +2,8 @@
 
 Call Mux from a Blasto program.
 
+Example: `createAsset("{}")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## createAsset

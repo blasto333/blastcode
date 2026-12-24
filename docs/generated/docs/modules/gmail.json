@@ -1,4 +1,5 @@
 {
+  "example": "listMessages(\"tea\")",
   "functions": [
     {
       "description": "List messages that match a search.",

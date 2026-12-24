@@ -1,4 +1,5 @@
 {
+  "example": "geocode(\"123\")",
   "functions": [
     {
       "description": "Look up items on Mapbox and return the reply as text.",

@@ -2,6 +2,8 @@
 
 Keep values that every part of a running program can share.
 
+Example: `set("drink", "Mint tea")`
+
 Native: yes. Workers: no. WASI: no. Browser: no.
 
 ## set

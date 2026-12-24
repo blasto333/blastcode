@@ -2,6 +2,8 @@
 
 Find a customer and save a new contact.
 
+Example: `listContacts("Sam")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## listContacts

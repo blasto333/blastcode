@@ -2,6 +2,8 @@
 
 Read and write TOML settings as JSON text.
 
+Example: `parse("name = \"Tea\"")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## parse

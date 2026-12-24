@@ -1,4 +1,5 @@
 {
+  "example": "track(\"123\")",
   "functions": [
     {
       "description": "Track items on USPS and return the reply as text.",

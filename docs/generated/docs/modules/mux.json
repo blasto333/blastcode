@@ -1,4 +1,5 @@
 {
+  "example": "createAsset(\"{}\")",
   "functions": [
     {
       "description": "Create asset on Mux and return the reply as text.",

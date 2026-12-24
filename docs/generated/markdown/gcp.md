@@ -2,6 +2,8 @@
 
 Save files, send messages and read secrets on Google Cloud.
 
+Example: `storageGet("cafe", "menu.txt")`
+
 Native: yes. Workers: no. WASI: no. Browser: no.
 
 ## storageGet

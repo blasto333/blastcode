@@ -1,4 +1,5 @@
 {
+  "example": "getOrganisation()",
   "functions": [
     {
       "description": "Read organisation on Xero and return the reply as text.",

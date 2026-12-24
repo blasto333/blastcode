@@ -2,6 +2,8 @@
 
 Call Xero from a Blasto program.
 
+Example: `getOrganisation()`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## getOrganisation

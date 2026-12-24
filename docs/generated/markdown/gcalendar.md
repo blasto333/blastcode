@@ -2,6 +2,8 @@
 
 List today's bookings and add a new one.
 
+Example: `listEvents("today")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## listEvents

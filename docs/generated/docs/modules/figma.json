@@ -1,4 +1,5 @@
 {
+  "example": "getFile(\"123\")",
   "functions": [
     {
       "description": "Read file on Figma and return the reply as text.",

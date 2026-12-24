@@ -1,4 +1,5 @@
 {
+  "example": "listProducts(\"tea\")",
   "functions": [
     {
       "description": "List products that match a search.",

@@ -2,6 +2,8 @@
 
 Read arguments, run another program and set the exit code.
 
+Example: `args()`
+
 Native: yes. Workers: no. WASI: no. Browser: no.
 
 ## args

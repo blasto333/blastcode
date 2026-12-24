@@ -1,4 +1,5 @@
 {
+  "example": "find(\"drinks\")",
   "functions": [
     {
       "description": "Return every matching document as a JSON list.",

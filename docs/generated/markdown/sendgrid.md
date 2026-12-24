@@ -2,6 +2,8 @@
 
 Send an email with SendGrid.
 
+Example: `sendEmail("{\"personalizations\":[]}")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## sendEmail

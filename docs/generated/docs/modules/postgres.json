@@ -1,4 +1,5 @@
 {
+  "example": "query(\"SELECT name FROM drinks\")",
   "functions": [
     {
       "description": "Run a statement and return every row as a JSON list of objects.",

@@ -1,4 +1,5 @@
 {
+  "example": "createShipment(\"{}\")",
   "functions": [
     {
       "description": "Create shipment on Shippo and return the reply as text.",

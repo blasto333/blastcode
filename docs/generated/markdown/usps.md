@@ -2,6 +2,8 @@
 
 Call USPS from a Blasto program.
 
+Example: `track("123")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## track

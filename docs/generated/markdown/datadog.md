@@ -2,6 +2,8 @@
 
 Send metrics, logs and events to Datadog.
 
+Example: `metric("cafe.cups", "3")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## metric

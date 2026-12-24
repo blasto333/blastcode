@@ -2,6 +2,8 @@
 
 Hash, lock, sign and encode text, and make random values.
 
+Example: `sha256Bytes(Bytes.fromString("Tea"))`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## sha256Bytes

@@ -2,6 +2,8 @@
 
 Ask OpenAI for a chat reply, embeddings or the model list.
 
+Example: `chat("{\"model\":\"gpt-4.1-mini\",\"messages\":[]}")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## chat

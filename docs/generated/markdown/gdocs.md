@@ -2,6 +2,8 @@
 
 Create a menu document and read its text back.
 
+Example: `getDocument("doc-1")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## getDocument

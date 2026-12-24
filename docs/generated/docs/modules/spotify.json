@@ -1,4 +1,5 @@
 {
+  "example": "getTrack(\"123\")",
   "functions": [
     {
       "description": "Read track on Spotify and return the reply as text.",

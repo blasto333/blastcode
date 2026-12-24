@@ -2,6 +2,8 @@
 
 Send, edit and delete messages in Discord.
 
+Example: `sendMessage("123", "Tea is ready")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## sendMessage

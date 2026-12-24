@@ -1,4 +1,5 @@
 {
+  "example": "postMessage(\"cafe\", \"Tea is ready\")",
   "functions": [
     {
       "description": "Post a message to a Slack channel.",

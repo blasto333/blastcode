@@ -2,6 +2,8 @@
 
 Call Apple Push Notification service from a Blasto program.
 
+Example: `send("123", "{}")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## send

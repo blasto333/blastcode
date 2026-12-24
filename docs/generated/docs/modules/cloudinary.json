@@ -1,4 +1,5 @@
 {
+  "example": "upload(\"123\", \"{}\")",
   "functions": [
     {
       "description": "Upload items on Cloudinary and return the reply as text.",

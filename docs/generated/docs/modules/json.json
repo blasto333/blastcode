@@ -1,4 +1,5 @@
 {
+  "example": "get(\"{\\\"name\\\":\\\"Tea\\\"}\", \"/name\")",
   "functions": [
     {
       "description": "Read one value from JSON with a pointer such as /items/0/name.",

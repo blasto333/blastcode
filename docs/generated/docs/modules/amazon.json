@@ -1,4 +1,5 @@
 {
+  "example": "listOrders(\"open\")",
   "functions": [
     {
       "description": "List orders that match a search.",

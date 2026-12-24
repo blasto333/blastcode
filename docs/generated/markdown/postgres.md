@@ -2,6 +2,8 @@
 
 Read and change rows in PostgreSQL, or through a REST gateway.
 
+Example: `query("SELECT name FROM drinks")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## query

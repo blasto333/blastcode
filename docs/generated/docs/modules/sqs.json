@@ -1,4 +1,5 @@
 {
+  "example": "send(\"https://sqs.example/queue\", \"Tea\")",
   "functions": [
     {
       "description": "Send a message to SQS and return the reply.",

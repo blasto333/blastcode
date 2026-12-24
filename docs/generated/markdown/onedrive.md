@@ -2,6 +2,8 @@
 
 Save a menu file in OneDrive and read it back.
 
+Example: `listFiles("/")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## listFiles

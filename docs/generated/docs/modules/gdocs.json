@@ -1,4 +1,5 @@
 {
+  "example": "getDocument(\"doc-1\")",
   "functions": [
     {
       "description": "Read a document by ID.",

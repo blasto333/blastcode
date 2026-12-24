@@ -1,4 +1,5 @@
 {
+  "example": "query(\"{\\\"query\\\":\\\"{ viewer { id } }\\\"}\")",
   "functions": [
     {
       "description": "Send a GraphQL request to Linear as JSON.",

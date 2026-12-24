@@ -2,6 +2,8 @@
 
 Read and change tables through the Supabase REST API.
 
+Example: `select("menu", "select=name")`
+
 Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## select

@@ -1,5 +1,9 @@
 # Blasto development review
 
+## Complete CLI and library reference dumps
+
+`blasto doc --cli --json` and the `commands` list in `blasto doc --reference --json` now export every help command, including spec, d1, map, serve, repair tools, `--licenses`, `--help` and `--version`. Each command keeps `command` and `summary` and adds `category`, `flags` and runnable `examples`. Stdlib modules, builtins and error codes include a non-empty summary or description and an example. Unit and catalog tests fail if a help command, stdlib function or example is missing. This checkout has no `website/` directory. Generated docs are rebuilt from the compiler. No live site or package was published.
+
 ## Starter projects and local playground
 
 Based on `889bb2b`. The six starters ship inside the CLI. Plain `new` still writes Hello and refuses an existing directory. The Worker uses a fresh build directory. The CGI starter prints an HTML response as a native executable and returns HTML inside JSON through the route adapter.
