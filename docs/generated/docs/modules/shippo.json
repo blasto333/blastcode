@@ -1,0 +1,88 @@
+{
+  "functions": [
+    {
+      "description": "Create shipment on Shippo and return the reply as text.",
+      "example": "createShipment(\"{}\")",
+      "inputs": [
+        "json: string"
+      ],
+      "name": "createShipment",
+      "result": "string",
+      "signature": "createShipment(json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read rates on Shippo and return the reply as text.",
+      "example": "getRates(\"123\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getRates",
+      "result": "string",
+      "signature": "getRates(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Create transaction on Shippo and return the reply as text.",
+      "example": "createTransaction(\"{}\")",
+      "inputs": [
+        "json: string"
+      ],
+      "name": "createTransaction",
+      "result": "string",
+      "signature": "createTransaction(json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read tracking on Shippo and return the reply as text.",
+      "example": "getTracking(\"123\", \"abc\")",
+      "inputs": [
+        "id: string",
+        "id2: string"
+      ],
+      "name": "getTracking",
+      "result": "string",
+      "signature": "getTracking(id: string, id2: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/sdks.md",
+  "name": "blasto:shippo",
+  "options": [
+    {
+      "description": "The variable with the Shippo token or key.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with another Shippo address, such as a local test server.",
+      "name": "baseUrlEnv"
+    }
+  ],
+  "summary": "Call Shippo from a Blasto program.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

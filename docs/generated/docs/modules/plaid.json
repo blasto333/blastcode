@@ -1,0 +1,91 @@
+{
+  "functions": [
+    {
+      "description": "Create link token on Plaid and return the reply as text.",
+      "example": "createLinkToken(\"{}\")",
+      "inputs": [
+        "json: string"
+      ],
+      "name": "createLinkToken",
+      "result": "string",
+      "signature": "createLinkToken(json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Exchange public token on Plaid and return the reply as text.",
+      "example": "exchangePublicToken(\"{}\")",
+      "inputs": [
+        "json: string"
+      ],
+      "name": "exchangePublicToken",
+      "result": "string",
+      "signature": "exchangePublicToken(json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read accounts on Plaid and return the reply as text.",
+      "example": "getAccounts(\"{}\")",
+      "inputs": [
+        "json: string"
+      ],
+      "name": "getAccounts",
+      "result": "string",
+      "signature": "getAccounts(json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read transactions on Plaid and return the reply as text.",
+      "example": "getTransactions(\"{}\")",
+      "inputs": [
+        "json: string"
+      ],
+      "name": "getTransactions",
+      "result": "string",
+      "signature": "getTransactions(json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/sdks.md",
+  "name": "blasto:plaid",
+  "options": [
+    {
+      "description": "The variable with the Plaid token or key.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with another Plaid address, such as a local test server.",
+      "name": "baseUrlEnv"
+    },
+    {
+      "description": "The variable with the Plaid client ID.",
+      "name": "clientIdEnv"
+    }
+  ],
+  "summary": "Call Plaid from a Blasto program.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "functions": [
+    {
+      "description": "Read ticket on Freshdesk and return the reply as text.",
+      "example": "getTicket(\"123\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getTicket",
+      "result": "string",
+      "signature": "getTicket(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Create ticket on Freshdesk and return the reply as text.",
+      "example": "createTicket(\"{}\")",
+      "inputs": [
+        "json: string"
+      ],
+      "name": "createTicket",
+      "result": "string",
+      "signature": "createTicket(json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "List tickets on Freshdesk and return the reply as text.",
+      "example": "listTickets()",
+      "inputs": [],
+      "name": "listTickets",
+      "result": "string",
+      "signature": "listTickets(): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Change ticket on Freshdesk and return the reply as text.",
+      "example": "updateTicket(\"123\", \"{}\")",
+      "inputs": [
+        "id: string",
+        "json: string"
+      ],
+      "name": "updateTicket",
+      "result": "string",
+      "signature": "updateTicket(id: string, json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/sdks.md",
+  "name": "blasto:freshdesk",
+  "options": [
+    {
+      "description": "The variable with the Freshdesk token or key.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with another Freshdesk address, such as a local test server.",
+      "name": "baseUrlEnv"
+    }
+  ],
+  "summary": "Call Freshdesk from a Blasto program.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

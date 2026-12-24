@@ -6,6 +6,7 @@ const TEXT: &[Input] = &[Input::Text("yamlText")];
 
 pub(super) static MODULE: Module = Module {
     name: "yaml",
+    uses_http: false,
     functions: &[
         Function {
             name: "parse",

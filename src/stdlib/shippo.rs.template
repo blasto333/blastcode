@@ -1,0 +1,67 @@
+#[derive(Default)]
+struct BlastoShippoOptions {
+    token_env: Option<&'static str>,
+    base_url_env: Option<&'static str>,
+}
+
+fn blasto_shippo_create_shipment(json: String, options: BlastoShippoOptions) -> Result<String, String> {
+    blasto_sdkrest_json(&json)?;
+    let path = "/shipments/".to_owned();
+    blasto_shippo_transport(BlastoSdkRestRequest {
+        method: "POST",
+        path,
+        body: json,
+        default_base: "https://api.goshippo.com",
+        base_env: options.base_url_env.unwrap_or("SHIPPO_BASE_URL"),
+        auth: BlastoSdkRestAuth::Prefix("Authorization", "ShippoToken ", options.token_env.unwrap_or("SHIPPO_TOKEN")),
+        headers: Vec::new(),
+        headers_env: vec![],
+    })
+}
+
+fn blasto_shippo_get_rates(id: String, options: BlastoShippoOptions) -> Result<String, String> {
+    let mut path = "/shipments/{id}/rates/".to_owned();
+    path = path.replace("{id}", &blasto_sdkrest_id(&id)?);
+    blasto_shippo_transport(BlastoSdkRestRequest {
+        method: "GET",
+        path,
+        body: String::new(),
+        default_base: "https://api.goshippo.com",
+        base_env: options.base_url_env.unwrap_or("SHIPPO_BASE_URL"),
+        auth: BlastoSdkRestAuth::Prefix("Authorization", "ShippoToken ", options.token_env.unwrap_or("SHIPPO_TOKEN")),
+        headers: Vec::new(),
+        headers_env: vec![],
+    })
+}
+
+fn blasto_shippo_create_transaction(json: String, options: BlastoShippoOptions) -> Result<String, String> {
+    blasto_sdkrest_json(&json)?;
+    let path = "/transactions/".to_owned();
+    blasto_shippo_transport(BlastoSdkRestRequest {
+        method: "POST",
+        path,
+        body: json,
+        default_base: "https://api.goshippo.com",
+        base_env: options.base_url_env.unwrap_or("SHIPPO_BASE_URL"),
+        auth: BlastoSdkRestAuth::Prefix("Authorization", "ShippoToken ", options.token_env.unwrap_or("SHIPPO_TOKEN")),
+        headers: Vec::new(),
+        headers_env: vec![],
+    })
+}
+
+fn blasto_shippo_get_tracking(id: String, id2: String, options: BlastoShippoOptions) -> Result<String, String> {
+    let mut path = "/tracks/{id}/{id2}".to_owned();
+    path = path.replace("{id}", &blasto_sdkrest_id(&id)?);
+    path = path.replace("{id2}", &blasto_sdkrest_id(&id2)?);
+    blasto_shippo_transport(BlastoSdkRestRequest {
+        method: "GET",
+        path,
+        body: String::new(),
+        default_base: "https://api.goshippo.com",
+        base_env: options.base_url_env.unwrap_or("SHIPPO_BASE_URL"),
+        auth: BlastoSdkRestAuth::Prefix("Authorization", "ShippoToken ", options.token_env.unwrap_or("SHIPPO_TOKEN")),
+        headers: Vec::new(),
+        headers_env: vec![],
+    })
+}
+

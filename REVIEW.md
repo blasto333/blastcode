@@ -1,5 +1,14 @@
 # Blasto development review
 
+## Hybrid SDK modules
+
+The source preview adds REST modules for Apple, finance, support, shipping, media, maps and weather. Each module sends its calls through [`blasto:http`](docs/language/http.md), so a native program and a Cloudflare Worker share one client. Keys stay in environment variables. A `*_BASE_URL` variable can point a module at a mock server. See [web service modules](docs/language/sdks.md).
+
+- Importing one of these modules also loads `blasto:http` and `blasto:env`.
+- A status outside 200 to 299 becomes JSON with `ok` false, the status and a short code.
+- `blasto:elevenlabs` `textToSpeech` returns the audio as base64.
+- Unit tests stay offline. [Mock server tests](tests/stdlib_sdks_mock.rs) compile each module against `127.0.0.1`. Nothing was published.
+
 ## Nested values, more methods and file formats
 
 The source preview lets [records, lists, maps, sets and enums hold each other](docs/language/types.md#put-records-and-lists-inside-each-other). It adds [list](docs/language/syntax.md#sort-group-and-pair-a-list) and [text](docs/language/syntax.md#tidy-search-and-line-up-text) methods, and [`blasto:csv`](docs/language/core-modules.md#spreadsheets), [`blasto:yaml`](docs/language/core-modules.md#settings-in-yaml) and [`blasto:toml`](docs/language/core-modules.md#settings-in-toml). No package was added.
@@ -26,6 +35,8 @@ The source preview adds REST modules for Stripe, Slack, Twilio, SendGrid, Resend
 ## Generated language reference
 
 The source preview adds `blasto doc --stdlib`, `--cli`, `--errors` and `--reference`. Those dumps read the builtin table, the `blasto:*` registry, CLI help and JSON error codes. `python3 scripts/generate-docs.py` writes `docs/generated/` with Markdown, HTML, `llms.txt`, `llms-full.txt` and per-module JSON. CI rebuilds the bundle, runs [examples/docs](examples/docs/) and fails if the committed files drift. The website still publishes from `blastoinc/website`. A merge to `main` uploads the `blasto-docs` artifact and skips the website dispatch when `WEBSITE_DISPATCH_TOKEN` is unset. Nothing was published.
+
+After `#317` added `docs/language/spec-ask.md`, the committed `llms.txt` was stale and the Documentation job on `main` failed. This rebuild lists that guide and adds `spec describe` and `spec ask` to the CLI catalog.
 
 ## Documentation links and Worker Rust checks
 

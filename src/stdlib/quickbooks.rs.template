@@ -1,0 +1,69 @@
+#[derive(Default)]
+struct BlastoQuickbooksOptions {
+    token_env: Option<&'static str>,
+    base_url_env: Option<&'static str>,
+}
+
+fn blasto_quickbooks_get_company(id: String, options: BlastoQuickbooksOptions) -> Result<String, String> {
+    let mut path = "/v3/company/{id}/companyinfo/{id}".to_owned();
+    path = path.replace("{id}", &blasto_sdkrest_id(&id)?);
+    blasto_quickbooks_transport(BlastoSdkRestRequest {
+        method: "GET",
+        path,
+        body: String::new(),
+        default_base: "https://quickbooks.api.intuit.com",
+        base_env: options.base_url_env.unwrap_or("QUICKBOOKS_BASE_URL"),
+        auth: BlastoSdkRestAuth::Bearer(options.token_env.unwrap_or("QUICKBOOKS_TOKEN")),
+        headers: Vec::new(),
+        headers_env: vec![],
+    })
+}
+
+fn blasto_quickbooks_get_invoice(company_id: String, id: String, options: BlastoQuickbooksOptions) -> Result<String, String> {
+    let mut path = "/v3/company/{companyId}/invoice/{id}".to_owned();
+    path = path.replace("{companyId}", &blasto_sdkrest_id(&company_id)?);
+    path = path.replace("{id}", &blasto_sdkrest_id(&id)?);
+    blasto_quickbooks_transport(BlastoSdkRestRequest {
+        method: "GET",
+        path,
+        body: String::new(),
+        default_base: "https://quickbooks.api.intuit.com",
+        base_env: options.base_url_env.unwrap_or("QUICKBOOKS_BASE_URL"),
+        auth: BlastoSdkRestAuth::Bearer(options.token_env.unwrap_or("QUICKBOOKS_TOKEN")),
+        headers: Vec::new(),
+        headers_env: vec![],
+    })
+}
+
+fn blasto_quickbooks_create_invoice(id: String, json: String, options: BlastoQuickbooksOptions) -> Result<String, String> {
+    blasto_sdkrest_json(&json)?;
+    let mut path = "/v3/company/{id}/invoice".to_owned();
+    path = path.replace("{id}", &blasto_sdkrest_id(&id)?);
+    blasto_quickbooks_transport(BlastoSdkRestRequest {
+        method: "POST",
+        path,
+        body: json,
+        default_base: "https://quickbooks.api.intuit.com",
+        base_env: options.base_url_env.unwrap_or("QUICKBOOKS_BASE_URL"),
+        auth: BlastoSdkRestAuth::Bearer(options.token_env.unwrap_or("QUICKBOOKS_TOKEN")),
+        headers: Vec::new(),
+        headers_env: vec![],
+    })
+}
+
+fn blasto_quickbooks_query(id: String, query: String, options: BlastoQuickbooksOptions) -> Result<String, String> {
+    let mut path = "/v3/company/{id}/query".to_owned();
+    path = path.replace("{id}", &blasto_sdkrest_id(&id)?);
+    path.push_str(&blasto_sdkrest_query(&[("query", query.as_str())]));
+    blasto_quickbooks_transport(BlastoSdkRestRequest {
+        method: "GET",
+        path,
+        body: String::new(),
+        default_base: "https://quickbooks.api.intuit.com",
+        base_env: options.base_url_env.unwrap_or("QUICKBOOKS_BASE_URL"),
+        auth: BlastoSdkRestAuth::Bearer(options.token_env.unwrap_or("QUICKBOOKS_TOKEN")),
+        headers: Vec::new(),
+        headers_env: vec![],
+    })
+}
+

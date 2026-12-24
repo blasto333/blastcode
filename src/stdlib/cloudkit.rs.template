@@ -1,0 +1,54 @@
+#[derive(Default)]
+struct BlastoCloudkitOptions {
+    token_env: Option<&'static str>,
+    base_url_env: Option<&'static str>,
+}
+
+fn blasto_cloudkit_query_records(id: String, json: String, options: BlastoCloudkitOptions) -> Result<String, String> {
+    blasto_sdkrest_json(&json)?;
+    let mut path = "/database/1/{id}/production/public/records/query".to_owned();
+    path = path.replace("{id}", &blasto_sdkrest_id(&id)?);
+    blasto_cloudkit_transport(BlastoSdkRestRequest {
+        method: "POST",
+        path,
+        body: json,
+        default_base: "https://api.apple-cloudkit.com",
+        base_env: options.base_url_env.unwrap_or("CLOUDKIT_BASE_URL"),
+        auth: BlastoSdkRestAuth::Bearer(options.token_env.unwrap_or("CLOUDKIT_TOKEN")),
+        headers: Vec::new(),
+        headers_env: vec![],
+    })
+}
+
+fn blasto_cloudkit_lookup_records(id: String, json: String, options: BlastoCloudkitOptions) -> Result<String, String> {
+    blasto_sdkrest_json(&json)?;
+    let mut path = "/database/1/{id}/production/public/records/lookup".to_owned();
+    path = path.replace("{id}", &blasto_sdkrest_id(&id)?);
+    blasto_cloudkit_transport(BlastoSdkRestRequest {
+        method: "POST",
+        path,
+        body: json,
+        default_base: "https://api.apple-cloudkit.com",
+        base_env: options.base_url_env.unwrap_or("CLOUDKIT_BASE_URL"),
+        auth: BlastoSdkRestAuth::Bearer(options.token_env.unwrap_or("CLOUDKIT_TOKEN")),
+        headers: Vec::new(),
+        headers_env: vec![],
+    })
+}
+
+fn blasto_cloudkit_modify_records(id: String, json: String, options: BlastoCloudkitOptions) -> Result<String, String> {
+    blasto_sdkrest_json(&json)?;
+    let mut path = "/database/1/{id}/production/public/records/modify".to_owned();
+    path = path.replace("{id}", &blasto_sdkrest_id(&id)?);
+    blasto_cloudkit_transport(BlastoSdkRestRequest {
+        method: "POST",
+        path,
+        body: json,
+        default_base: "https://api.apple-cloudkit.com",
+        base_env: options.base_url_env.unwrap_or("CLOUDKIT_BASE_URL"),
+        auth: BlastoSdkRestAuth::Bearer(options.token_env.unwrap_or("CLOUDKIT_TOKEN")),
+        headers: Vec::new(),
+        headers_env: vec![],
+    })
+}
+

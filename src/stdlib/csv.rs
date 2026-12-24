@@ -6,6 +6,7 @@ const TEXT: &[Input] = &[Input::Text("csvText")];
 
 pub(super) static MODULE: Module = Module {
     name: "csv",
+    uses_http: false,
     functions: &[
         Function {
             name: "parse",

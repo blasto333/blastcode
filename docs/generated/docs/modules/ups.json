@@ -1,0 +1,71 @@
+{
+  "functions": [
+    {
+      "description": "Track items on UPS and return the reply as text.",
+      "example": "track(\"123\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "track",
+      "result": "string",
+      "signature": "track(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Get rates for items on UPS and return the reply as text.",
+      "example": "rate(\"{}\")",
+      "inputs": [
+        "json: string"
+      ],
+      "name": "rate",
+      "result": "string",
+      "signature": "rate(json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Ship items on UPS and return the reply as text.",
+      "example": "ship(\"{}\")",
+      "inputs": [
+        "json: string"
+      ],
+      "name": "ship",
+      "result": "string",
+      "signature": "ship(json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/sdks.md",
+  "name": "blasto:ups",
+  "options": [
+    {
+      "description": "The variable with the UPS token or key.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with another UPS address, such as a local test server.",
+      "name": "baseUrlEnv"
+    }
+  ],
+  "summary": "Call UPS from a Blasto program.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

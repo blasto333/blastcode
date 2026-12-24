@@ -1,0 +1,70 @@
+{
+  "functions": [
+    {
+      "description": "Turn text into speech with ElevenLabs and return the audio as base64.",
+      "example": "textToSpeech(\"123\", \"{}\")",
+      "inputs": [
+        "id: string",
+        "json: string"
+      ],
+      "name": "textToSpeech",
+      "result": "string",
+      "signature": "textToSpeech(id: string, json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "List voices on ElevenLabs and return the reply as text.",
+      "example": "listVoices()",
+      "inputs": [],
+      "name": "listVoices",
+      "result": "string",
+      "signature": "listVoices(): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read voice on ElevenLabs and return the reply as text.",
+      "example": "getVoice(\"123\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getVoice",
+      "result": "string",
+      "signature": "getVoice(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/sdks.md",
+  "name": "blasto:elevenlabs",
+  "options": [
+    {
+      "description": "The variable with the ElevenLabs token or key.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with another ElevenLabs address, such as a local test server.",
+      "name": "baseUrlEnv"
+    }
+  ],
+  "summary": "Call ElevenLabs from a Blasto program.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

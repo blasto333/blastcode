@@ -1,0 +1,74 @@
+{
+  "functions": [
+    {
+      "description": "Call queryRecords on CloudKit and return the reply as text.",
+      "example": "queryRecords(\"123\", \"{}\")",
+      "inputs": [
+        "id: string",
+        "json: string"
+      ],
+      "name": "queryRecords",
+      "result": "string",
+      "signature": "queryRecords(id: string, json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Look up records on CloudKit and return the reply as text.",
+      "example": "lookupRecords(\"123\", \"{}\")",
+      "inputs": [
+        "id: string",
+        "json: string"
+      ],
+      "name": "lookupRecords",
+      "result": "string",
+      "signature": "lookupRecords(id: string, json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Change records on CloudKit and return the reply as text.",
+      "example": "modifyRecords(\"123\", \"{}\")",
+      "inputs": [
+        "id: string",
+        "json: string"
+      ],
+      "name": "modifyRecords",
+      "result": "string",
+      "signature": "modifyRecords(id: string, json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/sdks.md",
+  "name": "blasto:cloudkit",
+  "options": [
+    {
+      "description": "The variable with the CloudKit token or key.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with another CloudKit address, such as a local test server.",
+      "name": "baseUrlEnv"
+    }
+  ],
+  "summary": "Call CloudKit from a Blasto program.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

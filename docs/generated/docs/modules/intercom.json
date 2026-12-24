@@ -1,0 +1,86 @@
+{
+  "functions": [
+    {
+      "description": "Read contact on Intercom and return the reply as text.",
+      "example": "getContact(\"123\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getContact",
+      "result": "string",
+      "signature": "getContact(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Create contact on Intercom and return the reply as text.",
+      "example": "createContact(\"{}\")",
+      "inputs": [
+        "json: string"
+      ],
+      "name": "createContact",
+      "result": "string",
+      "signature": "createContact(json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "List conversations on Intercom and return the reply as text.",
+      "example": "listConversations()",
+      "inputs": [],
+      "name": "listConversations",
+      "result": "string",
+      "signature": "listConversations(): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Reply with items on Intercom and return the reply as text.",
+      "example": "reply(\"123\", \"{}\")",
+      "inputs": [
+        "id: string",
+        "json: string"
+      ],
+      "name": "reply",
+      "result": "string",
+      "signature": "reply(id: string, json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/sdks.md",
+  "name": "blasto:intercom",
+  "options": [
+    {
+      "description": "The variable with the Intercom token or key.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with another Intercom address, such as a local test server.",
+      "name": "baseUrlEnv"
+    }
+  ],
+  "summary": "Call Intercom from a Blasto program.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

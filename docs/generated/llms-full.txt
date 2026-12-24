@@ -346,6 +346,208 @@ Open, acknowledge and resolve PagerDuty alerts.
 - `resolve(dedupKey: string): string`: Resolve an alert with its dedup key. Example: `resolve("oven-1")`
 - `acknowledge(dedupKey: string): string`: Acknowledge an alert with its dedup key. Example: `acknowledge("oven-1")`
 
+### blasto:appstore
+
+Call the App Store from a Blasto program.
+
+- `getTransaction(id: string): string`: Read transaction on the App Store and return the reply as text. Example: `getTransaction("123")`
+- `getTransactionHistory(id: string): string`: Read transaction history on the App Store and return the reply as text. Example: `getTransactionHistory("123")`
+- `getSubscriptionStatuses(id: string): string`: Read subscription statuses on the App Store and return the reply as text. Example: `getSubscriptionStatuses("123")`
+- `lookupOrder(id: string): string`: Look up order on the App Store and return the reply as text. Example: `lookupOrder("123")`
+
+### blasto:apns
+
+Call Apple Push Notification service from a Blasto program.
+
+- `send(id: string, json: string): string`: Send items on Apple Push Notification service and return the reply as text. Example: `send("123", "{}")`
+
+### blasto:applepay
+
+Call Apple Pay from a Blasto program.
+
+- `startSession(json: string): string`: Start session on Apple Pay and return the reply as text. Example: `startSession("{}")`
+
+### blasto:cloudkit
+
+Call CloudKit from a Blasto program.
+
+- `queryRecords(id: string, json: string): string`: Call queryRecords on CloudKit and return the reply as text. Example: `queryRecords("123", "{}")`
+- `lookupRecords(id: string, json: string): string`: Look up records on CloudKit and return the reply as text. Example: `lookupRecords("123", "{}")`
+- `modifyRecords(id: string, json: string): string`: Change records on CloudKit and return the reply as text. Example: `modifyRecords("123", "{}")`
+
+### blasto:quickbooks
+
+Call QuickBooks from a Blasto program.
+
+- `getCompany(id: string): string`: Read company on QuickBooks and return the reply as text. Example: `getCompany("123")`
+- `getInvoice(companyId: string, id: string): string`: Read invoice on QuickBooks and return the reply as text. Example: `getInvoice("c1", "123")`
+- `createInvoice(id: string, json: string): string`: Create invoice on QuickBooks and return the reply as text. Example: `createInvoice("123", "{}")`
+- `query(id: string, query: string): string`: Run a query on QuickBooks and return the reply as text. Example: `query("123", "tea")`
+
+### blasto:xero
+
+Call Xero from a Blasto program.
+
+- `getOrganisation(): string`: Read organisation on Xero and return the reply as text. Example: `getOrganisation()`
+- `getInvoices(): string`: Read invoices on Xero and return the reply as text. Example: `getInvoices()`
+- `createInvoice(json: string): string`: Create invoice on Xero and return the reply as text. Example: `createInvoice("{}")`
+- `getContacts(): string`: Read contacts on Xero and return the reply as text. Example: `getContacts()`
+
+### blasto:plaid
+
+Call Plaid from a Blasto program.
+
+- `createLinkToken(json: string): string`: Create link token on Plaid and return the reply as text. Example: `createLinkToken("{}")`
+- `exchangePublicToken(json: string): string`: Exchange public token on Plaid and return the reply as text. Example: `exchangePublicToken("{}")`
+- `getAccounts(json: string): string`: Read accounts on Plaid and return the reply as text. Example: `getAccounts("{}")`
+- `getTransactions(json: string): string`: Read transactions on Plaid and return the reply as text. Example: `getTransactions("{}")`
+
+### blasto:coinbase
+
+Call Coinbase from a Blasto program.
+
+- `getAccounts(): string`: Read accounts on Coinbase and return the reply as text. Example: `getAccounts()`
+- `getAccount(id: string): string`: Read account on Coinbase and return the reply as text. Example: `getAccount("123")`
+- `sendMoney(id: string, json: string): string`: Send money on Coinbase and return the reply as text. Example: `sendMoney("123", "{}")`
+- `getExchangeRates(): string`: Read exchange rates on Coinbase and return the reply as text. Example: `getExchangeRates()`
+
+### blasto:zendesk
+
+Call Zendesk from a Blasto program.
+
+- `getTicket(id: string): string`: Read ticket on Zendesk and return the reply as text. Example: `getTicket("123")`
+- `createTicket(json: string): string`: Create ticket on Zendesk and return the reply as text. Example: `createTicket("{}")`
+- `listTickets(): string`: List tickets on Zendesk and return the reply as text. Example: `listTickets()`
+- `updateTicket(id: string, json: string): string`: Change ticket on Zendesk and return the reply as text. Example: `updateTicket("123", "{}")`
+
+### blasto:intercom
+
+Call Intercom from a Blasto program.
+
+- `getContact(id: string): string`: Read contact on Intercom and return the reply as text. Example: `getContact("123")`
+- `createContact(json: string): string`: Create contact on Intercom and return the reply as text. Example: `createContact("{}")`
+- `listConversations(): string`: List conversations on Intercom and return the reply as text. Example: `listConversations()`
+- `reply(id: string, json: string): string`: Reply with items on Intercom and return the reply as text. Example: `reply("123", "{}")`
+
+### blasto:freshdesk
+
+Call Freshdesk from a Blasto program.
+
+- `getTicket(id: string): string`: Read ticket on Freshdesk and return the reply as text. Example: `getTicket("123")`
+- `createTicket(json: string): string`: Create ticket on Freshdesk and return the reply as text. Example: `createTicket("{}")`
+- `listTickets(): string`: List tickets on Freshdesk and return the reply as text. Example: `listTickets()`
+- `updateTicket(id: string, json: string): string`: Change ticket on Freshdesk and return the reply as text. Example: `updateTicket("123", "{}")`
+
+### blasto:shippo
+
+Call Shippo from a Blasto program.
+
+- `createShipment(json: string): string`: Create shipment on Shippo and return the reply as text. Example: `createShipment("{}")`
+- `getRates(id: string): string`: Read rates on Shippo and return the reply as text. Example: `getRates("123")`
+- `createTransaction(json: string): string`: Create transaction on Shippo and return the reply as text. Example: `createTransaction("{}")`
+- `getTracking(id: string, id2: string): string`: Read tracking on Shippo and return the reply as text. Example: `getTracking("123", "abc")`
+
+### blasto:easypost
+
+Call EasyPost from a Blasto program.
+
+- `createShipment(json: string): string`: Create shipment on EasyPost and return the reply as text. Example: `createShipment("{}")`
+- `buyShipment(id: string, json: string): string`: Buy shipment on EasyPost and return the reply as text. Example: `buyShipment("123", "{}")`
+- `getTracker(id: string): string`: Read tracker on EasyPost and return the reply as text. Example: `getTracker("123")`
+- `createTracker(json: string): string`: Create tracker on EasyPost and return the reply as text. Example: `createTracker("{}")`
+
+### blasto:ups
+
+Call UPS from a Blasto program.
+
+- `track(id: string): string`: Track items on UPS and return the reply as text. Example: `track("123")`
+- `rate(json: string): string`: Get rates for items on UPS and return the reply as text. Example: `rate("{}")`
+- `ship(json: string): string`: Ship items on UPS and return the reply as text. Example: `ship("{}")`
+
+### blasto:fedex
+
+Call FedEx from a Blasto program.
+
+- `track(json: string): string`: Track items on FedEx and return the reply as text. Example: `track("{}")`
+- `rate(json: string): string`: Get rates for items on FedEx and return the reply as text. Example: `rate("{}")`
+- `ship(json: string): string`: Ship items on FedEx and return the reply as text. Example: `ship("{}")`
+
+### blasto:usps
+
+Call USPS from a Blasto program.
+
+- `track(id: string): string`: Track items on USPS and return the reply as text. Example: `track("123")`
+- `rate(json: string): string`: Get rates for items on USPS and return the reply as text. Example: `rate("{}")`
+- `createLabel(json: string): string`: Create label on USPS and return the reply as text. Example: `createLabel("{}")`
+
+### blasto:mux
+
+Call Mux from a Blasto program.
+
+- `createAsset(json: string): string`: Create asset on Mux and return the reply as text. Example: `createAsset("{}")`
+- `getAsset(id: string): string`: Read asset on Mux and return the reply as text. Example: `getAsset("123")`
+- `createLiveStream(json: string): string`: Create live stream on Mux and return the reply as text. Example: `createLiveStream("{}")`
+- `getLiveStream(id: string): string`: Read live stream on Mux and return the reply as text. Example: `getLiveStream("123")`
+
+### blasto:cloudinary
+
+Call Cloudinary from a Blasto program.
+
+- `upload(id: string, json: string): string`: Upload items on Cloudinary and return the reply as text. Example: `upload("123", "{}")`
+- `getResource(id: string, id2: string): string`: Read resource on Cloudinary and return the reply as text. Example: `getResource("123", "abc")`
+- `deleteResource(id: string, id2: string, json: string): string`: Delete resource on Cloudinary and return the reply as text. Example: `deleteResource("123", "abc", "{}")`
+
+### blasto:elevenlabs
+
+Call ElevenLabs from a Blasto program.
+
+- `textToSpeech(id: string, json: string): string`: Turn text into speech with ElevenLabs and return the audio as base64. Example: `textToSpeech("123", "{}")`
+- `listVoices(): string`: List voices on ElevenLabs and return the reply as text. Example: `listVoices()`
+- `getVoice(id: string): string`: Read voice on ElevenLabs and return the reply as text. Example: `getVoice("123")`
+
+### blasto:spotify
+
+Call Spotify from a Blasto program.
+
+- `getTrack(id: string): string`: Read track on Spotify and return the reply as text. Example: `getTrack("123")`
+- `search(q: string): string`: Search Spotify and return the reply as text. Example: `search("tea")`
+- `getPlaylist(id: string): string`: Read playlist on Spotify and return the reply as text. Example: `getPlaylist("123")`
+- `getMe(): string`: Read the signed-in Spotify account. Example: `getMe()`
+
+### blasto:figma
+
+Call Figma from a Blasto program.
+
+- `getFile(id: string): string`: Read file on Figma and return the reply as text. Example: `getFile("123")`
+- `getFileNodes(id: string, ids: string): string`: Read file nodes on Figma and return the reply as text. Example: `getFileNodes("123", "1,2")`
+- `getComments(id: string): string`: Read comments on Figma and return the reply as text. Example: `getComments("123")`
+- `postComment(id: string, json: string): string`: Post comment on Figma and return the reply as text. Example: `postComment("123", "{}")`
+
+### blasto:gmaps
+
+Call Google Maps from a Blasto program.
+
+- `geocode(address: string): string`: Look up items on Google Maps and return the reply as text. Example: `geocode("1 Main St")`
+- `reverseGeocode(latlng: string): string`: Look up the address of a map point with Google Maps and return the reply as text. Example: `reverseGeocode("43.1,-77.4")`
+- `directions(origin: string, destination: string): string`: Call directions on Google Maps and return the reply as text. Example: `directions("Rochester", "Buffalo")`
+- `distanceMatrix(origins: string, destinations: string): string`: Call distanceMatrix on Google Maps and return the reply as text. Example: `distanceMatrix("Rochester", "Buffalo")`
+
+### blasto:mapbox
+
+Call Mapbox from a Blasto program.
+
+- `geocode(id: string): string`: Look up items on Mapbox and return the reply as text. Example: `geocode("123")`
+- `reverseGeocode(id: string): string`: Look up the address of a map point with Mapbox and return the reply as text. Example: `reverseGeocode("123")`
+- `directions(id: string): string`: Call directions on Mapbox and return the reply as text. Example: `directions("123")`
+
+### blasto:openweather
+
+Call OpenWeather from a Blasto program.
+
+- `current(q: string): string`: Read the current weather from OpenWeather and return the reply as text. Example: `current("tea")`
+- `forecast(q: string): string`: Read the weather forecast from OpenWeather and return the reply as text. Example: `forecast("tea")`
+- `geocode(q: string): string`: Look up items on OpenWeather and return the reply as text. Example: `geocode("tea")`
+
 ### blasto:stripe
 
 Create customers, take card payments and refund a charge with Stripe.
@@ -620,6 +822,8 @@ Read and write TOML settings as JSON text.
 - `blasto serve [file] [--port 3000]`: Serve @GET routes on 127.0.0.1.
 - `blasto map [directory] [--find name] [--json]`: Look up functions and interfaces offline.
 - `blasto spec check <spec> [--json]`: Validate rules offline.
+- `blasto spec describe [folder | file...] [--language name] [--out file]`: Ask the signed-in AI to describe the app from its specs.
+- `blasto spec ask [folder | file...] question [--question text] [--language name] [--json]`: Answer a question from the specs offline. Never calls a model.
 - `blasto new <directory>`: Create a project with src/main.blasto.
 - `blasto doctor`: Check the native compiler and linker.
 - `blasto --help`: Show compiler commands.

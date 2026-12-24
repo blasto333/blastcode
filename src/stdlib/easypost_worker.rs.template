@@ -1,0 +1,3 @@
+fn blasto_easypost_transport(request: BlastoSdkRestRequest) -> Result<String, String> {
+    blasto_sdkrest_send(request)
+}

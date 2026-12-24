@@ -3,6 +3,7 @@ use super::{Function, Input, Module, WorkerHost};
 
 pub(super) static MODULE: Module = Module {
     name: "compress",
+    uses_http: false,
     functions: &[
         Function {
             name: "gzip",

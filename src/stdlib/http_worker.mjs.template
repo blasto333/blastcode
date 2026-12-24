@@ -10,9 +10,38 @@ async function host_http(request, env) {
     if (!/^[\t -~]*$/.test(secret)) return `!environment variable ${key} is not a valid header value`
     secrets.push([name, prefix + secret])
   }
+  if (request.basicEnv) {
+    let secret = env?.[request.basicEnv]
+    if (typeof secret !== 'string' || !secret) return `!missing environment variable ${request.basicEnv}`
+    if (!secret.includes(':')) secret += ':'
+    if (!/^[\t -~]*$/.test(secret)) return `!environment variable ${request.basicEnv} is not a valid header value`
+    secrets.push(['Authorization', 'Basic ' + btoa(secret)])
+  }
+  let bodyText = request.body || ''
+  if (request.jsonEnv?.length) {
+    let data
+    try { data = bodyText ? JSON.parse(bodyText) : {} } catch { return '!write the body as JSON text' }
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return '!write the body as a JSON object'
+    for (const [name, key] of request.jsonEnv) {
+      const secret = env?.[key]
+      if (typeof secret !== 'string' || !secret) return `!missing environment variable ${key}`
+      data[name] = secret
+    }
+    bodyText = JSON.stringify(data)
+  }
+  let address = request.url
+  if (request.queryEnv?.length) {
+    const url = new URL(address)
+    for (const [name, key] of request.queryEnv) {
+      const secret = env?.[key]
+      if (typeof secret !== 'string' || !secret) return `!missing environment variable ${key}`
+      url.searchParams.set(name, secret)
+    }
+    address = url.href
+  }
   const sent = request.bodyBase64
     ? Uint8Array.from(atob(request.bodyBase64), c => c.charCodeAt(0))
-    : request.body || undefined
+    : bodyText || undefined
   // One limit covers every try, redirect and wait.
   const end = Date.now() + request.timeoutMs
   const signal = AbortSignal.timeout(request.timeoutMs)
@@ -20,7 +49,7 @@ async function host_http(request, env) {
 
   async function attempt() {
     let { method } = request
-    let url = new URL(request.url)
+    let url = new URL(address)
     let body = sent
     let dropped = false
     let trusted = true

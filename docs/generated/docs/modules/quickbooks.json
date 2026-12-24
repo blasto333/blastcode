@@ -1,0 +1,90 @@
+{
+  "functions": [
+    {
+      "description": "Read company on QuickBooks and return the reply as text.",
+      "example": "getCompany(\"123\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getCompany",
+      "result": "string",
+      "signature": "getCompany(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read invoice on QuickBooks and return the reply as text.",
+      "example": "getInvoice(\"c1\", \"123\")",
+      "inputs": [
+        "companyId: string",
+        "id: string"
+      ],
+      "name": "getInvoice",
+      "result": "string",
+      "signature": "getInvoice(companyId: string, id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Create invoice on QuickBooks and return the reply as text.",
+      "example": "createInvoice(\"123\", \"{}\")",
+      "inputs": [
+        "id: string",
+        "json: string"
+      ],
+      "name": "createInvoice",
+      "result": "string",
+      "signature": "createInvoice(id: string, json: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Run a query on QuickBooks and return the reply as text.",
+      "example": "query(\"123\", \"tea\")",
+      "inputs": [
+        "id: string",
+        "query: string"
+      ],
+      "name": "query",
+      "result": "string",
+      "signature": "query(id: string, query: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/sdks.md",
+  "name": "blasto:quickbooks",
+  "options": [
+    {
+      "description": "The variable with the QuickBooks token or key.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with another QuickBooks address, such as a local test server.",
+      "name": "baseUrlEnv"
+    }
+  ],
+  "summary": "Call QuickBooks from a Blasto program.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}
