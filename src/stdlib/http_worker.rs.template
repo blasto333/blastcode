@@ -1,5 +1,12 @@
+// A Worker has 128 MB for everything, so it stops at a smaller size.
+const BLASTO_HTTP_WORKER_LARGE: usize = 4 * 1024 * 1024;
+
 // Send the name of a secret, never its value. The Worker adds the value.
 fn blasto_http_transport(request: BlastoHttpRequest) -> Result<String, String> {
+    if request.body.len() > BLASTO_HTTP_WORKER_LARGE {
+        let limit = blasto_http_mib(BLASTO_HTTP_WORKER_LARGE);
+        return Err(format!("the request exceeds {limit}"));
+    }
     blasto_std_host(&blasto_http_message(&request))
 }
 
@@ -12,16 +19,31 @@ fn blasto_http_message(request: &BlastoHttpRequest) -> String {
     let secrets: Vec<_> = request
         .secrets
         .iter()
-        .map(|(name, prefix, key)| {
-            format!("[{},{},{}]", quoted(name), quoted(prefix), quoted(key))
-        })
+        .map(|(name, prefix, key)| format!("[{},{},{}]", quoted(name), quoted(prefix), quoted(key)))
         .collect();
+    let (body, bytes) = match std::str::from_utf8(&request.body) {
+        Ok(text) => (quoted(text), String::new()),
+        Err(_) => (quoted(""), blasto_http_encode(&request.body)),
+    };
+    let shape = match request.shape {
+        BlastoHttpShape::Text => "text",
+        BlastoHttpShape::Base64 => "base64",
+        BlastoHttpShape::Full => "full",
+        BlastoHttpShape::FullBase64 => "fullBase64",
+    };
     format!(
-        r#"{{"module":"http","method":{},"url":{},"headers":[{}],"secrets":[{}],"body":{}}}"#,
+        r#"{{"module":"http","method":{},"url":{},"headers":[{}],"secrets":[{}],"body":{},"bodyBase64":"{}","shape":"{}","maxBytes":{},"redirects":{},"retries":{},"retryDelayMs":{},"timeoutMs":{}}}"#,
         quoted(request.method),
         quoted(&request.url),
         headers.join(","),
         secrets.join(","),
-        quoted(&request.body)
+        body,
+        bytes,
+        shape,
+        request.shape.limit().min(BLASTO_HTTP_WORKER_LARGE),
+        request.redirects,
+        request.retries,
+        request.retry_delay_ms,
+        request.timeout_ms.unwrap_or(30_000)
     )
 }

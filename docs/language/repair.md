@@ -13,9 +13,9 @@ function main(): void { console.log(twice(6)); }
 12
 ```
 
-Save this as `twice.blasto`. With [Blasto 0.5.0](https://blasto.dev/docs/quickstart.md), run `target/release/blasto test twice.blasto` to check both answers. The test runner skips `main`. Use `run` to print the result instead. Both commands check that the values being compared have the same type.
+Save this as `twice.blasto`. With [Blasto 0.5.0](README.md), run `target/release/blasto test twice.blasto` to check both answers. The test runner skips `main`. Use `run` to print the result instead. Both commands check that the values being compared have the same type.
 
-A program can [read a number from text](https://blasto.dev/docs/#read-a-number-from-text). A suggested replacement can only convert numbers. Keep text parsing outside the expression you ask the model to fix.
+A program can [read a number from text](syntax.md#read-a-number-from-text). A suggested replacement can only convert numbers. Keep text parsing outside the expression you ask the model to fix.
 
 ## Check a saved suggestion
 
@@ -26,9 +26,9 @@ target/release/blasto test examples/cart.blasto
 target/release/blasto replay examples/cart.blasto --function total --reply examples/repair/cart-reply.json
 ```
 
-Replay needs Node.js 22+ and the Rust target installed by `rustup target add wasm32-wasip1`. All three tests should pass on both native and WebAssembly builds with the proposed change. To automate the model request or save the result, see [Fix a bug with a local model](https://blasto.dev/docs/fix.md).
+Replay needs Node.js 22+ and the Rust target installed by `rustup target add wasm32-wasip1`. All three tests should pass on both native and WebAssembly builds with the proposed change. To automate the model request or save the result, see [Fix a bug with a local model](fix.md).
 
-With the Linux x64 SDK for Blasto 0.5.0, [reproduce the bug and check the fix in Docker](https://blasto.dev/docs/sdk.md). Add `--isolate` to either replay command. The container gets the selected file and optional saved answer. Neither step calls a model.
+With the Linux x64 SDK for Blasto 0.5.0, [reproduce the bug and check the fix in Docker](sdk.md). Add `--isolate` to either replay command. The container gets the selected file and optional saved answer. Neither step calls a model.
 
 ## Catch a shortcut
 
@@ -46,7 +46,7 @@ Look for `"hidden_regression": 5` and `"verified": 5`. Five shortcuts passed the
 
 You can stop and read the failed test before asking a local model for help. Only the middle command talks to the model. No command edits the program.
 
-Use the [Linux x64 SDK](https://blasto.dev/docs/sdk.md) with the pinned Docker image ready, Node.js 22+ on your computer and a trusted local Ollama server. Install `qwen2.5-coder:7b` in Ollama first or use another installed model. Check for `blasto propose` in `./bin/blasto --help`. From the extracted kit, run each step separately in the same terminal. Stop if a command fails.
+Use the [Linux x64 SDK](sdk.md) with the pinned Docker image ready, Node.js 22+ on your computer and a trusted local Ollama server. Install `qwen2.5-coder:7b` in Ollama first or use another installed model. Check for `blasto propose` in `./bin/blasto --help`. From the extracted kit, run each step separately in the same terminal. Stop if a command fails.
 
 **1. See the mistake.** Run the tests in Docker. Read the report before sharing it. It should show that three $5 items cost $8 instead of $15.
 

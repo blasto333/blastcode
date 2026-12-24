@@ -201,11 +201,11 @@ Repeat the flag to link more than one library. It works with `run`, `check`, `te
 | `run`, `build` and `build --emit=rust` | Yes | Yes |
 | `check`, `doc` and `test` | Yes | Yes |
 | `serve` and `build --emit=server` | Yes | Yes |
-| `build --emit=worker` | Yes | No |
+| `build --emit=worker` | Yes, for calculations | No |
 | `--emit=cgi`, `--emit=asm` and `--target` | Yes | No |
 | `--emit=browser` | No | No |
 
-Where the table says no, the compiler stops and points to the import or block. The offline SDK cannot download crates or link prebuilt libraries.
+Where the table says no, the compiler stops and points to the import or block. A Worker build also stops when a Rust block uses files, sockets, processes, threads or operating-system APIs such as `std::fs`, `std::net`, `std::process`, `std::thread` or `std::os`. Arithmetic, collections and string changes still work. The offline SDK cannot download crates or link prebuilt libraries.
 
 `build --emit=rust` downloads nothing. The Rust file it writes lists each crate in a comment that starts with `// Cargo.toml:`.
 

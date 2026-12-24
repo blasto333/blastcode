@@ -50,6 +50,22 @@
         "wasi": false,
         "workers": true
       }
+    },
+    {
+      "description": "Run a list of statements together. Return how many rows each one changed.",
+      "example": "transaction(\"[\\\"UPDATE drinks SET stock = stock - 1\\\",\\\"INSERT INTO sales (name) VALUES ('Tea')\\\"]\")",
+      "inputs": [
+        "statements: string"
+      ],
+      "name": "transaction",
+      "result": "string",
+      "signature": "transaction(statements: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
     }
   ],
   "guide": "docs/language/sql.md",

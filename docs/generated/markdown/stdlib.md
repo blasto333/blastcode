@@ -16,6 +16,16 @@ Guide: `docs/language/http.md`
 | `patch(url: string, body: string): string` | `string` | Send a PATCH body and return the reply as text. |
 | `del(url: string): string` | `string` | Send DELETE. JavaScript reserves the word delete. |
 | `request(method: GET \| POST \| PUT \| PATCH \| DELETE \| HEAD \| OPTIONS, url: string, body: string): string` | `string` | Send a named method. Choose GET, POST, PUT, PATCH, DELETE, HEAD or OPTIONS. |
+| `getFull(url: string): string` | `string` | Fetch a URL with GET and return the whole reply as JSON, whatever the status is. |
+| `postFull(url: string, body: string): string` | `string` | Send a POST body and return the whole reply as JSON, whatever the status is. |
+| `requestFull(method: GET \| POST \| PUT \| PATCH \| DELETE \| HEAD \| OPTIONS, url: string, body: string): string` | `string` | Send a named method and return the whole reply as JSON, whatever the status is. |
+| `getBytes(url: string): string` | `string` | Fetch a URL with GET and return the body as base64. |
+| `postBytes(url: string, bodyBase64: string): string` | `string` | Send POST bytes written as base64 and return the reply as text. |
+| `requestBytes(method: GET \| POST \| PUT \| PATCH \| DELETE \| HEAD \| OPTIONS, url: string, bodyBase64: string): string` | `string` | Send bytes with a named method and return the whole reply as JSON. |
+| `postJson(url: string, json: string): string` | `string` | POST JSON text. Check that the body and the reply are JSON. |
+| `requestJson(method: GET \| POST \| PUT \| PATCH \| DELETE \| HEAD \| OPTIONS, url: string, json: string): string` | `string` | Send JSON with a named method. Leave json empty for GET. |
+| `postForm(url: string, fields: string): string` | `string` | POST a JSON object of form fields. Spaces and accents are encoded. |
+| `postMultipart(url: string, parts: string): string` | `string` | POST a JSON list of text or file parts. |
 
 ## blasto:sql
 
@@ -28,6 +38,7 @@ Guide: `docs/language/sql.md`
 | `query(sql: string, params?: string): string` | `string` | Run a statement and return every row as a JSON list of objects. |
 | `queryOne(sql: string, params?: string): string` | `string` | Return the first row as a JSON object. Fail if there is none. |
 | `execute(sql: string, params?: string): string` | `string` | Run a change and return how many rows changed, as text. |
+| `transaction(statements: string): string` | `string` | Run a list of statements together. Return how many rows each one changed. |
 
 ## blasto:mongodb
 

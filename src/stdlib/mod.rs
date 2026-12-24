@@ -142,6 +142,12 @@ pub(crate) enum OptionKind {
     BindingFor(&'static [&'static str]),
     /// A whole number of seconds. Only the named function accepts it.
     Seconds { only: &'static str },
+    /// A whole number, as a `u32`. The runtime checks its range.
+    Count,
+    /// `true` or `false`.
+    Flag,
+    /// Ordinary text for one fixed header.
+    Header(&'static str),
 }
 
 /// Modules called by a program. Tests never get one, so they stay offline.
@@ -190,6 +196,7 @@ impl OptionKind {
             Self::EnvFor(names) | Self::BindingFor(names) | Self::KeyEnv { only: names } => names,
             Self::Seconds { only } => std::slice::from_ref(only),
             Self::Env | Self::Headers | Self::HeadersEnv | Self::Name { .. } => &[],
+            Self::Count | Self::Flag | Self::Header(_) => &[],
         }
     }
 }

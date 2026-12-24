@@ -81,7 +81,33 @@ execute("INSERT INTO menu VALUES (?, ?)", values);
 | MySQL | `?` |
 | SQLite and D1 | `?` or `?1`, `?2` |
 
-A value can be text, a number, `true`, `false` or `null`. PostgreSQL treats `null` as text. Name the type when you save `null` in another kind of column, as in `$1::integer`.
+A value can be text, a number, `true`, `false` or `null`. PostgreSQL does not turn text into a date by itself. Name the type, as in `$1::date`.
+
+## Change two things together
+
+Someone buys a cup of tea. You want to save the sale and take one cup from the stock. If only one of them worked, your numbers would be wrong. `transaction` saves both or neither.
+
+```text
+import { transaction } from "blasto:sql";
+
+function main(): void {
+    const counts = transaction(`[
+        {"sql": "INSERT INTO sales VALUES (?, ?)", "params": ["Tea", 3]},
+        {"sql": "UPDATE stock SET cups = cups - 1 WHERE name = ?", "params": ["Tea"]}
+    ]`);
+    console.log(counts);
+}
+```
+
+It prints how many rows each statement changed.
+
+```text
+[1,1]
+```
+
+The statements run in order. If one fails, the database undoes the ones before it, and the reason says which one it was, as in `statement 2: the change breaks a rule of the table`. D1 does not say which one.
+
+Send the whole list in one call. Two calls can use different connections, and a Worker starts your function again after each one, so a transaction could not stay open between them. PostgreSQL, MySQL and SQLite run the list between `BEGIN` and `COMMIT`. D1 runs it as one batch, which has the same effect. That is why `BEGIN`, `COMMIT` and `ROLLBACK` are not allowed in the list.
 
 ## Plan for a failure
 
@@ -149,20 +175,39 @@ Your route is public. Return only what every visitor may see. Browsers and searc
 | `query(sql, params)` | Every row, as a JSON list of objects. |
 | `queryOne(sql, params)` | The first row, as a JSON object. It fails if there is none. |
 | `execute(sql, params)` | How many rows changed, as text such as `1`. |
+| `transaction(statements)` | How many rows each statement changed, as a JSON list. All of them take effect or none does. |
 
-`sql` is a string. `params` is a JSON list in a string. Leave it out when the SQL has no placeholders. Every function returns a `string` and accepts options in braces at the end.
+`sql` is a string. `params` is a JSON list in a string. Leave it out when the SQL has no placeholders. `statements` is a JSON list in a string. Each item has `sql` and can have `params`. Every function returns a `string` and accepts options in braces at the end.
 
 | Option | Default | Use |
 | --- | --- | --- |
 | `urlEnv` | `"DATABASE_URL"` | The variable with the database address. Native programs only. |
 | `binding` | `"DB"` | The name of the D1 binding. Workers only. |
 
+## What each column becomes
+
+| Column | In the JSON |
+| --- | --- |
+| Empty | `null` |
+| Whole numbers | A number. |
+| `REAL`, `FLOAT`, `DOUBLE` | A number. PostgreSQL can also return `"NaN"` or `"Infinity"`. |
+| `NUMERIC`, `DECIMAL` | Text such as `"12.50"`, so no digit is lost. SQLite and D1 save these as numbers and return numbers. |
+| `BOOLEAN` | `true` or `false`. D1 returns `1` or `0`. |
+| Text | Text. |
+| `BLOB`, `BYTEA`, `BINARY` | Base64 text. |
+| `DATE`, `TIME` | Text such as `"2026-12-23"` or `"09:30:00"`. |
+| `TIMESTAMP`, `DATETIME` | Text such as `"2026-12-23T09:30:00"`. A `Z` at the end means UTC. You see it for `TIMESTAMPTZ` in PostgreSQL and `TIMESTAMP` in MySQL. |
+| `UUID`, `JSON`, `JSONB`, `ENUM` | Text. |
+
+SQLite and D1 have no type for dates. They return the text or number you saved.
+
 ## Limits
 
-- Send one SQL statement in each call. Calls can use different connections, so `BEGIN` in one call does not cover the next.
+- Send one SQL statement in each call. Calls can use different connections, so `BEGIN` in one call does not cover the next. Use [`transaction`](#change-two-things-together).
+- MySQL saves its work at once when a statement such as `CREATE TABLE` changes a table's shape. Leave those out of a transaction.
 - A statement with its values can hold up to 1 MiB. So can a reply. Add `LIMIT` to a query that could match many rows. The program loads every matching row before it checks the size.
-- Columns can hold text, whole numbers, decimals and `null`. PostgreSQL columns can also hold `true` or `false`. SQLite and D1 save those as `1` and `0`, so use an `INTEGER` column for them.
-- Native programs cannot read other column types yet. Dates, `NUMERIC`, `UUID` and JSON columns are examples. So are `TINYINT` in MySQL and `BOOLEAN` in SQLite. Cast them in the query, as in `price::text` for PostgreSQL, `CAST(price AS CHAR)` for MySQL or `CAST(ready AS INTEGER)` for SQLite.
+- Native programs cannot read some less common types, such as lists and time spans in PostgreSQL or shapes in MySQL. Cast them to text in the query, as in `sizes::text`.
+- MySQL reports text with a collation that ends in `_bin` as bytes, so it arrives as base64. The JSON and UUID columns of MariaDB do too. Write `CAST(note AS CHAR)` to get text.
 - A Worker cannot send a whole number above 9007199254740991. It reads larger ones from D1 with small errors. Cast them to text.
 - Give each column in a result its own name. If two share a name, only one remains.
 - A call stops after 30 seconds in a native program and after 4 seconds in a native server. D1 sets its own limits.
@@ -179,5 +224,6 @@ Your route is public. Return only what every visitor may see. Browsers and searc
 | `the database rejected the statement with code ...` | The SQL. Look up the code in the guide for your database. D1 gives no code. |
 | `the change breaks a rule of the table` | A repeated, missing or disallowed value. |
 | `a column has a type this module cannot read` | Cast the column to text in the query. |
+| `write the statements as a JSON array ...` | Each item has `sql` and, if you need it, `params`. Nothing else. |
 
 Reasons never include the address, your SQL or a value. Browser, CGI, assembly and `--target` builds do not support these calls. See [where modules work](stdlib.md#where-modules-work).

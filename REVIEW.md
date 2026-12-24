@@ -4,6 +4,12 @@
 
 The source preview adds `blasto doc --stdlib`, `--cli`, `--errors` and `--reference`. Those dumps read the builtin table, the `blasto:*` registry, CLI help and JSON error codes. `python3 scripts/generate-docs.py` writes `docs/generated/` with Markdown, HTML, `llms.txt`, `llms-full.txt` and per-module JSON. CI rebuilds the bundle, runs [examples/docs](examples/docs/) and fails if the committed files drift. The website still publishes from `blastoinc/website`. A merge to `main` uploads the `blasto-docs` artifact and skips the website dispatch when `WEBSITE_DISPATCH_TOKEN` is unset. Nothing was published.
 
+## Documentation links and Worker Rust checks
+
+The README now opens the [language guide](docs/language/) and the live [Blasto page](https://blasto.dev/blasto/) anchors. Broken `https://blasto.dev/docs/` links in the README and `docs/language/` now point at the matching local chapters. The [SDK guide](docs/language/sdk.md) still names the verified 0.5.0 artifact and does not invent a 0.6.0 download.
+
+A Worker build now inspects inline `rust { ... }` blocks. It rejects `std::fs`, `std::net`, `std::process`, `std::thread`, `std::os` and the matching file, socket and process types, and it still allows a calculation. Comments and string literals are skipped. See [Where Rust works](docs/language/rust-interop.md#where-rust-works), the [Worker guide](docs/language/worker.md) and [language.blastospec](spec/language.blastospec).
+
 ## Language and type foundations
 
 The source preview adds [`float`, `bytes`, `Map`, `Set`, `enum` with `match`, and type parameters](docs/language/types.md). `blasto:crypto` gains [`base64UrlEncode` and `base64UrlDecode`](docs/language/crypto.md#function-reference). No package was added to the compiler.
@@ -17,6 +23,18 @@ The source preview adds [`float`, `bytes`, `Map`, `Set`, `enum` with `match`, an
 - `@GET` routes and browser calls still take and return only the old types. They can use the new ones inside.
 
 [Integration tests](tests/phase0_types.rs) build and run each feature and check the rejected programs. The [syntax cases](verification/syntax/v2.json) also run on WASI. The Worker version of the new crypto calls ran in Node, not in Cloudflare. A standalone server that uses these types was not built, since that needs a download. Nothing was published.
+
+## Send files, try again and save together
+
+The source preview extends [`blasto:http`](docs/language/http.md) with whole replies, base64 files, forms, retries and redirects. [`blasto:sql`](docs/language/sql.md) gains `transaction` and reads more kinds of columns. Existing HTTP calls keep their inputs, results and defaults.
+
+- Retries and redirects are off until a program asks for them. Keys never follow a redirect to another site, and stay dropped if that site sends the call back. `reqwest` only does this for its own list of headers, so the module follows redirects itself.
+- `timeoutMs` covers every try and wait. A server keeps its limit of 4 seconds.
+- A transaction is one call with a list of statements. Calls share no connection, and a Worker restarts the program after each reply, so `begin` and `commit` as separate calls could not work.
+- `blasto:sql` now uses the PostgreSQL, MySQL and SQLite drivers of `sqlx` directly. Its shared `Any` driver rejects dates, `NUMERIC`, `UUID` and SQLite `BOOLEAN`. A BLOB is now always base64. Before, one that held UTF-8 came back as text.
+- `sqlx` cannot tell MySQL text with a `_bin` collation from bytes. The guide shows the cast.
+
+[Mock server tests](tests/stdlib_mock_server.rs) run compiled programs against servers on `127.0.0.1`. By default a stand-in replaces `reqwest`, because `cargo test --offline` cannot download it. The ignored tests passed on Linux with real `reqwest`, SQLite and the AWS SDK. A [Worker test](tests/stdlib_worker.mjs) passed in Node with SQLite in place of D1. Column types, `null` values and transactions were also checked by hand on local PostgreSQL 17 and MariaDB 11.8. MySQL itself, live D1 and the ignored tests on macOS and Windows have not been run. Of the cloud and file modules, only `blasto:aws` accepts a local address, through `AWS_ENDPOINT_URL`. Nothing was published.
 
 ## Run programs and share values
 

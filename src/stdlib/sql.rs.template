@@ -3,6 +3,10 @@
 const BLASTO_SQL_LIMIT: usize = 1024 * 1024;
 const BLASTO_SQL_VALUES: &str =
     "write the values as a JSON array of text, numbers, true, false or null";
+const BLASTO_SQL_STATEMENTS: &str =
+    "write the statements as a JSON array of objects with sql and params";
+const BLASTO_SQL_CONTROL: &str =
+    "leave out BEGIN, COMMIT and ROLLBACK. transaction adds them for you";
 const BLASTO_SQL_COLUMN: &str =
     "a column has a type this module cannot read. Cast it to text in the query";
 
@@ -45,6 +49,25 @@ fn blasto_sql_execute(
     blasto_sql_transport(blasto_sql_prepare("execute", sql, values, options)?)
 }
 
+// Every statement takes effect, or none does. The whole list travels in one
+// call because two calls can use different connections.
+fn blasto_sql_transaction(statements: String, options: BlastoSqlOptions) -> Result<String, String> {
+    let list = statements.trim();
+    if !list.starts_with('[') || !list.ends_with(']') {
+        return Err(BLASTO_SQL_STATEMENTS.into());
+    }
+    if statements.len() > BLASTO_SQL_LIMIT {
+        return Err("the statements and their values exceed 1 MiB".into());
+    }
+    blasto_sql_transport(BlastoSqlRequest {
+        action: "transaction",
+        sql: String::new(),
+        values: statements,
+        url_env: options.url_env.unwrap_or("DATABASE_URL"),
+        binding: options.binding.unwrap_or("DB"),
+    })
+}
+
 fn blasto_sql_prepare(
     action: &'static str,
     sql: String,
@@ -68,6 +91,94 @@ fn blasto_sql_prepare(
         url_env: options.url_env.unwrap_or("DATABASE_URL"),
         binding: options.binding.unwrap_or("DB"),
     })
+}
+
+// One of these inside a list would end the transaction early.
+fn blasto_sql_control(sql: &str) -> bool {
+    let mut rest = sql.trim_start();
+    loop {
+        let after = if let Some(comment) = rest.strip_prefix("--") {
+            comment.split_once('\n').map(|(_, rest)| rest)
+        } else if let Some(comment) = rest.strip_prefix("/*") {
+            comment.split_once("*/").map(|(_, rest)| rest)
+        } else {
+            break;
+        };
+        rest = after.unwrap_or_default().trim_start();
+    }
+    let word = rest.split(|c: char| !c.is_ascii_alphabetic()).next();
+    [
+        "BEGIN",
+        "START",
+        "COMMIT",
+        "END",
+        "ROLLBACK",
+        "ABORT",
+        "SAVEPOINT",
+        "RELEASE",
+    ]
+    .iter()
+    .any(|control| word.is_some_and(|word| word.eq_ignore_ascii_case(control)))
+}
+
+// PostgreSQL sends NUMERIC as groups of four digits. Write every digit, since
+// a JSON number could round a price.
+fn blasto_sql_numeric(bytes: &[u8]) -> Option<String> {
+    let mut parts = bytes
+        .chunks_exact(2)
+        .map(|pair| u16::from_be_bytes([pair[0], pair[1]]));
+    let count = usize::from(parts.next()?);
+    let weight = i32::from(parts.next()? as i16);
+    let sign = parts.next()?;
+    let scale = usize::from(parts.next()?);
+    let sign = match sign {
+        0 => "",
+        0x4000 => "-",
+        0xC000 => return Some("NaN".into()),
+        0xD000 => return Some("Infinity".into()),
+        0xF000 => return Some("-Infinity".into()),
+        _ => return None,
+    };
+    let digits: Vec<u16> = parts.collect();
+    if digits.len() != count || digits.iter().any(|group| *group > 9999) {
+        return None;
+    }
+    let group = |place: i32| {
+        let index = usize::try_from(weight - place).ok();
+        index
+            .and_then(|index| digits.get(index))
+            .copied()
+            .unwrap_or(0)
+    };
+    let mut whole = String::new();
+    for place in (0..=weight.max(0)).rev() {
+        whole.push_str(&format!("{:04}", group(place)));
+    }
+    let whole = whole.trim_start_matches('0');
+    let whole = if whole.is_empty() { "0" } else { whole };
+    let mut fraction = String::new();
+    let mut place = -1;
+    while fraction.len() < scale {
+        fraction.push_str(&format!("{:04}", group(place)));
+        place -= 1;
+    }
+    fraction.truncate(scale);
+    let point = if scale > 0 { "." } else { "" };
+    Some(format!("{sign}{whole}{point}{fraction}"))
+}
+
+fn blasto_sql_uuid(bytes: &[u8]) -> Option<String> {
+    if bytes.len() != 16 {
+        return None;
+    }
+    let mut out = String::new();
+    for (index, byte) in bytes.iter().enumerate() {
+        if matches!(index, 4 | 6 | 8 | 10) {
+            out.push('-');
+        }
+        out.push_str(&format!("{byte:02x}"));
+    }
+    Some(out)
 }
 
 // SQLite allows one writer, and each connection to `sqlite::memory:` opens

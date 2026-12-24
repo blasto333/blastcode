@@ -27,3 +27,11 @@ Example: `queryOne("SELECT name FROM drinks WHERE id = ?", "[1]")`
 Run a change and return how many rows changed, as text.
 
 Example: `execute("UPDATE drinks SET price = ?", "[3]")`
+
+## transaction
+
+`transaction(statements: string): string`
+
+Run a list of statements together. Return how many rows each one changed.
+
+Example: `transaction("[\"UPDATE drinks SET stock = stock - 1\",\"INSERT INTO sales (name) VALUES ('Tea')\"]")`

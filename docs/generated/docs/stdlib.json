@@ -104,6 +104,177 @@
             "wasi": false,
             "workers": true
           }
+        },
+        {
+          "description": "Fetch a URL with GET and return the whole reply as JSON, whatever the status is.",
+          "example": "getFull(\"https://example.com/menu.txt\")",
+          "inputs": [
+            "url: string"
+          ],
+          "name": "getFull",
+          "result": "string",
+          "signature": "getFull(url: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Send a POST body and return the whole reply as JSON, whatever the status is.",
+          "example": "postFull(\"https://example.com/orders\", \"Tea\")",
+          "inputs": [
+            "url: string",
+            "body: string"
+          ],
+          "name": "postFull",
+          "result": "string",
+          "signature": "postFull(url: string, body: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Send a named method and return the whole reply as JSON, whatever the status is.",
+          "example": "requestFull(\"PUT\", \"https://example.com/menu\", \"Tea\")",
+          "inputs": [
+            "method: GET | POST | PUT | PATCH | DELETE | HEAD | OPTIONS",
+            "url: string",
+            "body: string"
+          ],
+          "name": "requestFull",
+          "result": "string",
+          "signature": "requestFull(method: GET | POST | PUT | PATCH | DELETE | HEAD | OPTIONS, url: string, body: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Fetch a URL with GET and return the body as base64.",
+          "example": "getBytes(\"https://example.com/tea.png\")",
+          "inputs": [
+            "url: string"
+          ],
+          "name": "getBytes",
+          "result": "string",
+          "signature": "getBytes(url: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Send POST bytes written as base64 and return the reply as text.",
+          "example": "postBytes(\"https://example.com/photos\", \"VGVh\")",
+          "inputs": [
+            "url: string",
+            "bodyBase64: string"
+          ],
+          "name": "postBytes",
+          "result": "string",
+          "signature": "postBytes(url: string, bodyBase64: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Send bytes with a named method and return the whole reply as JSON.",
+          "example": "requestBytes(\"PUT\", \"https://example.com/photos\", \"VGVh\")",
+          "inputs": [
+            "method: GET | POST | PUT | PATCH | DELETE | HEAD | OPTIONS",
+            "url: string",
+            "bodyBase64: string"
+          ],
+          "name": "requestBytes",
+          "result": "string",
+          "signature": "requestBytes(method: GET | POST | PUT | PATCH | DELETE | HEAD | OPTIONS, url: string, bodyBase64: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "POST JSON text. Check that the body and the reply are JSON.",
+          "example": "postJson(\"https://example.com/orders\", \"{\\\"item\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "url: string",
+            "json: string"
+          ],
+          "name": "postJson",
+          "result": "string",
+          "signature": "postJson(url: string, json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Send JSON with a named method. Leave json empty for GET.",
+          "example": "requestJson(\"PUT\", \"https://example.com/menu\", \"{\\\"item\\\":\\\"Tea\\\"}\")",
+          "inputs": [
+            "method: GET | POST | PUT | PATCH | DELETE | HEAD | OPTIONS",
+            "url: string",
+            "json: string"
+          ],
+          "name": "requestJson",
+          "result": "string",
+          "signature": "requestJson(method: GET | POST | PUT | PATCH | DELETE | HEAD | OPTIONS, url: string, json: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "POST a JSON object of form fields. Spaces and accents are encoded.",
+          "example": "postForm(\"https://example.com/orders\", \"{\\\"item\\\":\\\"Mint tea\\\"}\")",
+          "inputs": [
+            "url: string",
+            "fields: string"
+          ],
+          "name": "postForm",
+          "result": "string",
+          "signature": "postForm(url: string, fields: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "POST a JSON list of text or file parts.",
+          "example": "postMultipart(\"https://example.com/photos\", \"[{\\\"name\\\":\\\"note\\\",\\\"text\\\":\\\"Tea\\\"}]\")",
+          "inputs": [
+            "url: string",
+            "parts: string"
+          ],
+          "name": "postMultipart",
+          "result": "string",
+          "signature": "postMultipart(url: string, parts: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
         }
       ],
       "guide": "docs/language/http.md",
@@ -120,6 +291,30 @@
         {
           "description": "Headers whose values come from environment variables.",
           "name": "headersEnv"
+        },
+        {
+          "description": "Text for the Idempotency-Key header. Every try sends the same text.",
+          "name": "idempotencyKey"
+        },
+        {
+          "description": "Go to the new address when a page has moved.",
+          "name": "followRedirects"
+        },
+        {
+          "description": "How many redirects to follow. Setting this also turns redirects on.",
+          "name": "maxRedirects"
+        },
+        {
+          "description": "How many more times to try after a failed request.",
+          "name": "maxRetries"
+        },
+        {
+          "description": "The first wait in milliseconds. It doubles on each retry.",
+          "name": "retryDelayMs"
+        },
+        {
+          "description": "The time limit in milliseconds. It covers every try and wait.",
+          "name": "timeoutMs"
         }
       ],
       "summary": "Send requests to web services and return the reply as text.",
@@ -176,6 +371,22 @@
           "name": "execute",
           "result": "string",
           "signature": "execute(sql: string, params?: string): string",
+          "targets": {
+            "browser": false,
+            "native": true,
+            "wasi": false,
+            "workers": true
+          }
+        },
+        {
+          "description": "Run a list of statements together. Return how many rows each one changed.",
+          "example": "transaction(\"[\\\"UPDATE drinks SET stock = stock - 1\\\",\\\"INSERT INTO sales (name) VALUES ('Tea')\\\"]\")",
+          "inputs": [
+            "statements: string"
+          ],
+          "name": "transaction",
+          "result": "string",
+          "signature": "transaction(statements: string): string",
           "targets": {
             "browser": false,
             "native": true,

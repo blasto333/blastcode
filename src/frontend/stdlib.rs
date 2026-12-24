@@ -240,7 +240,13 @@ impl<'a> Parser<'a> {
                 OptionKind::HeadersEnv => self.std_headers(true, &mut headers, depth)?,
                 OptionKind::Name { dash } => format!("Some({:?})", self.std_name(dash)?),
                 OptionKind::BindingFor(_) => format!("Some({:?})", self.std_name(false)?),
-                OptionKind::Seconds { .. } => format!("Some({})", self.expression(depth + 1)?),
+                OptionKind::Seconds { .. } | OptionKind::Count | OptionKind::Flag => {
+                    format!("Some({})", self.expression(depth + 1)?)
+                }
+                OptionKind::Header(header) => {
+                    self.std_header_name(header.into(), start, &mut headers)?;
+                    format!("Some({})", self.expression(depth + 1)?)
+                }
             };
             fields.push_str(&format!("{}: {value}, ", option.rust));
             if !self.take(",") {
@@ -379,7 +385,7 @@ mod tests {
     use crate::modules::Project;
     use std::path::Path;
 
-    const IMPORT: &str = "import { get, post, put, patch, del, request } from \"blasto:http\";\n";
+    const IMPORT: &str = "import { get, post, put, patch, del, request, requestFull, postForm } from \"blasto:http\";\n";
 
     fn project(entry: &str, library: &str) -> Result<Translation, Failure> {
         let path = Path::new("main.blasto");
@@ -434,6 +440,34 @@ mod tests {
     }
 
     #[test]
+    fn numbers_switches_and_plain_headers_are_options_too() {
+        let code = body(
+            r#"let tries = 2;
+            console.log(requestFull("PUT", url, "{}", {
+                idempotencyKey: `order-${tries}`,
+                followRedirects: tries === 2,
+                maxRedirects: 3,
+                maxRetries: tries,
+                retryDelayMs: 250,
+                timeoutMs: 9000,
+            }));"#,
+        )
+        .unwrap()
+        .rust;
+        assert!(code.contains("blasto_http_request_full(\"PUT\", "));
+        for option in [
+            "idempotency_key: Some(",
+            "follow_redirects: Some(",
+            "max_redirects: Some(3",
+            "max_retries: Some(",
+            "retry_delay_ms: Some(250",
+            "timeout_ms: Some(9000",
+        ] {
+            assert!(code.contains(option), "{option}");
+        }
+    }
+
+    #[test]
     fn failures_use_the_existing_guard_and_fallback() {
         let strict = "blasto_std_require(\"";
         for annotation in ["", ": string"] {
@@ -465,6 +499,22 @@ mod tests {
             ("post(url)", "use `post(url, body, { options })`"),
             ("get(url, url)", "write options in braces"),
             ("get(url, { retry: 3 })", "unknown option `retry`"),
+            (
+                "postForm(url)",
+                "use `postForm(url, fields, { options })` from `blasto:http`",
+            ),
+            (
+                "requestFull(url, url, \"\")",
+                "put the method in quotes. Choose from GET",
+            ),
+            (
+                "get(url, { maxRetries: 1, maxRetries: 2 })",
+                "duplicate option",
+            ),
+            (
+                "get(url, { idempotencyKey: url, headers: { \"idempotency-key\": url } })",
+                "set each header once",
+            ),
             (
                 "get(url, { bearerEnv: \"A\", bearerEnv: \"B\" })",
                 "duplicate option",
@@ -567,7 +617,7 @@ mod tests {
 
     fn database(call: &str) -> Result<Translation, Failure> {
         let source = format!(
-            "import {{ query, queryOne, execute }} from \"blasto:sql\";\n\
+            "import {{ query, queryOne, execute, transaction }} from \"blasto:sql\";\n\
              import {{ find, findOne, insertOne, updateOne, deleteOne }} from \"blasto:mongodb\";\n\
              function main(text: string): void {{ console.log({call}); }}"
         );
@@ -596,6 +646,12 @@ mod tests {
                 "blasto_sql_execute(",
                 "String::from(\"[5]\"), ",
                 format!("{sql} {{ url_env: Some(\"MENU_URL\"), .."),
+            ),
+            (
+                "transaction(text, { binding: \"MENU_DB\" })",
+                "blasto_sql_transaction(",
+                "",
+                format!("{sql} {{ binding: Some(\"MENU_DB\"), .."),
             ),
             (
                 "find(text,)",

@@ -770,6 +770,7 @@ fn generate_with_text(
     }
     parser.emit_types(&mut output);
     output.interop.block_at = parser.rust_at;
+    output.interop.blocks = parser.rust_blocks.clone();
     if parser.rust_at.is_some() {
         // Counting the size of a float also checks that it is finite.
         let check = if parser.uses.float {
@@ -1046,6 +1047,8 @@ struct Parser<'a> {
     std_guard: bool,
     // The first Rust block, for target diagnostics.
     rust_at: Option<(usize, usize)>,
+    // Every inline Rust block, so a Worker build can inspect the body.
+    rust_blocks: Vec<crate::interop::InlineRust>,
     // Whether the program calls a function from an imported crate.
     rust_calls: bool,
     record_types: &'a [Record],
@@ -1121,6 +1124,7 @@ impl<'a> Parser<'a> {
             std_result: None,
             std_guard: false,
             rust_at: None,
+            rust_blocks: Vec::new(),
             rust_calls: false,
             record_types: &[],
             enum_types: &[],
