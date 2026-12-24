@@ -9,6 +9,11 @@ pub(super) static MODULE: Module = Module {
     uses_http: false,
     functions: &[
         Function {
+            name: "readBytes",
+            rust: "blasto_fs_read_bytes",
+            inputs: PATH,
+        },
+        Function {
             name: "readText",
             rust: "blasto_fs_read_text",
             inputs: PATH,

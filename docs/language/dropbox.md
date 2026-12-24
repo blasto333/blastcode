@@ -148,4 +148,4 @@ Every input is a string. Every function returns a `string` and accepts options i
 | `a folder or another file is in the way` | Choose another path. |
 | `too many requests. Try again later` | Wait a moment before the next call. |
 
-Reasons never include a path, a file or a token. Browser, CGI, assembly and `--target` builds do not support these calls. See [where modules work](stdlib.md#where-modules-work).
+Reasons never include a path, a file or a token. Browser, CGI, assembly and non-desktop `--target` builds do not support these calls. See [where modules work](stdlib.md#where-modules-work).

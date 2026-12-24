@@ -11,6 +11,11 @@ pub(super) static MODULE: Module = Module {
     uses_http: false,
     functions: &[
         Function {
+            name: "sha256Bytes",
+            rust: "blasto_crypto_sha256_bytes",
+            inputs: &[Input::Bytes("data")],
+        },
+        Function {
             name: "sha256",
             rust: "blasto_crypto_sha256",
             inputs: TEXT,

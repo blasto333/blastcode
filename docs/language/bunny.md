@@ -159,4 +159,4 @@ Every input is a string. Every function returns a `string` and accepts options i
 | `environment variable NAME is not a region such as ny` | The variable holds only the start of the address. |
 | `could not connect to bunny.net` | The network and the region. |
 
-Reasons never include a path, an address or a key. Browser, CGI, assembly and `--target` builds do not support these calls. See [where modules work](stdlib.md#where-modules-work).
+Reasons never include a path, an address or a key. Browser, CGI, assembly and non-desktop `--target` builds do not support these calls. See [where modules work](stdlib.md#where-modules-work).

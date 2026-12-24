@@ -132,6 +132,7 @@ Your route is public. Do not return a decrypted note to every visitor.
 
 | Function | Result |
 | --- | --- |
+| `sha256Bytes(data)` | A fingerprint of up to 1 MiB of raw bytes, as 64 lowercase hex digits. |
 | `sha256(text)` | A fingerprint of the text, as 64 lowercase hex digits. |
 | `sha512(text)` | A longer fingerprint, as 128 lowercase hex digits. |
 | `hmacSha256(text, { keyEnv })` | A code that only someone with the key can make, as 64 lowercase hex digits. |
@@ -167,4 +168,4 @@ Your route is public. Do not return a decrypted note to every visitor.
 | `the password hash needs too much memory or time to check` | Another program made the hash with very high settings. |
 | `the text is not valid base64` or `the text is not valid hex` | The text is complete and has no spaces. |
 
-Reasons never include a key, a password or your text. Browser, CGI, assembly and `--target` builds do not support these calls. See [where modules work](stdlib.md#where-modules-work).
+Reasons never include a key, a password or your text. Browser, CGI, assembly and non-desktop `--target` builds do not support these calls. See [where modules work](stdlib.md#where-modules-work).

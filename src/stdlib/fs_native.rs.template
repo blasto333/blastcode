@@ -1,3 +1,12 @@
+fn blasto_fs_bytes(path: &std::path::Path) -> Result<Vec<u8>, String> {
+    use std::io::Read;
+    let mut bytes = Vec::new();
+    std::fs::File::open(path)
+        .and_then(|file| file.take(BLASTO_FS_LIMIT as u64 + 1).read_to_end(&mut bytes))
+        .map_err(|error| blasto_fs_reason(&error))?;
+    Ok(bytes)
+}
+
 fn blasto_fs_transport(
     action: &str,
     path: &std::path::Path,
@@ -11,16 +20,9 @@ fn blasto_fs_run(
     path: &std::path::Path,
     content: &str,
 ) -> std::io::Result<Result<String, String>> {
-    use std::io::{Read, Write};
+    use std::io::Write;
 
     match action {
-        "readText" => {
-            let mut bytes = Vec::new();
-            std::fs::File::open(path)?
-                .take(BLASTO_FS_LIMIT as u64 + 1)
-                .read_to_end(&mut bytes)?;
-            return Ok(blasto_fs_text(bytes));
-        }
         "exists" => return Ok(Ok(path.try_exists()?.to_string())),
         "listDir" => {
             let mut names = Vec::new();

@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+bin=$(cd "$(dirname "$0")" && pwd)
+workspace="$HOME/Library/Application Support/Blasto Desktop"
+mkdir -p "$workspace"
+cd "$workspace"
+exec "$bin/desktop-app" "$@"

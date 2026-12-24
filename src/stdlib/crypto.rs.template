@@ -18,6 +18,19 @@ struct BlastoCryptoRequest {
     key_env: &'static str,
 }
 
+// The same text request carries arbitrary bytes to native and Worker hosts.
+fn blasto_crypto_sha256_bytes(data: Vec<u8>, options: BlastoCryptoOptions) -> Result<String, String> {
+    use std::fmt::Write;
+    if data.len() > BLASTO_CRYPTO_LIMIT {
+        return Err("the data exceeds 1 MiB".into());
+    }
+    let mut hex = String::with_capacity(data.len() * 2);
+    for byte in data {
+        write!(hex, "{byte:02x}").unwrap();
+    }
+    blasto_crypto_send("sha256Bytes", hex, options)
+}
+
 fn blasto_crypto_sha256(text: String, options: BlastoCryptoOptions) -> Result<String, String> {
     blasto_crypto_send("sha256", text, options)
 }
@@ -134,7 +147,7 @@ fn blasto_crypto_prepare(
     // Encoded text is longer than the text inside it.
     let encoded = matches!(
         action,
-        "decrypt" | "base64Decode" | "base64UrlDecode" | "hexDecode"
+        "decrypt" | "base64Decode" | "base64UrlDecode" | "hexDecode" | "sha256Bytes"
     );
     if encoded && text.len() > 2 * BLASTO_CRYPTO_LIMIT {
         return Err("the encoded text exceeds 2 MiB".into());

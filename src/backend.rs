@@ -748,13 +748,37 @@ pub(crate) fn cargo_command(dir: &Path) -> Command {
     cargo
 }
 
+/// Targets with a desktop filesystem, processes and native Cargo dependencies.
+pub(crate) fn desktop_target(target: &str) -> bool {
+    !target.starts_with("wasm")
+        && matches!(
+            target.split('-').nth(2),
+            Some("windows" | "linux" | "darwin")
+        )
+}
+
+pub(crate) fn cargo_binary(mut dir: PathBuf, name: &str, opt: &Options) -> PathBuf {
+    if let Some(target) = &opt.target {
+        dir.push(target);
+    }
+    dir.push(if opt.release { "release" } else { "debug" });
+    let windows = opt
+        .target
+        .as_deref()
+        .map_or(cfg!(windows), |t| t.contains("windows"));
+    dir.join(format!(
+        "blasto-{name}{}",
+        if windows { ".exe" } else { "" }
+    ))
+}
+
 /// Build a generated project whose files are already in place. Return the binary.
 /// `link` holds extra rustc arguments for the program itself.
 pub(crate) fn cargo_build(
     dir: &Path,
     name: &str,
     locked: bool,
-    release: bool,
+    opt: &Options,
     link: &[OsString],
 ) -> Result<PathBuf, Failure> {
     // A private target directory prevents concurrent builds from sharing a binary.
@@ -764,7 +788,10 @@ pub(crate) fn cargo_build(
     if locked {
         cargo.arg("--locked");
     }
-    if release {
+    if let Some(target) = &opt.target {
+        cargo.arg("--target").arg(target);
+    }
+    if opt.release {
         cargo.arg("--release");
     }
     if !link.is_empty() {
@@ -777,10 +804,7 @@ pub(crate) fn cargo_build(
         let message = format!("Cargo could not build the native {name}");
         return Err(Failure::new("compile", message));
     }
-    Ok(dir
-        .join("target")
-        .join(if release { "release" } else { "debug" })
-        .join(format!("blasto-{name}{}", std::env::consts::EXE_SUFFIX)))
+    Ok(cargo_binary(dir.join("target"), name, opt))
 }
 
 // Probe the actual WASI target and linker with a built-in program. A listed

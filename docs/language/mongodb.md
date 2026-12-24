@@ -99,7 +99,7 @@ With no match, the reason is `no document matched`. `find` returns `[]` instead,
 
 Use this module in a native program, a native server or a Cloudflare Worker. A native program uses `mongodb`, the official Rust package. A Worker cannot open that connection, so it calls a REST gateway instead. Set `MONGODB_REST_URL` and `MONGODB_API_KEY` for that gateway. For a local test, the gateway may use `http://127.0.0.1`.
 
-Browser, CGI, assembly and `--target` builds do not support these calls either. See [where modules work](stdlib.md#where-modules-work).
+Browser, CGI, assembly and non-desktop `--target` builds do not support these calls either. See [where modules work](stdlib.md#where-modules-work).
 
 ## Function reference
 
