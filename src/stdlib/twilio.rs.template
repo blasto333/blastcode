@@ -1,0 +1,68 @@
+// Twilio request checks. Shared REST helpers live in rest.rs.template.
+#[derive(Default)]
+struct BlastoTwilioOptions {
+    token_env: Option<&'static str>,
+    base_url_env: Option<&'static str>,
+    account_env: Option<&'static str>,
+    max_retries: Option<u32>,
+}
+
+fn blasto_twilio_options(
+    options: &BlastoTwilioOptions,
+) -> Result<(&'static str, &'static str, &'static str, u32), String> {
+    let token = options.token_env.unwrap_or("TWILIO_AUTH_TOKEN");
+    let base = options.base_url_env.unwrap_or("TWILIO_API_BASE");
+    let user = options.account_env.unwrap_or("TWILIO_ACCOUNT_SID");
+    let retries = blasto_rest_retries(options.max_retries)?;
+    Ok((token, base, user, retries))
+}
+
+fn blasto_twilio_call(
+    action: &'static str,
+    method: &'static str,
+    path: String,
+    body: String,
+    content_type: &'static str,
+    options: BlastoTwilioOptions,
+) -> Result<String, String> {
+    let (token_env, base_env, user_env, retries) = blasto_twilio_options(&options)?;
+    blasto_twilio_transport(BlastoRestRequest {
+        module: "twilio",
+        action,
+        method,
+        path,
+        body,
+        content_type,
+        default_base: "https://api.twilio.com",
+        base_env,
+        token_env,
+        auth: "basic",
+        auth_header: "Authorization",
+        extra: vec![],
+        user_env,
+        retries,
+    })
+}
+
+fn blasto_twilio_send_sms(to: String, from: String, body: String, options: BlastoTwilioOptions) -> Result<String, String> {
+    blasto_rest_text(&to)?;
+    if to.is_empty() { return Err("use text of 1 byte or more".into()); }
+    blasto_rest_text(&from)?;
+    if from.is_empty() { return Err("use text of 1 byte or more".into()); }
+    blasto_rest_text(&body)?;
+    if body.is_empty() { return Err("use text of 1 byte or more".into()); }
+    let path = "/2010-04-01/Accounts/ACCOUNT/Messages.json".to_owned();
+    let body = format!("To={}&From={}&Body={}", blasto_rest_encode(&to), blasto_rest_encode(&from), blasto_rest_encode(&body));
+    blasto_twilio_call("sendSms", "POST", path, body, "application/x-www-form-urlencoded", options)
+}
+
+fn blasto_twilio_get_message(sid: String, options: BlastoTwilioOptions) -> Result<String, String> {
+    let e0 = blasto_rest_id(&sid)?;
+    let path = format!("/2010-04-01/Accounts/ACCOUNT/Messages/{e0}.json");
+    blasto_twilio_call("getMessage", "GET", path, String::new(), "", options)
+}
+
+fn blasto_twilio_list_messages(options: BlastoTwilioOptions) -> Result<String, String> {
+    let path = "/2010-04-01/Accounts/ACCOUNT/Messages.json".to_owned();
+    blasto_twilio_call("listMessages", "GET", path, String::new(), "", options)
+}

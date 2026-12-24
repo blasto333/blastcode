@@ -1,0 +1,106 @@
+// Send one checked REST request with Workers fetch. A reply starts with "="
+// for text or "!" for a reason. Reasons never repeat a path or a key.
+function blastoRestBaseOk(url) {
+  if (typeof url !== 'string' || url.length > 2048 || /[^\x21-\x7e]/.test(url) || url.includes('@')) {
+    return false
+  }
+  if (url.startsWith('https://') && url.length > 8) return true
+  const local = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/|$)/
+  return local.test(url)
+}
+
+function blastoRestB64(text) {
+  return btoa(text)
+}
+
+async function host_rest(request, env) {
+  const maxBytes = 1024 * 1024
+  const read = (name) => (typeof env?.[name] === 'string' ? env[name] : '')
+  const token = read(request.tokenEnv)
+  if (!token) return `!missing environment variable ${request.tokenEnv}`
+  if (!/^[\t -~]*$/.test(token)) {
+    return `!environment variable ${request.tokenEnv} is not a valid header value`
+  }
+  let base = read(request.baseEnv)
+  if (!base) {
+    if (!request.defaultBase) return `!missing environment variable ${request.baseEnv}`
+    base = request.defaultBase
+  } else if (!blastoRestBaseOk(base)) {
+    return `!environment variable ${request.baseEnv} is not a usable web address`
+  }
+  if (!blastoRestBaseOk(base) && base !== request.defaultBase) {
+    return `!environment variable ${request.baseEnv} is not a usable web address`
+  }
+  let path = request.path
+  if (path.includes('/Accounts/ACCOUNT')) {
+    const sid = read(request.userEnv)
+    if (!sid) return `!missing environment variable ${request.userEnv}`
+    if (!/^[A-Za-z0-9_.:-]{1,256}$/.test(sid)) {
+      return `!environment variable ${request.userEnv} is not a Twilio account id`
+    }
+    path = path.replace('/Accounts/ACCOUNT', `/Accounts/${sid}`)
+  }
+  const address = `${base.replace(/\/$/, '')}${path}`
+  const headers = { 'User-Agent': 'blasto' }
+  if (request.contentType) headers['Content-Type'] = request.contentType
+  for (const [name, value] of request.extra ?? []) headers[name] = value
+  if (request.auth === 'basic') {
+    const user = read(request.userEnv)
+    if (!user) return `!missing environment variable ${request.userEnv}`
+    headers.Authorization = `Basic ${blastoRestB64(`${user}:${token}`)}`
+  } else if (request.auth === 'bearer') {
+    headers[request.authHeader] = `Bearer ${token}`
+  } else if (request.auth === 'bot') {
+    headers[request.authHeader] = `Bot ${token}`
+  } else {
+    headers[request.authHeader] = token
+  }
+  const retries = request.retries ?? 2
+  const end = Date.now() + 30000
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const response = await fetch(address, {
+        method: request.method,
+        headers,
+        body: request.body ? request.body : undefined,
+        redirect: 'manual',
+        signal: AbortSignal.timeout(Math.max(1, end - Date.now())),
+      })
+      const again = response.status === 429 || response.status >= 500
+      if (again && attempt < retries && Date.now() + 500 * 2 ** attempt < end) {
+        await response.body?.cancel()
+        await new Promise((resolve) => setTimeout(resolve, Math.min(500 * 2 ** attempt, 30000)))
+        continue
+      }
+      if (!response.ok) {
+        await response.body?.cancel()
+        return `!HTTP ${response.status}`
+      }
+      const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true })
+      let size = 0
+      let text = ''
+      for await (const chunk of response.body ?? []) {
+        size += chunk.byteLength
+        if (size > maxBytes) return '!the reply exceeds 1 MiB'
+        try {
+          text += decoder.decode(chunk, { stream: true })
+        } catch {
+          return '!the reply is not UTF-8 text'
+        }
+      }
+      try {
+        text += decoder.decode()
+      } catch {
+        return '!the reply is not UTF-8 text'
+      }
+      return text.includes('\0') ? '!the reply is not UTF-8 text' : '=' + text
+    } catch (error) {
+      const late = error?.name === 'TimeoutError'
+      if (!late && attempt < retries && Date.now() + 500 * 2 ** attempt < end) {
+        await new Promise((resolve) => setTimeout(resolve, Math.min(500 * 2 ** attempt, 30000)))
+        continue
+      }
+      return late ? '!the service took too long to answer' : '!the service call failed'
+    }
+  }
+}

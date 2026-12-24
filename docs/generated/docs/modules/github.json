@@ -1,0 +1,112 @@
+{
+  "functions": [
+    {
+      "description": "Read a GitHub repository.",
+      "example": "getRepo(\"cafe\", \"menu\")",
+      "inputs": [
+        "owner: string",
+        "repo: string"
+      ],
+      "name": "getRepo",
+      "result": "string",
+      "signature": "getRepo(owner: string, repo: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "List issues in a GitHub repository.",
+      "example": "listIssues(\"cafe\", \"menu\")",
+      "inputs": [
+        "owner: string",
+        "repo: string"
+      ],
+      "name": "listIssues",
+      "result": "string",
+      "signature": "listIssues(owner: string, repo: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Create a GitHub issue from a JSON body.",
+      "example": "createIssue(\"cafe\", \"menu\", \"{\\\"title\\\":\\\"Tea\\\"}\")",
+      "inputs": [
+        "owner: string",
+        "repo: string",
+        "issueJson: string"
+      ],
+      "name": "createIssue",
+      "result": "string",
+      "signature": "createIssue(owner: string, repo: string, issueJson: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read a GitHub user by login.",
+      "example": "getUser(\"cafe\")",
+      "inputs": [
+        "login: string"
+      ],
+      "name": "getUser",
+      "result": "string",
+      "signature": "getUser(login: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "List pull requests in a GitHub repository.",
+      "example": "listPulls(\"cafe\", \"menu\")",
+      "inputs": [
+        "owner: string",
+        "repo: string"
+      ],
+      "name": "listPulls",
+      "result": "string",
+      "signature": "listPulls(owner: string, repo: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/services.md",
+  "name": "blasto:github",
+  "options": [
+    {
+      "description": "The variable with the GitHub token.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with another GitHub address for a local test server.",
+      "name": "baseUrlEnv"
+    },
+    {
+      "description": "How many more times to try after a failed GitHub call.",
+      "name": "maxRetries"
+    }
+  ],
+  "summary": "Read a GitHub repository, issues, pull requests and users.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

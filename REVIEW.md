@@ -1,5 +1,11 @@
 # Blasto development review
 
+## Service modules for payments, messages and AI
+
+The source preview adds REST modules for Stripe, Slack, Twilio, SendGrid, Resend, Discord, OpenAI, Anthropic, xAI, GitHub, Linear, Notion, HubSpot and Salesforce. They share one HTTP transport, so a native program uses `reqwest` and a Worker uses `fetch`. Keys stay in environment variables. `baseUrlEnv` points a call at a local test server. See [payments, messages and other services](docs/language/services.md) and [language.blastospec](spec/language.blastospec).
+
+[Mock server tests](tests/stdlib_rest.rs) compile programs with the `reqwest` stand-in and call each module on `127.0.0.1`. A [Worker test](tests/stdlib_rest_worker.mjs) does the same through a Worker build. `blasto doc --stdlib` lists every service function, and `python3 scripts/generate-docs.py` writes those modules into `docs/generated/`. Nothing was published.
+
 ## Generated language reference
 
 The source preview adds `blasto doc --stdlib`, `--cli`, `--errors` and `--reference`. Those dumps read the builtin table, the `blasto:*` registry, CLI help and JSON error codes. `python3 scripts/generate-docs.py` writes `docs/generated/` with Markdown, HTML, `llms.txt`, `llms-full.txt` and per-module JSON. CI rebuilds the bundle, runs [examples/docs](examples/docs/) and fails if the committed files drift. The website still publishes from `blastoinc/website`. A merge to `main` uploads the `blasto-docs` artifact and skips the website dispatch when `WEBSITE_DISPATCH_TOKEN` is unset. Nothing was published.

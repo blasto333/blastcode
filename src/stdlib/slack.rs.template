@@ -1,0 +1,77 @@
+// Slack request checks. Shared REST helpers live in rest.rs.template.
+#[derive(Default)]
+struct BlastoSlackOptions {
+    token_env: Option<&'static str>,
+    base_url_env: Option<&'static str>,
+    max_retries: Option<u32>,
+}
+
+fn blasto_slack_options(
+    options: &BlastoSlackOptions,
+) -> Result<(&'static str, &'static str, &'static str, u32), String> {
+    let token = options.token_env.unwrap_or("SLACK_BOT_TOKEN");
+    let base = options.base_url_env.unwrap_or("SLACK_API_BASE");
+    let user = "";
+    let retries = blasto_rest_retries(options.max_retries)?;
+    Ok((token, base, user, retries))
+}
+
+fn blasto_slack_call(
+    action: &'static str,
+    method: &'static str,
+    path: String,
+    body: String,
+    content_type: &'static str,
+    options: BlastoSlackOptions,
+) -> Result<String, String> {
+    let (token_env, base_env, user_env, retries) = blasto_slack_options(&options)?;
+    blasto_slack_transport(BlastoRestRequest {
+        module: "slack",
+        action,
+        method,
+        path,
+        body,
+        content_type,
+        default_base: "https://slack.com/api",
+        base_env,
+        token_env,
+        auth: "bearer",
+        auth_header: "Authorization",
+        extra: vec![],
+        user_env,
+        retries,
+    })
+}
+
+fn blasto_slack_post_message(channel: String, text: String, options: BlastoSlackOptions) -> Result<String, String> {
+    blasto_rest_text(&channel)?;
+    if channel.is_empty() { return Err("use text of 1 byte or more".into()); }
+    blasto_rest_text(&text)?;
+    if text.is_empty() { return Err("use text of 1 byte or more".into()); }
+    let path = "/chat.postMessage".to_owned();
+    let body = format!("{{\"channel\":{},\"text\":{}}}", blasto_rest_quote(&channel), blasto_rest_quote(&text));
+    blasto_slack_call("postMessage", "POST", path, body, "application/json", options)
+}
+
+fn blasto_slack_update_message(channel: String, ts: String, text: String, options: BlastoSlackOptions) -> Result<String, String> {
+    blasto_rest_text(&channel)?;
+    if channel.is_empty() { return Err("use text of 1 byte or more".into()); }
+    blasto_rest_text(&ts)?;
+    if ts.is_empty() { return Err("use text of 1 byte or more".into()); }
+    blasto_rest_text(&text)?;
+    if text.is_empty() { return Err("use text of 1 byte or more".into()); }
+    let path = "/chat.update".to_owned();
+    let body = format!("{{\"channel\":{},\"ts\":{},\"text\":{}}}", blasto_rest_quote(&channel), blasto_rest_quote(&ts), blasto_rest_quote(&text));
+    blasto_slack_call("updateMessage", "POST", path, body, "application/json", options)
+}
+
+fn blasto_slack_list_channels(options: BlastoSlackOptions) -> Result<String, String> {
+    let path = "/conversations.list".to_owned();
+    blasto_slack_call("listChannels", "GET", path, String::new(), "", options)
+}
+
+fn blasto_slack_get_user(id: String, options: BlastoSlackOptions) -> Result<String, String> {
+    let e0 = blasto_rest_id(&id)?;
+    let path = format!("/users.info?user={e0}");
+    blasto_slack_call("getUser", "GET", path, String::new(), "", options)
+}

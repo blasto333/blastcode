@@ -1,0 +1,3 @@
+async function host_stripe(request, env) {
+  return host_rest(request, env)
+}
