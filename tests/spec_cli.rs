@@ -110,6 +110,20 @@ fn standalone_check_and_plans_expose_only_the_interface_and_calls() {
 }
 
 #[test]
+fn describe_reads_a_spec_without_tools_on_path() {
+    let work = Work::new(&["room.blastospec"]);
+    let out = work
+        .command()
+        .args(["describe", "room.blastospec"])
+        .output()
+        .unwrap();
+    assert!(out.status.success() && out.stderr.is_empty(), "{out:?}");
+    let text = String::from_utf8(out.stdout).unwrap();
+    assert!(text.contains("Show how many seats are left in a five-seat class."));
+    assert!(text.contains("Before anyone signs up, all five seats are available."));
+}
+
+#[test]
 fn describe_has_its_own_help_and_leaves_check_messages_unchanged() {
     let work = Work::new(&[]);
     let text = |args: &[&str]| {
@@ -130,7 +144,7 @@ fn describe_has_its_own_help_and_leaves_check_messages_unchanged() {
         "--language",
         "--out",
         "--ai",
-        "calls an AI model",
+        "offline by default",
     ] {
         assert!(all.contains(option), "{all}");
         assert!(describe.contains(option), "{describe}");

@@ -1187,7 +1187,7 @@ Read and write TOML settings as JSON text.
 - `blasto serve [file] [--port 3000]`: Serve @GET routes on 127.0.0.1.
 - `blasto map [directory] [--find name] [--json]`: Look up functions and interfaces offline.
 - `blasto spec check <spec> [--json]`: Validate rules offline.
-- `blasto spec describe [folder | file...] [--language name] [--out file]`: Ask the signed-in AI to describe the app from its specs.
+- `blasto spec describe [folder | file...] [--language name] [--out file] [--ai [claude|codex|saved]]`: Describe the app offline by default. Add --ai to send the specs to an AI.
 - `blasto spec ask [folder | file...] question [--question text] [--language name] [--json]`: Answer a question from the specs offline. Never calls a model.
 - `blasto new <directory> [--template <name>]`: Create a project with src/main.blasto.
 - `blasto new --list-templates`: List the embedded starter templates.

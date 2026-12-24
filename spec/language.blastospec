@@ -3,7 +3,7 @@
   "kind": "service",
   "service": "blasto-language",
   "repo": "blastoinc/blasto",
-  "revision": 8,
+  "revision": 9,
   "purpose": "Describe the Blasto programming language as released in 0.6.0. Blasto is a small, strict language with TypeScript-style syntax for calculations, command-line tools and simple web routes. It checks types and arithmetic and makes missing values explicit. This file covers its syntax, types, behavior, limits, commands and spec format.",
   "runtime": [
     "Native command-line program, the default output, built through Rust for the current machine or a --target",
@@ -721,7 +721,7 @@
     },
     {
       "id": "cli.spec-info",
-      "rule": "blasto spec check validates spec files offline, blasto spec describe asks an AI to put them in plain words, and blasto spec ask answers a question from the specs offline. blasto --licenses, --version and --help print license, version and command information.",
+      "rule": "blasto spec check validates spec files offline, the source preview of blasto spec describe explains them offline by default, and blasto spec ask answers a question from the specs offline. blasto --licenses, --version and --help print license, version and command information.",
       "severity": "must"
     },
     {
@@ -791,7 +791,7 @@
     },
     {
       "id": "spec.describe-ai",
-      "rule": "spec describe sends the spec files to an AI and may cost money. It uses the saved connect ai choice, then Claude Code, then Codex, unless --ai picks one. It prints the AI and file names first. --language sets the output language, and --out writes a new file. Exit 0 means a description was written and 1 means it was not.",
+      "rule": "After 0.6.0, spec describe works offline by default without AI setup. It summarizes purpose and users, key actions and workflows, sign-in, safety and runtime, and missing or undecided items. Offline, --language or --lang selects formal Spanish for Spanish requests and English otherwise. Only --ai sends the spec files to an AI and may cost money. It uses the saved connect ai choice, then Claude Code, then Codex, unless --ai claude, --ai codex or --ai saved picks one. It prints the AI and file names first. --language sets the output language, and --out writes a new file. Exit 0 means a description was written and 1 means it was not.",
       "severity": "must"
     },
     {
@@ -838,7 +838,7 @@
       "Route replies are JSON with headers that turn off caching and content sniffing and block scripts and framing. Blasto has no login, cookies, sessions or access rules. The host app must provide them.",
       "Trust: tests, run, explore and repair checks execute real code. Use trusted source and tools. Limits on loops, lists and text prevent common accidents and do not make an untrusted program safe. Total memory is not limited.",
       "Isolation: --isolate checks a program or saved reply in a local Docker container without network access or the project folder. It needs the Linux x64 SDK. If Docker cannot enforce the limits, it stops and never falls back to the host.",
-      "AI is optional. Compiling, running, testing, spec check and spec ask never call a model. fix, generate, propose and suggest-tests call one only when a person passes a model option such as --model, --remote or --configured. spec describe always calls one, so running it is the choice.",
+      "AI is optional. Compiling, running, testing, spec check and spec ask never call a model. fix, generate, propose and suggest-tests call one only when a person passes a model option such as --model, --remote or --configured. In the source preview spec describe calls one only with --ai.",
       "Hosted AI receives the selected code, examples or spec files and may cost money. Hidden tests stay on the computer. Keep secrets and customer data out of source, tests and specs.",
       "People stay in control of repairs. A pull request from fix is a draft, and Blasto never merges or deploys it. Payments, sign-in and permissions always need human approval.",
       "Phone apps and embedded devices are project goals, not supported targets."

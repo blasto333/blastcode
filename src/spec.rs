@@ -1,5 +1,5 @@
 //! Offline checks of decisions and observations. A spec can never run a program.
-//! Only `describe` calls a model, to put the rules in plain words.
+//! Only `describe --ai` calls a model, to put the rules in plain words.
 //! `ask` answers a question from the spec files and stays offline.
 mod ask;
 mod changes;
