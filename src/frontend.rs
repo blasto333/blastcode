@@ -230,7 +230,7 @@ impl Translation {
         let mut hook = include_str!("operator.rs.template").to_owned();
         if self.extended {
             // Name the limits of the types in src/types as well.
-            let next = "            Some(problem) if matches!(\n";
+            let next = "            Some(problem) if matches!(";
             let arm = include_str!("types/problems.rs.template");
             hook = hook.replacen(next, &format!("{arm}{next}"), 1);
         }
