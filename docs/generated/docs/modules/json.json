@@ -1,0 +1,79 @@
+{
+  "functions": [
+    {
+      "description": "Read one value from JSON with a pointer such as /items/0/name.",
+      "example": "get(\"{\\\"name\\\":\\\"Tea\\\"}\", \"/name\")",
+      "inputs": [
+        "jsonText: string",
+        "pointer: string"
+      ],
+      "name": "get",
+      "result": "string",
+      "signature": "get(jsonText: string, pointer: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Write JSON on many lines so it is easy to read.",
+      "example": "pretty(\"{\\\"name\\\":\\\"Tea\\\"}\")",
+      "inputs": [
+        "jsonText: string"
+      ],
+      "name": "pretty",
+      "result": "string",
+      "signature": "pretty(jsonText: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Write JSON without extra spaces.",
+      "example": "minify(\"{ \\\"name\\\": \\\"Tea\\\" }\")",
+      "inputs": [
+        "jsonText: string"
+      ],
+      "name": "minify",
+      "result": "string",
+      "signature": "minify(jsonText: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Return true if the text is valid JSON.",
+      "example": "validate(\"{\\\"name\\\":\\\"Tea\\\"}\")",
+      "inputs": [
+        "jsonText: string"
+      ],
+      "name": "validate",
+      "result": "boolean",
+      "signature": "validate(jsonText: string): boolean",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/core-modules.md",
+  "name": "blasto:json",
+  "options": [],
+  "summary": "Find a value in JSON text and tidy the text.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

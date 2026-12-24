@@ -1,0 +1,279 @@
+{
+  "functions": [
+    {
+      "description": "Return a SHA-256 fingerprint as 64 lowercase hex digits.",
+      "example": "sha256(\"Tea\")",
+      "inputs": [
+        "text: string"
+      ],
+      "name": "sha256",
+      "result": "string",
+      "signature": "sha256(text: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Return a SHA-512 fingerprint as 128 lowercase hex digits.",
+      "example": "sha512(\"Tea\")",
+      "inputs": [
+        "text: string"
+      ],
+      "name": "sha512",
+      "result": "string",
+      "signature": "sha512(text: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Return an HMAC-SHA256 code as 64 lowercase hex digits.",
+      "example": "hmacSha256(\"Tea\", { keyEnv: \"NOTE_KEY\" })",
+      "inputs": [
+        "text: string"
+      ],
+      "name": "hmacSha256",
+      "result": "string",
+      "signature": "hmacSha256(text: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Return true if the HMAC matches and false if not.",
+      "example": "verifyHmacSha256(\"Tea\", hmacSha256(\"Tea\", { keyEnv: \"NOTE_KEY\" }), { keyEnv: \"NOTE_KEY\" })",
+      "inputs": [
+        "text: string",
+        "macHex: string"
+      ],
+      "name": "verifyHmacSha256",
+      "result": "boolean",
+      "signature": "verifyHmacSha256(text: string, macHex: string): boolean",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Lock text with AES-GCM and return base64.",
+      "example": "encrypt(\"No nuts, please\", { keyEnv: \"NOTE_KEY\" })",
+      "inputs": [
+        "plaintext: string"
+      ],
+      "name": "encrypt",
+      "result": "string",
+      "signature": "encrypt(plaintext: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Open text locked by encrypt. Fail if the text or key is wrong.",
+      "example": "decrypt(encrypt(\"Tea\", { keyEnv: \"NOTE_KEY\" }), { keyEnv: \"NOTE_KEY\" })",
+      "inputs": [
+        "encrypted: string"
+      ],
+      "name": "decrypt",
+      "result": "string",
+      "signature": "decrypt(encrypted: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Return an Argon2id password hash. Native programs and servers only.",
+      "example": "hashPassword(\"mint tea at noon\")",
+      "inputs": [
+        "password: string"
+      ],
+      "name": "hashPassword",
+      "result": "string",
+      "signature": "hashPassword(password: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "description": "Return true if the password matches the saved hash. Native programs and servers only.",
+      "example": "verifyPassword(\"mint tea at noon\", hashPassword(\"mint tea at noon\"))",
+      "inputs": [
+        "password: string",
+        "hash: string"
+      ],
+      "name": "verifyPassword",
+      "result": "boolean",
+      "signature": "verifyPassword(password: string, hash: string): boolean",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "description": "Return random bytes as lowercase hex, two digits for each byte.",
+      "example": "randomBytes(8)",
+      "inputs": [
+        "count: u32"
+      ],
+      "name": "randomBytes",
+      "result": "string",
+      "signature": "randomBytes(count: u32): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Return a random version 4 ID.",
+      "example": "randomUuid()",
+      "inputs": [],
+      "name": "randomUuid",
+      "result": "string",
+      "signature": "randomUuid(): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Encode text as base64.",
+      "example": "base64Encode(\"Tea\")",
+      "inputs": [
+        "text: string"
+      ],
+      "name": "base64Encode",
+      "result": "string",
+      "signature": "base64Encode(text: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Decode base64 text.",
+      "example": "base64Decode(\"VGVh\")",
+      "inputs": [
+        "encoded: string"
+      ],
+      "name": "base64Decode",
+      "result": "string",
+      "signature": "base64Decode(encoded: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Encode text as web-safe base64.",
+      "example": "base64UrlEncode(\"Tea\")",
+      "inputs": [
+        "text: string"
+      ],
+      "name": "base64UrlEncode",
+      "result": "string",
+      "signature": "base64UrlEncode(text: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Decode web-safe base64 text.",
+      "example": "base64UrlDecode(\"VGVh\")",
+      "inputs": [
+        "encoded: string"
+      ],
+      "name": "base64UrlDecode",
+      "result": "string",
+      "signature": "base64UrlDecode(encoded: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Encode text as lowercase hex.",
+      "example": "hexEncode(\"Tea\")",
+      "inputs": [
+        "text: string"
+      ],
+      "name": "hexEncode",
+      "result": "string",
+      "signature": "hexEncode(text: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Decode hex text.",
+      "example": "hexDecode(\"546561\")",
+      "inputs": [
+        "encoded: string"
+      ],
+      "name": "hexDecode",
+      "result": "string",
+      "signature": "hexDecode(encoded: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/crypto.md",
+  "name": "blasto:crypto",
+  "options": [
+    {
+      "description": "The variable with a 32-byte key in base64 or hex.",
+      "name": "keyEnv"
+    }
+  ],
+  "summary": "Hash, lock, sign and encode text, and make random values.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  },
+  "example": {
+    "file": "examples/docs/hash.blasto",
+    "source": "import { sha256 } from \"blasto:crypto\";\n\n/// Fingerprint a short note. The same text always gives the same hex.\nfunction main(): void {\n    console.log(sha256(\"Tea\"));\n}\n"
+  }
+}

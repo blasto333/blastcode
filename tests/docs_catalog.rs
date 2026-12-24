@@ -1,0 +1,81 @@
+//! Compiler dumps for the documentation pipeline stay complete and deterministic.
+use serde_json::Value;
+use std::process::Command;
+
+fn doc(args: &[&str]) -> String {
+    let output = Command::new(env!("CARGO_BIN_EXE_blasto"))
+        .arg("doc")
+        .args(args)
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{args:?}: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    String::from_utf8(output.stdout).unwrap()
+}
+
+#[test]
+fn stdlib_cli_errors_and_reference_dumps_are_complete() {
+    let stdlib: Value = serde_json::from_str(&doc(&["--stdlib", "--json"])).unwrap();
+    assert_eq!(stdlib["schema"], "blasto.stdlib.v1");
+    let modules = stdlib["modules"].as_array().unwrap();
+    assert_eq!(modules.len(), 24);
+    assert!(modules.iter().any(|module| module["name"] == "blasto:http"));
+    assert!(modules
+        .iter()
+        .any(|module| module["name"] == "blasto:crypto"));
+    let http = modules
+        .iter()
+        .find(|module| module["name"] == "blasto:http")
+        .unwrap();
+    assert_eq!(http["targets"]["native"], true);
+    assert_eq!(http["targets"]["workers"], true);
+    assert_eq!(http["targets"]["wasi"], false);
+    assert_eq!(http["targets"]["browser"], false);
+    let get = http["functions"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|function| function["name"] == "get")
+        .unwrap();
+    assert!(get["description"].as_str().unwrap().contains("GET"));
+    let aws = modules
+        .iter()
+        .find(|module| module["name"] == "blasto:aws")
+        .unwrap();
+    assert_eq!(aws["targets"]["workers"], false);
+
+    let cli: Value = serde_json::from_str(&doc(&["--cli", "--json"])).unwrap();
+    assert_eq!(cli["schema"], "blasto.cli.v1");
+    assert!(cli["commands"].as_array().unwrap().len() >= 10);
+
+    let errors: Value = serde_json::from_str(&doc(&["--errors", "--json"])).unwrap();
+    assert_eq!(errors["schema"], "blasto.errors.v1");
+    assert!(errors["errors"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|error| error["code"] == "target"));
+
+    let reference: Value = serde_json::from_str(&doc(&["--reference", "--json"])).unwrap();
+    assert_eq!(reference["schema"], "blasto.reference.v1");
+    assert_eq!(
+        reference["modules"].as_array().unwrap().len(),
+        modules.len()
+    );
+    assert!(!reference["builtins"].as_array().unwrap().is_empty());
+
+    let again = doc(&["--stdlib", "--json"]);
+    assert_eq!(again, doc(&["--stdlib", "--json"]));
+}
+
+#[test]
+fn catalog_flags_reject_a_source_file() {
+    let output = Command::new(env!("CARGO_BIN_EXE_blasto"))
+        .args(["doc", "--stdlib", "examples/hello.blasto"])
+        .output()
+        .unwrap();
+    assert!(!output.status.success());
+}

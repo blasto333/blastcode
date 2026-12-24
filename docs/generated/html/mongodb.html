@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>blasto:mongodb</title>
+  <style>
+    body { font-family: sans-serif; line-height: 1.5; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; color: #1b1b1b; }
+    code, pre { font-family: ui-monospace, monospace; }
+    pre { background: #f4f4f4; padding: 0.75rem; overflow: auto; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #ccc; padding: 0.35rem 0.5rem; text-align: left; vertical-align: top; }
+    nav a { margin-right: 0.75rem; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html">Docs</a>
+    <a href="stdlib.html">Library</a>
+    <a href="builtins.html">Builtins</a>
+    <a href="cli.html">CLI</a>
+    <a href="errors.html">Errors</a>
+    <a href="examples.html">Examples</a>
+    <a href="../llms.txt">llms.txt</a>
+  </nav>
+  <h1>blasto:mongodb</h1><p>Read and change documents in MongoDB.</p><table><thead><tr><th>Function</th><th>What it does</th></tr></thead><tbody><tr><td><code>find(collection: string, filter?: string): string</code></td><td>Return every matching document as a JSON list.</td></tr><tr><td><code>findOne(collection: string, filter?: string): string</code></td><td>Return the first matching document as JSON. Fail if there is none.</td></tr><tr><td><code>insertOne(collection: string, document: string): string</code></td><td>Insert one document and return its ID.</td></tr><tr><td><code>updateOne(collection: string, filter: string, update: string): string</code></td><td>Update the first match and return how many documents changed.</td></tr><tr><td><code>deleteOne(collection: string, filter: string): string</code></td><td>Delete the first match and return how many documents were removed.</td></tr></tbody></table>
+</body>
+</html>

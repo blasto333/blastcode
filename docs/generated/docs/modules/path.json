@@ -1,0 +1,99 @@
+{
+  "functions": [
+    {
+      "description": "Join a folder and a child path.",
+      "example": "join(\"cafe\", \"menu.txt\")",
+      "inputs": [
+        "base: string",
+        "child: string"
+      ],
+      "name": "join",
+      "result": "string",
+      "signature": "join(base: string, child: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Return the folder part of a path.",
+      "example": "dirname(\"cafe/menu.txt\")",
+      "inputs": [
+        "path: string"
+      ],
+      "name": "dirname",
+      "result": "string",
+      "signature": "dirname(path: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Return the last name in a path.",
+      "example": "basename(\"cafe/menu.txt\")",
+      "inputs": [
+        "path: string"
+      ],
+      "name": "basename",
+      "result": "string",
+      "signature": "basename(path: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Return the file extension without the dot.",
+      "example": "extension(\"cafe/menu.txt\")",
+      "inputs": [
+        "path: string"
+      ],
+      "name": "extension",
+      "result": "string",
+      "signature": "extension(path: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Remove . and .. from a path.",
+      "example": "normalize(\"cafe/../menu.txt\")",
+      "inputs": [
+        "path: string"
+      ],
+      "name": "normalize",
+      "result": "string",
+      "signature": "normalize(path: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/core-modules.md",
+  "name": "blasto:path",
+  "options": [],
+  "summary": "Join, split and tidy file paths as text.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  },
+  "example": {
+    "file": "examples/docs/path.blasto",
+    "source": "import { extension, join } from \"blasto:path\";\n\n/// Build a menu path and read its extension.\nfunction main(): void {\n    const menu = join(\"cafe\", \"menu.txt\");\n    console.log(menu);\n    console.log(extension(menu));\n}\n"
+  }
+}

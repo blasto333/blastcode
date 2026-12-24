@@ -1,0 +1,24 @@
+# Compiler commands
+
+- `blasto <file.blasto> [--release] [-- args...]` — Compile and run an entry file.
+- `blasto run [file] [--release] [--save-as new-file] [-- args...]` — Compile and run a program.
+- `blasto check [file] [--json]` — Parse and type-check without running.
+- `blasto test [file] [--coverage] [--json] [--release] [--target wasm32-wasip1] [--doc]` — Run tests. --doc runs examples in comments.
+- `blasto doc [file] [--json]` — Show interfaces, signatures and /// comments.
+- `blasto doc --builtins [--json]` — List library functions and examples offline.
+- `blasto doc --stdlib [--json]` — List blasto:* modules, signatures and targets.
+- `blasto doc --cli [--json]` — List compiler commands and flags.
+- `blasto doc --errors [--json]` — List JSON error codes.
+- `blasto doc --reference [--json]` — Print builtins, stdlib, CLI and errors together.
+- `blasto doc --agent [--json]` — Print the short Blasto guide for coding agents.
+- `blasto doc [file] --affected name [--json]` — Find callers, routes and tests that may use a function.
+- `blasto doc [file] --openapi` — Describe @GET routes in OpenAPI 3.1 JSON.
+- `blasto build [file] [--release] [-o path] [--emit=bin|asm|rust|server|cgi|worker]` — Build a native program, listing, server, CGI or Worker.
+- `blasto build [file] --emit=browser --function name` — Call one pure helper from JavaScript.
+- `blasto serve [file] [--port 3000]` — Serve @GET routes on 127.0.0.1.
+- `blasto map [directory] [--find name] [--json]` — Look up functions and interfaces offline.
+- `blasto spec check <spec> [--json]` — Validate rules offline.
+- `blasto new <directory>` — Create a project with src/main.blasto.
+- `blasto doctor` — Check the native compiler and linker.
+- `blasto --help` — Show compiler commands.
+- `blasto --version` — Show the compiler version.

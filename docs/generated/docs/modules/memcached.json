@@ -1,0 +1,88 @@
+{
+  "functions": [
+    {
+      "description": "Read the text saved under a key. Fail if there is none.",
+      "example": "get(\"drink\")",
+      "inputs": [
+        "key: string"
+      ],
+      "name": "get",
+      "result": "string",
+      "signature": "get(key: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "description": "Save text under a key. Replace any older value.",
+      "example": "set(\"drink\", \"Mint tea\")",
+      "inputs": [
+        "key: string",
+        "value: string"
+      ],
+      "name": "set",
+      "result": "string",
+      "signature": "set(key: string, value: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "description": "Remove a key and return how many keys were removed.",
+      "example": "del(\"drink\")",
+      "inputs": [
+        "key: string"
+      ],
+      "name": "del",
+      "result": "string",
+      "signature": "del(key: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    },
+    {
+      "description": "Add one to a stored number and return the new value.",
+      "example": "incr(\"visits\")",
+      "inputs": [
+        "key: string"
+      ],
+      "name": "incr",
+      "result": "string",
+      "signature": "incr(key: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": false
+      }
+    }
+  ],
+  "guide": "docs/language/memcached.md",
+  "name": "blasto:memcached",
+  "options": [
+    {
+      "description": "The variable with the Memcached address.",
+      "name": "urlEnv"
+    },
+    {
+      "description": "How many seconds to keep a value. For set only.",
+      "name": "ttlSeconds"
+    }
+  ],
+  "summary": "Keep text for a short time so a program can reuse it.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": false
+  }
+}

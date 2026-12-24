@@ -198,6 +198,20 @@ Open `target/openapi.json` in a viewer that supports OpenAPI 3.1. Look under `/p
 
 Blasto checks the file without starting a server. Only `@GET` functions and their `///` comments appear in the result. If there are no routes or the code fails a check, the command fails. Use `--openapi` on its own. The separate `--json` option describes all functions and records for an agent.
 
+## Dump the library and commands
+
+A coding agent often needs every built-in, module and error code without opening a project. These commands print that catalog from the compiler.
+
+```sh
+target/release/blasto doc --stdlib
+target/release/blasto doc --stdlib --json
+target/release/blasto doc --cli --json
+target/release/blasto doc --errors --json
+target/release/blasto doc --reference --json
+```
+
+`--stdlib` uses schema `blasto.stdlib.v1`. Each module lists `targets` for native, Workers, WASI and browser. `--cli` uses `blasto.cli.v1`. `--errors` uses `blasto.errors.v1`. `--reference` uses `blasto.reference.v1` and includes the builtins list. Rebuild the static bundle with [the generated reference](generated.md).
+
 ## Use the result in an agent
 
 - `blasto doc [file] [--json]` defaults to `src/main.blasto`. Require exit status 0, `ok: true` and `schema: "blasto.doc.v1"`. On failure read `code` and `message`.

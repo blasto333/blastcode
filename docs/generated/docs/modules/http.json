@@ -1,0 +1,132 @@
+{
+  "functions": [
+    {
+      "description": "Fetch a URL with GET and return the reply as text.",
+      "example": "get(\"https://example.com/menu.txt\")",
+      "inputs": [
+        "url: string"
+      ],
+      "name": "get",
+      "result": "string",
+      "signature": "get(url: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Send a POST body and return the reply as text.",
+      "example": "post(\"https://example.com/orders\", \"Tea\")",
+      "inputs": [
+        "url: string",
+        "body: string"
+      ],
+      "name": "post",
+      "result": "string",
+      "signature": "post(url: string, body: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Send a PUT body and return the reply as text.",
+      "example": "put(\"https://example.com/menu\", \"Tea\")",
+      "inputs": [
+        "url: string",
+        "body: string"
+      ],
+      "name": "put",
+      "result": "string",
+      "signature": "put(url: string, body: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Send a PATCH body and return the reply as text.",
+      "example": "patch(\"https://example.com/menu\", \"Tea\")",
+      "inputs": [
+        "url: string",
+        "body: string"
+      ],
+      "name": "patch",
+      "result": "string",
+      "signature": "patch(url: string, body: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Send DELETE. JavaScript reserves the word delete.",
+      "example": "del(\"https://example.com/orders/1\")",
+      "inputs": [
+        "url: string"
+      ],
+      "name": "del",
+      "result": "string",
+      "signature": "del(url: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Send a named method. Choose GET, POST, PUT, PATCH, DELETE, HEAD or OPTIONS.",
+      "example": "request(\"HEAD\", \"https://example.com/menu\", \"\")",
+      "inputs": [
+        "method: GET | POST | PUT | PATCH | DELETE | HEAD | OPTIONS",
+        "url: string",
+        "body: string"
+      ],
+      "name": "request",
+      "result": "string",
+      "signature": "request(method: GET | POST | PUT | PATCH | DELETE | HEAD | OPTIONS, url: string, body: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/http.md",
+  "name": "blasto:http",
+  "options": [
+    {
+      "description": "Plain request headers. Put a name with a dash in quotes.",
+      "name": "headers"
+    },
+    {
+      "description": "The environment variable that holds a bearer token.",
+      "name": "bearerEnv"
+    },
+    {
+      "description": "Headers whose values come from environment variables.",
+      "name": "headersEnv"
+    }
+  ],
+  "summary": "Send requests to web services and return the reply as text.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  },
+  "example": {
+    "file": "examples/docs/http.blasto",
+    "source": "import { get } from \"blasto:http\";\n\n/// Fetch a menu. Keep a backup if the kitchen is closed.\nfunction main(): void {\n    const menu = get(\"http://127.0.0.1:9/menu.txt\") ?? \"Ask at the counter\";\n    console.log(menu);\n}\n"
+  }
+}

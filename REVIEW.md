@@ -1,5 +1,9 @@
 # Blasto development review
 
+## Generated language reference
+
+The source preview adds `blasto doc --stdlib`, `--cli`, `--errors` and `--reference`. Those dumps read the builtin table, the `blasto:*` registry, CLI help and JSON error codes. `python3 scripts/generate-docs.py` writes `docs/generated/` with Markdown, HTML, `llms.txt`, `llms-full.txt` and per-module JSON. CI rebuilds the bundle, runs [examples/docs](examples/docs/) and fails if the committed files drift. The website still publishes from `blastoinc/website`. A merge to `main` uploads the `blasto-docs` artifact and skips the website dispatch when `WEBSITE_DISPATCH_TOKEN` is unset. Nothing was published.
+
 ## Language and type foundations
 
 The source preview adds [`float`, `bytes`, `Map`, `Set`, `enum` with `match`, and type parameters](docs/language/types.md). `blasto:crypto` gains [`base64UrlEncode` and `base64UrlDecode`](docs/language/crypto.md#function-reference). No package was added to the compiler.

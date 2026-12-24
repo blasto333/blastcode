@@ -1,0 +1,78 @@
+{
+  "functions": [
+    {
+      "description": "Run a statement and return every row as a JSON list of objects.",
+      "example": "query(\"SELECT name FROM drinks\", \"[]\")",
+      "inputs": [
+        "sql: string",
+        "params?: string"
+      ],
+      "name": "query",
+      "result": "string",
+      "signature": "query(sql: string, params?: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Return the first row as a JSON object. Fail if there is none.",
+      "example": "queryOne(\"SELECT name FROM drinks WHERE id = ?\", \"[1]\")",
+      "inputs": [
+        "sql: string",
+        "params?: string"
+      ],
+      "name": "queryOne",
+      "result": "string",
+      "signature": "queryOne(sql: string, params?: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Run a change and return how many rows changed, as text.",
+      "example": "execute(\"UPDATE drinks SET price = ?\", \"[3]\")",
+      "inputs": [
+        "sql: string",
+        "params?: string"
+      ],
+      "name": "execute",
+      "result": "string",
+      "signature": "execute(sql: string, params?: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/sql.md",
+  "name": "blasto:sql",
+  "options": [
+    {
+      "description": "The variable with the database address. Native programs only.",
+      "name": "urlEnv"
+    },
+    {
+      "description": "The D1 binding name. Workers only.",
+      "name": "binding"
+    }
+  ],
+  "summary": "Read and change rows in PostgreSQL, MySQL, SQLite or Cloudflare D1.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  },
+  "example": {
+    "file": "examples/docs/sql.blasto",
+    "source": "import { query } from \"blasto:sql\";\n\n/// Read drinks from SQLite. The address stays in DATABASE_URL.\nfunction main(): void {\n    console.log(query(\"SELECT name FROM drinks\", \"[]\"));\n}\n"
+  }
+}

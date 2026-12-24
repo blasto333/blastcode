@@ -1,0 +1,84 @@
+{
+  "functions": [
+    {
+      "description": "Read a text file from Google Drive by ID.",
+      "example": "download(\"file-id\")",
+      "inputs": [
+        "fileId: string"
+      ],
+      "name": "download",
+      "result": "string",
+      "signature": "download(fileId: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Create a text file in the top folder and return its ID.",
+      "example": "upload(\"menu.txt\", \"Tea\")",
+      "inputs": [
+        "name: string",
+        "body: string"
+      ],
+      "name": "upload",
+      "result": "string",
+      "signature": "upload(name: string, body: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Delete a file permanently. A folder ID deletes the files in it too.",
+      "example": "deleteFile(\"file-id\")",
+      "inputs": [
+        "fileId: string"
+      ],
+      "name": "deleteFile",
+      "result": "string",
+      "signature": "deleteFile(fileId: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Find files and return JSON with the id, name and mimeType of each.",
+      "example": "listFiles(\"name = 'menu.txt'\")",
+      "inputs": [
+        "query: string"
+      ],
+      "name": "listFiles",
+      "result": "string",
+      "signature": "listFiles(query: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/gdrive.md",
+  "name": "blasto:gdrive",
+  "options": [
+    {
+      "description": "The variable with the Google Drive access token.",
+      "name": "tokenEnv"
+    }
+  ],
+  "summary": "Save, read and find text files in Google Drive.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}
