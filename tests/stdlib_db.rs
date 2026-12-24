@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use std::process::{Command, Output};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-const SQL: &str = r#"import { execute, query, queryOne } from "blasto:sql";
+const SQL: &str = r#"import { execute, query, queryOne, transaction } from "blasto:sql";
 
 @GET("/menu")
 function menu(): string {
@@ -30,6 +30,16 @@ function change(sql: string, values: string): string {
     }
 }
 
+function sell(statements: string): string {
+    if (const counts = transaction(statements, { binding: "MENU_DB" })) {
+        return counts;
+    } else (const reason) {
+        return reason;
+    }
+}
+
+test(sell("[]") === "the network is off in tests");
+test(sell("DELETE FROM menu") === "write the statements as a JSON array of objects with sql and params");
 test(menu() === "[]");
 test(item("Tea") === "the network is off in tests");
 test(change("DELETE FROM menu", "[]") === "the network is off in tests");
@@ -112,7 +122,7 @@ impl Drop for Work {
 
 #[test]
 fn checks_and_tests_work_offline() {
-    for (source, count) in [(SQL, 5), (MONGODB, 4)] {
+    for (source, count) in [(SQL, 7), (MONGODB, 4)] {
         let work = Work::new(source);
         let check = work.run(&["check", "cafe.blasto", "--json"]);
         assert!(check.status.success(), "{check:?}");
@@ -128,8 +138,13 @@ fn checks_and_tests_work_offline() {
 fn generated_sql_code_uses_sqlx_and_reads_the_address_when_it_runs() {
     let rust = Work::new(SQL).rust();
     for part in [
-        "sqlx::query::<sqlx::Any>(&request.sql)",
-        "sqlx::any::install_default_drivers()",
+        "sqlx::query::<$db>($sql)",
+        "sqlx::postgres::PgPoolOptions",
+        "sqlx::mysql::MySqlPoolOptions",
+        "sqlx::sqlite::SqlitePoolOptions",
+        "pool.begin().await",
+        "transaction.rollback().await",
+        "transaction.commit().await",
         "query.bind(value)",
         "std::env::var(key)",
         "unwrap_or(\"DATABASE_URL\")",

@@ -117,6 +117,24 @@ fn a_wrong_input_type_points_to_the_call() {
 }
 
 #[test]
+fn a_wrong_option_type_points_to_the_call() {
+    for option in [
+        "maxRetries: \"3\"",
+        "followRedirects: 1",
+        "idempotencyKey: 7",
+    ] {
+        let work = Work::new(&format!(
+            "import {{ get }} from \"blasto:http\";\nfunction main(): void {{\n\
+             console.log(get(\"https://example.com\", {{ {option} }}));\n}}"
+        ));
+        let output = work.run(&["check", "menu.blasto", "--json"]);
+        assert!(!output.status.success(), "{option}");
+        let error: Value = serde_json::from_slice(&output.stdout).unwrap();
+        assert_eq!(error["line"], 3, "{error}");
+    }
+}
+
+#[test]
 fn unsupported_builds_explain_where_the_module_works() {
     let work = Work::new(MENU);
     for (args, place) in [

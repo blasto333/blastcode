@@ -1,5 +1,17 @@
 # Blasto development review
 
+## Send files, try again and save together
+
+The source preview extends [`blasto:http`](docs/language/http.md) with whole replies, base64 files, forms, retries and redirects. [`blasto:sql`](docs/language/sql.md) gains `transaction` and reads more kinds of columns. Existing HTTP calls keep their inputs, results and defaults.
+
+- Retries and redirects are off until a program asks for them. Keys never follow a redirect to another site, and stay dropped if that site sends the call back. `reqwest` only does this for its own list of headers, so the module follows redirects itself.
+- `timeoutMs` covers every try and wait. A server keeps its limit of 4 seconds.
+- A transaction is one call with a list of statements. Calls share no connection, and a Worker restarts the program after each reply, so `begin` and `commit` as separate calls could not work.
+- `blasto:sql` now uses the PostgreSQL, MySQL and SQLite drivers of `sqlx` directly. Its shared `Any` driver rejects dates, `NUMERIC`, `UUID` and SQLite `BOOLEAN`. A BLOB is now always base64. Before, one that held UTF-8 came back as text.
+- `sqlx` cannot tell MySQL text with a `_bin` collation from bytes. The guide shows the cast.
+
+[Mock server tests](tests/stdlib_mock_server.rs) run compiled programs against servers on `127.0.0.1`. By default a stand-in replaces `reqwest`, because `cargo test --offline` cannot download it. The ignored tests passed on Linux with real `reqwest`, SQLite and the AWS SDK. A [Worker test](tests/stdlib_worker.mjs) passed in Node with SQLite in place of D1. Column types, `null` values and transactions were also checked by hand on local PostgreSQL 17 and MariaDB 11.8. MySQL itself, live D1 and the ignored tests on macOS and Windows have not been run. Of the cloud and file modules, only `blasto:aws` accepts a local address, through `AWS_ENDPOINT_URL`. Nothing was published.
+
 ## Run programs and share values
 
 The source preview adds [`blasto:process`](docs/language/core-modules.md#other-programs) and [`blasto:sync`](docs/language/core-modules.md#shared-values) to the core modules. Both use only Rust's standard library and work in native programs and servers.

@@ -1,46 +1,132 @@
 // Send one checked request with Workers fetch. A reply starts with "=" for
 // text or "!" for a reason. Reasons never repeat an address or a secret.
 async function host_http(request, env) {
-  const maxBytes = 1024 * 1024
-  const headers = new Headers(request.headers)
+  const { shape, maxBytes } = request
+  const full = shape === 'full' || shape === 'fullBase64'
+  const secrets = []
   for (const [name, prefix, key] of request.secrets) {
     const secret = env?.[key]
     if (typeof secret !== 'string' || !secret) return `!missing environment variable ${key}`
     if (!/^[\t -~]*$/.test(secret)) return `!environment variable ${key} is not a valid header value`
-    headers.set(name, prefix + secret)
+    secrets.push([name, prefix + secret])
   }
-  try {
-    const response = await fetch(request.url, {
-      method: request.method,
-      headers,
-      body: request.body || undefined,
-      // A redirect could carry a secret header to another site.
-      redirect: 'manual',
-      signal: AbortSignal.timeout(30000),
-    })
-    if (!response.ok) {
+  const sent = request.bodyBase64
+    ? Uint8Array.from(atob(request.bodyBase64), c => c.charCodeAt(0))
+    : request.body || undefined
+  // One limit covers every try, redirect and wait.
+  const end = Date.now() + request.timeoutMs
+  const signal = AbortSignal.timeout(request.timeoutMs)
+  const problem = (reason, again = false) => ({ reason: '!' + reason, again })
+
+  async function attempt() {
+    let { method } = request
+    let url = new URL(request.url)
+    let body = sent
+    let dropped = false
+    let trusted = true
+    for (let followed = 0; ; followed++) {
+      const headers = new Headers(request.headers)
+      if (dropped) headers.delete('content-type')
+      if (trusted) for (const [name, value] of secrets) headers.set(name, value)
+      // A redirect could carry a secret header to another site. Follow one
+      // only when asked, with the checks below.
+      const response = await fetch(url.href, { method, headers, body, redirect: 'manual', signal })
+      const { status } = response
+      const place = response.headers.get('location')
+      const moved = [301, 302, 303, 307, 308].includes(status)
+      if (!moved || place === null || !request.redirects) return read(response, url.href)
       await response.body?.cancel()
-      return `!HTTP ${response.status}`
+      if (followed === request.redirects) return problem('too many redirects')
+      let next
+      try {
+        next = new URL(place, url)
+      } catch {}
+      const safe = next && (next.protocol === 'https:' || next.protocol === url.protocol)
+      if (!safe || next.username || next.password) {
+        return problem('a redirect leads to an address that is not safe to open')
+      }
+      // Another site never sees a secret, even if it sends the call back.
+      trusted &&= next.origin === url.origin
+      // Follow the same rules as a browser. Only 307 and 308 repeat a POST.
+      if ((status === 303 && method !== 'HEAD') || (status < 303 && method === 'POST')) {
+        method = 'GET'
+        body = undefined
+        dropped = true
+      }
+      url = next
     }
-    const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true })
+  }
+
+  async function read(response, url) {
+    const { status, ok } = response
+    const again = status === 429 || status >= 500
+    const retryAfter = response.headers.get('retry-after')
+    if (!ok && !full) {
+      await response.body?.cancel()
+      return { ...problem(`HTTP ${status}`, again), retryAfter }
+    }
+    const chunks = []
     let size = 0
-    let text = ''
     for await (const chunk of response.body ?? []) {
       size += chunk.byteLength
-      if (size > maxBytes) return '!the reply exceeds 1 MiB'
-      try {
-        text += decoder.decode(chunk, { stream: true })
-      } catch {
-        return '!the reply is not UTF-8 text'
+      if (size > maxBytes) return problem(`the reply exceeds ${maxBytes / 1048576} MiB`)
+      chunks.push(chunk)
+    }
+    const bytes = new Uint8Array(size)
+    let offset = 0
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset)
+      offset += chunk.byteLength
+    }
+    const base64 = () => {
+      let binary = ''
+      for (let i = 0; i < size; i += 8192) {
+        binary += String.fromCharCode(...bytes.subarray(i, i + 8192))
       }
+      return btoa(binary)
     }
+    if (shape === 'base64') return { text: '=' + base64() }
+    let text = null
+    if (shape !== 'fullBase64') {
+      try {
+        text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes)
+      } catch {}
+      if (text?.includes('\0')) text = null
+    }
+    if (!full) return text === null ? problem('the reply is not UTF-8 text') : { text: '=' + text }
+    const headers = new Map()
+    for (const [name, value] of response.headers) {
+      headers.set(name, headers.has(name) ? `${headers.get(name)}, ${value}` : value)
+    }
+    const reply = {
+      status,
+      headers: Object.fromEntries(headers),
+      body: text ?? '',
+      bodyBase64: text === null ? base64() : '',
+      url,
+    }
+    return { text: '=' + JSON.stringify(reply), again, retryAfter }
+  }
+
+  // Read Retry-After as seconds or as a date, and return milliseconds.
+  function hint(value) {
+    if (/^\d+$/.test(value?.trim() ?? '')) return Number(value) * 1000
+    const date = / GMT$/.test(value ?? '') ? Date.parse(value) : NaN
+    return Number.isNaN(date) ? null : Math.max(0, date - Date.now())
+  }
+
+  for (let tries = 0; ; tries++) {
+    let result
     try {
-      text += decoder.decode()
-    } catch {
-      return '!the reply is not UTF-8 text'
+      result = await attempt()
+    } catch (error) {
+      const late = error?.name === 'TimeoutError' || signal.aborted
+      result = problem(late ? 'request timed out' : 'request failed', !late)
     }
-    return text.includes('\0') ? '!the reply is not UTF-8 text' : '=' + text
-  } catch (error) {
-    return error?.name === 'TimeoutError' ? '!request timed out' : '!request failed'
+    const wait = hint(result.retryAfter) ?? Math.min(request.retryDelayMs * 2 ** tries, 30000)
+    if (!result.again || tries === request.retries || Date.now() + wait >= end) {
+      return result.text ?? result.reason
+    }
+    await new Promise(resolve => setTimeout(resolve, wait))
   }
 }
