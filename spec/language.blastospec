@@ -457,7 +457,7 @@
     },
     {
       "id": "stdlib.targets",
-      "rule": "Standard library modules run in run, build, serve and build --emit=server. On Workers, http, sql (D1), redis (Workers KV, without incr), crypto (Web Crypto, without password hashing), cloudflare, bunny, dropbox, gdrive and the service modules stripe, slack, twilio, sendgrid, resend, discord, openai, anthropic, xai, github, linear, notion, hubspot and salesforce run, while mongodb and memcached stop with a target error. check and doc never connect. In test every module call fails offline, with the network is off in tests or, for crypto, crypto calls are off in tests. --emit=browser, --emit=cgi, --emit=asm and --target do not support the modules.",
+      "rule": "Standard library modules run in run, build, serve and build --emit=server. On Workers, http, sql (D1), redis (Workers KV, without incr), crypto (Web Crypto, without password hashing), cloudflare, bunny, dropbox, gdrive, the service modules stripe, slack, twilio, sendgrid, resend, discord, openai, anthropic, xai, github, linear, notion, hubspot and salesforce, and the Hybrid SDK modules appstore, apns, applepay, cloudkit, quickbooks, xero, plaid, coinbase, zendesk, intercom, freshdesk, shippo, easypost, ups, fedex, usps, mux, cloudinary, elevenlabs, spotify, figma, gmaps, mapbox and openweather run, while mongodb and memcached stop with a target error. check and doc never connect. In test every module call fails offline, with the network is off in tests or, for crypto, crypto calls are off in tests. --emit=browser, --emit=cgi, --emit=asm and --target do not support the modules.",
       "severity": "must"
     },
     {

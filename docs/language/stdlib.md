@@ -34,7 +34,6 @@ Need something that is not in the list below? You can also [use a Rust crate or 
 | [`blasto:dropbox`](dropbox.md) | Saves, reads and lists files in Dropbox. | `dropbox-sdk`, the official package, with `reqwest` | Cloudflare's `fetch` |
 | [`blasto:gdrive`](gdrive.md) | Saves, reads and finds files in Google Drive. | `reqwest`, with Google's `google-cloud-auth` for the sign-in | Cloudflare's `fetch` |
 | [`blasto:appstore`](sdks.md) and the other [web service modules](sdks.md) | Calls Apple, finance, support, shipping, media, maps and weather APIs. | `reqwest` through `blasto:http` | Cloudflare's `fetch` |
-
 | [`blasto:stripe`](services.md) and the other [service modules](services.md#choose-a-module) | Calls Stripe, Slack, Twilio, email, chat, AI and CRM services. | `reqwest` | Cloudflare's `fetch` |
 | [`blasto:fs`](core-modules.md#files-and-folders) | Reads and saves files. | Rust's own `std::fs` | Not supported |
 | [`blasto:path`](core-modules.md#file-paths) | Works with the names of files and folders. | Rust's own `std::path` | JavaScript with the same rules |
@@ -83,7 +82,6 @@ A database or cache address works the same way, since it often holds a password.
 | `blasto:dropbox` | `DROPBOX_ACCESS_TOKEN` |
 | `blasto:gdrive` | `GOOGLE_DRIVE_ACCESS_TOKEN` |
 | [Web service modules](sdks.md) | A token or key such as `OPENWEATHER_KEY`, plus a `*_BASE_URL` for a mock server |
-
 | `blasto:stripe` | `STRIPE_SECRET_KEY` |
 | `blasto:slack` | `SLACK_BOT_TOKEN` |
 | `blasto:twilio` | `TWILIO_AUTH_TOKEN` and `TWILIO_ACCOUNT_SID` |
@@ -108,7 +106,6 @@ The program reads the value of `MENU_TOKEN` when it runs. The compiler rejects t
 ## Where modules work
 
 | Build | `blasto:http`, `blasto:sql`, `blasto:redis`, `blasto:crypto`, `blasto:cloudflare`, `blasto:bunny`, `blasto:dropbox`, `blasto:gdrive`, the [web service modules](sdks.md), the [service modules](services.md), `blasto:path`, `blasto:env`, `blasto:time`, `blasto:json`, `blasto:regex`, `blasto:url` and `blasto:compress` | `blasto:mongodb`, `blasto:memcached`, `blasto:aws`, `blasto:gcp`, `blasto:azure`, `blasto:digitalocean`, `blasto:fs`, `blasto:process` and `blasto:sync` |
-
 | --- | --- | --- |
 | `run`, `build` and `build --emit=rust` | Yes | Yes |
 | `serve` and `build --emit=server` | Yes | Yes, except [`exit`](core-modules.md#in-a-server) |
@@ -137,4 +134,4 @@ This part is for people who work on the compiler. Each module is one table in `s
 
 A module for one web service can start as an ordinary `.blasto` file. Import `requestJson`, `postForm`, `postMultipart` or `requestFull` from [`blasto:http`](http.md#function-reference). They already handle keys, retries, time limits and idempotency keys on every kind of build.
 
-Test a module against a real local server. `cargo test --locked --offline --test stdlib_mock_server` starts one on `127.0.0.1` and runs compiled programs against it. `cargo test --locked --offline --test stdlib_rest` does the same for the service modules. Those tests use a small stand-in for the `reqwest` package, since Cargo cannot download anything offline. Add `-- --ignored` to the mock server test to build with the real packages, which also covers SQLite and AWS. `node tests/stdlib_worker.mjs target/release/blasto` and `node tests/stdlib_rest_worker.mjs target/release/blasto` do the same for a Worker. They need Node 22.13 or newer and the `wasm32-wasip1` target.
+Test a module against a real local server. `cargo test --locked --offline --test stdlib_mock_server` starts one on `127.0.0.1` and runs compiled programs against it. `cargo test --locked --offline --test stdlib_rest` does the same for the service modules, and `cargo test --locked --offline --test stdlib_sdks_mock` does the same for the web service modules. Those tests use a small stand-in for the `reqwest` package, since Cargo cannot download anything offline. Add `-- --ignored` to the mock server test to build with the real packages, which also covers SQLite and AWS. `node tests/stdlib_worker.mjs target/release/blasto` and `node tests/stdlib_rest_worker.mjs target/release/blasto` do the same for a Worker. They need Node 22.13 or newer and the `wasm32-wasip1` target.
