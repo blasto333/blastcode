@@ -41,6 +41,7 @@ class SpecAskCheck(unittest.TestCase):
             write(self.root / "blastospec.enforcement.json", json.dumps(settings))
         merged = os.environ.copy()
         merged.pop("BLASTOSPEC_SPEC_ASK_CHECK", None)
+        merged["GITHUB_ACTIONS"] = "true"
         if env:
             merged.update(env)
         result = subprocess.run(
@@ -90,7 +91,7 @@ class SpecAskCheck(unittest.TestCase):
         self.assertIn("spec_ask_check: off", subprocess.run(
             [sys.executable, str(SCRIPT), "--root", str(self.root)],
             check=False, capture_output=True, text=True,
-            env={**os.environ, "BLASTOSPEC_SPEC_ASK_CHECK": "off"},
+            env={**os.environ, "BLASTOSPEC_SPEC_ASK_CHECK": "off", "GITHUB_ACTIONS": "true"},
         ).stdout)
 
     def test_environment_variable_overrides_the_file(self):

@@ -289,9 +289,14 @@ def main():
     if report:
         Path(report).write_text("# BlastoSpec drift report\n\n\x60\x60\x60\n" + output + "\n\x60\x60\x60\n", encoding="utf-8")
     if os.environ.get("GITHUB_ACTIONS"):
+        # Keep --json stdout as one JSON object. GitHub still reads annotations from stderr.
+        annotate = sys.stderr if "--json" in sys.argv else sys.stdout
         for key in CHECKS:
             for item in findings[key]:
-                print(f"::{'error' if level[key] == 'required' else 'warning'} title=BlastoSpec {key}::{item}")
+                print(
+                    f"::{'error' if level[key] == 'required' else 'warning'} title=BlastoSpec {key}::{item}",
+                    file=annotate,
+                )
     return 1 if fail else 0
 
 
