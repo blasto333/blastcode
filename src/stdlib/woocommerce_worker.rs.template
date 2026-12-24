@@ -1,0 +1,25 @@
+fn blasto_woocommerce_transport(request: BlastoWoocommerceRequest) -> Result<String, String> {
+    blasto_std_host(&blasto_woocommerce_message(&request)).map_err(|reason| blasto_woocommerce_reply(reason))
+}
+
+fn blasto_woocommerce_reply(reason: String) -> String {
+    let parts = reason.strip_prefix("HTTP ").and_then(|rest| rest.split_once(' '));
+    match parts.map(|(status, _)| status.parse::<u16>()) {
+        Some(Ok(status)) => blasto_woocommerce_rejected(status),
+        _ => reason,
+    }
+}
+
+fn blasto_woocommerce_message(request: &BlastoWoocommerceRequest) -> String {
+    format!(
+        r#"{{"module":"woocommerce","action":{},"method":{},"path":{},"body":{},"token":{},"urlEnv":{},"base":{},"auth":{}}}"#,
+        quoted(request.action),
+        quoted(request.method),
+        quoted(&request.path),
+        quoted(&request.body),
+        quoted(request.token_env.unwrap_or(BLASTO_WOOCOMMERCE_TOKEN)),
+        quoted(request.url_env.unwrap_or(BLASTO_WOOCOMMERCE_URL)),
+        quoted(BLASTO_WOOCOMMERCE_BASE),
+        quoted(BLASTO_WOOCOMMERCE_AUTH)
+    )
+}

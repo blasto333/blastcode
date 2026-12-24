@@ -1,0 +1,25 @@
+fn blasto_fastmail_transport(request: BlastoFastmailRequest) -> Result<String, String> {
+    blasto_std_host(&blasto_fastmail_message(&request)).map_err(|reason| blasto_fastmail_reply(reason))
+}
+
+fn blasto_fastmail_reply(reason: String) -> String {
+    let parts = reason.strip_prefix("HTTP ").and_then(|rest| rest.split_once(' '));
+    match parts.map(|(status, _)| status.parse::<u16>()) {
+        Some(Ok(status)) => blasto_fastmail_rejected(status),
+        _ => reason,
+    }
+}
+
+fn blasto_fastmail_message(request: &BlastoFastmailRequest) -> String {
+    format!(
+        r#"{{"module":"fastmail","action":{},"method":{},"path":{},"body":{},"token":{},"urlEnv":{},"base":{},"auth":{}}}"#,
+        quoted(request.action),
+        quoted(request.method),
+        quoted(&request.path),
+        quoted(&request.body),
+        quoted(request.token_env.unwrap_or(BLASTO_FASTMAIL_TOKEN)),
+        quoted(request.url_env.unwrap_or(BLASTO_FASTMAIL_URL)),
+        quoted(BLASTO_FASTMAIL_BASE),
+        quoted(BLASTO_FASTMAIL_AUTH)
+    )
+}

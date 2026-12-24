@@ -121,6 +121,34 @@ impl From<Url> for String {
     }
 }
 
+pub trait IntoUrl {
+    fn into_url(self) -> Result<Url, Error>;
+}
+
+impl IntoUrl for Url {
+    fn into_url(self) -> Result<Url, Error> {
+        Ok(self)
+    }
+}
+
+impl IntoUrl for &str {
+    fn into_url(self) -> Result<Url, Error> {
+        Url::parse(self)
+    }
+}
+
+impl IntoUrl for String {
+    fn into_url(self) -> Result<Url, Error> {
+        Url::parse(&self)
+    }
+}
+
+impl IntoUrl for &String {
+    fn into_url(self) -> Result<Url, Error> {
+        Url::parse(self)
+    }
+}
+
 pub struct StatusCode(u16);
 
 impl StatusCode {
@@ -171,6 +199,18 @@ pub mod header {
         }
     }
 
+    impl From<String> for HeaderValue {
+        fn from(text: String) -> Self {
+            Self(text)
+        }
+    }
+
+    impl From<&str> for HeaderValue {
+        fn from(text: &str) -> Self {
+            Self(text.into())
+        }
+    }
+
     pub struct HeaderName(pub(crate) String);
 
     impl HeaderName {
@@ -202,10 +242,12 @@ pub mod blocking {
         pub fn builder() -> ClientBuilder {
             ClientBuilder
         }
-        pub fn request(&self, method: Method, url: Url) -> RequestBuilder {
+        pub fn request(&self, method: Method, url: impl IntoUrl) -> RequestBuilder {
             RequestBuilder {
                 method,
-                url,
+                url: url
+                    .into_url()
+                    .unwrap_or_else(|_| Url::parse("http://127.0.0.1/").unwrap()),
                 headers: String::new(),
                 body: Vec::new(),
                 timeout: Duration::from_secs(30),
@@ -242,8 +284,8 @@ pub mod blocking {
             self.headers += &format!("{name}: {}\r\n", value.into().0);
             self
         }
-        pub fn body(mut self, body: Vec<u8>) -> Self {
-            self.body = body;
+        pub fn body(mut self, body: impl Into<Vec<u8>>) -> Self {
+            self.body = body.into();
             self
         }
         pub fn send(self) -> Result<Response, Error> {

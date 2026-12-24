@@ -1,0 +1,123 @@
+// Check every request here so native programs and Workers follow one set of
+// rules. Reasons are fixed text. They never repeat a token or a password.
+const BLASTO_ASANA_LIMIT: usize = 1024 * 1024;
+const BLASTO_ASANA_BASE: &str = "https://app.asana.com";
+const BLASTO_ASANA_TOKEN: &str = "ASANA_ACCESS_TOKEN";
+const BLASTO_ASANA_URL: &str = "ASANA_API_URL";
+const BLASTO_ASANA_AUTH: &str = "bearer";
+const BLASTO_ASANA_NAME: &str = "Asana";
+
+#[derive(Default)]
+struct BlastoAsanaOptions {
+    token_env: Option<&'static str>,
+    url_env: Option<&'static str>,
+}
+
+struct BlastoAsanaRequest {
+    action: &'static str,
+    method: &'static str,
+    path: String,
+    body: String,
+    token_env: Option<&'static str>,
+    url_env: Option<&'static str>,
+}
+
+fn blasto_asana_id(id: &str) -> Result<String, String> {
+    let allowed = |b: u8| {
+        b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.' | b'@' | b':' | b'+')
+    };
+    if id.is_empty() || id.len() > 256 || !id.bytes().all(allowed) {
+        return Err("use an ID from the service, not a path or a web address".into());
+    }
+    Ok(id.to_owned())
+}
+
+fn blasto_asana_query(query: &str) -> Result<(), String> {
+    if query.len() > 4096 || query.contains('\0') {
+        return Err("use a search of up to 4096 bytes".into());
+    }
+    Ok(())
+}
+
+fn blasto_asana_json(json: &str) -> Result<(), String> {
+    let trimmed = json.trim();
+    if trimmed.len() > BLASTO_ASANA_LIMIT || !(trimmed.starts_with('{') || trimmed.starts_with('[')) {
+        return Err("write a JSON object or list of up to 1 MiB".into());
+    }
+    if json.contains('\0') {
+        return Err("write a JSON object or list of up to 1 MiB".into());
+    }
+    Ok(())
+}
+
+fn blasto_asana_text(text: &str) -> Result<(), String> {
+    if text.len() > BLASTO_ASANA_LIMIT || text.contains('\0') {
+        return Err("use text of up to 1 MiB".into());
+    }
+    Ok(())
+}
+
+fn blasto_asana_encode(text: &str) -> String {
+    let mut encoded = String::new();
+    for byte in text.bytes() {
+        if byte.is_ascii_alphanumeric() || b"-_.~".contains(&byte) {
+            encoded.push(char::from(byte));
+        } else {
+            encoded.push_str(&format!("%{byte:02X}"));
+        }
+    }
+    encoded
+}
+
+fn blasto_asana_valid_token(token: &str) -> bool {
+    !token.is_empty() && token.bytes().all(|b| b.is_ascii_graphic())
+}
+
+fn blasto_asana_call(
+    action: &'static str,
+    method: &'static str,
+    path: String,
+    body: String,
+    options: BlastoAsanaOptions,
+) -> Result<String, String> {
+    blasto_asana_transport(BlastoAsanaRequest {
+        action,
+        method,
+        path,
+        body,
+        token_env: options.token_env,
+        url_env: options.url_env,
+    })
+}
+
+fn blasto_asana_rejected(status: u16) -> String {
+    match status {
+        401 => format!("{BLASTO_ASANA_NAME} refused the token. It may have expired"),
+        403 => format!("this {BLASTO_ASANA_NAME} account or token may not do that"),
+        404 => format!("{BLASTO_ASANA_NAME} has nothing with this ID"),
+        429 => "too many requests. Try again later".into(),
+        _ => format!("{BLASTO_ASANA_NAME} rejected the request with HTTP {status}"),
+    }
+}
+fn blasto_asana_list_tasks(query: String, options: BlastoAsanaOptions) -> Result<String, String> {
+    blasto_asana_query(&query)?;
+    blasto_asana_call("listTasks", "GET", format!("/api/1.0/tasks?{}", blasto_asana_encode(&query)), String::new(), options)
+}
+
+fn blasto_asana_get_task(id: String, options: BlastoAsanaOptions) -> Result<String, String> {
+    blasto_asana_call("getTask", "GET", format!("/api/1.0/tasks/{}", blasto_asana_id(&id)?), String::new(), options)
+}
+
+fn blasto_asana_create_task(json: String, options: BlastoAsanaOptions) -> Result<String, String> {
+    blasto_asana_json(&json)?;
+    blasto_asana_call("createTask", "POST", "/api/1.0/tasks".into(), json, options)
+}
+
+fn blasto_asana_update_task(id: String, json: String, options: BlastoAsanaOptions) -> Result<String, String> {
+    blasto_asana_json(&json)?;
+    blasto_asana_call("updateTask", "PUT", format!("/api/1.0/tasks/{}", blasto_asana_id(&id)?), json, options)
+}
+
+fn blasto_asana_delete_task(id: String, options: BlastoAsanaOptions) -> Result<String, String> {
+    blasto_asana_call("deleteTask", "DELETE", format!("/api/1.0/tasks/{}", blasto_asana_id(&id)?), String::new(), options)
+}

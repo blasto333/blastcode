@@ -1,0 +1,4 @@
+// Used by check and test. No code here can open a connection.
+fn blasto_gdocs_transport(_request: BlastoGdocsRequest) -> Result<String, String> {
+    Err("the network is off in tests".into())
+}

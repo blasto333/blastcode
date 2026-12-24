@@ -1,5 +1,11 @@
 # Blasto development review
 
+## Mail, shops and office modules
+
+The source preview adds REST modules for Gmail, Google Docs, Sheets, Slides, Calendar and Contacts, Outlook, OneDrive, Teams, Microsoft Calendar, Fastmail, Shopify, WooCommerce, Square, PayPal, Amazon, X, Meta, LinkedIn, YouTube, TikTok, Reddit, Airtable, Asana, Jira, ClickUp, Trello, Calendly and DocuSign. Native programs and Workers send the same HTTPS calls. `urlEnv` can point at `http://127.0.0.1` for tests.
+
+`blasto:gmail`, `blasto:outlook` and `blasto:fastmail` cover inbox search, full messages, attachments, drafts, send, labels, read state, archive, trash and delete. `blasto:imap` does those mailbox jobs on a native server. `blasto:smtp` sends a message, a reply or a forward, including attachments. IMAP and SMTP stay native. Tokens stay in environment variables. See the [standard library](docs/language/stdlib.md) and [language.blastospec](spec/language.blastospec). Nothing was published.
+
 ## Documentation links and Worker Rust checks
 
 The README now opens the [language guide](docs/language/) and the live [Blasto page](https://blasto.dev/blasto/) anchors. Broken `https://blasto.dev/docs/` links in the README and `docs/language/` now point at the matching local chapters. The [SDK guide](docs/language/sdk.md) still names the verified 0.5.0 artifact and does not invent a 0.6.0 download.

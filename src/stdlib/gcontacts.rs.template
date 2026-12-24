@@ -1,0 +1,123 @@
+// Check every request here so native programs and Workers follow one set of
+// rules. Reasons are fixed text. They never repeat a token or a password.
+const BLASTO_GCONTACTS_LIMIT: usize = 1024 * 1024;
+const BLASTO_GCONTACTS_BASE: &str = "https://people.googleapis.com";
+const BLASTO_GCONTACTS_TOKEN: &str = "GOOGLE_CONTACTS_ACCESS_TOKEN";
+const BLASTO_GCONTACTS_URL: &str = "GOOGLE_CONTACTS_API_URL";
+const BLASTO_GCONTACTS_AUTH: &str = "bearer";
+const BLASTO_GCONTACTS_NAME: &str = "Google Contacts";
+
+#[derive(Default)]
+struct BlastoGcontactsOptions {
+    token_env: Option<&'static str>,
+    url_env: Option<&'static str>,
+}
+
+struct BlastoGcontactsRequest {
+    action: &'static str,
+    method: &'static str,
+    path: String,
+    body: String,
+    token_env: Option<&'static str>,
+    url_env: Option<&'static str>,
+}
+
+fn blasto_gcontacts_id(id: &str) -> Result<String, String> {
+    let allowed = |b: u8| {
+        b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.' | b'@' | b':' | b'+')
+    };
+    if id.is_empty() || id.len() > 256 || !id.bytes().all(allowed) {
+        return Err("use an ID from the service, not a path or a web address".into());
+    }
+    Ok(id.to_owned())
+}
+
+fn blasto_gcontacts_query(query: &str) -> Result<(), String> {
+    if query.len() > 4096 || query.contains('\0') {
+        return Err("use a search of up to 4096 bytes".into());
+    }
+    Ok(())
+}
+
+fn blasto_gcontacts_json(json: &str) -> Result<(), String> {
+    let trimmed = json.trim();
+    if trimmed.len() > BLASTO_GCONTACTS_LIMIT || !(trimmed.starts_with('{') || trimmed.starts_with('[')) {
+        return Err("write a JSON object or list of up to 1 MiB".into());
+    }
+    if json.contains('\0') {
+        return Err("write a JSON object or list of up to 1 MiB".into());
+    }
+    Ok(())
+}
+
+fn blasto_gcontacts_text(text: &str) -> Result<(), String> {
+    if text.len() > BLASTO_GCONTACTS_LIMIT || text.contains('\0') {
+        return Err("use text of up to 1 MiB".into());
+    }
+    Ok(())
+}
+
+fn blasto_gcontacts_encode(text: &str) -> String {
+    let mut encoded = String::new();
+    for byte in text.bytes() {
+        if byte.is_ascii_alphanumeric() || b"-_.~".contains(&byte) {
+            encoded.push(char::from(byte));
+        } else {
+            encoded.push_str(&format!("%{byte:02X}"));
+        }
+    }
+    encoded
+}
+
+fn blasto_gcontacts_valid_token(token: &str) -> bool {
+    !token.is_empty() && token.bytes().all(|b| b.is_ascii_graphic())
+}
+
+fn blasto_gcontacts_call(
+    action: &'static str,
+    method: &'static str,
+    path: String,
+    body: String,
+    options: BlastoGcontactsOptions,
+) -> Result<String, String> {
+    blasto_gcontacts_transport(BlastoGcontactsRequest {
+        action,
+        method,
+        path,
+        body,
+        token_env: options.token_env,
+        url_env: options.url_env,
+    })
+}
+
+fn blasto_gcontacts_rejected(status: u16) -> String {
+    match status {
+        401 => format!("{BLASTO_GCONTACTS_NAME} refused the token. It may have expired"),
+        403 => format!("this {BLASTO_GCONTACTS_NAME} account or token may not do that"),
+        404 => format!("{BLASTO_GCONTACTS_NAME} has nothing with this ID"),
+        429 => "too many requests. Try again later".into(),
+        _ => format!("{BLASTO_GCONTACTS_NAME} rejected the request with HTTP {status}"),
+    }
+}
+fn blasto_gcontacts_list_contacts(query: String, options: BlastoGcontactsOptions) -> Result<String, String> {
+    blasto_gcontacts_query(&query)?;
+    blasto_gcontacts_call("listContacts", "GET", format!("/v1/people/me/connections?personFields=names,emailAddresses&pageSize=100&q={}", blasto_gcontacts_encode(&query)), String::new(), options)
+}
+
+fn blasto_gcontacts_get_contact(id: String, options: BlastoGcontactsOptions) -> Result<String, String> {
+    blasto_gcontacts_call("getContact", "GET", format!("/v1/{}?personFields=names,emailAddresses", blasto_gcontacts_id(&id)?), String::new(), options)
+}
+
+fn blasto_gcontacts_create_contact(json: String, options: BlastoGcontactsOptions) -> Result<String, String> {
+    blasto_gcontacts_json(&json)?;
+    blasto_gcontacts_call("createContact", "POST", "/v1/people:createContact".into(), json, options)
+}
+
+fn blasto_gcontacts_update_contact(id: String, json: String, options: BlastoGcontactsOptions) -> Result<String, String> {
+    blasto_gcontacts_json(&json)?;
+    blasto_gcontacts_call("updateContact", "PATCH", format!("/v1/{}:updateContact?updatePersonFields=names,emailAddresses", blasto_gcontacts_id(&id)?), json, options)
+}
+
+fn blasto_gcontacts_delete_contact(id: String, options: BlastoGcontactsOptions) -> Result<String, String> {
+    blasto_gcontacts_call("deleteContact", "DELETE", format!("/v1/{}:deleteContact", blasto_gcontacts_id(&id)?), String::new(), options)
+}

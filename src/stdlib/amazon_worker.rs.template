@@ -1,0 +1,25 @@
+fn blasto_amazon_transport(request: BlastoAmazonRequest) -> Result<String, String> {
+    blasto_std_host(&blasto_amazon_message(&request)).map_err(|reason| blasto_amazon_reply(reason))
+}
+
+fn blasto_amazon_reply(reason: String) -> String {
+    let parts = reason.strip_prefix("HTTP ").and_then(|rest| rest.split_once(' '));
+    match parts.map(|(status, _)| status.parse::<u16>()) {
+        Some(Ok(status)) => blasto_amazon_rejected(status),
+        _ => reason,
+    }
+}
+
+fn blasto_amazon_message(request: &BlastoAmazonRequest) -> String {
+    format!(
+        r#"{{"module":"amazon","action":{},"method":{},"path":{},"body":{},"token":{},"urlEnv":{},"base":{},"auth":{}}}"#,
+        quoted(request.action),
+        quoted(request.method),
+        quoted(&request.path),
+        quoted(&request.body),
+        quoted(request.token_env.unwrap_or(BLASTO_AMAZON_TOKEN)),
+        quoted(request.url_env.unwrap_or(BLASTO_AMAZON_URL)),
+        quoted(BLASTO_AMAZON_BASE),
+        quoted(BLASTO_AMAZON_AUTH)
+    )
+}

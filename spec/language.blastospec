@@ -412,7 +412,7 @@
     },
     {
       "id": "stdlib.modules",
-      "rule": "After 0.6.0, main adds a standard library that is not in a published release yet. Import from \"blasto:http\", \"blasto:sql\", \"blasto:mongodb\", \"blasto:redis\", \"blasto:memcached\", \"blasto:aws\", \"blasto:gcp\", \"blasto:fs\", \"blasto:path\", \"blasto:env\", \"blasto:time\", \"blasto:json\", \"blasto:regex\", \"blasto:url\", \"blasto:compress\", \"blasto:process\", \"blasto:sync\", \"blasto:crypto\", \"blasto:azure\", \"blasto:digitalocean\", \"blasto:cloudflare\", \"blasto:bunny\", \"blasto:dropbox\" or \"blasto:gdrive\". Each file imports the names it uses. An unknown module name stops the check and lists the choices. Two modules can share a function name such as get, so import those in separate files.",
+      "rule": "After 0.6.0, main adds a standard library that is not in a published release yet. Import from \"blasto:http\", \"blasto:sql\", \"blasto:mongodb\", \"blasto:redis\", \"blasto:memcached\", \"blasto:aws\", \"blasto:gcp\", \"blasto:fs\", \"blasto:path\", \"blasto:env\", \"blasto:time\", \"blasto:json\", \"blasto:regex\", \"blasto:url\", \"blasto:compress\", \"blasto:process\", \"blasto:sync\", \"blasto:crypto\", \"blasto:azure\", \"blasto:digitalocean\", \"blasto:cloudflare\", \"blasto:bunny\", \"blasto:dropbox\", \"blasto:gdrive\", \"blasto:gmail\", \"blasto:gdocs\", \"blasto:gsheets\", \"blasto:gslides\", \"blasto:gcalendar\", \"blasto:gcontacts\", \"blasto:outlook\", \"blasto:onedrive\", \"blasto:teams\", \"blasto:mscalendar\", \"blasto:imap\", \"blasto:smtp\", \"blasto:fastmail\", \"blasto:shopify\", \"blasto:woocommerce\", \"blasto:square\", \"blasto:paypal\", \"blasto:amazon\", \"blasto:x\", \"blasto:meta\", \"blasto:linkedin\", \"blasto:youtube\", \"blasto:tiktok\", \"blasto:reddit\", \"blasto:airtable\", \"blasto:asana\", \"blasto:jira\", \"blasto:clickup\", \"blasto:trello\", \"blasto:calendly\" or \"blasto:docusign\". Each file imports the names it uses. An unknown module name stops the check and lists the choices. Two modules can share a function name such as get, so import those in separate files.",
       "severity": "must"
     },
     {
@@ -488,6 +488,11 @@
     {
       "id": "stdlib.storage",
       "rule": "blasto:bunny has getFile, putFile, deleteFile, listFiles and purgeCache. blasto:dropbox has download, upload, deleteFile and listFolder. blasto:gdrive has download, upload, deleteFile and listFiles. Keys and tokens come from environment variables, such as BUNNY_STORAGE_KEY, DROPBOX_ACCESS_TOKEN and GOOGLE_DRIVE_ACCESS_TOKEN, and a native Drive program can also use the Google sign-in already on the computer. All three work in native programs, native servers and Workers. Deleting a folder on Bunny or Dropbox deletes everything in it, and deleteFile on Drive is permanent and skips the trash.",
+      "severity": "must"
+    },
+    {
+      "id": "stdlib.saas",
+      "rule": "The source preview adds REST modules for mail, shops, social apps and office tools. blasto:gmail, blasto:outlook and blasto:fastmail list and search messages and threads, read a message and an attachment, create, update and delete drafts, send a message or a draft, manage labels or folders, mark read or unread, archive, trash and delete. blasto:imap does the same mailbox jobs on a native IMAP server. blasto:smtp sends a message, a reply or a forward, including attachments. Tokens and passwords come from environment variables such as GMAIL_ACCESS_TOKEN. urlEnv can name a local http://127.0.0.1 address for tests. REST modules work in native programs, native servers and Workers. IMAP and SMTP work only in native programs and servers.",
       "severity": "must"
     },
     {

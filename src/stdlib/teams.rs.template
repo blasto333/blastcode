@@ -1,0 +1,117 @@
+// Check every request here so native programs and Workers follow one set of
+// rules. Reasons are fixed text. They never repeat a token or a password.
+const BLASTO_TEAMS_LIMIT: usize = 1024 * 1024;
+const BLASTO_TEAMS_BASE: &str = "https://graph.microsoft.com";
+const BLASTO_TEAMS_TOKEN: &str = "TEAMS_ACCESS_TOKEN";
+const BLASTO_TEAMS_URL: &str = "TEAMS_API_URL";
+const BLASTO_TEAMS_AUTH: &str = "bearer";
+const BLASTO_TEAMS_NAME: &str = "Microsoft Teams";
+
+#[derive(Default)]
+struct BlastoTeamsOptions {
+    token_env: Option<&'static str>,
+    url_env: Option<&'static str>,
+}
+
+struct BlastoTeamsRequest {
+    action: &'static str,
+    method: &'static str,
+    path: String,
+    body: String,
+    token_env: Option<&'static str>,
+    url_env: Option<&'static str>,
+}
+
+fn blasto_teams_id(id: &str) -> Result<String, String> {
+    let allowed = |b: u8| {
+        b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.' | b'@' | b':' | b'+')
+    };
+    if id.is_empty() || id.len() > 256 || !id.bytes().all(allowed) {
+        return Err("use an ID from the service, not a path or a web address".into());
+    }
+    Ok(id.to_owned())
+}
+
+fn blasto_teams_query(query: &str) -> Result<(), String> {
+    if query.len() > 4096 || query.contains('\0') {
+        return Err("use a search of up to 4096 bytes".into());
+    }
+    Ok(())
+}
+
+fn blasto_teams_json(json: &str) -> Result<(), String> {
+    let trimmed = json.trim();
+    if trimmed.len() > BLASTO_TEAMS_LIMIT || !(trimmed.starts_with('{') || trimmed.starts_with('[')) {
+        return Err("write a JSON object or list of up to 1 MiB".into());
+    }
+    if json.contains('\0') {
+        return Err("write a JSON object or list of up to 1 MiB".into());
+    }
+    Ok(())
+}
+
+fn blasto_teams_text(text: &str) -> Result<(), String> {
+    if text.len() > BLASTO_TEAMS_LIMIT || text.contains('\0') {
+        return Err("use text of up to 1 MiB".into());
+    }
+    Ok(())
+}
+
+fn blasto_teams_encode(text: &str) -> String {
+    let mut encoded = String::new();
+    for byte in text.bytes() {
+        if byte.is_ascii_alphanumeric() || b"-_.~".contains(&byte) {
+            encoded.push(char::from(byte));
+        } else {
+            encoded.push_str(&format!("%{byte:02X}"));
+        }
+    }
+    encoded
+}
+
+fn blasto_teams_valid_token(token: &str) -> bool {
+    !token.is_empty() && token.bytes().all(|b| b.is_ascii_graphic())
+}
+
+fn blasto_teams_call(
+    action: &'static str,
+    method: &'static str,
+    path: String,
+    body: String,
+    options: BlastoTeamsOptions,
+) -> Result<String, String> {
+    blasto_teams_transport(BlastoTeamsRequest {
+        action,
+        method,
+        path,
+        body,
+        token_env: options.token_env,
+        url_env: options.url_env,
+    })
+}
+
+fn blasto_teams_rejected(status: u16) -> String {
+    match status {
+        401 => format!("{BLASTO_TEAMS_NAME} refused the token. It may have expired"),
+        403 => format!("this {BLASTO_TEAMS_NAME} account or token may not do that"),
+        404 => format!("{BLASTO_TEAMS_NAME} has nothing with this ID"),
+        429 => "too many requests. Try again later".into(),
+        _ => format!("{BLASTO_TEAMS_NAME} rejected the request with HTTP {status}"),
+    }
+}
+fn blasto_teams_list_teams(options: BlastoTeamsOptions) -> Result<String, String> {
+    blasto_teams_call("listTeams", "GET", "/v1.0/me/joinedTeams".into(), String::new(), options)
+}
+
+fn blasto_teams_list_channels(teamId: String, options: BlastoTeamsOptions) -> Result<String, String> {
+    blasto_teams_call("listChannels", "GET", format!("/v1.0/teams/{}/channels", blasto_teams_id(&teamId)?), String::new(), options)
+}
+
+fn blasto_teams_list_messages(teamId: String, channelId: String, options: BlastoTeamsOptions) -> Result<String, String> {
+    blasto_teams_call("listMessages", "GET", format!("/v1.0/teams/{}/channels/{}/messages", blasto_teams_id(&teamId)?, blasto_teams_id(&channelId)?), String::new(), options)
+}
+
+fn blasto_teams_send_message(teamId: String, channelId: String, json: String, options: BlastoTeamsOptions) -> Result<String, String> {
+    blasto_teams_json(&json)?;
+    blasto_teams_call("sendMessage", "POST", format!("/v1.0/teams/{}/channels/{}/messages", blasto_teams_id(&teamId)?, blasto_teams_id(&channelId)?), json, options)
+}

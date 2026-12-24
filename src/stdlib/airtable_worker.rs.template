@@ -1,0 +1,25 @@
+fn blasto_airtable_transport(request: BlastoAirtableRequest) -> Result<String, String> {
+    blasto_std_host(&blasto_airtable_message(&request)).map_err(|reason| blasto_airtable_reply(reason))
+}
+
+fn blasto_airtable_reply(reason: String) -> String {
+    let parts = reason.strip_prefix("HTTP ").and_then(|rest| rest.split_once(' '));
+    match parts.map(|(status, _)| status.parse::<u16>()) {
+        Some(Ok(status)) => blasto_airtable_rejected(status),
+        _ => reason,
+    }
+}
+
+fn blasto_airtable_message(request: &BlastoAirtableRequest) -> String {
+    format!(
+        r#"{{"module":"airtable","action":{},"method":{},"path":{},"body":{},"token":{},"urlEnv":{},"base":{},"auth":{}}}"#,
+        quoted(request.action),
+        quoted(request.method),
+        quoted(&request.path),
+        quoted(&request.body),
+        quoted(request.token_env.unwrap_or(BLASTO_AIRTABLE_TOKEN)),
+        quoted(request.url_env.unwrap_or(BLASTO_AIRTABLE_URL)),
+        quoted(BLASTO_AIRTABLE_BASE),
+        quoted(BLASTO_AIRTABLE_AUTH)
+    )
+}

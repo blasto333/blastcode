@@ -1,0 +1,132 @@
+// Check every request here so native programs and Workers follow one set of
+// rules. Reasons are fixed text. They never repeat a token or a password.
+const BLASTO_AIRTABLE_LIMIT: usize = 1024 * 1024;
+const BLASTO_AIRTABLE_BASE: &str = "https://api.airtable.com";
+const BLASTO_AIRTABLE_TOKEN: &str = "AIRTABLE_ACCESS_TOKEN";
+const BLASTO_AIRTABLE_URL: &str = "AIRTABLE_API_URL";
+const BLASTO_AIRTABLE_AUTH: &str = "bearer";
+const BLASTO_AIRTABLE_NAME: &str = "Airtable";
+
+#[derive(Default)]
+struct BlastoAirtableOptions {
+    token_env: Option<&'static str>,
+    url_env: Option<&'static str>,
+}
+
+struct BlastoAirtableRequest {
+    action: &'static str,
+    method: &'static str,
+    path: String,
+    body: String,
+    token_env: Option<&'static str>,
+    url_env: Option<&'static str>,
+}
+
+fn blasto_airtable_id(id: &str) -> Result<String, String> {
+    let allowed = |b: u8| {
+        b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.' | b'@' | b':' | b'+')
+    };
+    if id.is_empty() || id.len() > 256 || !id.bytes().all(allowed) {
+        return Err("use an ID from the service, not a path or a web address".into());
+    }
+    Ok(id.to_owned())
+}
+
+fn blasto_airtable_query(query: &str) -> Result<(), String> {
+    if query.len() > 4096 || query.contains('\0') {
+        return Err("use a search of up to 4096 bytes".into());
+    }
+    Ok(())
+}
+
+fn blasto_airtable_json(json: &str) -> Result<(), String> {
+    let trimmed = json.trim();
+    if trimmed.len() > BLASTO_AIRTABLE_LIMIT || !(trimmed.starts_with('{') || trimmed.starts_with('[')) {
+        return Err("write a JSON object or list of up to 1 MiB".into());
+    }
+    if json.contains('\0') {
+        return Err("write a JSON object or list of up to 1 MiB".into());
+    }
+    Ok(())
+}
+
+fn blasto_airtable_text(text: &str) -> Result<(), String> {
+    if text.len() > BLASTO_AIRTABLE_LIMIT || text.contains('\0') {
+        return Err("use text of up to 1 MiB".into());
+    }
+    Ok(())
+}
+
+fn blasto_airtable_encode(text: &str) -> String {
+    let mut encoded = String::new();
+    for byte in text.bytes() {
+        if byte.is_ascii_alphanumeric() || b"-_.~".contains(&byte) {
+            encoded.push(char::from(byte));
+        } else {
+            encoded.push_str(&format!("%{byte:02X}"));
+        }
+    }
+    encoded
+}
+
+fn blasto_airtable_valid_token(token: &str) -> bool {
+    !token.is_empty() && token.bytes().all(|b| b.is_ascii_graphic())
+}
+
+fn blasto_airtable_call(
+    action: &'static str,
+    method: &'static str,
+    path: String,
+    body: String,
+    options: BlastoAirtableOptions,
+) -> Result<String, String> {
+    blasto_airtable_transport(BlastoAirtableRequest {
+        action,
+        method,
+        path,
+        body,
+        token_env: options.token_env,
+        url_env: options.url_env,
+    })
+}
+
+fn blasto_airtable_rejected(status: u16) -> String {
+    match status {
+        401 => format!("{BLASTO_AIRTABLE_NAME} refused the token. It may have expired"),
+        403 => format!("this {BLASTO_AIRTABLE_NAME} account or token may not do that"),
+        404 => format!("{BLASTO_AIRTABLE_NAME} has nothing with this ID"),
+        429 => "too many requests. Try again later".into(),
+        _ => format!("{BLASTO_AIRTABLE_NAME} rejected the request with HTTP {status}"),
+    }
+}
+fn blasto_airtable_list_records(base: String, table: String, options: BlastoAirtableOptions) -> Result<String, String> {
+    blasto_airtable_text(&table)?;
+    if table.trim().is_empty() { return Err("use a name of 1 or more bytes".into()); }
+    blasto_airtable_call("listRecords", "GET", format!("/v0/{}/{}", blasto_airtable_id(&base)?, blasto_airtable_encode(&table)), String::new(), options)
+}
+
+fn blasto_airtable_get_record(base: String, table: String, id: String, options: BlastoAirtableOptions) -> Result<String, String> {
+    blasto_airtable_text(&table)?;
+    if table.trim().is_empty() { return Err("use a name of 1 or more bytes".into()); }
+    blasto_airtable_call("getRecord", "GET", format!("/v0/{}/{}/{}", blasto_airtable_id(&base)?, blasto_airtable_encode(&table), blasto_airtable_id(&id)?), String::new(), options)
+}
+
+fn blasto_airtable_create_record(base: String, table: String, json: String, options: BlastoAirtableOptions) -> Result<String, String> {
+    blasto_airtable_text(&table)?;
+    if table.trim().is_empty() { return Err("use a name of 1 or more bytes".into()); }
+    blasto_airtable_json(&json)?;
+    blasto_airtable_call("createRecord", "POST", format!("/v0/{}/{}", blasto_airtable_id(&base)?, blasto_airtable_encode(&table)), json, options)
+}
+
+fn blasto_airtable_update_record(base: String, table: String, id: String, json: String, options: BlastoAirtableOptions) -> Result<String, String> {
+    blasto_airtable_text(&table)?;
+    if table.trim().is_empty() { return Err("use a name of 1 or more bytes".into()); }
+    blasto_airtable_json(&json)?;
+    blasto_airtable_call("updateRecord", "PATCH", format!("/v0/{}/{}/{}", blasto_airtable_id(&base)?, blasto_airtable_encode(&table), blasto_airtable_id(&id)?), json, options)
+}
+
+fn blasto_airtable_delete_record(base: String, table: String, id: String, options: BlastoAirtableOptions) -> Result<String, String> {
+    blasto_airtable_text(&table)?;
+    if table.trim().is_empty() { return Err("use a name of 1 or more bytes".into()); }
+    blasto_airtable_call("deleteRecord", "DELETE", format!("/v0/{}/{}/{}", blasto_airtable_id(&base)?, blasto_airtable_encode(&table), blasto_airtable_id(&id)?), String::new(), options)
+}

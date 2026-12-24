@@ -1,0 +1,25 @@
+fn blasto_trello_transport(request: BlastoTrelloRequest) -> Result<String, String> {
+    blasto_std_host(&blasto_trello_message(&request)).map_err(|reason| blasto_trello_reply(reason))
+}
+
+fn blasto_trello_reply(reason: String) -> String {
+    let parts = reason.strip_prefix("HTTP ").and_then(|rest| rest.split_once(' '));
+    match parts.map(|(status, _)| status.parse::<u16>()) {
+        Some(Ok(status)) => blasto_trello_rejected(status),
+        _ => reason,
+    }
+}
+
+fn blasto_trello_message(request: &BlastoTrelloRequest) -> String {
+    format!(
+        r#"{{"module":"trello","action":{},"method":{},"path":{},"body":{},"token":{},"urlEnv":{},"base":{},"auth":{}}}"#,
+        quoted(request.action),
+        quoted(request.method),
+        quoted(&request.path),
+        quoted(&request.body),
+        quoted(request.token_env.unwrap_or(BLASTO_TRELLO_TOKEN)),
+        quoted(request.url_env.unwrap_or(BLASTO_TRELLO_URL)),
+        quoted(BLASTO_TRELLO_BASE),
+        quoted(BLASTO_TRELLO_AUTH)
+    )
+}

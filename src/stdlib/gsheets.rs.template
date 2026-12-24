@@ -1,0 +1,122 @@
+// Check every request here so native programs and Workers follow one set of
+// rules. Reasons are fixed text. They never repeat a token or a password.
+const BLASTO_GSHEETS_LIMIT: usize = 1024 * 1024;
+const BLASTO_GSHEETS_BASE: &str = "https://sheets.googleapis.com";
+const BLASTO_GSHEETS_TOKEN: &str = "GOOGLE_SHEETS_ACCESS_TOKEN";
+const BLASTO_GSHEETS_URL: &str = "GOOGLE_SHEETS_API_URL";
+const BLASTO_GSHEETS_AUTH: &str = "bearer";
+const BLASTO_GSHEETS_NAME: &str = "Google Sheets";
+
+#[derive(Default)]
+struct BlastoGsheetsOptions {
+    token_env: Option<&'static str>,
+    url_env: Option<&'static str>,
+}
+
+struct BlastoGsheetsRequest {
+    action: &'static str,
+    method: &'static str,
+    path: String,
+    body: String,
+    token_env: Option<&'static str>,
+    url_env: Option<&'static str>,
+}
+
+fn blasto_gsheets_id(id: &str) -> Result<String, String> {
+    let allowed = |b: u8| {
+        b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.' | b'@' | b':' | b'+')
+    };
+    if id.is_empty() || id.len() > 256 || !id.bytes().all(allowed) {
+        return Err("use an ID from the service, not a path or a web address".into());
+    }
+    Ok(id.to_owned())
+}
+
+fn blasto_gsheets_query(query: &str) -> Result<(), String> {
+    if query.len() > 4096 || query.contains('\0') {
+        return Err("use a search of up to 4096 bytes".into());
+    }
+    Ok(())
+}
+
+fn blasto_gsheets_json(json: &str) -> Result<(), String> {
+    let trimmed = json.trim();
+    if trimmed.len() > BLASTO_GSHEETS_LIMIT || !(trimmed.starts_with('{') || trimmed.starts_with('[')) {
+        return Err("write a JSON object or list of up to 1 MiB".into());
+    }
+    if json.contains('\0') {
+        return Err("write a JSON object or list of up to 1 MiB".into());
+    }
+    Ok(())
+}
+
+fn blasto_gsheets_text(text: &str) -> Result<(), String> {
+    if text.len() > BLASTO_GSHEETS_LIMIT || text.contains('\0') {
+        return Err("use text of up to 1 MiB".into());
+    }
+    Ok(())
+}
+
+fn blasto_gsheets_encode(text: &str) -> String {
+    let mut encoded = String::new();
+    for byte in text.bytes() {
+        if byte.is_ascii_alphanumeric() || b"-_.~".contains(&byte) {
+            encoded.push(char::from(byte));
+        } else {
+            encoded.push_str(&format!("%{byte:02X}"));
+        }
+    }
+    encoded
+}
+
+fn blasto_gsheets_valid_token(token: &str) -> bool {
+    !token.is_empty() && token.bytes().all(|b| b.is_ascii_graphic())
+}
+
+fn blasto_gsheets_call(
+    action: &'static str,
+    method: &'static str,
+    path: String,
+    body: String,
+    options: BlastoGsheetsOptions,
+) -> Result<String, String> {
+    blasto_gsheets_transport(BlastoGsheetsRequest {
+        action,
+        method,
+        path,
+        body,
+        token_env: options.token_env,
+        url_env: options.url_env,
+    })
+}
+
+fn blasto_gsheets_rejected(status: u16) -> String {
+    match status {
+        401 => format!("{BLASTO_GSHEETS_NAME} refused the token. It may have expired"),
+        403 => format!("this {BLASTO_GSHEETS_NAME} account or token may not do that"),
+        404 => format!("{BLASTO_GSHEETS_NAME} has nothing with this ID"),
+        429 => "too many requests. Try again later".into(),
+        _ => format!("{BLASTO_GSHEETS_NAME} rejected the request with HTTP {status}"),
+    }
+}
+fn blasto_gsheets_get_spreadsheet(id: String, options: BlastoGsheetsOptions) -> Result<String, String> {
+    blasto_gsheets_call("getSpreadsheet", "GET", format!("/v4/spreadsheets/{}", blasto_gsheets_id(&id)?), String::new(), options)
+}
+
+fn blasto_gsheets_get_values(id: String, range: String, options: BlastoGsheetsOptions) -> Result<String, String> {
+    blasto_gsheets_text(&range)?;
+    if range.trim().is_empty() { return Err("use a name of 1 or more bytes".into()); }
+    blasto_gsheets_call("getValues", "GET", format!("/v4/spreadsheets/{}/values/{}", blasto_gsheets_id(&id)?, blasto_gsheets_encode(&range)), String::new(), options)
+}
+
+fn blasto_gsheets_update_values(id: String, range: String, json: String, options: BlastoGsheetsOptions) -> Result<String, String> {
+    blasto_gsheets_text(&range)?;
+    if range.trim().is_empty() { return Err("use a name of 1 or more bytes".into()); }
+    blasto_gsheets_json(&json)?;
+    blasto_gsheets_call("updateValues", "PUT", format!("/v4/spreadsheets/{}/values/{}?valueInputOption=RAW", blasto_gsheets_id(&id)?, blasto_gsheets_encode(&range)), json, options)
+}
+
+fn blasto_gsheets_create_spreadsheet(json: String, options: BlastoGsheetsOptions) -> Result<String, String> {
+    blasto_gsheets_json(&json)?;
+    blasto_gsheets_call("createSpreadsheet", "POST", "/v4/spreadsheets".into(), json, options)
+}

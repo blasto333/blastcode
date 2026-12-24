@@ -1,0 +1,25 @@
+fn blasto_gsheets_transport(request: BlastoGsheetsRequest) -> Result<String, String> {
+    blasto_std_host(&blasto_gsheets_message(&request)).map_err(|reason| blasto_gsheets_reply(reason))
+}
+
+fn blasto_gsheets_reply(reason: String) -> String {
+    let parts = reason.strip_prefix("HTTP ").and_then(|rest| rest.split_once(' '));
+    match parts.map(|(status, _)| status.parse::<u16>()) {
+        Some(Ok(status)) => blasto_gsheets_rejected(status),
+        _ => reason,
+    }
+}
+
+fn blasto_gsheets_message(request: &BlastoGsheetsRequest) -> String {
+    format!(
+        r#"{{"module":"gsheets","action":{},"method":{},"path":{},"body":{},"token":{},"urlEnv":{},"base":{},"auth":{}}}"#,
+        quoted(request.action),
+        quoted(request.method),
+        quoted(&request.path),
+        quoted(&request.body),
+        quoted(request.token_env.unwrap_or(BLASTO_GSHEETS_TOKEN)),
+        quoted(request.url_env.unwrap_or(BLASTO_GSHEETS_URL)),
+        quoted(BLASTO_GSHEETS_BASE),
+        quoted(BLASTO_GSHEETS_AUTH)
+    )
+}

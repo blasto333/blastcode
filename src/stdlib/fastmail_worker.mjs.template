@@ -1,0 +1,66 @@
+async function host_fastmail(request, env) {
+  const maxBytes = 1024 * 1024
+  const { action, method, path, body, token, urlEnv, base, auth } = request
+  const secret = env?.[token]
+  if (typeof secret !== 'string' || !secret) return `!missing environment variable ${token}`
+  if (!/^[!-~]+$/.test(secret)) return `!environment variable ${token} is not a valid token`
+  const named = env?.[urlEnv]
+  let root = (typeof named === 'string' && named) ? named : base
+  if (!root) return `!missing environment variable ${urlEnv}`
+  root = String(root).replace(/\/$/, '')
+  const local = root.startsWith('http://127.0.0.1') || root.startsWith('http://localhost')
+  if (!root.startsWith('https://') && !local) return `!environment variable ${urlEnv} is not an https address`
+  const headers = { 'User-Agent': 'blasto' }
+  if (auth === 'basic') headers.Authorization = 'Basic ' + btoa(secret)
+  else headers.Authorization = 'Bearer ' + secret
+  if (body) headers['Content-Type'] = 'application/json'
+  let payload = body
+  let place = path
+  if (payload && payload.includes('BLASTO_ACCOUNT')) {
+    const session = await fetch(root + '/jmap/session', { headers, redirect: 'manual' })
+    const sessionText = await session.text()
+    const mail = sessionText.split('urn:ietf:params:jmap:mail')[1] || ''
+    const account = (mail.split('"')[1]) || 'u'
+    payload = payload.replaceAll('BLASTO_ACCOUNT', account)
+    try {
+      const boxes = await fetch(root + '/jmap/', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ using: ['urn:ietf:params:jmap:core', 'urn:ietf:params:jmap:mail'], methodCalls: [['Mailbox/get', { accountId: account }, 'm']] }),
+        redirect: 'manual',
+      })
+      const boxText = await boxes.text()
+      for (const [role, key] of [['inbox', 'BLASTO_INBOX'], ['drafts', 'BLASTO_DRAFTS'], ['archive', 'BLASTO_ARCHIVE'], ['trash', 'BLASTO_TRASH']]) {
+        const marker = '"role":"' + role + '"'
+        const at = boxText.indexOf(marker)
+        let id = role
+        if (at > 0) {
+          const before = boxText.slice(0, at)
+          const idAt = before.lastIndexOf('"id":"')
+          if (idAt >= 0) id = before.slice(idAt + 6).split('"')[0]
+        }
+        payload = payload.replaceAll(key, id)
+      }
+    } catch (_) {
+      payload = payload.replaceAll('BLASTO_INBOX', 'inbox').replaceAll('BLASTO_DRAFTS', 'drafts').replaceAll('BLASTO_ARCHIVE', 'archive').replaceAll('BLASTO_TRASH', 'trash')
+    }
+    place = '/jmap/'
+  }
+  try {
+    const response = await fetch(root + place, {
+      method,
+      headers,
+      body: payload || undefined,
+      redirect: 'manual',
+      signal: AbortSignal.timeout(30000),
+    })
+    if (!response.ok) return `!HTTP ${response.status} `
+    const text = await response.text()
+    if (text.length > maxBytes) return '!the reply exceeds 1 MiB'
+    return '=' + (text || 'OK')
+  } catch (error) {
+    return error?.name === 'TimeoutError'
+      ? '!Fastmail took too long to answer'
+      : '!the Fastmail call failed'
+  }
+}

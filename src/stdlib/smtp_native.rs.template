@@ -1,0 +1,123 @@
+const BLASTO_SMTP_WAIT: std::time::Duration = std::time::Duration::from_secs(__BLASTO_SECONDS__);
+
+fn blasto_smtp_transport(request: BlastoSmtpRequest) -> Result<String, String> {
+    use std::sync::mpsc::RecvTimeoutError;
+    let (sender, receiver) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let _ = sender.send(blasto_smtp_exchange(request));
+    });
+    receiver.recv_timeout(BLASTO_SMTP_WAIT).unwrap_or_else(|error| match error {
+        RecvTimeoutError::Timeout => Err("SMTP took too long to answer".into()),
+        RecvTimeoutError::Disconnected => Err("the SMTP call failed".into()),
+    })
+}
+
+fn blasto_smtp_env(key: &str) -> Result<String, String> {
+    std::env::var(key)
+        .ok()
+        .filter(|value| !value.is_empty())
+        .ok_or_else(|| format!("missing environment variable {key}"))
+}
+
+fn blasto_smtp_field(json: &str, name: &str) -> String {
+    let key = format!("\"{name}\"");
+    let Some(at) = json.find(&key) else { return String::new() };
+    let rest = json[at + key.len()..].trim_start_matches([':', ' ', '\n']);
+    if let Some(text) = rest.strip_prefix('"') {
+        text.split('"').next().unwrap_or("").to_owned()
+    } else {
+        String::new()
+    }
+}
+
+fn blasto_smtp_exchange(request: BlastoSmtpRequest) -> Result<String, String> {
+    use std::io::{BufRead, BufReader, Write};
+    let url = blasto_smtp_env(request.url_env.unwrap_or(BLASTO_SMTP_URL))?;
+    let user = blasto_smtp_env(request.user_env.unwrap_or(BLASTO_SMTP_USER))?;
+    let pass = blasto_smtp_env(request.token_env.unwrap_or(BLASTO_SMTP_TOKEN))?;
+    let url = url.trim().trim_start_matches("smtp://");
+    let (host, port) = match url.rsplit_once(':') {
+        Some((host, port)) if port.chars().all(|c| c.is_ascii_digit()) => {
+            (host.to_owned(), port.parse::<u16>().unwrap_or(25))
+        }
+        _ => (url.to_owned(), 25),
+    };
+    let stream = std::net::TcpStream::connect((host.as_str(), port))
+        .map_err(|_| "could not connect to SMTP")?;
+    stream.set_read_timeout(Some(BLASTO_SMTP_WAIT)).ok();
+    stream.set_write_timeout(Some(BLASTO_SMTP_WAIT)).ok();
+    let mut reader = BufReader::new(stream);
+    let mut read = |reader: &mut BufReader<std::net::TcpStream>| -> Result<String, String> {
+        let mut line = String::new();
+        reader.read_line(&mut line).map_err(|_| "could not read the SMTP reply")?;
+        Ok(line)
+    };
+    let mut expect = |reader: &mut BufReader<std::net::TcpStream>, code: &str| -> Result<(), String> {
+        let line = {
+            let mut line = String::new();
+            reader.read_line(&mut line).map_err(|_| "could not read the SMTP reply")?;
+            line
+        };
+        if line.starts_with(code) { Ok(()) } else { Err("SMTP rejected the request".into()) }
+    };
+    expect(&mut reader, "220")?;
+    write!(reader.get_mut(), "EHLO blasto\r\n").map_err(|_| "the SMTP call failed")?;
+    loop {
+        let line = read(&mut reader)?;
+        if line.len() < 4 || line.as_bytes()[3] != b'-' { break; }
+    }
+    write!(reader.get_mut(), "AUTH PLAIN {}\r\n", {
+        let raw = format!("\0{user}\0{pass}");
+        // The password never appears in a reason.
+        let mut out = String::new();
+        const TABLE: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+        for chunk in raw.as_bytes().chunks(3) {
+            let n = (u32::from(chunk[0]) << 16)
+                | (u32::from(*chunk.get(1).unwrap_or(&0)) << 8)
+                | u32::from(*chunk.get(2).unwrap_or(&0));
+            out.push(char::from(TABLE[((n >> 18) & 63) as usize]));
+            out.push(char::from(TABLE[((n >> 12) & 63) as usize]));
+            out.push(if chunk.len() > 1 { char::from(TABLE[((n >> 6) & 63) as usize]) } else { '=' });
+            out.push(if chunk.len() > 2 { char::from(TABLE[(n & 63) as usize]) } else { '=' });
+        }
+        out
+    }).map_err(|_| "the SMTP call failed")?;
+    expect(&mut reader, "235")?;
+    let mut from = blasto_smtp_field(&request.body, "from");
+    if from.is_empty() {
+        from = user.clone();
+    }
+    let to = blasto_smtp_field(&request.body, "to");
+    let subject = blasto_smtp_field(&request.body, "subject");
+    let body = blasto_smtp_field(&request.body, "body");
+    let reply_to = blasto_smtp_field(&request.body, "inReplyTo");
+    let filename = blasto_smtp_field(&request.body, "filename");
+    let mime_type = blasto_smtp_field(&request.body, "mimeType");
+    let content = blasto_smtp_field(&request.body, "contentBase64");
+    write!(reader.get_mut(), "MAIL FROM:<{from}>\r\n").map_err(|_| "the SMTP call failed")?;
+    expect(&mut reader, "250")?;
+    write!(reader.get_mut(), "RCPT TO:<{to}>\r\n").map_err(|_| "the SMTP call failed")?;
+    expect(&mut reader, "250")?;
+    write!(reader.get_mut(), "DATA\r\n").map_err(|_| "the SMTP call failed")?;
+    expect(&mut reader, "354")?;
+    let mut message = format!("From: {from}\r\nTo: {to}\r\nSubject: {subject}\r\n");
+    if !reply_to.is_empty() {
+        message.push_str(&format!("In-Reply-To: {reply_to}\r\nReferences: {reply_to}\r\n"));
+    }
+    if request.action == "forward" {
+        message.push_str("X-Blasto-Forward: yes\r\n");
+    }
+    if !filename.is_empty() && !content.is_empty() {
+        let kind = if mime_type.is_empty() { "application/octet-stream" } else { mime_type.as_str() };
+        message.push_str(&format!(
+            "MIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary=blasto\r\n\r\n--blasto\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n{body}\r\n--blasto\r\nContent-Type: {kind}; name=\"{filename}\"\r\nContent-Disposition: attachment; filename=\"{filename}\"\r\nContent-Transfer-Encoding: base64\r\n\r\n{content}\r\n--blasto--\r\n"
+        ));
+    } else {
+        message.push_str(&format!("\r\n{body}\r\n"));
+    }
+    message.push_str(".\r\n");
+    write!(reader.get_mut(), "{message}").map_err(|_| "the SMTP call failed")?;
+    expect(&mut reader, "250")?;
+    write!(reader.get_mut(), "QUIT\r\n").ok();
+    Ok("OK".into())
+}

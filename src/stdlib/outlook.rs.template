@@ -1,0 +1,323 @@
+// Check every request here so native programs and Workers follow one set of
+// rules. Reasons are fixed text. They never repeat a token or a password.
+const BLASTO_OUTLOOK_LIMIT: usize = 1024 * 1024;
+const BLASTO_OUTLOOK_BASE: &str = "https://graph.microsoft.com";
+const BLASTO_OUTLOOK_TOKEN: &str = "OUTLOOK_ACCESS_TOKEN";
+const BLASTO_OUTLOOK_URL: &str = "OUTLOOK_API_URL";
+const BLASTO_OUTLOOK_AUTH: &str = "bearer";
+const BLASTO_OUTLOOK_NAME: &str = "Outlook";
+
+#[derive(Default)]
+struct BlastoOutlookOptions {
+    token_env: Option<&'static str>,
+    url_env: Option<&'static str>,
+}
+
+struct BlastoOutlookRequest {
+    action: &'static str,
+    method: &'static str,
+    path: String,
+    body: String,
+    token_env: Option<&'static str>,
+    url_env: Option<&'static str>,
+}
+
+fn blasto_outlook_id(id: &str) -> Result<String, String> {
+    let allowed = |b: u8| {
+        b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.' | b'@' | b':' | b'+')
+    };
+    if id.is_empty() || id.len() > 256 || !id.bytes().all(allowed) {
+        return Err("use an ID from the service, not a path or a web address".into());
+    }
+    Ok(id.to_owned())
+}
+
+fn blasto_outlook_query(query: &str) -> Result<(), String> {
+    if query.len() > 4096 || query.contains('\0') {
+        return Err("use a search of up to 4096 bytes".into());
+    }
+    Ok(())
+}
+
+fn blasto_outlook_json(json: &str) -> Result<(), String> {
+    let trimmed = json.trim();
+    if trimmed.len() > BLASTO_OUTLOOK_LIMIT || !(trimmed.starts_with('{') || trimmed.starts_with('[')) {
+        return Err("write a JSON object or list of up to 1 MiB".into());
+    }
+    if json.contains('\0') {
+        return Err("write a JSON object or list of up to 1 MiB".into());
+    }
+    Ok(())
+}
+
+fn blasto_outlook_text(text: &str) -> Result<(), String> {
+    if text.len() > BLASTO_OUTLOOK_LIMIT || text.contains('\0') {
+        return Err("use text of up to 1 MiB".into());
+    }
+    Ok(())
+}
+
+fn blasto_outlook_encode(text: &str) -> String {
+    let mut encoded = String::new();
+    for byte in text.bytes() {
+        if byte.is_ascii_alphanumeric() || b"-_.~".contains(&byte) {
+            encoded.push(char::from(byte));
+        } else {
+            encoded.push_str(&format!("%{byte:02X}"));
+        }
+    }
+    encoded
+}
+
+fn blasto_outlook_valid_token(token: &str) -> bool {
+    !token.is_empty() && token.bytes().all(|b| b.is_ascii_graphic())
+}
+
+fn blasto_outlook_call(
+    action: &'static str,
+    method: &'static str,
+    path: String,
+    body: String,
+    options: BlastoOutlookOptions,
+) -> Result<String, String> {
+    blasto_outlook_transport(BlastoOutlookRequest {
+        action,
+        method,
+        path,
+        body,
+        token_env: options.token_env,
+        url_env: options.url_env,
+    })
+}
+
+fn blasto_outlook_rejected(status: u16) -> String {
+    match status {
+        401 => format!("{BLASTO_OUTLOOK_NAME} refused the token. It may have expired"),
+        403 => format!("this {BLASTO_OUTLOOK_NAME} account or token may not do that"),
+        404 => format!("{BLASTO_OUTLOOK_NAME} has nothing with this ID"),
+        429 => "too many requests. Try again later".into(),
+        _ => format!("{BLASTO_OUTLOOK_NAME} rejected the request with HTTP {status}"),
+    }
+}
+
+fn blasto_outlook_mail(json: &str) -> Result<String, String> {
+    blasto_outlook_json(json)?;
+    if !json.contains("\"to\"") || !json.contains("\"subject\"") || !json.contains("\"body\"") {
+        return Err("write JSON with to, subject and body".into());
+    }
+    Ok(json.to_owned())
+}
+
+fn blasto_outlook_field(json: &str, name: &str) -> String {
+    let key = format!("\"{name}\"");
+    let Some(at) = json.find(&key) else { return String::new() };
+    let rest = json[at + key.len()..].trim_start_matches([':', ' ', '\n', '\r']);
+    if let Some(text) = rest.strip_prefix('"') {
+        let mut out = String::new();
+        let mut chars = text.chars();
+        while let Some(ch) = chars.next() {
+            if ch == '\\' {
+                if let Some(next) = chars.next() {
+                    out.push(next);
+                }
+            } else if ch == '"' {
+                break;
+            } else {
+                out.push(ch);
+            }
+        }
+        out
+    } else {
+        String::new()
+    }
+}
+
+fn blasto_outlook_escape(text: &str) -> String {
+    text.replace('\\', "\\\\").replace('"', "\\\"").replace('\n', "\\n").replace('\r', "")
+}
+
+fn blasto_outlook_b64url(bytes: &[u8]) -> String {
+    const TABLE: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+    let mut out = String::new();
+    for chunk in bytes.chunks(3) {
+        let n = (u32::from(chunk[0]) << 16)
+            | (u32::from(*chunk.get(1).unwrap_or(&0)) << 8)
+            | u32::from(*chunk.get(2).unwrap_or(&0));
+        out.push(char::from(TABLE[((n >> 18) & 63) as usize]));
+        out.push(char::from(TABLE[((n >> 12) & 63) as usize]));
+        if chunk.len() > 1 {
+            out.push(char::from(TABLE[((n >> 6) & 63) as usize]));
+        }
+        if chunk.len() > 2 {
+            out.push(char::from(TABLE[(n & 63) as usize]));
+        }
+    }
+    out
+}
+
+fn blasto_outlook_mime(json: &str) -> Result<String, String> {
+    let to = blasto_outlook_field(json, "to");
+    let subject = blasto_outlook_field(json, "subject");
+    let body = blasto_outlook_field(json, "body");
+    let reply = blasto_outlook_field(json, "inReplyTo");
+    if to.is_empty() || subject.is_empty() {
+        return Err("write JSON with to, subject and body".into());
+    }
+    let mut mime = format!("To: {to}\r\nSubject: {subject}\r\nMIME-Version: 1.0\r\n");
+    if !reply.is_empty() {
+        mime.push_str(&format!("In-Reply-To: {reply}\r\nReferences: {reply}\r\n"));
+    }
+    if json.contains("\"attachments\"") {
+        mime.push_str("Content-Type: multipart/mixed; boundary=blasto\r\n\r\n");
+        mime.push_str("--blasto\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n");
+        mime.push_str(&body);
+        mime.push_str("\r\n");
+        let filename = blasto_outlook_field(json, "filename");
+        let mime_type = blasto_outlook_field(json, "mimeType");
+        let content = blasto_outlook_field(json, "contentBase64");
+        if !filename.is_empty() && !content.is_empty() {
+            let kind = if mime_type.is_empty() { "application/octet-stream".into() } else { mime_type };
+            mime.push_str(&format!(
+                "--blasto\r\nContent-Type: {kind}; name=\"{filename}\"\r\nContent-Disposition: attachment; filename=\"{filename}\"\r\nContent-Transfer-Encoding: base64\r\n\r\n{content}\r\n"
+            ));
+        }
+        mime.push_str("--blasto--\r\n");
+    } else {
+        mime.push_str("Content-Type: text/plain; charset=utf-8\r\n\r\n");
+        mime.push_str(&body);
+    }
+    Ok(mime)
+}
+
+fn blasto_outlook_gmail_raw(json: &str) -> Result<String, String> {
+    Ok(blasto_outlook_b64url(blasto_outlook_mime(json)?.as_bytes()))
+}
+
+fn blasto_outlook_gmail_send_body(json: &str) -> Result<String, String> {
+    Ok(format!("{{\"raw\":\"{}\"}}", blasto_outlook_gmail_raw(json)?))
+}
+
+fn blasto_outlook_gmail_draft_body(json: &str) -> Result<String, String> {
+    Ok(format!("{{\"message\":{{\"raw\":\"{}\"}}}}", blasto_outlook_gmail_raw(json)?))
+}
+
+fn blasto_outlook_outlook_message(json: &str) -> Result<String, String> {
+    let to = blasto_outlook_escape(&blasto_outlook_field(json, "to"));
+    let subject = blasto_outlook_escape(&blasto_outlook_field(json, "subject"));
+    let body = blasto_outlook_escape(&blasto_outlook_field(json, "body"));
+    let reply = blasto_outlook_escape(&blasto_outlook_field(json, "inReplyTo"));
+    let mut message = format!(
+        "{{\"subject\":\"{subject}\",\"body\":{{\"contentType\":\"Text\",\"content\":\"{body}\"}},\"toRecipients\":[{{\"emailAddress\":{{\"address\":\"{to}\"}}}}]"
+    );
+    if !reply.is_empty() {
+        message.push_str(&format!(",\"internetMessageHeaders\":[{{\"name\":\"In-Reply-To\",\"value\":\"{reply}\"}}]"));
+    }
+    let filename = blasto_outlook_escape(&blasto_outlook_field(json, "filename"));
+    let mime_type = blasto_outlook_escape(&blasto_outlook_field(json, "mimeType"));
+    let content = blasto_outlook_field(json, "contentBase64");
+    if !filename.is_empty() && !content.is_empty() {
+        let kind = if mime_type.is_empty() { "application/octet-stream".into() } else { mime_type };
+        message.push_str(&format!(
+            ",\"attachments\":[{{\"@odata.type\":\"#microsoft.graph.fileAttachment\",\"name\":\"{filename}\",\"contentType\":\"{kind}\",\"contentBytes\":\"{content}\"}}]"
+        ));
+    }
+    message.push('}');
+    Ok(message)
+}
+
+fn blasto_outlook_outlook_send_body(json: &str) -> Result<String, String> {
+    Ok(format!("{{\"message\":{},\"saveToSentItems\":true}}", blasto_outlook_outlook_message(json)?))
+}
+
+fn blasto_outlook_jmap(method: &str, args: String) -> String {
+    format!(
+        "{{\"using\":[\"urn:ietf:params:jmap:core\",\"urn:ietf:params:jmap:mail\",\"urn:ietf:params:jmap:submission\"],\"methodCalls\":[[\"{method}\",{args},\"c1\"]]}}"
+    )
+}
+
+fn blasto_outlook_list_messages(query: String, options: BlastoOutlookOptions) -> Result<String, String> {
+    blasto_outlook_query(&query)?;
+    blasto_outlook_call("listMessages", "GET", format!("/v1.0/me/messages?$search={}", blasto_outlook_encode(&query)), String::new(), options)
+}
+
+fn blasto_outlook_list_threads(query: String, options: BlastoOutlookOptions) -> Result<String, String> {
+    blasto_outlook_query(&query)?;
+    blasto_outlook_call("listThreads", "GET", format!("/v1.0/me/messages?$select=id,conversationId,subject&$search={}", blasto_outlook_encode(&query)), String::new(), options)
+}
+
+fn blasto_outlook_get_message(id: String, options: BlastoOutlookOptions) -> Result<String, String> {
+    blasto_outlook_call("getMessage", "GET", format!("/v1.0/me/messages/{}?$expand=attachments", blasto_outlook_id(&id)?), String::new(), options)
+}
+
+fn blasto_outlook_get_attachment(id: String, attachmentId: String, options: BlastoOutlookOptions) -> Result<String, String> {
+    blasto_outlook_call("getAttachment", "GET", format!("/v1.0/me/messages/{}/attachments/{}", blasto_outlook_id(&id)?, blasto_outlook_id(&attachmentId)?), String::new(), options)
+}
+
+fn blasto_outlook_list_drafts(options: BlastoOutlookOptions) -> Result<String, String> {
+    blasto_outlook_call("listDrafts", "GET", "/v1.0/me/mailFolders/drafts/messages".into(), String::new(), options)
+}
+
+fn blasto_outlook_create_draft(json: String, options: BlastoOutlookOptions) -> Result<String, String> {
+    blasto_outlook_json(&json)?;
+    blasto_outlook_call("createDraft", "POST", "/v1.0/me/messages".into(), blasto_outlook_outlook_message(&blasto_outlook_mail(&json)?)?, options)
+}
+
+fn blasto_outlook_update_draft(id: String, json: String, options: BlastoOutlookOptions) -> Result<String, String> {
+    blasto_outlook_json(&json)?;
+    blasto_outlook_call("updateDraft", "PATCH", format!("/v1.0/me/messages/{}", blasto_outlook_id(&id)?), blasto_outlook_outlook_message(&blasto_outlook_mail(&json)?)?, options)
+}
+
+fn blasto_outlook_delete_draft(id: String, options: BlastoOutlookOptions) -> Result<String, String> {
+    blasto_outlook_call("deleteDraft", "DELETE", format!("/v1.0/me/messages/{}", blasto_outlook_id(&id)?), String::new(), options)
+}
+
+fn blasto_outlook_send(json: String, options: BlastoOutlookOptions) -> Result<String, String> {
+    blasto_outlook_json(&json)?;
+    blasto_outlook_call("send", "POST", "/v1.0/me/sendMail".into(), blasto_outlook_outlook_send_body(&blasto_outlook_mail(&json)?)?, options)
+}
+
+fn blasto_outlook_send_draft(id: String, options: BlastoOutlookOptions) -> Result<String, String> {
+    blasto_outlook_call("sendDraft", "POST", format!("/v1.0/me/messages/{}/send", blasto_outlook_id(&id)?), String::new(), options)
+}
+
+fn blasto_outlook_list_labels(options: BlastoOutlookOptions) -> Result<String, String> {
+    blasto_outlook_call("listLabels", "GET", "/v1.0/me/mailFolders".into(), String::new(), options)
+}
+
+fn blasto_outlook_create_label(name: String, options: BlastoOutlookOptions) -> Result<String, String> {
+    blasto_outlook_text(&name)?;
+    if name.trim().is_empty() { return Err("use a name of 1 or more bytes".into()); }
+    blasto_outlook_call("createLabel", "POST", "/v1.0/me/mailFolders".into(), format!("{{\"displayName\":\"{}\"}}", name.replace('"', "")), options)
+}
+
+fn blasto_outlook_delete_label(id: String, options: BlastoOutlookOptions) -> Result<String, String> {
+    blasto_outlook_call("deleteLabel", "DELETE", format!("/v1.0/me/mailFolders/{}", blasto_outlook_id(&id)?), String::new(), options)
+}
+
+fn blasto_outlook_add_label(id: String, labelId: String, options: BlastoOutlookOptions) -> Result<String, String> {
+    blasto_outlook_call("addLabel", "POST", format!("/v1.0/me/messages/{}/move", blasto_outlook_id(&id)?), format!("{{\"destinationId\":\"{}\"}}", blasto_outlook_id(&labelId)?), options)
+}
+
+fn blasto_outlook_remove_label(id: String, labelId: String, options: BlastoOutlookOptions) -> Result<String, String> {
+    blasto_outlook_call("removeLabel", "POST", format!("/v1.0/me/messages/{}/move", blasto_outlook_id(&id)?), format!("{{\"destinationId\":\"{}\"}}", blasto_outlook_id(&labelId)?), options)
+}
+
+fn blasto_outlook_mark_read(id: String, options: BlastoOutlookOptions) -> Result<String, String> {
+    blasto_outlook_call("markRead", "PATCH", format!("/v1.0/me/messages/{}", blasto_outlook_id(&id)?), "{\"isRead\":true}".into(), options)
+}
+
+fn blasto_outlook_mark_unread(id: String, options: BlastoOutlookOptions) -> Result<String, String> {
+    blasto_outlook_call("markUnread", "PATCH", format!("/v1.0/me/messages/{}", blasto_outlook_id(&id)?), "{\"isRead\":false}".into(), options)
+}
+
+fn blasto_outlook_archive(id: String, options: BlastoOutlookOptions) -> Result<String, String> {
+    blasto_outlook_call("archive", "POST", format!("/v1.0/me/messages/{}/move", blasto_outlook_id(&id)?), "{\"destinationId\":\"archive\"}".into(), options)
+}
+
+fn blasto_outlook_trash(id: String, options: BlastoOutlookOptions) -> Result<String, String> {
+    blasto_outlook_call("trash", "POST", format!("/v1.0/me/messages/{}/move", blasto_outlook_id(&id)?), "{\"destinationId\":\"deleteditems\"}".into(), options)
+}
+
+fn blasto_outlook_delete_message(id: String, options: BlastoOutlookOptions) -> Result<String, String> {
+    blasto_outlook_call("deleteMessage", "DELETE", format!("/v1.0/me/messages/{}", blasto_outlook_id(&id)?), String::new(), options)
+}

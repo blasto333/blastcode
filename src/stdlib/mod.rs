@@ -8,30 +8,61 @@ use crate::frontend::Translation;
 use crate::{interop, Options};
 use std::path::PathBuf;
 
+mod airtable;
+mod amazon;
+mod asana;
 mod aws;
 mod azure;
 mod bunny;
+mod calendly;
+mod clickup;
 mod cloudflare;
 mod compress;
 mod crypto;
 mod digitalocean;
+mod docusign;
 mod dropbox;
 mod env;
+mod fastmail;
 mod fs;
+mod gcalendar;
+mod gcontacts;
+mod gdocs;
 mod gcp;
 mod gdrive;
+mod gmail;
+mod gsheets;
+mod gslides;
 mod http;
+mod imap;
+mod jira;
 mod json;
+mod linkedin;
 mod memcached;
+mod meta;
 mod mongodb;
+mod mscalendar;
+mod onedrive;
+mod outlook;
 mod path;
+mod paypal;
 mod process;
+mod reddit;
 mod redis;
 mod regex;
+mod shopify;
+mod smtp;
 mod sql;
+mod square;
 mod sync;
+mod teams;
+mod tiktok;
 mod time;
+mod trello;
 mod url;
+mod woocommerce;
+mod x;
+mod youtube;
 
 pub(crate) const PREFIX: &str = "blasto:";
 static MODULES: &[&Module] = &[
@@ -48,6 +79,37 @@ static MODULES: &[&Module] = &[
     &bunny::MODULE,
     &dropbox::MODULE,
     &gdrive::MODULE,
+    &gmail::MODULE,
+    &gdocs::MODULE,
+    &gsheets::MODULE,
+    &gslides::MODULE,
+    &gcalendar::MODULE,
+    &gcontacts::MODULE,
+    &outlook::MODULE,
+    &onedrive::MODULE,
+    &teams::MODULE,
+    &mscalendar::MODULE,
+    &imap::MODULE,
+    &smtp::MODULE,
+    &fastmail::MODULE,
+    &shopify::MODULE,
+    &woocommerce::MODULE,
+    &square::MODULE,
+    &paypal::MODULE,
+    &amazon::MODULE,
+    &x::MODULE,
+    &meta::MODULE,
+    &linkedin::MODULE,
+    &youtube::MODULE,
+    &tiktok::MODULE,
+    &reddit::MODULE,
+    &airtable::MODULE,
+    &asana::MODULE,
+    &jira::MODULE,
+    &clickup::MODULE,
+    &trello::MODULE,
+    &calendly::MODULE,
+    &docusign::MODULE,
     &fs::MODULE,
     &path::MODULE,
     &env::MODULE,

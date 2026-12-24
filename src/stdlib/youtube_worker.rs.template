@@ -1,0 +1,25 @@
+fn blasto_youtube_transport(request: BlastoYoutubeRequest) -> Result<String, String> {
+    blasto_std_host(&blasto_youtube_message(&request)).map_err(|reason| blasto_youtube_reply(reason))
+}
+
+fn blasto_youtube_reply(reason: String) -> String {
+    let parts = reason.strip_prefix("HTTP ").and_then(|rest| rest.split_once(' '));
+    match parts.map(|(status, _)| status.parse::<u16>()) {
+        Some(Ok(status)) => blasto_youtube_rejected(status),
+        _ => reason,
+    }
+}
+
+fn blasto_youtube_message(request: &BlastoYoutubeRequest) -> String {
+    format!(
+        r#"{{"module":"youtube","action":{},"method":{},"path":{},"body":{},"token":{},"urlEnv":{},"base":{},"auth":{}}}"#,
+        quoted(request.action),
+        quoted(request.method),
+        quoted(&request.path),
+        quoted(&request.body),
+        quoted(request.token_env.unwrap_or(BLASTO_YOUTUBE_TOKEN)),
+        quoted(request.url_env.unwrap_or(BLASTO_YOUTUBE_URL)),
+        quoted(BLASTO_YOUTUBE_BASE),
+        quoted(BLASTO_YOUTUBE_AUTH)
+    )
+}

@@ -1,0 +1,25 @@
+fn blasto_paypal_transport(request: BlastoPaypalRequest) -> Result<String, String> {
+    blasto_std_host(&blasto_paypal_message(&request)).map_err(|reason| blasto_paypal_reply(reason))
+}
+
+fn blasto_paypal_reply(reason: String) -> String {
+    let parts = reason.strip_prefix("HTTP ").and_then(|rest| rest.split_once(' '));
+    match parts.map(|(status, _)| status.parse::<u16>()) {
+        Some(Ok(status)) => blasto_paypal_rejected(status),
+        _ => reason,
+    }
+}
+
+fn blasto_paypal_message(request: &BlastoPaypalRequest) -> String {
+    format!(
+        r#"{{"module":"paypal","action":{},"method":{},"path":{},"body":{},"token":{},"urlEnv":{},"base":{},"auth":{}}}"#,
+        quoted(request.action),
+        quoted(request.method),
+        quoted(&request.path),
+        quoted(&request.body),
+        quoted(request.token_env.unwrap_or(BLASTO_PAYPAL_TOKEN)),
+        quoted(request.url_env.unwrap_or(BLASTO_PAYPAL_URL)),
+        quoted(BLASTO_PAYPAL_BASE),
+        quoted(BLASTO_PAYPAL_AUTH)
+    )
+}
