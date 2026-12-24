@@ -1,4 +1,4 @@
-# Blasto reference (blasto 0.6.0)
+# Blasto reference (blasto 0.7.0)
 
 This file is generated. Rebuild it with `python3 scripts/generate-docs.py`.
 
