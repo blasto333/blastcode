@@ -1,0 +1,95 @@
+{
+  "functions": [
+    {
+      "description": "Run a Salesforce SOQL query.",
+      "example": "query(\"SELECT Id FROM Account\")",
+      "inputs": [
+        "soql: string"
+      ],
+      "name": "query",
+      "result": "string",
+      "signature": "query(soql: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read a Salesforce record by type and ID.",
+      "example": "getRecord(\"Account\", \"001\")",
+      "inputs": [
+        "sobject: string",
+        "id: string"
+      ],
+      "name": "getRecord",
+      "result": "string",
+      "signature": "getRecord(sobject: string, id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Create a Salesforce record from a JSON body.",
+      "example": "createRecord(\"Account\", \"{\\\"Name\\\":\\\"Tea\\\"}\")",
+      "inputs": [
+        "sobject: string",
+        "bodyJson: string"
+      ],
+      "name": "createRecord",
+      "result": "string",
+      "signature": "createRecord(sobject: string, bodyJson: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Update a Salesforce record from a JSON body.",
+      "example": "updateRecord(\"Account\", \"001\", \"{\\\"Name\\\":\\\"Tea\\\"}\")",
+      "inputs": [
+        "sobject: string",
+        "id: string",
+        "bodyJson: string"
+      ],
+      "name": "updateRecord",
+      "result": "string",
+      "signature": "updateRecord(sobject: string, id: string, bodyJson: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/services.md",
+  "name": "blasto:salesforce",
+  "options": [
+    {
+      "description": "The variable with the Salesforce access token.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with the Salesforce instance address.",
+      "name": "baseUrlEnv"
+    },
+    {
+      "description": "How many more times to try after a failed Salesforce call.",
+      "name": "maxRetries"
+    }
+  ],
+  "summary": "Query Salesforce and read, create or update a record.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

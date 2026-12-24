@@ -1,0 +1,55 @@
+// xAI request checks. Shared REST helpers live in rest.rs.template.
+#[derive(Default)]
+struct BlastoXaiOptions {
+    token_env: Option<&'static str>,
+    base_url_env: Option<&'static str>,
+    max_retries: Option<u32>,
+}
+
+fn blasto_xai_options(
+    options: &BlastoXaiOptions,
+) -> Result<(&'static str, &'static str, &'static str, u32), String> {
+    let token = options.token_env.unwrap_or("XAI_API_KEY");
+    let base = options.base_url_env.unwrap_or("XAI_API_BASE");
+    let user = "";
+    let retries = blasto_rest_retries(options.max_retries)?;
+    Ok((token, base, user, retries))
+}
+
+fn blasto_xai_call(
+    action: &'static str,
+    method: &'static str,
+    path: String,
+    body: String,
+    content_type: &'static str,
+    options: BlastoXaiOptions,
+) -> Result<String, String> {
+    let (token_env, base_env, user_env, retries) = blasto_xai_options(&options)?;
+    blasto_xai_transport(BlastoRestRequest {
+        module: "xai",
+        action,
+        method,
+        path,
+        body,
+        content_type,
+        default_base: "https://api.x.ai",
+        base_env,
+        token_env,
+        auth: "bearer",
+        auth_header: "Authorization",
+        extra: vec![],
+        user_env,
+        retries,
+    })
+}
+
+fn blasto_xai_chat(body_json: String, options: BlastoXaiOptions) -> Result<String, String> {
+    let body = blasto_rest_json(&body_json)?;
+    let path = "/v1/chat/completions".to_owned();
+    blasto_xai_call("chat", "POST", path, body, "application/json", options)
+}
+
+fn blasto_xai_list_models(options: BlastoXaiOptions) -> Result<String, String> {
+    let path = "/v1/models".to_owned();
+    blasto_xai_call("listModels", "GET", path, String::new(), "", options)
+}

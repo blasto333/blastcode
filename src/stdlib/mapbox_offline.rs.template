@@ -1,3 +1,3 @@
-fn blasto_mapbox_transport(_request: BlastoRestRequest) -> Result<String, String> {
+fn blasto_mapbox_transport(_request: BlastoSdkRestRequest) -> Result<String, String> {
     Err("the network is off in tests".into())
 }

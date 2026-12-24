@@ -6,14 +6,14 @@ struct BlastoGmapsOptions {
 
 fn blasto_gmaps_geocode(address: String, options: BlastoGmapsOptions) -> Result<String, String> {
     let mut path = "/maps/api/geocode/json".to_owned();
-    path.push_str(&blasto_rest_query(&[("address", address.as_str())]));
-    blasto_gmaps_transport(BlastoRestRequest {
+    path.push_str(&blasto_sdkrest_query(&[("address", address.as_str())]));
+    blasto_gmaps_transport(BlastoSdkRestRequest {
         method: "GET",
         path,
         body: String::new(),
         default_base: "https://maps.googleapis.com",
         base_env: options.base_url_env.unwrap_or("GMAPS_BASE_URL"),
-        auth: BlastoRestAuth::Query("key", options.token_env.unwrap_or("GMAPS_KEY")),
+        auth: BlastoSdkRestAuth::Query("key", options.token_env.unwrap_or("GMAPS_KEY")),
         headers: Vec::new(),
         headers_env: vec![],
     })
@@ -21,14 +21,14 @@ fn blasto_gmaps_geocode(address: String, options: BlastoGmapsOptions) -> Result<
 
 fn blasto_gmaps_reverse_geocode(latlng: String, options: BlastoGmapsOptions) -> Result<String, String> {
     let mut path = "/maps/api/geocode/json".to_owned();
-    path.push_str(&blasto_rest_query(&[("latlng", latlng.as_str())]));
-    blasto_gmaps_transport(BlastoRestRequest {
+    path.push_str(&blasto_sdkrest_query(&[("latlng", latlng.as_str())]));
+    blasto_gmaps_transport(BlastoSdkRestRequest {
         method: "GET",
         path,
         body: String::new(),
         default_base: "https://maps.googleapis.com",
         base_env: options.base_url_env.unwrap_or("GMAPS_BASE_URL"),
-        auth: BlastoRestAuth::Query("key", options.token_env.unwrap_or("GMAPS_KEY")),
+        auth: BlastoSdkRestAuth::Query("key", options.token_env.unwrap_or("GMAPS_KEY")),
         headers: Vec::new(),
         headers_env: vec![],
     })
@@ -36,14 +36,14 @@ fn blasto_gmaps_reverse_geocode(latlng: String, options: BlastoGmapsOptions) -> 
 
 fn blasto_gmaps_directions(origin: String, destination: String, options: BlastoGmapsOptions) -> Result<String, String> {
     let mut path = "/maps/api/directions/json".to_owned();
-    path.push_str(&blasto_rest_query(&[("origin", origin.as_str()), ("destination", destination.as_str())]));
-    blasto_gmaps_transport(BlastoRestRequest {
+    path.push_str(&blasto_sdkrest_query(&[("origin", origin.as_str()), ("destination", destination.as_str())]));
+    blasto_gmaps_transport(BlastoSdkRestRequest {
         method: "GET",
         path,
         body: String::new(),
         default_base: "https://maps.googleapis.com",
         base_env: options.base_url_env.unwrap_or("GMAPS_BASE_URL"),
-        auth: BlastoRestAuth::Query("key", options.token_env.unwrap_or("GMAPS_KEY")),
+        auth: BlastoSdkRestAuth::Query("key", options.token_env.unwrap_or("GMAPS_KEY")),
         headers: Vec::new(),
         headers_env: vec![],
     })
@@ -51,14 +51,14 @@ fn blasto_gmaps_directions(origin: String, destination: String, options: BlastoG
 
 fn blasto_gmaps_distance_matrix(origins: String, destinations: String, options: BlastoGmapsOptions) -> Result<String, String> {
     let mut path = "/maps/api/distancematrix/json".to_owned();
-    path.push_str(&blasto_rest_query(&[("origins", origins.as_str()), ("destinations", destinations.as_str())]));
-    blasto_gmaps_transport(BlastoRestRequest {
+    path.push_str(&blasto_sdkrest_query(&[("origins", origins.as_str()), ("destinations", destinations.as_str())]));
+    blasto_gmaps_transport(BlastoSdkRestRequest {
         method: "GET",
         path,
         body: String::new(),
         default_base: "https://maps.googleapis.com",
         base_env: options.base_url_env.unwrap_or("GMAPS_BASE_URL"),
-        auth: BlastoRestAuth::Query("key", options.token_env.unwrap_or("GMAPS_KEY")),
+        auth: BlastoSdkRestAuth::Query("key", options.token_env.unwrap_or("GMAPS_KEY")),
         headers: Vec::new(),
         headers_env: vec![],
     })

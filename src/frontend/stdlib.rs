@@ -378,12 +378,18 @@ impl<'a> Parser<'a> {
             output.runtime(interop::RUNTIME);
         }
         if self.std_modules.iter().any(|module| module.uses_http) {
-            output.runtime(stdlib::REST);
+            output.runtime(stdlib::SDKREST);
+        }
+        if stdlib::uses_rest(&self.std_modules) {
+            output.runtime(stdlib::REST_RUNTIME);
         }
         for module in &self.std_modules {
             output.runtime(module.runtime);
         }
         let transport = (output.rust.len(), output.lines.len());
+        if stdlib::uses_rest(&self.std_modules) {
+            output.runtime(stdlib::REST_OFFLINE);
+        }
         for module in &self.std_modules {
             output.runtime(module.offline);
         }

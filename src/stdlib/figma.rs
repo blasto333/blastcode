@@ -54,7 +54,7 @@ pub(super) static MODULE: Module = Module {
 #[allow(dead_code)]
 mod runtime {
     include!("http.rs.template");
-    include!("rest.rs.template");
+    include!("sdkrest.rs.template");
     include!("figma.rs.template");
     include!("figma_offline.rs.template");
 

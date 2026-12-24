@@ -6,14 +6,14 @@ struct BlastoAppstoreOptions {
 
 fn blasto_appstore_get_transaction(id: String, options: BlastoAppstoreOptions) -> Result<String, String> {
     let mut path = "/inApps/v1/transactions/{id}".to_owned();
-    path = path.replace("{id}", &blasto_rest_id(&id)?);
-    blasto_appstore_transport(BlastoRestRequest {
+    path = path.replace("{id}", &blasto_sdkrest_id(&id)?);
+    blasto_appstore_transport(BlastoSdkRestRequest {
         method: "GET",
         path,
         body: String::new(),
         default_base: "https://api.storekit.itunes.apple.com",
         base_env: options.base_url_env.unwrap_or("APPSTORE_BASE_URL"),
-        auth: BlastoRestAuth::Bearer(options.token_env.unwrap_or("APPSTORE_TOKEN")),
+        auth: BlastoSdkRestAuth::Bearer(options.token_env.unwrap_or("APPSTORE_TOKEN")),
         headers: Vec::new(),
         headers_env: vec![],
     })
@@ -21,14 +21,14 @@ fn blasto_appstore_get_transaction(id: String, options: BlastoAppstoreOptions) -
 
 fn blasto_appstore_get_transaction_history(id: String, options: BlastoAppstoreOptions) -> Result<String, String> {
     let mut path = "/inApps/v1/history/{id}".to_owned();
-    path = path.replace("{id}", &blasto_rest_id(&id)?);
-    blasto_appstore_transport(BlastoRestRequest {
+    path = path.replace("{id}", &blasto_sdkrest_id(&id)?);
+    blasto_appstore_transport(BlastoSdkRestRequest {
         method: "GET",
         path,
         body: String::new(),
         default_base: "https://api.storekit.itunes.apple.com",
         base_env: options.base_url_env.unwrap_or("APPSTORE_BASE_URL"),
-        auth: BlastoRestAuth::Bearer(options.token_env.unwrap_or("APPSTORE_TOKEN")),
+        auth: BlastoSdkRestAuth::Bearer(options.token_env.unwrap_or("APPSTORE_TOKEN")),
         headers: Vec::new(),
         headers_env: vec![],
     })
@@ -36,14 +36,14 @@ fn blasto_appstore_get_transaction_history(id: String, options: BlastoAppstoreOp
 
 fn blasto_appstore_get_subscription_statuses(id: String, options: BlastoAppstoreOptions) -> Result<String, String> {
     let mut path = "/inApps/v1/subscriptions/{id}".to_owned();
-    path = path.replace("{id}", &blasto_rest_id(&id)?);
-    blasto_appstore_transport(BlastoRestRequest {
+    path = path.replace("{id}", &blasto_sdkrest_id(&id)?);
+    blasto_appstore_transport(BlastoSdkRestRequest {
         method: "GET",
         path,
         body: String::new(),
         default_base: "https://api.storekit.itunes.apple.com",
         base_env: options.base_url_env.unwrap_or("APPSTORE_BASE_URL"),
-        auth: BlastoRestAuth::Bearer(options.token_env.unwrap_or("APPSTORE_TOKEN")),
+        auth: BlastoSdkRestAuth::Bearer(options.token_env.unwrap_or("APPSTORE_TOKEN")),
         headers: Vec::new(),
         headers_env: vec![],
     })
@@ -51,14 +51,14 @@ fn blasto_appstore_get_subscription_statuses(id: String, options: BlastoAppstore
 
 fn blasto_appstore_lookup_order(id: String, options: BlastoAppstoreOptions) -> Result<String, String> {
     let mut path = "/inApps/v1/lookup/{id}".to_owned();
-    path = path.replace("{id}", &blasto_rest_id(&id)?);
-    blasto_appstore_transport(BlastoRestRequest {
+    path = path.replace("{id}", &blasto_sdkrest_id(&id)?);
+    blasto_appstore_transport(BlastoSdkRestRequest {
         method: "GET",
         path,
         body: String::new(),
         default_base: "https://api.storekit.itunes.apple.com",
         base_env: options.base_url_env.unwrap_or("APPSTORE_BASE_URL"),
-        auth: BlastoRestAuth::Bearer(options.token_env.unwrap_or("APPSTORE_TOKEN")),
+        auth: BlastoSdkRestAuth::Bearer(options.token_env.unwrap_or("APPSTORE_TOKEN")),
         headers: Vec::new(),
         headers_env: vec![],
     })

@@ -5,15 +5,15 @@ struct BlastoMuxOptions {
 }
 
 fn blasto_mux_create_asset(json: String, options: BlastoMuxOptions) -> Result<String, String> {
-    blasto_rest_json(&json)?;
+    blasto_sdkrest_json(&json)?;
     let path = "/video/v1/assets".to_owned();
-    blasto_mux_transport(BlastoRestRequest {
+    blasto_mux_transport(BlastoSdkRestRequest {
         method: "POST",
         path,
         body: json,
         default_base: "https://api.mux.com",
         base_env: options.base_url_env.unwrap_or("MUX_BASE_URL"),
-        auth: BlastoRestAuth::Basic(options.token_env.unwrap_or("MUX_BASIC")),
+        auth: BlastoSdkRestAuth::Basic(options.token_env.unwrap_or("MUX_BASIC")),
         headers: Vec::new(),
         headers_env: vec![],
     })
@@ -21,29 +21,29 @@ fn blasto_mux_create_asset(json: String, options: BlastoMuxOptions) -> Result<St
 
 fn blasto_mux_get_asset(id: String, options: BlastoMuxOptions) -> Result<String, String> {
     let mut path = "/video/v1/assets/{id}".to_owned();
-    path = path.replace("{id}", &blasto_rest_id(&id)?);
-    blasto_mux_transport(BlastoRestRequest {
+    path = path.replace("{id}", &blasto_sdkrest_id(&id)?);
+    blasto_mux_transport(BlastoSdkRestRequest {
         method: "GET",
         path,
         body: String::new(),
         default_base: "https://api.mux.com",
         base_env: options.base_url_env.unwrap_or("MUX_BASE_URL"),
-        auth: BlastoRestAuth::Basic(options.token_env.unwrap_or("MUX_BASIC")),
+        auth: BlastoSdkRestAuth::Basic(options.token_env.unwrap_or("MUX_BASIC")),
         headers: Vec::new(),
         headers_env: vec![],
     })
 }
 
 fn blasto_mux_create_live_stream(json: String, options: BlastoMuxOptions) -> Result<String, String> {
-    blasto_rest_json(&json)?;
+    blasto_sdkrest_json(&json)?;
     let path = "/video/v1/live-streams".to_owned();
-    blasto_mux_transport(BlastoRestRequest {
+    blasto_mux_transport(BlastoSdkRestRequest {
         method: "POST",
         path,
         body: json,
         default_base: "https://api.mux.com",
         base_env: options.base_url_env.unwrap_or("MUX_BASE_URL"),
-        auth: BlastoRestAuth::Basic(options.token_env.unwrap_or("MUX_BASIC")),
+        auth: BlastoSdkRestAuth::Basic(options.token_env.unwrap_or("MUX_BASIC")),
         headers: Vec::new(),
         headers_env: vec![],
     })
@@ -51,14 +51,14 @@ fn blasto_mux_create_live_stream(json: String, options: BlastoMuxOptions) -> Res
 
 fn blasto_mux_get_live_stream(id: String, options: BlastoMuxOptions) -> Result<String, String> {
     let mut path = "/video/v1/live-streams/{id}".to_owned();
-    path = path.replace("{id}", &blasto_rest_id(&id)?);
-    blasto_mux_transport(BlastoRestRequest {
+    path = path.replace("{id}", &blasto_sdkrest_id(&id)?);
+    blasto_mux_transport(BlastoSdkRestRequest {
         method: "GET",
         path,
         body: String::new(),
         default_base: "https://api.mux.com",
         base_env: options.base_url_env.unwrap_or("MUX_BASE_URL"),
-        auth: BlastoRestAuth::Basic(options.token_env.unwrap_or("MUX_BASIC")),
+        auth: BlastoSdkRestAuth::Basic(options.token_env.unwrap_or("MUX_BASIC")),
         headers: Vec::new(),
         headers_env: vec![],
     })

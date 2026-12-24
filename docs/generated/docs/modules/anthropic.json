@@ -1,0 +1,43 @@
+{
+  "functions": [
+    {
+      "description": "Send a message request to Anthropic as JSON.",
+      "example": "messages(\"{\\\"model\\\":\\\"claude-3-5-haiku-latest\\\",\\\"max_tokens\\\":32,\\\"messages\\\":[]}\")",
+      "inputs": [
+        "bodyJson: string"
+      ],
+      "name": "messages",
+      "result": "string",
+      "signature": "messages(bodyJson: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/services.md",
+  "name": "blasto:anthropic",
+  "options": [
+    {
+      "description": "The variable with the Anthropic API key.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with another Anthropic address for a local test server.",
+      "name": "baseUrlEnv"
+    },
+    {
+      "description": "How many more times to try after a failed Anthropic call.",
+      "name": "maxRetries"
+    }
+  ],
+  "summary": "Ask Anthropic for a message reply.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

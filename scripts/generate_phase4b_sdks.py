@@ -361,16 +361,16 @@ def auth_rust(sdk):
     default = sdk["token_env"]
     key = f'options.{token}.unwrap_or("{default}")'
     if auth == "bearer":
-        return f"BlastoRestAuth::Bearer({key})"
+        return f"BlastoSdkRestAuth::Bearer({key})"
     if auth == "basic":
-        return f"BlastoRestAuth::Basic({key})"
+        return f"BlastoSdkRestAuth::Basic({key})"
     if auth.startswith("header:"):
-        return f'BlastoRestAuth::Header("{auth.split(":", 1)[1]}", {key})'
+        return f'BlastoSdkRestAuth::Header("{auth.split(":", 1)[1]}", {key})'
     if auth.startswith("prefix:"):
         _, name, prefix = auth.split(":", 2)
-        return f'BlastoRestAuth::Prefix("{name}", "{prefix}", {key})'
+        return f'BlastoSdkRestAuth::Prefix("{name}", "{prefix}", {key})'
     if auth.startswith("query:"):
-        return f'BlastoRestAuth::Query("{auth.split(":", 1)[1]}", {key})'
+        return f'BlastoSdkRestAuth::Query("{auth.split(":", 1)[1]}", {key})'
     if auth.startswith("json:"):
         pairs = []
         for item in auth.split(":", 1)[1].split(","):
@@ -380,7 +380,7 @@ def auth_rust(sdk):
             else:
                 env_expr = key
             pairs.append(f'("{field}", {env_expr})')
-        return "BlastoRestAuth::Json(vec![" + ", ".join(pairs) + "])"
+        return "BlastoSdkRestAuth::Json(vec![" + ", ".join(pairs) + "])"
     raise ValueError(auth)
 
 
@@ -434,16 +434,16 @@ def write_module(sdk):
         rust_args.append(f"options: {opts}")
         path_expr = f'"{path}"'
         for ident in ids:
-            path_expr = f'{{ let path = {path_expr}.replace("{{{ident}}}", &blasto_rest_id(&{ident})?); path }}'
+            path_expr = f'{{ let path = {path_expr}.replace("{{{ident}}}", &blasto_sdkrest_id(&{ident})?); path }}'
         # simpler path building
         path_build = [f'    let mut path = "{path}".to_owned();']
         for ident in ids:
             if ident in sdk.get("resource_ids", []):
-                encode = "blasto_rest_resource"
+                encode = "blasto_sdkrest_resource"
             elif sdk.get("segment_ids"):
-                encode = "blasto_rest_segment"
+                encode = "blasto_sdkrest_segment"
             else:
-                encode = "blasto_rest_id"
+                encode = "blasto_sdkrest_id"
             path_build.append(
                 f'    path = path.replace("{{{ident}}}", &{encode}(&{snake(ident)})?);'
             )
@@ -455,13 +455,13 @@ def write_module(sdk):
                     parts.append(f'("{key}", "{value}")')
                 else:
                     parts.append(f'("{item}", {snake(item)}.as_str())')
-            path_build.append(f"    path.push_str(&blasto_rest_query(&[{', '.join(parts)}]));")
+            path_build.append(f"    path.push_str(&blasto_sdkrest_query(&[{', '.join(parts)}]));")
         if not ids and not query_args:
             path_build = [f'    let path = "{path}".to_owned();']
         body_expr = "String::new()"
         checks = []
         if body_kind == "json" or body_kind == "bytes":
-            checks.append("    blasto_rest_json(&json)?;")
+            checks.append("    blasto_sdkrest_json(&json)?;")
             body_expr = "json"
         headers_env = []
         for header, default, opt in header_env:
@@ -469,12 +469,12 @@ def write_module(sdk):
             headers_env.append(
                 f'("{header}", options.{field}.unwrap_or("{default}"))'
             )
-        send = "blasto_rest_bytes" if body_kind == "bytes" else f"blasto_{name}_transport"
+        send = "blasto_sdkrest_bytes" if body_kind == "bytes" else f"blasto_{name}_transport"
         runtime_fns.append(
             f"fn {rust}({', '.join(rust_args)}) -> Result<String, String> {{\n"
             + "\n".join(checks + path_build)
             + "\n"
-            + f"    {send}(BlastoRestRequest {{\n"
+            + f"    {send}(BlastoSdkRestRequest {{\n"
             + f'        method: "{method}",\n'
             + "        path,\n"
             + f"        body: {body_expr},\n"
@@ -561,29 +561,29 @@ struct {opts} {{
 """
     )
     (ROOT / f"{name}_offline.rs.template").write_text(
-        f"""fn blasto_{name}_transport(_request: BlastoRestRequest) -> Result<String, String> {{
+        f"""fn blasto_{name}_transport(_request: BlastoSdkRestRequest) -> Result<String, String> {{
     Err("the network is off in tests".into())
 }}
 """
     )
-    native = f"""fn blasto_{name}_transport(request: BlastoRestRequest) -> Result<String, String> {{
-    blasto_rest_send(request)
+    native = f"""fn blasto_{name}_transport(request: BlastoSdkRestRequest) -> Result<String, String> {{
+    blasto_sdkrest_send(request)
 }}
 """
     if any(op[4] == "bytes" for op in sdk["ops"]):
-        native = f"""fn blasto_{name}_transport(request: BlastoRestRequest) -> Result<String, String> {{
-    blasto_rest_send(request)
+        native = f"""fn blasto_{name}_transport(request: BlastoSdkRestRequest) -> Result<String, String> {{
+    blasto_sdkrest_send(request)
 }}
 
-fn blasto_rest_bytes(request: BlastoRestRequest) -> Result<String, String> {{
-    blasto_rest_send_bytes(request)
+fn blasto_sdkrest_bytes(request: BlastoSdkRestRequest) -> Result<String, String> {{
+    blasto_sdkrest_send_bytes(request)
 }}
 """
         # offline runtime still has the stub; native/worker replace bytes helper.
         # Keep stub in runtime; native file also defines it, which would duplicate.
         # So don't put stub in runtime when native defines it. Handle below.
     (ROOT / f"{name}_native.rs.template").write_text(native)
-    worker = native.replace("blasto_rest_send", "blasto_rest_send")
+    worker = native.replace("blasto_sdkrest_send", "blasto_sdkrest_send")
     (ROOT / f"{name}_worker.rs.template").write_text(worker)
 
 
@@ -640,33 +640,33 @@ def bad_json_assert(sdk, name, opts):
 def main():
     rest_native = ROOT / "rest_native.rs.template"
     text = rest_native.read_text()
-    if "blasto_rest_send_bytes" not in text:
+    if "blasto_sdkrest_send_bytes" not in text:
         rest_native.write_text(
             text
             + """
-fn blasto_rest_send_bytes(request: BlastoRestRequest) -> Result<String, String> {
+fn blasto_sdkrest_send_bytes(request: BlastoSdkRestRequest) -> Result<String, String> {
     let url = format!(
         "{}{}",
-        blasto_rest_base(request.default_base, request.base_env)?,
+        blasto_sdkrest_base(request.default_base, request.base_env)?,
         request.path
     );
-    let options = blasto_rest_options(&request);
+    let options = blasto_sdkrest_options(&request);
     let body = blasto_http_encode(request.body.as_bytes());
-    blasto_http_request_bytes("POST", url, body, options).map_err(blasto_rest_error)
+    blasto_http_request_bytes("POST", url, body, options).map_err(blasto_sdkrest_error)
 }
 """
         )
         worker = ROOT / "rest_worker.rs.template"
         worker.write_text(worker.read_text() + """
-fn blasto_rest_send_bytes(request: BlastoRestRequest) -> Result<String, String> {
+fn blasto_sdkrest_send_bytes(request: BlastoSdkRestRequest) -> Result<String, String> {
     let url = format!(
         "{}{}",
-        blasto_rest_base(request.default_base, request.base_env)?,
+        blasto_sdkrest_base(request.default_base, request.base_env)?,
         request.path
     );
-    let options = blasto_rest_options(&request);
+    let options = blasto_sdkrest_options(&request);
     let body = blasto_http_encode(request.body.as_bytes());
-    blasto_http_request_bytes("POST", url, body, options).map_err(blasto_rest_error)
+    blasto_http_request_bytes("POST", url, body, options).map_err(blasto_sdkrest_error)
 }
 """)
     for sdk in SDKS:
@@ -676,7 +676,7 @@ fn blasto_rest_send_bytes(request: BlastoRestRequest) -> Result<String, String> 
         if not any(op[4] == "bytes" for op in sdk["ops"]):
             runtime = runtime.replace(
                 '''
-fn blasto_rest_bytes(request: BlastoRestRequest) -> Result<String, String> {
+fn blasto_sdkrest_bytes(request: BlastoSdkRestRequest) -> Result<String, String> {
     let _ = request;
     Err("bytes helper is replaced by the transport".into())
 }
@@ -688,7 +688,7 @@ fn blasto_rest_bytes(request: BlastoRestRequest) -> Result<String, String> {
             # Runtime stub would clash with native/worker definition. Remove stub.
             runtime = runtime.replace(
                 """
-fn blasto_rest_bytes(request: BlastoRestRequest) -> Result<String, String> {
+fn blasto_sdkrest_bytes(request: BlastoSdkRestRequest) -> Result<String, String> {
     blasto_elevenlabs_transport(request)
 }
 """,
@@ -697,22 +697,22 @@ fn blasto_rest_bytes(request: BlastoRestRequest) -> Result<String, String> {
             (ROOT / f"{sdk['name']}.rs.template").write_text(runtime)
             # Offline transport only covers JSON calls. Bytes calls also stay offline.
             (ROOT / f"{sdk['name']}_offline.rs.template").write_text(
-                f"""fn blasto_{sdk['name']}_transport(_request: BlastoRestRequest) -> Result<String, String> {{
+                f"""fn blasto_{sdk['name']}_transport(_request: BlastoSdkRestRequest) -> Result<String, String> {{
     Err("the network is off in tests".into())
 }}
 
-fn blasto_rest_bytes(request: BlastoRestRequest) -> Result<String, String> {{
+fn blasto_sdkrest_bytes(request: BlastoSdkRestRequest) -> Result<String, String> {{
     blasto_{sdk['name']}_transport(request)
 }}
 """
             )
-            # Native and worker already define blasto_rest_bytes. Runtime also
+            # Native and worker already define blasto_sdkrest_bytes. Runtime also
             # defines it for unit tests that include the offline transport.
             native = (ROOT / f"{sdk['name']}_native.rs.template").read_text()
             native = native.replace(
                 """
-fn blasto_rest_bytes(request: BlastoRestRequest) -> Result<String, String> {
-    blasto_rest_send_bytes(request)
+fn blasto_sdkrest_bytes(request: BlastoSdkRestRequest) -> Result<String, String> {
+    blasto_sdkrest_send_bytes(request)
 }
 """,
                 "",
@@ -720,8 +720,8 @@ fn blasto_rest_bytes(request: BlastoRestRequest) -> Result<String, String> {
             (ROOT / f"{sdk['name']}_native.rs.template").write_text(
                 native
                 + """
-fn blasto_rest_bytes(request: BlastoRestRequest) -> Result<String, String> {
-    blasto_rest_send_bytes(request)
+fn blasto_sdkrest_bytes(request: BlastoSdkRestRequest) -> Result<String, String> {
+    blasto_sdkrest_send_bytes(request)
 }
 """
             )

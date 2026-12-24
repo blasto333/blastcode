@@ -1,0 +1,81 @@
+// Discord request checks. Shared REST helpers live in rest.rs.template.
+#[derive(Default)]
+struct BlastoDiscordOptions {
+    token_env: Option<&'static str>,
+    base_url_env: Option<&'static str>,
+    max_retries: Option<u32>,
+}
+
+fn blasto_discord_options(
+    options: &BlastoDiscordOptions,
+) -> Result<(&'static str, &'static str, &'static str, u32), String> {
+    let token = options.token_env.unwrap_or("DISCORD_BOT_TOKEN");
+    let base = options.base_url_env.unwrap_or("DISCORD_API_BASE");
+    let user = "";
+    let retries = blasto_rest_retries(options.max_retries)?;
+    Ok((token, base, user, retries))
+}
+
+fn blasto_discord_call(
+    action: &'static str,
+    method: &'static str,
+    path: String,
+    body: String,
+    content_type: &'static str,
+    options: BlastoDiscordOptions,
+) -> Result<String, String> {
+    let (token_env, base_env, user_env, retries) = blasto_discord_options(&options)?;
+    blasto_discord_transport(BlastoRestRequest {
+        module: "discord",
+        action,
+        method,
+        path,
+        body,
+        content_type,
+        default_base: "https://discord.com/api/v10",
+        base_env,
+        token_env,
+        auth: "bot",
+        auth_header: "Authorization",
+        extra: vec![],
+        user_env,
+        retries,
+    })
+}
+
+fn blasto_discord_send_message(channel_id: String, content: String, options: BlastoDiscordOptions) -> Result<String, String> {
+    let e0 = blasto_rest_id(&channel_id)?;
+    blasto_rest_text(&content)?;
+    if content.is_empty() { return Err("use text of 1 byte or more".into()); }
+    let path = format!("/channels/{e0}/messages");
+    let body = format!("{{\"content\":{}}}", blasto_rest_quote(&content));
+    blasto_discord_call("sendMessage", "POST", path, body, "application/json", options)
+}
+
+fn blasto_discord_get_channel(channel_id: String, options: BlastoDiscordOptions) -> Result<String, String> {
+    let e0 = blasto_rest_id(&channel_id)?;
+    let path = format!("/channels/{e0}");
+    blasto_discord_call("getChannel", "GET", path, String::new(), "", options)
+}
+
+fn blasto_discord_edit_message(channel_id: String, message_id: String, content: String, options: BlastoDiscordOptions) -> Result<String, String> {
+    let e0 = blasto_rest_id(&channel_id)?;
+    let e1 = blasto_rest_id(&message_id)?;
+    blasto_rest_text(&content)?;
+    if content.is_empty() { return Err("use text of 1 byte or more".into()); }
+    let path = format!("/channels/{e0}/messages/{e1}");
+    let body = format!("{{\"content\":{}}}", blasto_rest_quote(&content));
+    blasto_discord_call("editMessage", "PATCH", path, body, "application/json", options)
+}
+
+fn blasto_discord_delete_message(channel_id: String, message_id: String, options: BlastoDiscordOptions) -> Result<String, String> {
+    let e0 = blasto_rest_id(&channel_id)?;
+    let e1 = blasto_rest_id(&message_id)?;
+    let path = format!("/channels/{e0}/messages/{e1}");
+    blasto_discord_call("deleteMessage", "DELETE", path, String::new(), "", options)
+}
+
+fn blasto_discord_get_me(options: BlastoDiscordOptions) -> Result<String, String> {
+    let path = "/users/@me".to_owned();
+    blasto_discord_call("getMe", "GET", path, String::new(), "", options)
+}

@@ -3,7 +3,7 @@
   "kind": "service",
   "service": "blasto-language",
   "repo": "blastoinc/blasto",
-  "revision": 6,
+  "revision": 7,
   "purpose": "Describe the Blasto programming language as released in 0.6.0. Blasto is a small, strict language with TypeScript-style syntax for calculations, command-line tools and simple web routes. It checks types and arithmetic and makes missing values explicit. This file covers its syntax, types, behavior, limits, commands and spec format.",
   "runtime": [
     "Native command-line program, the default output, built through Rust for the current machine or a --target",
@@ -412,7 +412,7 @@
     },
     {
       "id": "stdlib.modules",
-      "rule": "After 0.6.0, main adds a standard library that is not in a published release yet. Import from \"blasto:http\", \"blasto:sql\", \"blasto:mongodb\", \"blasto:redis\", \"blasto:memcached\", \"blasto:aws\", \"blasto:gcp\", \"blasto:fs\", \"blasto:path\", \"blasto:env\", \"blasto:time\", \"blasto:json\", \"blasto:regex\", \"blasto:url\", \"blasto:compress\", \"blasto:process\", \"blasto:sync\", \"blasto:crypto\", \"blasto:azure\", \"blasto:digitalocean\", \"blasto:cloudflare\", \"blasto:bunny\", \"blasto:dropbox\", \"blasto:gdrive\", \"blasto:appstore\", \"blasto:apns\", \"blasto:applepay\", \"blasto:cloudkit\", \"blasto:quickbooks\", \"blasto:xero\", \"blasto:plaid\", \"blasto:coinbase\", \"blasto:zendesk\", \"blasto:intercom\", \"blasto:freshdesk\", \"blasto:shippo\", \"blasto:easypost\", \"blasto:ups\", \"blasto:fedex\", \"blasto:usps\", \"blasto:mux\", \"blasto:cloudinary\", \"blasto:elevenlabs\", \"blasto:spotify\", \"blasto:figma\", \"blasto:gmaps\", \"blasto:mapbox\" or \"blasto:openweather\". Each file imports the names it uses. An unknown module name stops the check and lists the choices. Two modules can share a function name such as get, so import those in separate files.",
+      "rule": "After 0.6.0, main adds a standard library that is not in a published release yet. Import from \"blasto:http\", \"blasto:sql\", \"blasto:mongodb\", \"blasto:redis\", \"blasto:memcached\", \"blasto:aws\", \"blasto:gcp\", \"blasto:azure\", \"blasto:digitalocean\", \"blasto:cloudflare\", \"blasto:bunny\", \"blasto:dropbox\", \"blasto:gdrive\", \"blasto:appstore\", \"blasto:apns\", \"blasto:applepay\", \"blasto:cloudkit\", \"blasto:quickbooks\", \"blasto:xero\", \"blasto:plaid\", \"blasto:coinbase\", \"blasto:zendesk\", \"blasto:intercom\", \"blasto:freshdesk\", \"blasto:shippo\", \"blasto:easypost\", \"blasto:ups\", \"blasto:fedex\", \"blasto:usps\", \"blasto:mux\", \"blasto:cloudinary\", \"blasto:elevenlabs\", \"blasto:spotify\", \"blasto:figma\", \"blasto:gmaps\", \"blasto:mapbox\", \"blasto:openweather\", \"blasto:stripe\", \"blasto:slack\", \"blasto:twilio\", \"blasto:sendgrid\", \"blasto:resend\", \"blasto:discord\", \"blasto:openai\", \"blasto:anthropic\", \"blasto:xai\", \"blasto:github\", \"blasto:linear\", \"blasto:notion\", \"blasto:hubspot\", \"blasto:salesforce\", \"blasto:fs\", \"blasto:path\", \"blasto:env\", \"blasto:time\", \"blasto:json\", \"blasto:regex\", \"blasto:url\", \"blasto:compress\", \"blasto:process\", \"blasto:sync\" or \"blasto:crypto\". Each file imports the names it uses. An unknown module name stops the check and lists the choices. Two modules can share a function name such as get, so import those in separate files.",
       "severity": "must"
     },
     {
@@ -457,7 +457,7 @@
     },
     {
       "id": "stdlib.targets",
-      "rule": "Standard library modules run in run, build, serve and build --emit=server. On Workers, http, sql (D1), redis (Workers KV, without incr) and crypto (Web Crypto, without password hashing) run, while mongodb and memcached stop with a target error. check and doc never connect. In test every module call fails offline, with the network is off in tests or, for crypto, crypto calls are off in tests. --emit=browser, --emit=cgi, --emit=asm and --target do not support the modules.",
+      "rule": "Standard library modules run in run, build, serve and build --emit=server. On Workers, http, sql (D1), redis (Workers KV, without incr), crypto (Web Crypto, without password hashing), cloudflare, bunny, dropbox, gdrive and the service modules stripe, slack, twilio, sendgrid, resend, discord, openai, anthropic, xai, github, linear, notion, hubspot and salesforce run, while mongodb and memcached stop with a target error. check and doc never connect. In test every module call fails offline, with the network is off in tests or, for crypto, crypto calls are off in tests. --emit=browser, --emit=cgi, --emit=asm and --target do not support the modules.",
       "severity": "must"
     },
     {
@@ -493,6 +493,11 @@
     {
       "id": "stdlib.sdks",
       "rule": "The Hybrid SDK modules call REST APIs through blasto:http, so a native program and a Worker send the same request. They are blasto:appstore, blasto:apns, blasto:applepay, blasto:cloudkit, blasto:quickbooks, blasto:xero, blasto:plaid, blasto:coinbase, blasto:zendesk, blasto:intercom, blasto:freshdesk, blasto:shippo, blasto:easypost, blasto:ups, blasto:fedex, blasto:usps, blasto:mux, blasto:cloudinary, blasto:elevenlabs, blasto:spotify, blasto:figma, blasto:gmaps, blasto:mapbox and blasto:openweather. Keys come from environment variables such as OPENWEATHER_KEY. A *_BASE_URL variable can point a module at a mock server. A status outside 200 to 299 becomes JSON with ok false, the status and a short code. All of these modules work in native programs, native servers and Workers. In test every call fails with the network is off in tests.",
+      "severity": "must"
+    },
+    {
+      "id": "stdlib.services",
+      "rule": "The service modules call REST APIs through one shared HTTP transport. blasto:stripe has createCustomer, getCustomer, createPaymentIntent, getPaymentIntent and createRefund. blasto:slack has postMessage, updateMessage, listChannels and getUser. blasto:twilio has sendSms, getMessage and listMessages. blasto:sendgrid has sendEmail. blasto:resend has sendEmail and getEmail. blasto:discord has sendMessage, getChannel, editMessage, deleteMessage and getMe. blasto:openai has chat, embeddings and listModels. blasto:anthropic has messages. blasto:xai has chat and listModels. blasto:github has getRepo, listIssues, createIssue, getUser and listPulls. blasto:linear has query, createIssue and getIssue. blasto:notion has getPage, queryDatabase, createPage and search. blasto:hubspot has getContact, createContact, updateContact and listContacts. blasto:salesforce has query, getRecord, createRecord and updateRecord. Keys come from environment variables named by tokenEnv, with defaults such as STRIPE_SECRET_KEY, SLACK_BOT_TOKEN, TWILIO_AUTH_TOKEN, OPENAI_API_KEY and GITHUB_TOKEN. Twilio also reads TWILIO_ACCOUNT_SID. Salesforce also reads SALESFORCE_INSTANCE_URL and has no default address. baseUrlEnv names a variable with another https address, or http on this computer. maxRetries is from 0 to 10 and defaults to 2. All of these modules work in native programs, native servers and Workers.",
       "severity": "must"
     },
     {

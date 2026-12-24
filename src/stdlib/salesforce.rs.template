@@ -1,0 +1,74 @@
+// Salesforce request checks. Shared REST helpers live in rest.rs.template.
+#[derive(Default)]
+struct BlastoSalesforceOptions {
+    token_env: Option<&'static str>,
+    base_url_env: Option<&'static str>,
+    max_retries: Option<u32>,
+}
+
+fn blasto_salesforce_options(
+    options: &BlastoSalesforceOptions,
+) -> Result<(&'static str, &'static str, &'static str, u32), String> {
+    let token = options.token_env.unwrap_or("SALESFORCE_ACCESS_TOKEN");
+    let base = options.base_url_env.unwrap_or("SALESFORCE_INSTANCE_URL");
+    let user = "";
+    let retries = blasto_rest_retries(options.max_retries)?;
+    Ok((token, base, user, retries))
+}
+
+fn blasto_salesforce_call(
+    action: &'static str,
+    method: &'static str,
+    path: String,
+    body: String,
+    content_type: &'static str,
+    options: BlastoSalesforceOptions,
+) -> Result<String, String> {
+    let (token_env, base_env, user_env, retries) = blasto_salesforce_options(&options)?;
+    blasto_salesforce_transport(BlastoRestRequest {
+        module: "salesforce",
+        action,
+        method,
+        path,
+        body,
+        content_type,
+        default_base: "",
+        base_env,
+        token_env,
+        auth: "bearer",
+        auth_header: "Authorization",
+        extra: vec![],
+        user_env,
+        retries,
+    })
+}
+
+fn blasto_salesforce_query(soql: String, options: BlastoSalesforceOptions) -> Result<String, String> {
+    blasto_rest_text(&soql)?;
+    if soql.is_empty() { return Err("use text of 1 byte or more".into()); }
+    let q = blasto_rest_encode(&soql);
+    let path = format!("/services/data/v59.0/query?q={q}");
+    blasto_salesforce_call("query", "GET", path, String::new(), "", options)
+}
+
+fn blasto_salesforce_get_record(sobject: String, id: String, options: BlastoSalesforceOptions) -> Result<String, String> {
+    let e0 = blasto_rest_name(&sobject)?;
+    let e1 = blasto_rest_id(&id)?;
+    let path = format!("/services/data/v59.0/sobjects/{e0}/{e1}");
+    blasto_salesforce_call("getRecord", "GET", path, String::new(), "", options)
+}
+
+fn blasto_salesforce_create_record(sobject: String, body_json: String, options: BlastoSalesforceOptions) -> Result<String, String> {
+    let e0 = blasto_rest_name(&sobject)?;
+    let body = blasto_rest_json(&body_json)?;
+    let path = format!("/services/data/v59.0/sobjects/{e0}");
+    blasto_salesforce_call("createRecord", "POST", path, body, "application/json", options)
+}
+
+fn blasto_salesforce_update_record(sobject: String, id: String, body_json: String, options: BlastoSalesforceOptions) -> Result<String, String> {
+    let e0 = blasto_rest_name(&sobject)?;
+    let e1 = blasto_rest_id(&id)?;
+    let body = blasto_rest_json(&body_json)?;
+    let path = format!("/services/data/v59.0/sobjects/{e0}/{e1}");
+    blasto_salesforce_call("updateRecord", "PATCH", path, body, "application/json", options)
+}

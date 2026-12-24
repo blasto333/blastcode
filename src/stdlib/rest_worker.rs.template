@@ -1,44 +1,34 @@
-fn blasto_rest_base(default: &str, env_name: &str) -> Result<String, String> {
-    let value = blasto_env_get(env_name.to_owned()).unwrap_or_default();
-    let base = if value.is_empty() { default } else { value.as_str() };
-    let base = base.trim_end_matches('/');
-    if !(base.starts_with("https://") || base.starts_with("http://")) {
-        return Err(format!(
-            "environment variable {env_name} is not a web address"
-        ));
-    }
-    Ok(base.to_owned())
-}
-
-fn blasto_rest_send(request: BlastoRestRequest) -> Result<String, String> {
-    let url = format!(
-        "{}{}",
-        blasto_rest_base(request.default_base, request.base_env)?,
-        request.path
-    );
-    let options = blasto_rest_options(&request);
-    let result = match request.method {
-        "GET" => blasto_http_get(url, options),
-        "DELETE" => blasto_http_del(url, options),
-        "POST" if request.body.is_empty() => {
-            blasto_http_request("POST", url, String::new(), options)
+// Send the names of the variables, never their values. The Worker reads them.
+fn blasto_rest_transport(request: BlastoRestRequest) -> Result<String, String> {
+    blasto_std_host(&blasto_rest_message(&request)).map_err(|reason| {
+        match reason.strip_prefix("HTTP ").map(str::parse::<u16>) {
+            Some(Ok(status)) => blasto_rest_rejected(request.module, status),
+            _ => reason,
         }
-        "POST" => blasto_http_request("POST", url, request.body, options),
-        "PUT" => blasto_http_request("PUT", url, request.body, options),
-        "PATCH" => blasto_http_request("PATCH", url, request.body, options),
-        _ => Err("unsupported HTTP method".into()),
-    };
-    result.map_err(blasto_rest_error)
+    })
 }
 
-fn blasto_rest_send_bytes(request: BlastoRestRequest) -> Result<String, String> {
-    let url = format!(
-        "{}{}",
-        blasto_rest_base(request.default_base, request.base_env)?,
-        request.path
-    );
-    let options = blasto_rest_options(&request);
-    let body = blasto_http_encode(request.body.as_bytes());
-    let reply = blasto_http_request_bytes("POST", url, body, options).map_err(blasto_rest_error)?;
-    blasto_rest_bytes_reply(reply)
+fn blasto_rest_message(request: &BlastoRestRequest) -> String {
+    let extra: Vec<_> = request
+        .extra
+        .iter()
+        .map(|(name, value)| format!("[{},{}]", quoted(name), quoted(value)))
+        .collect();
+    format!(
+        r#"{{"module":{},"action":{},"method":{},"path":{},"body":{},"contentType":{},"defaultBase":{},"baseEnv":{},"tokenEnv":{},"auth":{},"authHeader":{},"extra":[{}],"userEnv":{},"retries":{}}}"#,
+        quoted(request.module),
+        quoted(request.action),
+        quoted(request.method),
+        quoted(&request.path),
+        quoted(&request.body),
+        quoted(request.content_type),
+        quoted(request.default_base),
+        quoted(request.base_env),
+        quoted(request.token_env),
+        quoted(request.auth),
+        quoted(request.auth_header),
+        extra.join(","),
+        quoted(request.user_env),
+        request.retries
+    )
 }

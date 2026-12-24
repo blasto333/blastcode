@@ -1,3 +1,3 @@
-fn blasto_plaid_transport(request: BlastoRestRequest) -> Result<String, String> {
-    blasto_rest_send(request)
+fn blasto_plaid_transport(request: BlastoSdkRestRequest) -> Result<String, String> {
+    blasto_sdkrest_send(request)
 }

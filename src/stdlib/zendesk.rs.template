@@ -6,29 +6,29 @@ struct BlastoZendeskOptions {
 
 fn blasto_zendesk_get_ticket(id: String, options: BlastoZendeskOptions) -> Result<String, String> {
     let mut path = "/api/v2/tickets/{id}.json".to_owned();
-    path = path.replace("{id}", &blasto_rest_id(&id)?);
-    blasto_zendesk_transport(BlastoRestRequest {
+    path = path.replace("{id}", &blasto_sdkrest_id(&id)?);
+    blasto_zendesk_transport(BlastoSdkRestRequest {
         method: "GET",
         path,
         body: String::new(),
         default_base: "https://example.zendesk.com",
         base_env: options.base_url_env.unwrap_or("ZENDESK_BASE_URL"),
-        auth: BlastoRestAuth::Basic(options.token_env.unwrap_or("ZENDESK_BASIC")),
+        auth: BlastoSdkRestAuth::Basic(options.token_env.unwrap_or("ZENDESK_BASIC")),
         headers: Vec::new(),
         headers_env: vec![],
     })
 }
 
 fn blasto_zendesk_create_ticket(json: String, options: BlastoZendeskOptions) -> Result<String, String> {
-    blasto_rest_json(&json)?;
+    blasto_sdkrest_json(&json)?;
     let path = "/api/v2/tickets.json".to_owned();
-    blasto_zendesk_transport(BlastoRestRequest {
+    blasto_zendesk_transport(BlastoSdkRestRequest {
         method: "POST",
         path,
         body: json,
         default_base: "https://example.zendesk.com",
         base_env: options.base_url_env.unwrap_or("ZENDESK_BASE_URL"),
-        auth: BlastoRestAuth::Basic(options.token_env.unwrap_or("ZENDESK_BASIC")),
+        auth: BlastoSdkRestAuth::Basic(options.token_env.unwrap_or("ZENDESK_BASIC")),
         headers: Vec::new(),
         headers_env: vec![],
     })
@@ -36,29 +36,29 @@ fn blasto_zendesk_create_ticket(json: String, options: BlastoZendeskOptions) -> 
 
 fn blasto_zendesk_list_tickets(options: BlastoZendeskOptions) -> Result<String, String> {
     let path = "/api/v2/tickets.json".to_owned();
-    blasto_zendesk_transport(BlastoRestRequest {
+    blasto_zendesk_transport(BlastoSdkRestRequest {
         method: "GET",
         path,
         body: String::new(),
         default_base: "https://example.zendesk.com",
         base_env: options.base_url_env.unwrap_or("ZENDESK_BASE_URL"),
-        auth: BlastoRestAuth::Basic(options.token_env.unwrap_or("ZENDESK_BASIC")),
+        auth: BlastoSdkRestAuth::Basic(options.token_env.unwrap_or("ZENDESK_BASIC")),
         headers: Vec::new(),
         headers_env: vec![],
     })
 }
 
 fn blasto_zendesk_update_ticket(id: String, json: String, options: BlastoZendeskOptions) -> Result<String, String> {
-    blasto_rest_json(&json)?;
+    blasto_sdkrest_json(&json)?;
     let mut path = "/api/v2/tickets/{id}.json".to_owned();
-    path = path.replace("{id}", &blasto_rest_id(&id)?);
-    blasto_zendesk_transport(BlastoRestRequest {
+    path = path.replace("{id}", &blasto_sdkrest_id(&id)?);
+    blasto_zendesk_transport(BlastoSdkRestRequest {
         method: "PUT",
         path,
         body: json,
         default_base: "https://example.zendesk.com",
         base_env: options.base_url_env.unwrap_or("ZENDESK_BASE_URL"),
-        auth: BlastoRestAuth::Basic(options.token_env.unwrap_or("ZENDESK_BASIC")),
+        auth: BlastoSdkRestAuth::Basic(options.token_env.unwrap_or("ZENDESK_BASIC")),
         headers: Vec::new(),
         headers_env: vec![],
     })

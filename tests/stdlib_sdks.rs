@@ -264,8 +264,8 @@ fn generated_code_uses_the_portable_http_client() {
         for part in [
             "reqwest::blocking::Client::builder()",
             "fn blasto_http_transport(",
-            "fn blasto_rest_send(",
-            "fn blasto_rest_base(",
+            "fn blasto_sdkrest_send(",
+            "fn blasto_sdkrest_base(",
             case.env,
         ] {
             assert!(rust.contains(part), "{} {part}", case.module);

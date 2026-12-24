@@ -6,13 +6,13 @@ struct BlastoCoinbaseOptions {
 
 fn blasto_coinbase_get_accounts(options: BlastoCoinbaseOptions) -> Result<String, String> {
     let path = "/v2/accounts".to_owned();
-    blasto_coinbase_transport(BlastoRestRequest {
+    blasto_coinbase_transport(BlastoSdkRestRequest {
         method: "GET",
         path,
         body: String::new(),
         default_base: "https://api.coinbase.com",
         base_env: options.base_url_env.unwrap_or("COINBASE_BASE_URL"),
-        auth: BlastoRestAuth::Bearer(options.token_env.unwrap_or("COINBASE_TOKEN")),
+        auth: BlastoSdkRestAuth::Bearer(options.token_env.unwrap_or("COINBASE_TOKEN")),
         headers: Vec::new(),
         headers_env: vec![],
     })
@@ -20,30 +20,30 @@ fn blasto_coinbase_get_accounts(options: BlastoCoinbaseOptions) -> Result<String
 
 fn blasto_coinbase_get_account(id: String, options: BlastoCoinbaseOptions) -> Result<String, String> {
     let mut path = "/v2/accounts/{id}".to_owned();
-    path = path.replace("{id}", &blasto_rest_id(&id)?);
-    blasto_coinbase_transport(BlastoRestRequest {
+    path = path.replace("{id}", &blasto_sdkrest_id(&id)?);
+    blasto_coinbase_transport(BlastoSdkRestRequest {
         method: "GET",
         path,
         body: String::new(),
         default_base: "https://api.coinbase.com",
         base_env: options.base_url_env.unwrap_or("COINBASE_BASE_URL"),
-        auth: BlastoRestAuth::Bearer(options.token_env.unwrap_or("COINBASE_TOKEN")),
+        auth: BlastoSdkRestAuth::Bearer(options.token_env.unwrap_or("COINBASE_TOKEN")),
         headers: Vec::new(),
         headers_env: vec![],
     })
 }
 
 fn blasto_coinbase_send_money(id: String, json: String, options: BlastoCoinbaseOptions) -> Result<String, String> {
-    blasto_rest_json(&json)?;
+    blasto_sdkrest_json(&json)?;
     let mut path = "/v2/accounts/{id}/transactions".to_owned();
-    path = path.replace("{id}", &blasto_rest_id(&id)?);
-    blasto_coinbase_transport(BlastoRestRequest {
+    path = path.replace("{id}", &blasto_sdkrest_id(&id)?);
+    blasto_coinbase_transport(BlastoSdkRestRequest {
         method: "POST",
         path,
         body: json,
         default_base: "https://api.coinbase.com",
         base_env: options.base_url_env.unwrap_or("COINBASE_BASE_URL"),
-        auth: BlastoRestAuth::Bearer(options.token_env.unwrap_or("COINBASE_TOKEN")),
+        auth: BlastoSdkRestAuth::Bearer(options.token_env.unwrap_or("COINBASE_TOKEN")),
         headers: Vec::new(),
         headers_env: vec![],
     })
@@ -51,13 +51,13 @@ fn blasto_coinbase_send_money(id: String, json: String, options: BlastoCoinbaseO
 
 fn blasto_coinbase_get_exchange_rates(options: BlastoCoinbaseOptions) -> Result<String, String> {
     let path = "/v2/exchange-rates".to_owned();
-    blasto_coinbase_transport(BlastoRestRequest {
+    blasto_coinbase_transport(BlastoSdkRestRequest {
         method: "GET",
         path,
         body: String::new(),
         default_base: "https://api.coinbase.com",
         base_env: options.base_url_env.unwrap_or("COINBASE_BASE_URL"),
-        auth: BlastoRestAuth::Bearer(options.token_env.unwrap_or("COINBASE_TOKEN")),
+        auth: BlastoSdkRestAuth::Bearer(options.token_env.unwrap_or("COINBASE_TOKEN")),
         headers: Vec::new(),
         headers_env: vec![],
     })

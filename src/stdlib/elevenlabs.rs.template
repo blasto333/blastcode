@@ -5,16 +5,16 @@ struct BlastoElevenlabsOptions {
 }
 
 fn blasto_elevenlabs_text_to_speech(id: String, json: String, options: BlastoElevenlabsOptions) -> Result<String, String> {
-    blasto_rest_json(&json)?;
+    blasto_sdkrest_json(&json)?;
     let mut path = "/v1/text-to-speech/{id}".to_owned();
-    path = path.replace("{id}", &blasto_rest_id(&id)?);
-    blasto_rest_bytes(BlastoRestRequest {
+    path = path.replace("{id}", &blasto_sdkrest_id(&id)?);
+    blasto_sdkrest_bytes(BlastoSdkRestRequest {
         method: "POST",
         path,
         body: json,
         default_base: "https://api.elevenlabs.io",
         base_env: options.base_url_env.unwrap_or("ELEVENLABS_BASE_URL"),
-        auth: BlastoRestAuth::Header("xi-api-key", options.token_env.unwrap_or("ELEVENLABS_KEY")),
+        auth: BlastoSdkRestAuth::Header("xi-api-key", options.token_env.unwrap_or("ELEVENLABS_KEY")),
         headers: Vec::new(),
         headers_env: vec![],
     })
@@ -22,13 +22,13 @@ fn blasto_elevenlabs_text_to_speech(id: String, json: String, options: BlastoEle
 
 fn blasto_elevenlabs_list_voices(options: BlastoElevenlabsOptions) -> Result<String, String> {
     let path = "/v1/voices".to_owned();
-    blasto_elevenlabs_transport(BlastoRestRequest {
+    blasto_elevenlabs_transport(BlastoSdkRestRequest {
         method: "GET",
         path,
         body: String::new(),
         default_base: "https://api.elevenlabs.io",
         base_env: options.base_url_env.unwrap_or("ELEVENLABS_BASE_URL"),
-        auth: BlastoRestAuth::Header("xi-api-key", options.token_env.unwrap_or("ELEVENLABS_KEY")),
+        auth: BlastoSdkRestAuth::Header("xi-api-key", options.token_env.unwrap_or("ELEVENLABS_KEY")),
         headers: Vec::new(),
         headers_env: vec![],
     })
@@ -36,14 +36,14 @@ fn blasto_elevenlabs_list_voices(options: BlastoElevenlabsOptions) -> Result<Str
 
 fn blasto_elevenlabs_get_voice(id: String, options: BlastoElevenlabsOptions) -> Result<String, String> {
     let mut path = "/v1/voices/{id}".to_owned();
-    path = path.replace("{id}", &blasto_rest_id(&id)?);
-    blasto_elevenlabs_transport(BlastoRestRequest {
+    path = path.replace("{id}", &blasto_sdkrest_id(&id)?);
+    blasto_elevenlabs_transport(BlastoSdkRestRequest {
         method: "GET",
         path,
         body: String::new(),
         default_base: "https://api.elevenlabs.io",
         base_env: options.base_url_env.unwrap_or("ELEVENLABS_BASE_URL"),
-        auth: BlastoRestAuth::Header("xi-api-key", options.token_env.unwrap_or("ELEVENLABS_KEY")),
+        auth: BlastoSdkRestAuth::Header("xi-api-key", options.token_env.unwrap_or("ELEVENLABS_KEY")),
         headers: Vec::new(),
         headers_env: vec![],
     })

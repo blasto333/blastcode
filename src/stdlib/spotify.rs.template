@@ -6,14 +6,14 @@ struct BlastoSpotifyOptions {
 
 fn blasto_spotify_get_track(id: String, options: BlastoSpotifyOptions) -> Result<String, String> {
     let mut path = "/v1/tracks/{id}".to_owned();
-    path = path.replace("{id}", &blasto_rest_id(&id)?);
-    blasto_spotify_transport(BlastoRestRequest {
+    path = path.replace("{id}", &blasto_sdkrest_id(&id)?);
+    blasto_spotify_transport(BlastoSdkRestRequest {
         method: "GET",
         path,
         body: String::new(),
         default_base: "https://api.spotify.com",
         base_env: options.base_url_env.unwrap_or("SPOTIFY_BASE_URL"),
-        auth: BlastoRestAuth::Bearer(options.token_env.unwrap_or("SPOTIFY_TOKEN")),
+        auth: BlastoSdkRestAuth::Bearer(options.token_env.unwrap_or("SPOTIFY_TOKEN")),
         headers: Vec::new(),
         headers_env: vec![],
     })
@@ -21,14 +21,14 @@ fn blasto_spotify_get_track(id: String, options: BlastoSpotifyOptions) -> Result
 
 fn blasto_spotify_search(q: String, options: BlastoSpotifyOptions) -> Result<String, String> {
     let mut path = "/v1/search".to_owned();
-    path.push_str(&blasto_rest_query(&[("q", q.as_str()), ("type", "track")]));
-    blasto_spotify_transport(BlastoRestRequest {
+    path.push_str(&blasto_sdkrest_query(&[("q", q.as_str()), ("type", "track")]));
+    blasto_spotify_transport(BlastoSdkRestRequest {
         method: "GET",
         path,
         body: String::new(),
         default_base: "https://api.spotify.com",
         base_env: options.base_url_env.unwrap_or("SPOTIFY_BASE_URL"),
-        auth: BlastoRestAuth::Bearer(options.token_env.unwrap_or("SPOTIFY_TOKEN")),
+        auth: BlastoSdkRestAuth::Bearer(options.token_env.unwrap_or("SPOTIFY_TOKEN")),
         headers: Vec::new(),
         headers_env: vec![],
     })
@@ -36,14 +36,14 @@ fn blasto_spotify_search(q: String, options: BlastoSpotifyOptions) -> Result<Str
 
 fn blasto_spotify_get_playlist(id: String, options: BlastoSpotifyOptions) -> Result<String, String> {
     let mut path = "/v1/playlists/{id}".to_owned();
-    path = path.replace("{id}", &blasto_rest_id(&id)?);
-    blasto_spotify_transport(BlastoRestRequest {
+    path = path.replace("{id}", &blasto_sdkrest_id(&id)?);
+    blasto_spotify_transport(BlastoSdkRestRequest {
         method: "GET",
         path,
         body: String::new(),
         default_base: "https://api.spotify.com",
         base_env: options.base_url_env.unwrap_or("SPOTIFY_BASE_URL"),
-        auth: BlastoRestAuth::Bearer(options.token_env.unwrap_or("SPOTIFY_TOKEN")),
+        auth: BlastoSdkRestAuth::Bearer(options.token_env.unwrap_or("SPOTIFY_TOKEN")),
         headers: Vec::new(),
         headers_env: vec![],
     })
@@ -51,13 +51,13 @@ fn blasto_spotify_get_playlist(id: String, options: BlastoSpotifyOptions) -> Res
 
 fn blasto_spotify_get_me(options: BlastoSpotifyOptions) -> Result<String, String> {
     let path = "/v1/me".to_owned();
-    blasto_spotify_transport(BlastoRestRequest {
+    blasto_spotify_transport(BlastoSdkRestRequest {
         method: "GET",
         path,
         body: String::new(),
         default_base: "https://api.spotify.com",
         base_env: options.base_url_env.unwrap_or("SPOTIFY_BASE_URL"),
-        auth: BlastoRestAuth::Bearer(options.token_env.unwrap_or("SPOTIFY_TOKEN")),
+        auth: BlastoSdkRestAuth::Bearer(options.token_env.unwrap_or("SPOTIFY_TOKEN")),
         headers: Vec::new(),
         headers_env: vec![],
     })

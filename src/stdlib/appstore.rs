@@ -54,7 +54,7 @@ pub(super) static MODULE: Module = Module {
 #[allow(dead_code)]
 mod runtime {
     include!("http.rs.template");
-    include!("rest.rs.template");
+    include!("sdkrest.rs.template");
     include!("appstore.rs.template");
     include!("appstore_offline.rs.template");
 
@@ -98,17 +98,17 @@ mod runtime {
             .unwrap_err()
             .contains("use an id"));
         assert_eq!(
-            blasto_rest_status(401),
+            blasto_sdkrest_status(401),
             r#"{"ok":false,"status":401,"code":"unauthorized"}"#
         );
-        assert!(blasto_rest_segment("bad/id")
+        assert!(blasto_sdkrest_segment("bad/id")
             .unwrap_err()
             .contains("path value"));
-        assert!(blasto_rest_resource("../today")
+        assert!(blasto_sdkrest_resource("../today")
             .unwrap_err()
             .contains("resource name"));
         assert_eq!(
-            blasto_rest_query(&[("q", "tea"), ("type", "track")]),
+            blasto_sdkrest_query(&[("q", "tea"), ("type", "track")]),
             "?q=tea&type=track"
         );
         let _ = none;

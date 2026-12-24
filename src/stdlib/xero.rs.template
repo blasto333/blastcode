@@ -7,13 +7,13 @@ struct BlastoXeroOptions {
 
 fn blasto_xero_get_organisation(options: BlastoXeroOptions) -> Result<String, String> {
     let path = "/api.xro/2.0/Organisation".to_owned();
-    blasto_xero_transport(BlastoRestRequest {
+    blasto_xero_transport(BlastoSdkRestRequest {
         method: "GET",
         path,
         body: String::new(),
         default_base: "https://api.xero.com",
         base_env: options.base_url_env.unwrap_or("XERO_BASE_URL"),
-        auth: BlastoRestAuth::Bearer(options.token_env.unwrap_or("XERO_TOKEN")),
+        auth: BlastoSdkRestAuth::Bearer(options.token_env.unwrap_or("XERO_TOKEN")),
         headers: Vec::new(),
         headers_env: vec![("xero-tenant-id", options.tenant_env.unwrap_or("XERO_TENANT_ID"))],
     })
@@ -21,28 +21,28 @@ fn blasto_xero_get_organisation(options: BlastoXeroOptions) -> Result<String, St
 
 fn blasto_xero_get_invoices(options: BlastoXeroOptions) -> Result<String, String> {
     let path = "/api.xro/2.0/Invoices".to_owned();
-    blasto_xero_transport(BlastoRestRequest {
+    blasto_xero_transport(BlastoSdkRestRequest {
         method: "GET",
         path,
         body: String::new(),
         default_base: "https://api.xero.com",
         base_env: options.base_url_env.unwrap_or("XERO_BASE_URL"),
-        auth: BlastoRestAuth::Bearer(options.token_env.unwrap_or("XERO_TOKEN")),
+        auth: BlastoSdkRestAuth::Bearer(options.token_env.unwrap_or("XERO_TOKEN")),
         headers: Vec::new(),
         headers_env: vec![("xero-tenant-id", options.tenant_env.unwrap_or("XERO_TENANT_ID"))],
     })
 }
 
 fn blasto_xero_create_invoice(json: String, options: BlastoXeroOptions) -> Result<String, String> {
-    blasto_rest_json(&json)?;
+    blasto_sdkrest_json(&json)?;
     let path = "/api.xro/2.0/Invoices".to_owned();
-    blasto_xero_transport(BlastoRestRequest {
+    blasto_xero_transport(BlastoSdkRestRequest {
         method: "POST",
         path,
         body: json,
         default_base: "https://api.xero.com",
         base_env: options.base_url_env.unwrap_or("XERO_BASE_URL"),
-        auth: BlastoRestAuth::Bearer(options.token_env.unwrap_or("XERO_TOKEN")),
+        auth: BlastoSdkRestAuth::Bearer(options.token_env.unwrap_or("XERO_TOKEN")),
         headers: Vec::new(),
         headers_env: vec![("xero-tenant-id", options.tenant_env.unwrap_or("XERO_TENANT_ID"))],
     })
@@ -50,13 +50,13 @@ fn blasto_xero_create_invoice(json: String, options: BlastoXeroOptions) -> Resul
 
 fn blasto_xero_get_contacts(options: BlastoXeroOptions) -> Result<String, String> {
     let path = "/api.xro/2.0/Contacts".to_owned();
-    blasto_xero_transport(BlastoRestRequest {
+    blasto_xero_transport(BlastoSdkRestRequest {
         method: "GET",
         path,
         body: String::new(),
         default_base: "https://api.xero.com",
         base_env: options.base_url_env.unwrap_or("XERO_BASE_URL"),
-        auth: BlastoRestAuth::Bearer(options.token_env.unwrap_or("XERO_TOKEN")),
+        auth: BlastoSdkRestAuth::Bearer(options.token_env.unwrap_or("XERO_TOKEN")),
         headers: Vec::new(),
         headers_env: vec![("xero-tenant-id", options.tenant_env.unwrap_or("XERO_TENANT_ID"))],
     })

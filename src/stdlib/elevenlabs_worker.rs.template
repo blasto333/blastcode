@@ -1,7 +1,7 @@
-fn blasto_elevenlabs_transport(request: BlastoRestRequest) -> Result<String, String> {
-    blasto_rest_send(request)
+fn blasto_elevenlabs_transport(request: BlastoSdkRestRequest) -> Result<String, String> {
+    blasto_sdkrest_send(request)
 }
 
-fn blasto_rest_bytes(request: BlastoRestRequest) -> Result<String, String> {
-    blasto_rest_send_bytes(request)
+fn blasto_sdkrest_bytes(request: BlastoSdkRestRequest) -> Result<String, String> {
+    blasto_sdkrest_send_bytes(request)
 }

@@ -5,45 +5,45 @@ struct BlastoFedexOptions {
 }
 
 fn blasto_fedex_track(json: String, options: BlastoFedexOptions) -> Result<String, String> {
-    blasto_rest_json(&json)?;
+    blasto_sdkrest_json(&json)?;
     let path = "/track/v1/trackingnumbers".to_owned();
-    blasto_fedex_transport(BlastoRestRequest {
+    blasto_fedex_transport(BlastoSdkRestRequest {
         method: "POST",
         path,
         body: json,
         default_base: "https://apis.fedex.com",
         base_env: options.base_url_env.unwrap_or("FEDEX_BASE_URL"),
-        auth: BlastoRestAuth::Bearer(options.token_env.unwrap_or("FEDEX_TOKEN")),
+        auth: BlastoSdkRestAuth::Bearer(options.token_env.unwrap_or("FEDEX_TOKEN")),
         headers: Vec::new(),
         headers_env: vec![],
     })
 }
 
 fn blasto_fedex_rate(json: String, options: BlastoFedexOptions) -> Result<String, String> {
-    blasto_rest_json(&json)?;
+    blasto_sdkrest_json(&json)?;
     let path = "/rate/v1/rates/quotes".to_owned();
-    blasto_fedex_transport(BlastoRestRequest {
+    blasto_fedex_transport(BlastoSdkRestRequest {
         method: "POST",
         path,
         body: json,
         default_base: "https://apis.fedex.com",
         base_env: options.base_url_env.unwrap_or("FEDEX_BASE_URL"),
-        auth: BlastoRestAuth::Bearer(options.token_env.unwrap_or("FEDEX_TOKEN")),
+        auth: BlastoSdkRestAuth::Bearer(options.token_env.unwrap_or("FEDEX_TOKEN")),
         headers: Vec::new(),
         headers_env: vec![],
     })
 }
 
 fn blasto_fedex_ship(json: String, options: BlastoFedexOptions) -> Result<String, String> {
-    blasto_rest_json(&json)?;
+    blasto_sdkrest_json(&json)?;
     let path = "/ship/v1/shipments".to_owned();
-    blasto_fedex_transport(BlastoRestRequest {
+    blasto_fedex_transport(BlastoSdkRestRequest {
         method: "POST",
         path,
         body: json,
         default_base: "https://apis.fedex.com",
         base_env: options.base_url_env.unwrap_or("FEDEX_BASE_URL"),
-        auth: BlastoRestAuth::Bearer(options.token_env.unwrap_or("FEDEX_TOKEN")),
+        auth: BlastoSdkRestAuth::Bearer(options.token_env.unwrap_or("FEDEX_TOKEN")),
         headers: Vec::new(),
         headers_env: vec![],
     })

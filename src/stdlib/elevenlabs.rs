@@ -49,7 +49,7 @@ pub(super) static MODULE: Module = Module {
 #[allow(dead_code)]
 mod runtime {
     include!("http.rs.template");
-    include!("rest.rs.template");
+    include!("sdkrest.rs.template");
     include!("elevenlabs.rs.template");
     include!("elevenlabs_offline.rs.template");
 
