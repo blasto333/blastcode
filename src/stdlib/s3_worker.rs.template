@@ -1,0 +1,19 @@
+fn blasto_s3_transport(request: BlastoS3Request) -> Result<String, String> {
+    blasto_std_host(&blasto_s3_message(&request)).map_err(|reason| {
+        match reason.strip_prefix("HTTP ").map(str::parse::<u16>) {
+            Some(Ok(status)) => blasto_s3_rejected(request.action, status),
+            _ => reason,
+        }
+    })
+}
+
+fn blasto_s3_message(request: &BlastoS3Request) -> String {
+    format!(
+        r#"{{"module":"s3","action":{},"target":{}, "key":{}, "body":{}, "endpoint":{}}}"#,
+        quoted(request.action),
+        quoted(&request.target),
+        quoted(&request.key),
+        quoted(&request.body),
+        quoted(request.rest_env)
+    )
+}

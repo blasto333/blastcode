@@ -35,6 +35,10 @@
 
 [The syntax guide](docs/language/syntax.md) describes what the development compiler accepts. The rest of this plan includes proposals and performance targets. The compiler and examples in this checkout must be used together.
 
+## Phase 2 SDKs
+
+The source preview adds dedicated modules for PostgreSQL, MySQL, MongoDB on Workers, Kafka, RabbitMQ, SQS, Supabase, Firebase, Auth0, Clerk, S3, R2, Datadog, Sentry and PagerDuty. Native programs use the matching Rust package. Workers use REST or a binding, so native crates stay out of the Worker build. Redis was already complete. Remaining work is live checks against real PostgreSQL, MySQL, Kafka, RabbitMQ and cloud accounts. Mock servers and Worker tests cover the REST path. Nothing is published.
+
 ## Keep the public vision current
 
 Review the homepage against the language, Spec, AI and Blasto Vibe plans daily. Keep released features, limited previews and longer-term goals distinct. Use the [updates page](https://blasto.dev/updates/) and [RSS feed](https://blasto.dev/updates/feed.xml) to show the evidence behind that progress. Each day has one stable link and a public source. Follow the editorial and build checks before publishing.

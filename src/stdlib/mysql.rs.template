@@ -1,0 +1,105 @@
+// Check every statement here so native programs and Workers follow one set of
+// rules. Reasons are fixed text. They never repeat an address, a value or SQL.
+const BLASTO_MYSQL_LIMIT: usize = 1024 * 1024;
+
+fn blasto_mysql_plain(text: &str, what: &str) -> Result<(), String> {
+    if text.is_empty() || text.len() > 2048 || text.contains(['\0', '\r', '\n']) {
+        return Err(format!("use a {what} of 1 to 2048 bytes, without line breaks"));
+    }
+    Ok(())
+}
+
+fn blasto_mysql_text(bytes: Vec<u8>) -> Result<String, String> {
+    if bytes.len() > BLASTO_MYSQL_LIMIT {
+        return Err("the reply exceeds 1 MiB".into());
+    }
+    String::from_utf8(bytes)
+        .ok()
+        .filter(|text| !text.contains('\0'))
+        .ok_or_else(|| "the reply is not UTF-8 text".into())
+}
+
+fn blasto_mysql_rejected(action: &str, status: u16) -> String {
+    match status {
+        401 | 403 => "the service refused the key or token".into(),
+        404 => format!("nothing was found for this {action} call"),
+        409 => "the change conflicts with a value that already exists".into(),
+        429 => "too many requests. Try again later".into(),
+        _ => format!("the service rejected the request with HTTP {status}"),
+    }
+}
+
+fn blasto_mysql_quote(text: &str) -> String {
+    let mut out = String::from("\"");
+    for c in text.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if (c as u32) < 32 => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+const BLASTO_MYSQL_VALUES: &str =
+    "write the values as a JSON array of text, numbers, true, false or null";
+
+#[derive(Default)]
+struct BlastoMysqlOptions {
+    url_env: Option<&'static str>,
+    rest_env: Option<&'static str>,
+}
+
+struct BlastoMysqlRequest {
+    action: &'static str,
+    sql: String,
+    values: String,
+    url_env: &'static str,
+    rest_env: &'static str,
+}
+
+fn blasto_mysql_query(sql: String, values: String, options: BlastoMysqlOptions) -> Result<String, String> {
+    blasto_mysql_transport(blasto_mysql_prepare("query", sql, values, options)?)
+}
+
+fn blasto_mysql_query_one(sql: String, values: String, options: BlastoMysqlOptions) -> Result<String, String> {
+    blasto_mysql_transport(blasto_mysql_prepare("queryOne", sql, values, options)?)
+}
+
+fn blasto_mysql_execute(sql: String, values: String, options: BlastoMysqlOptions) -> Result<String, String> {
+    blasto_mysql_transport(blasto_mysql_prepare("execute", sql, values, options)?)
+}
+
+fn blasto_mysql_prepare(
+    action: &'static str,
+    sql: String,
+    values: String,
+    options: BlastoMysqlOptions,
+) -> Result<BlastoMysqlRequest, String> {
+    if sql.trim().is_empty() || sql.contains('\0') {
+        return Err("write one SQL statement".into());
+    }
+    let list = values.trim();
+    if !(list.starts_with('[') && list.ends_with(']')) {
+        return Err(BLASTO_MYSQL_VALUES.into());
+    }
+    if sql.len() + values.len() > BLASTO_MYSQL_LIMIT {
+        return Err("the statement and its values exceed 1 MiB".into());
+    }
+    Ok(BlastoMysqlRequest {
+        action,
+        sql,
+        values,
+        url_env: options.url_env.unwrap_or("MYSQL_URL"),
+        rest_env: options.rest_env.unwrap_or("MYSQL_REST_URL"),
+    })
+}
+
+fn blasto_mysql_address_ok(url: &str) -> bool {
+    url.starts_with("mysql://")
+}

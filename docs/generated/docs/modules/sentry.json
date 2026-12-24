@@ -1,0 +1,59 @@
+{
+  "functions": [
+    {
+      "description": "Send one error message.",
+      "example": "capture(\"menu missing\")",
+      "inputs": [
+        "message: string"
+      ],
+      "name": "capture",
+      "result": "string",
+      "signature": "capture(message: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Send one JSON event.",
+      "example": "event(\"{\\\"message\\\":\\\"menu missing\\\"}\")",
+      "inputs": [
+        "body: string"
+      ],
+      "name": "event",
+      "result": "string",
+      "signature": "event(body: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/sentry.md",
+  "name": "blasto:sentry",
+  "options": [
+    {
+      "description": "The variable with the Sentry API address.",
+      "name": "endpointEnv"
+    },
+    {
+      "description": "The variable with the Sentry auth token.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with the Sentry DSN.",
+      "name": "extraEnv"
+    }
+  ],
+  "summary": "Send error reports to Sentry.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

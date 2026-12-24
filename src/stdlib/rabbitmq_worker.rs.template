@@ -1,0 +1,20 @@
+fn blasto_rabbitmq_transport(request: BlastoRabbitmqRequest) -> Result<String, String> {
+    blasto_std_host(&blasto_rabbitmq_message(&request)).map_err(|reason| {
+        match reason.strip_prefix("HTTP ").map(str::parse::<u16>) {
+            Some(Ok(status)) => blasto_rabbitmq_rejected(request.action, status),
+            _ => reason,
+        }
+    })
+}
+
+fn blasto_rabbitmq_message(request: &BlastoRabbitmqRequest) -> String {
+    format!(
+        r#"{{"module":"rabbitmq","action":{},"target":{}, "body":{}, "endpoint":{}, "token":{}, "extra":{}}}"#,
+        quoted(request.action),
+        quoted(&request.target),
+        quoted(&request.body),
+        quoted(request.rest_env),
+        quoted(""),
+        quoted(request.url_env)
+    )
+}

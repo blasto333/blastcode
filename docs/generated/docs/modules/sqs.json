@@ -1,0 +1,73 @@
+{
+  "functions": [
+    {
+      "description": "Send a message to SQS and return the reply.",
+      "example": "send(\"https://sqs.example/queue\", \"Tea\")",
+      "inputs": [
+        "queueUrl: string",
+        "message: string"
+      ],
+      "name": "send",
+      "result": "string",
+      "signature": "send(queueUrl: string, message: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Read waiting messages from a queue.",
+      "example": "receive(\"https://sqs.example/queue\")",
+      "inputs": [
+        "queueUrl: string"
+      ],
+      "name": "receive",
+      "result": "string",
+      "signature": "receive(queueUrl: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Delete a received message with its receipt handle.",
+      "example": "delete(\"https://sqs.example/queue\", \"receipt\")",
+      "inputs": [
+        "queueUrl: string",
+        "receipt: string"
+      ],
+      "name": "delete",
+      "result": "string",
+      "signature": "delete(queueUrl: string, receipt: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/sqs.md",
+  "name": "blasto:sqs",
+  "options": [
+    {
+      "description": "The variable with the AWS region. Native programs only.",
+      "name": "urlEnv"
+    },
+    {
+      "description": "The variable with a local SQS address for tests.",
+      "name": "restEnv"
+    }
+  ],
+  "summary": "Send, receive and delete messages on Amazon SQS.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

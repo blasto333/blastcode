@@ -1,0 +1,72 @@
+{
+  "functions": [
+    {
+      "description": "Read a text file from R2. Fail if there is none.",
+      "example": "get(\"menu.txt\")",
+      "inputs": [
+        "key: string"
+      ],
+      "name": "get",
+      "result": "string",
+      "signature": "get(key: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Save text in R2. Replace an older file with the same key.",
+      "example": "put(\"menu.txt\", \"Tea\")",
+      "inputs": [
+        "key: string",
+        "body: string"
+      ],
+      "name": "put",
+      "result": "string",
+      "signature": "put(key: string, body: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Delete an R2 object.",
+      "example": "delete(\"menu.txt\")",
+      "inputs": [
+        "key: string"
+      ],
+      "name": "delete",
+      "result": "string",
+      "signature": "delete(key: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/r2.md",
+  "name": "blasto:r2",
+  "options": [
+    {
+      "description": "The variable with the AWS region. Native programs only.",
+      "name": "urlEnv"
+    },
+    {
+      "description": "The variable with the R2 address.",
+      "name": "restEnv"
+    }
+  ],
+  "summary": "Save, read and delete files in Cloudflare R2.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

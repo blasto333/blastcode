@@ -13,9 +13,14 @@
 ## Modules
 - [blasto:http](docs/modules/http.json): Send requests to web services and return the reply as text.
 - [blasto:sql](docs/modules/sql.json): Read and change rows in PostgreSQL, MySQL, SQLite or Cloudflare D1.
+- [blasto:postgres](docs/modules/postgres.json): Read and change rows in PostgreSQL, or through a REST gateway.
+- [blasto:mysql](docs/modules/mysql.json): Read and change rows in MySQL, or through a REST gateway.
 - [blasto:mongodb](docs/modules/mongodb.json): Read and change documents in MongoDB.
 - [blasto:redis](docs/modules/redis.json): Save small pieces of text under a name, or use Workers KV.
 - [blasto:memcached](docs/modules/memcached.json): Keep text for a short time so a program can reuse it.
+- [blasto:kafka](docs/modules/kafka.json): Send and read messages on a Kafka topic.
+- [blasto:rabbitmq](docs/modules/rabbitmq.json): Publish and read messages on a RabbitMQ queue.
+- [blasto:sqs](docs/modules/sqs.json): Send, receive and delete messages on Amazon SQS.
 - [blasto:aws](docs/modules/aws.json): Save files in S3, send messages with SQS and read secrets on AWS.
 - [blasto:gcp](docs/modules/gcp.json): Save files, send messages and read secrets on Google Cloud.
 - [blasto:azure](docs/modules/azure.json): Save files, send messages and read secrets on Azure.
@@ -24,6 +29,15 @@
 - [blasto:bunny](docs/modules/bunny.json): Save text files in Bunny Storage and clear the delivery cache.
 - [blasto:dropbox](docs/modules/dropbox.json): Save, read and list text files in Dropbox.
 - [blasto:gdrive](docs/modules/gdrive.json): Save, read and find text files in Google Drive.
+- [blasto:supabase](docs/modules/supabase.json): Read and change tables through the Supabase REST API.
+- [blasto:firebase](docs/modules/firebase.json): Read and change documents through the Firebase REST API.
+- [blasto:auth0](docs/modules/auth0.json): Look up and create users through the Auth0 API.
+- [blasto:clerk](docs/modules/clerk.json): Look up and create users through the Clerk API.
+- [blasto:s3](docs/modules/s3.json): Save, read and delete files in Amazon S3.
+- [blasto:r2](docs/modules/r2.json): Save, read and delete files in Cloudflare R2.
+- [blasto:datadog](docs/modules/datadog.json): Send metrics, logs and events to Datadog.
+- [blasto:sentry](docs/modules/sentry.json): Send error reports to Sentry.
+- [blasto:pagerduty](docs/modules/pagerduty.json): Open, acknowledge and resolve PagerDuty alerts.
 - [blasto:stripe](docs/modules/stripe.json): Create customers, take card payments and refund a charge with Stripe.
 - [blasto:slack](docs/modules/slack.json): Post, update and read messages in Slack.
 - [blasto:twilio](docs/modules/twilio.json): Send a text message and read Twilio replies.
@@ -54,35 +68,49 @@
 
 - [README](../../language/README.md)
 - [agent-card](../../language/agent-card.md)
+- [auth0](../../language/auth0.md)
 - [aws](../../language/aws.md)
 - [azure](../../language/azure.md)
 - [bunny](../../language/bunny.md)
+- [clerk](../../language/clerk.md)
 - [cli](../../language/cli.md)
 - [cloudflare](../../language/cloudflare.md)
 - [connect](../../language/connect.md)
 - [core-modules](../../language/core-modules.md)
 - [crypto](../../language/crypto.md)
+- [datadog](../../language/datadog.md)
 - [digitalocean](../../language/digitalocean.md)
 - [documentation](../../language/documentation.md)
 - [dropbox](../../language/dropbox.md)
+- [firebase](../../language/firebase.md)
 - [fix](../../language/fix.md)
 - [gcp](../../language/gcp.md)
 - [gdrive](../../language/gdrive.md)
 - [generated](../../language/generated.md)
 - [generation](../../language/generation.md)
 - [http](../../language/http.md)
+- [kafka](../../language/kafka.md)
 - [memcached](../../language/memcached.md)
 - [migration](../../language/migration.md)
 - [mongodb](../../language/mongodb.md)
+- [mysql](../../language/mysql.md)
+- [pagerduty](../../language/pagerduty.md)
+- [postgres](../../language/postgres.md)
+- [r2](../../language/r2.md)
+- [rabbitmq](../../language/rabbitmq.md)
 - [redis](../../language/redis.md)
 - [repair](../../language/repair.md)
 - [rust-interop](../../language/rust-interop.md)
+- [s3](../../language/s3.md)
 - [sdk](../../language/sdk.md)
+- [sentry](../../language/sentry.md)
 - [services](../../language/services.md)
 - [spec-ask](../../language/spec-ask.md)
 - [spec-describe](../../language/spec-describe.md)
 - [sql](../../language/sql.md)
+- [sqs](../../language/sqs.md)
 - [stdlib](../../language/stdlib.md)
+- [supabase](../../language/supabase.md)
 - [syntax](../../language/syntax.md)
 - [types](../../language/types.md)
 - [web](../../language/web.md)

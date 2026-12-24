@@ -925,3 +925,491 @@ fn aws_calls_reach_a_local_endpoint() {
         (&json!(queue), &json!("Tea"))
     );
 }
+
+const SUPABASE: &[(&str, &str)] = &[
+    ("select", r#"select(url, text)"#),
+    ("insert", r#"insert(url, text)"#),
+    ("update", r#"update(url, "id=eq.1", text)"#),
+    ("remove", r#"remove(url, text)"#),
+];
+
+const FIREBASE: &[(&str, &str)] = &[
+    ("get", "get(url)"),
+    ("set", "set(url, text)"),
+    ("remove", "remove(url)"),
+];
+
+const AUTH0: &[(&str, &str)] = &[
+    ("getUser", "getUser(url)"),
+    ("createUser", "createUser(text)"),
+    ("listUsers", "listUsers(url)"),
+];
+
+const CLERK: &[(&str, &str)] = &[
+    ("getUser", "getUser(url)"),
+    ("listUsers", "listUsers(url)"),
+    ("createUser", "createUser(text)"),
+];
+
+const DATADOG: &[(&str, &str)] = &[
+    ("metric", "metric(url, text)"),
+    ("log", "log(text)"),
+    ("event", "event(url, text)"),
+];
+
+const SENTRY: &[(&str, &str)] = &[("capture", "capture(text)"), ("event", "event(text)")];
+
+const PAGERDUTY: &[(&str, &str)] = &[
+    ("trigger", "trigger(text)"),
+    ("resolve", "resolve(url)"),
+    ("acknowledge", "acknowledge(url)"),
+];
+
+const POSTGRES: &[(&str, &str)] = &[
+    ("query", "query(url, text)"),
+    ("queryOne", "queryOne(url, text)"),
+    ("execute", "execute(url, text)"),
+];
+
+const MYSQL: &[(&str, &str)] = POSTGRES;
+
+const KAFKA: &[(&str, &str)] = &[
+    ("produce", "produce(url, text)"),
+    ("consume", "consume(url)"),
+];
+
+const RABBITMQ: &[(&str, &str)] = &[("publish", "publish(url, text)"), ("get", "get(url)")];
+
+const S3: &[(&str, &str)] = &[
+    ("get", r#"get("cafe-menu", url)"#),
+    ("put", r#"put("cafe-menu", url, text)"#),
+    ("delete", r#"delete("cafe-menu", url)"#),
+];
+
+const R2: &[(&str, &str)] = &[
+    ("get", "get(url)"),
+    ("put", "put(url, text)"),
+    ("delete", "delete(url)"),
+];
+
+const SQS: &[(&str, &str)] = &[
+    ("send", "send(url, text)"),
+    ("receive", "receive(url)"),
+    ("delete", "delete(url, text)"),
+];
+
+const MONGODB: &[(&str, &str)] = &[
+    ("find", r#"find(url, text)"#),
+    ("findOne", r#"findOne(url, text)"#),
+    ("insertOne", r#"insertOne(url, text)"#),
+    ("updateOne", r#"updateOne(url, "{}", text)"#),
+    ("deleteOne", r#"deleteOne(url, text)"#),
+];
+
+const REST: &[(&str, &[(&str, &str)])] = &[
+    ("supabase", SUPABASE),
+    ("firebase", FIREBASE),
+    ("auth0", AUTH0),
+    ("clerk", CLERK),
+    ("datadog", DATADOG),
+    ("sentry", SENTRY),
+    ("pagerduty", PAGERDUTY),
+];
+
+const HYBRID: &[(&str, &[(&str, &str)])] = &[
+    ("postgres", POSTGRES),
+    ("mysql", MYSQL),
+    ("kafka", KAFKA),
+    ("rabbitmq", RABBITMQ),
+    ("s3", S3),
+    ("r2", R2),
+    ("sqs", SQS),
+    ("mongodb", MONGODB),
+];
+
+fn rest_env(url: &str) -> Vec<(&'static str, String)> {
+    vec![
+        ("SUPABASE_URL", url.into()),
+        ("SUPABASE_KEY", "sample-key".into()),
+        ("FIREBASE_URL", url.into()),
+        ("FIREBASE_TOKEN", "sample-token".into()),
+        ("AUTH0_DOMAIN", url.into()),
+        ("AUTH0_TOKEN", "sample-token".into()),
+        ("CLERK_API_URL", url.into()),
+        ("CLERK_SECRET_KEY", "sample-key".into()),
+        ("DATADOG_URL", url.into()),
+        ("DATADOG_API_KEY", "sample-key".into()),
+        ("DATADOG_APP_KEY", "sample-app".into()),
+        ("SENTRY_URL", url.into()),
+        ("SENTRY_TOKEN", "sample-token".into()),
+        ("PAGERDUTY_URL", url.into()),
+        ("PAGERDUTY_TOKEN", "sample-token".into()),
+        ("PAGERDUTY_ROUTING_KEY", "sample-route".into()),
+        ("POSTGRES_REST_URL", url.into()),
+        ("MYSQL_REST_URL", url.into()),
+        ("KAFKA_REST_URL", url.into()),
+        ("RABBITMQ_REST_URL", url.into()),
+        ("S3_ENDPOINT_URL", url.into()),
+        ("R2_ENDPOINT_URL", url.into()),
+        ("SQS_ENDPOINT_URL", url.into()),
+        ("MONGODB_REST_URL", url.into()),
+        ("MONGODB_API_KEY", "sample-key".into()),
+        ("MONGODB_DATABASE", "cafe".into()),
+    ]
+}
+
+fn compile_standin(dir: &Path) {
+    blasto(
+        dir,
+        &["build", "main.blasto", "--emit=rust", "-o", "main.rs"],
+    );
+    let library = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/support/reqwest.rs");
+    let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
+    let mut command = Command::new(&rustc);
+    command
+        .current_dir(dir)
+        .args(["--edition=2021", "--crate-type=rlib"]);
+    finish(
+        command
+            .args(["--cap-lints=allow", "--crate-name=reqwest"])
+            .arg(library),
+    );
+    let program = format!("main{}", std::env::consts::EXE_SUFFIX);
+    let mut command = Command::new(&rustc);
+    command
+        .current_dir(dir)
+        .args(["--edition=2021", "main.rs", "-o"]);
+    finish(
+        command
+            .arg(&program)
+            .args(["--extern", "reqwest=libreqwest.rlib"]),
+    );
+}
+
+fn rest_offline() -> &'static Path {
+    static PROGRAM: OnceLock<PathBuf> = OnceLock::new();
+    PROGRAM.get_or_init(|| {
+        let dir = project("phase2 rest", REST);
+        compile_standin(&dir);
+        dir.join(format!("main{}", std::env::consts::EXE_SUFFIX))
+    })
+}
+
+fn hybrid_packages() -> &'static Path {
+    static PROGRAM: OnceLock<PathBuf> = OnceLock::new();
+    PROGRAM.get_or_init(|| {
+        let dir = project("phase2 hybrid", HYBRID);
+        blasto(&dir, &["build", "main.blasto", "-o", "main"]);
+        dir.join("main")
+    })
+}
+
+fn phase2(path: &Path, module: &'static str, url: &str) -> Program<'static> {
+    Program {
+        path: Box::leak(path.to_path_buf().into_boxed_path()),
+        module,
+        env: rest_env(url),
+    }
+}
+
+fn rest_calls_reach_the_local_server(path: &Path) {
+    let mock = Mock::new(|request, _| {
+        Some(match (request.method.as_str(), request.path.as_str()) {
+            ("GET", path) if path.starts_with("/rest/v1/menu") => reply(200, r#"[{"name":"Tea"}]"#),
+            ("POST", path) if path.starts_with("/rest/v1/menu") => reply(201, r#"{"name":"Tea"}"#),
+            ("PATCH", path) if path.starts_with("/rest/v1/menu") => {
+                reply(200, r#"{"name":"Mint"}"#)
+            }
+            ("DELETE", path) if path.starts_with("/rest/v1/menu") => reply(200, ""),
+            ("GET", path) if path.starts_with("/menus/today.json") => {
+                reply(200, r#"{"item":"Tea"}"#)
+            }
+            ("PUT", path) if path.starts_with("/menus/today.json") => {
+                reply(200, r#"{"item":"Tea"}"#)
+            }
+            ("DELETE", path) if path.starts_with("/menus/today.json") => reply(200, "null"),
+            ("GET", path) if path.starts_with("/api/v2/users/") => {
+                reply(200, r#"{"user_id":"auth0|1"}"#)
+            }
+            ("POST", "/api/v2/users") => reply(201, r#"{"user_id":"auth0|2"}"#),
+            ("GET", path) if path.starts_with("/api/v2/users?") => reply(200, "[]"),
+            ("GET", path) if path.starts_with("/v1/users/") => reply(200, r#"{"id":"user_1"}"#),
+            ("GET", path) if path.starts_with("/v1/users?") => reply(200, "[]"),
+            ("POST", "/v1/users") => reply(200, r#"{"id":"user_2"}"#),
+            ("POST", "/api/v2/series") => reply(202, r#"{"status":"ok"}"#),
+            ("POST", "/api/v2/logs") => reply(202, ""),
+            ("POST", "/api/v1/events") => reply(202, r#"{"status":"ok"}"#),
+            ("POST", "/api/0/envelope/") => reply(200, r#"{"id":"evt-1"}"#),
+            ("POST", "/api/0/store/") => reply(200, r#"{"id":"evt-2"}"#),
+            ("POST", "/v2/enqueue") => reply(202, r#"{"status":"success"}"#),
+            _ => reply(404, "missing"),
+        })
+    });
+    let url = mock.url.clone();
+
+    let supabase = phase2(path, "supabase", &url);
+    assert_eq!(
+        supabase.call("select", "menu", "select=name").unwrap(),
+        r#"[{"name":"Tea"}]"#
+    );
+    assert_eq!(
+        supabase
+            .call("insert", "menu", r#"{"name":"Tea"}"#)
+            .unwrap(),
+        r#"{"name":"Tea"}"#
+    );
+    assert_eq!(
+        supabase
+            .call("update", "menu", r#"{"name":"Mint"}"#)
+            .unwrap(),
+        r#"{"name":"Mint"}"#
+    );
+    assert_eq!(supabase.call("remove", "menu", "id=eq.1").unwrap(), "OK");
+
+    let firebase = phase2(path, "firebase", &url);
+    assert_eq!(
+        firebase.call("get", "menus/today", "").unwrap(),
+        r#"{"item":"Tea"}"#
+    );
+    assert_eq!(
+        firebase
+            .call("set", "menus/today", r#"{"item":"Tea"}"#)
+            .unwrap(),
+        r#"{"item":"Tea"}"#
+    );
+    assert_eq!(firebase.call("remove", "menus/today", "").unwrap(), "null");
+
+    let auth0 = phase2(path, "auth0", &url);
+    assert_eq!(
+        auth0.call("getUser", "auth0|1", "").unwrap(),
+        r#"{"user_id":"auth0|1"}"#
+    );
+    assert_eq!(
+        auth0
+            .call("createUser", "", r#"{"email":"sam@example.com"}"#)
+            .unwrap(),
+        r#"{"user_id":"auth0|2"}"#
+    );
+    assert_eq!(auth0.call("listUsers", "q=sam", "").unwrap(), "[]");
+
+    let clerk = phase2(path, "clerk", &url);
+    assert_eq!(
+        clerk.call("getUser", "user_1", "").unwrap(),
+        r#"{"id":"user_1"}"#
+    );
+    assert_eq!(clerk.call("listUsers", "limit=1", "").unwrap(), "[]");
+    assert_eq!(
+        clerk
+            .call("createUser", "", r#"{"email_address":["sam@example.com"]}"#)
+            .unwrap(),
+        r#"{"id":"user_2"}"#
+    );
+
+    let datadog = phase2(path, "datadog", &url);
+    assert_eq!(
+        datadog.call("metric", "cafe.cups", "3").unwrap(),
+        r#"{"status":"ok"}"#
+    );
+    assert_eq!(datadog.call("log", "", "oven ready").unwrap(), "OK");
+    assert_eq!(
+        datadog.call("event", "Menu saved", "Tea is ready").unwrap(),
+        r#"{"status":"ok"}"#
+    );
+
+    let sentry = phase2(path, "sentry", &url);
+    assert_eq!(
+        sentry.call("capture", "", "menu missing").unwrap(),
+        r#"{"id":"evt-1"}"#
+    );
+    assert_eq!(
+        sentry
+            .call("event", "", r#"{"message":"menu missing"}"#)
+            .unwrap(),
+        r#"{"id":"evt-2"}"#
+    );
+
+    let pagerduty = phase2(path, "pagerduty", &url);
+    assert_eq!(
+        pagerduty.call("trigger", "", "oven down").unwrap(),
+        r#"{"status":"success"}"#
+    );
+    assert_eq!(
+        pagerduty.call("resolve", "oven-1", "").unwrap(),
+        r#"{"status":"success"}"#
+    );
+    assert_eq!(
+        pagerduty.call("acknowledge", "oven-1", "").unwrap(),
+        r#"{"status":"success"}"#
+    );
+
+    let seen = mock.seen();
+    assert!(seen
+        .iter()
+        .any(|item| item.header("apikey") == "sample-key"));
+    assert!(seen
+        .iter()
+        .any(|item| item.header("authorization") == "Bearer sample-token"));
+    assert!(seen
+        .iter()
+        .any(|item| item.header("dd-api-key") == "sample-key"));
+    let trigger = seen
+        .iter()
+        .find(|item| item.text().contains("\"event_action\":\"trigger\""))
+        .unwrap();
+    assert!(trigger.text().contains("\"routing_key\":\"sample-route\""));
+}
+
+fn a_missing_rest_key_sends_nothing(path: &Path) {
+    let mock = Mock::always(200, "[]");
+    let cafe = Program {
+        path: Box::leak(path.to_path_buf().into_boxed_path()),
+        module: "supabase",
+        env: vec![("SUPABASE_URL", mock.url.clone())],
+    };
+    assert_eq!(
+        cafe.call("select", "menu", "select=name").unwrap_err(),
+        "missing environment variable SUPABASE_KEY"
+    );
+    assert!(mock.seen().is_empty());
+}
+
+fn hybrid_rest_calls_reach_the_local_server(path: &Path) {
+    let mock = Mock::new(|request, _| {
+        Some(match (request.method.as_str(), request.path.as_str()) {
+            ("POST", "/sql") if request.text().contains("queryOne") => {
+                reply(200, r#"{"name":"Tea"}"#)
+            }
+            ("POST", "/sql") if request.text().contains("execute") => reply(200, "1"),
+            ("POST", "/sql") => reply(200, r#"[{"name":"Tea"}]"#),
+            ("POST", "/produce") => reply(200, "OK"),
+            ("POST", "/consume") => reply(200, r#"["Tea"]"#),
+            ("POST", path) if path.starts_with("/queues/orders/publish") => reply(200, "OK"),
+            ("GET", path) if path.starts_with("/queues/orders/get") => reply(200, "Tea"),
+            ("PUT", "/cafe-menu/today.txt") => reply(200, ""),
+            ("GET", "/cafe-menu/today.txt") => reply(200, "Tea"),
+            ("DELETE", "/cafe-menu/today.txt") => reply(200, ""),
+            ("PUT", "/today.txt") => reply(200, ""),
+            ("GET", "/today.txt") => reply(200, "Tea"),
+            ("DELETE", "/today.txt") => reply(200, ""),
+            ("POST", "/") if request.text().contains("MessageBody") => {
+                reply(200, r#"{"MessageId":"message-1"}"#)
+            }
+            ("POST", "/") if request.text().contains("ReceiptHandle") => reply(200, "OK"),
+            ("POST", "/") => reply(200, r#"{"body":"Tea","receipt":"r1"}"#),
+            ("POST", path) if path.starts_with("/action/findOne") => {
+                reply(200, r#"{"item":"Tea"}"#)
+            }
+            ("POST", path) if path.starts_with("/action/insertOne") => reply(200, "order-1"),
+            ("POST", path) if path.starts_with("/action/updateOne") => reply(200, "1"),
+            ("POST", path) if path.starts_with("/action/deleteOne") => reply(200, "1"),
+            ("POST", path) if path.starts_with("/action/find") => reply(200, r#"[{"item":"Tea"}]"#),
+            _ => reply(404, "missing"),
+        })
+    });
+    let url = mock.url.clone();
+
+    let postgres = phase2(path, "postgres", &url);
+    assert_eq!(
+        postgres
+            .call("query", "SELECT name FROM menu", "[]")
+            .unwrap(),
+        r#"[{"name":"Tea"}]"#
+    );
+    assert_eq!(
+        postgres
+            .call("queryOne", "SELECT name FROM menu", "[]")
+            .unwrap(),
+        r#"{"name":"Tea"}"#
+    );
+    assert_eq!(
+        postgres
+            .call("execute", "INSERT INTO menu VALUES ('Tea')", "[]")
+            .unwrap(),
+        "1"
+    );
+
+    let mysql = phase2(path, "mysql", &url);
+    assert_eq!(
+        mysql.call("query", "SELECT name FROM menu", "[]").unwrap(),
+        r#"[{"name":"Tea"}]"#
+    );
+
+    let kafka = phase2(path, "kafka", &url);
+    assert_eq!(kafka.call("produce", "orders", "Tea").unwrap(), "OK");
+    assert_eq!(kafka.call("consume", "orders", "").unwrap(), r#"["Tea"]"#);
+
+    let rabbitmq = phase2(path, "rabbitmq", &url);
+    assert_eq!(rabbitmq.call("publish", "orders", "Tea").unwrap(), "OK");
+    assert_eq!(rabbitmq.call("get", "orders", "").unwrap(), "Tea");
+
+    let s3 = phase2(path, "s3", &url);
+    assert_eq!(s3.call("put", "today.txt", "Tea").unwrap(), "OK");
+    assert_eq!(s3.call("get", "today.txt", "").unwrap(), "Tea");
+    assert_eq!(s3.call("delete", "today.txt", "").unwrap(), "OK");
+
+    let r2 = phase2(path, "r2", &url);
+    assert_eq!(r2.call("put", "today.txt", "Tea").unwrap(), "OK");
+    assert_eq!(r2.call("get", "today.txt", "").unwrap(), "Tea");
+    assert_eq!(r2.call("delete", "today.txt", "").unwrap(), "OK");
+
+    let sqs = phase2(path, "sqs", &url);
+    let queue = mock.at("/123/orders");
+    assert_eq!(
+        sqs.call("send", &queue, "Tea").unwrap(),
+        r#"{"MessageId":"message-1"}"#
+    );
+    assert_eq!(
+        sqs.call("receive", &queue, "").unwrap(),
+        r#"{"body":"Tea","receipt":"r1"}"#
+    );
+    assert_eq!(sqs.call("delete", &queue, "r1").unwrap(), "OK");
+
+    let mongodb = phase2(path, "mongodb", &url);
+    assert_eq!(
+        mongodb.call("find", "orders", r#"{"item":"Tea"}"#).unwrap(),
+        r#"[{"item":"Tea"}]"#
+    );
+    assert_eq!(
+        mongodb
+            .call("findOne", "orders", r#"{"item":"Tea"}"#)
+            .unwrap(),
+        r#"{"item":"Tea"}"#
+    );
+    assert_eq!(
+        mongodb
+            .call("insertOne", "orders", r#"{"_id":"order-1","item":"Tea"}"#)
+            .unwrap(),
+        "order-1"
+    );
+    assert_eq!(
+        mongodb
+            .call("updateOne", "orders", r#"{"$set":{"count":3}}"#)
+            .unwrap(),
+        "1"
+    );
+    assert_eq!(
+        mongodb
+            .call("deleteOne", "orders", r#"{"_id":"order-1"}"#)
+            .unwrap(),
+        "1"
+    );
+
+    let sql = mock
+        .seen()
+        .into_iter()
+        .find(|item| item.path == "/sql")
+        .unwrap();
+    assert!(sql.text().contains("\"query\":\"SELECT name FROM menu\""));
+}
+
+#[test]
+fn phase2_rest_calls_work_with_the_stand_in() {
+    rest_calls_reach_the_local_server(rest_offline());
+    a_missing_rest_key_sends_nothing(rest_offline());
+}
+
+#[test]
+#[ignore = "downloads packages for the first build"]
+fn phase2_hybrid_rest_calls_work_with_the_real_packages() {
+    hybrid_rest_calls_reach_the_local_server(hybrid_packages());
+}

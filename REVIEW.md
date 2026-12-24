@@ -1,5 +1,9 @@
 # Blasto development review
 
+## Phase 2 SDKs
+
+The source preview adds dedicated modules for PostgreSQL, MySQL, Kafka, RabbitMQ, SQS, Supabase, Firebase, Auth0, Clerk, S3, R2, Datadog, Sentry and PagerDuty. Native programs use sqlx, rskafka, lapin, the AWS SDK or reqwest. Workers use REST or an R2 binding, so those native crates stay out of the Worker build. [`blasto:mongodb`](docs/language/mongodb.md) now works in a Worker through `MONGODB_REST_URL`. [`blasto:redis`](docs/language/redis.md) was already complete and was left as it is. Keys and addresses come from environment variables. Local tests may use `http://127.0.0.1`. Nothing was published.
+
 ## Service modules for payments, messages and AI
 
 The source preview adds REST modules for Stripe, Slack, Twilio, SendGrid, Resend, Discord, OpenAI, Anthropic, xAI, GitHub, Linear, Notion, HubSpot and Salesforce. They share one HTTP transport, so a native program uses `reqwest` and a Worker uses `fetch`. Keys stay in environment variables. `baseUrlEnv` points a call at a local test server. See [payments, messages and other services](docs/language/services.md) and [language.blastospec](spec/language.blastospec).
