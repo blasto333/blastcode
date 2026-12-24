@@ -1,0 +1,77 @@
+{
+  "functions": [
+    {
+      "description": "Send one metric value.",
+      "example": "metric(\"cafe.cups\", \"3\")",
+      "inputs": [
+        "name: string",
+        "value: string"
+      ],
+      "name": "metric",
+      "result": "string",
+      "signature": "metric(name: string, value: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Send one log message.",
+      "example": "log(\"menu missing\")",
+      "inputs": [
+        "message: string"
+      ],
+      "name": "log",
+      "result": "string",
+      "signature": "log(message: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Send one event with a title and text.",
+      "example": "event(\"Oven\", \"The oven is down\")",
+      "inputs": [
+        "title: string",
+        "text: string"
+      ],
+      "name": "event",
+      "result": "string",
+      "signature": "event(title: string, text: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/datadog.md",
+  "name": "blasto:datadog",
+  "options": [
+    {
+      "description": "The variable with the Datadog API address.",
+      "name": "endpointEnv"
+    },
+    {
+      "description": "The variable with the Datadog API key.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with the Datadog application key.",
+      "name": "extraEnv"
+    }
+  ],
+  "summary": "Send metrics, logs and events to Datadog.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

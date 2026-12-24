@@ -2,7 +2,7 @@
 
 Read and change documents in MongoDB.
 
-Native: yes. Workers: no. WASI: no. Browser: no.
+Native: yes. Workers: yes. WASI: no. Browser: no.
 
 ## find
 

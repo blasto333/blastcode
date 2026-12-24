@@ -22,7 +22,7 @@ Use the [market example](../examples/market/) to see how to import an interface 
 
 To read text from a trusted web service, add `import { get } from "blasto:http";` and call `get(url)`. See [HTTP requests](language/http.md).
 
-To read a database, add `import { query } from "blasto:sql";` and call `query(sql, params)`. See [SQL databases](language/sql.md) and [MongoDB](language/mongodb.md).
+To read a database, add `import { query } from "blasto:sql";` and call `query(sql, params)`. See [SQL databases](language/sql.md), [PostgreSQL](language/postgres.md), [MySQL](language/mysql.md) and [MongoDB](language/mongodb.md).
 
 To save text and use it again, add `import { get, set } from "blasto:redis";`. See [Redis](language/redis.md) and [Memcached](language/memcached.md).
 

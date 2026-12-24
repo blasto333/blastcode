@@ -1,0 +1,96 @@
+{
+  "functions": [
+    {
+      "description": "Read rows from a table with a PostgREST query.",
+      "example": "select(\"menu\", \"select=name\")",
+      "inputs": [
+        "table: string",
+        "query: string"
+      ],
+      "name": "select",
+      "result": "string",
+      "signature": "select(table: string, query: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Insert one JSON row into a table.",
+      "example": "insert(\"menu\", \"{\\\"name\\\":\\\"Tea\\\"}\")",
+      "inputs": [
+        "table: string",
+        "row: string"
+      ],
+      "name": "insert",
+      "result": "string",
+      "signature": "insert(table: string, row: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Change matching rows with a JSON object.",
+      "example": "update(\"menu\", \"name=eq.Tea\", \"{\\\"price\\\":3}\")",
+      "inputs": [
+        "table: string",
+        "query: string",
+        "row: string"
+      ],
+      "name": "update",
+      "result": "string",
+      "signature": "update(table: string, query: string, row: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Delete matching rows from a table.",
+      "example": "remove(\"menu\", \"name=eq.Tea\")",
+      "inputs": [
+        "table: string",
+        "query: string"
+      ],
+      "name": "remove",
+      "result": "string",
+      "signature": "remove(table: string, query: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/supabase.md",
+  "name": "blasto:supabase",
+  "options": [
+    {
+      "description": "The variable with the Supabase project address.",
+      "name": "endpointEnv"
+    },
+    {
+      "description": "The variable with the Supabase API key.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with the database schema name.",
+      "name": "extraEnv"
+    }
+  ],
+  "summary": "Read and change tables through the Supabase REST API.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

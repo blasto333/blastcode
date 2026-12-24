@@ -1,0 +1,21 @@
+fn blasto_auth0_transport(request: BlastoAuth0Request) -> Result<String, String> {
+    blasto_std_host(&blasto_auth0_message(&request)).map_err(|reason| {
+        match reason.strip_prefix("HTTP ").map(str::parse::<u16>) {
+            Some(Ok(status)) => blasto_auth0_rejected(request.action, status),
+            _ => reason,
+        }
+    })
+}
+
+fn blasto_auth0_message(request: &BlastoAuth0Request) -> String {
+    format!(
+        r#"{{"module":"auth0","action":{}, "method":{}, "path":{}, "body":{}, "endpoint":{}, "token":{}, "extra":{}}}"#,
+        quoted(request.action),
+        quoted(request.method),
+        quoted(&request.path),
+        quoted(&request.body),
+        quoted(request.endpoint_env),
+        quoted(request.token_env),
+        quoted(request.extra_env)
+    )
+}

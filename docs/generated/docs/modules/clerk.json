@@ -1,0 +1,75 @@
+{
+  "functions": [
+    {
+      "description": "Read one user by ID.",
+      "example": "getUser(\"user_1\")",
+      "inputs": [
+        "id: string"
+      ],
+      "name": "getUser",
+      "result": "string",
+      "signature": "getUser(id: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "List users with a query string.",
+      "example": "listUsers(\"limit=10\")",
+      "inputs": [
+        "query: string"
+      ],
+      "name": "listUsers",
+      "result": "string",
+      "signature": "listUsers(query: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    },
+    {
+      "description": "Create a user from JSON.",
+      "example": "createUser(\"{\\\"email_address\\\":[\\\"sam@example.com\\\"]}\")",
+      "inputs": [
+        "body: string"
+      ],
+      "name": "createUser",
+      "result": "string",
+      "signature": "createUser(body: string): string",
+      "targets": {
+        "browser": false,
+        "native": true,
+        "wasi": false,
+        "workers": true
+      }
+    }
+  ],
+  "guide": "docs/language/clerk.md",
+  "name": "blasto:clerk",
+  "options": [
+    {
+      "description": "The variable with the Clerk API address.",
+      "name": "endpointEnv"
+    },
+    {
+      "description": "The variable with the Clerk secret key.",
+      "name": "tokenEnv"
+    },
+    {
+      "description": "The variable with the Clerk frontend API address.",
+      "name": "extraEnv"
+    }
+  ],
+  "summary": "Look up and create users through the Clerk API.",
+  "targets": {
+    "browser": false,
+    "native": true,
+    "wasi": false,
+    "workers": true
+  }
+}

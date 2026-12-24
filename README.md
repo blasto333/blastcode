@@ -384,7 +384,7 @@ Add `--json` for tools that read [generated documentation](docs/language/documen
 
 ``console.log(`Stop ${7}`);`` writes `Stop 7` on one line. [Try printing a label and a number](docs/language/syntax.md#print-a-label-and-a-number).
 
-Start with the [quick start](docs/language/), [syntax guide](docs/language/syntax.md) and [command guide](docs/language/cli.md). Coding assistants can use the [chapter index](https://blasto.dev/llms.txt) or the [complete guide](https://blasto.dev/llms-full.txt).
+Start with the [quick start](docs/language/), [syntax guide](docs/language/syntax.md) and [command guide](docs/language/cli.md). With a source build, the [standard library](docs/language/stdlib.md) can read a database, send a message, keep a file online or look up a user. Coding assistants can use the [chapter index](https://blasto.dev/llms.txt) or the [complete guide](https://blasto.dev/llms-full.txt).
 
 **Can your AI find the right file and explain what it prints?** [Try these GitHub Actions recipes](benchmarks/open-model/RECIPES.md) or [check several lines of output](benchmarks/open-model/lines/).
 

@@ -226,26 +226,18 @@ fn a_wrong_input_type_points_to_the_call() {
 }
 
 #[test]
-fn mongodb_stops_a_worker_build_before_it_needs_any_tools() {
+fn mongodb_worker_code_uses_the_rest_gateway() {
     let work = Work::new(MONGODB);
-    let output = work.run(&["build", "cafe.blasto", "--emit=worker", "-o", "worker"]);
-    assert_eq!(output.status.code(), Some(1));
-    let stderr = String::from_utf8(output.stderr).unwrap();
-    assert!(
-        stderr.contains("`blasto:mongodb` does not support Cloudflare Workers"),
-        "{stderr}"
-    );
-    assert!(
-        stderr.contains("Use a native program or a native server"),
-        "{stderr}"
-    );
-    assert!(stderr.contains("cafe.blasto:5"), "{stderr}");
-    assert!(!work.0.join("worker").exists());
+    let rust = work.rust();
+    assert!(rust.contains("mongodb::Client::with_options("));
+    assert!(rust.contains("MONGODB_REST_URL"));
+    let check = work.run(&["check", "cafe.blasto"]);
+    assert!(check.status.success(), "{check:?}");
 }
 
 #[test]
 fn other_unsupported_builds_explain_where_each_module_works() {
-    for (source, has_worker) in [(SQL, true), (MONGODB, false)] {
+    for (source, has_worker) in [(SQL, true), (MONGODB, true)] {
         let work = Work::new(source);
         for (args, place) in [
             (&["--emit=cgi"][..], "CGI builds"),
