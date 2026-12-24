@@ -90,6 +90,7 @@ jobs:
             cat src/stdlib/program.toml.template
             echo '[dev-dependencies]'
             echo 'tiny_http = "0.12"'
+            echo 'sysinfo = "0.38"'
             cat src/stdlib/{compress,crypto,http,json,regex,time,url,gcp,azure,digitalocean,bunny,dropbox,gdrive,memcached}.crates.template | sort -u
           } > "$apps/Cargo.toml"
           CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS=fallback cargo fetch --manifest-path "$apps/Cargo.toml"
