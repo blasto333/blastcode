@@ -161,7 +161,6 @@ jobs:
           }
           if ([string]::IsNullOrWhiteSpace($env:ACCOUNT)) { throw 'Check AZURE_SIGNING_ACCOUNT.' }
           if ([string]::IsNullOrWhiteSpace($env:PROFILE)) { throw 'Check AZURE_CERTIFICATE_PROFILE.' }
-          if ([string]::IsNullOrWhiteSpace($env:PUBLISHER)) { throw 'Check the AZURE_SIGNER_NAME secret.' }
           $id = [guid]::Empty
           if (![guid]::TryParse($env:CLIENT, [ref]$id)) { throw 'Check AZURE_CLIENT_ID.' }
           if (![guid]::TryParse($env:TENANT, [ref]$id)) { throw 'Check AZURE_TENANT_ID.' }

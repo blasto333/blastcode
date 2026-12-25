@@ -18,7 +18,7 @@ on:
         type: boolean
         default: false
       sign:
-        description: Sign the Mac, Linux and Windows packages. Publishing GitHub or npm files requires this.
+        description: Sign the Mac, Linux and Windows packages. Required for all, github, npm and windows.
         type: boolean
         default: false
 
@@ -54,8 +54,12 @@ jobs:
             echo "::error::The $CHANNEL channel has no packages to sign. Clear the sign option."
             exit 1
           fi
-          if [[ "$PUBLISH" == true && "$SIGN" != true && "$CHANNEL" =~ ^(all|npm|github)$ ]]; then
-            echo '::error::Publishing GitHub or npm packages requires sign=true so Mac, Linux and Windows files are signed.'
+          if [[ "$SIGN" != true && "$CHANNEL" == windows ]]; then
+            echo '::error::Windows release builds must sign packages. Set sign=true. Missing settings fail the run: AZURE_CLIENT_ID AZURE_TENANT_ID AZURE_SUBSCRIPTION_ID AZURE_SIGNING_ENDPOINT AZURE_SIGNING_ACCOUNT AZURE_CERTIFICATE_PROFILE. Unsigned builds are allowed only on pull request and CI checks.'
+            exit 1
+          fi
+          if [[ "$SIGN" != true && "$CHANNEL" =~ ^(all|npm|github)$ ]]; then
+            echo '::error::Release builds must sign packages. Set sign=true. Missing settings fail the run: MACOS_CERTIFICATE_P12 MACOS_CERTIFICATE_PASSWORD APPLE_API_KEY_P8 APPLE_API_KEY_ID APPLE_API_ISSUER_ID APPLE_TEAM_ID LINUX_GPG_PRIVATE_KEY LINUX_GPG_PASSPHRASE LINUX_GPG_FINGERPRINT AZURE_CLIENT_ID AZURE_TENANT_ID AZURE_SUBSCRIPTION_ID AZURE_SIGNING_ENDPOINT AZURE_SIGNING_ACCOUNT AZURE_CERTIFICATE_PROFILE. Unsigned builds are allowed only on pull request and CI checks.'
             exit 1
           fi
           if [[ "$SIGN" == true && ( "$GITHUB_ACTOR" != blasto333 || "$GITHUB_TRIGGERING_ACTOR" != blasto333 ) ]]; then

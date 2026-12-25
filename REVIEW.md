@@ -2,6 +2,10 @@
 
 The website source left this repository. Specs that remain here live under `spec/website/`. Public pages are on https://blasto.dev/. Older notes below may still mention `website/` paths from before the move. Clickable links that pointed at removed files now use the remaining spec paths, a public page, or plain text.
 
+## Unified Windows and Mac certificate signing
+
+Windows signing still uses Azure Artifact Signing with GitHub OIDC, SHA256 digests and the Microsoft timestamp service. `AZURE_SIGNER_NAME` is optional: if it is set, the publisher must match; if it is unset, the signed file must show a non-empty publisher. Every signed EXE and MSI is checked with `Get-AuthenticodeSignature`. Mac signing reads only `MACOS_CERTIFICATE_P12`, `MACOS_CERTIFICATE_PASSWORD` and `APPLE_API_KEY_P8`, plus `APPLE_API_KEY_ID`, `APPLE_API_ISSUER_ID` and `APPLE_TEAM_ID`. The older Apple certificate secret names are gone. The Mac job signs with the hardened runtime, notarizes with `notarytool` and verifies with `codesign --verify --deep --strict`. A bare compiler uses an online notarization check. An `.app`, `.dmg` or `.pkg` would be stapled and assessed with Gatekeeper. Linux GPG signing is unchanged. The `blasto-windows-signing`, `blasto-mac-signing` and `blasto-linux-signing` environments stay in place. Release tags and release builds fail closed and name any missing setting. Pull request and CI builds stay unsigned. See the [signing guide](docs/CODE_SIGNING.md). Nothing was published.
+
 ## Standard release signing names and fail-closed publishes
 
 Windows signing still uses Azure Artifact Signing and the existing `AZURE_*` settings. Mac signing now reads `MACOS_CERTIFICATE_P12` and `MACOS_CERTIFICATE_PASSWORD`, with a fallback to the older `APPLE_CERTIFICATE_*` names. Linux signing writes a `.asc` file for the archive, the extracted compiler, and `SHA256SUMS`, then publishes `blasto-release-key.asc` and checks every signature against `LINUX_GPG_FINGERPRINT`. Publishing GitHub or npm files now requires signing. A missing credential stops the run. Pull request builds still pass without signing secrets. See the [signing guide](docs/CODE_SIGNING.md). Nothing was published.
@@ -182,7 +186,7 @@ The code was reviewed by reading only. Formatting, Clippy and all tests still ne
 
 ## Sign packages as a build option
 
-The [build](.github/workflows/build.yml) and [release](.github/workflows/release.yml) workflows have a **sign** option, off by default. Pull requests, pushes and tags still build unsigned packages without credentials. See the [setup guide](docs/CODE_SIGNING.md).
+The [build](.github/workflows/build.yml) workflow can sign on a manual run on `main`. Pull request and CI builds stay unsigned. Release tags fail closed. See the [setup guide](docs/CODE_SIGNING.md).
 
 - A signed build first checks the owner, `main` and every required setting for all three platforms. A missing setting stops it by name before anything is signed. Each signing script repeats its own check.
 - Each platform has a protected environment, so a job sees only its own credentials. Windows reuses the existing Azure Artifact Signing workflow without changes.

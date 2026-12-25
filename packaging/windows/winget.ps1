@@ -13,8 +13,9 @@ if ($MsiPath) { $msi = (Resolve-Path -LiteralPath $MsiPath).Path }
 $sha = (Get-FileHash -LiteralPath $msi -Algorithm SHA256).Hash
 if ($sha -ne $ExpectedSha256) { throw 'MSI does not match the approved release SHA-256.' }
 function Assert-ReleaseSignature([string] $Path) {
+    & "$PSScriptRoot/verify-publisher.ps1" -Path $Path
     $sig = Get-AuthenticodeSignature -LiteralPath $Path
-    if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Thumbprint -ne $SignerThumbprint) {
+    if ($sig.SignerCertificate.Thumbprint -ne $SignerThumbprint) {
         throw "Expected the trusted release signature on $Path."
     }
 }

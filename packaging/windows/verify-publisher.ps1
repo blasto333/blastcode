@@ -6,6 +6,9 @@ if ($signature.Status -ne 'Valid' -or !$signature.TimeStamperCertificate) {
 }
 $name = $signature.SignerCertificate.GetNameInfo(
     [System.Security.Cryptography.X509Certificates.X509NameType]::SimpleName, $false)
-if ([string]::IsNullOrWhiteSpace($env:PUBLISHER) -or $name -cne $env:PUBLISHER) {
+if ([string]::IsNullOrWhiteSpace($name)) {
+    throw 'The signed file has an empty publisher name.'
+}
+if (![string]::IsNullOrWhiteSpace($env:PUBLISHER) -and $name -cne $env:PUBLISHER) {
     throw 'The certificate name differs from the approved individual publisher.'
 }

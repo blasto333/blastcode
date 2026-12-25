@@ -75,7 +75,6 @@ jobs:
         run: |
           . ./packaging/windows/common.ps1
           if ($version -cne $env:VERSION_INPUT) { throw 'Unexpected release version.' }
-          if (!$env:PUBLISHER) { throw 'Configure AZURE_SIGNER_NAME in blasto-windows-signing.' }
           $base = "https://github.com/blastoinc/blasto/releases/download/v$version"
           $file = Split-Path -Leaf $msi
           New-Item -ItemType Directory -Force $outDir | Out-Null

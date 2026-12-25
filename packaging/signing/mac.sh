@@ -4,8 +4,6 @@ set -euo pipefail
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 binary=${1:?Usage: mac.sh <compiler>}
-# shellcheck source=macos-env.sh
-source "$here/macos-env.sh"
 bash "$here/check.sh" mac
 [[ "$APPLE_TEAM_ID" =~ ^[A-Z0-9]{10}$ ]] || { echo '::error::Check APPLE_TEAM_ID.' >&2; exit 1; }
 
@@ -41,33 +39,24 @@ codesign --force --sign "$identity" --keychain "$keychain" --identifier dev.blas
 requirement="anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] exists"
 requirement="$requirement and certificate leaf[field.1.2.840.113635.100.6.1.13] exists"
 requirement="$requirement and certificate leaf[subject.OU] = \"$APPLE_TEAM_ID\""
-codesign --verify --strict --verbose=2 -R="$requirement" "$binary"
+codesign --verify --deep --strict --verbose=2 -R="$requirement" "$binary"
 details=$(codesign --display --verbose=2 "$binary" 2>&1)
 grep -q '^Timestamp=' <<< "$details" || { echo '::error::The signature has no secure timestamp.' >&2; exit 1; }
 
 printf '%s\n' "$APPLE_API_KEY_P8" > "$work/key.p8"
 ditto -c -k "$binary" "$work/blasto.zip"
-credentials=(--key "$work/key.p8" --key-id "$APPLE_API_KEY_ID" --issuer "$APPLE_API_ISSUER_ID")
-xcrun notarytool submit "$work/blasto.zip" "${credentials[@]}" \
+xcrun notarytool submit "$work/blasto.zip" \
+  --key "$work/key.p8" --key-id "$APPLE_API_KEY_ID" --issuer "$APPLE_API_ISSUER_ID" \
   --wait --timeout 30m --output-format json > "$work/result.json" || {
   cat "$work/result.json" >&2
   echo '::error::Apple notarization did not finish.' >&2
   exit 1
 }
 if [[ "$(jq -r .status "$work/result.json")" != Accepted ]]; then
-  xcrun notarytool log "$(jq -r .id "$work/result.json")" "${credentials[@]}" >&2 || true
+  xcrun notarytool log "$(jq -r .id "$work/result.json")" \
+    --key "$work/key.p8" --key-id "$APPLE_API_KEY_ID" --issuer "$APPLE_API_ISSUER_ID" >&2 || true
   echo '::error::Apple rejected the compiler. Read the notarization log above.' >&2
   exit 1
 fi
 
-# A ticket cannot be stapled to a bare executable, so ask Apple for it online.
-for attempt in 1 2 3 4 5; do
-  if codesign --verify --strict --check-notarization -R='notarized' "$binary"; then
-    echo 'Signed with Developer ID and notarized by Apple.'
-    exit 0
-  fi
-  echo "Waiting for Apple to publish the ticket ($attempt of 5)."
-  sleep 15
-done
-echo '::error::Apple accepted the compiler, but its ticket is not available yet.' >&2
-exit 1
+bash "$here/verify-mac.sh" "$binary"

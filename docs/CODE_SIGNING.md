@@ -1,6 +1,6 @@
 # Sign the Blasto packages
 
-A signature lets someone check who made a download and that nobody changed it. Pull request builds stay unsigned, so ordinary checks need no credentials. A published GitHub or npm release signs Mac, Linux and Windows. If a required setting is missing, the run stops and names it. It never ships unsigned Mac or Linux files.
+A signature lets someone check who made a download and that nobody changed it. Pull request and CI builds stay unsigned, so ordinary checks need no credentials. Release builds on `main` sign Mac, Linux and Windows. A version tag fails closed. If a required setting is missing, the run stops and names it. It never ships unsigned Mac, Linux or Windows files from a release.
 
 | Platform | What gets signed | How |
 | --- | --- | --- |
@@ -18,7 +18,7 @@ Finish the setup for **all three platforms** first. Then choose a workflow and r
 | --- | --- | --- |
 | [Test and package Blasto](https://github.com/blastoinc/blasto/actions/workflows/build.yml) | **sign** | Signed files to inspect. Nothing is published. |
 | [Release Blasto](https://github.com/blastoinc/blasto/actions/workflows/release.yml) | **sign**, with **publish** clear | A signed rehearsal. Nothing is published. |
-| [Release Blasto](https://github.com/blastoinc/blasto/actions/workflows/release.yml) | **sign** and **publish** | A public release with signed files. Publishing `github`, `npm` or `all` without **sign** fails. |
+| [Release Blasto](https://github.com/blastoinc/blasto/actions/workflows/release.yml) | **sign** and **publish** | A public release with signed files. `github`, `npm`, `all` and `windows` fail without **sign**. |
 
 You can also start a signed build from a terminal.
 
@@ -80,7 +80,7 @@ gh secret set MACOS_CERTIFICATE_PASSWORD --repo blastoinc/blasto --env blasto-ma
 gh secret set APPLE_API_KEY_P8 --repo blastoinc/blasto --env blasto-mac-signing < AuthKey_YOUR_KEY_ID.p8
 ```
 
-If you already saved `APPLE_CERTIFICATE_P12` and `APPLE_CERTIFICATE_PASSWORD`, the signing jobs still accept those older names. Save the `MACOS_` names when you next rotate the certificate.
+Use only those secret and variable names. The jobs do not read `APPLE_CERTIFICATE_P12` or `APPLE_CERTIFICATE_PASSWORD`.
 
 Keep both files in an encrypted backup and delete the working copies.
 
@@ -142,7 +142,9 @@ Blasto uses **Azure Artifact Signing**. Azure keeps the private key, and GitHub 
 | Variable | `AZURE_SIGNING_ENDPOINT` | Account URI, such as `https://eus.codesigning.azure.net` |
 | Variable | `AZURE_SIGNING_ACCOUNT` | Name of the signing account |
 | Variable | `AZURE_CERTIFICATE_PROFILE` | Name of the Public Trust profile |
-| Secret | `AZURE_SIGNER_NAME` | Exact name on the certificate, without `CN=` |
+| Secret | `AZURE_SIGNER_NAME` | Optional. Exact name on the certificate, without `CN=` |
+
+Windows signing uses GitHub OIDC with `azure/login` and `azure/artifact-signing-action`. The file digest is SHA256. The timestamp comes from `http://timestamp.acs.microsoft.com` with a SHA256 timestamp digest. The job signs `blasto.exe` before the MSI. If `AZURE_SIGNER_NAME` is set, the publisher must match that name. If it is unset, the signed file must still show a non-empty publisher.
 
 You can [test one Windows signature](../packaging/windows/SIGNING.md#test-one-signature-without-making-a-release) before trying all three platforms.
 
@@ -172,14 +174,14 @@ The other channels work differently.
 | Homebrew and Cargo | Source code built on the user's computer. These signatures do not apply. |
 | Docker | An image built separately on Linux. These signatures do not apply. |
 
-Pushing a version tag creates an **unsigned draft** release. Use Release Blasto for signed files.
+Pushing a version tag fails closed. The run names the required signing settings and does not create an unsigned draft. Use Release Blasto on `main` for signed files.
 
 ## Check a download
 
 **Mac.** After extracting the archive, run this command while online. It succeeds only if Apple notarized the file.
 
 ```sh
-codesign --verify --strict --check-notarization -R='notarized' --verbose=2 blasto
+codesign --verify --deep --strict --check-notarization -R='notarized' --verbose=2 blasto
 ```
 
 Apple can't attach its approval to a standalone program, so a Mac may need a connection the first time it checks the file.
@@ -197,15 +199,17 @@ sha256sum --check --ignore-missing SHA256SUMS
 
 Look for `Good signature`. GPG also warns that the key is not certified until you mark it as trusted.
 
-**Windows.** Run this in PowerShell. `Status` should be `Valid` and the certificate should name the publisher.
+**Windows.** Run this in PowerShell. `Status` should be `Valid`, a timestamp certificate should be present, and the publisher name should be non-empty. If you know the expected publisher, it should match that name.
 
 ```powershell
-Get-AuthenticodeSignature .\Blasto-<version>-x64.msi | Format-List Status, SignerCertificate
+Get-AuthenticodeSignature .\Blasto-<version>-x64.msi | Format-List Status, SignerCertificate, TimeStamperCertificate
+Get-AuthenticodeSignature .\blasto.exe | Format-List Status, SignerCertificate, TimeStamperCertificate
 ```
 
 ## When a signed build fails
 
-- **Settings are missing.** Add the names in the error to that platform's environment. Check that you saved them there and not in another environment.
+- **Settings are missing.** Add the names in the error to that platform's environment. Check that you saved them there and not in another environment. Release tags and release builds stop here. Pull request and CI checks stay unsigned.
+- **A version tag was pushed.** Use Release Blasto on `main` with **sign**. Tag pushes do not create unsigned drafts.
 - **Only the owner can sign packages.** Start a new run on `main` as `blasto333`.
 - **Expected one valid Developer ID Application certificate.** Check the Team ID and expiry date. Export the certificate together with its private key.
 - **Apple rejected the compiler.** Read the notarization log in the job. For a login error, check the key ID, the issuer ID and that you made a team key.

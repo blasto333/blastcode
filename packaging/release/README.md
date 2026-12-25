@@ -6,9 +6,9 @@ The workflow is manual. Pushing code to GitHub does not publish to package regis
 
 ## Sign all three platforms
 
-Select **sign** with `all`, `github` or `npm` to sign the Mac compiler with Developer ID, the Linux archive and compiler with GPG and the Windows files with Azure. With `windows`, it signs Windows alone. Publishing `all`, `github` or `npm` requires **sign**. If a credential is missing, the run fails and names it. Follow the [setup and distribution guide](../../docs/CODE_SIGNING.md) first.
+Select **sign** with `all`, `github` or `npm` to sign the Mac compiler with Developer ID, the Linux archive and compiler with GPG and the Windows files with Azure. With `windows`, it signs Windows alone. Release builds for `all`, `github`, `npm` and `windows` require **sign**, including a rehearsal. If a credential is missing, the run fails and names it. Follow the [setup and distribution guide](../../docs/CODE_SIGNING.md) first.
 
-A rehearsal can still build unsigned files when **publish** is clear. Pull request builds never need signing secrets.
+Pull request and CI builds never need signing secrets. A version tag fails closed and does not create an unsigned draft.
 
 ## Check Spec in the next release
 
@@ -44,8 +44,8 @@ Open a new terminal and compare `blasto --version` with the catalog version.
 | `docker` | Store a write-enabled `DOCKERHUB_TOKEN` for `blasto333` and keep the repository public. | Tests both Linux architectures, publishes versioned images and an index tagged with the version and `latest`, then verifies anonymous access. Existing versions leave tags unchanged. |
 | `npm` | Configure [npm trusted publishing](../npm/README.md#configure-trusted-publishing) for `release.yml`. | Validates the standalone archive, tests the launcher and publishes a new version with provenance. Its bundled compilers come from the native build. Publishing requires **sign**, so the Mac and Windows compilers are the signed ones. |
 | `homebrew` | Uses the built-in Actions token. | Pins and checks the source archive, tests the formula on macOS and opens or reuses a PR. [The project tap](../homebrew/) updates only after review and merge. Homebrew Core has its own review process. |
-| `windows` | Requires the same signing environment as `github`. | Test, sign and publish only the x64 MSI, Windows ZIP and checksums on GitHub. This uses the version tag. Submit separately to WinGet. Other channels stay unchanged. |
-| `github` | Configure [Mac, Linux and Windows signing](../../docs/CODE_SIGNING.md) and the protected environments. | Builds native archives, signs and tests the Windows EXE and MSI, substitutes the signed Windows ZIP, verifies checksums and creates a public versioned GitHub release. Publishing requires **sign**, which adds the notarized Mac compiler and the GPG signatures. |
+| `windows` | Requires the same signing environment as `github`. | Test, sign and publish only the x64 MSI, Windows ZIP and checksums on GitHub. This uses the version tag. A release build requires **sign**. Submit separately to WinGet. Other channels stay unchanged. |
+| `github` | Configure [Mac, Linux and Windows signing](../../docs/CODE_SIGNING.md) and the protected environments. | Builds native archives, signs and tests the Windows EXE and MSI, substitutes the signed Windows ZIP, verifies checksums and creates a public versioned GitHub release. A release build requires **sign**, which adds the notarized Mac compiler and the GPG signatures. |
 | `winget` | Configure the [WinGet fork and submission token](../windows/WINGET.md). | Tests the signed public MSI, checks for existing submissions and opens one PR for Microsoft to review. It cannot approve the submission or accept a contributor agreement. |
 
 Store credentials in [GitHub Actions secrets](https://github.com/blastoinc/blasto/settings/secrets/actions). The protected signing environment owns its Azure settings. Revoke temporary tokens when no longer needed. Use the caller filename `release.yml` for trusted publishing through the combined workflow. Running the standalone Cargo workflow via its own dispatch requires separate trust for `crates.yml` or a Cargo token.
