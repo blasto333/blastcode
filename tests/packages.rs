@@ -409,3 +409,341 @@ function main(): void { console.log(price()); }"#,
         "9\n"
     );
 }
+
+#[test]
+fn invalid_lockfiles_and_pins_are_rejected_without_rewriting_them() {
+    let work = shop();
+    work.run(&["check", "main.blasto"], 0);
+    let path = work.0.join("app/blasto.lock");
+    let lock: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    let reject = |text: &str, expected: &str| {
+        work.write("app/blasto.lock", text);
+        let error = work.error(&["check", "main.blasto", "--json"]);
+        assert!(
+            error["message"].as_str().unwrap().contains(expected),
+            "{error}"
+        );
+        assert_eq!(fs::read_to_string(&path).unwrap(), text);
+    };
+    reject("{", "blasto.lock is not valid");
+    for (field, value) in [
+        ("commit", "abc"),
+        ("sha256", "bad"),
+        ("entry", "../outside.blasto"),
+    ] {
+        let mut changed = lock.clone();
+        changed["packages"]["pkg:acme/prices@v1"][field] = value.into();
+        reject(&changed.to_string(), "lockfile pin is not valid");
+    }
+}
+
+fn cached_shop() -> (Work, PathBuf) {
+    let work = shop();
+    work.run(&["check", "main.blasto"], 0);
+    let lock: Value =
+        serde_json::from_slice(&fs::read(work.0.join("app/blasto.lock")).unwrap()).unwrap();
+    let commit = lock["packages"]["pkg:acme/prices@v1"]["commit"]
+        .as_str()
+        .unwrap();
+    let root = work.0.join("cache/src/acme/prices").join(commit);
+    (work, root)
+}
+
+#[test]
+fn cached_package_limits_include_non_source_files() {
+    let (work, root) = cached_shop();
+    let check_limit = || {
+        let error = work.error(&["check", "main.blasto", "--json"]);
+        assert_eq!(
+            error["message"],
+            "a package can use at most 256 files and 8 MiB"
+        );
+    };
+    let data = fs::File::create(root.join("data.bin")).unwrap();
+    data.set_len(8 * 1024 * 1024).unwrap();
+    check_limit();
+    data.set_len(0).unwrap();
+    // Two source files, data.bin and 254 empty files make 257.
+    for i in 0..254 {
+        fs::write(root.join(format!("extra-{i}")), []).unwrap();
+    }
+    check_limit();
+}
+
+#[test]
+fn a_directory_subpath_pins_its_own_module() {
+    let work = Work::new();
+    work.publish("acme", "shop", &[("sales/mod.blasto", TAX)]);
+    work.write(
+        "app/main.blasto",
+        r#"import { tax } from "pkg:acme/shop/sales@v1";
+function main(): void { console.log(tax(2)); }"#,
+    );
+    work.run(&["check", "main.blasto"], 0);
+    let lock: Value =
+        serde_json::from_slice(&fs::read(work.0.join("app/blasto.lock")).unwrap()).unwrap();
+    assert_eq!(
+        lock["packages"]["pkg:acme/shop/sales@v1"]["entry"],
+        "sales/mod.blasto"
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn cached_packages_reject_links_even_to_unused_local_files() {
+    let (work, root) = cached_shop();
+    std::os::unix::fs::symlink("src/lib.blasto", root.join("alias")).unwrap();
+    let error = work.error(&["check", "main.blasto", "--json"]);
+    assert_eq!(error["message"], "package paths cannot contain links");
+}
+
+#[test]
+fn package_component_limits_are_checked_before_offline_resolution() {
+    let work = Work::new();
+    let parts = [
+        "a".repeat(39),
+        "b".repeat(100),
+        "c".repeat(128),
+        "d".repeat(128),
+    ];
+    let check = |[owner, repo, subpath, reference]: &[String; 4], reason: &str| {
+        work.write(
+            "app/main.blasto",
+            &format!("  import {{ price }} from \"pkg:{owner}/{repo}/{subpath}@{reference}\";"),
+        );
+        let output = Command::new(env!("CARGO_BIN_EXE_blasto"))
+            .current_dir(work.0.join("app"))
+            .env("BLASTO_PKG_CACHE", work.0.join("cache"))
+            .env("BLASTO_PKG_OFFLINE", "1")
+            .args(["check", "main.blasto", "--json"])
+            .output()
+            .unwrap();
+        assert_eq!(output.status.code(), Some(1), "{output:?}");
+        let error: Value = serde_json::from_slice(&output.stdout).unwrap();
+        assert!(
+            error["message"].as_str().unwrap().contains(reason),
+            "{error}"
+        );
+    };
+    check(&parts, "not in the lockfile");
+    for (index, reason) in [
+        "name one package",
+        "name one package",
+        "add a subpath",
+        "write a version",
+    ]
+    .iter()
+    .enumerate()
+    {
+        let mut too_long = parts.clone();
+        too_long[index].push('x');
+        check(&too_long, reason);
+    }
+}
+
+#[test]
+fn a_pinned_branch_restores_after_the_branch_is_deleted() {
+    let work = Work::new();
+    let src = work.publish(
+        "acme",
+        "prices",
+        &[(
+            "src/lib.blasto",
+            "export function price(): u32 { return 6; }",
+        )],
+    );
+    work.git(&src, &["checkout", "-b", "feat"]);
+    fs::write(
+        src.join("src/lib.blasto"),
+        "export function price(): u32 { return 7; }",
+    )
+    .unwrap();
+    work.git(&src, &["commit", "-am", "feat"]);
+    work.git(&src, &["checkout", "-"]);
+    work.git(&src, &["merge", "--no-ff", "-m", "merge", "feat"]);
+    let bare = work.0.join("mirror/acme/prices.git");
+    let seeded = Command::new("git")
+        .args(["--git-dir"])
+        .arg(&bare)
+        .args(["fetch", "--"])
+        .arg(&src)
+        .args(["+refs/heads/*:refs/heads/*"])
+        .output()
+        .unwrap();
+    assert!(seeded.status.success(), "{seeded:?}");
+    work.write(
+        "app/main.blasto",
+        r#"import { price } from "pkg:acme/prices@feat";
+function main(): void { console.log(price()); }"#,
+    );
+    let first = work.run(&["run", "main.blasto"], 0);
+    assert_eq!(
+        String::from_utf8_lossy(&first.stdout).replace("\r\n", "\n"),
+        "7\n"
+    );
+    work.git(&src, &["branch", "-D", "feat"]);
+    let deleted = Command::new("git")
+        .args(["--git-dir"])
+        .arg(&bare)
+        .args(["branch", "-D", "feat"])
+        .output()
+        .unwrap();
+    assert!(deleted.status.success(), "{deleted:?}");
+
+    // The pinned commit is still reachable from main, so a fresh cache restores it.
+    fs::remove_dir_all(work.0.join("cache")).unwrap();
+    let restored = work.run(&["run", "main.blasto"], 0);
+    assert_eq!(
+        String::from_utf8_lossy(&restored.stdout).replace("\r\n", "\n"),
+        "7\n"
+    );
+
+    // A new project without a lockfile must not resolve the deleted branch from a warm cache.
+    fs::create_dir(work.0.join("other")).unwrap();
+    fs::copy(
+        work.0.join("app/main.blasto"),
+        work.0.join("other/main.blasto"),
+    )
+    .unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_blasto"))
+        .current_dir(work.0.join("other"))
+        .env("BLASTO_PKG_CACHE", work.0.join("cache"))
+        .env("BLASTO_PKG_MIRROR", work.0.join("mirror"))
+        .args(["check", "main.blasto", "--json"])
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    assert!(!work.0.join("other/blasto.lock").exists());
+}
+
+#[test]
+fn a_changed_cache_copy_is_not_pinned_as_genuine() {
+    let (work, root) = cached_shop();
+    fs::write(
+        root.join("src/lib.blasto"),
+        "export function price(): u32 { return 99; }",
+    )
+    .unwrap();
+    fs::create_dir(work.0.join("other")).unwrap();
+    fs::copy(
+        work.0.join("app/main.blasto"),
+        work.0.join("other/main.blasto"),
+    )
+    .unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_blasto"))
+        .current_dir(work.0.join("other"))
+        .env("BLASTO_PKG_CACHE", work.0.join("cache"))
+        .env("BLASTO_PKG_MIRROR", work.0.join("mirror"))
+        .args(["check", "main.blasto", "--json"])
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    assert!(!work.0.join("other/blasto.lock").exists());
+}
+
+#[test]
+fn only_the_package_blasto_toml_entry_selects_the_package_entry() {
+    let work = Work::new();
+    work.publish(
+        "acme",
+        "prices",
+        &[
+            (
+                "src/lib.blasto",
+                "export function price(): u32 { return 6; }",
+            ),
+            ("demo.blasto", "export function price(): u32 { return 42; }"),
+            ("blasto.toml", "[package]\nentry = \"custom.blasto\"\n\n[tool.demo]\nentry = \"demo.blasto\"\n"),
+            (
+                "custom.blasto",
+                "export function price(): u32 { return 8; }",
+            ),
+        ],
+    );
+    work.write(
+        "app/main.blasto",
+        r#"import { price } from "pkg:acme/prices@v1";
+function main(): void { console.log(price()); }"#,
+    );
+    let output = work.run(&["run", "main.blasto"], 0);
+    assert_eq!(
+        String::from_utf8_lossy(&output.stdout).replace("\r\n", "\n"),
+        "8\n"
+    );
+    let lock: Value =
+        serde_json::from_slice(&fs::read(work.0.join("app/blasto.lock")).unwrap()).unwrap();
+    assert_eq!(
+        lock["packages"]["pkg:acme/prices@v1"]["entry"],
+        "custom.blasto"
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn loading_a_package_leaves_a_surrounding_git_index_alone() {
+    let work = shop();
+    let user = work.0.join("user");
+    fs::create_dir(&user).unwrap();
+    work.git(&user, &["init"]);
+    fs::write(user.join("README.md"), "hello").unwrap();
+    work.git(&user, &["add", "."]);
+    work.git(&user, &["commit", "-m", "init"]);
+    let output = Command::new(env!("CARGO_BIN_EXE_blasto"))
+        .current_dir(work.0.join("app"))
+        .env("BLASTO_PKG_CACHE", work.0.join("cache"))
+        .env("BLASTO_PKG_MIRROR", work.0.join("mirror"))
+        .env("GIT_INDEX_FILE", user.join(".git/index"))
+        .args(["check", "main.blasto"])
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(0), "{output:?}");
+    let listed = Command::new("git")
+        .current_dir(&user)
+        .args(["ls-files"])
+        .output()
+        .unwrap();
+    assert_eq!(String::from_utf8_lossy(&listed.stdout), "README.md\n");
+}
+
+#[test]
+fn an_invalid_lockfile_does_not_stop_a_program_without_package_imports() {
+    let work = Work::new();
+    work.write(
+        "app/main.blasto",
+        "function main(): void { console.log(1); }",
+    );
+    work.write("app/blasto.lock", "{");
+    work.run(&["check", "main.blasto"], 0);
+    let output = work.run(&["run", "main.blasto"], 0);
+    assert_eq!(
+        String::from_utf8_lossy(&output.stdout).replace("\r\n", "\n"),
+        "1\n"
+    );
+    assert_eq!(
+        fs::read_to_string(work.0.join("app/blasto.lock")).unwrap(),
+        "{"
+    );
+}
+
+#[test]
+fn an_entry_in_src_finds_the_lockfile_in_the_project_folder() {
+    let work = shop();
+    fs::create_dir(work.0.join("app/src")).unwrap();
+    fs::rename(
+        work.0.join("app/main.blasto"),
+        work.0.join("app/src/main.blasto"),
+    )
+    .unwrap();
+    work.run(&["check", "src/main.blasto"], 0);
+    assert!(work.0.join("app/blasto.lock").is_file());
+    let output = Command::new(env!("CARGO_BIN_EXE_blasto"))
+        .current_dir(work.0.join("app/src"))
+        .env("BLASTO_PKG_CACHE", work.0.join("cache"))
+        .env("BLASTO_PKG_MIRROR", work.0.join("mirror"))
+        .env("BLASTO_PKG_OFFLINE", "1")
+        .args(["run", "main.blasto"])
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(0), "{output:?}");
+    assert!(!work.0.join("app/src/blasto.lock").exists());
+}

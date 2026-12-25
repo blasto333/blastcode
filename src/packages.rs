@@ -209,7 +209,7 @@ pub(crate) struct Session {
     project: PathBuf,
     cache: PathBuf,
     offline: bool,
-    lock: Lockfile,
+    lock: Option<Lockfile>,
     dirty: bool,
 }
 
@@ -218,26 +218,37 @@ impl Session {
         let settings = settings();
         let project = project_dir(entry);
         let cache = settings.cache.unwrap_or_else(default_cache);
-        if cache.as_os_str().is_empty() || cache.to_string_lossy().starts_with('-') {
-            return Err(Failure::new(
-                "import",
-                "choose a package cache folder that does not start with -",
-            ));
-        }
-        let lock = read_lock(&project)?;
+        // Read the lockfile and check the cache setting only when a pkg: import
+        // needs them, so a program without package imports is not affected.
         Ok(Self {
             project,
             cache,
             offline: settings.offline,
-            lock,
+            lock: None,
             dirty: false,
         })
+    }
+
+    fn lock(&mut self) -> Result<&mut Lockfile, Failure> {
+        if self.lock.is_none() {
+            if self.cache.as_os_str().is_empty() || self.cache.to_string_lossy().starts_with('-') {
+                return Err(Failure::new(
+                    "import",
+                    "choose a package cache folder that does not start with -",
+                ));
+            }
+            self.lock = Some(read_lock(&self.project)?);
+        }
+        match self.lock.as_mut() {
+            Some(lock) => Ok(lock),
+            None => Err(Failure::new("import", "blasto.lock is not valid")),
+        }
     }
 
     pub fn resolve(&mut self, path: &str) -> Result<Resolved, Failure> {
         let spec = Spec::parse(path).map_err(|help| Failure::new("import", help))?;
         let key = spec.key();
-        if let Some(pin) = self.lock.packages.get(&key).cloned() {
+        if let Some(pin) = self.lock()?.packages.get(&key).cloned() {
             return self.use_pin(&spec, &pin);
         }
         if self.offline {
@@ -254,7 +265,7 @@ impl Session {
         }
         let commit = fetch_commit(&self.cache, &spec)?;
         let pin = materialize(&self.cache, &spec, &commit)?;
-        self.lock.packages.insert(key, pin.clone());
+        self.lock()?.packages.insert(key, pin.clone());
         self.dirty = true;
         self.use_pin(&spec, &pin)
     }
@@ -280,7 +291,8 @@ impl Session {
                     "the offline SDK cannot download packages. Use a cached lockfile or standard Blasto",
                 ));
             }
-            fetch_commit(&self.cache, spec)?;
+            // Restore the pinned commit itself. Its branch or tag may be gone.
+            fetch_pinned(&self.cache, spec, &pin.commit)?;
             materialize(&self.cache, spec, &pin.commit)?;
         }
         let hash = package_hash(&root)?;
@@ -301,25 +313,36 @@ impl Session {
     }
 
     pub fn finish(&self) -> Result<(), Failure> {
-        if !self.dirty {
+        let Some(lock) = self.lock.as_ref().filter(|_| self.dirty) else {
             return Ok(());
-        }
-        write_lock(&self.project, &self.lock)
+        };
+        write_lock(&self.project, lock)
     }
 }
 
 fn project_dir(entry: &Path) -> PathBuf {
-    let dir = entry.parent().unwrap_or(Path::new("."));
+    let parent = entry.parent().filter(|dir| !dir.as_os_str().is_empty());
+    // "main.blasto" has an empty parent. Resolve the folder so "src/main.blasto"
+    // and "main.blasto" run from "src" find the same lockfile.
+    let dir = match parent {
+        Some(dir) => dir.to_owned(),
+        None => env::current_dir().unwrap_or_else(|_| PathBuf::from(".")),
+    };
     if dir.file_name().is_some_and(|name| name == "src") {
-        dir.parent().unwrap_or(dir).to_owned()
-    } else {
-        dir.to_owned()
+        let resolved = dir.canonicalize().unwrap_or_else(|_| dir.clone());
+        if resolved.file_name().is_some_and(|name| name == "src") {
+            return resolved.parent().unwrap_or(&resolved).to_owned();
+        }
     }
+    dir
 }
 
 fn default_cache() -> PathBuf {
-    if let Some(home) = env::var_os("XDG_CACHE_HOME") {
-        return PathBuf::from(home).join("blasto").join("pkg");
+    // The XDG rules treat an empty or relative value as unset.
+    if let Some(home) = env::var_os("XDG_CACHE_HOME").map(PathBuf::from) {
+        if home.is_absolute() {
+            return home.join("blasto").join("pkg");
+        }
     }
     if let Some(home) = env::var_os("HOME") {
         return PathBuf::from(home)
@@ -373,25 +396,85 @@ fn source_url(spec: &Spec) -> Result<PathBuf, Failure> {
     )))
 }
 
-fn fetch_commit(cache: &Path, spec: &Spec) -> Result<String, Failure> {
+/// Make sure the bare cache copy exists. Returns true when it was already there.
+fn ensure_bare(cache: &Path, spec: &Spec) -> Result<(PathBuf, bool), Failure> {
     let bare = git_dir(cache, spec);
     if let Some(parent) = bare.parent() {
         fs::create_dir_all(parent)?;
     }
-    let url = source_url(spec)?;
     let cached = bare.exists();
     if !cached {
-        git(
+        let url = source_url(spec)?;
+        // Clone to a temporary folder and rename it, so a parallel build never
+        // sees a half-finished clone as a ready cache.
+        let tmp = staging_dir(&bare);
+        let cloned = git(
             None,
             &[
                 "clone",
                 "--bare",
                 "--",
                 &url.to_string_lossy(),
-                &bare.to_string_lossy(),
+                &tmp.to_string_lossy(),
             ],
-        )?;
+        );
+        if let Err(error) = cloned {
+            let _ = fs::remove_dir_all(&tmp);
+            return Err(error);
+        }
+        if fs::rename(&tmp, &bare).is_err() {
+            let _ = fs::remove_dir_all(&tmp);
+            if !bare.exists() {
+                return Err(Failure::new(
+                    "import",
+                    "cannot load this package. Check the owner, repo and version",
+                ));
+            }
+        }
     }
+    Ok((bare, cached))
+}
+
+fn has_commit(bare: &Path, commit: &str) -> bool {
+    git(
+        Some(bare),
+        &["cat-file", "-e", &format!("{commit}^{{commit}}")],
+    )
+    .is_ok()
+}
+
+/// Fetch the commit recorded in the lockfile, without resolving its version name again.
+fn fetch_pinned(cache: &Path, spec: &Spec, commit: &str) -> Result<(), Failure> {
+    let (bare, cached) = ensure_bare(cache, spec)?;
+    if has_commit(&bare, commit) {
+        return Ok(());
+    }
+    if cached {
+        let _ = git(
+            Some(&bare),
+            &[
+                "fetch",
+                "origin",
+                "+refs/heads/*:refs/heads/*",
+                "+refs/tags/*:refs/tags/*",
+            ],
+        );
+    }
+    if !has_commit(&bare, commit) {
+        // Some servers allow fetching a commit by its ID.
+        let _ = git(Some(&bare), &["fetch", "origin", "--", commit]);
+    }
+    if !has_commit(&bare, commit) {
+        return Err(Failure::new(
+            "import",
+            "cannot load this package. Check the owner, repo and version",
+        ));
+    }
+    Ok(())
+}
+
+fn fetch_commit(cache: &Path, spec: &Spec) -> Result<String, Failure> {
+    let (bare, cached) = ensure_bare(cache, spec)?;
     // A later fetch updates FETCH_HEAD. The bare clone keeps stale refs/heads.
     let fetched = cached
         && git(
@@ -400,7 +483,18 @@ fn fetch_commit(cache: &Path, spec: &Spec) -> Result<String, Failure> {
         )
         .is_ok();
     if cached && !fetched {
-        git(Some(&bare), &["fetch", "--prune", "origin"])?;
+        // A bare clone has no fetch refspec, so name the branches and tags.
+        // Pruning removes branches that were deleted upstream.
+        git(
+            Some(&bare),
+            &[
+                "fetch",
+                "--prune",
+                "origin",
+                "+refs/heads/*:refs/heads/*",
+                "+refs/tags/*:refs/tags/*",
+            ],
+        )?;
     }
     let commit = if fetched {
         git(
@@ -450,13 +544,7 @@ fn fetch_commit(cache: &Path, spec: &Spec) -> Result<String, Failure> {
 fn materialize(cache: &Path, spec: &Spec, commit: &str) -> Result<Pin, Failure> {
     let dest = checkout_dir(cache, spec, commit);
     if dest.exists() {
-        let hash = package_hash(&dest)?;
-        let entry = find_entry(&dest, spec.subpath.as_deref())?;
-        return Ok(Pin {
-            commit: commit.to_owned(),
-            sha256: hash,
-            entry,
-        });
+        return pin_existing(cache, spec, commit, &dest);
     }
     if let Some(parent) = dest.parent() {
         fs::create_dir_all(parent)?;
@@ -465,18 +553,7 @@ fn materialize(cache: &Path, spec: &Spec, commit: &str) -> Result<Pin, Failure> 
     fs::create_dir_all(&tmp)?;
     let built = (|| {
         let bare = git_dir(cache, spec);
-        git(
-            Some(&bare),
-            &[
-                "--work-tree",
-                &tmp.to_string_lossy(),
-                "checkout",
-                "-f",
-                commit,
-                "--",
-                ".",
-            ],
-        )?;
+        checkout_into(&bare, commit, &tmp)?;
         reject_links(&tmp)?;
         let hash = package_hash(&tmp)?;
         let entry = find_entry(&tmp, spec.subpath.as_deref())?;
@@ -491,27 +568,11 @@ fn materialize(cache: &Path, spec: &Spec, commit: &str) -> Result<Pin, Failure> 
     };
     match fs::rename(&tmp, &dest) {
         Ok(()) => {}
-        Err(_) if dest.is_dir() => {
+        Err(_) if dest.exists() => {
             let _ = fs::remove_dir_all(&tmp);
-            let hash = package_hash(&dest)?;
-            let entry = find_entry(&dest, spec.subpath.as_deref())?;
-            return Ok(Pin {
-                commit: commit.to_owned(),
-                sha256: hash,
-                entry,
-            });
+            return pin_existing(cache, spec, commit, &dest);
         }
         Err(_) => {
-            if dest.exists() {
-                let _ = fs::remove_dir_all(&tmp);
-                let hash = package_hash(&dest)?;
-                let entry = find_entry(&dest, spec.subpath.as_deref())?;
-                return Ok(Pin {
-                    commit: commit.to_owned(),
-                    sha256: hash,
-                    entry,
-                });
-            }
             copy_tree(&tmp, &dest)?;
             let _ = fs::remove_dir_all(&tmp);
         }
@@ -521,6 +582,58 @@ fn materialize(cache: &Path, spec: &Spec, commit: &str) -> Result<Pin, Failure> 
         sha256: hash,
         entry,
     })
+}
+
+/// Check out one commit into a folder. Each checkout uses its own index file,
+/// and line endings stay as committed so the content hash matches on every system.
+fn checkout_into(bare: &Path, commit: &str, into: &Path) -> Result<(), Failure> {
+    let index = into.with_extension("index");
+    let result = git_with_index(
+        bare,
+        &index,
+        &[
+            "-c",
+            "core.autocrlf=false",
+            "-c",
+            "core.eol=lf",
+            "--work-tree",
+            &into.to_string_lossy(),
+            "checkout",
+            "-f",
+            commit,
+            "--",
+            ".",
+        ],
+    );
+    let _ = fs::remove_file(&index);
+    result.map(|_| ())
+}
+
+/// Pin a cache copy that already exists, after checking it against a fresh
+/// checkout of the commit. A changed cache copy must not become a new pin.
+fn pin_existing(cache: &Path, spec: &Spec, commit: &str, dest: &Path) -> Result<Pin, Failure> {
+    let fresh = staging_dir(dest);
+    fs::create_dir_all(&fresh)?;
+    let checked = (|| {
+        checkout_into(&git_dir(cache, spec), commit, &fresh)?;
+        reject_links(&fresh)?;
+        let expected = package_hash(&fresh)?;
+        reject_links(dest)?;
+        if package_hash(dest)? != expected {
+            return Err(Failure::new(
+                "import",
+                "cached package files do not match the lockfile. Remove the cache copy and build again",
+            ));
+        }
+        let entry = find_entry(dest, spec.subpath.as_deref())?;
+        Ok(Pin {
+            commit: commit.to_owned(),
+            sha256: expected,
+            entry,
+        })
+    })();
+    let _ = fs::remove_dir_all(&fresh);
+    checked
 }
 
 fn staging_dir(dest: &Path) -> PathBuf {
@@ -561,8 +674,18 @@ fn toml_entry(root: &Path) -> Result<Option<String>, Failure> {
         return Ok(None);
     }
     let text = fs::read_to_string(&path)?;
+    let mut in_entry_table = true;
     for line in text.lines() {
         let line = line.trim();
+        if line.starts_with('[') {
+            // Only a top-level entry, or one in [package], counts.
+            // Keys in other sections belong to those sections.
+            in_entry_table = line == "[package]";
+            continue;
+        }
+        if !in_entry_table {
+            continue;
+        }
         if line.is_empty() || line.starts_with('#') {
             continue;
         }
@@ -664,8 +787,37 @@ fn write_lock(project: &Path, lock: &Lockfile) -> Result<(), Failure> {
 }
 
 fn git(dir: Option<&Path>, args: &[&str]) -> Result<String, Failure> {
+    git_with_index_opt(dir, None, args)
+}
+
+fn git_with_index(dir: &Path, index: &Path, args: &[&str]) -> Result<String, Failure> {
+    git_with_index_opt(Some(dir), Some(index), args)
+}
+
+fn git_with_index_opt(
+    dir: Option<&Path>,
+    index: Option<&Path>,
+    args: &[&str],
+) -> Result<String, Failure> {
     let mut cmd = Command::new("git");
     crate::backend::remove_credentials(&mut cmd);
+    // A git hook sets these for the repository it runs in. Do not let them
+    // redirect package commands into the user's repository or index.
+    for name in [
+        "GIT_DIR",
+        "GIT_WORK_TREE",
+        "GIT_INDEX_FILE",
+        "GIT_COMMON_DIR",
+        "GIT_OBJECT_DIRECTORY",
+        "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+        "GIT_PREFIX",
+        "GIT_NAMESPACE",
+    ] {
+        cmd.env_remove(name);
+    }
+    if let Some(index) = index {
+        cmd.env("GIT_INDEX_FILE", index);
+    }
     cmd.env("GIT_TERMINAL_PROMPT", "0")
         .env("GIT_ASKPASS", "")
         .env("GCM_INTERACTIVE", "never")

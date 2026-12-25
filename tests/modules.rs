@@ -443,3 +443,136 @@ function main(): void { console.log(last()); }"#;
         .unwrap()
         .contains("does not export"));
 }
+
+#[test]
+fn shared_import_at_the_file_limit_does_not_consume_another_slot() {
+    let project = Project::new();
+    let mut main = String::new();
+    for i in 1..=31 {
+        main.push_str(&format!("import {{ fee{i} }} from \"./fee{i}.blasto\";\n"));
+        project.write(
+            &format!("fee{i}.blasto"),
+            &format!("export function fee{i}(): u32 {{ return {i}; }}"),
+        );
+    }
+    project.write(
+        "fee31.blasto",
+        r#"import { fee1, } from "./fee1.blasto";
+export function fee31(): u32 { return fee1(); }"#,
+    );
+    main.push_str("function main(): void { console.log(fee31()); }");
+    project.write("main.blasto", &main);
+    project.run(&["check", ENTRY], 0);
+
+    // The loader should report the limit before trying to open the missing file.
+    project.write(
+        "fee31.blasto",
+        "\n  import { extra } from \"./extra.blasto\";",
+    );
+    let error = project.error(&["check", ENTRY, "--json"]);
+    assert_eq!(error["message"], "a program can use at most 32 files");
+    assert!(Path::new(error["file"].as_str().unwrap()).ends_with("app/fee31.blasto"));
+    assert_eq!(error["line"], 2);
+    assert_eq!(error["column"], 3);
+}
+
+#[test]
+fn disk_file_limit_and_combined_source_limit_have_distinct_errors() {
+    let project = Project::new();
+    let main = r#"import { fee } from "./fee.blasto";
+function main(): void { console.log(fee()); }"#;
+    project.write("main.blasto", main);
+    let mut fee = "export function fee(): u32 { return 1; } // café".to_owned();
+    let limit = 1024 * 1024;
+    fee.push_str(&" ".repeat(limit - main.len() - 1 - fee.len()));
+    project.write("fee.blasto", &fee);
+    project.run(&["check", ENTRY], 0);
+
+    fee.push(' ');
+    project.write("fee.blasto", &fee);
+    let error = project.error(&["check", ENTRY, "--json"]);
+    assert_eq!(
+        error["message"],
+        "an imported program can use at most 1 MiB of source"
+    );
+
+    project.write("fee.blasto", &" ".repeat(limit + 1));
+    let error = project.error(&["check", ENTRY, "--json"]);
+    assert_eq!(
+        error["message"],
+        "cannot load `fee.blasto`: expected a regular file up to 1 MiB"
+    );
+}
+
+#[test]
+fn nested_missing_export_uses_local_lines_after_crlf_and_utf8() {
+    let project = shop();
+    project.write(
+        "prices.blasto",
+        &PRICES.replace(
+            "import { cost }",
+            "// café\r\nimport { cost,\r\n    missing, }",
+        ),
+    );
+    let error = project.error(&["check", ENTRY, "--json"]);
+    assert!(Path::new(error["file"].as_str().unwrap()).ends_with("app/prices.blasto"));
+    assert_eq!(error["line"], 3, "{error}");
+    assert_eq!(error["column"], 5, "{error}");
+    assert_eq!(
+        error["message"],
+        "`./cost.blasto` does not export `missing`"
+    );
+}
+
+#[test]
+fn invalid_bindings_fail_before_loading_a_dependency() {
+    let project = Project::new();
+    for (statement, reason) in [
+        (
+            r#"import { fee as cost } from "./fee.blasto";"#,
+            "only blasto:",
+        ),
+        (
+            r#"import * as fees from "pkg:acme/fees@v1";"#,
+            "only a rust:",
+        ),
+        (
+            "import { fee } from './fee.blasto';",
+            "double-quoted relative path",
+        ),
+        (
+            r#"import { fee, fee } from "./fee.blasto";"#,
+            "duplicate import `fee`",
+        ),
+    ] {
+        let error = project.reject(statement);
+        assert!(
+            error["message"].as_str().unwrap().contains(reason),
+            "{error}"
+        );
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn a_linked_entry_cannot_set_the_base_for_local_imports() {
+    let project = shop();
+    std::os::unix::fs::symlink("main.blasto", project.0.join("app/link.blasto")).unwrap();
+    let error = project.error(&["check", "app/link.blasto", "--json"]);
+    assert_eq!(error["code"], "import");
+    assert_eq!(error["message"], "use a regular entry file without links");
+    assert!(Path::new(error["file"].as_str().unwrap()).ends_with("app/link.blasto"));
+}
+
+#[test]
+fn a_wildcard_import_from_a_blasto_module_says_only_rust_accepts_it() {
+    let project = Project::new();
+    let error = project.reject(r#"import * as data from "blasto:json";"#);
+    assert!(
+        error["message"]
+            .as_str()
+            .unwrap()
+            .contains("only a rust: path accepts import * as name"),
+        "{error}"
+    );
+}

@@ -84,6 +84,12 @@ pub(crate) fn imports(source: &str) -> Parsed<Vec<Import>> {
         else {
             return parser.error("use a double-quoted relative path such as \"./prices.blasto\"");
         };
+        if namespace && !path.starts_with(interop::PREFIX) {
+            parser.rest = bindings;
+            return parser.error(
+                "only a rust: path accepts import * as name. Import named exports from a local file or a pkg: package",
+            );
+        }
         if path.starts_with(stdlib::PREFIX) {
             let Some(module) = stdlib::module(path) else {
                 parser.rest = path_start;
