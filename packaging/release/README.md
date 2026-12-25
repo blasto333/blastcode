@@ -14,9 +14,9 @@ Without **sign**, a published GitHub release still signs its Windows files. Its 
 
 The preview after 0.5.0 includes `blasto spec check` in the standard CLI. Test each package from the repository root with `blasto spec check spec/room.blastospec`. Expect `valid` and two examples. Use a mounted file for Docker. The npm launcher requires Node.js. The native checker works with an empty PATH. Verify each installed build before changing its version or availability on the website.
 
-## Release checklist for 0.7.0
+## Release checklist for 0.8.0
 
-Blasto 0.7.0 uses TypeScript-style syntax. Before publishing, check the [Cargo](../crates/README.md) and [npm](../npm/README.md) guides in the release archives. Run their examples with the packaged compiler and Rust 1.88 or newer. The 0.4.0 compiler cannot run these examples.
+Blasto 0.8.0 uses TypeScript-style syntax. Before publishing, check the [Cargo](../crates/README.md) and [npm](../npm/README.md) guides in the release archives. Run their examples with the packaged compiler and Rust 1.88 or newer. The 0.4.0 compiler cannot run these examples.
 
 1. Use a fresh version for each release. Check that `Cargo.toml` and `Cargo.lock` both match the requested version. Rehearse `all` from the reviewed commit on `main`.
 2. For a staged release, publish `github` first to include Linux, macOS and signed Windows downloads. Verify the four downloads against `SHA256SUMS`. Choosing `windows` alone uses the same tag and leaves out Linux and macOS.
@@ -26,12 +26,12 @@ Blasto 0.7.0 uses TypeScript-style syntax. Before publishing, check the [Cargo](
 
 ## Check the Windows installation
 
-After the GitHub release, verify the signed `Blasto-0.7.0-x64.msi` against the published `SHA256SUMS`. Check the catalog with `winget show --id BlastoInc.Blasto --exact --source winget`.
+After the GitHub release, verify the signed `Blasto-0.8.0-x64.msi` against the published `SHA256SUMS`. Check the catalog with `winget show --id BlastoInc.Blasto --exact --source winget`.
 
-**Only after the catalog lists 0.7.0**, test installation in PowerShell on a clean Windows x64 machine.
+**Only after the catalog lists 0.8.0**, test installation in PowerShell on a clean Windows x64 machine.
 
 ```powershell
-winget install --id BlastoInc.Blasto --exact --source winget --version 0.7.0
+winget install --id BlastoInc.Blasto --exact --source winget --version 0.8.0
 ```
 
 Open a new terminal and compare `blasto --version` with the catalog version.
@@ -108,4 +108,4 @@ For the first release, sign in to crates.io and verify an email address. Use a s
 
 The release workflow builds the crate and performs a publish dry run before authentication. The publishing job checks the package checksum against that verified archive before obtaining a token. Cargo skips the duplicate build only for the matching upload. The public install check runs in a later step without the registry token.
 
-Alternatively, use `cargo login` on your own machine and run `cargo publish --locked` from the tested source checkout. Choose one route per release. After crates.io accepts 0.7.0, verify the exact version in a clean environment using `cargo install --locked blasto --version '=0.7.0'`, then run `blasto doctor`. Prefer crates.io trusted publishing for later releases.
+Alternatively, use `cargo login` on your own machine and run `cargo publish --locked` from the tested source checkout. Choose one route per release. After crates.io accepts 0.8.0, verify the exact version in a clean environment using `cargo install --locked blasto --version '=0.8.0'`, then run `blasto doctor`. Prefer crates.io trusted publishing for later releases.
