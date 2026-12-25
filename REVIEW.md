@@ -2,6 +2,10 @@
 
 The website source left this repository. Specs that remain here live under `spec/website/`. Public pages are on https://blasto.dev/. Older notes below may still mention `website/` paths from before the move. Clickable links that pointed at removed files now use the remaining spec paths, a public page, or plain text.
 
+## Standard release signing names and fail-closed publishes
+
+Windows signing still uses Azure Artifact Signing and the existing `AZURE_*` settings. Mac signing now reads `MACOS_CERTIFICATE_P12` and `MACOS_CERTIFICATE_PASSWORD`, with a fallback to the older `APPLE_CERTIFICATE_*` names. Linux signing writes a `.asc` file for the archive, the extracted compiler, and `SHA256SUMS`, then publishes `blasto-release-key.asc` and checks every signature against `LINUX_GPG_FINGERPRINT`. Publishing GitHub or npm files now requires signing. A missing credential stops the run. Pull request builds still pass without signing secrets. See the [signing guide](docs/CODE_SIGNING.md). Nothing was published.
+
 ## Blasto 0.8.0 presentation and project links
 
 The README, goals and plan describe Vibe as available by invitation. The README and goals link to Blasto OS, which is in development with no release date set. The repository had only the PDF, so the rebuilt 21-slide deck uses the tour example throughout. All three bookings returned the expected counts on native and WASI with the 0.8.0 source build. Both saved tour reports matched the spec. These checks ran directly because the sandbox blocked the Node test runner. The edited files and extracted slide text contain no em dashes. No website or package was published.

@@ -1,14 +1,14 @@
 # Sign the Blasto packages
 
-A signature lets someone check who made a download and that nobody changed it. Signing is a build option. **It is off by default**, so ordinary builds need no credentials.
+A signature lets someone check who made a download and that nobody changed it. Pull request builds stay unsigned, so ordinary checks need no credentials. A published GitHub or npm release signs Mac, Linux and Windows. If a required setting is missing, the run stops and names it. It never ships unsigned Mac or Linux files.
 
 | Platform | What gets signed | How |
 | --- | --- | --- |
 | Mac with Apple silicon | The `blasto` compiler | Developer ID Application certificate, then Apple notarization |
-| Linux x64 | The `.tar.gz` archive and `SHA256SUMS` | GPG |
+| Linux x64 | The compiler, the `.tar.gz` archive and `SHA256SUMS` | GPG |
 | Windows x64 | `blasto.exe` and the MSI installer | Azure Artifact Signing |
 
-The published 0.5.0 release has signed Windows files. Its Mac and Linux files are unsigned. This option applies to later releases once the setup below is done.
+The published 0.8.0 release has signed Windows files. Its Mac and Linux files are unsigned. Later GitHub and npm releases require signatures on all three platforms.
 
 ## Turn on signing
 
@@ -18,7 +18,7 @@ Finish the setup for **all three platforms** first. Then choose a workflow and r
 | --- | --- | --- |
 | [Test and package Blasto](https://github.com/blastoinc/blasto/actions/workflows/build.yml) | **sign** | Signed files to inspect. Nothing is published. |
 | [Release Blasto](https://github.com/blastoinc/blasto/actions/workflows/release.yml) | **sign**, with **publish** clear | A signed rehearsal. Nothing is published. |
-| [Release Blasto](https://github.com/blastoinc/blasto/actions/workflows/release.yml) | **sign** and **publish** | A public release with signed files. |
+| [Release Blasto](https://github.com/blastoinc/blasto/actions/workflows/release.yml) | **sign** and **publish** | A public release with signed files. Publishing `github`, `npm` or `all` without **sign** fails. |
 
 You can also start a signed build from a terminal.
 
@@ -65,8 +65,8 @@ Add these to `blasto-mac-signing`.
 
 | Kind | Name | Value |
 | --- | --- | --- |
-| Secret | `APPLE_CERTIFICATE_P12` | The `.p12` file encoded as base64 |
-| Secret | `APPLE_CERTIFICATE_PASSWORD` | The password you chose for the `.p12` export |
+| Secret | `MACOS_CERTIFICATE_P12` | The `.p12` file encoded as base64 |
+| Secret | `MACOS_CERTIFICATE_PASSWORD` | The password you chose for the `.p12` export |
 | Secret | `APPLE_API_KEY_P8` | The full text of the `.p8` file |
 | Variable | `APPLE_API_KEY_ID` | Key ID |
 | Variable | `APPLE_API_ISSUER_ID` | Issuer ID |
@@ -75,10 +75,12 @@ Add these to `blasto-mac-signing`.
 These commands send the files to GitHub without printing them. The password command asks for its value.
 
 ```sh
-base64 -i DeveloperID.p12 | gh secret set APPLE_CERTIFICATE_P12 --repo blastoinc/blasto --env blasto-mac-signing
-gh secret set APPLE_CERTIFICATE_PASSWORD --repo blastoinc/blasto --env blasto-mac-signing
+base64 -i DeveloperID.p12 | gh secret set MACOS_CERTIFICATE_P12 --repo blastoinc/blasto --env blasto-mac-signing
+gh secret set MACOS_CERTIFICATE_PASSWORD --repo blastoinc/blasto --env blasto-mac-signing
 gh secret set APPLE_API_KEY_P8 --repo blastoinc/blasto --env blasto-mac-signing < AuthKey_YOUR_KEY_ID.p8
 ```
+
+If you already saved `APPLE_CERTIFICATE_P12` and `APPLE_CERTIFICATE_PASSWORD`, the signing jobs still accept those older names. Save the `MACOS_` names when you next rotate the certificate.
 
 Keep both files in an encrypted backup and delete the working copies.
 
@@ -154,6 +156,7 @@ You can [test one Windows signature](../packaging/windows/SIGNING.md#test-one-si
 | `blasto-<version>-win32-x64.zip` | Windows without an installer. Contains the signed `blasto.exe`. |
 | `blasto-<version>-darwin-arm64.tar.gz` | Mac. Contains the signed and notarized `blasto`. |
 | `blasto-<version>-linux-x64.tar.gz` and `.asc` | Linux archive and its GPG signature |
+| `blasto-<version>-linux-x64` and `.asc` | Linux compiler and its GPG signature |
 | `SHA256SUMS` and `SHA256SUMS.asc` | Checksums for every package and their GPG signature |
 | `blasto-release-key.asc` | Public GPG key |
 
@@ -165,7 +168,7 @@ The other channels work differently.
 | --- | --- |
 | Website and README | Links to the files on GitHub Releases. Update them after the release is public. |
 | WinGet | The same signed MSI from GitHub Releases, after [Microsoft reviews the submission](../packaging/windows/WINGET.md). |
-| npm | One package with all three compilers. With **sign** selected, the Mac and Windows compilers are the signed ones. npm adds its own [provenance](../packaging/npm/README.md#configure-trusted-publishing). |
+| npm | One package with all three compilers. A published npm release uses the signed Mac and Windows compilers. npm adds its own [provenance](../packaging/npm/README.md#configure-trusted-publishing). |
 | Homebrew and Cargo | Source code built on the user's computer. These signatures do not apply. |
 | Docker | An image built separately on Linux. These signatures do not apply. |
 
@@ -181,11 +184,13 @@ codesign --verify --strict --check-notarization -R='notarized' --verbose=2 blast
 
 Apple can't attach its approval to a standalone program, so a Mac may need a connection the first time it checks the file.
 
-**Linux.** Import the key and compare its fingerprint with the one published on this page. Then check the signature and the archive.
+**Linux.** Import the key and compare its fingerprint with the one published on this page. Then check the archive, the compiler and the checksums.
 
 ```sh
 gpg --import blasto-release-key.asc
 gpg --fingerprint
+gpg --verify blasto-<version>-linux-x64.tar.gz.asc blasto-<version>-linux-x64.tar.gz
+gpg --verify blasto-<version>-linux-x64.asc blasto-<version>-linux-x64
 gpg --verify SHA256SUMS.asc SHA256SUMS
 sha256sum --check --ignore-missing SHA256SUMS
 ```

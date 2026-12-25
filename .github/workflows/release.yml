@@ -18,7 +18,7 @@ on:
         type: boolean
         default: false
       sign:
-        description: Sign the Mac, Linux and Windows packages. Published Windows files are always signed.
+        description: Sign the Mac, Linux and Windows packages. Publishing GitHub or npm files requires this.
         type: boolean
         default: false
 
@@ -52,6 +52,10 @@ jobs:
           [[ "$CHANNEL" =~ ^(all|crates|docker|npm|homebrew|github|windows|winget)$ ]]
           if [[ "$SIGN" == true && ! "$CHANNEL" =~ ^(all|npm|github|windows)$ ]]; then
             echo "::error::The $CHANNEL channel has no packages to sign. Clear the sign option."
+            exit 1
+          fi
+          if [[ "$PUBLISH" == true && "$SIGN" != true && "$CHANNEL" =~ ^(all|npm|github)$ ]]; then
+            echo '::error::Publishing GitHub or npm packages requires sign=true so Mac, Linux and Windows files are signed.'
             exit 1
           fi
           if [[ "$SIGN" == true && ( "$GITHUB_ACTOR" != blasto333 || "$GITHUB_TRIGGERING_ACTOR" != blasto333 ) ]]; then
@@ -184,7 +188,13 @@ jobs:
             # Keep these exact files. The GPG signature covers this SHA256SUMS.
             (cd native && sha256sum -c SHA256SUMS)
             mkdir release
+            test -f "native/blasto-$VERSION-linux-x64.tar.gz.asc"
+            test -f "native/blasto-$VERSION-linux-x64"
+            test -f "native/blasto-$VERSION-linux-x64.asc"
+            test -f native/SHA256SUMS.asc
+            test -f native/blasto-release-key.asc
             cp "native/blasto-$VERSION-linux-x64.tar.gz" "native/blasto-$VERSION-linux-x64.tar.gz.asc" \
+              "native/blasto-$VERSION-linux-x64" "native/blasto-$VERSION-linux-x64.asc" \
               "native/blasto-$VERSION-darwin-arm64.tar.gz" "native/blasto-$VERSION-win32-x64.zip" \
               "native/Blasto-$VERSION-x64.msi" native/SHA256SUMS native/SHA256SUMS.asc \
               native/blasto-release-key.asc release/

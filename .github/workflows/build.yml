@@ -8,6 +8,10 @@ on:
         default: false
     secrets:
       # The protected signing environments supply these values.
+      MACOS_CERTIFICATE_P12:
+        required: false
+      MACOS_CERTIFICATE_PASSWORD:
+        required: false
       APPLE_CERTIFICATE_P12:
         required: false
       APPLE_CERTIFICATE_PASSWORD:
@@ -289,6 +293,8 @@ jobs:
       - name: Require every signing setting
         env:
           PLATFORM: ${{ matrix.platform }}
+          MACOS_CERTIFICATE_P12: ${{ secrets.MACOS_CERTIFICATE_P12 || secrets.APPLE_CERTIFICATE_P12 }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD || secrets.APPLE_CERTIFICATE_PASSWORD }}
           APPLE_CERTIFICATE_P12: ${{ secrets.APPLE_CERTIFICATE_P12 }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
           APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
@@ -331,6 +337,8 @@ jobs:
           path: dist/
       - name: Sign with Developer ID and notarize with Apple
         env:
+          MACOS_CERTIFICATE_P12: ${{ secrets.MACOS_CERTIFICATE_P12 || secrets.APPLE_CERTIFICATE_P12 }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD || secrets.APPLE_CERTIFICATE_PASSWORD }}
           APPLE_CERTIFICATE_P12: ${{ secrets.APPLE_CERTIFICATE_P12 }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
           APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
@@ -465,12 +473,20 @@ jobs:
         with:
           name: downloads-before-gpg
           path: downloads/
-      - name: Sign the Linux archive and final checksums
+      - name: Sign every Linux archive and binary, then the final checksums
         env:
           LINUX_GPG_PRIVATE_KEY: ${{ secrets.LINUX_GPG_PRIVATE_KEY }}
           LINUX_GPG_PASSPHRASE: ${{ secrets.LINUX_GPG_PASSPHRASE }}
           LINUX_GPG_FINGERPRINT: ${{ vars.LINUX_GPG_FINGERPRINT }}
-        run: bash packaging/signing/linux.sh downloads
+        run: |
+          version=$(python3 packaging/release/package.py --version)
+          archive="downloads/blasto-$version-linux-x64.tar.gz"
+          binary="downloads/blasto-$version-linux-x64"
+          test -f "$archive"
+          tar -xzf "$archive" -O blasto > "$binary"
+          chmod +x "$binary"
+          (cd downloads && sha256sum "blasto-$version-linux-x64" >> SHA256SUMS && sha256sum -c SHA256SUMS)
+          bash packaging/signing/linux.sh downloads
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: signed-downloads
