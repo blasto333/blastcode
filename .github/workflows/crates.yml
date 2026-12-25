@@ -55,6 +55,19 @@ jobs:
           fi
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update
           cargo fetch --locked
+          # Preload the native apps' crates before the offline integration tests.
+          apps=$(mktemp -d)
+          mkdir "$apps/src"
+          touch "$apps/src/lib.rs"
+          {
+            cat src/stdlib/program.toml.template
+            echo '[dev-dependencies]'
+            echo 'tiny_http = "0.12"'
+            echo 'sysinfo = "0.38"'
+            cat src/stdlib/{compress,crypto,http,json,regex,time,url,gcp,azure,digitalocean,bunny,dropbox,gdrive,memcached}.crates.template | sort -u
+          } > "$apps/Cargo.toml"
+          CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS=fallback cargo fetch --manifest-path "$apps/Cargo.toml"
+          rm -rf "$apps"
           cargo test --locked --offline
           cargo package --locked --offline
           echo "digest=$(sha256sum target/package/blasto-$RELEASE_VERSION.crate | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
