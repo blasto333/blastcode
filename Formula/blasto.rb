@@ -1,9 +1,9 @@
 class Blasto < Formula
   desc "Blasto compiler for native code and WebAssembly"
   homepage "https://github.com/blastoinc/blasto"
-  url "https://github.com/blastoinc/blasto/archive/b87a8276810dfbefe4592cbdbf11663b967f7846.tar.gz"
-  version "0.7.0"
-  sha256 "389488cef23e2ab6dbdd81fb76b9926f12954b9a773e8615775b97ee6d80b622"
+  url "https://github.com/blastoinc/blasto/archive/02c505fad3b627669304f93f7d627c300518bc0b.tar.gz"
+  version "0.8.0"
+  sha256 "198531ba374106478dc824238dd1751e57865cd8bcc9f990b2798b3fa8e248e8"
   license "MIT"
 
   # The installed CLI uses rustc when building user programs.
