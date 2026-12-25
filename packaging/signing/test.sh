@@ -67,13 +67,33 @@ fi
 [[ "$output" == *APPLE_TEAM_ID* && "$output" != *MACOS_CERTIFICATE_P12* && "$output" != *private-fixture* ]] ||
   fail 'printed a saved setting'
 
-# Older Apple certificate names still satisfy the Mac check during migration.
-if ! output=$(env -i PATH="$PATH" \
+# Older Apple certificate names must not satisfy the Mac check.
+if output=$(env -i PATH="$PATH" \
   APPLE_CERTIFICATE_P12=legacy-p12 APPLE_CERTIFICATE_PASSWORD=legacy-password \
   APPLE_API_KEY_P8=legacy-p8 APPLE_API_KEY_ID=ABCDE12345 \
   APPLE_API_ISSUER_ID=issuer APPLE_TEAM_ID=TEAMID1234 \
   bash "$here/check.sh" mac 2>&1); then
-  fail "rejected legacy Mac names: $output"
+  fail 'accepted legacy Mac certificate names'
 fi
-[[ "$output" == *'Found every mac signing setting.'* ]] || fail 'legacy Mac names did not pass'
+[[ "$output" == *MACOS_CERTIFICATE_P12* && "$output" == *MACOS_CERTIFICATE_PASSWORD* ]] ||
+  fail "legacy Mac names did not name the current secrets: $output"
+
+if ! output=$(env -i PATH="$PATH" \
+  MACOS_CERTIFICATE_P12=mac-p12 MACOS_CERTIFICATE_PASSWORD=mac-password \
+  APPLE_API_KEY_P8=mac-p8 APPLE_API_KEY_ID=ABCDE12345 \
+  APPLE_API_ISSUER_ID=issuer APPLE_TEAM_ID=TEAMID1234 \
+  bash "$here/check.sh" mac 2>&1); then
+  fail "rejected complete Mac settings: $output"
+fi
+[[ "$output" == *'Found every mac signing setting.'* ]] || fail 'complete Mac settings did not pass'
+
+# AZURE_SIGNER_NAME is optional. The six Azure variables are required.
+if ! output=$(env -i PATH="$PATH" \
+  AZURE_CLIENT_ID=client AZURE_TENANT_ID=tenant AZURE_SUBSCRIPTION_ID=subscription \
+  AZURE_SIGNING_ENDPOINT=https://eus.codesigning.azure.net \
+  AZURE_SIGNING_ACCOUNT=account AZURE_CERTIFICATE_PROFILE=profile \
+  bash "$here/check.sh" windows 2>&1); then
+  fail "rejected Windows settings without AZURE_SIGNER_NAME: $output"
+fi
+[[ "$output" == *'Found every windows signing setting.'* ]] || fail 'optional Windows publisher did not pass'
 echo 'Signing checks passed.'

@@ -1,8 +1,8 @@
 # Sign a Blasto Windows release
 
-The manual [Windows signing workflow](../../.github/workflows/windows-sign.yml) prepares release candidates. It can run an unsigned rehearsal without Azure. Signing, publication and WinGet submission each require a separate decision.
+The manual [Windows signing workflow](../../.github/workflows/windows-sign.yml) prepares release candidates. Pull request and CI checks can stay unsigned. A Windows release build must sign. Signing, publication and WinGet submission each require a separate decision.
 
-To sign Mac, Linux and Windows together, select **sign** in the [release signing guide](../../docs/CODE_SIGNING.md). Publishing GitHub or npm files requires that option. It calls this same workflow and uses the Azure settings below.
+To sign Mac, Linux and Windows together, select **sign** in the [release signing guide](../../docs/CODE_SIGNING.md). Release builds for `github`, `npm`, `all` and `windows` require that option. It calls this same workflow and uses the Azure settings below.
 
 **Signed files expose the publisher's certificate details**, including the individual's name and location. Uploading a workflow artifact to this public repository can make that information public before a release. Review the certificate subject and accept that disclosure before approving signing. Keep identity records out of GitHub.
 
@@ -14,7 +14,7 @@ To sign Mac, Linux and Windows together, select **sign** in the [release signing
 2. Open **Microsoft Entra ID → App registrations**. Select your dedicated Blasto app. If needed, select **New registration**, enter `Blasto Windows signing`, choose **Single tenant**, leave the redirect URI empty and select **Register**. Keep the app separate from other products.
 3. In that app, open **Certificates & secrets → Federated credentials → Add credential → Other issuer**. Copy the issuer, subject and audience from [Protect GitHub access](#protect-github-access). Name the credential `blasto-main-signing`. OIDC lets GitHub request short-lived access during an approved job.
 4. In the Azure signing account, select the **certificate profile**. In **Access control (IAM) → Add role assignment**, select **Artifact Signing Certificate Profile Signer**. Choose **User, group, or service principal** and select the Blasto app. Review the [profile scope](https://learn.microsoft.com/azure/artifact-signing/tutorial-assign-roles) before assigning. Grant signing access only to the selected profile.
-5. Fill in the six variables and one secret under **GitHub → Settings → Environments → blasto-windows-signing**. Never share a private key, PFX or identity document. Keep [the example test action](../../docs/GITHUB_ACTIONS.md) separate from signing.
+5. Fill in the six variables under **GitHub → Settings → Environments → blasto-windows-signing**. `AZURE_SIGNER_NAME` is optional. Never share a private key, PFX or identity document. Keep [the example test action](../../docs/GITHUB_ACTIONS.md) separate from signing.
 
 ### Find the account and endpoint
 
@@ -67,7 +67,9 @@ Add these settings **inside that GitHub environment**. OIDC login requires no cl
 | Variable | `AZURE_SIGNING_ENDPOINT` | Signing account Overview → Account URI, HTTPS base address only |
 | Variable | `AZURE_SIGNING_ACCOUNT` | Signing account Overview → account name at the top |
 | Variable | `AZURE_CERTIFICATE_PROFILE` | Certificate profiles → active Public Trust profile → Name |
-| Secret | `AZURE_SIGNER_NAME` | Exact case-sensitive certificate subject simple name, without the `CN=` prefix |
+| Secret | `AZURE_SIGNER_NAME` | Optional. Exact case-sensitive certificate subject simple name, without the `CN=` prefix |
+
+The signing job uses `azure/login` and `azure/artifact-signing-action` with a SHA256 file digest, an RFC3161 timestamp from `http://timestamp.acs.microsoft.com` and a SHA256 timestamp digest. It signs `blasto.exe` before the MSI. Every signed file is checked with `Get-AuthenticodeSignature`: `Status` must be `Valid`, a timestamp must be present, and the publisher must be verified. If `AZURE_SIGNER_NAME` is set, the publisher must match that name. If it is unset, the publisher must be non-empty.
 
 ### Move repository variables into the environment
 
@@ -88,7 +90,7 @@ GitHub cannot read back a secret value. The helper leaves all secrets alone. If 
 
 The direct workflow can read repository secrets. A reusable workflow needs the caller to pass them explicitly. The coordinated release passes just the repository publisher name as `REPOSITORY_SIGNER_NAME` to the signing and WinGet workflows. The protected job uses `AZURE_SIGNER_NAME` first, then the caller's value if necessary. You never need to create the alias in Settings. No certificate or signing key is copied.
 
-If the release stops at `Check the AZURE_SIGNER_NAME secret`, confirm the spelling and that you used **Environment secrets** in `blasto-windows-signing`. Keep the repository copy until the new setting works. After a workflow change, start a fresh run on the reviewed `main` commit. Re-running the old job uses the old workflow.
+If you set `AZURE_SIGNER_NAME`, confirm the spelling and that you used **Environment secrets** in `blasto-windows-signing`. Keep the repository copy until the new setting works. After a workflow change, start a fresh run on the reviewed `main` commit. Re-running the old job uses the old workflow.
 
 ## Test one signature without making a release
 
@@ -98,7 +100,7 @@ Before starting, check the workflow commit, profile, expected name and any Azure
 
 If login reports `AADSTS70025`, Azure found the application but it has no federated credential. Open **App registrations → All applications** and select the app whose Application (client) ID matches `AZURE_CLIENT_ID`. Under **Manage → Certificates & secrets → Federated credentials**, select **Add credential → Other issuer**. Use the exact [issuer, subject and audience](#protect-github-access). Select **Add**. Allow time for the change to propagate before retrying the failed job.
 
-For other login failures, compare the tenant, subscription, app ID and federated subject. If Azure denies signing, check the app’s role on the selected profile. If the publisher check fails, compare `AZURE_SIGNER_NAME` to the certificate’s common name. Keep the check enabled.
+For other login failures, compare the tenant, subscription, app ID and federated subject. If Azure denies signing, check the app’s role on the selected profile. If the publisher check fails and `AZURE_SIGNER_NAME` is set, compare it to the certificate’s common name. If that secret is unset, the signed file must still show a non-empty publisher.
 
 ### Azure reports “No subscriptions found”
 
