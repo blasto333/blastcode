@@ -137,7 +137,7 @@ The [design notebook](BRAINSTORM.md) collects language proposals, the [Restless 
 
 ## Blasto Vibe
 
-**Long-term proposal.** [Blasto Vibe](GOALS.md#blasto-vibe) would give people a private workspace for building and managing AI-assisted projects. Bring Blasto AI, Blasto Spec and the language together in one browser dashboard. Show each app’s live version, pending changes, checks and recent releases. Keep each tool usable independently. The Blasto Vibe workspace is planned.
+[Blasto Vibe](https://blasto.dev/vibe/) is a private workspace available by invitation. [Our goals for Vibe](GOALS.md#blasto-vibe) guide the next steps. Bring Blasto AI, Blasto Spec and the language together in one browser dashboard. Show each app’s live version, pending changes, checks and recent releases. Keep each tool usable independently.
 
 ### How the restaurant grows
 
@@ -511,7 +511,7 @@ Add **Watch** to run checks on changes and repair reproducible failures. Keep **
 
 **Restore service first. Repair the code separately.** A request should never wait for a repair model. The application can recover even when inference is unavailable. A separate service called Blasto Heal can then investigate the failure and prepare a change for the normal build and release process.
 
-#### Worked incident — the cart shows $8 instead of $15
+#### Worked incident · the cart shows $8 instead of $15
 
 An online store returns a successful response with the wrong total. A scheduled check uses a sample cart, knows three $5 items should cost $15 and raises an alert without reading a customer's order.
 
