@@ -429,7 +429,7 @@ Want to make a game? Try the [Blasto Bug Rush prompt for Roblox Studio](examples
 
 ## Installers and testing
 
-Run `cargo test --locked` from the repository root to test the compiler. The [build workflow](.github/workflows/build.yml) also checks installations and examples. To try a sandbox account, follow the [sandbox guide](docs/live-sandbox-testing.md). See [package details](packaging/REGISTRY-COPY.md), [Windows installation](packaging/windows/) and [release instructions](packaging/release/). Maintainers can [sign the Mac, Linux and Windows packages](docs/CODE_SIGNING.md) as an optional build step.
+Run `cargo test --locked` from the repository root to test the compiler. The [build workflow](.github/workflows/build.yml) also checks installations and examples. To try a sandbox account, follow the [sandbox guide](docs/live-sandbox-testing.md). See [package details](packaging/REGISTRY-COPY.md), [Windows installation](packaging/windows/) and [release instructions](packaging/release/). Maintainers [sign the Mac, Linux and Windows packages](docs/CODE_SIGNING.md) for a published GitHub or npm release. Pull request builds stay unsigned.
 
 [Project goals](GOALS.md) · [Brainstorm and research](BRAINSTORM.md) · [Engineering plan](PLAN.md) · [Development review](REVIEW.md)
 

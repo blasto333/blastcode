@@ -2,9 +2,13 @@
 # List every missing signing setting by name. Never print a value.
 set -euo pipefail
 
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+# shellcheck source=macos-env.sh
+source "$here/macos-env.sh"
+
 case "${1:-}" in
   mac)
-    names='APPLE_CERTIFICATE_P12 APPLE_CERTIFICATE_PASSWORD APPLE_API_KEY_P8
+    names='MACOS_CERTIFICATE_P12 MACOS_CERTIFICATE_PASSWORD APPLE_API_KEY_P8
       APPLE_API_KEY_ID APPLE_API_ISSUER_ID APPLE_TEAM_ID' ;;
   linux)
     names='LINUX_GPG_PRIVATE_KEY LINUX_GPG_PASSPHRASE LINUX_GPG_FINGERPRINT' ;;

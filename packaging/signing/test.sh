@@ -14,8 +14,9 @@ fail() { echo "FAIL $1" >&2; exit 1; }
 fixture() {
   mkdir "$work/$1"
   printf 'sample archive\n' > "$work/$1/blasto-1.2.3-linux-x64.tar.gz"
+  printf 'sample binary\n' > "$work/$1/blasto-1.2.3-linux-x64"
   printf 'sample installer\n' > "$work/$1/Blasto-1.2.3-x64.msi"
-  (cd "$work/$1" && sha256sum -- *.tar.gz *.msi > SHA256SUMS)
+  (cd "$work/$1" && sha256sum -- *.tar.gz blasto-1.2.3-linux-x64 *.msi > SHA256SUMS)
 }
 
 # Refuse the run, name the problem and leave no signatures behind.
@@ -39,9 +40,11 @@ LINUX_GPG_FINGERPRINT=$fingerprint
 
 fixture signed
 bash "$here/linux.sh" "$work/signed"
-for file in blasto-1.2.3-linux-x64.tar.gz SHA256SUMS; do
+for file in blasto-1.2.3-linux-x64.tar.gz blasto-1.2.3-linux-x64 SHA256SUMS; do
   key --verify "$work/signed/$file.asc" "$work/signed/$file" || fail "could not verify $file"
 done
+[[ -f "$work/signed/blasto-release-key.asc" ]] || fail 'missing blasto-release-key.asc'
+gpg --homedir "$work/keys" --batch --quiet --import "$work/signed/blasto-release-key.asc"
 printf 'changed\n' >> "$work/signed/SHA256SUMS"
 if key --verify "$work/signed/SHA256SUMS.asc" "$work/signed/SHA256SUMS"; then fail 'accepted changed checksums'; fi
 
@@ -58,9 +61,19 @@ for platform in mac windows; do
   if output=$(env -i PATH="$PATH" bash "$here/check.sh" "$platform" 2>&1); then fail "accepted empty $platform settings"; fi
   [[ "$output" == *"these $platform settings are missing"* ]] || fail "unexpected $platform message"
 done
-if output=$(env -i PATH="$PATH" APPLE_CERTIFICATE_P12=private-fixture bash "$here/check.sh" mac 2>&1); then
+if output=$(env -i PATH="$PATH" MACOS_CERTIFICATE_P12=private-fixture bash "$here/check.sh" mac 2>&1); then
   fail 'accepted partial mac settings'
 fi
-[[ "$output" == *APPLE_TEAM_ID* && "$output" != *APPLE_CERTIFICATE_P12* && "$output" != *private-fixture* ]] ||
+[[ "$output" == *APPLE_TEAM_ID* && "$output" != *MACOS_CERTIFICATE_P12* && "$output" != *private-fixture* ]] ||
   fail 'printed a saved setting'
+
+# Older Apple certificate names still satisfy the Mac check during migration.
+if ! output=$(env -i PATH="$PATH" \
+  APPLE_CERTIFICATE_P12=legacy-p12 APPLE_CERTIFICATE_PASSWORD=legacy-password \
+  APPLE_API_KEY_P8=legacy-p8 APPLE_API_KEY_ID=ABCDE12345 \
+  APPLE_API_ISSUER_ID=issuer APPLE_TEAM_ID=TEAMID1234 \
+  bash "$here/check.sh" mac 2>&1); then
+  fail "rejected legacy Mac names: $output"
+fi
+[[ "$output" == *'Found every mac signing setting.'* ]] || fail 'legacy Mac names did not pass'
 echo 'Signing checks passed.'
