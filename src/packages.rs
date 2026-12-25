@@ -680,7 +680,8 @@ fn toml_entry(root: &Path) -> Result<Option<String>, Failure> {
         if line.starts_with('[') {
             // Only a top-level entry, or one in [package], counts.
             // Keys in other sections belong to those sections.
-            in_entry_table = line == "[package]";
+            // TOML allows whitespace inside the brackets and a trailing comment.
+            in_entry_table = is_package_table_header(line);
             continue;
         }
         if !in_entry_table {
@@ -704,6 +705,50 @@ fn toml_entry(root: &Path) -> Result<Option<String>, Failure> {
         return Ok(Some(value));
     }
     Ok(None)
+}
+
+fn is_package_table_header(line: &str) -> bool {
+    let line = strip_toml_comment(line).trim();
+    if line.starts_with("[[") {
+        return false;
+    }
+    let Some(inner) = line
+        .strip_prefix('[')
+        .and_then(|rest| rest.strip_suffix(']'))
+    else {
+        return false;
+    };
+    inner.trim() == "package"
+}
+
+fn strip_toml_comment(line: &str) -> &str {
+    let bytes = line.as_bytes();
+    let mut quote = None;
+    let mut escaped = false;
+    for (index, byte) in bytes.iter().copied().enumerate() {
+        if let Some(q) = quote {
+            if q == b'"' && escaped {
+                escaped = false;
+                continue;
+            }
+            if q == b'"' && byte == b'\\' {
+                escaped = true;
+                continue;
+            }
+            if byte == q {
+                quote = None;
+            }
+            continue;
+        }
+        if byte == b'"' || byte == b'\'' {
+            quote = Some(byte);
+            continue;
+        }
+        if byte == b'#' {
+            return &line[..index];
+        }
+    }
+    line
 }
 
 fn toml_string(raw: &str) -> Option<String> {

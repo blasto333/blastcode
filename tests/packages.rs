@@ -653,7 +653,10 @@ fn only_the_package_blasto_toml_entry_selects_the_package_entry() {
                 "export function price(): u32 { return 6; }",
             ),
             ("demo.blasto", "export function price(): u32 { return 42; }"),
-            ("blasto.toml", "[package]\nentry = \"custom.blasto\"\n\n[tool.demo]\nentry = \"demo.blasto\"\n"),
+            (
+                "blasto.toml",
+                "[package]\nentry = \"custom.blasto\"\n\n[tool.demo]\nentry = \"demo.blasto\"\n",
+            ),
             (
                 "custom.blasto",
                 "export function price(): u32 { return 8; }",
@@ -676,6 +679,55 @@ function main(): void { console.log(price()); }"#,
         lock["packages"]["pkg:acme/prices@v1"]["entry"],
         "custom.blasto"
     );
+}
+
+#[test]
+fn package_table_headers_allow_whitespace_and_trailing_comments() {
+    for (index, header) in ["[package] # package settings", "[ package ]"]
+        .into_iter()
+        .enumerate()
+    {
+        let work = Work::new();
+        let manifest = format!(
+            "{header}\nentry = \"custom.blasto\"\n\n[tool.demo]\nentry = \"demo.blasto\"\n"
+        );
+        let repo = format!("prices{index}");
+        work.publish(
+            "acme",
+            &repo,
+            &[
+                (
+                    "src/lib.blasto",
+                    "export function price(): u32 { return 6; }",
+                ),
+                ("demo.blasto", "export function price(): u32 { return 42; }"),
+                ("blasto.toml", manifest.as_str()),
+                (
+                    "custom.blasto",
+                    "export function price(): u32 { return 8; }",
+                ),
+            ],
+        );
+        work.write(
+            "app/main.blasto",
+            &format!(
+                "import {{ price }} from \"pkg:acme/{repo}@v1\";\nfunction main(): void {{ console.log(price()); }}"
+            ),
+        );
+        let output = work.run(&["run", "main.blasto"], 0);
+        assert_eq!(
+            String::from_utf8_lossy(&output.stdout).replace("\r\n", "\n"),
+            "8\n",
+            "{header}"
+        );
+        let lock: Value =
+            serde_json::from_slice(&fs::read(work.0.join("app/blasto.lock")).unwrap()).unwrap();
+        assert_eq!(
+            lock["packages"][format!("pkg:acme/{repo}@v1")]["entry"],
+            "custom.blasto",
+            "{header}"
+        );
+    }
 }
 
 #[cfg(unix)]
