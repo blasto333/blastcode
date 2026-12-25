@@ -14,9 +14,12 @@ CHECKS = ["coverage_check", "require_spec", "cross_repo", "scheduled_review", "p
 LEVELS = ["off", "warn", "required"]
 SETTINGS_FILE = "blastospec.enforcement.json"
 SKIP_DIRS = {".git", "node_modules", "vendor", "target", "build", "dist", "out", "coverage", ".dart_tool", ".build", "Pods", "spec", "docs", "test", "tests", "__pycache__", ".wrangler", "examples", "verification", ".github", "benchmarks"}
-SOURCE_EXT = {".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".py", ".dart", ".rs", ".swift", ".kt"}
+SOURCE_EXT = {".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".py", ".dart", ".rs", ".swift", ".kt", ".blasto"}
 METHODS = "GET|POST|PUT|PATCH|DELETE|WS|HEAD|OPTIONS"
 QUOTE = "[\"'\x60]"
+# Values a Blasto program may compare with a route: path, url.pathname or req.url().
+ROUTE_VALUE = r"\b(?:pathname|path|url|uri|route)(?:\(\))?"
+API_TEXT = r"([\"'])(/(?:api|v1)/[^\"'\s]*)"
 INTERP = r"\$(?:\w+|\{(?:[^{}]|\{[^}]*\})*\})"
 
 
@@ -88,10 +91,42 @@ def norm(p):
     return p.rstrip("/") or "/"
 
 
+def blasto_code(text):
+    """Blasto source without comments and one-line inline tests. Text such as "https://" stays."""
+    token = r"\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'|\x60(?:\\.|[^\x60\\])*\x60|//[^\n]*"
+    text = re.sub(token, lambda m: "" if m.group(0).startswith("//") else m.group(0), text)
+    return re.sub(r"^[ \t]*test\(.*\);[ \t]*$", "", text, flags=re.M)
+
+
+def blasto_routes(text):
+    """Yield (method, path) for each route in Blasto source. A path ending in * is a prefix."""
+    # @GET is the language's own route declaration, so it counts at any path.
+    for m in re.finditer(r'@GET\s*\(\s*"(/[^"]*)"', text):
+        yield "GET", m.group(1)
+    for m in re.finditer(ROUTE_VALUE + r"\s*[!=]==?\s*" + API_TEXT + r"\1", text):
+        yield "", m.group(2)
+    # Match arms: "/api/a" | "/api/b" => ... and ("GET", "/api/a") => ...
+    for m in re.finditer(API_TEXT + r"\1(?=\s*(?:=>|\|(?!\|)|if\b))", text):
+        yield "", m.group(2)
+    for m in re.finditer(r"(?<!\w)\(\s*[\"'](" + METHODS + r")[\"']\s*,\s*[\"'](/(?:api|v1)/[^\"'\s]*)[\"']\s*\)(?=\s*(?:=>|\||if\b))", text):
+        yield m.group(1), m.group(2)
+    for m in re.finditer(ROUTE_VALUE + r"\s*\.\s*(?:startsWith|starts_with|strip_prefix)\(\s*" + API_TEXT + r"\1", text):
+        yield "", m.group(2) + ("" if "?" in m.group(2) else "*")
+
+
+def listed(path, paths):
+    """True when the spec lists the path, or any path under a prefix ending in *."""
+    if path.endswith("*"):
+        return any(p.startswith(path[:-1]) for p in paths)
+    return path in paths
+
+
 def spec_paths(text):
     paths = {norm(m) for m in re.findall(r"/(?:api|v1)/[A-Za-z0-9_/:{}絵子$.-]*".replace("絵子", ""), text)}
-    for m in re.finditer(r"\b(?:" + METHODS + r") (/\S+)", text):
-        paths.add(norm(m.group(1).strip("\"',")))
+    for m in re.finditer(r"\b(?:" + METHODS + r") (/[^\s\"'\x60]*)", text):
+        paths.add(norm(m.group(1).rstrip(",.;:)")))
+    for m in re.finditer(r'"path"\s*:\s*"(/[^"]*)"', text):
+        paths.add(norm(m.group(1)))
     return paths
 
 
@@ -101,12 +136,15 @@ def code_routes(root):
         text = read(file) or ""
         rel = str(file.relative_to(root))
         dart = file.suffix == ".dart"
+        blasto = file.suffix == ".blasto"
+        if blasto:
+            text = blasto_code(text)
 
         def add(method, p):
             full = p
             if dart and not re.match(r"^/(api|v1)/", full):
                 full = "/api" + full
-            if not re.match(r"^/(api|v1)/", full):
+            if not blasto and not re.match(r"^/(api|v1)/", full):
                 return
             key = (method + " " if method else "") + norm(full)
             routes.setdefault(key, rel)
@@ -120,14 +158,21 @@ def code_routes(root):
             for m in re.finditer(pattern, text):
                 explicit = re.search(r"method:\s*'([A-Z]+)'", m.group(3))
                 add(explicit.group(1) if explicit else ("POST" if re.search(r"\bdata:", m.group(3)) else "GET"), m.group(2))
+        if blasto:
+            for method, p in blasto_routes(text):
+                add(method, p)
     return routes
+
 
 def cli_commands(root):
     commands = set()
     for file in walk(root):
-        if file.suffix != ".rs":
+        if file.suffix not in (".rs", ".blasto"):
             continue
-        for m in re.finditer(r"^ {2}blasto ([a-z][a-z-]*(?: [a-z][a-z-]*)?)", read(file) or "", re.M):
+        text = read(file) or ""
+        if file.suffix == ".blasto":
+            text = blasto_code(text)
+        for m in re.finditer(r"^ {2}blasto ([a-z][a-z-]*(?: [a-z][a-z-]*)?)", text, re.M):
             if all(len(w) >= 2 for w in m.group(1).split(" ")):
                 commands.add("blasto " + m.group(1))
     return commands
@@ -162,6 +207,12 @@ def screens(root):
         if base.is_dir():
             for f in sorted(base.rglob("*.html")):
                 found[str(f.relative_to(root))] = f.name
+    # A Blasto screen is named like one, or holds a whole HTML page.
+    for f in walk(root):
+        if f.suffix == ".blasto" and (re.search(r"(screen|page|view)s?$", f.stem)
+                                      or re.search(r"<!doctype html|<html[\s>]", blasto_code(read(f) or ""), re.I)):
+            rel = str(f.relative_to(root))
+            found[rel] = rel
     return found
 
 
@@ -219,7 +270,7 @@ def run(root, repos_dir):
         paths = spec_paths(text)
         for route, file in code_routes(root).items():
             p = route.split(" ")[-1]
-            if p not in paths:
+            if not listed(p, paths):
                 gaps.append(f"{route} ({file}) is not listed in the BlastoSpec.")
         lower = text.lower()
         for cmd in sorted(cli_commands(root)):

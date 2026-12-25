@@ -18,5 +18,5 @@ cargo package --locked --offline
 cargo build --release --locked --offline
 target/release/blasto run examples/hello.blasto | grep -Fx 'Hello, Blasto!'
 
-# BlastoSpec coverage. Warnings by default; see docs/blastospec-enforcement.md.
+# BlastoSpec coverage. A required check stops the build; see docs/blastospec-enforcement.md.
 python3 -B scripts/blastospec_coverage.py
