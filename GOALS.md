@@ -20,7 +20,7 @@ We want to help you catch that missing rule while you’re building the app. Onc
 
 ### Blasto Vibe
 
-**Bring your own AI. Build and manage your apps in one place.** [Blasto Vibe](PLAN.md#blasto-vibe) is our plan for a private workspace you control. Open one dashboard to see what’s running, what changed and what’s ready to ship across all your projects.
+**Bring your own AI. Build and manage your apps in one place.** [Blasto Vibe](https://blasto.dev/vibe/) is a private workspace available by invitation. [Our goal](PLAN.md#blasto-vibe) is to give you one dashboard to see what’s running, what changed and what’s ready to ship across all your projects.
 
 Imagine opening a browser and picking up any app you’ve built, even a year after the last chat. If you’re vibe coding, describe a change and try it in a private preview. If you’re a developer, open the same project, edit the source, run the tests and review the pull request. Switch between the two whenever you like.
 
@@ -33,6 +33,10 @@ Imagine opening a browser and picking up any app you’ve built, even a year aft
 **Your workspace stays yours.** You’d control the workspace, who has access and what it costs. We plan to make setup quick and guided, and we’ll provide the software and updates. You won’t need a Blasto account.
 
 Your apps can run wherever you choose. Keep your code and rules in your repositories, update Blasto Vibe independently and decide what goes live.
+
+### Blasto OS (coming soon)
+
+[Blasto OS](https://blasto.dev/os/) is a lightweight Linux desktop and command-line system in development. It uses Debian 13 (Trixie), the LXQt desktop and Btrfs snapshots for rollback. The team writes new system tools in Blasto. No release date is set. [Follow development on GitHub](https://github.com/blastoinc/os).
 
 ### How much of the app needs a spec?
 
@@ -229,4 +233,4 @@ Those conversations with Serhii helped me see why Blasto had to grow beyond a la
 
 I want that work to stay with the project. The guide’s free ride is exactly the sort of detail a developer can miss and a business owner can explain in a sentence.
 
-— Chris Muench, creator of Blasto
+Chris Muench, creator of Blasto

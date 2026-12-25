@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <strong>📊 <a href="docs/presentations/blasto-language.pdf">Blasto Language — Technical Deep Dive slideshow (PDF, 21 slides)</a></strong>
+  <strong>📊 <a href="docs/presentations/blasto-language.pdf">Blasto Language 0.8.0 · Technical Deep Dive slideshow (PDF, 21 slides)</a></strong>
 </p>
 
 **Blasto is an open-source language for building fast apps.** Our goal is to help you spot missing business rules, turn decisions into tests and catch mistakes when you or an AI change the code.
@@ -36,9 +36,13 @@ You can also [try a saved AI fix on a copy](docs/CHANGE_REVIEW.md) and check the
 
 **Editor preview.** [Set up VS Code or Cursor](editors/vscode/README.md) to see errors as you type and look up a function without leaving your file. Build the CLI from this source tree first.
 
-[Blasto Vibe](GOALS.md#blasto-vibe) is the private workspace we’re planning for these tools. Bring your own AI and keep your editor. See which rules a change affects, which checks failed and what needs your approval. You control the workspace, who has access and what it costs.
+[Blasto Vibe](https://blasto.dev/vibe/) is a private workspace available by invitation. Bring your own AI and keep your editor. [See how Vibe brings these tools together](GOALS.md#blasto-vibe).
 
 **[Our Website Started in a Facebook Group.](https://blasto.dev/blog/the-last-table/)** Follow a Wagyu steakhouse from its first website to two mobile apps in our Blasto Vibe story. [See what you can test today](docs/showcases/steakhouse.md).
+
+**Blasto OS (coming soon)**
+
+[Blasto OS](https://blasto.dev/os/) is a lightweight Linux desktop and command-line system in development. It uses Debian 13 (Trixie), the LXQt desktop and Btrfs snapshots for rollback. The team writes new system tools in Blasto. No release date is set. [Follow development on GitHub](https://github.com/blastoinc/os).
 
 <p align="center">
   <a href="https://blasto.dev/blasto.mp4">
@@ -429,7 +433,7 @@ Run `cargo test --locked` from the repository root to test the compiler. The [bu
 
 [Project goals](GOALS.md) · [Brainstorm and research](BRAINSTORM.md) · [Engineering plan](PLAN.md) · [Development review](REVIEW.md)
 
-**[How Blasto started](GOALS.md#how-blasto-started)** · Over dinner, my friend Charlie suggested I build a programming language. Later, Slack conversations with [Serhii Antifieiev](https://github.com/serhii-antifieiev) got me asking a bigger question. How do we know AI built what we meant? — Chris Muench
+**[How Blasto started](GOALS.md#how-blasto-started)** · Over dinner, my friend Charlie suggested I build a programming language. Later, Slack conversations with [Serhii Antifieiev](https://github.com/serhii-antifieiev) got me asking a bigger question. How do we know AI built what we meant? · Chris Muench
 
 ## License
 
