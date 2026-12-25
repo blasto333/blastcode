@@ -683,9 +683,14 @@ function main(): void { console.log(price()); }"#,
 
 #[test]
 fn package_table_headers_allow_whitespace_and_trailing_comments() {
-    for (index, header) in ["[package] # package settings", "[ package ]"]
-        .into_iter()
-        .enumerate()
+    for (index, header) in [
+        "[package] # package settings",
+        "[ package ]",
+        r#"["package"]"#,
+        "['package']",
+    ]
+    .into_iter()
+    .enumerate()
     {
         let work = Work::new();
         let manifest = format!(
@@ -798,4 +803,18 @@ fn an_entry_in_src_finds_the_lockfile_in_the_project_folder() {
         .unwrap();
     assert_eq!(output.status.code(), Some(0), "{output:?}");
     assert!(!work.0.join("app/src/blasto.lock").exists());
+}
+
+#[test]
+fn a_relative_package_cache_can_materialize_a_package() {
+    let work = shop();
+    let output = Command::new(env!("CARGO_BIN_EXE_blasto"))
+        .current_dir(work.0.join("app"))
+        .env("BLASTO_PKG_CACHE", "../cache")
+        .env("BLASTO_PKG_MIRROR", work.0.join("mirror"))
+        .args(["run", "main.blasto"])
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(0), "{output:?}");
+    assert!(work.0.join("cache").is_dir());
 }

@@ -588,6 +588,13 @@ fn materialize(cache: &Path, spec: &Spec, commit: &str) -> Result<Pin, Failure> 
 /// and line endings stay as committed so the content hash matches on every system.
 fn checkout_into(bare: &Path, commit: &str, into: &Path) -> Result<(), Failure> {
     let index = into.with_extension("index");
+    // Git opens GIT_INDEX_FILE after changing into the work tree, so a
+    // relative cache path would look for the index under the staging folder.
+    let index = if index.is_absolute() {
+        index
+    } else {
+        std::env::current_dir()?.join(index)
+    };
     let result = git_with_index(
         bare,
         &index,
@@ -718,7 +725,23 @@ fn is_package_table_header(line: &str) -> bool {
     else {
         return false;
     };
-    inner.trim() == "package"
+    decode_table_name(inner).as_deref() == Some("package")
+}
+
+fn decode_table_name(inner: &str) -> Option<String> {
+    let inner = inner.trim();
+    if let Some(rest) = inner.strip_prefix('"') {
+        let (value, rest) = toml_basic(rest)?;
+        rest.trim().is_empty().then_some(value)
+    } else if let Some(rest) = inner.strip_prefix('\'') {
+        let end = rest.find('\'')?;
+        rest[end + 1..]
+            .trim()
+            .is_empty()
+            .then(|| rest[..end].to_owned())
+    } else {
+        Some(inner.to_owned())
+    }
 }
 
 fn strip_toml_comment(line: &str) -> &str {
