@@ -2,6 +2,10 @@
 
 The website source left this repository. Specs that remain here live under `spec/website/`. Public pages are on https://blasto.dev/. Older notes below may still mention `website/` paths from before the move. Clickable links that pointed at removed files now use the remaining spec paths, a public page, or plain text.
 
+## Required BlastoSpec coverage
+
+`coverage_check` and `require_spec` are now `required`, so a gap fails the GitHub, Bitbucket and Origin builds. The scan also reads `.blasto` files for `@GET` routes, path comparisons, match arms, prefixes, help text and screens. It found two routes missing from the spec, `GET /` and `GET /total`, in the starters that `blasto new --template` creates. [language.blastospec](spec/language.blastospec) revision 12 lists them for owner review. Programs under `examples` and `tests` are still skipped. See [BlastoSpec enforcement](docs/blastospec-enforcement.md). No compiler, website or package change.
+
 ## Package loading fixes and import tests
 
 Daily review of module loading and pkg: packages. A pinned package now restores its recorded commit even after its branch or tag is deleted. A changed cache copy is checked against a fresh checkout before it is pinned. Only a top-level or [package] entry in blasto.toml selects the package entry. Package git commands ignore repository variables set by git hooks and use their own index, and checkouts keep committed line endings. A warm cache no longer resolves a branch deleted upstream. Programs without package imports no longer fail on an invalid blasto.lock or cache setting. An entry named main.blasto inside src finds the project lockfile. An empty or relative XDG_CACHE_HOME is ignored. A wildcard import from a blasto: module now says only rust: accepts it. New tests cover these fixes and add coverage for import limits, diagnostics, lockfiles, package limits, subpaths and links. Full cargo test and BlastoSpec coverage passed locally.

@@ -3,7 +3,7 @@
   "kind": "service",
   "service": "blasto-language",
   "repo": "blastoinc/blasto",
-  "revision": 11,
+  "revision": 12,
   "purpose": "Describe the Blasto programming language as released in 0.6.0. Blasto is a small, strict language with TypeScript-style syntax for calculations, command-line tools and simple web routes. It checks types and arithmetic and makes missing values explicit. This file covers its syntax, types, behavior, limits, commands and spec format.",
   "runtime": [
     "Native command-line program, the default output, built through Rust for the current machine or a --target",
@@ -667,6 +667,11 @@
     {
       "id": "cli.new-doctor",
       "rule": "blasto new creates the Hello project by default and refuses an existing directory. --list-templates lists api, worker, cli, cgi, chat and cron. --template selects an embedded starter with passing inline tests. Unknown names list the choices without creating files. blasto doctor checks the native compiler and linker. doctor --target=cloudflare-workers checks a routed file and the WebAssembly tools without building a Worker.",
+      "severity": "must"
+    },
+    {
+      "id": "cli.starter-routes",
+      "rule": "The api starter declares GET / with a message field, and GET /total with a cups input and a cents field that is cups times 250. The worker starter declares GET / with a message field. The cgi starter declares GET / with an html field. The cli, chat and cron starters declare no routes.",
       "severity": "must"
     },
     {
