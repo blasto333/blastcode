@@ -4,7 +4,7 @@ The website source left this repository. Specs that remain here live under `spec
 
 ## Editor lookups, coverage settings and review tests
 
-Daily review of the project map, editor symbols, arithmetic fix hook and BlastoSpec coverage. Hover and go to definition now use the full namespaced name, so `cart.total` and `cart.tax` stay distinct. The editor can also open a function imported from a `pkg:` package. A broken `blastospec.enforcement.json` or an invalid `BLASTOSPEC_*` override now fails the coverage check instead of dropping a required check back to warn. New tests cover those cases and the remaining arithmetic crash reasons. See [BlastoSpec enforcement](docs/blastospec-enforcement.md) and the [CLI guide](docs/language/cli.md). This checkout has no website folder. No package was published.
+Daily review of the project map, editor symbols, arithmetic fix hook and BlastoSpec coverage. Hover and go to definition now use the full namespaced name, so `cart.total` and `cart.tax` stay distinct. If that full name is not a helper, the editor still looks up the name under the cursor, so `Light` in `Light.Red` finds the enum. A half-written declaration such as `function (` no longer hides the functions below it. The editor can also open a function imported from a `pkg:` package. A broken `blastospec.enforcement.json` or an invalid `BLASTOSPEC_*` override now fails the coverage check instead of dropping a required check back to warn. New tests cover those cases and the remaining arithmetic crash reasons. See [BlastoSpec enforcement](docs/blastospec-enforcement.md) and the [CLI guide](docs/language/cli.md). This checkout has no website folder. No package was published.
 
 ## Required BlastoSpec coverage
 

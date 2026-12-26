@@ -341,6 +341,130 @@ fn editor_resolves_namespaced_helpers() {
     }
 }
 
+#[test]
+fn editor_resolves_an_enum_name_in_a_variant() {
+    let mut server = Server::start();
+    server.request(1, "initialize", json!({}));
+    let uri = "file:///light.blasto";
+    let text = concat!(
+        "/// Traffic light.\n",
+        "enum Light { Red, Green }\n",
+        "function main(): void { console.log(Light.Red); }\n",
+    );
+    assert_eq!(
+        server.diagnostics(
+            "textDocument/didOpen",
+            json!({"textDocument":{"uri":uri,"text":text,"version":1,"languageId":"blasto"}})
+        ),
+        json!([])
+    );
+    let at = json!({"textDocument":{"uri":uri},"position":{"line":2,"character":text.lines().nth(2).unwrap().find("Light").unwrap()}});
+    let hover = server.request(2, "textDocument/hover", at.clone());
+    assert!(
+        hover["contents"]["value"]
+            .as_str()
+            .unwrap()
+            .contains("enum Light { Red, Green }"),
+        "{hover}"
+    );
+    let location = server.request(3, "textDocument/definition", at);
+    assert_eq!(location["range"]["start"]["line"], 1, "{location}");
+}
+
+#[test]
+fn editor_resolves_an_imported_enum_name_in_a_variant() {
+    let root = std::env::temp_dir().join(format!(
+        "blasto-lsp-enum-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    fs::create_dir_all(&root).unwrap();
+    let lights = root.join("lights.blasto");
+    let main = root.join("main.blasto");
+    let library = "/// Traffic light.\nexport enum Light { Red, Green }\n";
+    let text = concat!(
+        "import { Light } from \"./lights.blasto\";\n",
+        "function main(): void { console.log(Light.Red); }\n",
+    );
+    fs::write(&lights, library).unwrap();
+    fs::write(&main, text).unwrap();
+    let mut server = Server::start();
+    server.request(1, "initialize", json!({}));
+    let open = |path: &Path, source: &str| json!({"textDocument":{"uri":file_uri(path),"text":source,"version":1,"languageId":"blasto"}});
+    assert_eq!(
+        server.diagnostics("textDocument/didOpen", open(&lights, library)),
+        json!([])
+    );
+    assert_eq!(
+        server.diagnostics("textDocument/didOpen", open(&main, text)),
+        json!([])
+    );
+    let at = json!({"textDocument":{"uri":file_uri(&main)},"position":{"line":1,"character":text.lines().nth(1).unwrap().find("Light").unwrap()}});
+    let hover = server.request(2, "textDocument/hover", at.clone());
+    assert!(
+        hover["contents"]["value"]
+            .as_str()
+            .unwrap()
+            .contains("enum Light { Red, Green }"),
+        "{hover}"
+    );
+    let location = server.request(3, "textDocument/definition", at);
+    assert!(
+        location["uri"]
+            .as_str()
+            .unwrap()
+            .ends_with("/lights.blasto"),
+        "{location}"
+    );
+    let _ = fs::remove_dir_all(&root);
+}
+
+#[test]
+fn editor_keeps_later_names_after_an_incomplete_declaration() {
+    let mut server = Server::start();
+    server.request(1, "initialize", json!({}));
+    let uri = "file:///shop.blasto";
+    let text = concat!(
+        "function (\n",
+        "/// Price in cents.\n",
+        "function price(): u32 { return 12; }\n",
+        "function main(): void { console.log(price()); }\n",
+    );
+    server.diagnostics(
+        "textDocument/didOpen",
+        json!({"textDocument":{"uri":uri,"text":text,"version":1,"languageId":"blasto"}}),
+    );
+    let items = server.request(
+        2,
+        "textDocument/completion",
+        json!({"textDocument":{"uri":uri},"position":{"line":0,"character":0}}),
+    );
+    for label in ["price", "main"] {
+        assert!(
+            items
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|item| item["label"] == label),
+            "missing {label} in {items}"
+        );
+    }
+    let at = json!({"textDocument":{"uri":uri},"position":{"line":3,"character":text.lines().nth(3).unwrap().find("price").unwrap()}});
+    let hover = server.request(3, "textDocument/hover", at.clone());
+    assert!(
+        hover["contents"]["value"]
+            .as_str()
+            .unwrap()
+            .contains("Price in cents."),
+        "{hover}"
+    );
+    let location = server.request(4, "textDocument/definition", at);
+    assert_eq!(location["range"]["start"]["line"], 2, "{location}");
+}
+
 fn file_uri(path: &Path) -> String {
     let mut uri = String::from("file://");
     if !path.to_string_lossy().starts_with('/') {
