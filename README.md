@@ -88,16 +88,35 @@ Choose `api`, `worker`, `cli`, `cgi`, `chat` or `cron` with [the starter guide](
 
 ## Get Blasto
 
-Install [Blasto 0.8.0](https://github.com/blastoinc/blasto/releases/tag/v0.8.0) to run these examples. Working on an older project? Use the [0.4.0 examples](https://github.com/blastoinc/blasto/tree/v0.4.0/examples) with that compiler.
+Choose one path for your computer. All examples use [Blasto 0.8.0](https://github.com/blastoinc/blasto/releases/tag/v0.8.0). Working on an older project? Use the [0.4.0 examples](https://github.com/blastoinc/blasto/tree/v0.4.0/examples) with that compiler.
 
-| Choose your setup | Where to start |
+| Your computer | Start here |
 | --- | --- |
-| Windows x64 · 0.8.0 | [Signed MSI](https://github.com/blastoinc/blasto/releases/download/v0.8.0/Blasto-0.8.0-x64.msi) · [Compiler ZIP](https://github.com/blastoinc/blasto/releases/download/v0.8.0/blasto-0.8.0-win32-x64.zip) · [Checksums](https://github.com/blastoinc/blasto/releases/download/v0.8.0/SHA256SUMS) |
-| WinGet | Use the MSI for now. The WinGet catalog does not list Blasto yet. Check with `winget show --id BlastoInc.Blasto --exact --source winget` before trying `winget install`. |
-| Package managers · 0.8.0 | [Cargo](#install-with-cargo) · [npm or Homebrew](#install-with-npm-or-homebrew) · [Docker](#run-with-docker) |
-| More downloads · 0.8.0 | [Linux x64](https://github.com/blastoinc/blasto/releases/download/v0.8.0/blasto-0.8.0-linux-x64.tar.gz) · [Mac with Apple silicon](https://github.com/blastoinc/blasto/releases/download/v0.8.0/blasto-0.8.0-darwin-arm64.tar.gz) · [Source](#install-from-source) |
+| Mac with Apple silicon | [Homebrew](#install-with-npm-or-homebrew) |
+| Windows x64 | [Signed MSI](https://github.com/blastoinc/blasto/releases/download/v0.8.0/Blasto-0.8.0-x64.msi) |
+| Linux x64 | [Linux archive](https://github.com/blastoinc/blasto/releases/download/v0.8.0/blasto-0.8.0-linux-x64.tar.gz) |
 
-Check the [build tools](#choose-your-development-tools) for your computer. Open a new terminal and run `blasto --version` and `blasto doctor` after installation. Try [test coverage](#find-a-missing-test) or [a draft PR from a crash](#from-a-crash-to-a-draft-pr).
+Check the [build tools](#choose-your-development-tools) for your computer. After installation, open a terminal and run:
+
+```sh
+blasto doctor
+blasto new hello
+cd hello
+blasto run
+```
+
+Expect `Hello, Blasto!`. Use a new name if the directory already exists. The default starter needs no project settings.
+
+<details>
+<summary>Other installation methods and downloads</summary>
+
+- [Mac Apple silicon archive](https://github.com/blastoinc/blasto/releases/download/v0.8.0/blasto-0.8.0-darwin-arm64.tar.gz) and [Windows compiler ZIP](https://github.com/blastoinc/blasto/releases/download/v0.8.0/blasto-0.8.0-win32-x64.zip).
+- [Checksums](https://github.com/blastoinc/blasto/releases/download/v0.8.0/SHA256SUMS). Verify direct downloads before installing.
+- [Cargo](#install-with-cargo), [npm](#install-with-npm-or-homebrew), [Docker](#run-with-docker), or [build from source](#install-from-source).
+- WinGet: use the MSI for now. The catalog does not list Blasto yet. Check with `winget show --id BlastoInc.Blasto --exact --source winget` before trying `winget install`.
+
+</details>
+
 
 ## Run a single file
 
