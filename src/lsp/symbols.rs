@@ -1,6 +1,6 @@
 //! Editor lookups also need to work with a half-written declaration or import.
 use super::{file_path, file_uri, range};
-use crate::{frontend, modules};
+use crate::{frontend, modules, packages};
 use serde_json::{json, Value};
 use std::{collections::HashMap, sync::OnceLock};
 
@@ -46,6 +46,42 @@ fn hover(text: String, span: Value) -> Value {
 
 fn identifier(c: char) -> bool {
     c.is_ascii_alphanumeric() || c == '_'
+}
+
+// Helpers can be named `cart.total`. Keep the two parts only when they sit
+// next to the dot, matching the language rule for a namespaced name.
+fn qualified_name<'a>(source: &'a str, words: &[Token<'a>], index: usize) -> Option<Token<'a>> {
+    let first = *words.get(index)?;
+    if !first.text.starts_with(identifier) {
+        return None;
+    }
+    if let (Some(dot), Some(second)) = (words.get(index + 1), words.get(index + 2)) {
+        if dot.text == "."
+            && second.text.starts_with(identifier)
+            && first.end() == dot.start
+            && dot.end() == second.start
+        {
+            return Some(Token {
+                text: &source[first.start..second.end()],
+                start: first.start,
+            });
+        }
+    }
+    Some(first)
+}
+
+fn name_at<'a>(source: &'a str, words: &[Token<'a>], current: Token<'a>) -> Option<Token<'a>> {
+    let index = words
+        .iter()
+        .position(|token| token.start == current.start)?;
+    if index >= 2
+        && words[index - 1].text == "."
+        && words[index - 2].end() == words[index - 1].start
+        && words[index - 1].end() == current.start
+    {
+        return qualified_name(source, words, index - 2);
+    }
+    qualified_name(source, words, index)
 }
 
 #[derive(Clone, Copy)]
@@ -182,10 +218,9 @@ fn declarations<'a>(source: &'a str, words: &[Token<'a>]) -> Vec<Declaration<'a>
         if depth != 0 {
             continue;
         }
-        let Some(&name) = words.get(i + 1) else { break };
-        if !name.text.starts_with(identifier) {
-            continue;
-        }
+        let Some(name) = qualified_name(source, words, i + 1) else {
+            break;
+        };
         let exported = i > 0 && words[i - 1].text == "export";
         let start = if exported {
             words[i - 1].start
@@ -252,6 +287,17 @@ fn local_file(
     documents: &HashMap<String, String>,
 ) -> Option<(String, String)> {
     let owner = file_path(uri)?;
+    if path.starts_with(packages::PREFIX) {
+        let mut session = packages::Session::open(&owner).ok()?;
+        let resolved = session.resolve(path).ok()?;
+        let _ = session.finish();
+        let uri = file_uri(&resolved.entry);
+        let source = documents
+            .get(&uri)
+            .cloned()
+            .or_else(|| packages::read_package_module(&resolved.root, &resolved.entry).ok())?;
+        return Some((uri, source));
+    }
     let root = owner.parent()?;
     let target = modules::resolve(&owner, path).ok()?;
     let uri = file_uri(&target);
@@ -347,11 +393,14 @@ pub(super) fn request(
             return json!([]);
         }
     }
-    let name = current.map_or("", |t| t.text);
-    if !completing && !name.starts_with(identifier) {
+    let token_name = current.map_or("", |t| t.text);
+    let selected = current.and_then(|token| name_at(source, &words, *token));
+    let name = selected.map_or(token_name, |token| token.text);
+    if !completing && !token_name.starts_with(identifier) {
         return Value::Null;
     }
-    let span = current
+    let span = selected
+        .or(current.copied())
         .map(|t| range(source, t.start, t.end()))
         .unwrap_or_default();
     let mut items = Vec::new();
@@ -462,9 +511,10 @@ pub(super) fn request(
         for f in builtins() {
             let full = field(f, "name");
             if full == name
+                || full == token_name
                 || (index >= 3
                     && words[index - 2].text == "."
-                    && full.split_once('.') == Some((words[index - 3].text, name)))
+                    && full.split_once('.') == Some((words[index - 3].text, token_name)))
             {
                 return hover(
                     format!(

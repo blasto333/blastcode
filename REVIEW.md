@@ -2,6 +2,10 @@
 
 The website source left this repository. Specs that remain here live under `spec/website/`. Public pages are on https://blasto.dev/. Older notes below may still mention `website/` paths from before the move. Clickable links that pointed at removed files now use the remaining spec paths, a public page, or plain text.
 
+## Editor lookups, coverage settings and review tests
+
+Daily review of the project map, editor symbols, arithmetic fix hook and BlastoSpec coverage. Hover and go to definition now use the full namespaced name, so `cart.total` and `cart.tax` stay distinct. The editor can also open a function imported from a `pkg:` package. A broken `blastospec.enforcement.json` or an invalid `BLASTOSPEC_*` override now fails the coverage check instead of dropping a required check back to warn. New tests cover those cases and the remaining arithmetic crash reasons. See [BlastoSpec enforcement](docs/blastospec-enforcement.md) and the [CLI guide](docs/language/cli.md). This checkout has no website folder. No package was published.
+
 ## Required BlastoSpec coverage
 
 `coverage_check` and `require_spec` are now `required`, so a gap fails the GitHub, Bitbucket and Origin builds. The scan also reads `.blasto` files for `@GET` routes, path comparisons, match arms, prefixes, help text and screens. It found two routes missing from the spec, `GET /` and `GET /total`, in the starters that `blasto new --template` creates. [language.blastospec](spec/language.blastospec) revision 12 lists them for owner review. Programs under `examples` and `tests` are still skipped. See [BlastoSpec enforcement](docs/blastospec-enforcement.md). No compiler, website or package change.

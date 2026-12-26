@@ -279,6 +279,68 @@ function main(): void {
     );
 }
 
+#[test]
+fn editor_resolves_namespaced_helpers() {
+    let mut server = Server::start();
+    server.request(1, "initialize", json!({}));
+    let uri = "file:///cart.blasto";
+    let text = concat!(
+        "/// Add one.\n",
+        "function cart.total(n: u32): u32 { return n + 1; }\n",
+        "function cart.tax(n: u32): u32 { return n; }\n",
+        "function main(): void { console.log(cart.tax(2)); }\n",
+    );
+    assert_eq!(
+        server.diagnostics(
+            "textDocument/didOpen",
+            json!({"textDocument":{"uri":uri,"text":text,"version":1,"languageId":"blasto"}})
+        ),
+        json!([])
+    );
+    let at = |line: u32, word: &str, source_line: &str| json!({"textDocument":{"uri":uri},"position":{"line":line,"character":source_line.find(word).unwrap()}});
+    let hover = server.request(
+        2,
+        "textDocument/hover",
+        at(2, "cart", "function cart.tax(n: u32): u32 { return n; }"),
+    );
+    assert!(
+        hover["contents"]["value"]
+            .as_str()
+            .unwrap()
+            .contains("function cart.tax(n: u32): u32"),
+        "{hover}"
+    );
+    let location = server.request(
+        3,
+        "textDocument/definition",
+        at(
+            3,
+            "tax",
+            "function main(): void { console.log(cart.tax(2)); }",
+        ),
+    );
+    assert_eq!(location["range"]["start"]["line"], 2, "{location}");
+    let items = server.request(
+        4,
+        "textDocument/completion",
+        at(
+            3,
+            "tax",
+            "function main(): void { console.log(cart.tax(2)); }",
+        ),
+    );
+    for label in ["cart.total", "cart.tax"] {
+        assert!(
+            items
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|item| item["label"] == label),
+            "missing {label} in {items}"
+        );
+    }
+}
+
 fn file_uri(path: &Path) -> String {
     let mut uri = String::from("file://");
     if !path.to_string_lossy().starts_with('/') {
@@ -412,4 +474,55 @@ fn editor_keeps_an_unsaved_local_dependency_beside_a_package() {
         json!({"textDocument":{"uri":file_uri(&main),"text":main_text,"version":1,"languageId":"blasto"}}),
     );
     assert_eq!(errors, json!([]), "{errors}");
+}
+
+#[test]
+fn editor_follows_a_package_import() {
+    let app = PackageApp::new();
+    let main = app.root.join("app/main.blasto");
+    let text = "import { price } from \"pkg:acme/prices@v1\";\nfunction main(): void { console.log(price()); }\n";
+    fs::write(&main, text).unwrap();
+    let mut server = app.server();
+    server.request(1, "initialize", json!({}));
+    assert_eq!(
+        server.diagnostics(
+            "textDocument/didOpen",
+            json!({"textDocument":{"uri":file_uri(&main),"text":text,"version":1,"languageId":"blasto"}})
+        ),
+        json!([])
+    );
+    let at = |line: u32, word: &str| {
+        let source = text.lines().nth(line as usize).unwrap();
+        json!({"textDocument":{"uri":file_uri(&main)},"position":{"line":line,"character":source.rfind(word).unwrap()}})
+    };
+    let hover = server.request(2, "textDocument/hover", at(1, "price"));
+    assert!(
+        hover["contents"]["value"]
+            .as_str()
+            .unwrap()
+            .contains("function price(): u32"),
+        "{hover}"
+    );
+    let location = server.request(3, "textDocument/definition", at(1, "price"));
+    assert_eq!(location["range"]["start"]["line"], 0, "{location}");
+    assert!(
+        location["uri"]
+            .as_str()
+            .unwrap()
+            .ends_with("/src/lib.blasto"),
+        "{location}"
+    );
+    let items = server.request(
+        4,
+        "textDocument/completion",
+        json!({"textDocument":{"uri":file_uri(&main)},"position":{"line":0,"character":9}}),
+    );
+    assert!(
+        items
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|item| item["label"] == "price"),
+        "{items}"
+    );
 }
