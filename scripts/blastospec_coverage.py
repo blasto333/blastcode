@@ -41,12 +41,15 @@ def settings(root):
     if text is not None:
         try:
             data = json.loads(text)
-            for key in CHECKS:
-                if key in data:
-                    if data[key] in LEVELS:
-                        result[key] = data[key]
-                    else:
-                        problems.append(f"{SETTINGS_FILE}: {key} must be off, warn or required")
+            if not isinstance(data, dict):
+                problems.append(f"{SETTINGS_FILE} must be a JSON object")
+            else:
+                for key in CHECKS:
+                    if key in data:
+                        if data[key] in LEVELS:
+                            result[key] = data[key]
+                        else:
+                            problems.append(f"{SETTINGS_FILE}: {key} must be off, warn or required")
         except ValueError:
             problems.append(f"{SETTINGS_FILE} is not valid JSON")
     # Repository variables on GitHub, Bitbucket and Origin override the file when set.
@@ -322,7 +325,9 @@ def main():
     root = Path(arg("--root", ".")).resolve()
     repos_dir = arg("--repos", os.environ.get("BLASTOSPEC_REPOS_DIR", ""))
     level, findings, notes = run(root, repos_dir)
-    lines, fail = [], False
+    lines, fail = [], bool(notes) and any(
+        n.startswith(SETTINGS_FILE) or n.startswith("BLASTOSPEC_") for n in notes
+    )
     for key in CHECKS:
         items, lvl = findings[key], level[key]
         if lvl == "off":

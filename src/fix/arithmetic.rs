@@ -110,6 +110,18 @@ mod tests {
             marker(b"BLASTO_ARITHMETIC\t2\t4\tdivide\n"),
             Some((2, 4, "division by zero"))
         );
+        for (reason, message) in [
+            ("remainder", "remainder by zero"),
+            ("add", "addition overflow"),
+            ("subtract", "subtraction overflow"),
+            ("multiply", "multiplication overflow"),
+            ("divide_overflow", "division overflow"),
+            ("remainder_overflow", "remainder overflow"),
+            ("negate", "negation overflow"),
+        ] {
+            let record = format!("BLASTO_ARITHMETIC\t0\t1\t{reason}\n");
+            assert_eq!(marker(record.as_bytes()), Some((0, 1, message)));
+        }
         for invalid in [
             "",
             "attempt to divide by zero\n",

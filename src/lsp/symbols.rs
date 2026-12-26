@@ -1,6 +1,6 @@
 //! Editor lookups also need to work with a half-written declaration or import.
 use super::{file_path, file_uri, range};
-use crate::{frontend, modules};
+use crate::{frontend, modules, packages};
 use serde_json::{json, Value};
 use std::{collections::HashMap, sync::OnceLock};
 
@@ -46,6 +46,42 @@ fn hover(text: String, span: Value) -> Value {
 
 fn identifier(c: char) -> bool {
     c.is_ascii_alphanumeric() || c == '_'
+}
+
+// Helpers can be named `cart.total`. Keep the two parts only when they sit
+// next to the dot, matching the language rule for a namespaced name.
+fn qualified_name<'a>(source: &'a str, words: &[Token<'a>], index: usize) -> Option<Token<'a>> {
+    let first = *words.get(index)?;
+    if !first.text.starts_with(identifier) {
+        return None;
+    }
+    if let (Some(dot), Some(second)) = (words.get(index + 1), words.get(index + 2)) {
+        if dot.text == "."
+            && second.text.starts_with(identifier)
+            && first.end() == dot.start
+            && dot.end() == second.start
+        {
+            return Some(Token {
+                text: &source[first.start..second.end()],
+                start: first.start,
+            });
+        }
+    }
+    Some(first)
+}
+
+fn name_at<'a>(source: &'a str, words: &[Token<'a>], current: Token<'a>) -> Option<Token<'a>> {
+    let index = words
+        .iter()
+        .position(|token| token.start == current.start)?;
+    if index >= 2
+        && words[index - 1].text == "."
+        && words[index - 2].end() == words[index - 1].start
+        && words[index - 1].end() == current.start
+    {
+        return qualified_name(source, words, index - 2);
+    }
+    qualified_name(source, words, index)
 }
 
 #[derive(Clone, Copy)]
@@ -182,10 +218,12 @@ fn declarations<'a>(source: &'a str, words: &[Token<'a>]) -> Vec<Declaration<'a>
         if depth != 0 {
             continue;
         }
-        let Some(&name) = words.get(i + 1) else { break };
-        if !name.text.starts_with(identifier) {
-            continue;
+        if words.get(i + 1).is_none() {
+            break;
         }
+        let Some(name) = qualified_name(source, words, i + 1) else {
+            continue;
+        };
         let exported = i > 0 && words[i - 1].text == "export";
         let start = if exported {
             words[i - 1].start
@@ -252,6 +290,17 @@ fn local_file(
     documents: &HashMap<String, String>,
 ) -> Option<(String, String)> {
     let owner = file_path(uri)?;
+    if path.starts_with(packages::PREFIX) {
+        let mut session = packages::Session::open(&owner).ok()?;
+        let resolved = session.resolve(path).ok()?;
+        let _ = session.finish();
+        let uri = file_uri(&resolved.entry);
+        let source = documents
+            .get(&uri)
+            .cloned()
+            .or_else(|| packages::read_package_module(&resolved.root, &resolved.entry).ok())?;
+        return Some((uri, source));
+    }
     let root = owner.parent()?;
     let target = modules::resolve(&owner, path).ok()?;
     let uri = file_uri(&target);
@@ -347,19 +396,47 @@ pub(super) fn request(
             return json!([]);
         }
     }
-    let name = current.map_or("", |t| t.text);
-    if !completing && !name.starts_with(identifier) {
+    let token_name = current.map_or("", |t| t.text);
+    let selected = current.and_then(|token| name_at(source, &words, *token));
+    let name = selected.map_or(token_name, |token| token.text);
+    if !completing && !token_name.starts_with(identifier) {
         return Value::Null;
     }
-    let span = current
+    let token_span = current
         .map(|t| range(source, t.start, t.end()))
         .unwrap_or_default();
+    let qualified_span = selected
+        .or(current.copied())
+        .map(|t| range(source, t.start, t.end()))
+        .unwrap_or_default();
+    // Prefer `cart.total` when that helper exists. Enum variants such as
+    // `Light.Red` still resolve the enum name `Light`.
+    let candidates = if name == token_name {
+        [name, ""]
+    } else {
+        [name, token_name]
+    };
     let mut items = Vec::new();
-    for d in declarations(source, &words) {
-        if completing {
-            items.push(json!({"label":d.name.text,"kind":d.kind,"detail":d.signature}))
-        } else if d.name.text == name {
-            return declaration_result(method, uri, source, &d, span);
+    let decls = declarations(source, &words);
+    if completing {
+        items.extend(
+            decls
+                .iter()
+                .map(|d| json!({"label":d.name.text,"kind":d.kind,"detail":d.signature})),
+        );
+    } else {
+        for candidate in candidates {
+            if candidate.is_empty() {
+                continue;
+            }
+            if let Some(d) = decls.iter().find(|d| d.name.text == candidate) {
+                let span = if candidate == token_name {
+                    token_span.clone()
+                } else {
+                    qualified_span.clone()
+                };
+                return declaration_result(method, uri, source, d, span);
+            }
         }
     }
     for import in frontend::imports(source).unwrap_or_default() {
@@ -376,7 +453,10 @@ pub(super) fn request(
                 };
                 if completing {
                     items.push(completion(f, alias))
-                } else if hovering && (name == alias || (offset < import.end && name == original)) {
+                } else if hovering
+                    && (candidates.contains(&alias.as_str())
+                        || (offset < import.end && candidates.contains(&original.as_str())))
+                {
                     return hover(
                         format!(
                             "{}\n{}\n\n{}\n\nExample: {}",
@@ -385,7 +465,7 @@ pub(super) fn request(
                             field(f, "description"),
                             field(f, "example")
                         ),
-                        span,
+                        token_span.clone(),
                     );
                 }
             }
@@ -397,11 +477,21 @@ pub(super) fn request(
                         .iter()
                         .map(|n| json!({"label":n,"detail":import.path})),
                 );
-            } else if import.names.iter().any(|n| n == name) {
-                if let Some((target, other)) = local_file(uri, &import.path, documents) {
-                    for d in declarations(&other, &tokens(&other)) {
-                        if d.exported && d.name.text == name {
-                            return declaration_result(method, &target, &other, &d, span);
+            } else {
+                for candidate in candidates {
+                    if candidate.is_empty() || !import.names.iter().any(|n| n == candidate) {
+                        continue;
+                    }
+                    if let Some((target, other)) = local_file(uri, &import.path, documents) {
+                        for d in declarations(&other, &tokens(&other)) {
+                            if d.exported && d.name.text == candidate {
+                                let span = if candidate == token_name {
+                                    token_span.clone()
+                                } else {
+                                    qualified_span.clone()
+                                };
+                                return declaration_result(method, &target, &other, &d, span);
+                            }
                         }
                     }
                 }
@@ -462,9 +552,10 @@ pub(super) fn request(
         for f in builtins() {
             let full = field(f, "name");
             if full == name
+                || full == token_name
                 || (index >= 3
                     && words[index - 2].text == "."
-                    && full.split_once('.') == Some((words[index - 3].text, name)))
+                    && full.split_once('.') == Some((words[index - 3].text, token_name)))
             {
                 return hover(
                     format!(
@@ -473,10 +564,169 @@ pub(super) fn request(
                         field(f, "description"),
                         field(f, "example")
                     ),
-                    span,
+                    qualified_span,
                 );
             }
         }
     }
     Value::Null
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+
+    fn hover_text(value: &Value) -> &str {
+        value["contents"]["value"].as_str().unwrap_or("")
+    }
+
+    fn labels(value: &Value) -> Vec<&str> {
+        value
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|item| item["label"].as_str())
+            .collect()
+    }
+
+    #[test]
+    fn enum_name_in_a_variant_still_resolves() {
+        let source = concat!(
+            "/// Traffic light.\n",
+            "enum Light { Red, Green }\n",
+            "function main(): void { console.log(Light.Red); }\n",
+        );
+        let offset = source.rfind("Light.Red").unwrap();
+        let docs = HashMap::new();
+        let hover = request(
+            "textDocument/hover",
+            "file:///light.blasto",
+            source,
+            offset,
+            &docs,
+        );
+        assert!(
+            hover_text(&hover).contains("enum Light { Red, Green }"),
+            "{hover}"
+        );
+        assert!(hover_text(&hover).contains("Traffic light."), "{hover}");
+        let definition = request(
+            "textDocument/definition",
+            "file:///light.blasto",
+            source,
+            offset,
+            &docs,
+        );
+        assert_eq!(definition["range"]["start"]["line"], 1, "{definition}");
+    }
+
+    #[test]
+    fn namespaced_helper_wins_over_the_prefix() {
+        let source = concat!(
+            "function cart(): u32 { return 1; }\n",
+            "function cart.total(n: u32): u32 { return n; }\n",
+            "function main(): void { console.log(cart.total(2)); }\n",
+        );
+        let offset = source.rfind("cart.total").unwrap();
+        let hover = request(
+            "textDocument/hover",
+            "file:///cart.blasto",
+            source,
+            offset,
+            &HashMap::new(),
+        );
+        assert!(
+            hover_text(&hover).contains("function cart.total(n: u32): u32"),
+            "{hover}"
+        );
+        assert!(
+            !hover_text(&hover).contains("function cart(): u32"),
+            "{hover}"
+        );
+    }
+
+    #[test]
+    fn imported_enum_name_in_a_variant_still_resolves() {
+        let root = std::env::temp_dir().join(format!(
+            "blasto-lsp-enum-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir_all(&root).unwrap();
+        let lights = root.join("lights.blasto");
+        let main = root.join("main.blasto");
+        let library = "/// Traffic light.\nexport enum Light { Red, Green }\n";
+        let source = concat!(
+            "import { Light } from \"./lights.blasto\";\n",
+            "function main(): void { console.log(Light.Red); }\n",
+        );
+        fs::write(&lights, library).unwrap();
+        fs::write(&main, source).unwrap();
+        let uri = super::file_uri(&main);
+        let library_uri = super::file_uri(&lights);
+        let mut docs = HashMap::new();
+        docs.insert(library_uri, library.into());
+        let offset = source.rfind("Light.Red").unwrap();
+        let hover = request("textDocument/hover", &uri, source, offset, &docs);
+        assert!(
+            hover_text(&hover).contains("enum Light { Red, Green }"),
+            "{hover}"
+        );
+        let definition = request("textDocument/definition", &uri, source, offset, &docs);
+        assert!(
+            definition["uri"]
+                .as_str()
+                .unwrap_or("")
+                .ends_with("/lights.blasto"),
+            "{definition}"
+        );
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn incomplete_declaration_keeps_later_names() {
+        let source = concat!(
+            "function (\n",
+            "/// Price in cents.\n",
+            "function price(): u32 { return 12; }\n",
+            "function main(): void { console.log(price()); }\n",
+        );
+        let names: Vec<_> = declarations(source, &tokens(source))
+            .into_iter()
+            .map(|declaration| declaration.name.text)
+            .collect();
+        assert_eq!(names, ["price", "main"]);
+        let docs = HashMap::new();
+        let items = request(
+            "textDocument/completion",
+            "file:///shop.blasto",
+            source,
+            0,
+            &docs,
+        );
+        let found = labels(&items);
+        assert!(found.contains(&"price"), "{items}");
+        assert!(found.contains(&"main"), "{items}");
+        let offset = source.rfind("price()").unwrap();
+        let hover = request(
+            "textDocument/hover",
+            "file:///shop.blasto",
+            source,
+            offset,
+            &docs,
+        );
+        assert!(hover_text(&hover).contains("Price in cents."), "{hover}");
+        let definition = request(
+            "textDocument/definition",
+            "file:///shop.blasto",
+            source,
+            offset,
+            &docs,
+        );
+        assert_eq!(definition["range"]["start"]["line"], 2, "{definition}");
+    }
 }

@@ -11,7 +11,7 @@ BlastoSpec files use the `.blastospec` extension by default. The checks also rea
 5. `pr_reminder`: reports a missing pull request template, or one that does not ask whether the BlastoSpec was updated.
 6. `spec_ask_check`: when the code offers `blasto spec ask`, reports a BlastoSpec that does not describe that command, including that it answers a question and works offline.
 
-Each check is `off`, `warn` or `required`. A check missing from the settings uses `warn`: findings are printed and the check passes. Set a check to `required` once the existing gaps are cleaned up, and it fails when it finds a gap. This repo requires `coverage_check` and `require_spec`.
+Each check is `off`, `warn` or `required`. A check missing from the settings uses `warn`: findings are printed and the check passes. Set a check to `required` once the existing gaps are cleaned up, and it fails when it finds a gap. This repo requires `coverage_check` and `require_spec`. A broken settings file, a value that is not `off`, `warn` or `required`, or an invalid `BLASTOSPEC_*` override fails the check instead of falling back to `warn`.
 
 ## What counts in a Blasto file
 

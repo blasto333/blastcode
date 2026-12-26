@@ -208,6 +208,58 @@ class BlastoCoverage(unittest.TestCase):
         self.assertIn("No BlastoSpec file found", findings["require_spec"][0])
 
 
+class SettingsFile(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        write(self.root / "CLAUDE.md", "See spec/app.blastospec.\n")
+        write(self.root / "AGENTS.md", "See spec/app.blastospec.\n")
+        write(self.root / "spec" / "app.blastospec", '{"purpose":"A seat counter."}')
+        write(
+            self.root / "blastospec.enforcement.json",
+            json.dumps(
+                {
+                    "coverage_check": "required",
+                    "require_spec": "required",
+                    "cross_repo": "off",
+                    "scheduled_review": "off",
+                    "pr_reminder": "off",
+                    "spec_ask_check": "off",
+                }
+            ),
+        )
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def run_check(self, env=None):
+        merged = {k: v for k, v in os.environ.items() if not k.startswith("BLASTOSPEC_")}
+        if env:
+            merged.update(env)
+        result = subprocess.run(
+            [sys.executable, str(SCRIPT), "--root", str(self.root), "--json"],
+            check=False,
+            capture_output=True,
+            text=True,
+            env=merged,
+        )
+        return result, json.loads(result.stdout)
+
+    def test_broken_settings_fail_closed(self):
+        for text in ("{not json", "[]", "null", '{"coverage_check":"Required"}'):
+            write(self.root / "blastospec.enforcement.json", text)
+            result, report = self.run_check()
+            self.assertEqual(result.returncode, 1, text)
+            self.assertTrue(report["fail"], text)
+            self.assertTrue(report["notes"], text)
+
+    def test_invalid_environment_override_fails_closed(self):
+        result, report = self.run_check({"BLASTOSPEC_COVERAGE_CHECK": "nope"})
+        self.assertEqual(result.returncode, 1)
+        self.assertTrue(report["fail"])
+        self.assertEqual(report["level"]["coverage_check"], "required")
+
+
 class ThisRepository(unittest.TestCase):
     def test_coverage_and_spec_are_required(self):
         settings = json.loads((ROOT / "blastospec.enforcement.json").read_text(encoding="utf-8"))
